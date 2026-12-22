@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown, Trash2 } from 'lucide-react'
@@ -132,7 +133,7 @@ export function EntryCard({
     <li className="rounded-lg border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[0.9375rem] font-semibold text-fg-strong [overflow-wrap:anywhere]">
+          <h3 className="type-heading text-fg-strong [overflow-wrap:anywhere]">
             {entry.conference_id != null ? (
               <Link href={`/conferences/${entry.conference_id}`} className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{entry.title}</Link>
             ) : entry.title}
@@ -144,7 +145,7 @@ export function EntryCard({
           {needsPoints ? (
             <Badge variant="warning">Points needed</Badge>
           ) : (
-            <p className="text-[1.0625rem] font-semibold text-fg-strong tabular-nums">
+            <p className="type-numeric text-[1.0625rem] font-semibold text-fg-strong">
               {formatPoints(Number(entry.cpd_points ?? 0))} <span className="type-small font-normal text-fg-muted">pts</span>
             </p>
           )}
@@ -154,10 +155,10 @@ export function EntryCard({
       <div className="mt-2 flex flex-wrap gap-1.5">
         {entry.event_type && <Badge variant="neutral">{EVENT_TYPE_LABELS[entry.event_type]}</Badge>}
         {entry.format && <Badge variant="outline">{FORMAT_LABELS[entry.format]}</Badge>}
-        {entry.cpd_category && <Badge variant="outline">{CATEGORY_LABELS[entry.cpd_category]}</Badge>}
-        {entry.specialty && <Badge variant="outline">{entry.specialty}</Badge>}
-        {entry.conference_id == null && <Badge variant="outline">Not on MedConf</Badge>}
-        {!needsPoints && entry.points_source === 'user' && <Badge variant="outline">Points entered by you</Badge>}
+        {entry.cpd_category && <Badge variant="outline" caps={false}>{CATEGORY_LABELS[entry.cpd_category]}</Badge>}
+        {entry.specialty && <Badge variant="outline" caps={false}>{entry.specialty}</Badge>}
+        {entry.conference_id == null && <Badge variant="outline" caps={false}>Not on {SITE_NAME}</Badge>}
+        {!needsPoints && entry.points_source === 'user' && <Badge variant="outline" caps={false}>Points entered by you</Badge>}
       </div>
 
       {/* While the details panel is open its own points field is the one place to enter points. */}
@@ -172,7 +173,7 @@ export function EntryCard({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" aria-expanded={open} aria-controls={`entry-panel-${entry.id}`} onClick={() => (open ? setOpen(false) : openPanel())}>
           Details and reflection
-          <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
+          <ChevronDown className={`size-4 transition-transform duration-150 ease-(--ease-out) ${open ? 'rotate-180' : ''}`} aria-hidden />
         </Button>
         <Button variant="ghost" size="sm" className="text-danger-text" onClick={() => { setDeleteFailed(false); setConfirmDelete(true) }}>
           <Trash2 className="size-4" aria-hidden /> Delete
@@ -180,7 +181,7 @@ export function EntryCard({
       </div>
 
       {open && (
-        <div id={`entry-panel-${entry.id}`} className="mt-4 space-y-5 border-t border-border pt-4">
+        <div id={`entry-panel-${entry.id}`} className="mt-4 animate-in space-y-5 border-t border-border pt-4 duration-200 ease-(--ease-out) fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0">
           <form onSubmit={saveDetails} noValidate className="space-y-4" aria-label={`Details for ${entry.title}`}>
             <EntryFields idPrefix={`e-${entry.id}`} values={values} errors={errors} onChange={onChange} />
             {saveFailed && <p role="alert" className="type-small text-danger-text">We could not save this. Check your connection and try again.</p>}

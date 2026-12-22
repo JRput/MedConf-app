@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCon — futuristic directions (Area 1, round 2)</title>
+<!-- Planning mockup. Fonts load from Google here for convenience; the real site self-hosts them. Sample events are illustrative. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- motion tokens (emil-design-eng) ---------- */
+:root{
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --t-press:160ms; --t-pop:180ms; --t-exit:120ms;
+}
+/* ---------- D1 Clinical Aurora (dark-first) ---------- */
+[data-dir="1"][data-theme="dark"]{--bg:#05070D;--bg2:#0A0F1C;--surface:rgba(255,255,255,.045);--solid:#0D1322;--border:rgba(255,255,255,.09);--text:#EAF0FA;--muted:#97A5BC;--p1:#36F1CD;--p2:#3D7BFF;--p3:#7A5CFF;--on-p:#03101C;--link:#7FB0FF;--urgent:#FF7A7A;--urgent-bg:rgba(255,122,122,.12);--soon:#FFC266;--soon-bg:rgba(255,194,102,.12);--ok:#5BE3A6;--ok-bg:rgba(91,227,166,.12);--glow:.55;--grid:rgba(255,255,255,.035)}
+[data-dir="1"][data-theme="light"]{--bg:#F4F7FC;--bg2:#EAF0FA;--surface:rgba(255,255,255,.72);--solid:#FFFFFF;--border:rgba(12,24,48,.09);--text:#0A1020;--muted:#4F5D77;--p1:#0FB9A0;--p2:#2554F5;--p3:#6A4CF0;--on-p:#FFFFFF;--link:#2554F5;--urgent:#C2261D;--urgent-bg:rgba(194,38,29,.08);--soon:#A65A00;--soon-bg:rgba(166,90,0,.09);--ok:#0B7A57;--ok-bg:rgba(11,122,87,.08);--glow:.28;--grid:rgba(12,24,48,.04)}
+/* ---------- D2 Spatial Glass (light-first) ---------- */
+[data-dir="2"][data-theme="light"]{--bg:#EEF2F8;--bg2:#F7F9FC;--surface:rgba(255,255,255,.55);--solid:#FFFFFF;--border:rgba(255,255,255,.8);--text:#0B1220;--muted:#4A566B;--p1:#6EE7F9;--p2:#0A6CFF;--p3:#B794F6;--on-p:#FFFFFF;--link:#0A5BD8;--urgent:#C2261D;--urgent-bg:rgba(194,38,29,.08);--soon:#A65A00;--soon-bg:rgba(166,90,0,.09);--ok:#0B7A57;--ok-bg:rgba(11,122,87,.08);--glow:.7;--grid:transparent}
+[data-dir="2"][data-theme="dark"]{--bg:#0B0E16;--bg2:#121725;--surface:rgba(255,255,255,.07);--solid:#161C2B;--border:rgba(255,255,255,.14);--text:#EEF2FA;--muted:#A3AEC2;--p1:#6EE7F9;--p2:#5AA2FF;--p3:#C4A7FF;--on-p:#06101F;--link:#8CBBFF;--urgent:#FF8A80;--urgent-bg:rgba(255,138,128,.13);--soon:#FFC266;--soon-bg:rgba(255,194,102,.12);--ok:#6EE7B7;--ok-bg:rgba(110,231,183,.12);--glow:.45;--grid:transparent}
+/* ---------- D3 Mission Control (HUD-lite, dark only really) ---------- */
+[data-dir="3"][data-theme="dark"]{--bg:#020608;--bg2:#061014;--surface:rgba(0,229,255,.035);--solid:#071317;--border:rgba(0,229,255,.22);--text:#DDF6FF;--muted:#86A9B4;--p1:#B6FF3B;--p2:#00E5FF;--p3:#00E5FF;--on-p:#02100A;--link:#00E5FF;--urgent:#FF5F5F;--urgent-bg:rgba(255,95,95,.12);--soon:#FFD23F;--soon-bg:rgba(255,210,63,.1);--ok:#B6FF3B;--ok-bg:rgba(182,255,59,.1);--glow:.6;--grid:rgba(0,229,255,.07)}
+[data-dir="3"][data-theme="light"]{--bg:#F2F6F7;--bg2:#E7EEF0;--surface:rgba(255,255,255,.8);--solid:#FFFFFF;--border:rgba(0,80,96,.25);--text:#06181D;--muted:#3E5A62;--p1:#2F7D00;--p2:#00708A;--p3:#00708A;--on-p:#FFFFFF;--link:#00708A;--urgent:#C2261D;--urgent-bg:rgba(194,38,29,.08);--soon:#8A5A00;--soon-bg:rgba(138,90,0,.1);--ok:#2F7D00;--ok-bg:rgba(47,125,0,.08);--glow:.15;--grid:rgba(0,80,96,.06)}
+
+[data-dir="1"]{--fh:'Space Grotesk',sans-serif;--fb:'Geist','Inter',sans-serif;--fn:'Geist','Inter',sans-serif;--r:18px;--blur:16px}
+[data-dir="2"]{--fh:'Geist','Inter',sans-serif;--fb:'Geist','Inter',sans-serif;--fn:'Geist','Inter',sans-serif;--r:24px;--blur:28px}
+[data-dir="3"]{--fh:'Space Grotesk',sans-serif;--fb:'Geist','Inter',sans-serif;--fn:'Geist Mono',monospace;--r:6px;--blur:6px}
+
+*{box-sizing:border-box}
+html{color-scheme:dark light}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color 200ms ease,color 200ms ease}
+a{color:var(--link)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--p2);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* control bar */
+.ctl{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.ctl span{font-size:13px;color:var(--muted);margin:0 4px}
+.ctl button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:500;font-size:14px;transition:transform var(--t-press) var(--ease-out),background-color 150ms ease}
+.ctl button:active{transform:scale(.97)}
+.ctl button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* ---------- stage: the sample screen ---------- */
+.stage{position:relative;overflow:hidden;border-bottom:1px solid var(--border);isolation:isolate}
+.stage::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 80% 70% at 50% 20%,#000 30%,transparent 80%)}
+.aurora{position:absolute;z-index:-1;inset:-20% -10% auto -10%;height:720px;opacity:var(--glow);filter:blur(60px);pointer-events:none;
+  background:radial-gradient(40% 50% at 25% 35%,var(--p1),transparent 70%),radial-gradient(45% 55% at 70% 25%,var(--p2),transparent 70%),radial-gradient(35% 45% at 55% 70%,var(--p3),transparent 70%);
+  animation:drift 16s var(--ease-in-out) infinite alternate}
+[data-dir="3"] .aurora{opacity:calc(var(--glow)*.35)}
+@keyframes drift{from{transform:translate3d(-3%,0,0) scale(1)}to{transform:translate3d(3%,4%,0) scale(1.08)}}
+
+.nav{display:flex;align-items:center;gap:22px;height:64px;margin-top:14px;padding:0 16px;border-radius:calc(var(--r) - 2px);background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(var(--blur)) saturate(150%);-webkit-backdrop-filter:blur(var(--blur)) saturate(150%)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-weight:600;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--text)}
+.brand .con{background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav nav{display:flex;gap:4px}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px}
+.nav nav a.on{color:var(--text);background:var(--surface)}
+.kbd{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:260px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:14px}
+.kbd kbd{margin-left:auto;font-family:var(--fn);font-size:12px;border:1px solid var(--border);border-radius:6px;padding:1px 6px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;position:relative}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--p1);box-shadow:0 0 0 2px var(--bg)}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-weight:600;color:var(--on-p);font-size:14px}
+
+.hero{padding:64px 0 28px;text-align:left;max-width:780px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);border:1px solid var(--border);background:var(--surface);padding:6px 12px;border-radius:999px;backdrop-filter:blur(var(--blur))}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);font-style:normal}
+h1{font-family:var(--fh);font-size:clamp(36px,5.6vw,64px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 14px;font-weight:600}
+h1 .g{background:linear-gradient(100deg,var(--p1),var(--p2) 55%,var(--p3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:18px;color:var(--muted);max-width:620px;margin:0}
+.search{margin-top:28px;display:flex;align-items:center;gap:10px;height:60px;padding:0 8px 0 18px;max-width:680px;border-radius:calc(var(--r) - 2px);background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(var(--blur));box-shadow:0 0 0 1px transparent,0 20px 60px -30px var(--p2)}
+.search span{color:var(--muted);flex:1}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:transform var(--t-press) var(--ease-out),box-shadow 200ms ease,background-color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn-p{background:linear-gradient(135deg,var(--p1),var(--p2));color:var(--on-p)}
+[data-theme="light"][data-dir="1"] .btn-p,[data-theme="light"][data-dir="2"] .btn-p{background:var(--p2)}
+[data-dir="3"] .btn-p{background:var(--p1)}
+.btn-s{background:var(--surface);border-color:var(--border);backdrop-filter:blur(var(--blur))}
+@media (hover:hover) and (pointer:fine){.btn-p:hover{box-shadow:0 8px 30px -8px var(--p2)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+
+/* bento */
+.bento{display:grid;gap:14px;grid-template-columns:repeat(12,1fr);padding:28px 0 48px}
+.tile{position:relative;border-radius:var(--r);background:var(--surface);border:1px solid var(--border);padding:20px;backdrop-filter:blur(var(--blur)) saturate(140%);-webkit-backdrop-filter:blur(var(--blur)) saturate(140%);overflow:hidden;
+  transition:transform 220ms var(--ease-out),border-color 200ms ease}
+@media (hover:hover) and (pointer:fine){.tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--p2) 45%,var(--border))}}
+[data-dir="3"] .tile::after{content:"";position:absolute;inset:6px;border:1px solid transparent;border-image:linear-gradient(90deg,var(--p2) 12px,transparent 12px calc(100% - 12px),var(--p2) calc(100% - 12px)) 1;opacity:.6;pointer-events:none}
+.t-label{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+[data-dir="3"] .t-label{font-family:var(--fn);letter-spacing:.12em}
+.t-big{font-family:var(--fh);font-size:40px;line-height:1;letter-spacing:-.03em;font-weight:600;font-variant-numeric:tabular-nums;margin-top:10px}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+@media (max-width:900px){.span-7,.span-5,.span-4,.span-8{grid-column:span 12}.nav nav,.kbd{display:none}}
+
+/* event card */
+.ev{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:start}
+.date{width:58px;text-align:center;border-radius:14px;border:1px solid var(--border);background:var(--solid);padding:8px 0;font-variant-numeric:tabular-nums}
+.date b{display:block;font-family:var(--fh);font-size:24px;line-height:1}
+.date small{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+.ev h3{font-family:var(--fh);font-size:20px;line-height:1.2;letter-spacing:-.015em;margin:0}
+.meta{color:var(--muted);font-size:14px;margin-top:4px}
+.price{text-align:right;font-family:var(--fn);font-variant-numeric:tabular-nums;font-weight:600;font-size:18px;white-space:nowrap}
+.price small{display:block;font-family:var(--fb);font-weight:400;font-size:12px;color:var(--muted)}
+/* key-dates strip */
+.kd{display:flex;align-items:center;gap:0;margin-top:16px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--solid)}
+.kd div{flex:1;padding:10px 12px;font-size:13px;border-right:1px solid var(--border)}
+.kd div:last-of-type{border-right:0}
+.kd b{display:block;font-variant-numeric:tabular-nums;font-size:14px}
+.kd .u{background:var(--urgent-bg)}.kd .u b{color:var(--urgent)}
+.kd .s{background:var(--soon-bg)}.kd .s b{color:var(--soon)}
+.kd button{border:0;border-left:1px solid var(--border);background:transparent;padding:0 14px;min-height:56px;cursor:pointer;font-size:13px;font-weight:600;color:var(--link);transition:transform var(--t-press) var(--ease-out)}
+.kd button:active{transform:scale(.97)}
+/* who's going */
+.going{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.faces{display:flex}
+.faces i{width:28px;height:28px;border-radius:50%;border:2px solid var(--solid);margin-left:-8px;background:linear-gradient(135deg,var(--p3),var(--p2))}
+.faces i:first-child{margin-left:0;background:linear-gradient(135deg,var(--p1),var(--p2))}
+.faces i:nth-child(3){background:linear-gradient(135deg,var(--soon),var(--urgent))}
+.count{font-size:14px;color:var(--muted)}
+.count b{color:var(--text);font-variant-numeric:tabular-nums}
+.toggle-go{position:relative;min-width:132px;justify-content:center}
+.toggle-go .lbl{transition:opacity 200ms ease,filter 200ms ease}
+.toggle-go.swap .lbl{opacity:.4;filter:blur(2px)}
+.toggle-go[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+
+/* rows list */
+.rows{display:grid;gap:8px;margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--solid);border:1px solid var(--border);font-size:14px}
+.row .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill.u{color:var(--urgent);background:var(--urgent-bg)}.pill.s{color:var(--soon);background:var(--soon-bg)}.pill.o{color:var(--ok);background:var(--ok-bg)}
+.rows.stagger .row{opacity:0;transform:translateY(8px);animation:rowIn 300ms var(--ease-out) forwards}
+.rows.stagger .row:nth-child(2){animation-delay:40ms}.rows.stagger .row:nth-child(3){animation-delay:80ms}.rows.stagger .row:nth-child(4){animation-delay:120ms}
+@keyframes rowIn{to{opacity:1;transform:translateY(0)}}
+
+/* CPD ring */
+.ring{display:flex;align-items:center;gap:18px;margin-top:10px}
+.ring svg{flex:none}
+.ring circle.fg{stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 1100ms var(--ease-out)}
+.ring.go circle.fg{stroke-dashoffset:calc(283 - 283*.68)}
+
+/* atlas (cheap CSS globe preview) */
+.globe{position:relative;width:180px;height:180px;margin:10px auto 0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--p2) 35%,transparent),transparent 60%),radial-gradient(circle at 50% 50%,var(--solid),var(--bg) 75%);
+  box-shadow:inset -18px -18px 40px rgba(0,0,0,.35),0 0 60px -10px color-mix(in srgb,var(--p2) 60%,transparent);overflow:hidden;border:1px solid var(--border)}
+.globe::before{content:"";position:absolute;inset:0;border-radius:50%;background-image:radial-gradient(color-mix(in srgb,var(--text) 30%,transparent) 1px,transparent 1.4px);background-size:9px 9px;opacity:.5;animation:spin 30s linear infinite;mask-image:radial-gradient(circle,#000 62%,transparent 71%)}
+@keyframes spin{from{background-position:0 0}to{background-position:180px 0}}
+.globe b{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--p1);box-shadow:0 0 0 4px color-mix(in srgb,var(--p1) 25%,transparent),0 0 14px var(--p1)}
+
+/* ---------- sections below ---------- */
+section.s{padding:56px 0 8px}
+section.s h2{font-family:var(--fh);font-size:30px;letter-spacing:-.025em;margin:0 0 6px;font-weight:600}
+section.s p.lead{color:var(--muted);margin:0;max-width:760px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:20px}
+.card{border-radius:var(--r);background:var(--surface);border:1px solid var(--border);padding:20px;backdrop-filter:blur(var(--blur))}
+.card.rec{box-shadow:0 0 0 1.5px var(--p2)}
+.card h3{font-family:var(--fh);font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:14px;margin:10px 0 0}
+.star{color:var(--p2);font-weight:700}
+.warn{display:inline-block;font-size:12px;font-weight:700;color:var(--urgent);background:var(--urgent-bg);padding:2px 8px;border-radius:999px;margin-right:4px}
+.logo-row{display:flex;align-items:flex-end;gap:14px;margin:12px 0}
+.tab{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 10px;border-radius:8px 8px 0 0;border:1px solid var(--border);border-bottom:0;background:var(--solid)}
+.fs .h{font-size:26px;line-height:1.1;letter-spacing:-.025em;margin-top:8px}
+.fs .b{font-size:15px;color:var(--muted);margin-top:6px}
+.fs .n{margin-top:8px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.demo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.pop-wrap{position:relative}
+.pop{position:absolute;top:calc(100% + 8px);left:0;width:250px;padding:12px;border-radius:14px;background:var(--solid);border:1px solid var(--border);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);z-index:5;
+  transform-origin:top left;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity var(--t-exit) ease,transform var(--t-exit) var(--ease-out)}
+.pop.open{opacity:1;transform:scale(1);pointer-events:auto;transition:opacity var(--t-pop) ease,transform var(--t-pop) var(--ease-out)}
+.pop div{font-size:13px;padding:6px 4px;border-bottom:1px solid var(--border)}.pop div:last-child{border:0}
+footer{padding:60px 0;color:var(--muted);font-size:13px}
+
+@media (prefers-reduced-motion: reduce){
+  .aurora,.globe::before{animation:none}
+  .rows.stagger .row{animation:fadeOnly 200ms ease forwards;transform:none}
+  .tile,.btn,.ctl button,.kd button{transition-property:opacity,background-color,border-color,color}
+  .ring circle.fg{transition:stroke-dashoffset 1ms}
+}
+@keyframes fadeOnly{to{opacity:1}}
+</style>
+</head>
+<body data-dir="1" data-theme="dark">
+
+<div class="ctl" role="toolbar" aria-label="Preview controls">
+  <span>Direction</span>
+  <button data-dir-btn="1" aria-pressed="true">D1 · Clinical Aurora ★</button>
+  <button data-dir-btn="2" aria-pressed="false">D2 · Spatial Glass</button>
+  <button data-dir-btn="3" aria-pressed="false">D3 · Mission Control</button>
+  <span>Theme</span>
+  <button data-theme-btn="dark" aria-pressed="true">Dark</button>
+  <button data-theme-btn="light" aria-pressed="false">Light</button>
+</div>
+
+<!-- ================= SAMPLE SCREEN ================= -->
+<div class="stage">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="#" aria-label="MediCon home">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gN" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path d="M24.4 23.1A11 11 0 1 1 24.4 8.9" fill="none" stroke="url(#gN)" stroke-width="3.2" stroke-linecap="round"/><polyline points="9.5,16.5 13,16.5 15,11.5 17.6,21.5 19.6,16.5 29,16.5" fill="none" stroke="url(#gN)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Medi<span class="con">Con</span></span>
+      </a>
+      <nav aria-label="Main"><a class="on" href="#">Home</a><a href="#">Explore</a><a href="#">Atlas</a><a href="#">Calendar</a><a href="#">CPD</a></nav>
+      <div class="kbd">⌕ Search events, societies, people<kbd>⌘K</kbd></div>
+      <div class="icon-btn" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></div>
+      <div class="avatar" aria-label="Account menu">RJ</div>
+    </header>
+
+    <div class="hero">
+      <span class="eyebrow"><i></i>1,859 clinical events · updated 06:12 today</span>
+      <h1>Every medical conference, <span class="g">mapped and timed for you.</span></h1>
+      <p class="sub">Courses, congresses and CPD from 148 societies — with the deadlines that matter, the price for your grade, and who else is going.</p>
+      <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Try "oncology congress in Europe, spring 2027"</span><button class="btn btn-p">Search</button></div>
+      <div class="chips"><span class="chip">Abstracts closing soon</span><span class="chip">Near me</span><span class="chip">Online this month</span><span class="chip">Free CPD</span></div>
+    </div>
+
+    <div class="bento">
+      <!-- event card -->
+      <article class="tile span-7" aria-label="Sample event card">
+        <div class="t-label">Trending in Oncology</div>
+        <div class="ev" style="margin-top:12px">
+          <div class="date"><b>23</b><small>APR</small></div>
+          <div>
+            <h3>ESMO Breast Cancer Annual Congress 2027</h3>
+            <div class="meta">European Society for Medical Oncology · Munich, Germany · In person</div>
+          </div>
+          <div class="price">€450<small>Registrar price</small></div>
+        </div>
+        <div class="kd" aria-label="Key dates">
+          <div class="u">Abstracts close<b>in 3 days</b></div>
+          <div class="s">Early bird ends<b>12 Jan</b></div>
+          <div>Starts<b>23 Apr</b></div>
+          <button>+ Add all to calendar</button>
+        </div>
+        <div class="going">
+          <div class="faces" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span class="count"><b id="goN">42</b> going · <b>118</b> interested</span>
+          <button class="btn btn-s toggle-go" id="goBtn" aria-pressed="false"><span class="lbl">I'm going</span></button>
+          <button class="btn btn-s">Save</button>
+        </div>
+      </article>
+
+      <!-- CPD ring -->
+      <article class="tile span-5" aria-label="CPD progress">
+        <div class="t-label">CPD year · Apr 2026 – Mar 2027</div>
+        <div class="ring" id="ring">
+          <svg width="112" height="112" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><circle cx="50" cy="50" r="45" fill="none" stroke="var(--border)" stroke-width="8"/><circle class="fg" cx="50" cy="50" r="45" fill="none" stroke="url(#gR)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)"/></svg>
+          <div><div class="t-big">34<span style="font-size:20px;color:var(--muted)"> / 50</span></div><div class="meta">CPD points · 16 to go before your appraisal</div><div class="meta" style="margin-top:8px">Study budget <b style="color:var(--text)">£640</b> of £1,200 left</div></div>
+        </div>
+      </article>
+
+      <!-- closing soon -->
+      <article class="tile span-8" aria-label="Closing soon">
+        <div class="t-label">Your deadlines</div>
+        <div class="rows" id="rows">
+          <div class="row"><span class="n">BSFPS Juniors Day — abstract</span><span class="pill u">today</span></div>
+          <div class="row"><span class="n">ESMO Breast 2027 — abstract</span><span class="pill u">3 days</span></div>
+          <div class="row"><span class="n">RCP Acute Medicine — early bird</span><span class="pill s">9 days</span></div>
+          <div class="row"><span class="n">ALS Course, Leeds — starts</span><span class="pill o">2 Feb</span></div>
+        </div>
+      </article>
+
+      <!-- atlas -->
+      <article class="tile span-4" aria-label="Atlas preview">
+        <div class="t-label">Atlas · 1,175 in-person events</div>
+        <div class="globe" aria-hidden="true"><b style="left:44%;top:30%"></b><b style="left:52%;top:34%;opacity:.8"></b><b style="left:30%;top:46%;opacity:.7"></b><b style="left:66%;top:58%;opacity:.6"></b></div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ================= DIRECTIONS ================= -->
+  <section class="s">
+    <h2>Three futuristic directions</h2>
+    <p class="lead">Switch between them with the buttons at the top: the whole sample above re-skins. Each one was picked from the ui-ux-pro-max style library and checked against its warnings.</p>
+    <div class="grid">
+      <div class="card rec"><h3>D1 · Clinical Aurora <span class="star">★</span></h3><p>Deep-space dark base, a slow aurora glow behind the hero only, frosted glass for floating parts (header, search, map controls), bento tiles, crisp hairlines. Light mode is "frosted daylight". Futuristic but calm enough for clinicians. Library style: Aurora UI + Bento + Modern Dark. Accessibility: AA with checks.</p></div>
+      <div class="card"><h3>D2 · Spatial Glass</h3><p>Apple Vision Pro feel: light-first, big soft colour blobs, thick frosted glass panels, rounded 24 px corners. Very stylish. Library warns: blur is costly on phones and glass lowers text contrast, so it needs solid fallbacks.</p></div>
+      <div class="card"><h3>D3 · Mission Control</h3><p>Instrument-panel look: near-black, cyan hairlines, corner brackets, mono numbers, lime signal colour. The most "sci-fi". <span class="warn">Push back</span>The library rates it poor for accessibility and best for games/cyber tools; light mode is weak; it brings back the "developer tool" feel you flagged.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= LOGOS ================= -->
+  <section class="s">
+    <h2>Logo concepts</h2>
+    <p class="lead">Built to work at 16 px (browser tab), as a phone app icon, and as a glowing mark on the dark hero. All use the direction's gradient.</p>
+    <div class="grid" id="logos">
+      <div class="card rec"><h3>L1 · Signal C <span class="star">★</span></h3>
+        <div class="logo-row">
+          <svg width="76" height="76" viewBox="0 0 32 32"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><path d="M24.4 23.1A11 11 0 1 1 24.4 8.9" fill="none" stroke="url(#g1)" stroke-width="3.2" stroke-linecap="round"/><polyline points="9.5,16.5 13,16.5 15,11.5 17.6,21.5 19.6,16.5 29,16.5" fill="none" stroke="url(#g1)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg width="44" height="44" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="var(--bg2)"/><path d="M23.6 22.4A10 10 0 1 1 23.6 9.6" fill="none" stroke="url(#g1)" stroke-width="3.4" stroke-linecap="round"/><polyline points="10.5,16.5 13.5,16.5 15.3,12 17.6,21 19.4,16.5 27,16.5" fill="none" stroke="url(#g1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M24.4 23.1A11 11 0 1 1 24.4 8.9" fill="none" stroke="url(#g1)" stroke-width="4.4" stroke-linecap="round"/><polyline points="10,16.5 14.5,16.5 17.5,10 20.5,23 23,16.5 29,16.5" fill="none" stroke="url(#g1)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>MediCon</span>
+        <p>The capital C of MediCon as an open ring, with a pulse signal leaving through its opening. It's the name, a heartbeat and a "broadcast" in one line. Simple enough for 16 px.</p></div>
+
+      <div class="card"><h3>L2 · Orbit</h3>
+        <div class="logo-row">
+          <svg width="76" height="76" viewBox="0 0 32 32"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><circle cx="16" cy="16" r="6.5" fill="url(#g2)"/><ellipse cx="16" cy="16" rx="13.5" ry="5" fill="none" stroke="url(#g2)" stroke-width="1.8" transform="rotate(-25 16 16)"/><circle cx="27.4" cy="10.6" r="2" fill="var(--p1)"/></svg>
+        </div>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5" fill="url(#g2)"/><ellipse cx="16" cy="16" rx="13.5" ry="5" fill="none" stroke="url(#g2)" stroke-width="3" transform="rotate(-25 16 16)"/></svg>MediCon</span>
+        <p>A planet with an orbit: ties to the Atlas globe. Strong and modern, but says "space/travel" more than "medicine".</p></div>
+
+      <div class="card"><h3>L3 · Glass calendar</h3>
+        <div class="logo-row">
+          <svg width="76" height="76" viewBox="0 0 32 32"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><rect x="3" y="5" width="26" height="24" rx="7" fill="var(--surface)" stroke="url(#g3)" stroke-width="1.6"/><rect x="9" y="2.5" width="2.6" height="5.5" rx="1.3" fill="url(#g3)"/><rect x="20.4" y="2.5" width="2.6" height="5.5" rx="1.3" fill="url(#g3)"/><polyline points="7.5,19 12,19 14.2,13.5 17.6,24 19.6,17.5 24.5,17.5" fill="none" stroke="url(#g3)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="7" fill="none" stroke="url(#g3)" stroke-width="3"/><polyline points="7,19 12,19 14.5,12 18,25 20,17 25,17" fill="none" stroke="url(#g3)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>MediCon</span>
+        <p>Your earlier favourite (calendar + heartbeat), redrawn in glass and gradient. Clear meaning, but the least futuristic of the four.</p></div>
+
+      <div class="card"><h3>L4 · Constellation</h3>
+        <div class="logo-row">
+          <svg width="76" height="76" viewBox="0 0 32 32"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--p1)"/><stop offset="1" stop-color="var(--p2)"/></linearGradient></defs><polyline points="4,23 10,9 16,19 22,9 28,23" fill="none" stroke="url(#g4)" stroke-width="1.6" stroke-linejoin="round" opacity=".7"/><g fill="url(#g4)"><circle cx="4" cy="23" r="2.4"/><circle cx="10" cy="9" r="2.4"/><circle cx="16" cy="19" r="3"/><circle cx="22" cy="9" r="2.4"/><circle cx="28" cy="23" r="2.4"/></g></svg>
+        </div>
+        <span class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><polyline points="4,23 10,9 16,19 22,9 28,23" fill="none" stroke="url(#g4)" stroke-width="3.4" stroke-linejoin="round"/></svg>MediCon</span>
+        <p>Connected dots forming an M: people meeting at events (Who's going). Elegant, but at 16 px it's just a zig-zag.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= COLOUR ================= -->
+  <section class="s">
+    <h2>Colour</h2>
+    <p class="lead">Each direction carries its own palette, shown in the sample above. Deadline colours (red = urgent, amber = soon, green = done) stay separate from the brand gradient so a warning never looks like decoration. Live contrast check for the direction and theme you have selected:</p>
+    <table id="contrast"><thead><tr><th>Pair</th><th>Ratio</th><th>WCAG AA (4.5 text)</th></tr></thead><tbody></tbody></table>
+    <div class="grid">
+      <div class="card rec"><h3>C1 · Plasma (aqua → electric blue) <span class="star">★</span></h3><p>Goes with D1. Aqua #36F1CD → blue #3D7BFF on deep space #05070D, a touch of violet only inside the aurora. Reads "medical tech", not "crypto". Light mode uses solid blue #2554F5 for buttons and text.</p></div>
+      <div class="card"><h3>C2 · Ion (violet → blue)</h3><p>Very "AI product". <span class="warn">Push back</span>The library lists purple/pink AI gradients as an anti-pattern: it makes us look like every AI start-up.</p></div>
+      <div class="card"><h3>C3 · Bioluminescent (lime on black)</h3><p>Goes with D3. Striking, but lime reads gaming/crypto and is hard to use for text in light mode.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= FONTS ================= -->
+  <section class="s">
+    <h2>Fonts</h2>
+    <p class="lead">All free for commercial use and self-hosted (no Google tracking). The all-caps mono labels go; numbers use lined-up figures so prices and dates align.</p>
+    <div class="grid">
+      <div class="card fs rec"><h3>T1 · Space Grotesk + Geist <span class="star">★</span></h3><div class="h" style="font-family:'Space Grotesk';font-weight:600">ESMO Breast Congress 2027</div><div class="b" style="font-family:Geist">Abstracts close 3 Feb · Munich · In person</div><div class="n" style="font-family:Geist;font-weight:600">€450 · £1,250 · 34 / 50 CPD</div><p>Space Grotesk's quirky geometry is the futuristic signature; Geist (made for screens) keeps everything else crisp. Library pairing "Tech Startup / innovative".</p></div>
+      <div class="card fs"><h3>T2 · Geist only</h3><div class="h" style="font-family:Geist;font-weight:600;letter-spacing:-.03em">ESMO Breast Congress 2027</div><div class="b" style="font-family:Geist">Abstracts close 3 Feb · Munich · In person</div><div class="n" style="font-family:Geist;font-weight:600">€450 · £1,250 · 34 / 50 CPD</div><p>Ultra-clean, Vercel/Linear look. Sleek but less personality.</p></div>
+      <div class="card fs"><h3>T3 · Sora + Inter</h3><div class="h" style="font-family:Sora;font-weight:600">ESMO Breast Congress 2027</div><div class="b" style="font-family:Inter">Abstracts close 3 Feb · Munich · In person</div><div class="n" style="font-family:Inter;font-weight:600">€450 · £1,250 · 34 / 50 CPD</div><p>Wide, friendly, techy. Good, slightly generic.</p></div>
+      <div class="card fs"><h3>T4 · Orbitron</h3><div class="h" style="font-family:Orbitron;font-weight:600;font-size:21px">ESMO Breast Congress 2027</div><div class="b" style="font-family:Inter">Abstracts close 3 Feb · Munich · In person</div><div class="n" style="font-family:Inter;font-weight:600">€450 · £1,250 · 34 / 50 CPD</div><p><span class="warn">Push back</span>Pure sci-fi. Hard to read in long titles; looks like a game.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= MOTION ================= -->
+  <section class="s">
+    <h2>Motion: feel it</h2>
+    <p class="lead">Futuristic comes from how things respond, not only colour. Rule (emil-design-eng): quick and purposeful for things you use all day, a little delight only for rare moments. Try these:</p>
+    <div class="demo">
+      <button class="btn btn-p">Press me (scales to 97%)</button>
+      <div class="pop-wrap"><button class="btn btn-s" id="popBtn" aria-expanded="false">+ Add key dates ▾</button>
+        <div class="pop" id="pop" role="menu"><div>Abstracts close · 3 Feb</div><div>Early bird ends · 12 Jan</div><div>Event starts · 23 Apr</div><div style="color:var(--link);font-weight:600">Add all 3 to my calendar</div></div></div>
+      <button class="btn btn-s" id="replay">Replay list entrance</button>
+      <button class="btn btn-s" id="ringBtn">Replay CPD ring</button>
+    </div>
+    <table>
+      <thead><tr><th>Moment</th><th>Motion</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Every button, chip, card</td><td>Shrink to 97 % on press, 160 ms</td><td>Instant "heard you" feedback</td></tr>
+        <tr><td>Menus, popovers</td><td>Grow from the button that opened them, 180 ms in / 120 ms out</td><td>Feels anchored and quick</td></tr>
+        <tr><td>Search (⌘K), filters, list scrolling</td><td>No animation</td><td>Used dozens of times a day — speed wins</td></tr>
+        <tr><td>Interested → Going</td><td>Soft blur cross-fade, count ticks up</td><td>Shows the state change clearly</td></tr>
+        <tr><td>CPD ring, Atlas globe, hero aurora</td><td>Slow, smooth, first view only</td><td>Rare moments where delight is welcome</td></tr>
+        <tr><td>"Reduce motion" phone setting</td><td>Movement off, gentle fades kept</td><td>Comfort for motion-sensitive users</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <footer>MediCon planning mockup · Area 1 round 2 · 20 Dec 2026 · sample data is illustrative</footer>
+</div>
+
+<script>
+const b=document.body;
+function setPressed(sel,attr,val){document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',String(x.getAttribute(attr)===val)))}
+document.querySelectorAll('[data-dir-btn]').forEach(x=>x.addEventListener('click',()=>{b.dataset.dir=x.dataset.dirBtn;setPressed('[data-dir-btn]','data-dir-btn',x.dataset.dirBtn);contrast()}));
+document.querySelectorAll('[data-theme-btn]').forEach(x=>x.addEventListener('click',()=>{b.dataset.theme=x.dataset.themeBtn;setPressed('[data-theme-btn]','data-theme-btn',x.dataset.themeBtn);contrast()}));
+// Going toggle with blur cross-fade
+const go=document.getElementById('goBtn'),goN=document.getElementById('goN');
+go.addEventListener('click',()=>{go.classList.add('swap');setTimeout(()=>{const on=go.getAttribute('aria-pressed')!=='true';go.setAttribute('aria-pressed',on);go.querySelector('.lbl').textContent=on?'✓ Going':"I'm going";goN.textContent=on?43:42;go.classList.remove('swap')},110)});
+// popover
+const pb=document.getElementById('popBtn'),pop=document.getElementById('pop');
+pb.addEventListener('click',e=>{e.stopPropagation();const o=!pop.classList.contains('open');pop.classList.toggle('open',o);pb.setAttribute('aria-expanded',o)});
+document.addEventListener('click',()=>{pop.classList.remove('open');pb.setAttribute('aria-expanded','false')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){pop.classList.remove('open');pb.setAttribute('aria-expanded','false')}});
+// stagger + ring
+const rows=document.getElementById('rows'),ring=document.getElementById('ring');
+function replay(){rows.classList.remove('stagger');void rows.offsetWidth;rows.classList.add('stagger')}
+function ringGo(){ring.classList.remove('go');void ring.offsetWidth;requestAnimationFrame(()=>ring.classList.add('go'))}
+document.getElementById('replay').onclick=replay;document.getElementById('ringBtn').onclick=ringGo;
+replay();setTimeout(ringGo,250);
+// contrast
+function lum(c){const m=c.match(/\d+(\.\d+)?/g).map(Number);const [r,g,bl]=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*bl}
+function col(name){const d=document.createElement('span');d.style.color=`var(${name})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c}
+function ratio(a,b){const x=lum(col(a)),y=lum(col(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function contrast(){const pairs=[['Body text on background','--text','--bg'],['Secondary text on card','--muted','--solid'],['Button text on main colour','--on-p','--p2'],['Link colour on background','--link','--bg'],['Urgent deadline text on card','--urgent','--solid'],['Soon deadline text on card','--soon','--solid']];
+ document.querySelector('#contrast tbody').innerHTML=pairs.map(([n,a,c])=>{const r=ratio(a,c);return `<tr><td>${n}</td><td>${r.toFixed(1)} : 1</td><td>${r>=4.5?'✓ passes':'✗ needs a fix'}</td></tr>`}).join('')}
+contrast();
+</script>
+</body>
+</html>

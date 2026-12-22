@@ -78,7 +78,7 @@ export function TierReviewTable({
           <p className="type-mono-label text-fg-muted">Final</p>
           {prefilled && (
             <div className="flex items-center gap-2">
-              <Badge variant="info">From organiser site</Badge>
+              <Badge variant="info" caps={false}>From organiser site</Badge>
               <Button type="button" variant="ghost" size="xs" onClick={onKeep}>
                 Keep
               </Button>

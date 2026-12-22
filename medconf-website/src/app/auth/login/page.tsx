@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { authErrorMessage, isUnconfirmedError, mapAuthError } from '@/lib/auth/errors'
 import { resolveNext } from '@/lib/auth/gate'
-import { AuthCard, AuthError, AuthField, AuthTerms } from '@/components/auth/AuthCard'
+import { AuthCard, AuthError, AuthField, AuthTerms, PendingLabel } from '@/components/auth/AuthCard'
 import { SocialSignIn } from '@/components/auth/SocialSignIn'
 import { enabledProviders, socialPasswordHint } from '@/lib/auth/oauth'
 
@@ -100,6 +100,7 @@ function LoginForm() {
   return (
     <AuthCard
       title="Sign in"
+      label="Your account"
       intro="Your saved events, calendar and specialty alerts."
       footer={
         <>
@@ -153,7 +154,7 @@ function LoginForm() {
         )}
 
         <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
-          {loading ? 'Signing in…' : 'Sign in'}
+          <PendingLabel pending={loading} idle="Sign in" busy="Signing in…" />
         </Button>
 
         {providers.length === 0 && <AuthTerms />}

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { CpdEntry } from '@/lib/cpd/types'
+import { SITE_NAME } from '@/lib/site'
 import { entriesInPeriod, listPeriods, periodContaining, periodSlug } from '@/lib/cpd/period'
 import { computeTotals } from '@/lib/cpd/totals'
 import { buildCpdCsv, cpdCsvFilename, csvCell, CSV_BOM } from '@/lib/cpd/csv'
@@ -109,7 +110,7 @@ describe('csv (D7, CSV half)', () => {
   it('has one header and one row per entry, with every column', () => {
     const rows = buildCpdCsv([entry({ id: 'a' }), entry({ id: 'b', title: 'Zed' })]).split('\r\n').filter(Boolean)
     expect(rows).toHaveLength(3)
-    expect(rows[0].replace(CSV_BOM, '')).toBe('Title,Organiser,Start date,End date,Location,Format,Type,Specialty,CPD points,Points status,Points source,Category,Certificate note,Reflection,MedConf event ID,Added,Last updated')
+    expect(rows[0].replace(CSV_BOM, '')).toBe(`Title,Organiser,Start date,End date,Location,Format,Type,Specialty,CPD points,Points status,Points source,Category,Certificate note,Reflection,${SITE_NAME} event ID,Added,Last updated`)
   })
   it('writes blanks for missing values and the points status for needs_input', () => {
     const row = buildCpdCsv([entry({ conference_id: null, cpd_points: null, points_status: 'needs_input', points_source: null, organiser: null })]).split('\r\n')[1]

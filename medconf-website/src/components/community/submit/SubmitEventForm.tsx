@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -13,7 +14,8 @@ import { todayUtc } from '@/lib/community/schema'
 import { clearDraft, loadDraft, saveDraft } from '@/lib/community/submit-draft'
 import { emptyFeesDraft, isFeesDraftEmpty, type FeesDraft } from '@/lib/community/fees-draft'
 import type { NewEventPayload } from '@/lib/community/types'
-import { AccountContainer, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { FeeQuickEditor } from '../FeeQuickEditor'
 import { PRESS } from '../press'
 import { CollapsibleSection } from './CollapsibleSection'
@@ -227,7 +229,7 @@ export function SubmitEventForm() {
 
   /* ---- render ---- */
   const header = (
-    <AccountPageHeader
+    <PageHeading
       title={resubmitId ? 'Update your submission' : 'Submit an event'}
       subtitle="Tell us about an event that is not listed. A moderator reviews every submission before it appears."
     />
@@ -361,7 +363,7 @@ export function SubmitEventForm() {
                   aria-invalid={!!err('consent')}
                   aria-describedby={err('consent') ? 'sub-consent-error' : undefined}
                 />
-                The information is public, accurate to my knowledge, and MedConf may edit or decline it. See our{' '}
+                The information is public, accurate to my knowledge, and {SITE_NAME} may edit or decline it. See our{' '}
                 <Link href="/terms" target="_blank" className="underline underline-offset-2">Terms</Link> and{' '}
                 <Link href="/privacy" target="_blank" className="underline underline-offset-2">Privacy Policy</Link>.
               </label>

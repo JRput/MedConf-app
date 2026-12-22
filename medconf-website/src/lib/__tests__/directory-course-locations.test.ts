@@ -86,3 +86,10 @@ describe('directory view-model for course hubs', () => {
     expect(eventHref(3)).toBe('/conferences/3')
   })
 })
+
+describe('createdAt on the view model', () => {
+  it('carries the view row created_at, or null when empty', () => {
+    expect(directoryEventFromRow(baseRow({ created_at: '2026-12-18T09:30:00+00:00' })).createdAt).toBe('2026-12-18T09:30:00+00:00')
+    expect(directoryEventFromRow(baseRow({ created_at: '' })).createdAt).toBeNull()
+  })
+})

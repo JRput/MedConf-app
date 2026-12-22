@@ -115,7 +115,7 @@ function Row({ row, edits, onEdit, hasEnrichment }: { row: FieldRow; edits: Edit
           </div>
           {row.fromEnrichment && (
             <div className="flex shrink-0 flex-col items-end gap-1">
-              <Badge variant="info">From organiser site</Badge>
+              <Badge variant="info" caps={false}>From organiser site</Badge>
               <Button type="button" variant="ghost" size="xs" onClick={() => onEdit(row.field, row.final)}>
                 Keep
               </Button>

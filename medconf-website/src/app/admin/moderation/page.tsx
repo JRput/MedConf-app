@@ -1,8 +1,10 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { useState } from 'react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { QueueTable } from '@/components/moderation/QueueTable'
 import { StatusTabs } from '@/components/moderation/StatusTabs'
 import { Button } from '@/components/ui/button'
@@ -24,7 +26,7 @@ export default function ModerationQueuePage() {
   if (!isAdmin) {
     return (
       <AccountContainer className="max-w-[640px]">
-        <AccountEmptyState title="Admins only" description="This area is for MedConf moderators. If you should have access, ask the site owner to flag your account." />
+        <AccountEmptyState title="Admins only" description={`This area is for ${SITE_NAME} moderators. If you should have access, ask the site owner to flag your account.`} />
       </AccountContainer>
     )
   }
@@ -37,9 +39,9 @@ function Queue() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Moderation"
-        subtitle="Review community submissions before they appear on MedConf."
+        subtitle={`Review community submissions before they appear on ${SITE_NAME}.`}
         action={
           <div className="flex shrink-0 items-center gap-2">
             <Button variant="ghost" size="sm" asChild>

@@ -11,7 +11,7 @@ import { allLandingPages, landingHasMinimum } from '@/lib/landing'
 
 export const revalidate = 3600
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://medconf.vercel.app'
+const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.medi-con.co.uk'
 const CAP = 5000
 const CHUNK = 1000
 /** Landing-page checks run this many at a time; each reads at most 3 rows. */

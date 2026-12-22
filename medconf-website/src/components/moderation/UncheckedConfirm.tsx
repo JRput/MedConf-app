@@ -28,7 +28,7 @@ export function UncheckedConfirm({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-4 bg-surface p-5 sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle className="type-h3 text-fg-strong">{verb} an unchecked link?</DialogTitle>
+          <DialogTitle className="type-title-sm text-fg-strong">{verb} an unchecked link?</DialogTitle>
           <DialogDescription className="type-small text-fg-muted">
             {reason ? `${reason} ` : ''}This organiser link has not been safety-checked yet. The next automatic check runs within 6 hours. {verb === 'Merge' ? 'Merging' : 'Approving'} now
             publishes it unchecked.

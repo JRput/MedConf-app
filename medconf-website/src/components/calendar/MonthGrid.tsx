@@ -299,7 +299,7 @@ function DayCellBox({
             // The today ring, not a filled today chip — a filled block competes
             // with the event chips for the eye at exactly the moment you are
             // trying to read them.
-            isToday && 'rounded-full ring-1 ring-brand font-semibold text-brand-text'
+            isToday && 'rounded-full ring-1 ring-clay font-semibold text-clay-text'
           )}
         >
           {cell.day}
@@ -356,7 +356,7 @@ function DayCellBox({
       onClick={() => onSelectDay(cell.iso)}
       className={cn(
         base,
-        'text-left transition-colors duration-150 hover:bg-surface-hover',
+        'text-left transition-colors duration-150 hover-fine:hover:bg-surface-hover',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none'
       )}
     >
@@ -393,7 +393,7 @@ function OverflowButton({
             // `w-fit`, not the full column: a full-width hover bar reads as a
             // selected day rather than a small "there is more here" control.
             'pointer-events-auto mx-px flex h-full w-fit items-center rounded-sm px-1.5 text-left type-mono-label',
-            'text-fg-muted transition-colors duration-150 hover:bg-surface-active hover:text-fg',
+            'text-fg-muted transition-colors duration-150 hover-fine:hover:bg-surface-active hover-fine:hover:text-fg',
             'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
           )}
           aria-label={`${count} more event${count === 1 ? '' : 's'} on ${label}`}

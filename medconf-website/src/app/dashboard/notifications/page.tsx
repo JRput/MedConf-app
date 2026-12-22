@@ -3,11 +3,17 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { AlertCircle, Check, ChevronLeft, Clock, Info, Loader2, MessageSquareText, ShieldCheck, Sparkles } from 'lucide-react'
+import { toast } from 'sonner'
+import { AlertCircle, Check, ChevronLeft, Clock, Info, MessageSquareText, ShieldCheck, Sparkles } from 'lucide-react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import type { NotificationItem } from '@/lib/types'
-import { AccountContainer, AccountPageHeader, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
+import { CountSuffix } from '@/components/dashboard/DashSection'
+import { FadeSwap } from '@/components/dashboard/FadeSwap'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { notificationHref, notificationSectionHref, notificationSectionTitle, parseNotificationSections } from '@/lib/notifications'
@@ -23,6 +29,8 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
+  // "Mark all as read": the unread dots fade out 30 ms apart before the rows turn read (id -> position among the unread).
+  const [clearing, setClearing] = useState<Map<string, number>>(new Map())
 
   useEffect(() => {
     if (!user) return
@@ -62,14 +70,41 @@ export default function NotificationsPage() {
   const markAllRead = async () => {
     if (!user || unreadCount === 0) return
     const now = new Date().toISOString()
-    await supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null)
-    setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
+    const unreadIds = items.filter((n) => !n.read_at).map((n) => n.id)
+    setClearing(new Map(unreadIds.map((id, i) => [id, i])))
+    // The write and the fade run together; the rows switch to "read" once both are done (stagger capped at 10 steps).
+    const fadeMs = Math.min(unreadIds.length, 10) * 30 + 200
+    try {
+      const [{ error }] = await Promise.all([
+        supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null),
+        new Promise((resolve) => setTimeout(resolve, fadeMs)),
+      ])
+      if (error) throw error
+      setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })))
+    } catch {
+      // The write failed: the rows were never marked, so show them as unread again and say so.
+      toast.error('Could not mark notifications as read. Try again.')
+    } finally {
+      setClearing(new Map())
+    }
   }
 
   if (loading) {
     return (
-      <AccountContainer className="flex items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-fg-subtle" />
+      <AccountContainer className="max-w-[720px]" >
+        <Skeleton className="mb-6 h-5 w-36" />
+        <Skeleton className="h-9 w-56" />
+        <div className="mt-8 space-y-px overflow-hidden rounded-lg border border-border" aria-busy="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-3.5 bg-surface px-4 py-3.5">
+              <Skeleton className="size-[18px] shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-3/5" />
+                <Skeleton className="h-3 w-2/5" />
+              </div>
+            </div>
+          ))}
+        </div>
       </AccountContainer>
     )
   }
@@ -81,10 +116,12 @@ export default function NotificationsPage() {
         Back to dashboard
       </Link>
 
-      <AccountPageHeader
+      <PageHeading
         title="Notifications"
-        subtitle={items.length === 0 ? 'You have no notifications yet.' : `${unreadCount} unread of ${items.length}`}
+        suffix={items.length === 0 ? undefined : <><CountSuffix count={unreadCount} noun="unread" /> of {items.length}</>}
+        subtitle={items.length === 0 ? 'You have no notifications yet.' : undefined}
       />
+      <FadeSwap loading={false}>
 
       {loadError ? (
         <AccountEmptyState
@@ -92,9 +129,11 @@ export default function NotificationsPage() {
           description="Please refresh the page. If it keeps happening, try again later."
         />
       ) : items.length === 0 ? (
-        <AccountEmptyState
+        <EmptyState
+          art="list"
+          caption="All quiet"
           title="No notifications yet"
-          description="Save events you care about and you'll see reminders and specialty alerts here."
+          description="Save events you care about and reminders and specialty alerts show up here."
         />
       ) : (
         <div className="overflow-hidden rounded-lg border border-border bg-surface">
@@ -104,7 +143,7 @@ export default function NotificationsPage() {
               <FilterTab label={`Unread (${unreadCount})`} active={filter === 'unread'} onClick={() => setFilter('unread')} />
             </div>
             {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={markAllRead}>
+              <Button variant="ghost" size="sm" className="max-lg:h-11" onClick={markAllRead} disabled={clearing.size > 0}>
                 <Check className="size-3.5" />
                 Mark all as read
               </Button>
@@ -113,15 +152,21 @@ export default function NotificationsPage() {
 
           <div>
             {visible.length === 0 ? (
-              <p className="py-10 text-center type-small text-fg-muted">
-                {filter === 'unread' ? 'No unread notifications' : 'No notifications match'}
-              </p>
+              <EmptyState
+                art="search"
+                className="rounded-none border-0"
+                title={filter === 'unread' ? 'No unread notifications' : 'No notifications match'}
+                description={filter === 'unread' ? 'Everything is read. New alerts appear here.' : undefined}
+              />
             ) : (
-              visible.map((n) => <Row key={n.id} item={n} liveEvents={liveEvents} onClick={() => markAsRead(n.id)} />)
+              visible.map((n) => (
+                <Row key={n.id} item={n} liveEvents={liveEvents} clearingIndex={clearing.get(n.id)} onClick={() => markAsRead(n.id)} />
+              ))
             )}
           </div>
         </div>
       )}
+      </FadeSwap>
     </AccountContainer>
   )
 }
@@ -131,8 +176,8 @@ function FilterTab({ label, active, onClick }: { label: string; active: boolean;
     <button
       onClick={onClick}
       className={cn(
-        'min-h-11 rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150 lg:min-h-0',
-        active ? 'bg-surface-muted text-fg' : 'text-fg-muted hover:text-fg'
+        'press min-h-11 rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition-colors duration-150 lg:min-h-0',
+        active ? 'bg-surface-muted text-fg' : 'text-fg-muted hover-fine:hover:text-fg'
       )}
     >
       {label}
@@ -150,7 +195,7 @@ const TYPE_STYLE = {
   source_health: { icon: ShieldCheck, color: 'text-warn-text' },
 } as const
 
-function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEvents: Map<number, LiveEvent>; onClick: () => void }) {
+function Row({ item, liveEvents, clearingIndex, onClick }: { item: DisplayNotification; liveEvents: Map<number, LiveEvent>; clearingIndex?: number; onClick: () => void }) {
   const unread = !item.read_at
   const style = TYPE_STYLE[item.type] ?? TYPE_STYLE.system
   const Icon = style.icon
@@ -165,14 +210,16 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
     <div
       className={cn(
         'relative flex gap-3.5 border-b border-border-subtle px-4 py-3.5 last:border-b-0',
-        'transition-colors duration-150 hover:bg-surface-hover',
-        unread && 'bg-brand-subtle'
+        'transition-[background-color,transform] duration-150 ease-(--ease-out) hover-fine:hover:bg-surface-hover active:bg-surface-active',
+        // a very small press on the whole row (same 0.995 as the directory row), none under reduced motion
+        'active:scale-[0.995] motion-reduce:active:scale-100',
+        unread && clearingIndex === undefined && 'bg-brand-subtle'
       )}
     >
       <Icon className={cn('mt-0.5 size-[18px] shrink-0', unread ? style.color : 'text-fg-subtle')} aria-hidden />
       <div className="min-w-0 flex-1">
         <Link href={href} onClick={onClick} className="block rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-lg:after:absolute max-lg:after:inset-0 max-lg:after:content-['']">
-          <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-medium text-fg-strong' : 'text-fg')}>{displayTitle(item)}</p>
+          <p className={cn('text-[0.875rem] leading-snug', unread ? 'font-semibold text-fg-strong' : 'font-medium text-fg')}>{displayTitle(item)}</p>
         </Link>
         {sections.length > 1 && (
           <ul className="mt-1 space-y-0.5" aria-label="Sections">
@@ -207,7 +254,13 @@ function Row({ item, liveEvents, onClick }: { item: DisplayNotification; liveEve
         )}
         <p className="mt-1 type-caption text-fg-subtle">{absoluteTime(item.created_at)}</p>
       </div>
-      {unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
+      {unread && (
+        <span
+          className={cn('mt-1.5 size-2 shrink-0 rounded-full bg-brand transition-opacity duration-200 ease-(--ease-out)', clearingIndex !== undefined && 'opacity-0')}
+          style={clearingIndex !== undefined ? { transitionDelay: `${Math.min(clearingIndex, 10) * 30}ms` } : undefined}
+          aria-label="Unread"
+        />
+      )}
     </div>
   )
 }

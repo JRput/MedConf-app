@@ -503,6 +503,21 @@ def matrix_tiers(html: str, *, section_default: str = "Registration", currency: 
     return dedupe_tiers(tiers)
 
 
+def _unwrap_redirect(href: str) -> str:
+    """A link pasted from an e-mail ('https://www.google.com/url?q=<real link>&source=gmail…', flag 2026-12-18,
+    #3317) is stored as the real link it points to."""
+    try:
+        from urllib.parse import urlparse, parse_qs
+        u = urlparse(href or "")
+        if re.match(r"(?i)^(?:www\.)?google\.[a-z.]+$", u.netloc or "") and u.path == "/url":
+            q = (parse_qs(u.query).get("q") or parse_qs(u.query).get("url") or [None])[0]
+            if q and re.match(r"(?i)^https?://", q):
+                return q
+    except Exception:  # noqa: BLE001
+        pass
+    return href
+
+
 def find_registration_link(html: str, base_url: str) -> Optional[str]:
     """First 'Register' / 'Book online' style link (organiser_url candidate)."""
     for m in re.finditer(r'(?is)<a\b([^>]*)>(.*?)</a>', html or ""):
@@ -511,7 +526,7 @@ def find_registration_link(html: str, base_url: str) -> Optional[str]:
         tm = re.search(r'title="([^"]*)"', attrs)
         if not hm:
             continue
-        href = html_lib.unescape(hm.group(1))
+        href = _unwrap_redirect(html_lib.unescape(hm.group(1)))
         if re.match(r"(?i)(?:mailto:|tel:|javascript:)", href) or "/add" == href[-4:]:
             continue
         label = f"{inner} {tm.group(1) if tm else ''}"
@@ -613,6 +628,12 @@ def ticket_tiers(html: str, *, currency: str = "GBP") -> List[Dict[str, Any]]:
     return dedupe_tiers(tiers)
 
 
+_GENERIC_FEE_LABEL_RE = re.compile(r"(?i)^(?:course\s+|registration\s+)?(?:fees?|price|cost|registration)$")
+# '£90 trainees', '£45 for medical students' up to the next '/', ',', ';', 'and £', '(' or the line end
+_AMOUNT_FOR_RE = re.compile(
+    r"£\s*([\d,]+(?:\.\d+)?)\s+(?:for\s+|per\s+)?([A-Za-z][A-Za-z \-&']{2,40}?)\s*(?=/|,|;|\(|\band\s+£|$)")
+
+
 def rate_line_tiers(text: str, default_year: Optional[int] = None) -> List[Dict[str, Any]]:
     """Prose fee lines: 'Early-bird rate: £310 (until midnight on 27 September)', 'Standard rate: £395 (from 28 September)'."""
     tiers: List[Dict[str, Any]] = []
@@ -621,6 +642,15 @@ def rate_line_tiers(text: str, default_year: Optional[int] = None) -> List[Dict[
         if not m or re.search(r"(?i)deposit|purchase order|membership|per annum", m.group(1)):
             continue
         label = re.sub(r"(?i)\s+rate$", "", m.group(1)).strip()
+        if _GENERIC_FEE_LABEL_RE.match(label):
+            # 'Fee: £90 trainees / £45 medical students' (flag 2026-12-18, #3317): one tier per amount, named by
+            # the words after it; the generic 'Fee' label alone kept £90 and lost the £45
+            pairs = _AMOUNT_FOR_RE.findall(line[m.start(2) - 1:])
+            if pairs and all(cat.strip() for _, cat in pairs):
+                for amt, cat in pairs:
+                    tiers.append(make_tier(f"Registration · {cat.strip()[:1].upper()}{cat.strip()[1:]}",
+                                           float(amt.replace(",", ""))))
+                continue
         early = bool(re.search(r"(?i)early", label))
         deadline = None
         if early and m.group(3) and re.search(r"(?i)until|before|by", m.group(3)):

@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -17,7 +18,7 @@ export function CommunityTag({ className }: { className?: string }) {
           </Badge>
         </span>
       </TooltipTrigger>
-      <TooltipContent>Added by MedConf members · reviewed by moderators</TooltipContent>
+      <TooltipContent>Added by {SITE_NAME} members · reviewed by moderators</TooltipContent>
     </Tooltip>
   )
 }

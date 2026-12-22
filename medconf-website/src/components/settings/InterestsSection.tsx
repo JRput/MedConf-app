@@ -4,8 +4,9 @@
 // load and save, so a database without these columns yet cannot break the profile form above it.
 
 import * as React from 'react'
-import { Check, Loader2, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SaveButton, useSavedFlash } from './SaveButton'
 import { HomeRegionField, selectClass } from '@/components/account/HomeRegionField'
 import { createSupabaseClient } from '@/lib/supabase'
 import {
@@ -29,6 +30,7 @@ export function InterestsView({
   saving,
   saveError,
   saved,
+  savedFlash = false,
   onHome,
   onExtras,
   onSave,
@@ -42,6 +44,8 @@ export function InterestsView({
   saving: boolean
   saveError: string | null
   saved: boolean
+  /** True for 2 s after a successful save: drives the button's Saved morph. */
+  savedFlash?: boolean
   onHome: (h: HomePlace) => void
   onExtras: (e: string[]) => void
   onSave: () => void
@@ -137,10 +141,7 @@ export function InterestsView({
                 Saved.
               </p>
             )}
-            <Button onClick={onSave} disabled={saving}>
-              {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-              {saving ? 'Saving…' : 'Save interests'}
-            </Button>
+            <SaveButton onClick={onSave} saving={saving} saved={savedFlash} label="Save interests" />
           </div>
         </>
       )}
@@ -158,6 +159,7 @@ export function InterestsSection({ userId, primarySpecialty }: { userId: string;
   const [saveError, setSaveError] = React.useState<string | null>(null)
   const [saved, setSaved] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
+  const [savedFlash, flashSaved] = useSavedFlash()
 
   React.useEffect(() => {
     let live = true
@@ -192,6 +194,7 @@ export function InterestsSection({ userId, primarySpecialty }: { userId: string;
     }
     setExtras(shown)
     setSaved(true)
+    flashSaved()
   }
 
   return (
@@ -204,6 +207,7 @@ export function InterestsSection({ userId, primarySpecialty }: { userId: string;
       saving={saving}
       saveError={saveError}
       saved={saved}
+      savedFlash={savedFlash}
       onHome={(h) => {
         setHome(h)
         setSaved(false)

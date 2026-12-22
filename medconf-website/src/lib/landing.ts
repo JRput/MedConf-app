@@ -16,6 +16,7 @@
 // its empty state with noindex; any other error = 'error' -> the page throws so ISR keeps the last good copy.
 // Logs carry the error code only, never data.
 
+import { SITE_NAME } from '@/lib/site'
 import { cache } from 'react'
 import { expandSpecialtyFilter } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS, canonicalSpecialty, type SpecialtyParent } from '@/lib/taxonomy/specialties'
@@ -355,9 +356,9 @@ export function landingStats(events: LandingEvent[]): LandingStats {
 export function landingIntro(subject: string, stats: LandingStats, kind: LandingKind, total: number = stats.total): string {
   if (total === 0) return ''
   if (total > stats.total) {
-    return `MedConf lists ${plural(total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months. The next ${stats.total.toLocaleString('en-GB')} are listed below.`
+    return `${SITE_NAME} lists ${plural(total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months. The next ${stats.total.toLocaleString('en-GB')} are listed below.`
   }
-  const head = `MedConf lists ${plural(stats.total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months`
+  const head = `${SITE_NAME} lists ${plural(stats.total, 'upcoming event', 'upcoming events')} ${subject} starting in the next 12 months`
   const types = (['conference', 'course', 'workshop', 'degree'] as EventType[])
     .filter((t) => stats.byType[t])
     .map((t) => plural(stats.byType[t]!, TYPE_WORDS[t][0], TYPE_WORDS[t][1]))
@@ -492,7 +493,7 @@ export function buildLandingModel(input: {
   const hidden = count > LANDING_SHOWN ? count - LANDING_SHOWN : 0
   const lead =
     count === 0
-      ? `Upcoming ${input.describe} conferences, courses and CPD events on MedConf`
+      ? `Upcoming ${input.describe} conferences, courses and CPD events on ${SITE_NAME}`
       : `${count.toLocaleString('en-GB')} upcoming ${input.describe} ${count === 1 ? 'event' : 'conferences, courses and CPD events'} in the next 12 months, with dates and places`
   const description = `${lead}. ${LANDING_CTA_TEXT}.`
   const pageUrl = `${input.siteUrl.replace(/\/+$/, '')}${path}`
@@ -502,7 +503,7 @@ export function buildLandingModel(input: {
     years,
     heading,
     intro,
-    title: `${heading} — MedConf`,
+    title: `${heading} — ${SITE_NAME}`,
     description,
     index: count >= LANDING_INDEX_MIN,
     total: count,

@@ -5,6 +5,7 @@ import { ReflectionBox, saveStateLabel } from '@/components/cpd/ReflectionBox'
 import { TotalsPanel } from '@/components/cpd/TotalsPanel'
 import { computeTotals } from '@/lib/cpd/totals'
 import type { CpdEntry } from '@/lib/cpd/types'
+import { SITE_NAME } from '@/lib/site'
 
 function entry(over: Partial<CpdEntry> = {}): CpdEntry {
   return {
@@ -32,10 +33,10 @@ describe('needs-points prompt (D2)', () => {
 })
 
 describe('snapshot without a link (D11)', () => {
-  it('shows the stored title and "Not on MedConf" without a link', () => {
+  it('shows the stored title and the not-on-site badge without a link', () => {
     const html = renderToStaticMarkup(<ul><EntryCard entry={entry()} onPatch={vi.fn()} onDelete={vi.fn()} /></ul>)
     expect(html).toContain('Teaching day')
-    expect(html).toContain('Not on MedConf')
+    expect(html).toContain(`Not on ${SITE_NAME}`)
     expect(html).not.toContain('href="/conferences/')
   })
 })

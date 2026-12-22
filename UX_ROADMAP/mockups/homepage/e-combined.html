@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-bg="linen" data-font="1" data-motion="full" data-hero="globe" data-bd="graticule">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCon homepage mockup E: Combined</title>
+<!-- Planning mockup only (ticket homepage-HE, plan HOMEPAGE_HERO_PLAN.md §11). Combines mockup A (split hero, route globe,
+     outline/solid marquee, ink "Closing soon" band, dotted follow tile), C (How it works route line) and D (live demo panel).
+     Tokens: today's globals.css set (via kinetic-mockups.html) with C/D black for dark and the Linen light background.
+     Fonts load from Google Fonts here; the real site self-hosts them. Everything inside a demo or tile is example data,
+     labelled "Example". No storage, no tracking. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bebas+Neue&family=Figtree:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add("js");
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.dataset.motion = "reduce";
+  })();
+</script>
+<style>
+/* ===== Tokens: light, "Today" background (globals.css) ===== */
+:root{
+  --n-0:#ffffff;--n-25:#fcfbf8;--n-50:#f8f6f2;--n-100:#f1eee8;--n-200:#e5e1d8;--n-300:#d3cec2;--n-400:#a9a396;--n-500:#6f695d;--n-600:#5f5a50;--n-700:#46423a;--n-800:#302d27;--n-900:#1f1d19;--n-950:#121110;
+  --bg:var(--n-25);--surface:var(--n-0);--surface-muted:var(--n-50);--surface-sunken:var(--n-100);
+  --fg:var(--n-900);--fg-strong:var(--n-950);--fg-muted:var(--n-600);
+  --border:var(--n-200);--border-strong:var(--n-300);--border-subtle:var(--n-100);
+  --brand:#0f766e;--brand-press:#0c5e58;--brand-text:#0c5e58;--brand-subtle:#e6f2f0;--brand-border:#a8d3cd;
+  --ok-text:#1E7A36;
+  --warn-text:#744c05;--warn-subtle:#f9f0dc;--danger-text:#912018;--danger-subtle:#fbeae8;
+  --conf-text:#1f3d63;--conf-subtle:#e8eef6;--course-text:#5b3f91;--course-subtle:#efeafa;--work-text:#8a5312;--work-subtle:#f9efe2;
+  --hi-text:#A8461F;--hi-fill:#B4532A;--hi-subtle:#fbede6;           /* clay: highlights only, never deadlines */
+  --accent:#0f766e;                                                  /* the one accent phrase per headline */
+  --ink:#121110;--ink-fg:#efece5;--ink-muted:#a8a294;--ink-border:#2a2724;--ink-surface:#1b1a17;
+  --toast-bg:#1f1d19;--toast-fg:#fcfbf8;
+  --focus:#0c5e58;
+  --sh-md:0 8px 24px -8px rgba(60,45,20,.18),0 2px 6px rgba(60,45,20,.06);
+  --sh-win:0 30px 60px -30px rgba(60,45,20,.35),0 10px 24px -12px rgba(60,45,20,.16);
+  --ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --f-sans:'Inter',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;--f-brand:'Figtree',system-ui,sans-serif;
+  --hdr:64px;--r-card:16px;--r-inner:10px;
+  /* How it works: scroll length per stop on the sticky stage */
+  --seg:40svh;--dwell:12svh;
+  /* globe */
+  --g-land:#0f766e;--g-arc:#0f766e;--g-head:#121110;--g-hub:#A8461F;--g-label:#5f5a50;--g-edge:rgb(31 29 25 / .10);--g-boost:1;
+}
+/* ===== Light background options (mockup control "Light background") ===== */
+html[data-theme="light"][data-bg="linen"]{
+  --bg:#F6F1E7;--surface:#FBF8F2;--surface-muted:#EFE9DD;--surface-sunken:#EAE3D5;
+  --border:#E0D8C8;--border-strong:#CBC1AD;--border-subtle:#EAE3D5;
+  --brand-subtle:#E2EEE8;--warn-subtle:#F4E9D0;--danger-subtle:#F6E3DD;--hi-subtle:#F6E5DA;
+  --ok-text:#1a6b30;                                                 /* AA on every surface the ok text sits on */
+  --toast-fg:#F6F1E7;
+}
+html[data-theme="light"][data-bg="parchment"]{
+  --bg:#F2ECE0;--surface:#F9F5ED;--surface-muted:#EBE4D6;--surface-sunken:#E5DDCD;
+  --border:#DCD3C1;--border-strong:#C6BBA5;--border-subtle:#E5DDCD;
+  --brand-subtle:#DEEBE4;--warn-subtle:#F0E4C9;--danger-subtle:#F3DED6;--hi-subtle:#F3E1D4;
+  --warn-text:#6a4504;                                               /* darker amber so warn text stays well above 4.5:1 */
+  --ok-text:#17622b;
+  --toast-fg:#F2ECE0;
+}
+/* ===== Tokens: dark = C/D black (A's warm grey #242220 dropped) ===== */
+[data-theme="dark"]{
+  --n-0:#0e0d0c;--n-25:#131211;--n-50:#191816;--n-100:#201e1b;--n-200:#2a2724;--n-300:#38352f;--n-400:#55514a;--n-500:#938d7b;--n-600:#a8a294;--n-700:#c9c3b6;--n-800:#e0dbd1;--n-900:#efece5;--n-950:#faf8f4;
+  --bg:#131211;--surface:#191816;--surface-muted:#201e1b;--surface-sunken:#0e0d0c;
+  --border:rgb(238 232 220 / .11);--border-strong:rgb(238 232 220 / .20);--border-subtle:rgb(238 232 220 / .06);
+  --brand:#0f7d74;--brand-press:#149086;--brand-text:#67bdb2;--brand-subtle:rgb(45 190 175 / .13);--brand-border:rgb(45 190 175 / .32);
+  --ok-text:#7CCB8A;
+  --warn-text:#d9a851;--warn-subtle:rgb(220 165 70 / .13);--danger-text:#ec8b81;--danger-subtle:rgb(230 120 105 / .14);
+  --conf-text:#9db7d6;--conf-subtle:rgb(140 175 215 / .14);--course-text:#b9a4e2;--course-subtle:rgb(170 145 225 / .15);--work-text:#d9a469;--work-subtle:rgb(215 160 100 / .14);
+  --hi-text:#E58A5F;--hi-fill:#C8653A;--hi-subtle:rgb(229 138 95 / .14);
+  --accent:#67bdb2;
+  --ink:#0a0908;--ink-border:#25231f;--ink-surface:#151412;
+  --toast-bg:#efece5;--toast-fg:#131211;
+  --focus:#67bdb2;
+  --sh-md:0 12px 32px -10px rgba(0,0,0,.7);--sh-win:0 30px 60px -30px rgba(0,0,0,.8);
+  --g-land:#86d4c9;--g-arc:#86d4c9;--g-head:#faf8f4;--g-hub:#E58A5F;--g-label:#a8a294;--g-edge:rgb(239 236 229 / .16);--g-boost:1.45;
+}
+/* Ink bands keep the dark token set in both themes */
+.band-ink{
+  --bg:var(--ink);--surface:var(--ink-surface);--surface-muted:#1f1d1a;--fg:var(--ink-fg);--fg-strong:#faf8f4;--fg-muted:var(--ink-muted);
+  --border:rgb(238 232 220 / .12);--border-strong:rgb(238 232 220 / .22);
+  --brand:#0f7d74;--brand-press:#149086;--brand-text:#67bdb2;--brand-subtle:rgb(45 190 175 / .13);--brand-border:rgb(45 190 175 / .32);
+  --warn-text:#d9a851;--danger-text:#ec8b81;--hi-text:#E58A5F;--hi-subtle:rgb(229 138 95 / .14);--accent:#67bdb2;--focus:#67bdb2;
+  background:var(--bg);color:var(--fg);
+}
+/* Dark page #131211 and ink #0a0908 sit close: a hairline keeps each ink band readable as a band */
+[data-theme="dark"] .band-ink{border-block:1px solid rgb(238 232 220 / .09)}
+.band-paper{background:var(--bg);color:var(--fg)}
+
+/* ===== Display font toggle (1 Figtree 800 today · 2 Bebas Neue · 3 Barlow Condensed 700) ===== */
+html[data-font="1"]{--f-display:'Figtree',system-ui,sans-serif;--dw:800;--dk:.64;--dtrack:-.025em;--dlh:.94}
+html[data-font="2"]{--f-display:'Bebas Neue','Arial Narrow',sans-serif;--dw:400;--dk:1;--dtrack:.006em;--dlh:.88}
+html[data-font="3"]{--f-display:'Barlow Condensed','Arial Narrow',sans-serif;--dw:700;--dk:.86;--dtrack:-.008em;--dlh:.9}
+.disp{font-family:var(--f-display);font-weight:var(--dw);letter-spacing:var(--dtrack);line-height:var(--dlh);text-transform:uppercase}
+
+/* ===== Base ===== */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 12px)}
+html[data-motion="full"]{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--f-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block;flex:none}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.mono{font-family:var(--f-mono)}
+.wrap{width:100%;max-width:1440px;margin:0 auto;padding-inline:clamp(20px,3.4vw,48px)}
+.acc{color:var(--accent);white-space:nowrap}
+.ex{font:500 10.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--brand);color:#fff;padding:12px 16px;border-radius:999px;font-weight:600}
+.skip:focus{top:12px}
+
+/* ===== Shape rule: buttons, chips and badges are pills; cards 16 px; panels inside cards 10 px ===== */
+.btn,.btn-out{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;font:600 15px/1 var(--f-sans);white-space:nowrap;transition:transform 160ms var(--ease-out),background-color 160ms ease,border-color 160ms ease}
+.btn{background:var(--brand);color:#fff}
+.btn-out{border:1px solid var(--border-strong);color:var(--fg)}
+.btn.lg,.btn-out.lg{min-height:52px;padding:0 26px;font-size:16px}
+.btn svg{width:18px;height:18px;transition:transform 200ms var(--ease-out)}
+.btn:active,.btn-out:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--brand-press)}
+  .btn:hover svg{transform:translateX(3px)}
+  .btn-out:hover{border-color:var(--fg-muted)}
+}
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:999px;font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.b-danger{color:var(--danger-text);background:var(--danger-subtle)}
+.b-warn{color:var(--warn-text);background:var(--warn-subtle)}
+.b-conf{color:var(--conf-text);background:var(--conf-subtle)}.b-course{color:var(--course-text);background:var(--course-subtle)}.b-work{color:var(--work-text);background:var(--work-subtle)}
+/* clay = outline badge, so it never reads like the filled amber deadline badge */
+.b-hi{color:var(--hi-text);background:transparent;box-shadow:inset 0 0 0 1px currentColor}
+.b-new{color:var(--brand-text);background:var(--brand-subtle)}
+.b-ex{color:var(--fg-muted);background:transparent;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.mini{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:500 14px var(--f-sans);white-space:nowrap;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease}
+.mini .icon{width:16px;height:16px}
+.mini:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.mini:hover{border-color:var(--fg-muted)}}
+
+/* ===== Header (today's MediCon header, signed out) ===== */
+.hdr{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--border)}
+.hdr-in{height:var(--hdr);display:flex;align-items:center;gap:28px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 18px/1 var(--f-brand);letter-spacing:-.01em;min-height:44px}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;font:700 13px/1 var(--f-brand);font-style:normal}
+.nav{display:flex;gap:4px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;font-weight:500;font-size:15px;color:var(--fg-muted);transition:color 160ms ease}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--fg-muted);transition:transform 160ms var(--ease-out),color 160ms ease}
+.icon-btn .icon{width:20px;height:20px}
+.icon-btn:active{transform:scale(.97)}
+.link-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;font-size:15px}
+@media (hover:hover) and (pointer:fine){.nav a:hover,.icon-btn:hover{color:var(--fg)}}
+[data-theme="dark"] .i-moon,:root:not([data-theme="dark"]) .i-sun{display:none}
+/* header menu (below 860 px): icon button + a simple sheet */
+.menu-btn{display:none}
+.sheet{position:absolute;left:0;right:0;top:100%;z-index:39;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:var(--sh-md);padding:8px clamp(20px,3.4vw,48px) 16px;
+  transform-origin:top center;opacity:1;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
+.sheet[hidden]{display:block;visibility:hidden;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms}
+.sheet a{display:flex;align-items:center;min-height:48px;font-weight:500;font-size:16px;border-bottom:1px solid var(--border-subtle)}
+.sheet a.btn{margin-top:12px;border-bottom:0;justify-content:center;font-weight:600}
+html[data-motion="reduce"] .sheet,html[data-motion="reduce"] .sheet[hidden]{transform:none}
+
+/* ===== 1 · Hero: A's split hero (headline left, route globe right) ===== */
+.hero{position:relative;overflow:hidden;min-height:calc(100svh - var(--hdr) - 1px);display:flex;flex-direction:column}
+/* Hero backdrop (mockup control): none, graticule or coordinates. Static, no animation, no glow. */
+.grat,.coords{display:none}
+html[data-bd="graticule"] .grat{display:block}
+html[data-bd="coordinates"] .coords{display:block}
+.grat{position:absolute;left:50%;top:50%;width:2800px;height:2800px;translate:-50% -50%;pointer-events:none;z-index:0;
+  -webkit-mask-image:radial-gradient(closest-side,#000 36%,transparent 62%);mask-image:radial-gradient(closest-side,#000 36%,transparent 62%)}
+.grat path{fill:none;stroke:var(--brand);stroke-opacity:.09;stroke-width:1.2;vector-effect:non-scaling-stroke}
+[data-theme="dark"] .grat path{stroke:var(--brand-text);stroke-opacity:.08}
+.globe{z-index:1}
+.coords{position:absolute;right:0;bottom:-6px;z-index:1;padding-top:8px;border-top:1px solid var(--border-strong);font:500 11px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);white-space:nowrap;pointer-events:none}
+@media (max-width:767px){.grat,.coords{display:none!important}}
+.hero-grid{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(16px,3vw,48px);align-items:center;padding-block:clamp(28px,6vh,72px) 104px}
+.hl{font-size:calc(clamp(52px,8.1vw,132px) * var(--dk));text-wrap:balance;color:var(--fg-strong)}
+.hl .w{display:inline-block}
+.sub{margin-top:clamp(18px,3vh,28px);max-width:44ch;font-size:clamp(16px,1.25vw,19px);line-height:1.5;color:var(--fg-muted)}
+.ctas{margin-top:clamp(22px,3.6vh,36px);display:flex;flex-wrap:wrap;gap:12px}
+.hero-vis{position:relative;min-width:0;display:flex;justify-content:flex-end}
+.globe{position:relative;width:100%;max-width:620px;aspect-ratio:1;max-height:calc(100svh - var(--hdr) - 150px);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.globe[data-dragging]{cursor:grabbing}
+.globe canvas{position:absolute;inset:0;width:100%;height:100%}
+.gtip{position:absolute;left:0;top:0;pointer-events:none;margin:-34px 0 0 10px;padding:6px 10px;border-radius:999px;background:var(--fg);color:var(--bg);font:500 12px/1 var(--f-mono);letter-spacing:.04em;white-space:nowrap}
+.gtitle{position:absolute;left:0;top:4px;font:500 12px/1.4 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);pointer-events:none}
+.hero-demo{display:none;width:100%;flex-direction:column;gap:12px}
+html.js[data-hero="demo"] .globe{display:none}
+html.js[data-hero="demo"] .hero-demo{display:flex}
+html.js[data-hero="demo"] .hero-grid{grid-template-columns:minmax(0,11fr) minmax(0,13fr)}
+html.js[data-hero="demo"] .hl{font-size:calc(clamp(42px,6vw,100px) * var(--dk))}
+.meta{position:absolute;left:0;right:0;bottom:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;pointer-events:none}
+.meta>*{pointer-events:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 12px/1 var(--f-mono);letter-spacing:.06em;color:var(--fg-muted)}
+.chips li{display:inline-flex;align-items:center;gap:8px;min-height:24px}
+.chips li::before{content:"(";color:var(--border-strong)}
+.chips li::after{content:")";color:var(--border-strong)}
+.chips .live{color:var(--fg)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--brand-text)}
+.meta-r{display:flex;align-items:center;gap:20px}
+.pp{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;white-space:nowrap;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg);transition:transform 160ms var(--ease-out)}
+.pp:active{transform:scale(.97)}
+.pp{border-radius:999px;padding:0 12px}
+.pp[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.pp[aria-pressed="true"]::before{content:"\25A0" / "";margin-right:8px;font-size:9px}
+html[data-motion="reduce"] .pp,html:not(.js) .pp{display:none}
+.scroll{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--fg-muted)}
+.scroll .shaft{position:relative;width:1px;height:36px;background:var(--border-strong);overflow:hidden}
+.scroll .shaft::after{content:"";position:absolute;left:0;top:0;width:1px;height:12px;background:var(--fg)}
+
+/* Entrance: one stagger on load, <= 600 ms in total */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+html.js .hero .w{animation:rise 340ms var(--ease-out) both;animation-delay:calc(var(--i) * 30ms)}
+html.js .hero .sub{animation:rise 320ms var(--ease-out) 200ms both}
+html.js .hero .ctas{animation:rise 320ms var(--ease-out) 250ms both}
+html.js .hero .meta{animation:fade 300ms ease 300ms both}
+html.js .hero .hero-vis{animation:fade 420ms ease 120ms both}
+html.js[data-motion="reduce"] .hero .w,html.js[data-motion="reduce"] .hero .sub,html.js[data-motion="reduce"] .hero .ctas{animation-name:fade}
+@keyframes drip{from{transform:translateY(-12px)}to{transform:translateY(36px)}}
+@keyframes pulse{50%{opacity:.35}}
+html[data-motion="full"] .scroll .shaft::after{animation:drip 1.8s var(--ease-in-out) infinite}
+html[data-motion="full"] .chips .dot{animation:pulse 2.4s ease-in-out infinite}
+.paused .scroll .shaft::after,.paused .chips .dot,html[data-pp="1"] .scroll .shaft::after,html[data-pp="1"] .chips .dot{animation-play-state:paused!important}
+
+/* JS off: no canvas, so a plain static ring with the caption instead of an empty column */
+html:not(.js) .globe{display:grid;place-items:center;max-width:420px;border:1px solid var(--border-strong);border-radius:50%;padding:14%;text-align:center;font:500 13px/1.5 var(--f-mono);color:var(--fg-muted);cursor:auto}
+html:not(.js) .globe canvas,html:not(.js) .gtitle{display:none}
+html.js .gcap{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ===== 2 · Marquee band (A's outline / solid words on ink) ===== */
+.mq{position:relative;overflow:hidden}
+.mq-vp{overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
+.mq-track{display:flex;width:max-content}
+.mq-run{display:flex;align-items:center}
+.mq-run span{font-family:var(--f-display);font-weight:var(--dw);letter-spacing:var(--dtrack);line-height:1;text-transform:uppercase;font-size:calc(clamp(44px,6vw,92px) * var(--dk));padding-inline:.28em;white-space:nowrap}
+.mq-run .o{color:transparent;-webkit-text-stroke:1.4px var(--fg)}
+.mq-run .sep{color:var(--brand-text);font-size:clamp(22px,2.6vw,40px);padding-inline:.2em}
+@keyframes mq{to{transform:translateX(-50%)}}
+html[data-motion="full"] .mq-track{animation:mq 46s linear infinite}
+.mq.paused .mq-track,.mq.off .mq-track{animation-play-state:paused}
+.mq-pause{position:absolute;right:clamp(12px,2vw,24px);top:50%;transform:translateY(-50%);display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--bg);border:1px solid var(--border-strong);color:var(--fg);transition:transform 160ms var(--ease-out)}
+.mq-pause:active{transform:translateY(-50%) scale(.97)}
+.mq-pause .icon{width:16px;height:16px}
+.mq-pause .i-play{display:none}.mq.paused .mq-pause .i-play{display:block}.mq.paused .mq-pause .i-pause{display:none}
+/* Reduce motion (control or OS) and JS off: the words sit still and wrap */
+html[data-motion="reduce"] .mq-pause,html:not(.js) .mq-pause{display:none}
+html[data-motion="reduce"] .mq-track,html:not(.js) .mq-track{width:auto}
+html[data-motion="reduce"] .mq-run,html:not(.js) .mq-run{flex-wrap:wrap;row-gap:6px;padding-inline:clamp(20px,3.4vw,48px)}
+html[data-motion="reduce"] .mq-run + .mq-run,html:not(.js) .mq-run + .mq-run{display:none}
+
+/* ===== Sections ===== */
+.sec{padding-block:clamp(72px,10vw,140px)}
+.h2{font-size:calc(clamp(44px,6vw,96px) * var(--dk));color:var(--fg-strong);text-wrap:balance}
+.h3{font:600 clamp(20px,1.6vw,24px)/1.2 var(--f-sans);letter-spacing:-.01em}
+.lede{margin-top:16px;max-width:56ch;font-size:clamp(16px,1.25vw,19px);color:var(--fg-muted)}
+/* Scroll reveal (once): opacity + 10 px rise; Reduce motion keeps the fade only */
+/* Visible by default. JS adds .pre only to elements still below the fold, right before observing them. */
+html.js .rv{transition:opacity 400ms ease,transform 500ms var(--ease-out)}
+html.js .rv.pre{opacity:0;transform:translateY(10px)}
+html.js[data-motion="reduce"] .rv.pre{opacity:1;transform:none}
+@media print{html.js .rv.pre{opacity:1!important;transform:none!important}}
+
+/* ===== 3 · How it works: C's route line driving D's demo panel =====
+   Modes (set on #how by JS): "sticky" desktop + motion; "panel" desktop + Reduce motion; default "stacked"
+   (phones, tablets, JS off): a vertical line, each stop followed by its own static example frame. */
+.how-head{margin-bottom:clamp(36px,5vw,64px)}
+.route{--g:32px;--r:15px;display:grid;grid-template-columns:1fr;gap:44px;--seg-gap:44px}
+.stop{position:relative;padding-left:calc(var(--r) * 2 + 22px)}
+.seg{position:absolute;left:calc(var(--r) - 4px);top:var(--r);width:8px;height:calc(100% + var(--seg-gap));border-radius:4px;background:var(--border-strong);overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--brand);transform-origin:center top}
+.seg.plan{background:repeating-linear-gradient(180deg,var(--border-strong) 0 14px,transparent 14px 24px)}
+.seg.plan i{background:repeating-linear-gradient(180deg,var(--brand) 0 14px,transparent 14px 24px)}
+.stn{position:absolute;left:0;top:0;width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;background:var(--bg);border:3px solid var(--border-strong);z-index:1}
+.stn b{position:absolute;inset:3px;border-radius:50%;background:var(--brand);transition:opacity 250ms ease,transform 250ms var(--ease-out)}
+.stop:last-child .stn{border-style:dashed}
+.js .stop:not(.on) .stn b{opacity:0;transform:scale(.6)}
+.stop-h{margin:0}
+.stop-btn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:44px;padding:0;text-align:left;border-radius:8px}
+.stop .tt{transition:opacity 250ms ease}
+.js .stop:not(.on) .tt{opacity:.6}   /* only the title dims (>= 3:1 large text); number, text and badge stay full contrast */
+.stop .num{font:600 13px/1 var(--f-mono);letter-spacing:.1em;color:var(--fg-muted);transition:color 200ms ease}
+.stop .t{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:calc(clamp(34px,3.2vw,50px) * var(--dk) + 8px);color:var(--fg-strong)}
+.stop .t .badge{font-size:11px;letter-spacing:.06em}
+.stop .t::after{content:"";position:absolute;left:0;bottom:-6px;width:40px;height:2px;border-radius:2px;background:var(--brand);transform:scaleX(0);transform-origin:left center;transition:transform 260ms var(--ease-out)}
+.stop-btn[aria-current="step"] .t::after{transform:scaleX(1)}
+.stop-btn[aria-current="step"] .num{color:var(--brand-text)}
+@media (hover:hover) and (pointer:fine){.stop-btn:hover .num{color:var(--brand-text)}}
+.stop-btn:active{transform:scale(.98)}
+.stop p{margin-top:10px;color:var(--fg-muted);max-width:34ch}
+.stop p b{color:var(--fg);font-weight:600}
+.stop .fine{margin-top:8px;font-size:13.5px;max-width:36ch}
+/* horizontal line (sticky and panel modes) */
+.how.h-row .route{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g)}
+.how.h-row .stop{padding:calc(var(--r) * 2 + 18px) 0 0}
+.how.h-row .seg{left:var(--r);top:calc(var(--r) - 4px);width:calc(100% + var(--g));height:8px}
+.how.h-row .seg i{transform-origin:left center}
+.how.h-row .seg.plan{background:repeating-linear-gradient(90deg,var(--border-strong) 0 14px,transparent 14px 24px)}
+.how.h-row .seg.plan i{background:repeating-linear-gradient(90deg,var(--brand) 0 14px,transparent 14px 24px)}
+.how.h-row .stop p{max-width:30ch}
+.how.h-row .stop .t{font-size:calc(clamp(30px,2.9vw,44px) * var(--dk) + 6px)}
+.seg i{transition:transform 140ms linear,clip-path 140ms linear}
+html[data-motion="reduce"] .seg i{transition:none}
+/* sticky stage */
+.how-track{position:relative}
+.how-sn{position:absolute;left:0;width:1px;height:var(--seg);visibility:hidden;pointer-events:none;scroll-margin-top:calc(50svh - var(--hdr) - 18px)}
+.how:not([data-mode="sticky"]) .how-sn{display:none}
+.how[data-mode="sticky"] .how-track{height:calc(100svh - var(--hdr) + 4 * var(--seg) + var(--dwell))}
+.how[data-mode="sticky"] .how-stage{position:sticky;top:var(--hdr);height:calc(100svh - var(--hdr));display:flex;flex-direction:column;justify-content:safe center;gap:clamp(18px,3.2vh,40px);padding-block:14px}
+/* the panel takes whatever height the stage has left (capped), so line + panel always fit the viewport */
+.how[data-mode="sticky"] .how-live{flex:1 1 auto;min-height:0;max-height:530px}
+.how[data-mode="sticky"] .how-live .win{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.how[data-mode="sticky"] .how-live .wb{flex:1 1 auto;height:auto;min-height:250px}
+@media (max-height:820px){.how[data-mode="sticky"] .stop .fine{margin-top:4px;font-size:12.5px}.how[data-mode="sticky"] .stop p{margin-top:6px}}
+.how[data-mode="panel"] .how-stage{display:flex;flex-direction:column;gap:clamp(28px,4vh,48px)}
+[data-slot]{display:contents}
+.how-live{display:none}
+.how.h-row .how-live{display:flex;flex-direction:column;gap:10px;width:100%;max-width:1080px;margin-inline:auto}
+.how-hint{display:flex;justify-content:space-between;gap:12px;font:500 12px/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted)}
+/* static example frames: shown only in the stacked mode */
+.sf{position:relative;margin-top:18px;max-width:440px;padding:16px;border-radius:var(--r-card);border:1px solid var(--border);background:var(--surface);font-size:14px;display:flex;flex-direction:column;gap:12px}
+.sf>.ex{position:absolute;right:14px;top:14px}
+.how.h-row .sf{display:none}
+.sf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:70px}
+.sf-count{font:500 13px var(--f-mono);color:var(--fg-muted);white-space:nowrap}
+.sf-count b{font-size:17px;color:var(--fg-strong)}
+.sf-rows{display:flex;flex-direction:column}
+.sf-rows li,.sf-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--border-subtle)}
+.sf-rows li:first-child{border-top:0}
+.sf-row{border-top:0;padding-top:0;padding-right:60px}
+.sf b.ti{display:block;font:600 14.5px/1.3 var(--f-brand);color:var(--fg-strong)}
+.sf small{display:block;color:var(--fg-muted);font-size:12.5px}
+.sf .badge{margin-top:6px}
+.sf-row .badge{white-space:normal;height:auto;padding-block:4px;line-height:1.25}
+.sf-row>span:nth-child(2){min-width:0}
+.sf-menu{display:flex;flex-direction:column;padding:6px;border-radius:var(--r-inner);border:1px solid var(--border-strong);background:var(--bg)}
+.sf-menu li{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 10px;border-radius:8px}
+.sf-menu li .icon{width:15px;height:15px;color:var(--fg-muted)}
+.sf-menu .ok{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok-text)}
+.sf-menu .ok .icon{color:currentColor;width:13px;height:13px}
+.sf-note{display:flex;align-items:center;gap:8px;color:var(--fg-muted);font-size:13px}
+.sf-note .icon{width:15px;height:15px;color:var(--brand-text)}
+.sf-dates{display:flex;flex-direction:column;gap:10px;padding:0 76px 0 4px}
+.sf-dates li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-weight:600}
+.sf-dates li i{width:11px;height:11px;border-radius:50%}
+.sf-dates li small{font:500 12px var(--f-mono);letter-spacing:.04em}
+.sf-logged{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--r-inner);background:var(--surface-muted);color:var(--ok-text);font-weight:600;font-size:13.5px}
+.sf-logged span:first-child{display:inline-flex;align-items:center;gap:6px}
+.sf-logged .icon{width:16px;height:16px}
+
+/* ===== Demo panel (D's live demo, no faux browser chrome; press/outline "use" states, no synthetic cursor) ===== */
+.win{position:relative;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--sh-win);overflow:hidden}
+.win-bar{display:flex;align-items:center;gap:12px;height:38px;padding:0 14px;border-bottom:1px solid var(--border);background:var(--surface-muted)}
+.win-bar .cap{font:600 12px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-muted)}
+.win-bar .badge{margin-left:auto}
+.wb{position:relative;height:clamp(340px,48vh,440px);overflow:hidden;font-size:14px}
+.how .wb{height:clamp(320px,46vh,440px)}
+.d-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.d-chips{display:flex;gap:8px;flex-wrap:wrap}
+.dchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font-weight:500;font-size:13.5px;white-space:nowrap;transition:transform 140ms var(--ease-out)}
+.dchip .icon{width:14px;height:14px;display:none}
+.dchip-p{position:relative;overflow:hidden}
+.dchip-p::before{content:"";position:absolute;inset:0;background:var(--brand);opacity:0;transition:opacity 200ms ease}
+.dchip-p>*{position:relative}
+.win.f-on .dchip-p,.dchip.on{border-color:var(--brand);color:#fff}
+.dchip.on{background:var(--brand)}
+.win.f-on .dchip-p::before{opacity:1}
+.win.f-on .dchip-p .icon,.dchip.on .icon{display:block}
+.press{transform:scale(.97)}
+.d-count{font:500 13px var(--f-mono);color:var(--fg-muted);white-space:nowrap}
+.d-count b{font-size:17px;color:var(--fg-strong);font-variant-numeric:tabular-nums}
+.d-list{position:relative;padding:4px 16px}
+.d-rows{transition:opacity 150ms ease}
+.d-rows.d-onc{position:absolute;inset:4px 16px auto}
+.win:not(.f-on) .d-onc,.win.f-on .d-all{opacity:0;pointer-events:none}
+.drow{position:relative;display:grid;grid-template-columns:50px 1fr 40px;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--border-subtle)}
+.drow:first-child{border-top:0}
+.ddate{text-align:center;font:600 18px/1.05 var(--f-mono);color:var(--fg-strong)}
+.ddate small{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--fg-muted)}
+.drow h4{margin:0;font:600 15px/1.3 var(--f-brand);color:var(--fg-strong);width:max-content;max-width:100%;border-radius:6px;transition:transform 140ms var(--ease-out)}
+.drow .m{margin-top:2px;color:var(--fg-muted);font-size:13px}
+.drow .k{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.bm{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--fg-muted);transition:transform 140ms var(--ease-out)}
+.bm svg{width:19px;height:19px;fill:transparent;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;transition:fill 160ms ease}
+.win.saved .bm-1,.bm.on{color:var(--brand-text)}
+.win.saved .bm-1 svg,.bm.on svg{fill:currentColor}
+/* Track: "Add to calendar" with Google Calendar, Apple Calendar and .ics download */
+.dcal-w{position:relative;display:flex;align-items:center;min-height:30px;margin-top:8px}
+/* the slot is never empty: a hint before the event is saved, the button after, so nothing shifts when it appears */
+.dcal-hint{position:absolute;left:0;top:50%;translate:0 -50%;font-size:12.5px;line-height:1.2;color:var(--fg-muted);white-space:nowrap;transition:opacity 200ms ease}
+.win.saved .dcal-hint{opacity:0}
+.dcal{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:500 12.5px/1 var(--f-sans);white-space:nowrap;transition:transform 140ms var(--ease-out),opacity 200ms ease}
+.dcal .icon{width:14px;height:14px}
+.win .dcal{opacity:0}
+.win.saved .dcal{opacity:1}
+.cmenu{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:250px;padding:6px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--sh-md);
+  transform-origin:top left;opacity:0;transform:scale(.97);transition:opacity 120ms ease,transform 120ms var(--ease-out);pointer-events:none}
+.win.cal-on .cmenu{opacity:1;transform:none;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
+.cm-i{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;color:var(--fg);transition:transform 140ms var(--ease-out)}
+.cm-i .icon{width:15px;height:15px;color:var(--fg-muted)}
+.cm-i .ok{margin-left:auto;display:none;align-items:center;gap:4px;font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ok-text)}
+.cm-i .ok .icon{color:currentColor;width:13px;height:13px}
+.win.cal-done .cm-g .ok{display:inline-flex}
+/* placed by JS: below the button, else beside it, else above it, so the menu is never clipped by the panel */
+.win[data-menu="up"] .cmenu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom left}
+.win[data-menu="side"] .cmenu{top:0;transform-origin:left top}
+.d-toast{position:absolute;left:50%;bottom:16px;z-index:4;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--toast-bg);color:var(--toast-fg);font-size:13.5px;box-shadow:var(--sh-md);white-space:nowrap;
+  transform:translate(-50%,calc(100% + 24px));opacity:0;transition:transform 160ms var(--ease-out),opacity 160ms ease}
+.d-toast .icon{width:16px;height:16px}
+.win.toast-on .d-toast{transform:translate(-50%,0);opacity:1;transition:transform 260ms var(--ease-out),opacity 200ms ease}
+/* Log: the event drawer slides in from the right */
+.d-panel{position:absolute;top:0;right:0;bottom:0;z-index:5;width:66%;padding:16px 20px;background:var(--bg);border-left:1px solid var(--border);box-shadow:-18px 0 40px -24px rgba(40,30,15,.35);
+  transform:translateX(104%);transition:transform 420ms var(--ease-drawer)}
+.win.panel-on .d-panel{transform:none}
+.d-panel .back{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-muted)}
+.d-panel h4{margin:8px 0 2px;font:700 20px/1.2 var(--f-brand);color:var(--fg-strong)}
+.d-panel .m{color:var(--fg-muted);font-size:13px}
+.d-panel .lbl{margin:18px 0 0;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted)}
+.dtl{position:relative;height:84px;margin:14px 8px 0}
+.dtl-track{position:absolute;left:0;right:0;top:9px;height:3px;border-radius:2px;background:var(--border)}
+.dtl-fill{position:absolute;left:0;right:0;top:9px;height:3px;border-radius:2px;background:var(--brand);transform-origin:left center;transform:scaleX(0);transition:transform 900ms var(--ease-out)}
+.win.tl-on .dtl-fill{transform:none}
+.dm{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateX(-50%);font-size:12px;line-height:1.25;text-align:center;white-space:nowrap;opacity:0;transition:opacity 220ms ease}
+.dm i{width:13px;height:13px;margin-top:4px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--border-strong)}
+.dm small{display:block;color:var(--fg-muted);font-size:11.5px}
+.dm-0{transform:none;align-items:flex-start;text-align:left}
+.dm-3{transform:translateX(-100%);align-items:flex-end;text-align:right}
+.win.tl-on .dm{opacity:1}
+.win.tl-on .dm-1{transition-delay:250ms}.win.tl-on .dm-2{transition-delay:480ms}.win.tl-on .dm-3{transition-delay:720ms}
+.c-hi{color:var(--hi-text)}.c-danger{color:var(--danger-text)}.c-warn{color:var(--warn-text)}.c-brand{color:var(--brand-text)}
+.i-hi{background:var(--hi-fill)}.i-danger{background:var(--danger-text)}.i-warn{background:var(--warn-text)}.i-brand{background:var(--brand)}
+.today-run{position:absolute;inset:0;pointer-events:none;transition:transform 700ms var(--ease-in-out)}
+.win.today-moved .today-run{transform:translateX(calc(100% - 13px))}
+.today-run .dm-0 b{transition:opacity 200ms ease}
+.win.today-moved .dm-3 .s-a{opacity:0}
+.dm-3 .s-b{position:absolute;right:0;bottom:0;opacity:0;transition:opacity 200ms ease}
+.dm-3 .s-a{transition:opacity 200ms ease}
+.win.today-moved .dm-3 .s-b{opacity:1}
+.win.today-moved .today-run .dm-0 b{opacity:0}
+.d-log{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;border-radius:var(--r-inner);border:1px solid var(--border);background:var(--surface-muted);opacity:0;transition:opacity 220ms ease}
+.win.log-on .d-log{opacity:1}
+.d-log .q{font-size:13.5px}
+.d-att{position:relative;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:13.5px;white-space:nowrap;transition:transform 140ms var(--ease-out)}
+.d-done{display:none;align-items:center;gap:6px;color:var(--ok-text);font-weight:600;font-size:13.5px}
+.d-done .icon{width:16px;height:16px}
+.win.logged .d-att{display:none}.win.logged .d-done{display:inline-flex}
+/* Connect: the MediConnect card rises from the bottom right */
+.d-connect{position:absolute;right:16px;bottom:16px;z-index:6;width:min(330px,calc(100% - 32px));padding:16px;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--sh-md);
+  transform-origin:bottom right;opacity:0;transform:translateY(8px) scale(.96);transition:opacity 180ms ease,transform 180ms var(--ease-out);pointer-events:none}
+.win.connect-on .d-connect{opacity:1;transform:none;transition:opacity 260ms ease,transform 300ms var(--ease-out)}
+.dc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dc-h b{font:700 15px var(--f-brand);color:var(--fg-strong)}
+.dc-ev{margin:4px 0 12px;color:var(--fg-muted);font-size:13px}
+.dc-btns{display:flex;gap:8px}
+.dc-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font-weight:500;font-size:13.5px;overflow:hidden;transition:transform 140ms var(--ease-out)}
+.dc-btn>*{position:relative}
+.dc-btn .icon{width:14px;height:14px;display:none}
+.dc-go::before{content:"";position:absolute;inset:0;background:var(--brand);opacity:0;transition:opacity 200ms ease}
+.win.going .dc-go,.dc-btn.on{border-color:var(--brand);color:#fff}
+.dc-btn.on{background:var(--brand)}
+.win.going .dc-go::before{opacity:1}
+.win.going .dc-go .icon,.dc-btn.on .icon{display:block}
+.avs{display:flex;align-items:center;margin-top:14px}
+.av{width:30px;height:30px;margin-left:-8px;border-radius:50%;border:2px solid var(--surface);display:grid;place-items:center;font:600 11px var(--f-sans);font-style:normal;color:var(--fg);background:var(--surface-sunken)}
+.av:first-child{margin-left:0}
+.av.a1{background:var(--brand-subtle);color:var(--brand-text)}.av.a2{background:var(--hi-subtle);color:var(--hi-text)}.av.a3{background:var(--conf-subtle);color:var(--conf-text)}.av.a4{background:var(--warn-subtle);color:var(--warn-text)}
+.win .av{opacity:0;transform:translateY(4px);transition:opacity 200ms ease,transform 240ms var(--ease-out)}
+.win.connect-on .av{opacity:1;transform:none}
+.win.connect-on .av:nth-child(2){transition-delay:40ms}.win.connect-on .av:nth-child(3){transition-delay:80ms}.win.connect-on .av:nth-child(4){transition-delay:120ms}.win.connect-on .av:nth-child(5){transition-delay:160ms}
+.avs span{margin-left:10px;font-size:13.5px;font-weight:600}
+.dc-fine{margin:10px 0 0;color:var(--fg-muted);font-size:12px}
+.use{outline:2px solid var(--brand);outline-offset:3px}
+.instant,.instant *{transition:none!important}
+/* hero demo: step buttons under the panel */
+.steps{display:flex;gap:6px}
+.step{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--fg-muted);font:500 13.5px var(--f-sans);overflow:hidden;transition:transform 160ms var(--ease-out),border-color 150ms ease}
+.step:active{transform:scale(.97)}
+.step span{font:600 12px var(--f-mono);letter-spacing:.06em}
+.step[aria-pressed="true"]{border-color:var(--brand-border);color:var(--fg)}
+.step[aria-pressed="true"] span{color:var(--brand-text)}
+.step .prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--brand);transform-origin:left center;transform:scaleX(0)}
+.step[aria-pressed="true"] .prog{transform:scaleX(1)}
+.step .soon{font:600 10px/1 var(--f-mono);font-style:normal;letter-spacing:.07em;text-transform:uppercase;padding:3px 6px;border-radius:999px;color:var(--hi-text);box-shadow:inset 0 0 0 1px currentColor}
+/* Reduce motion: movement off, fades kept */
+html[data-motion="reduce"] .d-panel,html[data-motion="reduce"] .today-run,html[data-motion="reduce"] .dtl-fill,html[data-motion="reduce"] .d-connect,html[data-motion="reduce"] .av,html[data-motion="reduce"] .d-toast,html[data-motion="reduce"] .cmenu{transition-property:opacity}
+html[data-motion="reduce"] .d-panel{opacity:0;transform:none}
+html[data-motion="reduce"] .win.panel-on .d-panel{opacity:1}
+html[data-motion="reduce"] .win:not(.panel-on) .d-panel{visibility:hidden}
+html[data-motion="reduce"] .cmenu,html[data-motion="reduce"] .d-connect{transform:none}
+
+/* ===== 4 · Also with a free account: exactly 3 cells (lead 7×2, then 5 + 5) ===== */
+.bento{margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.cell{position:relative;grid-column:span 5;display:flex;flex-direction:column;gap:14px;min-height:280px;padding:clamp(20px,2vw,28px);border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.cell h3{position:relative;font:600 clamp(19px,1.5vw,22px)/1.2 var(--f-sans);letter-spacing:-.01em;color:var(--fg-strong);padding-right:84px}
+.cell p{position:relative;font-size:15px;color:var(--fg-muted);max-width:44ch}
+.cell .panel{position:relative;margin-top:auto}
+.cell>.badge.b-ex{position:absolute;top:clamp(20px,2vw,28px);right:clamp(20px,2vw,28px)}
+.c-follow{grid-column:span 7;grid-row:span 2;background-color:var(--surface);background-image:radial-gradient(var(--border-strong) 1px,transparent 1.2px);background-size:14px 14px}
+.c-follow h3{font-size:clamp(24px,2.2vw,32px)}
+.c-cal{background:var(--brand-subtle);border-color:var(--brand-border)}
+.c-cpd{background:var(--ink);color:var(--ink-fg);border-color:var(--ink-border);
+  --fg:var(--ink-fg);--fg-strong:#faf8f4;--fg-muted:var(--ink-muted);--border:rgb(238 232 220 / .12);--border-strong:rgb(238 232 220 / .22);--surface:var(--ink-surface);--brand-text:#67bdb2;--focus:#67bdb2}
+.spot{position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity 200ms ease;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),var(--brand-text),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media (hover:hover) and (pointer:fine){.cell:hover .spot{opacity:1}}
+.soc-follow{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);font:500 14.5px var(--f-sans);color:var(--fg);transition:transform 160ms var(--ease-out),background-color 160ms ease,border-color 160ms ease,color 160ms ease}
+.fpill .icon{width:15px;height:15px}
+.fpill .i-chk{display:none}
+.fpill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.fpill[aria-pressed="true"] .i-chk{display:block}.fpill[aria-pressed="true"] .i-plus{display:none}
+.fpill:active{transform:scale(.97)}
+.fpill small{font:500 12px var(--f-mono);opacity:.8}
+.fpill[aria-pressed="true"] small{opacity:1}
+.c-follow .soc-follow{margin-top:2px}
+.ffeed{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.flabel{display:flex;justify-content:space-between;font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);max-width:none!important}
+.frows{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
+.frow{flex:1 1 auto;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:56px;max-height:92px;padding:10px 14px;border-radius:var(--r-inner);background:var(--surface);border:1px solid var(--border-strong);
+  transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}
+.frow[hidden]{display:none}
+html:not(.js) .frow:nth-child(n+4){display:none}
+.frow[data-off]{opacity:0;transform:translateY(-4px)}
+.fcode{flex:none;font:600 11.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--brand-subtle);color:var(--brand-text);border:1px solid var(--brand-border)}
+.ftitle{flex:1 1 150px;min-width:0;font:600 15px/1.3 var(--f-sans);color:var(--fg-strong)}
+.fwhen{flex:none;font:500 12px/1 var(--f-mono);color:var(--fg-muted);white-space:nowrap}
+.b-new{flex:none;color:var(--hi-text);background:var(--hi-subtle);box-shadow:inset 0 0 0 1px currentColor;text-transform:none;letter-spacing:.04em}
+.fempty{padding:18px;border:1px dashed var(--border-strong);border-radius:var(--r-inner);font-size:14px;color:var(--fg-muted);text-align:center;max-width:none!important}
+html.js .ffeed.pre .frow{opacity:0;transform:translateY(10px)}
+html.js .ffeed .frow{transition-delay:calc(var(--i,0) * 40ms)}
+html.js .ffeed .frow[data-off],html.js .ffeed.pre .frow{transition-delay:0ms}
+html[data-motion="reduce"] .ffeed .frow{transition:none;transform:none}
+html[data-motion="reduce"] .ffeed.pre .frow{opacity:1}
+.alert{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 14px;border-radius:var(--r-inner);background:var(--fg);color:var(--bg);font-size:14px}
+.alert .bell{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:rgb(255 255 255 / .14)}
+[data-theme="dark"] .alert .bell{background:rgb(0 0 0 / .1)}
+.alert .bell .icon{width:15px;height:15px}
+.cal-btns{display:flex;flex-wrap:wrap;gap:8px}
+.feed{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:500 12.5px/1 var(--f-mono);color:var(--brand-text)}
+.feed .icon{width:16px;height:16px}
+.log{display:flex;flex-direction:column}
+.log li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--border-strong);font-size:14px}
+.log li span{font:500 12.5px/1.4 var(--f-mono);color:var(--fg-muted);white-space:nowrap}
+.log-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px}
+.d-big{font-family:var(--f-display);font-weight:var(--dw);font-size:calc(40px * var(--dk) + 4px);line-height:.9;color:var(--fg-strong)}
+.d-big small{font:500 12px/1 var(--f-mono);color:var(--fg-muted);margin-left:6px;letter-spacing:.04em;text-transform:none}
+.c-cpd .mini{background:transparent;border-color:rgb(238 232 220 / .28);color:var(--ink-fg)}
+.exp{display:flex;gap:8px}
+
+/* ===== 5 · Live now ===== */
+.stats{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:10px}
+.stats dd{font-family:var(--f-display);font-weight:var(--dw);letter-spacing:var(--dtrack);line-height:.9;font-size:calc(clamp(56px,7vw,116px) * var(--dk));color:var(--fg-strong);font-variant-numeric:tabular-nums}
+.stats dt{font:500 13px/1.4 var(--f-mono);letter-spacing:.02em;color:var(--fg-muted);max-width:22ch}
+.note{margin-top:28px;font-size:15px;color:var(--fg-muted);max-width:60ch}
+.closing{padding-block:clamp(48px,6vw,84px)}
+.closing-in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px);align-items:start}
+.cs-list li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--border);transition:background-color 160ms ease,transform 160ms var(--ease-out)}
+.cs-list li:first-child a{border-top:1px solid var(--border)}
+.cs-list .t{font:600 clamp(16px,1.3vw,19px)/1.3 var(--f-sans);color:var(--fg-strong)}
+.cs-list .s{grid-column:1;font-size:14px;color:var(--fg-muted)}
+.cs-list .d{grid-column:2;grid-row:1 / span 2;font:600 13px/1 var(--f-mono);letter-spacing:.04em;white-space:nowrap}
+.d.today{color:var(--danger-text)}.d.soon2{color:var(--warn-text)}
+.cs-list a:active{transform:scale(.99)}
+@media (hover:hover) and (pointer:fine){.cs-list a:hover{background:var(--surface)}}
+.month{padding-block:clamp(56px,7vw,96px)}
+.month-card{position:relative;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);overflow:hidden}
+.month-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:22px 24px;border-bottom:1px solid var(--border)}
+.month-head .mono{font-size:13px;color:var(--fg-muted)}
+.blur-rows{filter:blur(6px);opacity:.7;user-select:none;pointer-events:none}
+.blur-rows li{display:grid;grid-template-columns:90px 1fr 160px;gap:20px;padding:16px 24px;border-bottom:1px solid var(--border);font-size:15px}
+.blur-rows li span:last-child{color:var(--fg-muted)}
+.unlock{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:min(92%,440px);display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px;border-radius:var(--r-card);background:var(--bg);border:1px solid var(--border-strong);box-shadow:var(--sh-md);text-align:center}
+.unlock p{font:600 17px/1.35 var(--f-sans);color:var(--fg-strong)}
+
+/* ===== 6 · Browse ===== */
+.tiles{margin-top:clamp(32px,4vw,52px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:150px;padding:20px;border-radius:var(--r-card);border:1px solid var(--border);background:var(--surface);transition:transform 200ms var(--ease-out),border-color 160ms ease}
+.tile .tn{font:600 18px/1.25 var(--f-sans);letter-spacing:-.01em;color:var(--fg-strong);max-width:16ch}
+.tile .tc{display:flex;align-items:center;justify-content:space-between;font:500 13px/1 var(--f-mono);color:var(--fg-muted)}
+.tile .tc .icon{color:var(--brand-text);transition:transform 200ms var(--ease-out)}
+.tile:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.tile:hover{transform:translateY(-3px);border-color:var(--brand-border)}.tile:hover .tc .icon{transform:translate(3px,-3px)}}
+.soc-h{margin-top:clamp(48px,6vw,80px)}
+.socs{margin-top:20px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.socs a{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:64px;padding:16px 18px;border-radius:var(--r-card);border:1px solid var(--border);transition:transform 200ms var(--ease-out),background-color 160ms ease}
+.socs .code{font-family:var(--f-display);font-weight:var(--dw);letter-spacing:var(--dtrack);font-size:calc(30px * var(--dk) + 4px);line-height:1;color:var(--fg-strong)}
+.socs .mono{font-size:12px;color:var(--fg-muted)}
+.socs a:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.socs a:hover{background:var(--surface)}}
+
+/* ===== 7 · Closing CTA (centred) and footer ===== */
+.final{padding-block:clamp(96px,13vw,190px);text-align:center}
+.final-in{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,3vw,44px)}
+.final-h{font-size:calc(clamp(52px,8vw,140px) * var(--dk));max-width:12ch;text-wrap:balance;color:var(--fg-strong)}
+.final p{max-width:46ch;color:var(--fg-muted)}
+.foot{padding-block:28px 36px;border-top:1px solid var(--border)}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;font-size:14px;color:var(--fg-muted)}
+.foot-in nav{display:flex;gap:4px}
+.foot-in nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
+.foot-note{margin-left:auto;font:500 12px/1.4 var(--f-mono);letter-spacing:.02em}
+
+/* ===== Toast for mockup links ===== */
+.toast{position:fixed;left:50%;bottom:20px;z-index:70;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;background:var(--toast-bg);color:var(--toast-fg);font-size:14px;box-shadow:var(--sh-md);
+  transform:translate(-50%,calc(100% + 40px));opacity:0;transition:transform 160ms var(--ease-out),opacity 160ms ease;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1;transition:transform 240ms var(--ease-out),opacity 200ms ease}
+html[data-motion="reduce"] .toast{transition-property:opacity;transform:translate(-50%,0)}
+
+/* ===== Mockup chrome (not part of the design) ===== */
+.mk{position:fixed;left:50%;top:calc((var(--hdr) - 44px) / 2);translate:-50% 0;z-index:80;font:500 12px/1.2 ui-monospace,Menlo,monospace;color:#1d1d1f}
+.mk-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:#f3f3f1;border:1.5px dashed #8a8a86;color:#1d1d1f;letter-spacing:.04em}
+.mk-toggle .icon{width:16px;height:16px}
+.mk-panel{position:absolute;left:50%;translate:-50% 0;top:52px;width:340px;max-height:calc(100svh - var(--hdr) - 80px);overflow:auto;padding:12px;border-radius:12px;background:#f3f3f1;border:1.5px dashed #8a8a86;box-shadow:0 12px 30px -12px rgba(0,0,0,.35);transform-origin:top center;transition:opacity 180ms ease,transform 180ms var(--ease-out)}
+.mk-panel[hidden]{display:block;visibility:hidden;opacity:0;transform:scale(.97) translateY(-4px);transition:opacity 120ms ease,transform 120ms ease,visibility 0s 120ms}
+.mk-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:5px 0}
+.mk-row>span{color:#4a4a47}
+.seg-c{display:flex;border:1px solid #b9b9b4;border-radius:8px;overflow:hidden}
+.seg-c button{min-width:44px;min-height:44px;padding:0 10px;color:#1d1d1f;background:#fff;border-left:1px solid #d6d6d1}
+.seg-c button:first-child{border-left:0}
+.seg-c button[aria-pressed="true"]{background:#1d1d1f;color:#fff}
+.mk-note{margin-top:6px;color:#5a5a56;font-size:11px;line-height:1.5}
+.mk :focus-visible{outline:2px solid #1d1d1f;outline-offset:2px}
+html:not(.js) .mk{display:none}
+
+/* ===== Responsive ===== */
+@media (max-width:1180px){
+  .socs{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1023px){
+  .c-follow{grid-column:span 12;grid-row:auto}
+  .c-cal,.c-cpd{grid-column:span 6}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}
+  .closing-in{grid-template-columns:1fr}
+  html.js[data-hero="demo"] .hero-grid{grid-template-columns:1fr;align-items:start}
+  /* stacked How it works on tablets: text left, example frame right */
+  .stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:32px;align-items:start}
+  .stop .sf{grid-column:2;grid-row:1 / span 4;margin-top:0}
+}
+@media (max-width:859px){
+  .nav{display:none}
+  .menu-btn{display:grid}
+  html:not(.js) .nav{display:flex}html:not(.js) .menu-btn{display:none}
+  /* mockup chrome: icon only, parked beside the logo so it never covers Sign in or the theme toggle */
+  .mk{left:176px;translate:none}
+  .mk-toggle{padding:0;width:44px;justify-content:center;font-size:0;gap:0}
+  .mk-panel{position:fixed;left:12px;right:12px;top:calc(var(--hdr) + 8px);translate:none;width:auto;max-width:360px}
+}
+@media (max-width:519px){
+  .hdr-r .link-btn{display:none}
+  .hdr-in{gap:12px}
+}
+@media (max-width:767px){
+  :root{--hdr:60px}
+  .hdr-r .btn{display:none}
+  .hero-grid{grid-template-columns:1fr;align-content:start;align-items:start;padding-block:24px 0;gap:8px}
+  .ctas{flex-direction:column;align-items:stretch}
+  .ctas .lg{min-height:50px}
+  .hero-vis{justify-content:stretch}
+  .globe{max-width:none;aspect-ratio:auto;height:max(200px,calc(100svh - var(--hdr) - 470px));max-height:none;margin-top:8px}
+  .gtitle{display:none}
+  .meta{bottom:14px}
+  .chips{flex-direction:column;gap:6px;font-size:11px}
+  .chips li{background:var(--bg);padding-right:6px;width:max-content}
+  html.js[data-hero="demo"] .hl{font-size:calc(52px * var(--dk))}
+  html.js[data-hero="demo"] .hero-grid{padding-block:20px 8px;gap:18px}
+  html.js[data-hero="demo"] .meta{position:static;padding-block:10px 14px}
+  html.js[data-hero="demo"] .hero .wb{height:240px;font-size:13px}
+  .hero .d-top{padding:10px 12px}.hero .dchip{height:32px;font-size:12.5px}.hero .dchip-x{display:none}
+  .hero .d-list{padding:2px 12px}.hero .d-rows.d-onc{inset:2px 12px auto}
+  .hero .drow{grid-template-columns:40px 1fr 36px;gap:10px;padding:9px 0}
+  .hero .drow:nth-child(n+3){display:none}
+  .hero .drow .k .badge+.badge{display:none}
+  .hero .d-panel{width:100%;padding:12px 14px}.hero .d-panel .lbl{margin-top:8px}.hero .dtl{height:64px;margin-top:8px}.hero .dm{font-size:11px}
+  .hero .d-log{margin-top:2px;padding:8px 10px}
+  .hero .d-connect{right:10px;bottom:10px;width:calc(100% - 20px);padding:12px}.hero .dc-fine{display:none}
+  .step{flex-direction:column;gap:2px;padding:4px 2px;font-size:12.5px;line-height:1.1}.step span{font-size:11px}.step .soon{font-size:9px;padding:2px 5px}
+  .stop{display:block}
+  .stop .sf{margin-top:16px;max-width:none}
+  .cell,.c-follow,.c-cal,.c-cpd{grid-column:span 12;min-height:0}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile{min-height:124px;padding:16px}
+  .tile .tn{font-size:16px}
+  .socs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats dd{font-size:calc(56px * var(--dk))}
+  .blur-rows li{grid-template-columns:1fr;gap:4px}
+  .unlock{top:50%}
+  .foot-note{margin-left:0}
+}
+/* OS reduce motion with JS off: stop every loop (JS sets data-motion=reduce when it runs) */
+@media (prefers-reduced-motion:reduce){
+  .mq-track,.scroll .shaft::after,.chips .dot{animation:none!important}
+  .mq-pause{display:none}
+  .mq-track{width:auto}.mq-run{flex-wrap:wrap}.mq-run + .mq-run{display:none}
+  html.js .rv,html.js .rv.pre{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Lucide icon paths (ISC), the set the live site already uses -->
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-ur" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9V3z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-bm" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Mockup chrome -->
+<div class="mk">
+  <button class="mk-toggle" type="button" aria-expanded="false" aria-controls="mk-panel"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Mockup E · controls</button>
+  <div id="mk-panel" class="mk-panel" role="group" aria-label="Mockup controls, not part of the design" hidden>
+    <div class="mk-row"><span id="mk-h">Hero</span><div class="seg-c" data-seg="hero" role="group" aria-labelledby="mk-h"><button type="button" data-v="globe">Globe</button><button type="button" data-v="demo">Demo</button></div></div>
+    <div class="mk-row"><span id="mk-bd">Hero backdrop</span><div class="seg-c" data-seg="bd" role="group" aria-labelledby="mk-bd"><button type="button" data-v="none">None</button><button type="button" data-v="graticule">Graticule</button><button type="button" data-v="coordinates">Coordinates</button></div></div>
+    <div class="mk-row"><span id="mk-t">Theme</span><div class="seg-c" data-seg="theme" role="group" aria-labelledby="mk-t"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+    <div class="mk-row"><span id="mk-b">Light background</span><div class="seg-c" data-seg="bg" role="group" aria-labelledby="mk-b"><button type="button" data-v="today">Today</button><button type="button" data-v="linen">Linen</button><button type="button" data-v="parchment">Parchment</button></div></div>
+    <div class="mk-row"><span id="mk-f">Display font</span><div class="seg-c" data-seg="font" role="group" aria-labelledby="mk-f"><button type="button" data-v="1" aria-label="1: Figtree 800">1</button><button type="button" data-v="2" aria-label="2: Bebas Neue">2</button><button type="button" data-v="3" aria-label="3: Barlow Condensed 700">3</button></div></div>
+    <div class="mk-row"><span id="mk-m">Reduce motion</span><div class="seg-c" data-seg="motion" role="group" aria-labelledby="mk-m"><button type="button" data-v="reduce">On</button><button type="button" data-v="full">Off</button></div></div>
+    <p class="mk-note">Light background applies to the light theme: Today #FCFBF8, Linen #F6F1E7, Parchment #F2ECE0. Fonts: 1 Figtree 800 (today), 2 Bebas Neue, 3 Barlow Condensed 700. Hero Demo swaps the globe for the live demo. Hero backdrop: None, Graticule (faint grid continuing the globe) or Coordinates (London hub label).</p>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#top" aria-label="MediCon home"><i aria-hidden="true">MC</i><span>MediCon</span></a>
+    <nav class="nav" aria-label="Main"><a href="#" data-mock="the directory (asks you to sign in)">Directory</a><a href="#" data-mock="societies (asks you to sign in)">Societies</a></nav>
+    <div class="hdr-r">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="link-btn" href="#" data-mock="Sign in">Sign in</a>
+      <a class="btn" href="#" data-mock="Create a free account">Create a free account</a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <a href="#" data-mock="the directory (asks you to sign in)">Directory</a><a href="#" data-mock="societies (asks you to sign in)">Societies</a><a href="#" data-mock="Sign in">Sign in</a><a class="btn" href="#" data-mock="Create a free account">Create a free account</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1 · Hero (A): headline left, route globe right; the mockup control "Hero: Demo" swaps the globe for D's demo -->
+  <section class="hero band-paper" id="top" aria-labelledby="hl">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <!-- Headline lives in the HEADLINE constant in the script below; this copy is the no-JS fallback. -->
+        <h1 id="hl" class="hl disp" data-headline>Every medical conference, just <span class="acc">one click</span> away.</h1>
+        <p class="sub">1,857 conferences, courses and CPD events from 148 societies. Deadlines, reminders and your CPD log, in one place.</p>
+        <div class="ctas">
+          <a class="btn lg" href="#" data-mock="Create a free account">Create a free account <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+          <a class="btn-out lg" href="#specialties">Browse by specialty</a>
+        </div>
+      </div>
+      <div class="hero-vis">
+        <svg class="grat" viewBox="0 0 2800 2800" aria-hidden="true" focusable="false"><path d="M1248 111L1285 117L1323 134L1361 159L1400 195M1145 131L1207 132L1271 144L1335 164L1400 195M902 200L979 175L1059 160L1142 155L1227 159L1313 172L1400 195M643 344L724 295L811 253L902 221L997 197L1095 182L1195 177L1297 181L1400 195M291 724L351 639L419 560L495 488L577 422L666 364L760 314L859 272L962 238L1069 214L1178 198L1288 192L1400 195M110 1547L105 1442L110 1337L125 1232L149 1129L183 1028L226 929L278 834L339 743L408 658L484 578L568 504L657 437L752 377L853 326L957 282L1065 247L1175 220L1287 203L1400 195M399 2228L342 2147L293 2060L252 1969L220 1873L197 1773L183 1671L178 1567L183 1461L197 1355L220 1249L252 1144L293 1042L342 942L399 845L464 753L536 665L615 584L699 508L789 439L884 378L982 324L1084 279L1188 242L1294 214L1400 195M715 2503L647 2450L584 2389L528 2320L478 2245L435 2163L399 2075L371 1982L351 1884L339 1783L335 1679L339 1573L351 1466L371 1358L399 1250L435 1144L478 1039L528 937L584 839L647 745L715 656L789 573L868 496L950 426L1036 363L1124 308L1215 261L1307 224L1400 195M982 2630L921 2601L863 2563L809 2516L760 2461L715 2397L676 2326L643 2248L615 2163L593 2072L577 1977L568 1877L564 1773L568 1667L577 1558L593 1448L615 1338L643 1229L676 1120L715 1014L760 911L809 811L863 716L921 627L982 543L1047 465L1114 395L1184 332L1255 278L1327 232L1400 195M1125 2665L1085 2641L1047 2607L1012 2564L979 2513L950 2453L924 2385L902 2309L884 2227L869 2138L859 2044L853 1945L851 1841L853 1735L859 1625L869 1514L884 1402L902 1291L924 1180L950 1070L979 963L1012 860L1047 760L1085 666L1125 577L1168 494L1212 418L1258 350L1305 290L1352 238L1400 195M1305 2695L1287 2684L1271 2662L1255 2632L1240 2591L1227 2542L1215 2484L1205 2418L1195 2344L1188 2263L1182 2175L1178 2082L1175 1983L1174 1880L1175 1773L1178 1663L1182 1551L1188 1438L1195 1325L1205 1213L1215 1102L1227 993L1240 887L1255 785L1271 688L1287 596L1305 510L1323 431L1342 360L1361 296L1380 241L1400 195M1448 2697L1457 2686L1465 2666L1473 2635L1480 2595L1487 2546L1493 2489L1498 2423L1503 2349L1506 2268L1509 2181L1512 2087L1513 1988L1513 1885L1513 1778L1512 1668L1509 1557L1506 1444L1503 1330L1498 1217L1493 1106L1487 997L1480 891L1473 788L1465 691L1457 599L1448 513L1439 433L1429 361L1420 297L1410 242L1400 195M1588 2686L1622 2673L1655 2650L1686 2617L1714 2576L1741 2525L1764 2466L1785 2399L1803 2324L1818 2242L1829 2154L1838 2060L1843 1961L1845 1858L1843 1751L1838 1641L1829 1530L1818 1418L1803 1305L1785 1194L1764 1084L1741 976L1714 871L1686 771L1655 675L1622 585L1588 501L1552 424L1515 354L1477 292L1439 239L1400 195M1773 2643L1828 2616L1879 2580L1927 2534L1971 2480L2011 2418L2046 2348L2076 2271L2101 2187L2120 2097L2134 2002L2143 1902L2146 1799L2143 1692L2134 1584L2120 1473L2101 1363L2076 1252L2046 1143L2011 1035L1971 931L1927 830L1879 733L1828 641L1773 556L1715 476L1655 404L1593 339L1529 282L1465 234L1400 195M1971 2567L2040 2525L2104 2474L2163 2415L2216 2348L2262 2274L2303 2193L2336 2106L2362 2014L2381 1918L2392 1817L2396 1713L2392 1607L2381 1499L2362 1390L2336 1282L2303 1174L2262 1068L2216 965L2163 865L2104 769L2040 678L1971 592L1898 513L1821 440L1741 374L1658 317L1573 267L1487 227L1400 195M2303 2332L2365 2260L2420 2181L2468 2096L2507 2006L2538 1911L2560 1812L2574 1710L2578 1606L2574 1500L2560 1393L2538 1287L2507 1181L2468 1077L2420 976L2365 877L2303 783L2233 693L2157 609L2076 531L1989 459L1898 395L1803 338L1705 289L1605 249L1503 217L1400 195M2603 1892L2637 1794L2661 1693L2675 1589L2680 1485L2675 1379L2661 1274L2637 1170L2603 1067L2560 967L2509 871L2449 778L2381 690L2305 607L2223 531L2134 461L2040 398L1941 343L1838 296L1731 258L1622 228L1512 207L1400 195M2617 948L2574 852L2522 761L2461 674L2392 593L2316 518L2232 449L2143 388L2048 335L1947 290L1843 253L1735 225L1625 206L1513 196L1400 195M2264 430L2185 370L2101 317L2011 273L1916 237L1818 210L1716 193L1612 184L1506 185L1400 195M1932 216L1850 190L1764 172L1676 163L1585 164L1493 175L1400 195M1753 150L1686 140L1616 139L1545 148L1473 167L1400 195M1588 116L1542 121L1495 136L1448 161L1400 195M1477 103L1458 112L1439 130L1420 157L1400 195M1361 101L1371 110L1380 129L1390 157L1400 195M982 2630L1027 2643L1075 2655L1125 2665L1178 2673L1232 2679L1287 2684L1343 2686L1400 2687L1457 2686L1513 2684L1568 2679L1622 2673L1675 2665L1725 2655L1773 2643L1818 2630M604 2424L647 2450L696 2474L750 2496L809 2516L873 2534L940 2551L1012 2564L1086 2576L1162 2585L1240 2591L1320 2595L1400 2597L1480 2595L1560 2591L1638 2585L1714 2576L1788 2564L1860 2551L1927 2534L1991 2516L2050 2496L2104 2474L2153 2450L2196 2424M313 2112L342 2147L380 2181L425 2214L478 2245L538 2274L604 2301L676 2326L754 2348L837 2368L924 2385L1015 2399L1109 2410L1205 2418L1302 2423L1400 2424L1498 2423L1595 2418L1691 2410L1785 2399L1876 2385L1963 2368L2046 2348L2124 2326L2196 2301L2262 2274L2322 2245L2375 2214L2420 2181L2458 2147L2487 2112M163 1794L187 1834L220 1873L262 1911L313 1947L371 1982L438 2014L512 2045L593 2072L680 2097L772 2119L869 2138L971 2154L1075 2166L1182 2175L1291 2181L1400 2182L1509 2181L1618 2175L1725 2166L1829 2154L1931 2138L2028 2119L2120 2097L2207 2072L2288 2045L2362 2014L2429 1982L2487 1947L2538 1911L2580 1873L2613 1834L2637 1794M105 1442L120 1485L144 1526L178 1567L222 1606L274 1643L335 1679L404 1713L481 1744L564 1773L654 1799L750 1822L851 1841L955 1858L1064 1870L1174 1880L1287 1885L1400 1887L1513 1885L1626 1880L1736 1870L1845 1858L1949 1841L2050 1822L2146 1799L2236 1773L2319 1744L2396 1713L2465 1679L2526 1643L2578 1606L2622 1567L2656 1526L2680 1485L2695 1442M144 1088L149 1129L163 1170L187 1210L220 1249L262 1287L313 1323L371 1358L438 1390L512 1421L593 1448L680 1473L772 1495L869 1514L971 1530L1075 1542L1182 1551L1291 1557L1400 1558L1509 1557L1618 1551L1725 1542L1829 1530L1931 1514L2028 1495L2120 1473L2207 1448L2288 1421L2362 1390L2429 1358L2487 1323L2538 1287L2580 1249L2613 1210L2637 1170L2651 1129L2656 1088M291 724L278 761L274 797L278 834L291 871L313 906L342 942L380 976L425 1008L478 1039L538 1068L604 1096L676 1120L754 1143L837 1163L924 1180L1015 1194L1109 1205L1205 1213L1302 1217L1400 1219L1498 1217L1595 1213L1691 1205L1785 1194L1876 1180L1963 1163L2046 1143L2124 1120L2196 1096L2262 1068L2322 1039L2375 1008L2420 976L2458 942L2487 906L2509 871L2522 834L2526 797L2522 761L2509 724M536 430L512 459L495 488L484 518L481 548L484 578L495 607L512 637L536 665L567 693L604 720L647 745L696 769L750 791L809 811L873 830L940 846L1012 860L1086 871L1162 880L1240 887L1320 891L1400 892L1480 891L1560 887L1638 880L1714 871L1788 860L1860 846L1927 830L1991 811L2050 791L2104 769L2153 745L2196 720L2233 693L2264 665L2288 637L2305 607L2316 578L2319 548L2316 518L2305 488L2288 459L2264 430M902 200L868 216L837 234L811 253L789 273L772 293L760 314L752 335L750 356L752 377L760 398L772 419L789 439L811 459L837 478L868 496L902 513L940 528L982 543L1027 556L1075 567L1125 577L1178 585L1232 591L1287 596L1343 599L1400 600L1457 599L1513 596L1568 591L1622 585L1675 577L1725 567L1773 556L1818 543L1860 528L1898 513L1932 496L1963 478L1989 459L2011 439L2028 419L2040 398L2048 377L2050 356L2048 335L2040 314L2028 293L2011 273L1989 253L1963 234L1932 216L1898 200M1285 117L1258 121L1232 127L1207 132L1184 139L1162 147L1142 155L1124 163L1109 173L1095 182L1084 193L1075 203L1069 214L1065 225L1064 236L1065 247L1069 258L1075 268L1084 279L1095 289L1109 299L1124 308L1142 317L1162 325L1184 332L1207 339L1232 345L1258 350L1285 354L1313 357L1342 360L1371 361L1400 362L1429 361L1458 360L1487 357L1515 354L1542 350L1568 345L1593 339L1616 332L1638 325L1658 317L1676 308L1691 299L1705 289L1716 279L1725 268L1731 258L1735 247L1736 236L1735 225L1731 214L1725 203L1716 193L1705 182L1691 173L1676 163L1658 155L1638 147L1616 139L1593 132L1568 127L1542 121L1515 117L1487 114L1458 112L1429 110L1400 110L1371 110L1342 112L1313 114L1285 117"/></svg>
+        <p class="coords" aria-hidden="true">51.5072° N · 0.1276° W · London hub</p>
+        <figure class="globe" data-globe>
+          <span class="gtitle" aria-hidden="true">This month's congresses</span>
+          <canvas role="img" aria-label="Globe with routes from London to eleven example congress cities this month"></canvas>
+          <span class="gtip" hidden aria-hidden="true"></span>
+          <figcaption class="gcap">This month's congresses: example routes from London to Salford, Edinburgh, Amsterdam, Munich, Barcelona, Gothenburg, Bucharest, Chicago, Singapore, Hong Kong and Beijing.</figcaption>
+        </figure>
+        <div class="hero-demo" data-demo-host="hero">
+          <div data-slot></div>
+          <div class="steps" role="group" aria-label="Demo steps">
+            <button class="step" type="button" aria-pressed="true"><span>01</span>Find<i class="prog"></i></button>
+            <button class="step" type="button" aria-pressed="false"><span>02</span>Track<i class="prog"></i></button>
+            <button class="step" type="button" aria-pressed="false"><span>03</span>Log<i class="prog"></i></button>
+            <button class="step" type="button" aria-pressed="false"><span>04</span>Connect<em class="soon" aria-hidden="true">Soon</em><span class="sr">, coming soon</span><i class="prog"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="meta wrap">
+      <ul class="chips" aria-label="Directory status">
+        <li class="live"><span class="dot" aria-hidden="true"></span>LIVE · 1,857 EVENTS</li>
+        <li>UPDATED TODAY 02:17</li>
+        <li>148 SOCIETIES</li>
+      </ul>
+      <div class="meta-r">
+        <button class="pp" type="button" aria-pressed="false" aria-label="Pause motion" title="Pauses the globe, moving words and demos">( PAUSE )</button>
+        <a class="scroll" href="#how">SCROLL <span class="shaft" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Marquee band (A) -->
+  <section class="mq band-ink" aria-label="What MediCon lists">
+    <ul class="sr"><li>Congresses</li><li>Courses</li><li>Workshops</li><li>CPD</li><li>Abstract deadlines</li><li>Early-bird prices</li></ul>
+    <div class="mq-vp" aria-hidden="true">
+      <div class="mq-track">
+        <div class="mq-run"><span>Congresses</span><span class="sep">▸</span><span class="o">Courses</span><span class="sep">▸</span><span>Workshops</span><span class="sep">▸</span><span class="o">CPD</span><span class="sep">▸</span><span>Abstract deadlines</span><span class="sep">▸</span><span class="o">Early-bird prices</span><span class="sep">▸</span></div>
+        <div class="mq-run"><span>Congresses</span><span class="sep">▸</span><span class="o">Courses</span><span class="sep">▸</span><span>Workshops</span><span class="sep">▸</span><span class="o">CPD</span><span class="sep">▸</span><span>Abstract deadlines</span><span class="sep">▸</span><span class="o">Early-bird prices</span><span class="sep">▸</span></div>
+      </div>
+    </div>
+    <button class="mq-pause" type="button" aria-pressed="false" aria-label="Pause the moving words" title="Pause or play the moving words"><svg class="icon i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon i-play" aria-hidden="true"><use href="#i-play"/></svg></button>
+  </section>
+
+  <!-- 3 · How it works: C's route line drives D's demo panel -->
+  <section class="sec band-paper how" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="how-head">
+        <h2 id="how-h" class="h2 disp rv">How it <span class="acc">works</span></h2>
+        <p class="lede rv">Four stops: find, track, log, connect.</p>
+      </div>
+      <div class="how-track">
+        <i class="how-sn" data-k="0" aria-hidden="true" style="top:calc(50svh - var(--hdr))"></i>
+        <i class="how-sn" data-k="1" aria-hidden="true" style="top:calc(50svh - var(--hdr) + var(--seg))"></i>
+        <i class="how-sn" data-k="2" aria-hidden="true" style="top:calc(50svh - var(--hdr) + 2 * var(--seg))"></i>
+        <i class="how-sn" data-k="3" aria-hidden="true" style="top:calc(50svh - var(--hdr) + 3 * var(--seg))"></i>
+        <div class="how-stage">
+          <ol class="route">
+            <li class="stop on">
+              <span class="seg" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">01</span><span class="t disp"><span class="tt">Find</span></span></button></h3>
+              <p>Search 1,857 events by specialty, place, date and price.</p>
+              <figure class="sf" aria-label="Example: a filter narrows the directory">
+                <span class="ex">Example</span>
+                <div class="sf-top"><span class="dchip on"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Oncology · UK · Spring</span></div>
+                <p class="sf-count" style="margin:0"><b>38</b> of 1,857 events</p>
+                <ul class="sf-rows">
+                  <li><span class="ddate">18<small>MAR</small></span><span><b class="ti">Oncology Congress</b><small>Example society · London · In person</small></span><span></span></li>
+                  <li><span class="ddate">09<small>APR</small></span><span><b class="ti">Lung Cancer Study Day</b><small>Example society · Salford · Hybrid</small></span><span></span></li>
+                </ul>
+              </figure>
+            </li>
+            <li class="stop on">
+              <span class="seg" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">02</span><span class="t disp"><span class="tt">Track</span></span></button></h3>
+              <p>Save it. Get reminders, and add the key dates to Google Calendar or Apple Calendar.</p>
+              <figure class="sf" aria-label="Example: a saved event added to a calendar">
+                <span class="ex">Example</span>
+                <div class="sf-row"><span class="ddate">18<small>MAR</small></span><span><b class="ti">Oncology Congress</b><span class="badge b-danger">Abstracts close in 3 days</span></span><span class="bm on" aria-label="Saved"><svg aria-hidden="true"><use href="#i-bm"/></svg></span></div>
+                <span class="dcal" style="align-self:flex-start"><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Add to calendar<svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></span>
+                <ul class="sf-menu">
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Google Calendar<span class="ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Added</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Apple Calendar</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg>Download .ics</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-rss"/></svg>Subscribe to calendar feed</li>
+                </ul>
+                <p class="sf-note"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Reminders are set for you.</p>
+              </figure>
+            </li>
+            <li class="stop on">
+              <span class="seg plan" aria-hidden="true"><i></i></span><span class="stn" aria-hidden="true"><b></b></span>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">03</span><span class="t disp"><span class="tt">Log</span></span></button></h3>
+              <p>Record your CPD and reflections, then export a PDF or CSV for appraisal.</p>
+              <figure class="sf" aria-label="Example: key dates and a CPD entry">
+                <span class="ex">Example</span>
+                <ol class="sf-dates">
+                  <li><i class="i-danger"></i><span class="c-danger">Abstracts close</span><small class="c-danger">in 3 days</small></li>
+                  <li><i class="i-warn"></i><span class="c-warn">Early bird ends</span><small class="c-warn">in 3 weeks</small></li>
+                  <li><i class="i-brand"></i><span class="c-brand">Congress starts</span><small class="c-brand">in 2 months</small></li>
+                </ol>
+                <div class="sf-logged"><span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Logged to your CPD record</span><span class="exp"><span class="badge b-ex">PDF</span><span class="badge b-ex">CSV</span></span></div>
+              </figure>
+            </li>
+            <li class="stop on">
+              <span class="stn" aria-hidden="true"><b></b></span>
+              <h3 class="stop-h"><button class="stop-btn" type="button" aria-controls="how-live"><span class="num">04</span><span class="t disp"><span class="tt">Connect</span> <span class="badge b-hi">Coming soon</span></span></button></h3>
+              <p><b>MediConnect.</b> Mark Going or Interested, see who else is going and send a connect request with a note.</p>
+              <p class="fine">Counts show from 3 people. Members only. No chat yet.</p>
+              <figure class="sf" aria-label="Example: MediConnect, coming soon">
+                <div class="dc-h"><b>MediConnect</b><span class="badge b-hi">Coming soon</span></div>
+                <div class="dc-ev" style="margin-bottom:0">Oncology Congress · Example</div>
+                <div class="dc-btns"><span class="dc-btn on"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Going</span></span><span class="dc-btn">Interested</span></div>
+                <div class="avs" style="margin-top:0"><i class="av a1">AK</i><i class="av a2">RM</i><i class="av a3">SO</i><i class="av a4">JP</i><i class="av">+8</i><span>12 colleagues going</span></div>
+              </figure>
+            </li>
+          </ol>
+          <div class="how-live" id="how-live" data-demo-host="how">
+            <div data-slot></div>
+            <p class="how-hint"><span data-how-hint>Scroll, or pick a stop, to play each step</span><span>Example data</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Also with a free account: exactly three cells -->
+  <section class="sec band-paper" aria-labelledby="feat-h" style="padding-top:clamp(24px,4vw,56px)">
+    <div class="wrap">
+      <h2 id="feat-h" class="h2 disp rv">Also with a <span class="acc">free account</span></h2>
+      <div class="bento">
+        <article class="cell c-follow rv">
+          <span class="spot" aria-hidden="true"></span>
+          <span class="badge b-ex">Example</span>
+          <h3>Follow societies and specialties</h3>
+          <p>Hear when new events land in your field.</p>
+          <div class="soc-follow" role="group" aria-label="Example follows">
+              <button class="fpill" type="button" aria-pressed="true" data-f="RCGP"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>RCGP <small>145</small></button>
+              <button class="fpill" type="button" aria-pressed="true" data-f="Oncology"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Oncology <small>127</small></button>
+              <button class="fpill" type="button" aria-pressed="true" data-f="ESMO"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>ESMO <small>67</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="BTS"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>BTS <small>34</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="Paediatrics"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Paediatrics <small>67</small></button>
+              <button class="fpill" type="button" aria-pressed="false" data-f="Radiology"><svg class="icon i-chk" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon i-plus" aria-hidden="true"><use href="#i-plus"/></svg>Radiology &amp; Imaging <small>83</small></button>
+          </div>
+          <div class="ffeed" data-feed>
+            <p class="flabel" id="feed-l"><span>Your feed</span><span>Example</span></p>
+            <ul class="frows" aria-labelledby="feed-l" aria-live="polite">
+              <li class="frow" data-f="ESMO"><span class="fcode">ESMO</span><span class="ftitle">Breast Cancer Congress</span><span class="fwhen">added today</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="RCGP"><span class="fcode">RCGP</span><span class="ftitle">Minor surgery update course</span><span class="fwhen">added 2 days ago</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Oncology"><span class="fcode">Oncology</span><span class="ftitle">Radiotherapy masterclass</span><span class="fwhen">added this week</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="BTS"><span class="fcode">BTS</span><span class="ftitle">Pleural disease masterclass</span><span class="fwhen">added yesterday</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Paediatrics"><span class="fcode">Paediatrics</span><span class="ftitle">Acute paediatrics update day</span><span class="fwhen">added 3 days ago</span><span class="badge b-new">New</span></li>
+              <li class="frow" data-f="Radiology"><span class="fcode">Radiology</span><span class="ftitle">CT chest reporting course</span><span class="fwhen">added this week</span><span class="badge b-new">New</span></li>
+            </ul>
+            <p class="fempty" hidden>Follow a society or specialty to fill your feed.</p>
+          </div>
+          <div class="alert" data-alert><span class="bell" aria-hidden="true"><svg class="icon"><use href="#i-bell"/></svg></span><span data-alert-t>5 new Oncology events this week</span></div>
+        </article>
+        <article class="cell c-cal rv">
+          <span class="spot" aria-hidden="true"></span>
+          <span class="badge b-ex">Example</span>
+          <h3>Your dates, in your calendar</h3>
+          <p>Add any event's dates to Google Calendar or Apple Calendar, or download an .ics file. Subscribe once and one feed keeps every saved event in sync, in Google, Apple and Outlook calendars.</p>
+          <div class="panel">
+            <div class="cal-btns">
+              <button class="mini" type="button" data-toast="Example: the event's key dates open in Google Calendar."><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Google Calendar</button>
+              <button class="mini" type="button" data-toast="Example: the event's key dates open in Apple Calendar."><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Apple Calendar</button>
+              <button class="mini" type="button" data-toast="Example: an .ics file with the event's key dates downloads."><svg class="icon" aria-hidden="true"><use href="#i-dl"/></svg>.ics</button>
+            </div>
+            <span class="feed"><svg class="icon" aria-hidden="true"><use href="#i-rss"/></svg>Feed connected · Example</span>
+          </div>
+        </article>
+        <article class="cell c-cpd rv">
+          <span class="spot" aria-hidden="true"></span>
+          <span class="badge b-ex">Example</span>
+          <h3>A CPD log for appraisal</h3>
+          <p>Hours and your reflections kept with each entry, totalled for your appraisal year.</p>
+          <div class="panel">
+            <ul class="log">
+              <li>Regional oncology update<span>6.0 h</span></li>
+              <li>Simulation course, day 1<span>7.5 h</span></li>
+            </ul>
+            <div class="log-foot"><span class="d-big">13.5<small>hours this year</small></span>
+              <span class="exp"><button class="mini" type="button" data-toast="Example export: CPD log as PDF."><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>PDF</button><button class="mini" type="button" data-toast="Example export: CPD log as CSV."><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>CSV</button></span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Live now -->
+  <section class="sec band-paper" aria-labelledby="live-h" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="live-h" class="h2 disp rv">Live <span class="acc">now</span></h2>
+      <dl class="stats rv">
+        <div><dt>clinical events listed</dt><dd><span class="sr">1,857</span><span aria-hidden="true" data-count="1857">1,857</span></dd></div>
+        <div><dt>societies</dt><dd><span class="sr">148</span><span aria-hidden="true" data-count="148">148</span></dd></div>
+        <div><dt>specialties</dt><dd><span class="sr">30</span><span aria-hidden="true" data-count="30">30</span></dd></div>
+        <div><dt>abstract deadlines in the next 14 days</dt><dd><span class="sr">12</span><span aria-hidden="true" data-count="12">12</span></dd></div>
+      </dl>
+      <p class="note rv">160 society feeds are re-checked every morning. MediCon takes no bookings: you register with the organiser.</p>
+    </div>
+  </section>
+  <section class="closing band-ink" aria-labelledby="cs-h">
+    <div class="wrap closing-in">
+      <h2 id="cs-h" class="h2 disp rv" style="font-size:calc(clamp(40px,4.4vw,72px) * var(--dk))">Closing <span class="acc">soon</span></h2>
+      <ul class="cs-list rv">
+        <li><a href="#" data-mock="the event page"><span class="t">BASL Basic Science Retreat Meeting</span><span class="s">British Association for the Study of the Liver</span><span class="d today">CLOSES TODAY</span></a></li>
+        <li><a href="#" data-mock="the event page"><span class="t">HCC-UK Annual Meeting</span><span class="s">BASL</span><span class="d today">CLOSES TODAY</span></a></li>
+        <li><a href="#" data-mock="the event page"><span class="t">HUCAD Laparoscopic and Robotic Urology</span><span class="s">European Association of Urology</span><span class="d soon2">CLOSES IN 10 DAYS</span></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="month band-paper" aria-labelledby="m-h">
+    <div class="wrap">
+      <div class="month-card rv">
+        <div class="month-head"><h2 id="m-h" class="h3">This month</h2><span class="mono">15 events</span></div>
+        <ul class="blur-rows" aria-hidden="true">
+          <li><span>22 Dec</span><span>Example society annual meeting</span><span>London</span></li>
+          <li><span>23 Dec</span><span>Example course in emergency care</span><span>Online</span></li>
+          <li><span>28 Dec</span><span>Example regional update day</span><span>Manchester</span></li>
+          <li><span>29 Dec</span><span>Example imaging workshop</span><span>Edinburgh</span></li>
+          <li><span>30 Dec</span><span>Example congress of surgery</span><span>Munich</span></li>
+          <li><span>31 Dec</span><span>Example paediatrics study day</span><span>Leeds</span></li>
+        </ul>
+        <div class="unlock"><p>Unlock the full list with a free account.</p><a class="btn" href="#" data-mock="Create a free account">Create a free account</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Browse -->
+  <section class="sec band-paper" id="specialties" aria-labelledby="b-h" style="padding-top:clamp(24px,4vw,48px)">
+    <div class="wrap">
+      <h2 id="b-h" class="h2 disp rv">Browse by <span class="acc">specialty</span></h2>
+      <ul class="tiles rv">
+        <li><a class="tile" href="#" data-mock="the Anaesthetics and Critical Care page"><span class="tn">Anaesthetics &amp; Critical Care</span><span class="tc">141 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the Medical Education and Exams page"><span class="tn">Medical Education &amp; Exams</span><span class="tc">130 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the Oncology page"><span class="tn">Oncology</span><span class="tc">127 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the General Practice page"><span class="tn">General Practice</span><span class="tc">103 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the General and Minor Surgery page"><span class="tn">General &amp; Minor Surgery</span><span class="tc">99 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the Obstetrics and Gynaecology page"><span class="tn">Obstetrics &amp; Gynaecology</span><span class="tc">89 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the Radiology and Imaging page"><span class="tn">Radiology &amp; Imaging</span><span class="tc">83 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+        <li><a class="tile" href="#" data-mock="the Paediatrics page"><span class="tn">Paediatrics</span><span class="tc">67 events<svg class="icon" aria-hidden="true"><use href="#i-ur"/></svg></span></a></li>
+      </ul>
+      <h3 class="h3 soc-h rv">Or by society</h3>
+      <ul class="socs rv">
+        <li><a href="#" data-mock="the RCGP page"><span class="code">RCGP</span><span class="mono">145</span></a></li>
+        <li><a href="#" data-mock="the SCCM page"><span class="code">SCCM</span><span class="mono">90</span></a></li>
+        <li><a href="#" data-mock="the ESMO page"><span class="code">ESMO</span><span class="mono">67</span></a></li>
+        <li><a href="#" data-mock="the RSM page"><span class="code">RSM</span><span class="mono">62</span></a></li>
+        <li><a href="#" data-mock="the RCPsych page"><span class="code">RCPsych</span><span class="mono">51</span></a></li>
+        <li><a href="#" data-mock="the RCPath page"><span class="code">RCPath</span><span class="mono">49</span></a></li>
+        <li><a href="#" data-mock="the RCP page"><span class="code">RCP</span><span class="mono">44</span></a></li>
+        <li><a href="#" data-mock="the RCPCH page"><span class="code">RCPCH</span><span class="mono">43</span></a></li>
+        <li><a href="#" data-mock="the RCSEng page"><span class="code">RCSEng</span><span class="mono">35</span></a></li>
+        <li><a href="#" data-mock="the BTS page"><span class="code">BTS</span><span class="mono">34</span></a></li>
+        <li><a href="#" data-mock="the AACR page"><span class="code">AACR</span><span class="mono">32</span></a></li>
+        <li><a href="#" data-mock="the ERS page"><span class="code">ERS</span><span class="mono">31</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7 · Closing CTA -->
+  <section class="final band-ink" aria-labelledby="f-h">
+    <div class="wrap final-in">
+      <h2 id="f-h" class="final-h disp rv">Your next congress is <span class="acc">already here.</span></h2>
+      <a class="btn lg rv" href="#" data-mock="Create a free account">Create a free account <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot band-paper">
+  <div class="wrap foot-in">
+    <a class="logo" href="#top" aria-label="MediCon home"><i aria-hidden="true">MC</i><span>MediCon</span></a>
+    <nav aria-label="Legal"><a href="#" data-mock="Terms">Terms</a><a href="#" data-mock="Privacy">Privacy</a><a href="#" data-mock="Cookies">Cookies</a></nav>
+    <p class="foot-note">MediCon homepage mockup E · planning only · example data</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- The live demo (D), cloned by the script into the hero (Hero: Demo) and into How it works. Example data only. -->
+<template id="tpl-demo">
+  <div class="win" role="region" aria-label="Example of MediCon in use, with example data">
+    <div class="win-bar" aria-hidden="true"><span class="cap">Directory</span><span class="badge b-ex">Example</span></div>
+    <div class="wb" aria-hidden="true">
+      <div class="d-top">
+        <div class="d-chips">
+          <span class="dchip dchip-p" data-r="preset"><svg class="icon"><use href="#i-check"/></svg><span>Oncology · UK · Spring</span></span>
+          <span class="dchip dchip-x">Any format</span>
+        </div>
+        <div class="d-count"><b data-r="count">38</b> events</div>
+      </div>
+      <div class="d-list">
+        <div class="d-rows d-all">
+          <div class="drow"><div class="ddate">12<small>JAN</small></div><div><h4>Critical Care Update Day</h4><div class="m">Example society · London · In person</div><div class="k"><span class="badge b-course">Course</span><span class="badge b-new">New</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+          <div class="drow"><div class="ddate">20<small>JAN</small></div><div><h4>GP Update Course</h4><div class="m">Example society · Salford · Hybrid</div><div class="k"><span class="badge b-course">Course</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+          <div class="drow"><div class="ddate">03<small>FEB</small></div><div><h4>Paediatrics Annual Meeting</h4><div class="m">Example society · Edinburgh · In person</div><div class="k"><span class="badge b-conf">Conference</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+          <div class="drow"><div class="ddate">11<small>FEB</small></div><div><h4>Cardiology Study Day</h4><div class="m">Example society · Online</div><div class="k"><span class="badge b-course">Course</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+        </div>
+        <div class="d-rows d-onc">
+          <div class="drow"><div class="ddate">18<small>MAR</small></div><div><h4 data-r="otitle">Oncology Congress</h4><div class="m">Example society · London · In person</div><div class="k"><span class="badge b-conf">Conference</span><span class="badge b-danger">Abstracts close in 3 days</span></div>
+            <div class="dcal-w"><span class="dcal-hint">Save it to add its dates to a calendar</span><span class="dcal" data-r="cal"><svg class="icon"><use href="#i-cal"/></svg>Add to calendar<svg class="icon"><use href="#i-chev"/></svg></span>
+              <div class="cmenu">
+                <div class="cm-i cm-g" data-r="gcal"><svg class="icon"><use href="#i-cal"/></svg>Google Calendar<span class="ok"><svg class="icon"><use href="#i-check"/></svg>Added</span></div>
+                <div class="cm-i"><svg class="icon"><use href="#i-cal"/></svg>Apple Calendar</div>
+                <div class="cm-i"><svg class="icon"><use href="#i-dl"/></svg>Download .ics</div>
+                <div class="cm-i"><svg class="icon"><use href="#i-rss"/></svg>Subscribe to calendar feed</div>
+              </div>
+            </div></div><span class="bm bm-1" data-r="save"><svg><use href="#i-bm"/></svg></span></div>
+          <div class="drow"><div class="ddate">09<small>APR</small></div><div><h4>Lung Cancer Study Day</h4><div class="m">Example society · Salford · Hybrid</div><div class="k"><span class="badge b-course">Course</span><span class="badge b-warn">Early bird ends in 9 days</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+          <div class="drow"><div class="ddate">14<small>MAY</small></div><div><h4>Radiotherapy Workshop</h4><div class="m">Example society · Edinburgh · In person</div><div class="k"><span class="badge b-work">Workshop</span></div></div><span class="bm"><svg><use href="#i-bm"/></svg></span></div>
+        </div>
+      </div>
+      <div class="d-toast"><svg class="icon"><use href="#i-check"/></svg>Saved · we'll remind you</div>
+      <div class="d-panel">
+        <div class="back">Directory / Oncology Congress</div>
+        <h4>Oncology Congress</h4>
+        <div class="m">Example society · London · In person</div>
+        <div class="lbl">Key dates</div>
+        <div class="dtl">
+          <div class="dtl-track"></div><div class="dtl-fill"></div>
+          <div class="today-run"><div class="dm dm-0"><i class="i-hi"></i><b class="c-hi">Today</b></div></div>
+          <div class="dm dm-1" style="left:34%"><i class="i-danger"></i><span class="c-danger">Abstracts close<small>in 3 days</small></span></div>
+          <div class="dm dm-2" style="left:67%"><i class="i-warn"></i><span class="c-warn">Early bird ends<small>in 3 weeks</small></span></div>
+          <div class="dm dm-3" style="left:100%"><i class="i-brand"></i><span class="c-brand"><span class="s-a">Starts<small>in 2 months</small></span><span class="s-b">On now<small>today</small></span></span></div>
+        </div>
+        <div class="d-log"><span class="q">Went to it? Add it to your CPD log.</span><span class="d-att" data-r="att">I attended</span><span class="d-done"><svg class="icon"><use href="#i-check"/></svg>Logged to your CPD record</span></div>
+      </div>
+      <div class="d-connect">
+        <div class="dc-h"><b>MediConnect</b><span class="badge b-hi">Coming soon</span></div>
+        <div class="dc-ev">Oncology Congress</div>
+        <div class="dc-btns"><span class="dc-btn dc-go" data-r="go"><svg class="icon"><use href="#i-check"/></svg><span>Going</span></span><span class="dc-btn">Interested</span></div>
+        <div class="avs"><i class="av a1">AK</i><i class="av a2">RM</i><i class="av a3">SO</i><i class="av a4">JP</i><i class="av">+8</i><span>12 colleagues going</span></div>
+        <p class="dc-fine">Counts show from 3 people. Profiles visible only to signed-in members.</p>
+      </div>
+    </div>
+    <p class="sr d-sr" aria-live="off"></p>
+  </div>
+</template>
+
+<script>
+/* ---------------------------------------------------------------------------------------
+   Route globe. Vanilla Canvas 2D port of "Route Globe" by ham7a311 (Hamza Al-Bulushi),
+   https://github.com/ham7a311/Vitrine (src/registry/maps/route-globe), MIT licence:
+
+   MIT License. Copyright (c) 2026 Hamza Al-Bulushi
+   Permission is hereby granted, free of charge, to any person obtaining a copy of this
+   software and associated documentation files (the "Software"), to deal in the Software
+   without restriction, including without limitation the rights to use, copy, modify, merge,
+   publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+   to whom the Software is furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all copies or
+   substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+   FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+   Land mask: 1-degree grid from Natural Earth 1:110m (public domain), run-length encoded,
+   taken from the same component. Changes for MediCon: no React, no atmosphere glow, colours
+   from CSS tokens, London hub + example congress cities, batched drawing, a "cap" framing,
+   pauses off-screen and when the tab is hidden, a single static frame under Reduce motion.
+   --------------------------------------------------------------------------------------- */
+const MCGlobe = (() => {
+  const RLE = "01rx.4c.08d.42.01.4l.0f.4p.083.4p.04.413.02.49.07o.47.06.4d.03.41f.0z.32.01.33.0m.34.015.36.04n.4l.08.41b.0u.38.02.34.01w.37.043.43.05.45.01.43.03.44.01.4d.02.41h.0w.37.029.35.03s.43.04.41.0g.41.06.4a.09.41e.0x.34.04.31.028.32.03p.44.08.42.07.43.02.45.02.4a.09.41d.02e.34.0w.3b.03n.47.01.43.05.43.02.42.01.46.01.45.0m.413.025.36.0r.3o.0n.38.02t.42.0m.46.01.41.0p.411.024.33.0r.3o.03i.48.09.42.04.44.01.45.02.43.02.42.01.43.0m.4z.023.33.0o.3w.01.35.04.34.0d.33.02k.46.01.49.01.43.03.45.01.42.04.49.03.41.0m.4x.022.34.0d.34.08.31c.0a.36.0z.31.01j.44.01.4e.05.43.01.43.03.4g.01.41.0h.4x.022.34.0c.34.01.32.01.31h.03.31.02.32.01.3d.01c.4a.011.4b.07.44.03.4k.0e.4t.02.41.01b.37.010.36.01.32e.011.4o.04.4f.03.4e.03.44.01.44.05.44.05.4a.0d.42.01.4r.016.3f.0r.34.03.36.01.32m.02.38.02.31.0c.41h.06.43.07.41.03.46.02.45.06.47.0g.4o.018.3m.0e.32.03.3a.02.35.01.331.0c.424.01.46.04.42.02.49.0a.4l.01b.3r.03.32.02.3p.02.332.01.33.06.41.02.427.09.4c.09.4i.01c.3k.02.36.03.3s.01.32z.01.37.04.429.01.41.0b.46.03.42.0a.4d.0h.39.0q.3a.03.3a.05.33w.06.31.08.41.03.421.02.44.04.43.01.48.0e.4b.0j.37.0q.3a.03.3b.02.33x.0a.42.09.41y.05.42.02.41.09.47.0e.4a.01e.3b.02.34d.0g.421.08.42.04.41.07.43.0h.47.01d.3c.03.34c.01.31.0f.420.0g.46.0n.46.01c.3c.04.33s.02.33.02.39.0m.4h.02.41g.0g.48.0o.43.01c.3d.04.33p.07.39.0r.48.02.42.0a.419.0h.49.03.42.01x.3d.07.32.01.33d.02.34.05.33.014.43.0g.419.0f.4a.01.44.01m.32.09.33.02.36.07.339.0i.33.014.42.01.43.0i.415.0g.4f.01k.34.0c.31.01.35.05.31.01.338.0h.36.011.42.0q.418.0b.4f.01k.33.0b.33.01.34.05.339.0i.37.0y.42.0t.41a.08.4i.01i.34.0a.32.01.33.07.337.0j.37.0x.41.0x.41d.02.4n.01c.33.02.33.0a.31.06.33.01.319.26.31u.0j.35.01u.41.03.41b.03.4n.01b.33.03.33.07.31i.2c.31.24.31r.01.31.0d.34.020.41a.03.4n.01b.32.03.36.02.31l.2i.316.25.3f.01.31.0d.32.022.41c.01.4m.01.41.01f.35.03.31a.23.38.2i.3j.23.3j.27.3e.01.31.0e.31.022.41.01.41u.02.42.01f.32.04.31c.2z.37.22.35.24.3h.28.3e.01.32.02h.42.01.41l.03.42.04.42.01.41.01g.31d.214.32.2j.35.2g.3b.02.32.02l.41i.01.43.06.46.01c.31g.22c.39.02.31.02l.41.01.41l.09.41.01.41.01e.31f.22e.35.03.31.02l.41n.01.41.02.41.01m.3x.01.33.03.3b.21.03.229.34.04.32.02k.41r.01o.3e.01.3g.03.32.02.3b.05.228.34.02r.41k.02.42.01r.3d.03.3e.09.39.03.229.35.06.21.02l.41i.01q.33.03.39.03.34.02.3c.0c.38.03.228.34.06.24.02j.41h.01q.3c.08.33.04.3a.0e.23.33.05.226.09.24.02k.41h.01q.3b.0a.34.03.38.21.04.25.04.26.31.21.05.224.02y.41e.01t.3a.07.32.05.33.01.35.02.21.02.2l.03.21w.01.27.0b.22.02m.41e.01t.39.08.32.06.31.03.33.03.2n.04.21u.03.21.02.23.0c.22.02n.41c.01u.39.0l.33.03.2m.05.21s.07.23.0c.21.02o.41b.01v.38.0e.32.06.32.04.2n.04.21t.01.22.04.23.09.23.02p.41a.01y.31.06.1a.0b.31.06.22.01.22.02.22d.05.23.07.25.02q.419.01y.11.03.1d.0p.22c.07.22.04.28.02r.417.01y.1h.0q.22c.06.21.04.23.01.22.02x.413.01z.1j.0o.22e.09.24.031.411.01z.1o.06.12.0c.22e.09.22.033.42.01.4x.01z.1q.04.17.03.11.04.22f.08.21.035.41.02.4w.01z.1t.01.1f.22e.03g.41.02.4h.04.42.06.42.01z.116.01.12.2d.02.220.03g.41.01.4g.0d.42.01y.119.01.2d.03.21z.03f.43.01.4e.0e.43.01v.11a.03.2d.04.21w.03i.41.03.4c.0f.42.01.41.01s.11c.02.2e.07.21r.03k.41.02.4c.0g.41.01t.11e.02.2d.01.21.07.21o.03l.41.03.4a.02b.11e.02.2e.03.23.0a.21g.02.21.03n.49.02a.11g.03.2k.09.21d.03.21.03p.48.0e.41.01.43.01r.11g.03.2l.0a.2l.01.2n.05.21.03q.48.0i.42.01o.11i.02.2k.0b.2h.05.2g.01.22.03z.49.07.43.0a.42.01n.11h.03.2j.0e.2e.06.2e.02p.41.01e.49.05.44.0e.43.01i.11h.04.2h.0f.2c.09.2c.03.22.041.49.02.45.0e.46.01.41.01e.11i.03.2g.0g.2b.0a.2c.03.21.045.4d.020.11j.03.2d.0i.2a.0b.2d.0d.22.03v.4b.01z.11k.04.2a.0k.29.0c.2e.0c.22.041.49.01v.11l.03.29.0m.26.0i.2b.0b.22.042.49.01u.11m.02.26.0p.26.0i.2b.0b.22.044.46.01v.11n.01.24.0s.25.0i.2b.0d.22.045.44.01u.11o.0w.25.0i.22.02.27.0f.21.045.42.0b.51.01k.11n.06.12.0p.24.0j.21.03.26.0d.21.02.21.044.43.07.54.01.55.02.51.01.41.01a.11n.01.16.0p.24.0i.21.05.23.0c.21.04c.42.02.41.03.54.01.5a.01b.11t.0p.23.01.21.0h.21.06.21.0c.21.06.21.046.44.02.41.5h.01b.11r.0r.21.02.21.0h.22.0n.21.01.21.049.41.02.5j.01a.11r.0u.22.0h.21.0m.21.01.23.04c.5j.01b.11o.0v.22.0i.22.0e.22.06.21.04d.5o.31.017.1a.05.118.01f.23.0d.23.04k.5n.32.018.11.0d.116.01c.22.03.22.0b.25.04k.5n.32.51.01p.111.01e.22.02.22.0a.24.04k.5p.31.52.01p.110.01g.22.02.22.07.27.04j.5t.01n.110.01i.23.01.21.05.29.0a.21.047.5u.01n.1y.01k.24.06.29.02.24.04.21.047.5v.01m.1x.01m.24.05.29.0e.21.042.510.01i.1x.01n.23.06.27.02.23.09.23.041.510.01.51.01h.1v.01o.25.04.27.02.23.0b.21.02.24.03w.515.01e.1t.01q.24.08.22.03.21.01.21.04.21.03.21.02.28.62.03s.517.01d.1s.01s.23.0g.21.0d.25.64.03q.51a.01b.1r.01t.22.0g.21.0b.21.03.23.65.02.61.01.62.03j.51a.01b.1r.01v.23.0p.21.03.23.67.07.61.03g.519.01c.1q.01w.26.0p.23.66.0b.61.03e.518.01c.1q.023.21.02.22.01.21.01.21.03.21.0d.21.62.03.62.03p.517.01d.1r.027.21.04.21.0m.62.0b.62.03c.516.01d.1r.032.61.03o.514.01f.1q.02k.61.09.61.03w.513.01f.1s.08.11.029.66.05.61.03x.511.01g.1s.08.11.028.66.06.62.03w.511.01f.1t.07.12.024.62.01.67.06.63.03w.510.01f.1s.07.13.022.6c.06.63.03y.5y.01f.1s.04.16.022.6e.03.65.0l.61.0b.61.031.5w.01f.1q.06.15.021.6i.01.65.0w.61.033.5u.01g.1o.08.15.021.6o.040.5u.01h.1m.09.15.020.6q.03z.5u.01h.1m.09.15.01x.6v.0f.61.03h.5t.01j.1l.08.15.01v.6y.0g.61.03g.5s.01k.1m.07.15.01u.610.03w.5p.01n.1l.09.14.01u.611.03u.5o.01q.1k.09.13.01u.613.03t.5n.01r.1i.0c.11.01w.613.03s.5m.01s.1i.028.614.03s.5m.01s.1i.029.613.03s.5m.01t.1g.02b.613.03r.5l.01v.1e.02c.612.03r.5m.01v.1e.02c.612.03r.5l.01x.1c.02e.611.03s.5j.01y.1b.02f.6a.08.6i.03s.5j.01z.19.02g.69.0b.62.01.6d.03t.5e.01.53.021.12.02n.63.0g.61.01.6e.03s.5g.05f.6c.0n.61.035.5g.05h.6a.0o.61.033.5h.05h.6a.0p.61.033.5e.05m.61.01.62.0s.63.031.5b.06k.63.031.5c.06l.62.031.59.05u.63.0o.62.01.61.032.5b.05s.63.0n.63.035.58.05v.61.0n.63.035.59.06h.63.036.58.06i.64.036.58.06j.62.037.59.09q.59.09r.58.03t.11.05z.56.09u.56.08.53.09k.54.09w.56.09w.56.09x.51.0289.72.09v.71.09x.71.05i.71.04d.73.037.76.018.74.06.74.0f.76.04c.73.035.7c.0m.71s.042.73.030.7q.0a.71z.03u.72.02.75.02n.76.02.7u.07.729.03m.73.01.76.01w.74.02.7a.02.718.05.72g.03g.77.01.76.01e.72.02.723.04.72r.03e.76.01c.754.01q.72.02.72.0i.75.03.7a.04.73.05.7c.019.755.01j.7a.01.73.02.77.01.71.0a.712.01b.752.01c.729.01a.753.01e.724.016.75c.012.72b.017.75g.0w.73.04.727.0t.75.08.75n.0v.73.0a.720.0q.78.0d.75b.01g.722.07.76.06.78.0g.75a.019.72i.0o.75m.01a.72m.04.763.016.78z.0b.75.01.77.0k.791.02.7v.01.71d4.";
+  const GW = 360, GH = 180, RAD = Math.PI / 180;
+  let grid = null;
+  const landGrid = () => {
+    if (grid) return grid;
+    const g = new Uint8Array(GW * GH); let i = 0;
+    for (const run of RLE.split(".")) { if (!run) continue; const v = +run[0], n = parseInt(run.slice(1), 36); if (v) g.fill(v, i, i + n); i += n; }
+    return (grid = g);
+  };
+  const landAt = (lon, lat) => {
+    const g = landGrid();
+    const col = Math.min(GW - 1, Math.max(0, Math.floor((((lon + 180) % 360) + 360) % 360)));
+    const row = Math.min(GH - 1, Math.max(0, Math.floor(90 - lat)));
+    return g[row * GW + col];
+  };
+  const toVec = (lon, lat) => { const l = lon * RAD, p = lat * RAD; return [Math.cos(p) * Math.sin(l), Math.sin(p), Math.cos(p) * Math.cos(l)]; };
+  const cache = {};
+  const landDots = (n) => {
+    if (cache[n]) return cache[n];
+    const out = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * golden;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, lat = Math.asin(y) / RAD, lon = Math.atan2(x, z) / RAD;
+      const c = landAt(lon, lat); if (c && c !== 7) out.push(x, y, z);
+    }
+    return (cache[n] = new Float32Array(out));
+  };
+  const slerp = (a, b, t) => {
+    const d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), w = Math.acos(d);
+    if (w < 1e-6) return a;
+    const s = Math.sin(w), ka = Math.sin((1 - t) * w) / s, kb = Math.sin(t * w) / s;
+    return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+  };
+
+  function create(cv, o) {
+    const host = cv.parentElement, ctx = cv.getContext("2d");
+    const hub = o.hub, H = toVec(hub.lon, hub.lat), SEG = 40;
+    const routes = o.places.map((p, i) => ({ p, v: toVec(p.lon, p.lat), off: i / o.places.length }));
+    const st = { yaw: hub.lon * RAD - (o.yawOffset ?? 0.35), tilt: (o.tilt ?? 18) * RAD, vy: 0, vt: 0, drag: false, px: 0, py: 0, last: 0, idle: 0 };
+    let W = 0, Hh = 0, dpr = 1, raf = 0, visible = false, col = null, dots = null, bst = 1, t0 = performance.now();
+    const pins = [];
+    const reduced = () => o.reduced();
+    const readColours = () => {
+      const cs = getComputedStyle(cv);
+      const g = (n, f) => (cs.getPropertyValue(n).trim() || f);
+      bst = parseFloat(g("--g-boost", "1")) || 1;
+      col = { land: g("--g-land", "#67bdb2"), arc: g("--g-arc", "#67bdb2"), head: g("--g-head", "#efece5"), hub: g("--g-hub", "#E58A5F"), label: g("--g-label", "#a8a294"), edge: g("--g-edge", "rgba(255,255,255,.08)") };
+    };
+    const size = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = host.clientWidth; Hh = host.clientHeight;
+      cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(Hh * dpr));
+      dots = landDots(o.samples ? o.samples(W, Hh) : (W < 480 ? 14000 : 26000));
+    };
+    const frame = () => {
+      const fr = typeof o.frame === "function" ? o.frame(W, Hh) : o.frame;
+      if (fr === "cap") { const r = W * (o.capR ?? 0.62); return { r, cx: W / 2, cy: r + Hh * (o.capTop ?? 0.12) }; }
+      const r = Math.min(W, Hh) * (o.fill ?? 0.42); return { r, cx: W / 2, cy: Hh / 2 };
+    };
+    const proj = (v, lift, f, cy_, sy, ct, stt) => {
+      const x = v[0], y = v[1], z = v[2], x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_;
+      const y2 = y * ct - z1 * stt, z2 = y * stt + z1 * ct;
+      return { x: f.cx + x1 * f.r * lift, y: f.cy - y2 * f.r * lift, z: z2 };
+    };
+    const draw = (now) => {
+      if (!col) readColours();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, Hh);
+      const f = frame(), { r, cx, cy } = f;
+      const cy_ = Math.cos(st.yaw), sy = Math.sin(st.yaw), ct = Math.cos(st.tilt), stt = Math.sin(st.tilt);
+      // rim: one hairline, no glow
+      ctx.globalAlpha = 1; ctx.strokeStyle = col.edge; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 0.5, 0, Math.PI * 2); ctx.stroke();
+      // land dots: back faint, front in four depth bands (brighter toward the middle)
+      const dot = Math.max(1.1, r / 170) * bst, bands = [[], [], [], [], []];
+      for (let i = 0; i < dots.length; i += 3) {
+        const x = dots[i], y = dots[i + 1], z = dots[i + 2];
+        const x1 = x * cy_ - z * sy, z1 = x * sy + z * cy_, y2 = y * ct - z1 * stt, z2 = y * stt + z1 * ct;
+        const px = cx + x1 * r, py = cy - y2 * r;
+        if (px < -4 || px > W + 4 || py < -4 || py > Hh + 4) continue;
+        bands[z2 < 0 ? 0 : 1 + Math.min(3, Math.floor(z2 * 4))].push(px, py, z2);
+      }
+      ctx.fillStyle = col.land;
+      for (let b = 0; b < 5; b++) {
+        const a = bands[b]; ctx.globalAlpha = b === 0 ? 0.08 * bst : Math.min(1, (0.3 + 0.17 * b) * (1 + (bst - 1) * 0.5));
+        for (let k = 0; k < a.length; k += 3) { const s = b === 0 ? dot * 0.7 : dot * (0.7 + 0.3 * a[k + 2]); ctx.fillRect(a[k] - s / 2, a[k + 1] - s / 2, s, s); }
+      }
+      const t = (now - t0) / 1000, still = reduced();
+      pins.length = 0; ctx.lineCap = "round";
+      for (const rt of routes) {
+        const ang = Math.acos(Math.max(-1, Math.min(1, H[0] * rt.v[0] + H[1] * rt.v[1] + H[2] * rt.v[2])));
+        const lift = 0.04 + Math.min(ang, 1.6) * 0.085, pts = [];
+        for (let k = 0; k <= SEG; k++) { const u = k / SEG; pts.push(proj(slerp(H, rt.v, u), 1 + Math.sin(Math.PI * u) * lift, f, cy_, sy, ct, stt)); }
+        const hid = (p) => p.z < 0 && Math.hypot(p.x - cx, p.y - cy) < r;
+        ctx.strokeStyle = col.arc; ctx.lineWidth = 1.1;
+        for (const pass of [true, false]) {
+          ctx.globalAlpha = pass ? 0.07 : 0.42; ctx.beginPath();
+          for (let k = 0; k < SEG; k++) { const a = pts[k], b = pts[k + 1]; if (hid(a) !== pass) continue; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }
+          ctx.stroke();
+        }
+        // comet: bright head, fading tail; each route has its own phase
+        const ph = still ? 0.999 : ((t / 3.8 + rt.off) % 1), run = Math.min(1, ph / 0.7), head = Math.floor(run * SEG);
+        ctx.strokeStyle = col.head; ctx.lineWidth = 2;
+        for (let k = Math.max(0, head - 9); k < head; k++) {
+          const a = pts[k], b = pts[k + 1]; if (hid(a)) continue;
+          ctx.globalAlpha = (1 - (head - k) / 9) * (still ? 0.5 : 0.95);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        const end = pts[SEG], front = end.z > 0;
+        pins.push({ p: rt.p, x: end.x, y: end.y, front });
+        if (front) {
+          ctx.globalAlpha = 1; ctx.fillStyle = col.arc;
+          ctx.beginPath(); ctx.arc(end.x, end.y, Math.max(1.8, r / 110), 0, Math.PI * 2); ctx.fill();
+          if (!still && ph > 0.7) { const k = (ph - 0.7) / 0.3; ctx.globalAlpha = 1 - k; ctx.strokeStyle = col.arc; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(end.x, end.y, 3 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
+          if (o.labels && rt.p.label && r > 150) { ctx.globalAlpha = 0.9; ctx.fillStyle = col.label; ctx.font = "500 11px 'JetBrains Mono', ui-monospace, monospace"; ctx.fillText(rt.p.name.toUpperCase(), end.x + 7, end.y + 4); }
+        }
+      }
+      const h = proj(H, 1, f, cy_, sy, ct, stt);
+      if (h.z > 0) {
+        ctx.globalAlpha = 1; ctx.fillStyle = col.hub; ctx.beginPath(); ctx.arc(h.x, h.y, Math.max(2.6, r / 70), 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = still ? 0.6 : 0.45 + 0.45 * Math.sin(t * 2.4); ctx.strokeStyle = col.hub; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(h.x, h.y, Math.max(6, r / 30), 0, Math.PI * 2); ctx.stroke();
+        if (o.labels && r > 150) { ctx.globalAlpha = 1; ctx.fillStyle = col.hub; ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace"; ctx.fillText("LONDON", h.x - 58, h.y - 10); }
+      }
+      ctx.globalAlpha = 1;
+    };
+    const tick = (now) => {
+      raf = 0;
+      if (!visible || document.hidden || reduced() || (o.paused && o.paused())) return;
+      const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 0.016; st.last = now;
+      if (!st.drag) {
+        st.yaw += st.vy * dt; st.tilt += st.vt * dt;
+        st.vy *= Math.pow(0.05, dt); st.vt *= Math.pow(0.05, dt);
+        if (now - st.idle > 2500) st.yaw += dt * (o.speed ?? 0.07);
+        const home = (o.tilt ?? 18) * RAD;
+        st.tilt = Math.max(-0.9, Math.min(0.9, st.tilt + (home - st.tilt) * Math.min(1, dt * 0.4)));
+      }
+      draw(now);
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      if (reduced()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
+      if (o.paused && o.paused()) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); return; }
+      if (!raf && visible && !document.hidden) { st.last = 0; raf = requestAnimationFrame(tick); }
+    };
+    if (o.interactive) {
+      cv.addEventListener("pointerdown", (e) => {
+        cv.setPointerCapture(e.pointerId); st.drag = true; st.px = e.clientX; st.py = e.clientY; st.vy = st.vt = 0;
+        host.dataset.dragging = ""; if (o.tip) o.tip.hidden = true;
+      });
+      cv.addEventListener("pointermove", (e) => {
+        const f = frame();
+        if (st.drag) {
+          const dx = e.clientX - st.px, dy = e.clientY - st.py; st.px = e.clientX; st.py = e.clientY;
+          st.yaw -= dx / f.r; st.tilt = Math.max(-0.9, Math.min(0.9, st.tilt + dy / f.r));
+          st.vy = (-dx / f.r) * 30; st.vt = (dy / f.r) * 30; st.idle = performance.now();
+          if (reduced()) draw(performance.now());
+          return;
+        }
+        if (!o.tip || e.pointerType !== "mouse") return;
+        const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+        let best = null, bd = 18;
+        for (const p of pins) { if (!p.front) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
+        if (best) { o.tip.textContent = best.p.name; o.tip.style.transform = `translate(${best.x}px, ${best.y}px)`; o.tip.hidden = false; } else o.tip.hidden = true;
+      });
+      const up = () => { st.drag = false; st.idle = performance.now(); delete host.dataset.dragging; };
+      cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+      cv.addEventListener("pointerleave", () => { if (o.tip) o.tip.hidden = true; });
+    }
+    new ResizeObserver(() => { size(); draw(performance.now()); }).observe(host);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }, { rootMargin: "80px" }).observe(host);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) start(); });
+    size();
+    return { refresh() { readColours(); draw(performance.now()); start(); } };
+  }
+  return { create };
+})();
+
+
+(() => {
+  "use strict";
+  // The headline in one place. Square brackets mark the accent phrase.
+  const HEADLINE = "Every medical conference, just [one click] away.";
+
+  const d = document.documentElement;
+  const reduced = () => d.dataset.motion === "reduce";
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const desk = matchMedia("(min-width: 1024px)");
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  /* ---- headline: render from HEADLINE, one span per word for the entrance stagger ---- */
+  const h1 = $("[data-headline]");
+  (function renderHeadline() {
+    const m = HEADLINE.match(/^(.*?)\[(.+?)\](.*)$/);
+    const parts = m ? [[m[1], false], [m[2], true], [m[3], false]] : [[HEADLINE, false]];
+    h1.textContent = "";
+    let i = 0;
+    for (const [text, acc] of parts) {
+      const host = acc ? Object.assign(document.createElement("span"), { className: "acc" }) : h1;
+      for (const bit of text.split(/(\s+)/)) {
+        if (!bit) continue;
+        if (/^\s+$/.test(bit)) { host.append(" "); continue; }
+        const w = document.createElement("span");
+        w.className = "w"; w.style.setProperty("--i", i++); w.textContent = bit;
+        host.append(w);
+      }
+      if (acc) h1.append(host);
+    }
+  })();
+
+  /* ---- toast for mockup links and example buttons ---- */
+  const toastEl = $("#toast"); let toastT = 0;
+  const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 2400); };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-mock]");
+    if (a) { e.preventDefault(); toast("Mockup: in the live site this opens " + a.dataset.mock + "."); return; }
+    const t = e.target.closest("[data-toast]");
+    if (t) toast(t.dataset.toast);
+  });
+
+  /* ---- global pause (WCAG 2.2.2): one control for the globe, moving words, demos, pulse and drip ---- */
+  let allPaused = false;
+  const pauseHooks = [];
+
+  /* ---- route globe ---- */
+  const PLACES = [
+    { name: "Salford", lon: -2.29, lat: 53.49 }, { name: "Edinburgh", lon: -3.19, lat: 55.95 },
+    { name: "Amsterdam", lon: 4.9, lat: 52.37 }, { name: "Munich", lon: 11.58, lat: 48.14 },
+    { name: "Barcelona", lon: 2.17, lat: 41.39, label: 1 }, { name: "Gothenburg", lon: 11.97, lat: 57.71, label: 1 },
+    { name: "Bucharest", lon: 26.1, lat: 44.43, label: 1 }, { name: "Chicago", lon: -87.63, lat: 41.88, label: 1 },
+    { name: "Singapore", lon: 103.82, lat: 1.35, label: 1 }, { name: "Hong Kong", lon: 114.17, lat: 22.32, label: 1 },
+    { name: "Beijing", lon: 116.4, lat: 39.9, label: 1 },
+  ];
+  const gHost = $("[data-globe]");
+  const globe = MCGlobe.create(gHost.querySelector("canvas"), {
+    hub: { name: "London", lon: -0.13, lat: 51.51 }, places: PLACES, interactive: true, labels: true,
+    tip: gHost.querySelector(".gtip"), reduced, paused: () => allPaused,
+    frame: (w) => (w < 560 && innerWidth < 768 ? "cap" : "contain"), fill: 0.43, capR: 0.6, capTop: 0.16,
+    samples: (w) => (w < 480 ? 14000 : 26000),
+  });
+
+  /* ---- count helper (rAF, cancellable) ---- */
+  const fmt = (n, dec) => n.toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  const countTo = (el, from, to, dur, dec = 0) => {
+    if (el._raf) cancelAnimationFrame(el._raf);
+    if (reduced()) { el.textContent = fmt(to, dec); return; }
+    const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e, dec); el._raf = k < 1 ? requestAnimationFrame(step) : 0; };
+    el._raf = requestAnimationFrame(step);
+  };
+
+  /* =========================================================================================
+     LIVE DEMO (D): four steps on a pausable virtual clock. One factory, two instances:
+     "loop" in the hero (autoplays find, track, log, connect) and "driven" in How it works
+     (each step plays once when its stop is reached or picked). Example data only.
+     ========================================================================================= */
+  const SAY = [
+    "Step 1 of 4, Find: the filter Oncology, UK, Spring narrows 1,857 events to 38.",
+    "Step 2 of 4, Track: the Oncology Congress is saved, reminders are set and its key dates are added to Google Calendar. Apple Calendar, an .ics download and a calendar feed are also offered.",
+    "Step 3 of 4, Log: the key dates run from today to the start date, then the event is logged to the CPD record.",
+    "Step 4 of 4, Connect, coming soon: MediConnect shows 12 colleagues going and the visitor marks Going.",
+  ];
+  function createDemo(host, cfg) {
+    const slot = host.querySelector("[data-slot]");
+    slot.appendChild($("#tpl-demo").content.cloneNode(true));
+    const win = slot.querySelector(".win");
+    const R = (n) => win.querySelector('[data-r="' + n + '"]');
+    const countEl = R("count"), sr = win.querySelector(".d-sr");
+    const stepBtns = cfg.stepBtns || [];
+    const progs = stepBtns.map((b) => b.querySelector(".prog"));
+    const on = (c) => win.classList.add(c), off = (c) => win.classList.remove(c);
+    // Open the calendar menu below its button; with no room below, beside it (kept inside the panel); else above it.
+    const showMenu = () => {
+      const wb = win.querySelector(".wb"), btn = R("cal"), m = win.querySelector(".cmenu");
+      const w = wb.getBoundingClientRect(), b = btn.getBoundingClientRect(), mh = m.offsetHeight, mw = m.offsetWidth;
+      m.style.top = ""; m.style.left = "";
+      if (!w.width || b.bottom + 6 + mh <= w.bottom - 6) win.dataset.menu = "down";
+      else if (b.right + 8 + mw <= w.right - 8) {
+        win.dataset.menu = "side";
+        m.style.top = Math.min(0, Math.round(w.bottom - 6 - mh - b.top)) + "px";
+        m.style.left = Math.round(b.right + 8 - m.parentElement.getBoundingClientRect().left) + "px";
+      } else win.dataset.menu = "up";
+      on("cal-on");
+    };
+    let used = null;
+    const clearUse = () => { if (used) { used.classList.remove("use"); used = null; } };
+    const point = (el) => { clearUse(); used = el; el.classList.add("use"); };
+    const tap = (el) => { el.classList.add("press"); setTimeout(() => el.classList.remove("press"), 160); };
+    const STEPS = [
+      { d: 3000, acts: [[200, () => point(R("preset"))], [900, () => tap(R("preset"))], [1040, () => { on("f-on"); countTo(countEl, 1857, 38, 700); }]] },
+      { d: 4800, acts: [[150, () => point(R("save"))], [850, () => tap(R("save"))], [960, () => { on("saved"); on("toast-on"); }],
+                        [1900, () => { off("toast-on"); point(R("cal")); }], [2500, () => tap(R("cal"))], [2600, () => { showMenu(); clearUse(); }],
+                        [3200, () => point(R("gcal"))], [3800, () => tap(R("gcal"))], [3900, () => { on("cal-done"); clearUse(); }]] },
+      { d: 4300, acts: [[60, () => off("cal-on")], [140, () => point(R("otitle"))], [760, () => tap(R("otitle"))], [860, () => { on("panel-on"); clearUse(); }],
+                        [1350, () => on("tl-on")], [2500, () => on("today-moved")], [3050, () => { on("log-on"); point(R("att")); }],
+                        [3700, () => tap(R("att"))], [3820, () => { on("logged"); clearUse(); }]] },
+      { d: 3300, acts: [[150, () => on("connect-on")], [1000, () => point(R("go"))], [1650, () => tap(R("go"))], [1760, () => { on("going"); clearUse(); }]] },
+    ];
+    const END = [
+      () => { on("f-on"); if (countEl._raf) cancelAnimationFrame(countEl._raf); countEl.textContent = "38"; },
+      () => { on("saved"); off("toast-on"); showMenu(); on("cal-done"); },
+      () => { off("cal-on"); on("panel-on"); on("tl-on"); on("today-moved"); on("log-on"); on("logged"); },
+      () => { on("connect-on"); on("going"); },
+    ];
+    const ALL = ["f-on", "saved", "toast-on", "cal-on", "cal-done", "panel-on", "tl-on", "today-moved", "log-on", "logged", "connect-on", "going"];
+    let cur = 0, elapsed = 0, fired = 0, last = null, raf = 0, playing = false, inView = false, hover = false;
+
+    const reset = () => { ALL.forEach(off); if (countEl._raf) cancelAnimationFrame(countEl._raf); countEl.textContent = "1,857"; clearUse(); };
+    const instantly = (fn) => { win.classList.add("instant"); fn(); void win.offsetWidth; requestAnimationFrame(() => win.classList.remove("instant")); };
+    const mark = (n) => {
+      stepBtns.forEach((b, i) => { b.setAttribute("aria-pressed", String(i === n)); progs[i].style.transform = ""; });
+      sr.textContent = SAY[n];
+    };
+    const enter = (n, animate, jump) => {
+      cur = n; elapsed = 0; fired = 0; last = null;
+      if (jump) instantly(() => { reset(); for (let k = 0; k < n; k++) END[k](); if (n > 1) off("cal-on"); if (!animate) END[n](); });
+      else if (n === 0) reset();
+      if (!animate) fired = STEPS[n].acts.length;
+      playing = cfg.loop ? true : animate;
+      mark(n);
+    };
+    // Hover-pause belongs to the looping hero demo only; the scroll-driven panel always plays the lit station's step.
+    const running = () => !reduced() && inView && !document.hidden && !allPaused && !(cfg.loop && hover) && playing;
+    const frame = (now) => {
+      raf = 0;
+      if (!running()) { last = null; return; }
+      if (last !== null) elapsed += Math.min(now - last, 64);
+      last = now;
+      const acts = STEPS[cur].acts;
+      while (fired < acts.length && acts[fired][0] <= elapsed) { acts[fired][1](); fired++; }
+      if (progs[cur]) progs[cur].style.transform = "scaleX(" + Math.min(1, elapsed / STEPS[cur].d).toFixed(3) + ")";
+      if (elapsed >= STEPS[cur].d) {
+        if (cfg.loop) enter((cur + 1) % STEPS.length, true, false);
+        else { playing = false; return; }
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    const kick = () => { if (!raf && running()) raf = requestAnimationFrame(frame); };
+    // Jump to step n. Animated when motion is allowed and nothing is paused; otherwise its finished frame shows at once.
+    const go = (n, opts = {}) => {
+      const animate = !reduced() && !allPaused && !opts.still;
+      enter(n, animate, true);
+      if (opts.announce) sr.setAttribute("aria-live", "polite");
+      kick();
+    };
+    stepBtns.forEach((b, i) => b.addEventListener("click", () => go(i, { announce: true })));
+    if (fine && cfg.loop) {
+      win.addEventListener("mouseenter", () => { hover = true; });
+      win.addEventListener("mouseleave", () => { hover = false; kick(); });
+    }
+    new IntersectionObserver(([en]) => { inView = en.isIntersecting; kick(); }, { root: document, threshold: 0.3 }).observe(win);
+    document.addEventListener("visibilitychange", kick);
+    const applyMotion = () => {
+      if (reduced()) {
+        cancelAnimationFrame(raf); raf = 0;
+        instantly(() => { reset(); for (let k = 0; k < cur; k++) END[k](); if (cur > 1) off("cal-on"); END[cur](); });
+        fired = STEPS[cur].acts.length; mark(cur);
+      } else kick();
+    };
+    pauseHooks.push(() => { if (!allPaused) kick(); });
+    enter(0, !reduced(), true);
+    return { go, kick, applyMotion, get cur() { return cur; } };
+  }
+
+  const heroDemo = createDemo($('[data-demo-host="hero"]'), { loop: true, stepBtns: $$('[data-demo-host="hero"] .step') });
+
+  /* =========================================================================================
+     HOW IT WORKS: C's route line drives one D demo panel.
+     sticky  (>= 1024 px, motion on): the stage pins under the header while the section scrolls at normal
+             speed. Four sentinels in the scroll track are watched with an IntersectionObserver against a
+             reading line at half the viewport (no scroll listener, no per-frame layout reads). The entry's own
+             rect places the line in the track; each stop's progress follows from that. Stops are buttons
+             that jump the panel and scroll to that stop's place in the track.
+     panel   (>= 1024 px, Reduce motion): no sticky, no scroll driving; stops switch the panel instantly to
+             a still frame.
+     stacked (< 1024 px or JS off): a vertical line; each stop is followed by its own still example frame.
+     ========================================================================================= */
+  const how = $("#how");
+  const stops = $$(".stop", how);
+  const stopBtns = stops.map((s) => s.querySelector(".stop-btn"));
+  const segs = stops.slice(0, 3).map((s) => ({ el: s.querySelector(".seg i"), plan: s.querySelector(".seg").classList.contains("plan") }));
+  const sns = $$(".how-sn", how);
+  const hint = $("[data-how-hint]", how);
+  const howDemo = createDemo($('[data-demo-host="how"]', how), { loop: false });
+  let mode = "", step = 0, prog = [0, 0, 0, 0], snIO = null, litIO = null, lockUntil = 0, lockT = 0;
+  const TH = []; for (let q = 0; q <= 50; q++) TH.push(q / 50);
+
+  const paintSegs = (fills) => {
+    const vertical = mode === "stacked";
+    segs.forEach((s, k) => {
+      const f = Math.max(0, Math.min(1, fills[k]));
+      if (s.plan) { s.el.style.transform = ""; s.el.style.clipPath = vertical ? "inset(0 0 " + ((1 - f) * 100).toFixed(1) + "% 0)" : "inset(0 " + ((1 - f) * 100).toFixed(1) + "% 0 0)"; }
+      else { s.el.style.clipPath = ""; s.el.style.transform = (vertical ? "scaleY(" : "scaleX(") + f.toFixed(3) + ")"; }
+    });
+  };
+  const setStations = (n) => stops.forEach((s, k) => {
+    s.classList.toggle("on", k <= n);
+    if (k === n && mode !== "stacked") stopBtns[k].setAttribute("aria-current", "step"); else stopBtns[k].removeAttribute("aria-current");
+  });
+  const setStep = (n, user) => {
+    if (n === step && !user) return;
+    step = n; setStations(n);
+    howDemo.go(n, { still: mode === "panel", announce: !!user });
+  };
+  const update = () => {
+    paintSegs([prog[0], prog[1], prog[2]]);
+    if (Date.now() < lockUntil) return;
+    let n = 0; for (let k = 1; k < 4; k++) if (prog[k] > 0) n = k;
+    setStep(n);
+  };
+  const teardown = () => {
+    if (snIO) { snIO.disconnect(); snIO = null; }
+    if (litIO) { litIO.disconnect(); litIO = null; }
+    segs.forEach((s) => { s.el.style.transform = ""; s.el.style.clipPath = ""; });
+  };
+  const setMode = () => {
+    const next = !desk.matches ? "stacked" : reduced() ? "panel" : "sticky";
+    if (next === mode) return;
+    teardown(); mode = next; how.dataset.mode = mode; how.classList.toggle("h-row", mode !== "stacked");
+    prog = [0, 0, 0, 0]; lockUntil = 0;
+    if (mode === "sticky") {
+      hint.textContent = "Scroll, or pick a stop, to play each step";
+      // The four sentinels are equal and contiguous, so any one entry gives the whole state: the reading line's
+      // place in the track. This also holds after a jump (Home, End, a stop click) that skips sentinels entirely.
+      const fromEntry = (en, line) => {
+        const k = +en.target.dataset.k, hh = en.boundingClientRect.height || 1, top0 = en.boundingClientRect.top - k * hh;
+        for (let j = 0; j < 4; j++) prog[j] = Math.max(0, Math.min(1, (line - (top0 + j * hh)) / hh));
+        update();
+      };
+      snIO = new IntersectionObserver((es) => { const en = es[es.length - 1]; fromEntry(en, en.rootBounds ? en.rootBounds.bottom : innerHeight / 2); },
+        { root: document, rootMargin: "0px 0px -50% 0px", threshold: TH });
+      litIO = new IntersectionObserver((es) => { const en = es[es.length - 1]; fromEntry(en, (en.rootBounds ? en.rootBounds.bottom : innerHeight) / 2); },
+        { root: document, threshold: [0, 1] });
+      sns.forEach((s) => { snIO.observe(s); litIO.observe(s); });
+      step = -1; setStep(0);
+    } else if (mode === "panel") {
+      hint.textContent = "Pick a stop to see that step";
+      step = -1; setStep(0);
+      paintSegs([0, 0, 0]);
+    } else {
+      // stacked: stops light once as they reach the lower third of the screen; the line fills behind them
+      const lit = new Set([0]);
+      stops.forEach((s, k) => s.classList.toggle("on", k === 0));
+      stopBtns.forEach((b) => b.removeAttribute("aria-current"));
+      paintSegs([0, 0, 0]);
+      litIO = new IntersectionObserver((es) => {
+        es.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) lit.add(+en.target.dataset.k); });
+        stops.forEach((s, k) => s.classList.toggle("on", lit.has(k)));
+        paintSegs([0, 1, 2].map((k) => (lit.has(k + 1) ? 1 : 0)));
+      }, { root: document, rootMargin: "0px 0px -35% 0px", threshold: 0 });
+      stops.forEach((s, k) => { s.dataset.k = k; litIO.observe(s); });
+    }
+  };
+  stopBtns.forEach((b, k) => b.addEventListener("click", () => {
+    if (mode === "stacked") { const f = stops[k].querySelector(".sf"); if (f) f.scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" }); return; }
+    if (mode === "panel") { setStep(k, true); paintSegs([0, 1, 2].map((j) => (j < k ? 1 : 0))); return; }
+    // sticky: show the step now, then bring the page to that stop's place so scroll and panel agree
+    lockUntil = Date.now() + 1400; setStep(k, true);
+    sns[k].scrollIntoView({ block: "start", behavior: "smooth" });
+    const done = () => { clearTimeout(lockT); lockUntil = 0; update(); };
+    clearTimeout(lockT); lockT = setTimeout(done, 1400);
+    if ("onscrollend" in window) window.addEventListener("scrollend", done, { once: true });
+  }));
+  desk.addEventListener("change", setMode);
+  setMode();
+
+  /* ---- header menu sheet (below 860 px) ---- */
+  const menuBtn = $(".menu-btn"), sheet = $("#sheet");
+  const sheetSet = (open) => { menuBtn.setAttribute("aria-expanded", String(open)); sheet.hidden = !open; };
+  menuBtn.addEventListener("click", () => sheetSet(sheet.hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) { sheetSet(false); menuBtn.focus(); } });
+  document.addEventListener("pointerdown", (e) => { if (!sheet.hidden && !e.target.closest(".sheet,.menu-btn")) sheetSet(false); });
+  sheet.addEventListener("click", (e) => { if (e.target.closest("a")) sheetSet(false); });
+  matchMedia("(min-width: 860px)").addEventListener("change", (e) => { if (e.matches) sheetSet(false); });
+
+  /* ---- mockup controls + header theme toggle ---- */
+  const segsC = $$(".seg-c");
+  const sync = () => {
+    segsC.forEach((s) => {
+      const key = s.dataset.seg, cur = d.dataset[key === "motion" ? "motion" : key];
+      s.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === cur)));
+    });
+    $("[data-theme-toggle]").setAttribute("aria-label", d.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  };
+  const apply = (key, v) => {
+    d.dataset[key] = v;
+    if (key === "motion") motionChanged();
+    if (key === "hero") heroDemo.kick();
+    sync(); globe.refresh();
+  };
+  segsC.forEach((s) => s.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) apply(s.dataset.seg, b.dataset.v); }));
+  $("[data-theme-toggle]").addEventListener("click", () => apply("theme", d.dataset.theme === "dark" ? "light" : "dark"));
+  const mkBtn = $(".mk-toggle"), mkPanel = $("#mk-panel");
+  const mkSet = (open) => { mkBtn.setAttribute("aria-expanded", String(open)); mkPanel.hidden = !open; };
+  mkBtn.addEventListener("click", () => mkSet(mkPanel.hidden));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mkPanel.hidden) { mkSet(false); mkBtn.focus(); } });
+  document.addEventListener("pointerdown", (e) => { if (!mkPanel.hidden && !e.target.closest(".mk")) mkSet(false); });
+  sync();
+
+  /* ---- marquee: own pause control, off-screen and hidden-tab pause ---- */
+  const hero = $(".hero"), mq = $(".mq"), mqBtn = $(".mq-pause");
+  // The marquee remembers its own pause; the global control borrows it and gives it back unchanged.
+  let mqOwn = false, mqSaved = false, mqTouched = false;
+  const setMq = (p) => { mqOwn = p; mq.classList.toggle("paused", p); mqBtn.setAttribute("aria-pressed", String(p)); };
+  mqBtn.addEventListener("click", () => { mqTouched = true; setMq(!mqOwn); });
+  new IntersectionObserver(([e]) => hero.classList.toggle("paused", !e.isIntersecting), { root: document }).observe(hero);
+  new IntersectionObserver(([e]) => mq.classList.toggle("off", !e.isIntersecting), { root: document }).observe(mq);
+  document.addEventListener("visibilitychange", () => { hero.classList.toggle("paused", document.hidden); mq.classList.toggle("off", document.hidden); });
+
+  /* ---- the one hero Pause / Play: broadcasts to every loop on the page ---- */
+  const ppBtn = $(".pp");
+  ppBtn.addEventListener("click", () => {
+    allPaused = ppBtn.getAttribute("aria-pressed") !== "true";
+    ppBtn.setAttribute("aria-pressed", String(allPaused));
+    if (allPaused) { d.dataset.pp = "1"; mqSaved = mqOwn; mqTouched = false; setMq(true); }
+    else { delete d.dataset.pp; setMq(mqTouched ? mqOwn : mqSaved); }
+    pauseHooks.forEach((f) => f());
+    globe.refresh();
+  });
+
+  /* ---- scroll reveal and stats count-up (once, element-anchored) ---- */
+  const once = (els, fn, opts) => {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), Object.assign({ root: document }, opts));
+    els.forEach((el) => io.observe(el));
+  };
+  // Reveal: content is visible by default. Only elements still below the fold get the pre-reveal class, just before observing.
+  const rvs = $$(".rv").filter((el) => { const r = el.getBoundingClientRect(); return r.top > innerHeight * 0.92; });
+  if (!reduced() && rvs.length) {
+    rvs.forEach((el) => { el.style.transition = "none"; el.classList.add("pre"); });
+    void document.body.offsetWidth;
+    rvs.forEach((el) => { el.style.transition = ""; });
+    const rio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { e.target.classList.remove("pre"); rio.unobserve(e.target); } }), { root: document, threshold: 0.12 });
+    rvs.forEach((el) => rio.observe(el));
+  }
+  const counts = $$("[data-count]");
+  if (!reduced()) counts.forEach((el) => { el.textContent = "0"; });
+  once(counts, (el) => { el.dataset.done = "1"; countTo(el, 0, parseFloat(el.dataset.count), 1100); }, { threshold: 0.6 });
+
+  /* ---- bento: follow toggles drive the example feed (3 newest rows of what you follow); spotlight border on fine pointers ---- */
+  const feed = $("[data-feed]"), frows = $$(".frow", feed), fempty = $(".fempty", feed), alertT = $("[data-alert-t]");
+  const MAXF = 3;
+  const feedSync = (animate) => {
+    const on = new Set($$(".fpill").filter((p) => p.getAttribute("aria-pressed") === "true").map((p) => p.dataset.f));
+    let shown = 0;
+    frows.forEach((r) => {
+      const want = on.has(r.dataset.f) && shown < MAXF; if (want) shown++;
+      const vis = !r.hidden && !r.hasAttribute("data-off");
+      if (want === vis) return;
+      clearTimeout(r._t);
+      if (!animate || reduced()) { r.hidden = !want; r.toggleAttribute("data-off", false); return; }
+      if (want) { r.hidden = false; r.setAttribute("data-off", ""); void r.offsetWidth; r.removeAttribute("data-off"); }
+      else { r.setAttribute("data-off", ""); r._t = setTimeout(() => { r.hidden = true; }, 200); }
+    });
+    frows.filter((r) => !r.hidden && !r.hasAttribute("data-off")).forEach((r, k) => r.style.setProperty("--i", k));
+    fempty.hidden = shown > 0;
+    alertT.textContent = on.has("Oncology") ? "5 new Oncology events this week" : "Alerts appear here for what you follow";
+  };
+  $$(".fpill").forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); feedSync(true); }));
+  feedSync(false);
+  // the feed rows rise in once (40 ms stagger) when the tile enters view; visible by default, hidden only just before observing
+  if (!reduced() && feed.getBoundingClientRect().top > innerHeight * 0.92) {
+    feed.style.transition = "none"; feed.classList.add("pre"); void feed.offsetWidth; feed.style.transition = "";
+    const fio = new IntersectionObserver((es) => { if (es[0].isIntersecting || es[0].boundingClientRect.bottom < 0) { feed.classList.remove("pre"); fio.disconnect(); } }, { root: document, threshold: 0.25 });
+    fio.observe(feed);
+  }
+  if (fine) $$(".cell").forEach((c) => {
+    const spot = c.querySelector(".spot");
+    c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); spot.style.setProperty("--mx", e.clientX - r.left + "px"); spot.style.setProperty("--my", e.clientY - r.top + "px"); });
+  });
+
+  function motionChanged() {
+    heroDemo.applyMotion(); howDemo.applyMotion();
+    if (reduced()) $$(".rv.pre").forEach((el) => el.classList.remove("pre"));
+    setMode();
+    if (reduced()) counts.forEach((el) => { if (el._raf) cancelAnimationFrame(el._raf); el.textContent = fmt(parseFloat(el.dataset.count), 0); });
+  }
+})();
+</script>
+</body>
+</html>

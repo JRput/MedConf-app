@@ -1,20 +1,20 @@
 // src/app/auth/verify/VerifyPanel.tsx
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Mail } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { setNextCookie } from '@/lib/auth/next-cookie'
 import { CONFIRM_FIRST } from '@/lib/auth/errors'
 import { signInHref, signUpHref } from '@/lib/auth/urls'
 import { enabledProviders, existingAccountHint } from '@/lib/auth/oauth'
-import { AuthCard, AuthError, AuthField } from '@/components/auth/AuthCard'
+import { AuthArt, AuthCard, AuthError, AuthField, PendingLabel } from '@/components/auth/AuthCard'
 
 const COOLDOWN_SECONDS = 60
 const RATE_LIMIT = 'Too many requests. Wait a few minutes and try again.'
-const NETWORK = 'Could not reach MedConf. Check your connection and try again.'
+const NETWORK = `Could not reach ${SITE_NAME}. Check your connection and try again.`
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Resend always ends in the same "sent" copy whether or not the account exists
@@ -102,6 +102,7 @@ export function VerifyPanel({
   return (
     <AuthCard
       title={known && !reason ? 'Check your email' : 'Confirm your email'}
+      label="Email confirmation"
       intro={intro}
       footer={
         <span className="flex flex-wrap gap-x-4 gap-y-1">
@@ -114,14 +115,10 @@ export function VerifyPanel({
         </span>
       }
     >
-      <div className="flex items-start gap-3 rounded-md border border-border bg-surface-muted px-3 py-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface">
-          <Mail className="size-4 text-fg-muted" aria-hidden />
-        </span>
-        <p className="text-[0.8125rem] leading-relaxed text-fg-muted">
+      <AuthArt art="mail" />
+        <p className="mt-3 text-center text-[0.8125rem] leading-relaxed text-fg-muted">
           Nothing after a few minutes? Check your spam or quarantine folder. NHS mail filters are strict.
         </p>
-      </div>
       {/* Only straight after sign-up (address known, no reason): unconfirmed / expired users need the Resend button, not "sign in instead". */}
       {fromSignUp && (
         <p className="mt-3 text-[0.8125rem] leading-relaxed text-fg-muted">
@@ -160,7 +157,7 @@ export function VerifyPanel({
         {known && fieldError && <AuthError message={fieldError} />}
 
         <Button type="submit" variant="outline" className="w-full" disabled={sending || cooldown > 0}>
-          {sending ? 'Sending…' : cooldown > 0 ? `Resend email (${cooldown}s)` : 'Resend email'}
+          <PendingLabel pending={sending} idle={cooldown > 0 ? `Resend email (${cooldown}s)` : 'Resend email'} busy="Sending…" />
         </Button>
       </form>
     </AuthCard>

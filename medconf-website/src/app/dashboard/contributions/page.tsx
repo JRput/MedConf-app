@@ -1,9 +1,11 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Loader2 } from 'lucide-react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { AddInfoDialog } from '@/components/community/AddInfoDialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -105,7 +107,7 @@ export default function MyContributionsPage() {
 
   return (
     <AccountContainer className="max-w-[920px]">
-      <AccountPageHeader
+      <PageHeading
         title="Your contributions"
         subtitle="Everything you have added or submitted, and where it is in review."
         action={
@@ -155,7 +157,7 @@ export default function MyContributionsPage() {
               <li key={c.id} className="space-y-1.5 px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <Badge variant={meta.variant}>{meta.label}</Badge>
-                  <span className="min-w-0 flex-1 truncate type-small font-medium text-fg-strong">{titleOf(c, conf)}</span>
+                  <span className="min-w-0 flex-1 truncate type-small font-semibold text-fg-strong">{titleOf(c, conf)}</span>
                   <span className="type-caption text-fg-subtle">
                     {c.kind === 'new_event' ? 'New event' : 'Added info'} · {new Date(c.created_at).toLocaleDateString()}
                   </span>
@@ -185,7 +187,7 @@ export default function MyContributionsPage() {
                       <span className="type-small text-fg-muted">This event has passed</span>
                     ) : (
                       <Link href={`/conferences/${c.conference_id}`} className="type-small font-medium text-brand-text underline-offset-2 hover:underline">
-                        View on MedConf
+                        View on {SITE_NAME}
                       </Link>
                     ))}
                 </div>

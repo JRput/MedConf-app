@@ -2,7 +2,7 @@
 title: Privacy Policy
 slug: /privacy
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "14 December 2026"
+last_updated: "21 December 2026"
 ---
 
 <!--
@@ -22,7 +22,7 @@ last_updated: "14 December 2026"
 
 # Privacy Policy
 
-**Last updated:** 14 December 2026
+**Last updated:** 21 December 2026
 
 This policy explains what personal information MediCon collects, how we use it, and the choices you have. We've kept it short and in plain English.
 
@@ -68,7 +68,7 @@ We use automated tools, some powered by AI, to gather event information from org
 
 - **To send you the emails you ask for** — a weekly digest of events matching your specialty, and emails for the reminders you have set *(your consent, which you give by switching emails on in Settings; you can withdraw it at any time in Settings or with the unsubscribe link in every email)*
 
-Emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes. Until MediCon has its own domain, test emails may be sent from a Mediguide address.
+Emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes.
 
 ## 4. Who can see your information
 

@@ -23,6 +23,7 @@ import {
   type LandingEvent,
 } from '../landing'
 import { expandSpecialtyFilter } from '../directory-query'
+import { SITE_NAME } from '@/lib/site'
 import { SPECIALTY_PARENTS } from '../taxonomy/specialties'
 import { SOCIETIES } from '../taxonomy/societies'
 import type { RpcClient } from '../preview'
@@ -215,12 +216,12 @@ describe('presentation helpers', () => {
     ]
     const text = landingIntro('in Oncology', landingStats(events), 'specialty')
     expect(text).toBe(
-      'MedConf lists 3 upcoming events in Oncology starting in the next 12 months: 1 conference and 2 courses. They take place in 2 cities across 2 countries, and 1 is online. They come from 2 societies and organisers.'
+      `${SITE_NAME} lists 3 upcoming events in Oncology starting in the next 12 months: 1 conference and 2 courses. They take place in 2 cities across 2 countries, and 1 is online. They come from 2 societies and organisers.`
     )
     expect(landingIntro('from RCP', landingStats([]), 'society')).toBe('')
     // Ticket R-T4: only the first 10 of 137 are listed -> the total, and no breakdown built from 10 rows.
     const partial = landingIntro('in Oncology', landingStats(Array.from({ length: 10 }, (_, i) => ev({ id: i + 1 }))), 'specialty', 137)
-    expect(partial).toBe('MedConf lists 137 upcoming events in Oncology starting in the next 12 months. The next 10 are listed below.')
+    expect(partial).toBe(`${SITE_NAME} lists 137 upcoming events in Oncology starting in the next 12 months. The next 10 are listed below.`)
   })
 
   it('place line by format', () => {
@@ -288,7 +289,7 @@ describe('presentation helpers', () => {
     expect(two.index).toBe(false)
     const three = buildLandingModel({ ...base, events: [ev({ id: 1 }), ev({ id: 2 }), ev({ id: 3 })] })
     expect(three.index).toBe(true)
-    expect(three.title).toBe('Oncology conferences, courses and CPD events 2027 — MedConf')
+    expect(three.title).toBe(`Oncology conferences, courses and CPD events 2027 — ${SITE_NAME}`)
     expect(buildLandingModel({ ...base, events: [] }).jsonLd).toBeNull()
   })
 })

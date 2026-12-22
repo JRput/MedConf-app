@@ -51,7 +51,7 @@ export function SignInGate({
         ].join(' ')}
       >
         <DialogHeader className="text-left">
-          <DialogTitle className="type-h3 leading-snug text-fg-strong">{title}</DialogTitle>
+          <DialogTitle className="type-title-sm text-fg-strong">{title}</DialogTitle>
           <DialogDescription className="type-body text-fg-muted">{body}</DialogDescription>
         </DialogHeader>
         <SignInActions next={next} />

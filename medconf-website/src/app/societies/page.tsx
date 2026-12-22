@@ -6,33 +6,23 @@
 // to that society. Gated: middleware sends signed-out visitors to
 // /auth/login?next=/societies; the page re-checks the session itself (defence in depth) and is noindex.
 
-import Link from 'next/link'
+import { SITE_NAME } from '@/lib/site'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { loginHrefFor, logGetUserError } from '@/lib/auth/gate'
-import { ArrowRight, Building2, Globe2, Shield, Stethoscope } from 'lucide-react'
 import { resolveDirectory, getSocietyNextDates, wantsFixture } from '@/lib/directory-source'
-import { societiesByKind, type SocietyKind } from '@/lib/taxonomy/societies'
+import { societiesByKind } from '@/lib/taxonomy/societies'
 import { formatDateRange } from '@/lib/format'
-import { FollowButton } from '@/components/societies/FollowButton'
-import { FlagIcon } from '@/components/admin/FlagIcon'
+import { PageHeading } from '@/components/account/PageHeading'
+import { SocietiesBrowser } from '@/components/societies/SocietiesBrowser'
+import { kindGroup, type BrowseSociety } from '@/components/societies/browse'
 
 export const metadata = {
-  title: 'Societies — MedConf',
+  title: `Societies — ${SITE_NAME}`,
   description: 'Browse medical conferences and CPD by royal college, faculty, specialist society or international congress.',
   robots: { index: false, follow: false },
 }
-
-const KIND_META: Record<SocietyKind, { label: string; Icon: typeof Building2 }> = {
-  'royal-college': { label: 'Royal Colleges & Faculties', Icon: Building2 },
-  faculty: { label: 'Royal Colleges & Faculties', Icon: Building2 },
-  specialist: { label: 'Specialist societies', Icon: Stethoscope },
-  international: { label: 'International societies', Icon: Globe2 },
-  defence: { label: 'Medical defence', Icon: Shield },
-  other: { label: 'Other', Icon: Building2 },
-}
-const KIND_ORDER: SocietyKind[] = ['royal-college', 'international', 'specialist', 'defence', 'other']
 
 export default async function SocietiesPage({
   searchParams,
@@ -67,72 +57,33 @@ export default async function SocietiesPage({
     Object.entries(societiesByKind(Object.keys(facets?.society ?? {}))).map(([kind, list]) => [kind, list.filter((s) => s.short !== 'Community')])
   ) as ReturnType<typeof societiesByKind>
 
+  // The same societies and counts as before, flattened for the client list (A–Z index + kind filter).
+  const items: BrowseSociety[] = (Object.entries(grouped) as Array<[keyof typeof grouped, (typeof grouped)[keyof typeof grouped]]>).flatMap(([kind, list]) =>
+    list.map((s) => {
+      const next = nextDates[s.short]
+      return {
+        short: s.short,
+        name: s.name,
+        country: s.country,
+        group: kindGroup(kind),
+        count: facets?.society[s.short] ?? 0,
+        next: next ? formatDateRange(next, null) : null,
+      }
+    })
+  )
+
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-20 sm:px-6">
       <header className="border-b border-border py-6">
-        <h1 className="type-h1 text-fg-strong">Browse by society</h1>
+        <PageHeading title="Browse by society" suffix={`${items.length} societies`} className="mb-0 sm:mb-0" />
         <p className="mt-1.5 max-w-2xl text-[0.8125rem] text-fg-muted">
-          Every royal college, faculty, specialist society and international congress MedConf tracks. Pick one to see
+          Every royal college, faculty, specialist society and international congress {SITE_NAME} tracks. Pick one to see
           just its events, or follow it to get its new events in your daily alerts.
         </p>
         {usedFixture && <p className="mt-2 type-mono-label text-warn-text">Showing sample data — live counts will appear once connected.</p>}
       </header>
 
-      <div className="space-y-10 pt-8">
-        {KIND_ORDER.filter((kind) => grouped[kind]?.length).map((kind) => {
-          const { label, Icon } = KIND_META[kind]
-          // 'faculty' folds into the same heading as 'royal-college' — skip a duplicate section.
-          if (kind === 'faculty') return null
-          const list = kind === 'royal-college' ? [...grouped['royal-college'], ...grouped.faculty].sort((a, b) => a.name.localeCompare(b.name)) : grouped[kind]
-
-          return (
-            <section key={kind}>
-              <h2 className="type-mono-label mb-3 flex items-center gap-2 text-fg-subtle">
-                <Icon className="size-4" aria-hidden />
-                {label}
-                <span className="text-fg-subtle">· {list.length}</span>
-              </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {list.map((s) => {
-                  const count = facets?.society[s.short] ?? 0
-                  const next = nextDates[s.short]
-                  return (
-                    <div
-                      key={s.short}
-                      className="group relative flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 transition-colors duration-150 hover:bg-surface-hover has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-ring has-[h3_a:focus-visible]:ring-offset-2 has-[h3_a:focus-visible]:ring-offset-bg"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[0.9375rem] font-medium leading-snug text-fg-strong">
-                          {/* The whole tile opens the society's events; the Follow button sits above that link. */}
-                          <Link
-                            href={`/conferences?society=${encodeURIComponent(s.short)}`}
-                            className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
-                          >
-                            {s.name}
-                          </Link>
-                        </h3>
-                        <ArrowRight className="size-4 shrink-0 text-fg-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
-                      </div>
-                      <p className="type-mono-label text-fg-subtle">{s.country}</p>
-                      <div className="mt-auto flex items-end justify-between gap-3">
-                        <p className="text-[0.8125rem] text-fg-muted">
-                          {count} upcoming event{count === 1 ? '' : 's'}
-                          {next && <span> · next {formatDateRange(next, null)}</span>}
-                        </p>
-                        <div className="flex shrink-0 items-center gap-1">
-                          {/* Admin-only: flag the whole society (renders nothing for everyone else) */}
-                          <FlagIcon kind="society" society={s.short} name={s.name} />
-                          <FollowButton code={s.short} name={s.name} next="/societies" />
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          )
-        })}
-      </div>
+      <SocietiesBrowser items={items} />
     </div>
   )
 }

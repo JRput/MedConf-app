@@ -1,57 +1,35 @@
 // src/components/home/HowItWorks.tsx
 //
-// The page's one explanatory strip and its one pair of CTAs. Three statements
-// of fact, including the two that are easy to get wrong about this product
-// (we don't sell tickets; email alerts aren't built yet, alerts are in-app).
-// Step 1 is the account: the directory is for registered users. See
-// CLAUDE.md §5 "Email notifications: NOT implemented".
+// "How it works" (mockup E): four stops on one route line, FIND -> TRACK -> LOG -> CONNECT. CONNECT is MediConnect,
+// coming soon (dashed segment, "Coming soon", its rules in small print). On desktop the line drives one example
+// demo panel on a sticky stage (HowStage + HowDemo); on phones, tablets and without scripts each stop is followed
+// by its own still example frame (HowFrames). All example data, labelled as such. Server component; HowStage is
+// the island.
 
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { PRESS } from '@/components/community/press'
-import { signInHref, signUpHref } from '@/lib/auth/urls'
+import { Reveal } from '@/components/motion/Reveal'
+import { HOW_STOPS } from '@/lib/home/how'
+import { ConnectFrame, FindFrame, LogFrame, TrackFrame } from './HowFrames'
+import { HowStage } from './HowStage'
+import s from './home.module.css'
+import h from './how.module.css'
 
-export function HowItWorks({ sourceCount }: { sourceCount: number | null }) {
-  const points = [
-    {
-      title: 'Create a free account',
-      body: 'Registered users search the full directory, see fees, CPD points and abstract deadlines, save events to a personal calendar and get in-app alerts for their specialty.',
-    },
-    {
-      title: 'Pulled daily, from the source',
-      body: `Every listing is scraped from the organiser's own site, across ${sourceCount ? `${sourceCount} active` : 'our registered'} royal college, faculty and society feeds, re-checked each morning. Past events are archived, not left to rot.`,
-    },
-    {
-      title: 'We don’t take bookings',
-      body: 'MedConf has nothing to sell you. Details are shown as the organiser published them, and every event links straight out to the organiser to register.',
-    },
-  ]
-
+export function HowItWorks({ eventCount }: { eventCount: number }) {
   return (
-    <section className="border-t border-border py-20 sm:py-24">
-      <div className="max-w-5xl">
-        <h2 className="type-mono-label text-fg-subtle">How MedConf works</h2>
-
-        <div className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-3">
-          {points.map((point, i) => (
-            <div key={point.title}>
-              <div className="flex items-baseline gap-2.5">
-                <span className="type-numeric text-[0.8125rem] text-fg-subtle">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="type-h3 text-fg-strong">{point.title}</h3>
-              </div>
-              <p className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{point.body}</p>
-            </div>
-          ))}
+    <section id="how" className={`${s.sec} ${h.how}`} aria-labelledby="how-h">
+      <div className={s.wrap}>
+        <div className={h.head}>
+          <Reveal as="h2" id="how-h" className={`${s.poster} ${s.h2}`}>
+            How it <span className={s.acc}>works</span>
+          </Reveal>
+          <Reveal as="p" className={s.lede}>
+            Four stops: find, track, log, connect.
+          </Reveal>
         </div>
-
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <Button size="lg" className={PRESS} asChild>
-            <Link href={signUpHref()}>Create a free account</Link>
-          </Button>
-          <Button size="lg" variant="outline" className={PRESS} asChild>
-            <Link href={signInHref()}>Sign in</Link>
-          </Button>
-        </div>
+        <HowStage
+          stops={HOW_STOPS}
+          eventCount={eventCount}
+          frames={[<FindFrame key="find" eventCount={eventCount} />, <TrackFrame key="track" />, <LogFrame key="log" />, <ConnectFrame key="connect" />]}
+        />
       </div>
     </section>
   )

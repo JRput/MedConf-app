@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,16 +44,16 @@ export function AddEventForm({ onAdd }: { onAdd: (input: CpdEntryInput) => Promi
 
   if (!open) {
     return (
-      <Button variant="outline" onClick={() => setOpen(true)}>
+      <Button variant="outline" className="press" onClick={() => setOpen(true)}>
         <Plus className="size-4" aria-hidden /> Add an event
       </Button>
     )
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="cpd-add-heading" className="rounded-lg border border-border bg-surface p-4 sm:p-5">
-      <h2 id="cpd-add-heading" className="type-h3 text-fg-strong">Add an event</h2>
-      <p className="mt-1 mb-4 type-small text-fg-muted">For something you attended that is not listed on MedConf. It stays in your log only.</p>
+    <form onSubmit={submit} noValidate aria-labelledby="cpd-add-heading" className="origin-top-left animate-in rounded-lg border border-border bg-surface p-4 duration-200 ease-(--ease-out) fade-in-0 zoom-in-[0.96] sm:p-5">
+      <h2 id="cpd-add-heading" className="type-heading text-fg-strong">Add an event</h2>
+      <p className="mt-1 mb-4 type-small text-fg-muted">For something you attended that is not listed on {SITE_NAME}. It stays in your log only.</p>
       <EntryFields idPrefix="cpd-add" values={values} errors={errors} onChange={onChange} withReflection />
       {failed && <p role="alert" className="mt-3 type-small text-danger-text">We could not save this. Check your connection and try again.</p>}
       <div className="mt-4 flex flex-wrap gap-2">

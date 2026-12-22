@@ -86,6 +86,16 @@ export async function attachHeadlines(
     // Hit the cap: the last event's tiers may be incomplete, and a partial set must never give a summary.
     const truncated = tierRows.length >= TIER_ROW_CAP ? tierRows[tierRows.length - 1].conference_id : null
     const byEvent = headlinesByEvent(tierRows, { truncatedConferenceId: truncated })
+    // Kinetic D2: the row count per event, from these same rows (display only). The query is ordered by conference_id
+    // ascending, so when it hit the cap only the ids BEFORE the truncated one are complete: they get a count (0 = no
+    // tiers stored). The truncated id and every id after it (whose tiers may all have been cut off) stay unknown.
+    const tierCountByEvent = new Map<number, number>(
+      ids.filter((id) => truncated === null || id < truncated).map((id) => [id, 0])
+    )
+    for (const t of tierRows) {
+      const n = tierCountByEvent.get(t.conference_id)
+      if (n !== undefined) tierCountByEvent.set(t.conference_id, n + 1)
+    }
     const grade = await gradeP
     const gradeByEvent = new Map<number, NonNullable<ReturnType<typeof gradePriceFrom>>>()
     if (grade && grade !== 'Other') {
@@ -119,8 +129,9 @@ export async function attachHeadlines(
       rows: page.rows.map((r) => {
         const headline = byEvent.get(r.id)
         const gradePrice = gradeByEvent.get(r.id)
-        if (!headline && !gradePrice) return r
-        return { ...r, ...(headline ? { headline } : {}), ...(gradePrice ? { gradePrice } : {}) }
+        const tierCount = tierCountByEvent.get(r.id)
+        if (!headline && !gradePrice && tierCount === undefined) return r
+        return { ...r, ...(headline ? { headline } : {}), ...(gradePrice ? { gradePrice } : {}), ...(tierCount !== undefined ? { tierCount } : {}) }
       }),
     }
   } catch (err) {

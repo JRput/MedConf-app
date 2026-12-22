@@ -7,7 +7,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import type { DirectoryFacets, DirectoryFilters } from '@/lib/directory-query'
 import { FilterControls, type FilterPatch } from './FilterControls'
 
-/** Mobile/tablet (below lg) — the "Filters (n)" trigger + bottom sheet. */
+/** Mobile/tablet (below lg) — the "Filters (n)" trigger + bottom sheet. Same collapsible sections and head chips as the sidebar. */
 export function FilterSheet({
   filters,
   facets,
@@ -29,13 +29,13 @@ export function FilterSheet({
         <SlidersHorizontal />
         Filters{activeCount > 0 ? ` (${activeCount})` : ''}
       </Button>
-      <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-xl">
+      <SheetContent side="bottom" data-lenis-prevent className="scroll-quiet max-h-[85dvh] overflow-y-auto rounded-t-xl">
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
           <SheetDescription className="sr-only">Narrow the conference directory by date, format, specialty and more.</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-4">
-          <FilterControls filters={filters} facets={facets} onChange={onChange} onClearAll={onClearAll} />
+          <FilterControls filters={filters} facets={facets} onChange={onChange} onClearAll={onClearAll} showTitle={false} />
         </div>
       </SheetContent>
     </Sheet>

@@ -86,7 +86,7 @@ export function AddInfoDialog({ conference, tiers, open, onOpenChange, initialSe
         )}
       >
         <DialogHeader>
-          <DialogTitle className="type-h3 text-fg-strong">Add missing info</DialogTitle>
+          <DialogTitle className="type-title-sm text-fg-strong">Add missing info</DialogTitle>
           <DialogDescription className="type-small text-fg-muted">
             {conference.conference_name}. A moderator reviews everything before it appears, and organiser data always takes priority.
           </DialogDescription>

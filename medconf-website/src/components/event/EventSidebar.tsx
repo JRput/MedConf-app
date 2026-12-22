@@ -153,7 +153,7 @@ export function EventSidebar({
       {/* Primary actions */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
         {scheduleNotice?.cta ? null : c.organiser_url ? (
-          <Button asChild className="w-full">
+          <Button asChild className="h-11 w-full xl:h-9">
             <a href={c.organiser_url} target="_blank" rel="noopener noreferrer">
               Book on organiser&apos;s site
               <ExternalLink className="size-4" aria-hidden />
@@ -174,7 +174,7 @@ export function EventSidebar({
               toggleSave(c.id)
             }}
             aria-pressed={saved}
-            className={cn(saved && 'text-brand-text')}
+            className={cn('h-11 xl:h-9', saved && 'text-brand-text')}
           >
             <Bookmark className="size-4" strokeWidth={1.75} fill={saved ? 'currentColor' : 'none'} aria-hidden />
             {saved ? 'Saved' : 'Save'}
@@ -225,7 +225,7 @@ function CalendarButton({ conference, sessions }: { conference: Conference; sess
     // Labelled for what it is: a file for an EXTERNAL calendar. Inside
     // MedConf, saving an event is what puts it on /calendar — there is no
     // separate "add to calendar" step to confuse this with.
-    <Button variant="outline" onClick={() => downloadIcs(conference, sessions)}>
+    <Button variant="outline" className="h-11 xl:h-9" onClick={() => downloadIcs(conference, sessions)}>
       <Download className="size-4" aria-hidden />
       Export .ics
     </Button>
@@ -256,7 +256,7 @@ function ShareButton({ conference }: { conference: Conference }) {
   }
 
   return (
-    <Button variant="ghost" className="w-full" onClick={handleShare}>
+    <Button variant="ghost" className="h-11 w-full xl:h-9" onClick={handleShare}>
       {copied ? <Check className="size-4 text-ok-text" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
       {copied ? 'Link copied' : 'Share'}
     </Button>

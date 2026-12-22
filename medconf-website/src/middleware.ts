@@ -10,6 +10,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
+import { rewriteHomeToDashboard, shouldRewriteHomeToDashboard } from '@/lib/auth/home-rewrite'
 import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, loginRedirectFor, onboardingRedirectFor, resolveNext } from '@/lib/auth/gate'
 
 // Gated surfaces (see lib/auth/gate.ts): the personal pages, the directory
@@ -78,6 +79,20 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
+  // Signed-in "/" = the personal home (KINETIC_PLAN §9): a finished profile sees the dashboard at the same URL.
+  // Anything else (unfinished profile, lookup failed) keeps the public homepage.
+  if (path === '/') {
+    const { data: homeProfile } = await supabase
+      .from('user_profiles')
+      .select('profile_completed_at')
+      .eq('id', user.id)
+      .maybeSingle()
+    if (shouldRewriteHomeToDashboard({ pathname: path, signedIn: true, profileCompletedAt: homeProfile?.profile_completed_at })) {
+      return rewriteHomeToDashboard(request, response)
+    }
+    return response
+  }
+
   if (isProfileGatedPath(path)) {
     // One lookup serves both gates. If the is_admin column is not there yet
     // (migration not applied), retry without it so every protected page
@@ -112,5 +127,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|api).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|api).*)'],
 }

@@ -20,27 +20,25 @@ import { directoryEventFromRow, type DirectoryEvent, type DirectoryEventRow } fr
 
 export function useSavedConferences() {
   const { user } = useAuth()
-  const { savedIds, isSaved, toggleSave } = useSaved()
+  const { savedIds, isSaved, toggleSave, loaded: savedLoaded } = useSaved()
   const supabase = createSupabaseClient()
   const [eventsById, setEventsById] = useState<Record<number, DirectoryEvent>>({})
-  const [loading, setLoading] = useState(true)
+  // Ids whose fetch has finished (found or not). "Events pending" is derived from this during render — saved ids are
+  // known but their events are neither here nor settled — so there is no render in which a returning user's saved
+  // ids exist, nothing has been fetched, and loading is already false (the "Get set up" flash).
+  const [settled, setSettled] = useState<ReadonlySet<number>>(() => new Set())
   const fetchedIds = useRef<Set<number>>(new Set())
 
   useEffect(() => {
     if (!user) {
       setEventsById({})
       fetchedIds.current = new Set()
-      setLoading(false)
+      setSettled(new Set())
       return
     }
 
     const missing = Array.from(savedIds).filter((id) => !fetchedIds.current.has(id))
-    if (missing.length === 0) {
-      setLoading(false)
-      return
-    }
-
-    setLoading(true)
+    if (missing.length === 0) return
 
     // NOTE: `missing` ids are marked as fetched only once the request
     // actually resolves, not before firing it — marking them up front (and
@@ -67,7 +65,7 @@ export function useSavedConferences() {
             return next
           })
         }
-        setLoading(false)
+        setSettled((prev) => new Set([...prev, ...missing]))
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, savedIds])
@@ -80,5 +78,9 @@ export function useSavedConferences() {
     [savedIds, eventsById]
   )
 
-  return { events, loading: loading && events.length === 0, isSaved, toggleSave, savedIds }
+  const pending = !!user && savedLoaded && Array.from(savedIds).some((id) => !eventsById[id] && !settled.has(id))
+
+  // Loading until the saved ids are known (a signed-out visitor resolves as soon as auth does), then until their events
+  // arrive — so neither the server HTML nor the first client render can show the empty state.
+  return { events, loading: (!savedLoaded || pending) && events.length === 0, isSaved, toggleSave, savedIds, savedLoaded }
 }

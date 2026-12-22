@@ -3,6 +3,7 @@
 // HTML on first response rather than a client-side fetch. Interactive bits
 // (save, calendar, share, reminders) live in client components underneath.
 
+import { SITE_NAME } from '@/lib/site'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -17,7 +18,7 @@ import { canonicalSpecialty } from '@/lib/taxonomy/specialties'
 import type { Conference, PricingTier, CourseSession, SourceSummary } from '@/lib/types'
 import type { CommunityFact, CommunityTier } from '@/lib/community/types'
 import { overlayConference, pickTiers } from '@/lib/community/overlay'
-import { hasAbstractInfo, isCourseLike } from '@/lib/conference-helpers'
+import { hasAbstractInfo, isAbstractEffectivelyOpen, isCourseLike } from '@/lib/conference-helpers'
 import { formatDateRange } from '@/lib/format'
 import { excerpt, publicEventFields, type PublicEventFields } from '@/lib/event-public'
 import { fetchEventPreview } from '@/lib/preview'
@@ -49,6 +50,12 @@ import { AddInfoTrigger } from '@/components/community/AddInfoTrigger'
 import { AttendedButton } from '@/components/event/AttendedButton'
 import { showAttendControl } from '@/lib/cpd/attend-visibility'
 import { todayIso } from '@/lib/calendar'
+import { Reveal } from '@/components/motion/Reveal'
+import { KeyDatesTimeline } from '@/components/event/KeyDatesTimeline'
+import { EventSectionNav } from '@/components/event/EventSectionNav'
+import { selectKeyDates } from '@/lib/event/key-dates'
+import { nextCourseSession } from '@/lib/ics'
+import type { EventSection } from '@/lib/event/section-spy'
 import { cancelNoticeHref, hasCancelNotice } from '@/lib/cancel-notice'
 import { CancelNotice } from '@/components/event/CancelNotice'
 import { fetchUserGrade } from '@/lib/user-grade'
@@ -146,7 +153,7 @@ function metadataFor(c: { conference_name: string; description: string | null; s
     [c.conference_name, when, where].filter(Boolean).join(' · ')
 
   return {
-    title: `${c.conference_name} — MedConf`,
+    title: `${c.conference_name} — ${SITE_NAME}`,
     description,
     openGraph: {
       title: c.conference_name,
@@ -167,13 +174,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   // table reads are revoked). Falls back to the direct read while the
   // function is missing.
   const preview = await fetchEventPreview(anonClient(), Number(id))
-  if (preview.status === 'not_found') return { title: 'Event not found — MedConf' }
-  if (preview.status === 'error') return { title: 'MedConf' } // the page itself throws; no data here
+  if (preview.status === 'not_found') return { title: `Event not found — ${SITE_NAME}` }
+  if (preview.status === 'error') return { title: SITE_NAME } // the page itself throws; no data here
   if (preview.status === 'ok') return metadataFor({ ...preview.data, description: preview.data.description_excerpt })
 
   // TODO(access-gate): remove after Phase 2b is applied
   const data = await fetchConferenceData(Number(id), undefined, false)
-  if (!data) return { title: 'Event not found — MedConf' }
+  if (!data) return { title: `Event not found — ${SITE_NAME}` }
   return metadataFor(data.conference)
 }
 
@@ -186,7 +193,7 @@ function renderTeaser(pub: PublicEventFields) {
           <EventTeaser event={pub} />
         </div>
         <div className="mt-10 border-t border-border-subtle pt-4">
-          <Link href="/" className="type-small text-fg-muted hover:text-brand-text">
+          <Link href="/" className="inline-flex min-h-11 items-center rounded-sm type-mono-label text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:text-brand-text">
             ← Back to home
           </Link>
         </div>
@@ -277,17 +284,44 @@ export default async function ConferenceDetailPage({
   const scrapedOnly = tiers.length > 0 && tiers.every((t) => !('fromCommunity' in t && t.fromCommunity))
   const headline = scrapedOnly && notice?.kind !== 'local_centres' ? headlinePrices(tiers) : []
   const feesChecked = scrapedOnly ? feesCheckedDate(c, tiers) : null
+  const today = todayIso()
+  // Key dates: a course hub's "Starts" is its next session; a hub with a schedule notice or an on-demand event has none.
+  const startsOn = notice || c.is_on_demand ? null : (nextCourseSession(c, sessions, today)?.start_date ?? c.start_date)
+  const keyDates = selectKeyDates({
+    today,
+    abstractDeadline: c.abstract_deadline,
+    abstractOpen: hasAbstractInfo(c) && isAbstractEffectivelyOpen(c),
+    tiers,
+    startsOn,
+  })
+  const hasSessionsSection = isCourseLike(c.event_type) && sessions.length > 0
+  // In DOM order: the key-dates timeline renders above the overview, then fees / sessions, abstracts, organiser, ...
+  const sections: EventSection[] = [
+    ...(keyDates.length > 0 ? [{ id: 'ev-dates', label: 'Key dates' }] : []),
+    { id: 'ev-overview', label: 'Overview' },
+    hasSessionsSection ? { id: 'ev-sessions', label: 'Sessions' } : { id: 'ev-fees', label: 'Fees' },
+    ...(hasAbstractInfo(c) ? [{ id: 'ev-abstracts', label: 'Abstracts' }] : []),
+    { id: 'ev-organiser', label: 'Organiser' },
+    { id: 'ev-reminders', label: 'Reminders' },
+    ...(related.length > 0 ? [{ id: 'ev-related', label: 'Related' }] : []),
+  ]
   const abstractsMissing = !hasAbstractInfo(c) && !isCourseLike(c.event_type) && !c.is_on_demand
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
-      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8 xl:max-w-[1360px]">
         <Breadcrumb specialty={c.specialty} title={c.conference_name} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
         <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} className="mb-6 lg:hidden" />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* Below 1280 px: sticky chip row; from 1280 px the same links sit in the left rail. */}
+        <EventSectionNav sections={sections} variant="chips" className="xl:hidden" />
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[168px_minmax(0,1fr)_320px]">
+          <div className="hidden xl:block">
+            <EventSectionNav sections={sections} variant="rail" />
+          </div>
           <main className="min-w-0 space-y-8">
             <header className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -297,7 +331,7 @@ export default async function ConferenceDetailPage({
                 {/* Brief E §3: follow the listing society (signed-in page; renders nothing for 'Community'). */}
                 {society && <FollowButton code={society} name={societyInfo(society)?.name ?? society} next={`/conferences/${c.id}`} size="xs" />}
               </div>
-              <h1 className="type-h1 text-fg-strong">{c.conference_name}</h1>
+              <h1 className="type-title text-fg-strong">{c.conference_name}</h1>
               {/* D3-T2: a cancellation notice on the organiser's page never archives the event; it is flagged here.
                   Notice and link both come from the scraped row (never a community-supplied URL). */}
               {hasCancelNotice(scraped.cancel_notice) && <CancelNotice href={cancelNoticeHref(scraped)} />}
@@ -306,19 +340,25 @@ export default async function ConferenceDetailPage({
               <FlagEventButton conferenceId={c.id} conferenceName={c.conference_name} />
             </header>
 
-            {isBlankDescription(c.description) ? (
-              <NoSummary href={summaryLinkUrl(c)} />
-            ) : (
-              <section className="space-y-2">
-                <h2 className="type-h3 text-fg-strong">About this event</h2>
-                <p className="type-body whitespace-pre-line text-fg-muted">{c.description}</p>
-              </section>
+            {keyDates.length > 0 && (
+              <KeyDatesTimeline dates={keyDates} eventId={c.id} eventName={c.conference_name} eventPath={`/conferences/${c.id}`} mayBeCancelled={hasCancelNotice(scraped.cancel_notice)} />
             )}
 
-            {isCourseLike(c.event_type) && sessions.length > 0 ? (
-              <section className="space-y-3">
+            <div id="ev-overview" className="scroll-mt-32 xl:scroll-mt-24">
+              {isBlankDescription(c.description) ? (
+                <NoSummary href={summaryLinkUrl(c)} />
+              ) : (
+                <section className="space-y-2">
+                  <Reveal as="h2" className="type-poster-xs text-fg-strong">About this event</Reveal>
+                  <p className="type-body whitespace-pre-line text-fg-muted">{c.description}</p>
+                </section>
+              )}
+            </div>
+
+            {hasSessionsSection ? (
+              <section id="ev-sessions" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
                 <div className="flex items-center justify-between">
-                  <h2 className="type-h3 text-fg-strong">Programme &amp; sessions</h2>
+                  <Reveal as="h2" className="type-poster-xs text-fg-strong">Programme &amp; sessions</Reveal>
                   <span className="type-caption text-fg-subtle">
                     {sessions.filter((s) => s.availability_status !== 'sold_out').length} of {sessions.length} available
                   </span>
@@ -332,12 +372,12 @@ export default async function ConferenceDetailPage({
                 />
               </section>
             ) : (
-              <section className="space-y-3">
-                <h2 className="type-h3 text-fg-strong">Fees</h2>
+              <section id="ev-fees" className="scroll-mt-32 space-y-3 xl:scroll-mt-24">
+                <Reveal as="h2" className="type-poster-xs text-fg-strong">Fees</Reveal>
                 <HeadlineSummary items={headline} />
                 <PricingTable
                   tiers={tiers}
-                  organiserUrl={c.organiser_url ?? c.booking_url}
+                  organiserUrl={c.organiser_url ?? c.booking_url ?? c.source_url}
                   conference={c}
                   localCentresHref={notice?.kind === 'local_centres' ? (notice.cta?.href ?? null) : undefined}
                   grade={grade}
@@ -377,7 +417,7 @@ export default async function ConferenceDetailPage({
             communityFields={communityFieldList}
             scheduleNotice={notice}
             locationOverride={locationOverride}
-            className="hidden self-start lg:sticky lg:top-6 lg:block"
+            className="hidden self-start lg:sticky lg:top-[8.5rem] lg:block xl:top-20"
           />
         </div>
 

@@ -55,7 +55,7 @@ export function FlagForm({
       }}
     >
       <DialogHeader>
-        <DialogTitle className="type-h3 text-fg-strong">{title}</DialogTitle>
+        <DialogTitle className="type-title-sm text-fg-strong">{title}</DialogTitle>
         <DialogDescription className="type-small text-fg-muted">
           {subject}. Only admins see flags.{hint ? ` ${hint}` : ''}
         </DialogDescription>

@@ -747,6 +747,10 @@ class WordPressGenericExtractor(BaseExtractor):
     def skip_event(self, shell: Dict[str, Any]) -> bool:
         return False
 
+    def online_category(self, category: str, lines: List[str]) -> bool:
+        """True when the card's category marks an online event (ONLINE_CATEGORY_RE); a site may look at the page too."""
+        return bool(self.ONLINE_CATEGORY_RE and self.ONLINE_CATEGORY_RE.search(category or ""))
+
     def venue_from_lines(self, lines: List[str], shell: Dict[str, Any]) -> Optional[str]:
         """Optional per-site hook: raw venue text found in the detail page lines (default none)."""
         return None
@@ -906,7 +910,7 @@ class WordPressGenericExtractor(BaseExtractor):
         # location + format
         venue = city = country = None
         virtual = False
-        online_cat = bool(self.ONLINE_CATEGORY_RE and self.ONLINE_CATEGORY_RE.search(category))
+        online_cat = self.online_category(category, lines)
         if online_cat:
             shell = {**shell, "venue_raw": None}          # e.g. FDI "CE programme": the place line is the speaker's country
         if ld:

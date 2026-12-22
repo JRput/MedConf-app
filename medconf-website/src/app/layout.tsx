@@ -1,25 +1,18 @@
 // src/app/layout.tsx
 import type { Metadata } from 'next'
-import { Figtree, Inter, JetBrains_Mono } from 'next/font/google'
+import { Barlow_Condensed, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
-import { AccentProvider } from '@/components/theme/AccentProvider'
-import { accentNoFlashScript } from '@/components/theme/accent-script'
 import { SiteChrome } from '@/components/layout/SiteChrome'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { CookieConsent } from '@/components/analytics/CookieConsent'
-
-// Display: Figtree. Geometric-humanist, tightens well at large sizes and has a
-// genuinely distinct 600/700 — it carries headings without needing colour.
-const figtree = Figtree({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-figtree',
-  display: 'swap',
-})
+import { SmoothScroll } from '@/components/motion/SmoothScroll'
+import { MotionProvider } from '@/components/motion/MotionProvider'
+import { SITE_NAME } from '@/lib/site'
+import { JS_COLLAPSE_SCRIPT } from '@/lib/event/js-collapse'
 
 // Body: Inter over Noto Sans. Both are excellent, but Inter ships the OpenType
 // features this product leans on — `tnum` for the price/points columns and
@@ -42,9 +35,20 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+// Display: Barlow Condensed 700 (owner's display font option 3, 21 Dec 2026), the site's one display face since
+// ticket S1 (Figtree removed). Exposed as --font-display / --font-poster and used through the type-poster and
+// type-title utilities (globals.css). Self-hosted by next/font: no request to Google from the visitor's browser.
+const barlowCondensed = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-barlow',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://medconf.vercel.app'),
-  title: 'MedConf — Medical Conference Directory',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.medi-con.co.uk'),
+  applicationName: SITE_NAME,
+  title: `${SITE_NAME} — Medical Conference Directory`,
   description: 'Find and book medical conferences and CPD opportunities across the UK. Filter by specialty, location, and price.',
   keywords: ['medical conferences', 'CPD', 'healthcare', 'UK', 'professional development'],
 }
@@ -54,12 +58,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${figtree.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
     >
       <head>
-        {/* Applies the saved accent before first paint. Theme itself is handled
-            by next-themes' own inline script. */}
-        <script dangerouslySetInnerHTML={{ __html: accentNoFlashScript }} />
+        {/* Runs before first paint: marks <html> as script-enabled so the stylesheet's collapsed / draw-once states apply (see lib/event/js-collapse). */}
+        <script dangerouslySetInnerHTML={{ __html: JS_COLLAPSE_SCRIPT }} />
       </head>
       {/*
         W2b: flipped to the token system in the same commit that migrates the
@@ -71,8 +74,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       */}
       <body className="min-h-screen flex flex-col bg-bg text-fg font-body antialiased">
         <ThemeProvider>
-          <AccentProvider>
+          <MotionProvider>
             <TooltipProvider delayDuration={200}>
+              <SmoothScroll />
               <SiteChrome>
                 <Navbar />
               </SiteChrome>
@@ -84,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {/* Renders nothing unless NEXT_PUBLIC_GA_MEASUREMENT_ID is set (production only). */}
               <CookieConsent />
             </TooltipProvider>
-          </AccentProvider>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>

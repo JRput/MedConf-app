@@ -9,7 +9,7 @@ import { MAY_BE_CANCELLED_TAG } from '@/lib/cancel-notice'
 export function MayBeCancelledTag({ show, className }: { show?: boolean | null; className?: string }) {
   if (show !== true) return null
   return (
-    <Badge variant="warning" className={className} data-testid="may-be-cancelled">
+    <Badge variant="warning" caps={false} className={className} data-testid="may-be-cancelled">
       {MAY_BE_CANCELLED_TAG}
     </Badge>
   )

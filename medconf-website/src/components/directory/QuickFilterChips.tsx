@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { CHIP_TYPE } from '@/components/ui/badge'
 import type { DirectoryFacets, DirectoryFilters } from '@/lib/directory-query'
 import type { FilterPatch } from './FilterControls'
 
@@ -42,7 +43,7 @@ export function QuickFilterChips({ filters, onChange, facets }: { filters: Direc
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <Button variant={active ? 'subtle' : 'outline'} size="sm" aria-pressed={active} onClick={onClick}>
+    <Button variant={active ? 'subtle' : 'outline'} size="sm" className={CHIP_TYPE} aria-pressed={active} onClick={onClick}>
       {children}
     </Button>
   )

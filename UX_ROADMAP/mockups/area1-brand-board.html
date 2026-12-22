@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCon — Area 1 brand board (planning mockup)</title>
+<!-- Planning mockup only. Fonts load from Google here for convenience; the real site self-hosts them (no third-party request). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Figtree:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Source+Serif+4:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:'Inter',system-ui,sans-serif;--head:'Plus Jakarta Sans','Inter',sans-serif;
+  --urgent:#B42318;--urgent-soft:#FEE4E2;--soon:#B54708;--soon-soft:#FEF0C7;--ok:#067647;--ok-soft:#DCFAE6}
+[data-theme=dark]{--urgent:#F97066;--urgent-soft:#3D1715;--soon:#FDB022;--soon-soft:#3A2A0A;--ok:#47CD89;--ok-soft:#0F2E1F}
+/* Palettes: 1 teal+coral, 2 navy+mint, 3 blue+amber, 4 plum+rose */
+[data-pal="1"]{--bg:#FFFFFF;--surface:#F6F8F8;--text:#0F1F1E;--muted:#55625F;--border:#E2E8E7;--primary:#0F766E;--on-primary:#FFFFFF;--accent:#F26B5B;--accent-ink:#C4452F;--accent-soft:#FDE7E3}
+[data-pal="1"][data-theme=dark]{--bg:#0E1413;--surface:#151D1C;--text:#E8F0EE;--muted:#9AAAA6;--border:#24302E;--primary:#2DD4BF;--on-primary:#062320;--accent:#FF8A7A;--accent-ink:#FF8A7A;--accent-soft:#3A1E1A}
+[data-pal="2"]{--bg:#FFFFFF;--surface:#F5F7FA;--text:#0B1E33;--muted:#52637A;--border:#E1E7EF;--primary:#12345A;--on-primary:#FFFFFF;--accent:#5FE0B0;--accent-ink:#0B7A57;--accent-soft:#E3F8EF}
+[data-pal="2"][data-theme=dark]{--bg:#0A1626;--surface:#13233A;--text:#E6EDF5;--muted:#9FB0C3;--border:#22354F;--primary:#5FE0B0;--on-primary:#0A1626;--accent:#5FE0B0;--accent-ink:#7FEBC2;--accent-soft:#123A33}
+[data-pal="3"]{--bg:#FFFFFF;--surface:#F8FAFC;--text:#0F172A;--muted:#475569;--border:#E2E8F0;--primary:#1D4ED8;--on-primary:#FFFFFF;--accent:#F59E0B;--accent-ink:#B45309;--accent-soft:#FEF3C7}
+[data-pal="3"][data-theme=dark]{--bg:#0B1220;--surface:#111B2E;--text:#E5ECF6;--muted:#94A3B8;--border:#1E2A40;--primary:#60A5FA;--on-primary:#071226;--accent:#FBBF24;--accent-ink:#FBBF24;--accent-soft:#3A2A0A}
+[data-pal="4"]{--bg:#FFFFFF;--surface:#FAF6FB;--text:#22142A;--muted:#6B5A73;--border:#EDE3F0;--primary:#5B2A6E;--on-primary:#FFFFFF;--accent:#E0628A;--accent-ink:#B83A63;--accent-soft:#FCE7EF}
+[data-pal="4"][data-theme=dark]{--bg:#160E1A;--surface:#21162A;--text:#F1E8F4;--muted:#B3A2BB;--border:#33243D;--primary:#D7A6E8;--on-primary:#1E0F26;--accent:#F28DAE;--accent-ink:#F28DAE;--accent-soft:#3B1A28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;transition:background .2s,color .2s}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.01em;margin:0}
+h1{font-size:28px}h2{font-size:22px;margin-top:48px;margin-bottom:6px}h3{font-size:16px}
+p.lead{color:var(--muted);margin:6px 0 0;max-width:760px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+.bar button{font:500 14px var(--font);min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.bar .lbl{font-size:13px;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+.card.rec{outline:2px solid var(--accent);outline-offset:-2px}
+.tag{display:inline-block;font:600 12px var(--font);padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
+.tag.warn{background:var(--urgent-soft);color:var(--urgent)}
+.sizes{display:flex;align-items:flex-end;gap:16px;margin:14px 0 10px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.note b{color:var(--text)}
+.tab{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;width:max-content}
+.word{font-family:var(--head);font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--text)}
+.word .c{color:var(--primary)}
+[data-theme=dark] .word .c{color:var(--primary)}
+/* sample UI */
+.mock{border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:16px;background:var(--bg)}
+.mhead{display:flex;align-items:center;gap:18px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.mhead nav{display:flex;gap:16px;font-size:14px;color:var(--muted)}
+.mhead nav b{color:var(--text);font-weight:600}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--muted);font-size:14px;min-width:200px}
+.mbody{padding:18px;display:grid;gap:12px}
+.row{display:flex;gap:14px;align-items:center;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.date{width:52px;flex:none;text-align:center;border-radius:10px;background:var(--surface);border:1px solid var(--border);padding:6px 0;font-variant-numeric:tabular-nums}
+.date b{display:block;font:700 20px var(--head);line-height:1.1}
+.date span{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.row h3{font-size:16px;line-height:1.3}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.price{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.price small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:600 15px var(--font);min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;display:inline-flex;align-items:center}
+.btn.p{background:var(--primary);color:var(--on-primary)}
+.btn.s{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.a{background:var(--accent);color:#0B1E33}
+.sw{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sw div{width:64px;font-size:11px;color:var(--muted)}
+.sw i{display:block;height:40px;border-radius:8px;border:1px solid var(--border);margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}
+td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+.fontcard .h{font-size:22px;font-weight:700;line-height:1.25}
+.fontcard .b{font-size:15px;color:var(--muted);margin-top:6px}
+.fontcard .n{font-variant-numeric:tabular-nums;margin-top:8px;font-size:15px}
+.voice p{margin:6px 0;font-size:15px}
+.voice .q{border-left:3px solid var(--accent);padding-left:10px}
+</style>
+</head>
+<body data-pal="2" data-theme="light">
+<div class="bar" role="toolbar" aria-label="Preview controls">
+  <span class="lbl">Colour scheme:</span>
+  <button data-set-pal="1" aria-pressed="false">1 · Teal + coral (today)</button>
+  <button data-set-pal="2" aria-pressed="true">2 · Navy + mint ★</button>
+  <button data-set-pal="3" aria-pressed="false">3 · Blue + amber</button>
+  <button data-set-pal="4" aria-pressed="false">4 · Plum + rose</button>
+  <span class="lbl">Theme:</span>
+  <button data-set-theme="light" aria-pressed="true">Light</button>
+  <button data-set-theme="dark" aria-pressed="false">Dark</button>
+</div>
+
+<div class="wrap">
+  <h1>MediCon — brand board (Area 1)</h1>
+  <p class="lead">Planning mockup. Use the buttons at the top to switch colour scheme and light/dark — every logo and sample below recolours. ★ marks my recommendation. Nothing here is on the live site.</p>
+
+  <!-- LOGOS -->
+  <h2>Logo ideas</h2>
+  <p class="lead">Each mark is shown large, at app-icon size, and at 16 px (the size of a browser tab icon) — a logo that turns to mush at 16 px fails.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>A · Wordmark with heartbeat line</h3>
+      <div class="sizes">
+        <svg width="190" height="40" viewBox="0 0 190 40" aria-label="Logo A"><polyline points="2,22 14,22 19,10 25,32 30,22 40,22" fill="none" stroke="var(--accent-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="46" y="29" font-family="Plus Jakarta Sans" font-weight="800" font-size="24" fill="var(--text)" letter-spacing="-.5">Medi<tspan fill="var(--primary)">Con</tspan></text></svg>
+      </div>
+      <div class="tab"><svg width="16" height="16" viewBox="0 0 40 40"><polyline points="2,22 12,22 18,6 25,36 31,22 38,22" fill="none" stroke="var(--accent-ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg> MediCon</div>
+      <p class="note">Clean, but there is no shape to use on its own: the tab icon is just a squiggle. ECG lines are the most common medical logo idea.</p>
+    </div>
+
+    <div class="card rec">
+      <h3>B · Calendar page with heartbeat ★</h3>
+      <div class="sizes">
+        <svg width="72" height="72" viewBox="0 0 32 32" aria-label="Logo B"><rect x="3" y="5" width="26" height="24" rx="6" fill="var(--primary)"/><rect x="9" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><rect x="20" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><polyline points="7.5,19 12,19 14.2,13.5 17.6,24 19.6,17.5 24.5,17.5" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="40" height="40" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="6" fill="var(--primary)"/><rect x="9" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><rect x="20" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><polyline points="7.5,19 12,19 14.2,13.5 17.6,24 19.6,17.5 24.5,17.5" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="word">Medi<span class="c">Con</span></span>
+      </div>
+      <div class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="6" fill="var(--primary)"/><polyline points="7,19 12,19 14.5,12 18,25 20,17 25,17" fill="none" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg> MediCon</div>
+      <p class="note"><b>Says exactly what we are:</b> medical + dates. Works as a tab icon and phone app icon. At 16 px I drop the two rings and thicken the line so it stays crisp.</p>
+    </div>
+
+    <div class="card">
+      <h3>C · "MC" monogram tile</h3>
+      <div class="sizes">
+        <svg width="72" height="72" viewBox="0 0 32 32" aria-label="Logo C"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--primary)"/><text x="16" y="21.5" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="13" fill="var(--on-primary)">M<tspan fill="var(--accent)">C</tspan></text></svg>
+        <span class="word">Medi<span class="c">Con</span></span>
+      </div>
+      <div class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--primary)"/><text x="16" y="22" text-anchor="middle" font-family="Plus Jakarta Sans" font-weight="800" font-size="14" fill="var(--on-primary)">MC</text></svg> MediCon</div>
+      <p class="note">Simple, but says nothing about medicine or events — close to today's "M" square, which you said lacks identity.</p>
+    </div>
+
+    <div class="card">
+      <h3>D · Map pin with a cross</h3>
+      <div class="sizes">
+        <svg width="72" height="72" viewBox="0 0 32 32" aria-label="Logo D"><path d="M16 2c-6.1 0-11 4.8-11 10.8C5 21 16 30 16 30s11-9 11-17.2C27 6.8 22.1 2 16 2z" fill="var(--primary)"/><path d="M14.3 7.5h3.4v3.8h3.8v3.4h-3.8v3.8h-3.4v-3.8h-3.8v-3.4h3.8z" fill="var(--on-primary)"/></svg>
+        <span class="word">Medi<span class="c">Con</span></span>
+      </div>
+      <div class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M16 2c-6.1 0-11 4.8-11 10.8C5 21 16 30 16 30s11-9 11-17.2C27 6.8 22.1 2 16 2z" fill="var(--primary)"/><path d="M14 7h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="var(--on-primary)"/></svg> MediCon</div>
+      <p class="note"><span class="tag warn">Push back</span> Reads as "find a hospital/pharmacy". A red or green cross is risky: the red cross emblem is legally protected in the UK, and a green cross means "pharmacy". Also ties the brand to the map feature only.</p>
+    </div>
+
+    <div class="card">
+      <h3>E · Agenda mark (new idea)</h3>
+      <div class="sizes">
+        <svg width="72" height="72" viewBox="0 0 32 32" aria-label="Logo E"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--primary)"/><rect x="8" y="8.5" width="16" height="3" rx="1.5" fill="var(--on-primary)" opacity=".55"/><polyline points="8,16.5 13,16.5 15,12.5 17.5,20.5 19.2,16.5 24,16.5" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="21.5" width="11" height="3" rx="1.5" fill="var(--on-primary)" opacity=".55"/></svg>
+        <span class="word">Medi<span class="c">Con</span></span>
+      </div>
+      <div class="tab"><svg width="16" height="16" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--primary)"/><rect x="7" y="7.5" width="18" height="4" rx="2" fill="var(--on-primary)" opacity=".6"/><polyline points="7,16.5 12.5,16.5 15,11.5 18,21.5 20,16.5 25,16.5" fill="none" stroke="var(--accent)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="21" width="12" height="4" rx="2" fill="var(--on-primary)" opacity=".6"/></svg> MediCon</div>
+      <p class="note">A list of events with one "live" line — says "directory". Less instantly readable than B; a fair runner-up.</p>
+    </div>
+  </div>
+
+  <!-- PALETTE IN USE -->
+  <h2>Colour scheme in use</h2>
+  <p class="lead">The same sample header, event row and buttons in the scheme picked at the top. Deadline colours (red = urgent, amber = soon, green = done) are kept separate from the brand colours so a warning never looks like decoration.</p>
+  <div class="sw" id="swatches"></div>
+  <div class="mock" aria-label="Sample screen">
+    <div class="mhead">
+      <svg width="30" height="30" viewBox="0 0 32 32"><rect x="3" y="5" width="26" height="24" rx="6" fill="var(--primary)"/><rect x="9" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><rect x="20" y="2.5" width="3" height="6" rx="1.5" fill="var(--accent)"/><polyline points="7.5,19 12,19 14.2,13.5 17.6,24 19.6,17.5 24.5,17.5" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="word" style="font-size:19px">Medi<span class="c">Con</span></span>
+      <nav><b>Home</b><span>Explore</span><span>Calendar</span><span>CPD</span></nav>
+      <div class="search">⌕ Search events, societies…</div>
+    </div>
+    <div class="mbody">
+      <div class="row">
+        <div class="date"><b>23</b><span>APR</span></div>
+        <div>
+          <h3>ESMO Breast Cancer Annual Congress 2027</h3>
+          <div class="meta">European Society for Medical Oncology · Munich, Germany</div>
+          <div class="chips"><span class="tag">Conference</span><span class="tag" style="background:var(--urgent-soft);color:var(--urgent)">Abstracts close in 3 days</span><span class="tag" style="background:var(--soon-soft);color:var(--soon)">Early bird ends 12 Jan</span></div>
+        </div>
+        <div class="price">from €450<small>for registrars</small></div>
+      </div>
+      <div class="row">
+        <div class="date"><b>2</b><span>FEB</span></div>
+        <div>
+          <h3>Advanced Life Support (ALS) Course</h3>
+          <div class="meta">Resuscitation Council UK · 44 centres across the UK</div>
+          <div class="chips"><span class="tag">Course</span><span class="tag" style="background:var(--ok-soft);color:var(--ok)">16 CPD points</span></div>
+        </div>
+        <div class="price">£625<small>&nbsp;</small></div>
+      </div>
+      <div class="btns"><span class="btn p">Book on organiser's site</span><span class="btn s">Save</span><span class="btn a">I'm going</span></div>
+    </div>
+  </div>
+  <table id="contrast"><thead><tr><th>Contrast check (WCAG AA needs 4.5 for text)</th><th>Light</th><th>Dark</th></tr></thead><tbody></tbody></table>
+
+  <!-- FONTS -->
+  <h2>Fonts</h2>
+  <p class="lead">All four are free and would be stored on our own server (no request to Google when the real site loads). The mono "developer" labels go in every option.</p>
+  <div class="grid">
+    <div class="card fontcard"><h3>F1 · Figtree + Inter (today, mono removed)</h3>
+      <div class="h" style="font-family:Figtree;font-weight:700">ESMO Breast Cancer Congress 2027</div>
+      <div class="b" style="font-family:Inter">Abstracts close 3 Feb 2027 · Munich</div>
+      <div class="n" style="font-family:Inter">£1,250 · €450 · 16 CPD · 21 DEC</div>
+      <p class="note">Keeps today's headings. Friendly and round; a little soft for a clinical brand.</p></div>
+    <div class="card fontcard rec"><h3>F2 · Plus Jakarta Sans + Inter ★</h3>
+      <div class="h" style="font-family:'Plus Jakarta Sans';font-weight:800;letter-spacing:-.01em">ESMO Breast Cancer Congress 2027</div>
+      <div class="b" style="font-family:Inter">Abstracts close 3 Feb 2027 · Munich</div>
+      <div class="n" style="font-family:Inter">£1,250 · €450 · 16 CPD · 21 DEC</div>
+      <p class="note">Warmer headings give a personality; Inter keeps dates and prices crisp and lined up.</p></div>
+    <div class="card fontcard"><h3>F3 · Source Serif + Inter</h3>
+      <div class="h" style="font-family:'Source Serif 4'">ESMO Breast Cancer Congress 2027</div>
+      <div class="b" style="font-family:Inter">Abstracts close 3 Feb 2027 · Munich</div>
+      <div class="n" style="font-family:Inter">£1,250 · €450 · 16 CPD · 21 DEC</div>
+      <p class="note">Journal-like and serious (think BMJ). Can feel old-fashioned on phones.</p></div>
+    <div class="card fontcard"><h3>F4 · Atkinson Hyperlegible</h3>
+      <div class="h" style="font-family:'Atkinson Hyperlegible'">ESMO Breast Cancer Congress 2027</div>
+      <div class="b" style="font-family:'Atkinson Hyperlegible'">Abstracts close 3 Feb 2027 · Munich</div>
+      <div class="n" style="font-family:'Atkinson Hyperlegible'">£1,250 · €450 · 16 CPD · 21 DEC</div>
+      <p class="note">Designed for low vision. Very clear, but looks utilitarian.</p></div>
+  </div>
+
+  <!-- VOICE -->
+  <h2>Tone of voice</h2>
+  <div class="grid voice">
+    <div class="card rec"><h3>T1 · Calm colleague ★</h3>
+      <p class="q">Abstracts close in 3 days.</p><p class="q">Nothing saved yet. Save an event and we'll remind you before its deadlines.</p><p class="q">We couldn't load fees. The organiser's page has them.</p>
+      <p class="note">Short, factual, UK English. Like a well-organised registrar.</p></div>
+    <div class="card"><h3>T2 · Warm and upbeat</h3>
+      <p class="q">Only 3 days left to send your abstract!</p><p class="q">Your calendar's looking quiet — let's find something great.</p><p class="q">Oops! Fees didn't load.</p>
+      <p class="note">Friendlier, but exclamation marks wear thin for busy clinicians.</p></div>
+    <div class="card"><h3>T3 · Formal institution</h3>
+      <p class="q">The abstract submission deadline is in 3 days.</p><p class="q">You have not saved any events.</p><p class="q">Fee information is currently unavailable.</p>
+      <p class="note">Credible, but cold — like a royal college circular.</p></div>
+  </div>
+</div>
+
+<script>
+const body=document.body;
+const pairs=[["Main button text","--on-primary","--primary"],["Accent text on white/bg","--accent-ink","--bg"],["Muted text on card","--muted","--surface"],["Body text","--text","--bg"]];
+function hex2lum(h){h=h.trim().replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function ratio(a,b){const x=hex2lum(a),y=hex2lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)}
+function read(theme){const prev=body.dataset.theme;body.dataset.theme=theme;const cs=getComputedStyle(body);const v=n=>cs.getPropertyValue(n);const out=pairs.map(p=>ratio(v(p[1]),v(p[2])));const sw=['--primary','--accent','--accent-ink','--bg','--surface','--text'].map(n=>[n,v(n).trim()]);body.dataset.theme=prev;return {out,sw}}
+function refresh(){const L=read('light'),D=read('dark');const tb=document.querySelector('#contrast tbody');tb.innerHTML=pairs.map((p,i)=>`<tr><td>${p[0]}</td><td>${L.out[i]}${L.out[i]<4.5?' ✗':' ✓'}</td><td>${D.out[i]}${D.out[i]<4.5?' ✗':' ✓'}</td></tr>`).join('');
+ const cur=body.dataset.theme==='dark'?D.sw:L.sw;document.getElementById('swatches').innerHTML=cur.map(([n,c])=>`<div><i style="background:${c}"></i>${n.replace('--','')}<br>${c}</div>`).join('')}
+document.querySelectorAll('[data-set-pal]').forEach(b=>b.onclick=()=>{body.dataset.pal=b.dataset.setPal;document.querySelectorAll('[data-set-pal]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
+document.querySelectorAll('[data-set-theme]').forEach(b=>b.onclick=()=>{body.dataset.theme=b.dataset.setTheme;document.querySelectorAll('[data-set-theme]').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
+refresh();
+</script>
+</body>
+</html>

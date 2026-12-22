@@ -31,7 +31,8 @@ import { safeNextPath } from '@/lib/auth/password'
 import { emailStatus, saveEmailPref } from '@/lib/email/status'
 import { isUnder } from '@/lib/auth/gate'
 import { clearNextCookie, readNextCookie } from '@/lib/auth/next-cookie'
-import { AuthField } from '@/components/auth/AuthCard'
+import { AuthField, PendingLabel } from '@/components/auth/AuthCard'
+import { StepTransition, stepDirection, type StepDirection } from './StepTransition'
 import { validateFullName, FULL_NAME_MAX } from '@/lib/profile/validate-name'
 import { HomeRegionField } from '@/components/account/HomeRegionField'
 import { NO_HOME, saveHomePlace, type HomePlace } from '@/lib/profile/home-region'
@@ -57,6 +58,12 @@ function OnboardingWizard() {
   const supabase = createSupabaseClient()
 
   const [step, setStep] = useState<1 | 2 | 3>(1)
+  // Direction of travel for the step slide (0 = first view, no motion).
+  const [dir, setDir] = useState<StepDirection>(0)
+  const goTo = (next: 1 | 2 | 3) => {
+    setDir(stepDirection(step, next))
+    setStep(next)
+  }
   const [fullName, setFullName] = useState('')
   const [nameError, setNameError] = useState('')
   const [specialtySlug, setSpecialtySlug] = useState<string | null>(null)
@@ -107,7 +114,7 @@ function OnboardingWizard() {
     }
     setNameError('')
     setError('')
-    setStep(2)
+    goTo(2)
   }
 
   const handleNext = () => {
@@ -116,7 +123,7 @@ function OnboardingWizard() {
       return
     }
     setError('')
-    setStep(3)
+    goTo(3)
   }
 
   const handleDone = async () => {
@@ -129,7 +136,7 @@ function OnboardingWizard() {
     const nameProblem = validateFullName(fullName)
     if (nameProblem) {
       setNameError(nameProblem)
-      setStep(1)
+      goTo(1)
       return
     }
 
@@ -204,29 +211,40 @@ function OnboardingWizard() {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center justify-center gap-3">
-          {[1, 2, 3].map((n, i) => (
-            <div key={n} className="flex items-center gap-3">
-              <div className={`size-2.5 rounded-full transition-colors ${step >= n ? 'bg-brand' : 'bg-border'}`} />
-              {i < 2 && <div className={`h-0.5 w-12 transition-colors ${step > n ? 'bg-brand' : 'bg-border'}`} />}
-            </div>
-          ))}
+        {/* Progress bar: the fill grows with the step (transform only) */}
+        <div
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuemin={1}
+          aria-valuemax={3}
+          aria-valuenow={step}
+          aria-valuetext={`Step ${step} of 3`}
+          className="mb-8 h-1 overflow-hidden rounded-full bg-border"
+        >
+          <div
+            className="h-full w-full origin-left rounded-full bg-brand transition-transform duration-[240ms] ease-[var(--ease-out)] motion-reduce:transition-none"
+            style={{ transform: `scaleX(${step / 3})` }}
+          />
         </div>
 
-        <div className="mb-8 text-center">
-          <h1 className="type-h1 text-fg-strong">
+        <StepTransition key={`head-${step}`} dir={dir} className="mb-8 text-center">
+          {/* Mono step label, bracketed like the homepage chips ("[ STEP 2 OF 3 ]"). The progress bar above carries the same
+              value for assistive tech, so this is decoration for sighted readers and stays out of the heading. */}
+          <p className="chip-bracket mb-3">Step {step} of 3</p>
+          <h1 className="type-poster text-fg-strong">
             {step === 1 ? 'What’s your name?' : step === 2 ? 'What’s your specialty?' : 'What’s your grade?'}
           </h1>
           <p className="mt-1.5 type-body text-fg-muted">
             {step === 1
-              ? 'Step 1 of 3 — so we can greet you properly.'
+              ? 'So we can greet you properly.'
               : step === 2
-                ? 'Step 2 of 3 — we use this to surface relevant events on your dashboard.'
-                : 'Step 3 of 3 — almost done.'}
+                ? 'We use this to surface relevant events on your dashboard.'
+                : 'Almost done.'}
           </p>
-        </div>
+        </StepTransition>
 
         <div className="space-y-5 rounded-lg border border-border bg-surface p-6">
+          <StepTransition key={`body-${step}`} dir={dir}>
           {step === 1 ? (
             <form
               id="name-form"
@@ -283,12 +301,13 @@ function OnboardingWizard() {
               )}
             </div>
           )}
+          </StepTransition>
 
           {error && <p role="alert" className="text-[0.8125rem] text-danger-text">{error}</p>}
 
           <div className="flex gap-3">
             {step > 1 && (
-              <Button type="button" size="lg" variant="outline" onClick={() => setStep(step === 3 ? 2 : 1)} disabled={saving}>
+              <Button type="button" size="lg" variant="outline" onClick={() => goTo(step === 3 ? 2 : 1)} disabled={saving}>
                 <ArrowLeft className="size-4" />
                 Back
               </Button>
@@ -305,8 +324,16 @@ function OnboardingWizard() {
               </Button>
             ) : (
               <Button type="button" size="lg" className="flex-1" onClick={handleDone} disabled={saving}>
-                {saving ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle className="size-4" />}
-                {saving ? 'Saving…' : 'Done'}
+                <PendingLabel
+                  pending={saving}
+                  idle={
+                    <>
+                      <CheckCircle className="size-4" aria-hidden />
+                      Done
+                    </>
+                  }
+                  busy="Saving…"
+                />
               </Button>
             )}
           </div>

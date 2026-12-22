@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, FileClock } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -51,6 +51,9 @@ export function WeekStrip({
   const locale = useLocale()
   const today = todayIso()
   const touchStart = useRef<{ x: number; y: number } | null>(null)
+  // Week slide: the week just navigated TO and the direction. Only a pointer / swipe step sets it; keyboard steps,
+  // day taps inside the week and the "Next:" jump swap instantly. Cleared when it has played.
+  const [slide, setSlide] = useState<{ target: string; dir: 'next' | 'prev' } | null>(null)
 
   const weekStart = useMemo(() => addDays(anchor, -columnOf(anchor, 1)), [anchor])
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart])
@@ -72,6 +75,23 @@ export function WeekStrip({
     return starts[0] ?? null
   }, [events, anchor])
 
+  const stepWeek = (delta: 7 | -7, viaKeyboard = false) => {
+    const next = addDays(anchor, delta)
+    setSlide(viaKeyboard ? null : { target: addDays(next, -columnOf(next, 1)), dir: delta > 0 ? 'next' : 'prev' })
+    onAnchorChange(next)
+  }
+
+  const slideClass =
+    slide?.target === weekStart
+      ? cn(
+          'animate-in fade-in-0 duration-200 ease-(--ease-out) motion-reduce:slide-in-from-left-0',
+          slide.dir === 'next' ? 'slide-in-from-right-3' : 'slide-in-from-left-3'
+        )
+      : undefined
+  const clearSlide = (e: React.AnimationEvent) => {
+    if (e.target === e.currentTarget) setSlide(null)
+  }
+
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touchStart.current
     touchStart.current = null
@@ -80,7 +100,7 @@ export function WeekStrip({
     const dy = e.changedTouches[0].clientY - start.y
     // Ignore a mostly-vertical move — that is the user scrolling the page.
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return
-    onAnchorChange(addDays(anchor, dx < 0 ? 7 : -7))
+    stepWeek(dx < 0 ? 7 : -7)
   }
 
   return (
@@ -93,14 +113,14 @@ export function WeekStrip({
         onTouchEnd={onTouchEnd}
       >
         <div className="flex items-center justify-between gap-2 border-b border-border-subtle px-2 py-1.5">
-          <StripNav direction="prev" onClick={() => onAnchorChange(addDays(anchor, -7))} />
+          <StripNav direction="prev" onClick={(viaKeyboard) => stepWeek(-7, viaKeyboard)} />
           <span className="type-mono-label text-fg-muted">
             {weekRangeLabel(days[0], days[6], locale)}
           </span>
-          <StripNav direction="next" onClick={() => onAnchorChange(addDays(anchor, 7))} />
+          <StripNav direction="next" onClick={(viaKeyboard) => stepWeek(7, viaKeyboard)} />
         </div>
 
-        <div className="grid grid-cols-7">
+        <div key={weekStart} className={cn('grid grid-cols-7', slideClass)} onAnimationEnd={clearSlide}>
           {days.map((iso, i) => {
             const count = eventsOnDay(events, iso).length
             const hasDeadline = Boolean(deadlines[iso]?.length)
@@ -118,7 +138,7 @@ export function WeekStrip({
                   'flex min-h-11 flex-col items-center gap-1 py-2',
                   'transition-colors duration-150',
                   'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none',
-                  isSelected ? 'bg-brand-subtle' : 'hover:bg-surface-hover'
+                  isSelected ? 'bg-brand-subtle' : 'hover-fine:hover:bg-surface-hover'
                 )}
               >
                 <span className={cn('type-mono-label', isSelected ? 'text-brand-text' : 'text-fg-subtle')}>
@@ -128,7 +148,7 @@ export function WeekStrip({
                   className={cn(
                     'type-numeric inline-flex size-6 items-center justify-center text-[0.8125rem] leading-none',
                     isSelected ? 'font-semibold text-brand-text' : 'text-fg',
-                    isToday && !isSelected && 'rounded-full ring-1 ring-brand font-semibold text-brand-text'
+                    isToday && !isSelected && 'rounded-full ring-1 ring-clay font-semibold text-clay-text'
                   )}
                 >
                   {Number(iso.slice(8, 10))}
@@ -145,8 +165,8 @@ export function WeekStrip({
         </div>
       </div>
 
-      <div>
-        <h2 className="mb-2 type-h3 text-fg-strong">{longDateLabel(anchor, locale)}</h2>
+      <div key={`day-${weekStart}`} className={slideClass} onAnimationEnd={clearSlide}>
+        <h2 className="mb-2 type-heading text-fg-strong">{longDateLabel(anchor, locale)}</h2>
 
         {/* Deadlines sit ABOVE the day's events and are named one per line:
             on a phone the icon-only marker of the desktop grid has nowhere to
@@ -188,7 +208,7 @@ export function WeekStrip({
               <button
                 type="button"
                 onClick={() => onAnchorChange(nextDay)}
-                className="mt-2 min-h-11 type-small font-medium text-brand-text hover:underline"
+                className="mt-2 min-h-11 type-small font-medium text-brand-text hover-fine:hover:underline"
               >
                 Next: {longDateLabel(nextDay, locale)}
               </button>
@@ -220,16 +240,16 @@ function weekRangeLabel(start: string, end: string, locale: string): string {
   return startMonth === endMonth ? `${d1}–${d2} ${endMonth} ${year}` : `${d1} ${startMonth} – ${d2} ${endMonth} ${year}`
 }
 
-function StripNav({ direction, onClick }: { direction: 'prev' | 'next'; onClick: () => void }) {
+function StripNav({ direction, onClick }: { direction: 'prev' | 'next'; onClick: (viaKeyboard: boolean) => void }) {
   const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => onClick(e.detail === 0)}
       aria-label={direction === 'prev' ? 'Previous week' : 'Next week'}
       className={cn(
         'inline-flex size-11 items-center justify-center rounded-md text-fg-muted',
-        'transition-colors duration-150 hover:bg-surface-hover hover:text-fg',
+        'transition-colors duration-150 hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
       )}
     >

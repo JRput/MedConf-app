@@ -5,7 +5,12 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Bookmark, CalendarDays } from 'lucide-react'
 import { useSavedConferences } from '@/hooks/useSavedConferences'
-import { AccountContainer, AccountPageHeader, AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { AccountContainer } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
+import { CountSuffix } from '@/components/dashboard/DashSection'
+import { FadeSwap } from '@/components/dashboard/FadeSwap'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { SavedEventList } from '@/components/saved/SavedEventList'
 import { AttendPromptList } from '@/components/saved/AttendPrompts'
 import { useAttendance } from '@/lib/cpd/use-attendance'
 import { attendRows } from '@/lib/cpd/from-event'
@@ -64,13 +69,10 @@ export default function SavedPage() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Saved events"
-        subtitle={
-          events.length === 0
-            ? 'Events you save from the directory appear here.'
-            : `${events.length} saved event${events.length === 1 ? '' : 's'}`
-        }
+        suffix={events.length > 0 ? <CountSuffix count={events.length} noun={events.length === 1 ? 'event' : 'events'} /> : undefined}
+        subtitle={events.length === 0 ? 'Events you save from the directory appear here.' : undefined}
         action={
           events.length > 0 && (
             <div className="flex items-center gap-2">
@@ -100,16 +102,15 @@ export default function SavedPage() {
 
       <AttendPromptList rows={attendRowsNow} busy={attendance.busy} onAdd={attendance.add} onDismiss={attendance.dismiss} />
 
-      <EventRowList
-        events={sorted}
-        savedIds={savedIds}
-        onToggleSave={(id) => toggleSave(id)}
-        loading={loading}
-        skeletonCount={4}
-        emptyState={
-          <AccountEmptyState
+      <FadeSwap loading={loading}>
+        {loading ? (
+          <EventRowList events={[]} savedIds={savedIds} loading skeletonCount={4} />
+        ) : sorted.length === 0 ? (
+          <EmptyState
+            art="bookmark"
+            caption="Nothing saved yet"
             title="No saved events yet"
-            description="Browse the directory and save events you want to track — they'll show up here and on your dashboard."
+            description="Save events from the directory and they show up here and on your dashboard."
             action={
               <Button asChild>
                 <Link href="/conferences">
@@ -119,8 +120,10 @@ export default function SavedPage() {
               </Button>
             }
           />
-        }
-      />
+        ) : (
+          <SavedEventList events={sorted} savedIds={savedIds} onToggleSave={(id) => toggleSave(id)} />
+        )}
+      </FadeSwap>
     </AccountContainer>
   )
 }

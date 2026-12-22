@@ -82,7 +82,7 @@ function PickerBody({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="type-h3 text-fg-strong">Merge into an existing listing</DialogTitle>
+        <DialogTitle className="type-title-sm text-fg-strong">Merge into an existing listing</DialogTitle>
         <DialogDescription className="type-small text-fg-muted">
           The details become community information on that listing. No new event is created.
         </DialogDescription>

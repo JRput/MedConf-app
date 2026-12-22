@@ -1,27 +1,29 @@
 'use client'
 
 import { X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { CHIP_TYPE } from '@/components/ui/badge'
 import type { DirectoryFilters } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS } from '@/lib/taxonomy/specialties'
 import { PRICE_BANDS } from '@/lib/price-bands'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import type { FilterPatch } from './FilterControls'
 
-const SPECIALTY_LABEL = new Map(SPECIALTY_PARENTS.map((p) => [p.slug, p.label]))
-const FORMAT_LABEL: Record<string, string> = { in_person: 'In person', online: 'Online', hybrid: 'Hybrid' }
-const TYPE_LABEL: Record<string, string> = { conference: 'Conference', course: 'Course', workshop: 'Workshop', degree: 'Degree' }
-const DATE_PRESET_LABEL: Record<string, string> = { 'this-month': 'This month', 'next-3-months': 'Next 3 months', 'this-year': 'This year' }
-const PRICE_LABEL: Record<string, string> = Object.fromEntries(PRICE_BANDS.map((b) => [b.value, b.label]))
+export const SPECIALTY_LABEL = new Map(SPECIALTY_PARENTS.map((p) => [p.slug, p.label]))
+export const FORMAT_LABEL: Record<string, string> = { in_person: 'In person', online: 'Online', hybrid: 'Hybrid' }
+export const TYPE_LABEL: Record<string, string> = { conference: 'Conference', course: 'Course', workshop: 'Workshop', degree: 'Degree' }
+export const DATE_PRESET_LABEL: Record<string, string> = { 'this-month': 'This month', 'next-3-months': 'Next 3 months', 'this-year': 'This year' }
+export const PRICE_LABEL: Record<string, string> = Object.fromEntries(PRICE_BANDS.map((b) => [b.value, b.label]))
 const SCOPE_LABEL: Record<string, string> = { uk: 'UK', international: 'International', online: 'Online events' }
 
-interface Chip {
+export interface Chip {
   key: string
   label: string
   remove: FilterPatch
 }
 
-function buildChips(f: DirectoryFilters): Chip[] {
+export function buildChips(f: DirectoryFilters): Chip[] {
   const chips: Chip[] = []
 
   if (f.q) chips.push({ key: 'q', label: `"${f.q}"`, remove: { q: '' } })
@@ -47,15 +49,37 @@ function buildChips(f: DirectoryFilters): Chip[] {
   return chips
 }
 
-export function ActiveFilterChips({ filters, onChange }: { filters: DirectoryFilters; onChange: (patch: FilterPatch) => void }) {
+/**
+ * The removable chips for every active filter. Two homes:
+ * - `panel`: head of the filter panel (desktop sidebar and phone sheet), directly under "Filters [ n ]".
+ * - `results` (default): above the results. Hidden from lg up because the sidebar already shows the same
+ *   chips there; below lg the sheet is closed while the results are on screen, so they stay.
+ * Renders nothing when no filter is active.
+ */
+export function ActiveFilterChips({
+  filters,
+  onChange,
+  surface = 'results',
+}: {
+  filters: DirectoryFilters
+  onChange: (patch: FilterPatch) => void
+  surface?: 'results' | 'panel'
+}) {
   const chips = buildChips(filters)
   if (!chips.length) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="list" aria-label="Active filters">
+    <div className={cn('flex flex-wrap items-center gap-1.5', surface === 'results' && 'lg:hidden')} role="list" aria-label="Active filters">
       {chips.map((chip) => (
-        <Button key={chip.key} variant="subtle" size="xs" className="rounded-full pr-1.5" onClick={() => onChange(chip.remove)} role="listitem">
-          {chip.label}
+        <Button
+          key={chip.key}
+          variant="subtle"
+          size="xs"
+          className={cn('max-w-full min-w-0 rounded-full pr-1.5', CHIP_TYPE, surface === 'panel' && 'max-lg:h-11 max-lg:pl-3 max-lg:pr-2.5 pointer-coarse:h-11 pointer-coarse:pl-3 pointer-coarse:pr-2.5')}
+          onClick={() => onChange(chip.remove)}
+          role="listitem"
+        >
+          <span className="truncate">{chip.label}</span>
           <X className="size-3" aria-hidden />
           <span className="sr-only">Remove filter: {chip.label}</span>
         </Button>

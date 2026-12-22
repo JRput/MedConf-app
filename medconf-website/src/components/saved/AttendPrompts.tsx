@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { AccountSection } from '@/components/account/AccountPageHeader'
+import { AccountSection } from '@/components/account/AccountLayout'
 import { formatDateRange } from '@/lib/format'
 import type { AttendableEvent, AttendStatus } from '@/lib/cpd/from-event'
 
@@ -17,11 +17,11 @@ export interface AttendPromptRow {
 /** The event name, linked to its page while the event is live. */
 export function EventTitle({ event }: { event: Pick<AttendableEvent, 'name' | 'href'> }) {
   return event.href ? (
-    <Link href={event.href} className="type-body font-medium text-fg-strong hover:text-brand-text">
+    <Link href={event.href} className="type-body font-semibold text-fg-strong hover-fine:hover:text-brand-text">
       {event.name}
     </Link>
   ) : (
-    <span className="type-body font-medium text-fg-strong">{event.name}</span>
+    <span className="type-body font-semibold text-fg-strong">{event.name}</span>
   )
 }
 
@@ -39,27 +39,27 @@ export function AttendPromptList({
   if (rows.length === 0) return null
   return (
     <AccountSection title="Past events" className="mb-8">
-      <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface">
+      <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface-muted">
         {rows.map(({ event, status }) => {
           const working = busy?.has(event.id) ?? false
           return (
-            <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3" data-testid={`attend-${status}`}>
+            <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 animate-in fade-in-0 duration-200" data-testid={`attend-${status}`}>
               <div className="min-w-0">
                 <EventTitle event={event} />
                 <p className="type-small text-fg-muted">{formatDateRange(event.startDate, event.endDate)}</p>
               </div>
               {status === 'logged' ? (
-                <Link href="/cpd" className="inline-flex min-h-11 items-center type-small font-medium text-ok-text hover:underline lg:min-h-0">
+                <Link href="/cpd" className="inline-flex min-h-11 items-center type-small font-medium text-ok-text hover-fine:hover:underline lg:min-h-0">
                   In your CPD log
                 </Link>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="type-small text-fg-muted">Did you attend?</span>
-                  <Button type="button" size="sm" disabled={working} onClick={() => onAdd?.(event)}>
-                    Add
+                  <Button type="button" size="sm" className="press max-lg:h-11" disabled={working} onClick={() => onAdd?.(event)}>
+                    Yes, add to log
                   </Button>
-                  <Button type="button" size="sm" variant="ghost" disabled={working} onClick={() => onDismiss?.(event)}>
-                    Dismiss
+                  <Button type="button" size="sm" variant="ghost" className="press max-lg:h-11" disabled={working} onClick={() => onDismiss?.(event)}>
+                    No, dismiss
                   </Button>
                 </div>
               )}

@@ -1,4 +1,5 @@
 // Brief D — CPD log CSV export. Pure: RFC 4180 quoting, CRLF, UTF-8 BOM so Excel opens it cleanly.
+import { SITE_NAME } from '@/lib/site'
 import type { CpdEntry } from './types'
 import { periodSlug } from './period'
 
@@ -11,7 +12,7 @@ const TYPE_LABELS: Record<string, string> = { conference: 'Conference', course: 
 export const CSV_HEADER = [
   'Title', 'Organiser', 'Start date', 'End date', 'Location', 'Format', 'Type', 'Specialty',
   'CPD points', 'Points status', 'Points source', 'Category', 'Certificate note', 'Reflection',
-  'MedConf event ID', 'Added', 'Last updated',
+  `${SITE_NAME} event ID`, 'Added', 'Last updated',
 ] as const
 
 /**

@@ -87,16 +87,16 @@ export function SubscribePanel() {
           onClick={toggle}
           aria-expanded={open}
           aria-controls="subscribe-body"
-          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 py-3 text-left type-body font-medium text-fg-strong outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 py-3 text-left type-heading text-fg-strong outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CalendarSync className="size-4 text-brand-text" aria-hidden />
           <span className="flex-1">Subscribe in your calendar app</span>
-          <ChevronDown className={`size-4 text-fg-subtle transition-transform duration-150 ${open ? 'rotate-180' : ''}`} aria-hidden />
+          <ChevronDown className={`size-4 text-fg-subtle transition-transform duration-150 ease-(--ease-out) ${open ? 'rotate-180' : ''}`} aria-hidden />
         </button>
       </h2>
 
       {open && (
-        <div id="subscribe-body" className="space-y-4 border-t border-border px-4 py-4">
+        <div id="subscribe-body" className="animate-in space-y-4 border-t border-border px-4 py-4 duration-200 ease-(--ease-out) fade-in-0 slide-in-from-top-1 motion-reduce:slide-in-from-top-0">
           <p className="type-small text-fg-muted">
             A private link that keeps Google Calendar, Outlook or Apple Calendar up to date with your saved events,
             abstract deadlines and early-bird end dates. Saved events that have already happened stay in the calendar for 12 months, then drop off. Prices are never included.
@@ -138,9 +138,12 @@ export function SubscribePanel() {
                     onFocus={(e) => e.currentTarget.select()}
                     className="h-11 min-w-0 flex-1 rounded-md border border-border bg-surface-sunken px-3 font-mono text-xs text-fg outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
-                  <Button type="button" onClick={copy} className="h-11 sm:h-9">
-                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-                    {copied ? 'Copied' : 'Copy link'}
+                  <Button type="button" onClick={copy} className="press h-11 w-32 sm:h-9">
+                    {/* Swaps to "Copied" with a check icon for 2 s: the label fades in with a small scale (state change, rare). The toast announces it, so the button is not a live region. */}
+                    <span key={copied ? 'copied' : 'copy'} className="inline-flex animate-in items-center gap-2 duration-150 ease-(--ease-out) fade-in-0 zoom-in-95">
+                      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                      {copied ? 'Copied' : 'Copy link'}
+                    </span>
                   </Button>
                 </div>
                 <p className="mt-1.5 type-small text-fg-muted">
@@ -149,7 +152,7 @@ export function SubscribePanel() {
                 </p>
                 <a
                   href={webcalUrlFor(url)}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 type-small font-medium text-brand-text hover:underline sm:min-h-0"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 type-small font-medium text-brand-text hover-fine:hover:underline sm:min-h-0"
                 >
                   <ExternalLink className="size-4" aria-hidden />
                   Open in your calendar app (webcal)

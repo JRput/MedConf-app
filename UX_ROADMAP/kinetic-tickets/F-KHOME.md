@@ -1,0 +1,16 @@
+TASK: Fix ticket kinetic-F-KHOME — notes from the blind review of K-HOME (verdict PASS_WITH_NOTES) plus one foreman finding. Original ticket UX_ROADMAP/kinetic-tickets/K-HOME.md (read it and KINETIC_BUILD_RULES.md). Change only what is listed.
+
+FIX:
+1. MEDIUM (home.module.css ~115-133): at 768×1024 the hero copy is vertically centred with ~260 px empty space above the headline. For 768–1023 px make the hero top-aligned (`align-content:start`, top padding ≈ 48–72 px) or cap min-height on portrait tablets; keep CTAs in the first viewport.
+2. FOREMAN (phone/narrow widths, seen at ~408 px wide): the corner status chips ("LIVE · 1,857 EVENTS", "RE-CHECKED EVERY MORNING", "148 SOCIETIES") and the "PAUSE MOTION" button overlap the globe cap and its city labels (e.g. PAUSE MOTION over BARCELONA, chips over CHICAGO/LONDON). Below 768 px lay out the chips + pause as a normal row/grid ABOVE or BELOW the globe cap (not overlaid), or hide city labels on the cap under 768 px; nothing may overlap; keep 44 px targets.
+3. LOW (Graticule.tsx:10): move the ~10 KB inline SVG path to a static file in medconf-website/public/ (e.g. /graticule.svg) rendered via <img alt="" aria-hidden> or CSS mask, so it is not duplicated in the RSC payload; same look, same mask/fade and dark/light tint behaviour (if tinting needs currentColor, use CSS mask-image with a background-color token).
+4. LOW (RouteGlobe.tsx ~275-280, ~296-300): city labels overlap their own pulse ring (e.g. GOTHENBURG) — offset labels from the ring.
+5. LOW: make the Log step wording consistent between the static/stacked frame and the demo ("Starts" everywhere, or "Congress starts" everywhere).
+Do not change anything else.
+
+VERIFY: from medconf-website/: `npx tsc --noEmit`, `npx vitest run`, `npm run lint`, `npx next build` green; then `npx next start -p 3006` in the background and Playwright (venv "/Users/Sushil/Documents/Documents/IMT2/Side hustle/myTalk_conference app/medconf-scraper/.venv") signed-out at 360×740, 390×844, 414×896, 768×1024, 1024×768, 1440×900 light+dark: no overflow, no overlap between chips/pause and globe labels (check bounding boxes), hero CTAs in first viewport, headline top at 768×1024 within ~140 px of the header; stop the server. Shots under /private/tmp/claude-501/s/775843319550/scratchpad/fkhome/.
+OUTPUT: status-first; table Finding | Fix | Evidence (file:line); verify tails; one SKILL APPLICATION line per read skill (exact quote copied exactly incl. markdown); NOT CHECKED. MUST NOT: touch files outside the WRITE SET, commit, push, spawn subagents.
+WRITE SET: medconf-website/src/components/home/**, medconf-website/public/graticule.svg, medconf-website/src/lib/home/**, medconf-website/src/components/__tests__/home*.test.tsx
+PROJECT ROOT: /Users/Sushil/Documents/Documents/IMT2/Side hustle/myTalk_conference app/.claude/worktrees/medicon-redesign-planning-eb2b6a/medconf-website
+DESIGN SCOPE: layout, imagery, performance, accessibility
+DESIGN SKILLS: read = /Users/Sushil/claude-hq/tools/taste-skill/skills/taste-skill/SKILL.md, /Users/Sushil/claude-hq/skills/web-arm/web-performance-optimization/SKILL.md, /Users/Sushil/.claude/skills/ui-ux-pro-max/SKILL.md; review = /Users/Sushil/claude-hq/tools/impeccable/.claude/skills/impeccable/SKILL.md

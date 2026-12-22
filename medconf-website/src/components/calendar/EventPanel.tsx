@@ -14,6 +14,7 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { PriceLabel } from '@/components/domain/PriceLabel'
 import { CpdLabel } from '@/components/domain/CpdLabel'
 import { DeadlineBadge } from '@/components/domain/DeadlineBadge'
+import { abstractStatus } from '@/lib/event/abstract-status'
 import { EventStatus } from '@/components/domain/EventStatus'
 import { MayBeCancelledTag } from '@/components/domain/MayBeCancelledTag'
 import { Button } from '@/components/ui/button'
@@ -48,6 +49,7 @@ export function EventPanelBody({
   const locale = useLocale()
   const place = locationLine(event)
   const ongoing = !event.isOnDemand && isOngoing(event.startDate, event.endDate)
+  const abstractLine = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote }).deadlineLine
   const society = event.society ? (societyInfo(event.society)?.name ?? event.society) : null
 
   return (
@@ -58,7 +60,7 @@ export function EventPanelBody({
           <p className="type-mono-label text-fg-subtle">
             {event.startDate ? formatDateRange(event.startDate, event.endDate) : 'Date to be confirmed'}
           </p>
-          <h2 className="mt-1 text-[0.9375rem] leading-snug font-semibold text-fg-strong">{event.name}</h2>
+          <h2 className="mt-1.5 line-clamp-3 type-title-sm text-balance text-fg-strong" title={event.name}>{event.name}</h2>
         </div>
         {onClose && (
           <button
@@ -67,7 +69,7 @@ export function EventPanelBody({
             aria-label="Close panel"
             className={cn(
               'relative -mt-1 -mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md',
-              'text-fg-subtle transition-colors duration-150 hover:bg-surface-active hover:text-fg',
+              'text-fg-subtle transition-colors duration-150 hover-fine:hover:bg-surface-active hover-fine:hover:text-fg',
               'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               'after:absolute after:top-1/2 after:left-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[""]'
             )}
@@ -77,7 +79,7 @@ export function EventPanelBody({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div data-lenis-prevent className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {/* When the panel was opened FROM a deadline marker, the deadline is
             the thing being asked about — so it leads, with the countdown spelt
             out, rather than sitting four fields down as a bare date. */}
@@ -85,7 +87,7 @@ export function EventPanelBody({
           <div className="flex items-start gap-2 rounded-md border border-warn-border bg-warn-subtle px-3 py-2">
             <FileClock className="mt-0.5 size-4 shrink-0 text-warn-text" strokeWidth={2} aria-hidden />
             <p className="type-small font-medium text-warn-text">
-              Abstract deadline: {shortDateLabel(event.abstractDeadline, locale)} —{' '}
+              Abstract deadline: {shortDateLabel(event.abstractDeadline, locale)},{' '}
               {deadlineCountdown(event.abstractDeadline, todayIso())}
             </p>
           </div>
@@ -95,7 +97,12 @@ export function EventPanelBody({
           <EventTypeBadge type={event.eventType} isFlagship={event.isFlagship} isOnDemand={event.isOnDemand} />
           <MayBeCancelledTag show={event.mayBeCancelled} />
           <EventStatus event={event} />
-          <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} showClosed />
+          <DeadlineBadge
+            deadline={event.abstractDeadline}
+            note={event.abstractDeadlineNote}
+            open={false} /* EventStatus above already carries any open pill; this one only adds Closed */
+            showClosed
+          />
         </div>
 
         {society && (
@@ -131,7 +138,7 @@ export function EventPanelBody({
               "CPD" heading with a blank underneath it. */}
           {event.cpdAccredited && (
             <Field label="CPD">
-              <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} />
+              <CpdLabel accredited={event.cpdAccredited} points={event.cpdPoints} size="md" />
             </Field>
           )}
         </div>
@@ -139,8 +146,8 @@ export function EventPanelBody({
         {/* Skipped when the highlighted row above already states it — the same
             date twice in one short panel reads as a mistake. */}
         {event.abstractDeadline && !highlightDeadline && (
-          <Field label="Abstract deadline">
-            <p className="type-numeric text-[0.875rem] text-fg">{formatDateRange(event.abstractDeadline, null)}</p>
+          <Field label="Abstracts">
+            <p className="type-numeric text-[0.875rem] text-fg">{abstractLine}</p>
           </Field>
         )}
       </div>
@@ -213,7 +220,8 @@ export function EventPanelHost({
         {event && (
           // Sticky so the panel stays with you as the grid scrolls, and
           // scroll-capped so a long summary never pushes the page.
-          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+          // Opens from the right (its trigger side) with the drawer curve; the phone/tablet Sheet below already does.
+          <div className="sticky top-20 flex max-h-[calc(100vh-6rem)] animate-in overflow-hidden rounded-lg border border-border bg-surface shadow-sm duration-200 ease-(--ease-drawer) fade-in-0 slide-in-from-right-3 motion-reduce:slide-in-from-right-0">
             <EventPanelBody event={event} onClose={onClose} onUnsave={onUnsave} highlightDeadline={highlightDeadline} />
           </div>
         )}

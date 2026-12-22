@@ -1,15 +1,18 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Bookmark, CalendarRange, Compass } from 'lucide-react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import { addMonths, eventsInMonth, monthLabel, todayIso, toIso } from '@/lib/calendar'
 import { downloadIcsFeed, icsFeedCount } from '@/lib/ics'
 import type { DirectoryEvent } from '@/lib/directory'
 import { useSavedConferences } from '@/hooks/useSavedConferences'
-import { AccountEmptyState } from '@/components/account/AccountPageHeader'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { FadeSwap } from '@/components/dashboard/FadeSwap'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CalendarHeader } from './CalendarHeader'
@@ -55,6 +58,9 @@ export function CalendarClient() {
   const [gridOnPhone, setGridOnPhone] = useState(false)
   const [weekAnchor, setWeekAnchor] = useState(() => todayIso())
   const isWide = useMediaQuery(SM_QUERY)
+  // Month slide: which month was just navigated TO, and in which direction. Only a mouse/touch step sets it, so a
+  // keyboard step (arrows, T), the browser Back button and a first load all swap instantly (high-frequency / not a "move").
+  const [slide, setSlide] = useState<{ target: string; dir: 'next' | 'prev' } | null>(null)
 
   const navigate = useCallback(
     (next: { view?: CalendarView; year?: number; month?: number }) => {
@@ -66,8 +72,9 @@ export function CalendarClient() {
   )
 
   const goMonth = useCallback(
-    (delta: number) => {
+    (delta: number, viaKeyboard = false) => {
       const next = addMonths(year, month, delta)
+      setSlide(viaKeyboard ? null : { target: `${next.year}-${next.month}`, dir: delta > 0 ? 'next' : 'prev' })
       navigate({ view: 'month', ...next })
       // Keep the phone strip in step with the month being paged.
       setWeekAnchor(toIso(next.year, next.month, 1))
@@ -75,11 +82,14 @@ export function CalendarClient() {
     [navigate, year, month]
   )
 
-  const goToday = useCallback(() => {
+  const goToday = useCallback((viaKeyboard = false) => {
     const today = todayIso()
+    const ty = Number(today.slice(0, 4))
+    const tm = Number(today.slice(5, 7))
+    setSlide(viaKeyboard || (ty === year && tm === month) ? null : { target: `${ty}-${tm}`, dir: ty * 12 + tm > year * 12 + month ? 'next' : 'prev' })
     navigate({ view: 'month', year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) })
     setWeekAnchor(today)
-  }, [navigate])
+  }, [navigate, year, month])
 
   // Keyboard: ← / → months, T today, Esc closes the panel.
   useEffect(() => {
@@ -100,13 +110,13 @@ export function CalendarClient() {
       if (view !== 'month') return
       if (e.key === 'ArrowLeft') {
         e.preventDefault()
-        goMonth(-1)
+        goMonth(-1, true)
       } else if (e.key === 'ArrowRight') {
         e.preventDefault()
-        goMonth(1)
+        goMonth(1, true)
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault()
-        goToday()
+        goToday(true)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -116,17 +126,13 @@ export function CalendarClient() {
   const monthCount = useMemo(() => eventsInMonth(events, year, month).length, [events, year, month])
 
   /**
-   * Optimistic unsave with an undo. `toggleSave` flips the shared saved set,
-   * so the event vanishes from the grid, /saved and the dashboard at once;
-   * undo is the same call again.
+   * Unsave from the side panel. `toggleSave` flips the shared saved set, so the event vanishes from the grid, /saved and
+   * the dashboard at once, and useSaved shows the one "Undo" toast (re-saves through the same call).
    */
   const handleUnsave = useCallback(
     (event: DirectoryEvent) => {
       setSelected(null)
       toggleSave(event.id)
-      toast.success(`Removed "${truncate(event.name)}"`, {
-        action: { label: 'Undo', onClick: () => toggleSave(event.id) },
-      })
     },
     [toggleSave]
   )
@@ -145,11 +151,13 @@ export function CalendarClient() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6">
-        <Skeleton className="h-9 w-56" />
-        <Skeleton className="mt-3 h-4 w-40" />
-        <Skeleton className="mt-6 h-[28rem] w-full rounded-lg" />
-      </div>
+      <FadeSwap loading>
+        <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6">
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="mt-3 h-4 w-40" />
+          <Skeleton className="mt-6 h-[28rem] w-full rounded-lg" />
+        </div>
+      </FadeSwap>
     )
   }
 
@@ -157,35 +165,49 @@ export function CalendarClient() {
   // and it deserves a route out rather than an empty grid.
   if (events.length === 0) {
     return (
-      <div className="mx-auto max-w-[760px] px-4 py-12 sm:px-6">
-        <AccountEmptyState
-          title="Your calendar is empty"
-          description="Save an event anywhere on MedConf and it lands here automatically — there is nothing else to add. Multi-day congresses show as bars across the month, and abstract deadlines get their own marker."
-          action={
-            <div className="flex flex-wrap items-center justify-center gap-2">
+      <FadeSwap loading={false}>
+        <div className="mx-auto max-w-[760px] px-4 py-12 sm:px-6">
+          <EmptyState
+            art="calendar"
+            caption="Calendar empty"
+            title="Your calendar is empty"
+            description={`Save an event anywhere on ${SITE_NAME} and it lands here. Multi-day congresses show as bars across the month, and abstract deadlines get their own marker.`}
+            action={
               <Button asChild>
                 <Link href="/conferences">
                   <Bookmark className="size-4" aria-hidden />
                   Browse the directory
                 </Link>
               </Button>
+            }
+            secondaryAction={
               <Button variant="outline" asChild>
                 <Link href="/dashboard">
                   <Compass className="size-4" aria-hidden />
                   This month in your specialty
                 </Link>
               </Button>
-            </div>
-          }
-        />
-        <SubscribePanel />
-      </div>
+            }
+          />
+          <SubscribePanel />
+        </div>
+      </FadeSwap>
     )
   }
 
   const showWeekStrip = view === 'month' && !isWide && !gridOnPhone
 
+  const monthKey = `${year}-${month}`
+  const slideClass =
+    slide?.target === monthKey
+      ? cn(
+          'animate-in fade-in-0 duration-200 ease-(--ease-out) motion-reduce:slide-in-from-left-0',
+          slide.dir === 'next' ? 'slide-in-from-right-3' : 'slide-in-from-left-3'
+        )
+      : undefined
+
   return (
+    <FadeSwap loading={false}>
     <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6">
       <CalendarHeader
         year={year}
@@ -195,9 +217,10 @@ export function CalendarClient() {
         totalCount={events.length}
         showGridOnPhone={gridOnPhone}
         onToggleGridOnPhone={() => setGridOnPhone((v) => !v)}
-        onPrev={() => goMonth(-1)}
-        onNext={() => goMonth(1)}
-        onToday={goToday}
+        // A click with detail 0 is a keyboard activation (Enter / Space): it must not slide the month.
+        onPrev={(viaKeyboard) => goMonth(-1, viaKeyboard)}
+        onNext={(viaKeyboard) => goMonth(1, viaKeyboard)}
+        onToday={(viaKeyboard) => goToday(viaKeyboard)}
         onViewChange={(next) => navigate({ view: next })}
         onExportAll={handleExportAll}
       />
@@ -210,7 +233,9 @@ export function CalendarClient() {
               savedIds={savedIds}
               onToggleSave={(id) => toggleSave(id)}
               emptyState={
-                <AccountEmptyState
+                <EmptyState
+                  art="list"
+                  caption="Nothing upcoming"
                   title="Nothing upcoming"
                   description="Every event you have saved has already finished. Browse the directory to find the next one."
                   action={
@@ -230,7 +255,14 @@ export function CalendarClient() {
               onAnchorChange={setWeekAnchor}
             />
           ) : (
-            <>
+            <div
+              key={monthKey}
+              className={slideClass}
+              // Clear the slide once it has played, so Back / returning to this month never replays it.
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) setSlide(null)
+              }}
+            >
               <MonthGrid
                 year={year}
                 month={month}
@@ -243,7 +275,11 @@ export function CalendarClient() {
               {monthCount === 0 && (
                 <p className="mt-3 text-center type-small text-fg-muted">
                   Nothing saved in {monthLabel(year, month, locale)}.{' '}
-                  <button type="button" onClick={() => goMonth(1)} className="font-medium text-brand-text hover:underline">
+                  <button
+                    type="button"
+                    onClick={(e) => goMonth(1, e.detail === 0)}
+                    className="font-medium text-brand-text hover-fine:hover:underline"
+                  >
                     Try next month
                   </button>
                   .
@@ -253,13 +289,13 @@ export function CalendarClient() {
                 <CalendarLegend />
                 <Link
                   href="/saved"
-                  className="inline-flex items-center gap-1.5 type-small font-medium text-brand-text hover:underline"
+                  className="inline-flex items-center gap-1.5 type-small font-medium text-brand-text hover-fine:hover:underline"
                 >
                   <CalendarRange className="size-4" aria-hidden />
                   All saved events
                 </Link>
               </div>
-            </>
+            </div>
           )}
         </div>
 
@@ -273,9 +309,6 @@ export function CalendarClient() {
 
       <SubscribePanel />
     </div>
+    </FadeSwap>
   )
-}
-
-function truncate(s: string, max = 44): string {
-  return s.length <= max ? s : `${s.slice(0, max - 1).trimEnd()}…`
 }

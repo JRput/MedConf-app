@@ -1,69 +1,82 @@
 // src/components/home/HomeHero.tsx
 //
-// Editorial hero: left-aligned, one headline, one plain value sentence, the
-// search box (the call to action), and a handful of quick entries. The search
-// box and chips are client islands that open the sign-in gate for signed-out
-// visitors; the HTML around them is static.
+// Hero of the public homepage, mockup E (owner-approved 21 Dec 2026): an uppercase poster headline (Barlow
+// Condensed) with "one click" in the accent colour, a <=20-word subline built from the page's real counts, two CTAs
+// (create an account; jump to the specialty tiles), the graticule backdrop, the route globe (client island, loaded
+// after first paint) and the corner status chips with the page's one "Pause motion" control.
 //
-// Deliberately absent (see reports/website-audit/ux.md "AI-look removal
-// list"): gradient orbs, blur/glass surfaces, gradient text, rotated
-// fake-data cards, a "#1" badge, centred marketing copy.
+// No search box: searching needs an account (owner, 21 Dec). The text is on screen at load, so it does not animate
+// in (KINETIC_BUILD_RULES); the globe is the hero's motion. Server component; HeroGlobe, JumpLink and
+// PauseMotionButton are the client islands. Only counts reach this component: nothing gated.
 
-import { GatedLink } from '@/components/auth/GatedLink'
-import { GatedSearchForm } from './GatedSearchForm'
-
-export interface QuickEntry {
-  label: string
-  href: string
-  count: number | null
-}
+import * as React from 'react'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { signUpHref } from '@/lib/auth/urls'
+import { HOME_HEADLINE, heroStatusChips, heroSubline, parseHeadline } from '@/lib/home/hero'
+import { GLOBE_HUB, globeCaption, globeTitle, type GlobeSelection } from '@/lib/home/globe'
+import { Graticule } from './Graticule'
+import { HeroGlobe } from './HeroGlobe'
+import { JumpLink } from './JumpLink'
+import { PauseMotionButton } from './PauseMotionButton'
+import s from './home.module.css'
 
 export function HomeHero({
   eventCount,
   societyCount,
-  quickEntries,
+  globe,
+  browseTargetId,
 }: {
   eventCount: number
   societyCount: number
-  quickEntries: QuickEntry[]
+  globe: GlobeSelection
+  /** id of the specialty tiles section the secondary CTA jumps to. */
+  browseTargetId: string
 }) {
+  const chips = heroStatusChips(eventCount, societyCount)
   return (
-    <section className="pt-16 pb-16 sm:pt-24 sm:pb-20">
-      <div className="max-w-5xl">
-        <p className="type-mono-label text-fg-subtle">Conferences · Courses · CPD</p>
-
-        <h1 className="type-display mt-4 max-w-[26ch] text-balance text-fg-strong">
-          Every medical conference, course and CPD event — in one directory.
-        </h1>
-
-        <p className="mt-5 max-w-[56ch] text-[1.0625rem] leading-relaxed text-fg-muted">
-          <strong className="font-medium text-fg">{eventCount.toLocaleString('en-GB')} clinical events</strong> from{' '}
-          {societyCount} royal colleges, faculties and international societies, re-checked every day. A free account
-          unlocks search, fees, CPD points and abstract deadlines.
-        </p>
-
-        <GatedSearchForm />
-
-        {quickEntries.length > 0 && (
-          <nav aria-label="Quick entries into the directory" className="mt-5 flex flex-wrap gap-2">
-            {quickEntries.map((entry) => (
-              <GatedLink
-                key={entry.href}
-                href={entry.href}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1 text-[0.8125rem] text-fg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:border-border-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-hover"
-              >
-                {entry.label}
-                {entry.count !== null && (
-                  <span className="type-numeric text-[0.75rem] text-fg-subtle">
-                    {entry.count}
-                    <span className="sr-only"> events</span>
-                  </span>
-                )}
-              </GatedLink>
-            ))}
-          </nav>
-        )}
+    <section className={s.hero} aria-labelledby="home-hl">
+      <div className={`${s.wrap} ${s.heroGrid}`}>
+        <div className={s.heroCopy}>
+          <h1 id="home-hl" className={`${s.poster} ${s.hl}`}>
+            {parseHeadline(HOME_HEADLINE).map((part, i) =>
+              part.accent ? (
+                <span key={i} className={s.acc}>
+                  {part.text}
+                </span>
+              ) : (
+                <React.Fragment key={i}>{part.text}</React.Fragment>
+              )
+            )}
+          </h1>
+          <p className={s.sub}>{heroSubline(eventCount, societyCount)}</p>
+          <div className={s.ctas}>
+            <Link className={s.btn} href={signUpHref()}>
+              Create a free account
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <JumpLink className={s.btnOut} targetId={browseTargetId}>
+              Browse by specialty
+            </JumpLink>
+          </div>
+        </div>
+        <div className={s.heroVis}>
+          <Graticule className={s.grat} />
+          <HeroGlobe hub={GLOBE_HUB} places={globe.places} title={globeTitle(globe)} caption={globeCaption(globe)} />
+        </div>
+      </div>
+      <div className={`${s.wrap} ${s.meta}`}>
+        <ul className={s.chips} aria-label="Directory status">
+          <li className={s.live}>
+            <span className={s.dot} aria-hidden="true" />
+            {chips.live}
+          </li>
+          <li>{chips.fresh}</li>
+          <li>{chips.societies}</li>
+        </ul>
+        <PauseMotionButton />
       </div>
     </section>
   )
 }
+

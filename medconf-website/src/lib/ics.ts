@@ -11,6 +11,7 @@
 // Both go through `icsEvents()`, so a one-event download and a 40-event feed
 // agree on UIDs, all-day handling and escaping.
 
+import { SITE_NAME } from '@/lib/site'
 import type { Conference, CourseSession } from './types'
 import { CANCEL_NOTICE_TEXT, MAY_BE_CANCELLED_TAG, hasCancelNotice } from '@/lib/cancel-notice'
 import type { DirectoryEvent } from './directory'
@@ -210,7 +211,7 @@ export function generateIcs(c: Conference, sessions?: readonly CourseSession[]):
  */
 export function generateIcsFeed(
   events: readonly DirectoryEvent[],
-  name = 'MedConf — saved events',
+  name = `${SITE_NAME} saved events`,
   opts: { siteUrl?: string } = {},
 ): string {
   const stamp = nowIcs()
@@ -223,6 +224,51 @@ export function generateIcsFeed(
 /** How many of these events will actually appear in the feed. */
 export function icsFeedCount(events: readonly DirectoryEvent[]): number {
   return events.filter((e) => e.startDate || e.abstractDeadline || e.nextEarlyBirdDeadline).length
+}
+
+export interface KeyDateIcsEntry {
+  kind: string
+  /** "Abstracts close", "Early bird ends", "Starts" */
+  label: string
+  /** YYYY-MM-DD */
+  date: string
+}
+
+/**
+ * The event page's "Add all to calendar": ONE calendar, one all-day VEVENT per key date. The UID is stable per
+ * event and kind (and distinct from the single-event export's UIDs, so importing both never overwrites one with
+ * the other). The description carries the event page URL.
+ */
+export function generateKeyDatesIcs(opts: {
+  eventId: number
+  eventName: string
+  /** Absolute URL of the event page. */
+  url?: string | null
+  dates: readonly KeyDateIcsEntry[]
+  /** The event carries a cancellation notice: same "(may be cancelled)" suffix and notice as the other exports. */
+  mayBeCancelled?: boolean
+}): string {
+  const stamp = nowIcs()
+  const body: string[] = []
+  const suffix = opts.mayBeCancelled ? ` (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : ''
+  for (const d of opts.dates) {
+    body.push('BEGIN:VEVENT')
+    body.push(`UID:medconf-${opts.eventId}-keydate-${d.kind}@medconf`)
+    body.push(`DTSTAMP:${stamp}`)
+    body.push(`DTSTART;VALUE=DATE:${dateOnly(d.date)}`)
+    body.push(`DTEND;VALUE=DATE:${dayAfter(d.date.slice(0, 10))}`)
+    body.push(fold(`SUMMARY:${escapeText(`${d.label}: ${opts.eventName}${suffix}`)}`))
+    body.push(
+      fold(
+        `DESCRIPTION:${escapeText(
+          `${opts.mayBeCancelled ? `${CANCEL_NOTICE_TEXT}.\n\n` : ''}${d.label} for ${opts.eventName}.${opts.url ? `\nEvent page: ${opts.url}` : ''}`,
+        )}`,
+      ),
+    )
+    if (opts.url) body.push(fold(`URL:${opts.url}`))
+    body.push('END:VEVENT')
+  }
+  return wrapCalendar(body, `${opts.eventName} \u2014 key dates`)
 }
 
 function triggerDownload(ics: string, filename: string) {
@@ -248,4 +294,9 @@ export function downloadIcs(c: Conference, sessions?: readonly CourseSession[]) 
 /** Download every saved event as a single importable file. */
 export function downloadIcsFeed(events: readonly DirectoryEvent[], filename = 'medconf-saved-events.ics') {
   triggerDownload(generateIcsFeed(events), filename)
+}
+
+/** Download the event's key dates as one importable file. */
+export function downloadKeyDatesIcs(opts: Parameters<typeof generateKeyDatesIcs>[0]) {
+  triggerDownload(generateKeyDatesIcs(opts), `${slugify(opts.eventName) || 'event'}-key-dates.ics`)
 }

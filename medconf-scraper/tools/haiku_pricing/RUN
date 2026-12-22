@@ -1,0 +1,5 @@
+regate
+0
+reports/haiku_pricing/2026-12-20_ids_run50568139216/results.jsonl
+# line 1: sample | all | ids | regate | wide | list ; line 2: per-reason,per-source (sample/wide) or event ids (ids); line 3: results file (regate), sources read in full (wide), safety stop in dollars (ids) or earlier results files (list). Dry run only, nothing saved. EDITING THIS FILE STARTS A RUN.
+# 20 Dec 10:5x: free re-check ($0, no Haiku calls) of the 60 re-read events with three gate fixes: "free to attend" proves £0; a deposit named beside a ticket price only blocks the deposit; a stored set bigger than the proven complete answer is replaced when its extra amounts are on none of the event's pages.

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
+import { SITE_NAME } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'MedConf — Design system',
+  title: `${SITE_NAME} — Design system`,
   // Internal review surface. Never index it, never follow out of it.
   robots: { index: false, follow: false, nocache: true },
 }

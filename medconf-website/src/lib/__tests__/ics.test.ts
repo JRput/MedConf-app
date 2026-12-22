@@ -6,6 +6,7 @@
 // instead of landing on a wrong date.
 import { describe, expect, it } from 'vitest'
 import { generateIcsFeed, icsFeedCount } from '../ics'
+import { SITE_NAME } from '@/lib/site'
 import type { DirectoryEvent } from '../directory'
 
 function event(partial: Partial<DirectoryEvent> & { id: number }): DirectoryEvent {
@@ -102,7 +103,7 @@ describe('generateIcsFeed', () => {
   })
 
   it('names the calendar so it imports as something recognisable', () => {
-    expect(generateIcsFeed([event({ id: 1, startDate: '2026-11-11' })])).toContain('X-WR-CALNAME:MedConf')
+    expect(generateIcsFeed([event({ id: 1, startDate: '2026-11-11' })])).toContain(`X-WR-CALNAME:${SITE_NAME}`)
     expect(generateIcsFeed([event({ id: 1, startDate: '2026-11-11' })], 'November 2026')).toContain('X-WR-CALNAME:November 2026')
   })
 

@@ -583,7 +583,7 @@ def read_baseline(base: ReadOnlyClient, sid: int) -> Dict[str, Any]:
     tier_rows: Dict[int, List[Dict[str, Any]]] = defaultdict(list)
     for i in range(0, len(ids), 150):
         chunk = ids[i:i + 150]
-        got = _paged(lambda: base.table("pricing_tiers").select("id,conference_id,tier_label,price_gbp,currency,is_early_bird")
+        got = _paged(lambda: base.table("pricing_tiers").select("id,conference_id,tier_label,price_gbp,currency,is_early_bird,session_id")
                      .in_("conference_id", chunk))
         for t in got:
             tier_rows[t["conference_id"]].append(t)
@@ -654,8 +654,11 @@ def run_source(source_id: int, rec_client: RecordingClient, *, max_rows: Optiona
         report["seconds"] = round(time.monotonic() - started, 1)
         analyse(report, rec, hooks, baseline, database.contract_stats().get(source_id, {}))
     except Exception as e:  # noqa: BLE001
+        import traceback
         report["status"] = report.get("status") or "preflight_error"
         report["error"] = f"{type(e).__name__}: {e}"
+        report["traceback"] = traceback.format_exc()[-3000:]
+        print(f"[preflight] source {source_id} analysis error:\n{report['traceback']}", flush=True)
         report["seconds"] = round(time.monotonic() - started, 1)
     finally:
         hooks.uninstall()
@@ -862,6 +865,16 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
                                          "title": rec.title_of(cid), "field": q.get("field"), "old": _clip(q.get("old_value")),
                                          "new": _clip(written), "proposed": _clip(proposed), "detail": detail,
                                          "evidence": _clip(evidence_of.get((cid, q.get("field"))), 200)})
+        elif q["table_name"] == "pricing_tiers" and (isinstance(q.get("old_value"), list) or q.get("field") == "pricing_tiers"):
+            # the mass-change brake held a whole price set (old_value = the stored set, new_value.proposed = the new set)
+            old = q.get("old_value") if isinstance(q.get("old_value"), list) else []
+            prop = (nv or {}).get("proposed") if isinstance(nv, dict) else None
+            r["pricing_tiers"]["set_held_by_brake"] += 1
+            _add_example(r["examples"], {"table": "pricing_tiers", "category": "set_held_by_brake", "conference_id": cid,
+                                         "title": rec.title_of(cid), "field": "tier set",
+                                         "old": _clip([_tier_view(t) for t in old if isinstance(t, dict)]),
+                                         "new": _clip([_tier_view(t) for t in (prop or []) if isinstance(t, dict)]),
+                                         "detail": code})
         elif q["table_name"] == "pricing_tiers":
             old = q.get("old_value")
             tier = old if isinstance(old, dict) else (nv if isinstance(nv, dict) else {})
@@ -883,7 +896,7 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
                                          "new": None, "detail": _detail_for(hooks, cid, "course_sessions", None, code)})
     report["reasons"] = {code: {"conferences": dict(v["conferences"]), "pricing_tiers": dict(v["pricing_tiers"]),
                                 "course_sessions": dict(v["course_sessions"]), "examples": v["examples"]}
-                         for code, v in sorted(reasons.items())}
+                         for code, v in sorted(reasons.items(), key=lambda kv: str(kv[0]))}
     report["contract_stats"] = dict(sorted(stats.items(), key=lambda kv: -kv[1]))
     report["quarantine_copies"] = len(qrows)
 
@@ -908,6 +921,17 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
             for t in o["rows"]:
                 added[t.get("conference_id")].append(t)
                 touched.add(t.get("conference_id"))
+    # a deleted course session takes its tiers with it in the database (ON DELETE CASCADE); the recorder sees only the
+    # session delete, so those tiers are counted as removed here (dry run 18 Dec: ATLS 502 looked doubled)
+    gone_sessions = {str(r.get("id")) for o in ops if o["table"] == "course_sessions" and o["op"] == "delete"
+                     for r in (o.get("removed") or []) if r.get("id") is not None}
+    if gone_sessions:
+        for cid, ts in baseline["tiers_by_conference"].items():
+            seen_ids = {t.get("id") for t in removed_ids.get(cid, [])}
+            for t in ts:
+                if t.get("session_id") is not None and str(t["session_id"]) in gone_sessions and t.get("id") not in seen_ids:
+                    removed_ids[cid].append(t)
+                    touched.add(cid)
     tier_reason = {str(q["row_id"]): q["reason_code"] for q in qrows if q["table_name"] == "pricing_tiers" and q.get("old_value")}
     events = []
     before_touched = after_touched = 0
@@ -940,6 +964,13 @@ def analyse(report: Dict[str, Any], rec: Recorder, hooks: RunHooks, baseline: Di
         "events_changed": len(events), "examples": events[:EXAMPLES], "all": events,
         "removed_prices": removed_prices,
     }
+    # pricing dry run (18 Dec 2026): how many of the source's live events show a price now and would after this run
+    after_sets = {e["conference_id"]: e["after"] for e in events}
+    priced_before = {cid for cid, ts in base_tiers.items() if ts}
+    priced_after = {cid for cid in set(base_tiers) | set(after_sets)
+                    if (after_sets[cid] if cid in after_sets else base_tiers.get(cid))}
+    report["tiers"].update({"live_events": len(baseline.get("ids") or []), "priced_events_before": len(priced_before),
+                            "priced_events_after": len(priced_after)})
 
     # ---- FW8: stored tiers kept unconfirmed (flags, nothing removed: re-read next run)
     kept_unconfirmed = []
@@ -1033,7 +1064,11 @@ def render_markdown(result: Dict[str, Any]) -> str:
                  f"{len(s.get('flags') or [])} |")
     L.append("")
     for s in result["sources"]:
-        L += _render_source(s)
+        try:
+            L += _render_source(s)
+        except Exception as e:  # noqa: BLE001 - an incomplete source report never loses the whole group's report
+            L += [f"## Source {s.get('source_id')} {s.get('source_name') or ''}", "",
+                  f"**Report incomplete:** {s.get('error') or ''} (render: {type(e).__name__}: {e})", ""]
     return "\n".join(L) + "\n"
 
 
@@ -1141,12 +1176,12 @@ def _render_source(s: Dict[str, Any]) -> List[str]:
 def write_reports(result: Dict[str, Any], prefix: Path) -> Dict[str, str]:
     prefix.parent.mkdir(parents=True, exist_ok=True)
     md, js, jl = Path(f"{prefix}.md"), Path(f"{prefix}.json"), Path(f"{prefix}.jsonl")
-    md.write_text(render_markdown(result), encoding="utf-8")
     slim = copy.deepcopy(result)
     for s in slim["sources"]:
         s.pop("ops", None)
         s.pop("quarantine", None)
     js.write_text(json.dumps(slim, indent=1, default=str, ensure_ascii=False), encoding="utf-8")
+    md.write_text(render_markdown(result), encoding="utf-8")
     with jl.open("w", encoding="utf-8") as fh:
         for s in result["sources"]:
             for o in s.get("ops") or []:
@@ -1195,6 +1230,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--production-schema", action="store_true",
                     help="do NOT assume migration 20261208000000 is applied (default: assume it is, as at trial time; the "
                          "report still lists what production has today)")
+    ap.add_argument("--no-brake", action="store_true",
+                    help="dry run: the mass-change brake holds nothing, so every change the run would propose is shown "
+                         "(nothing is written either way)")
     args = ap.parse_args(argv)
     try:
         ids = [int(x) for x in args.sources.split(",") if x.strip()]
@@ -1217,6 +1255,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         data_contract.validate_switch()
         import database
         import scraper
+        if args.no_brake:
+            patches.set(database, "BRAKE_MIN_ROWS", 10 ** 9)   # nothing is ever "more than the limit": no change held
         rec_client = install_recording(database, patches)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         database.set_run_id(f"preflight-{stamp}")
@@ -1228,6 +1268,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                             f"(installed: {rec_client.base.transport_guarded}) + RecordingClient (writes recorded, never sent)."),
             "assumed_migration_probes": assumed,
             "env": {k: os.environ.get(k) for k in ("DATA_CONTRACT_SOURCES", "AI_CALLS_RECHECK", "DESCRIPTION_AT_SCRAPE")},
+            "brake": "off (--no-brake)" if args.no_brake else "on",
         }
         for sid in ids:
             print(f"[preflight] source {sid} ...", flush=True)

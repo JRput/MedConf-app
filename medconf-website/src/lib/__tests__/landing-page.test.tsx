@@ -64,6 +64,7 @@ vi.mock('@supabase/ssr', () => ({
 import SpecialtyLandingPage, { generateMetadata as specialtyMetadata } from '@/app/specialties/[slug]/page'
 import SocietyLandingPage, { generateMetadata as societyMetadata } from '@/app/societies/[code]/page'
 import { LANDING_CTA_TEXT } from '@/lib/landing-copy'
+import { SITE_NAME } from '@/lib/site'
 import { expandSpecialtyFilter } from '@/lib/directory-query'
 
 const spec = (slug: string) => ({ params: Promise.resolve({ slug }) })
@@ -140,7 +141,7 @@ describe('E5.1 specialty page (signed out)', () => {
 
   it('metadata: unique title, canonical, Open Graph; indexable with >= 3 events', async () => {
     const m = await specialtyMetadata(spec('oncology'))
-    expect(m.title).toBe('Oncology conferences, courses and CPD events 2027 — MedConf')
+    expect(m.title).toBe(`Oncology conferences, courses and CPD events 2027 — ${SITE_NAME}`)
     expect(m.alternates?.canonical).toMatch(/\/specialties\/oncology$/)
     expect(m.openGraph).toMatchObject({ title: 'Oncology conferences, courses and CPD events 2027' })
     expect(m.robots).toEqual({ index: true, follow: true })

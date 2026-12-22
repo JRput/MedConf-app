@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-20",
+ "candidates": 60,
+ "candidates_by_reason": {
+  "problem": 53,
+  "copied": 2,
+  "failing": 5
+ },
+ "candidates_by_mode": {
+  "browse": 60
+ },
+ "read": 60,
+ "decisions": {
+  "keep_flag": 41,
+  "would_replace": 4,
+  "same": 3,
+  "would_remove": 2,
+  "would_save": 8,
+  "nothing": 2
+ },
+ "decisions_by_reason": {
+  "problem": {
+   "keep_flag": 36,
+   "would_replace": 3,
+   "would_remove": 2,
+   "would_save": 8,
+   "same": 2,
+   "nothing": 2
+  },
+  "copied": {
+   "keep_flag": 1,
+   "would_replace": 1
+  },
+  "failing": {
+   "keep_flag": 4,
+   "same": 1
+  }
+ },
+ "usd": 1.9684,
+ "calls": 0,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "searches": 0,
+ "fetches": 0,
+ "avg_usd_by_mode": {
+  "browse": 0.03281
+ },
+ "projected_usd_all_candidates": 1.97,
+ "stopped": "regate of reports/haiku_pricing/2026-12-20_ids_run50568139216/results.jsonl (no new Haiku calls; cost = the original run's)"
+}

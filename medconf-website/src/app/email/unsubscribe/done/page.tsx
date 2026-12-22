@@ -16,10 +16,11 @@ export default async function UnsubscribeDonePage({ searchParams }: { searchPara
 
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-[480px] items-center px-4 py-12">
-      <div className="w-full space-y-3 rounded-lg border border-border bg-surface p-6">
+      <div className="w-full space-y-3 rounded-2xl border border-border bg-surface p-6 sm:p-7">
         {kind ? (
           <>
-            <h1 className="type-h2 text-fg-strong">You&apos;re unsubscribed</h1>
+            <p className="chip-bracket">Email settings</p>
+            <h1 className="type-poster-sm text-fg-strong">You&apos;re unsubscribed</h1>
             <p className="type-body text-fg-muted">
               You won&apos;t get {KIND_LABEL[kind]} any more. You can change this any time in{' '}
               <Link href="/settings" className="text-brand-text hover:underline">
@@ -30,7 +31,8 @@ export default async function UnsubscribeDonePage({ searchParams }: { searchPara
           </>
         ) : (
           <>
-            <h1 className="type-h2 text-fg-strong">Link not valid</h1>
+            <p className="chip-bracket">Email settings</p>
+            <h1 className="type-poster-sm text-fg-strong">Link not valid</h1>
             <p className="type-body text-fg-muted">
               This link is no longer valid — manage emails in{' '}
               <Link href="/settings" className="text-brand-text hover:underline">

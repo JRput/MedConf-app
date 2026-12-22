@@ -31,6 +31,7 @@ _EM_DATE_RE = re.compile(r"(\d{2})/(\d{2})/(20\d{2})(?:\s*-\s*(\d{2})/(\d{2})/(2
 _EXTRA_COUNTRIES = {"Bangladesh", "India", "Pakistan", "Nepal", "Sri Lanka", "Egypt", "Nigeria", "Kenya", "Malaysia", "Dubai", "Saudi Arabia", "Qatar", "Oman"}
 _POSTCODE_TAIL_RE = r"\s+[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$"
 _POSTCODE_RE = r"[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}"
+_SITE_LINK_RE = re.compile(r"""(?is)<a\b[^>]*href=["'](https?://[^"']+)["'][^>]*>\s*(?:<[^>]+>\s*)*conference\s+website""")
 _EARLY_RE = re.compile(r"\u00a3\s*([\d,]+)\s+until\s+(\d{1,2} [A-Z][a-z]+ 20\d\d),?\s+increasing to\s+\u00a3\s*([\d,]+)")
 
 
@@ -137,6 +138,49 @@ class SamExtractor(WordPressGenericExtractor):
         logger.info(f"SAM: {len(shells)} upcoming of {len(urls)} event pages")
         return shells or None
 
+    def _event_site_place(self, html: str, country: str) -> Optional[Dict[str, Any]]:
+        """An event SAM only endorses abroad ("..., Bangladesh") names no venue on SAM's page; the place is on the event's
+        own site, linked as "Conference website ...". Its date line is followed by '<Venue>, <City>, <Country>' (AMCCCON:
+        "The InterContinental, Dhaka, Bangladesh"; flag 2026-12-19, #2829). Read only that: a line ending in the title's
+        country with a city before it, in the first lines after a date. The page is recorded for the evidence check and
+        given as organiser_url (the event's declared site). Nothing found -> None (the row keeps no place)."""
+        m = _SITE_LINK_RE.search(html or "")
+        if not m:
+            return None
+        url = _html.unescape(m.group(1))
+        if "acutemedicine.org.uk" in url.lower():
+            return None
+        site = fetch_html(url, browser=None)
+        if not site:
+            logger.info(f"SAM: event site not readable: {url}")
+            return None
+        lines = html_to_lines(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1\s*>", " ", site))
+        place = None
+        for i, ln in enumerate(lines[:80]):
+            if not pick_event_dates(ln):
+                continue
+            for cand in lines[i + 1:i + 3]:
+                parts = [x.strip(" ,.") for x in cand.split(",") if x.strip(" ,.")]
+                if len(parts) >= 2 and parts[-1].lower() == country.lower() and len(cand) <= 120 \
+                        and not re.search(r"\d", cand):
+                    place = parts
+                    break
+            if place:
+                break
+        if not place:
+            return None
+        try:
+            import evidence
+            evidence.record_page(url, site)
+        except Exception:  # noqa: BLE001
+            pass
+        city = place[-2]
+        venue = ", ".join(place[:-2]) or None
+        got: Dict[str, Any] = {"city": city, "organiser_url": url, "event_format": "in_person"}
+        if venue:
+            got["venue_name"] = clip_venue(f"{venue}, {city}")
+        return got
+
     def detail_from_html(self, html: str, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         out = super().detail_from_html(html, shell, llm_call)
         lines = html_to_lines(re.sub(r"(?is)<(script|style|nav|header|footer)\b.*?</\1\s*>", " ", html))
@@ -166,6 +210,12 @@ class SamExtractor(WordPressGenericExtractor):
             out["city"], out["event_format"] = hy.group(1), "hybrid"        # "..., Cambridge & online"
         if is_country and not out.get("region"):
             out["region"] = tail                                   # "Acute Medicine & Critical Care Conference, ..., Bangladesh"
+        if is_country and not (out.get("venue_name") or out.get("city")):
+            site = self._event_site_place(html, tail)
+            if site:
+                if out.get("event_format") in ("online", "hybrid"):
+                    site.pop("event_format", None)                 # a found venue never overrides an online/hybrid read
+                out.update(site)
         if "(" in (out.get("venue_name") or "") and ")" not in out["venue_name"]:
             out["venue_name"] = out["venue_name"].split("(")[0].strip(" ,")      # clip_venue cut a bracket in half
         if (out.get("venue_name") or out.get("city") or out.get("region")) and not out.get("event_format"):

@@ -34,7 +34,7 @@ function tiersOf(id: number): PricingTier[] {
 function renderedRows(html: string): { label: string; badge: boolean }[] {
   const out: { label: string; badge: boolean }[] = []
   for (const chunk of html.split('<tr').slice(1)) {
-    if (chunk.includes('<th')) continue
+    if (/<th[\s>]/.test(chunk)) continue // header cells (not `<thead`, which now opens the continuation table)
     const badge = chunk.includes('data-your-grade="true"')
     const td = /<td[^>]*>([\s\S]*?)<\/td>/.exec(chunk)?.[1] ?? ''
     const label = (/<span>([^<]*)<\/span>/.exec(td)?.[1] ?? td.replace(/<[^>]+>/g, '')).replace(/&amp;/g, '&').trim()

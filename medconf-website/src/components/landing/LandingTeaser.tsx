@@ -5,10 +5,11 @@
 // Ticket R-T4 (owner, 2026-12-14): under the next 10 events of a public specialty/society page, when the subject
 // has more, five BLURRED PLACEHOLDER rows (generic text from landing-copy, never event data: the rows after the
 // tenth are never fetched) in the homepage's this-month teaser frame (BlurOverlay + the TeaserRows look), with a
-// sign-in card carrying the owner's sentence. The CTA's `next` is the members-only directory view of the same
+// sign-in card carrying the owner's sentence (an ink gate since ticket S3, the same locked look as the event teaser). The CTA's `next` is the members-only directory view of the same
 // subject. Signed in: nothing (the page's LandingCta already links into the directory).
 
 import { BlurOverlay } from '@/components/auth/BlurOverlay'
+import { InkGate } from '@/components/auth/InkGate'
 import { SignInActions } from '@/components/auth/SignInPrompt'
 import { PlaceholderRows } from '@/components/home/TeaserRows'
 import { useAuth } from '@/hooks/useAuth'
@@ -22,13 +23,16 @@ export function LandingTeaser({ text, next }: { text: string; next: string }) {
       <BlurOverlay
         cardHidden={loading}
         card={
-          <div className="w-full max-w-md space-y-3 rounded-lg border border-border bg-surface p-5">
-            <p className="type-body font-medium text-fg-strong">{text}</p>
+          <InkGate className="w-full max-w-lg space-y-3 shadow-md">
+            <p className="type-heading text-fg-strong">{text}</p>
             <SignInActions next={next} />
-          </div>
+          </InkGate>
         }
       >
-        <PlaceholderRows rows={LANDING_PLACEHOLDERS.slice(0, LANDING_PLACEHOLDER_ROWS)} />
+        {/* The homepage's placeholder rows, on this page's one radius (rounded-2xl, like the list, gates and empty states). */}
+        <div className="[&>ul]:rounded-2xl">
+          <PlaceholderRows rows={LANDING_PLACEHOLDERS.slice(0, LANDING_PLACEHOLDER_ROWS)} />
+        </div>
       </BlurOverlay>
     </section>
   )

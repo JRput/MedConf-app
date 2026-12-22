@@ -17,7 +17,7 @@
 import { NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { generateIcsFeed } from '@/lib/ics'
-import { SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { feedRowToEvent, type CalendarFeedRow } from '../feed'
 
 const UUID_FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.ics$/i
@@ -43,7 +43,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ file: stri
     if (exists.data !== true) return notFound()
   }
 
-  const body = generateIcsFeed(rows.map(feedRowToEvent), 'MedConf — saved events', { siteUrl: SITE_URL })
+  const body = generateIcsFeed(rows.map(feedRowToEvent), `${SITE_NAME} saved events`, { siteUrl: SITE_URL })
   return new NextResponse(body + '\r\n', {
     status: 200,
     headers: {

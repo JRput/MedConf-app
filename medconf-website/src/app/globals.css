@@ -6,8 +6,9 @@
    ---------------------------------------------------------------------------
    Light is the DEFAULT theme; dark is a designed counterpart, not an inversion.
    Theme is toggled by next-themes via a `.dark` class on <html>.
-   The brand accent is switchable at runtime via `data-accent="teal" | "ink"`
-   on <html> so the owner can compare both candidates live on /design.
+   Colour option C-B (owner-approved 20 Dec 2026): teal = brand only; success
+   is leaf green, degree is plum, hybrid is neutral, and one warm "clay" accent
+   is added for highlights.
 
    Naming:
      --bg / --surface-*        page and panel backgrounds
@@ -15,6 +16,7 @@
      --border-*                hairlines
      --brand-*                 the ONE accent (actions, links, selection)
      --ok/--warn/--danger/--info  status
+     --clay-*                  warm highlight accent (never deadlines)
      --type-* / --fmt-*        event-type and format semantics
    shadcn/ui's own variable names (--background, --primary, --accent …) are
    mapped onto these at the bottom. Note shadcn's `--accent` means "subtle
@@ -28,8 +30,8 @@
   color-scheme: light;
 
   /* Warm neutral ramp. Hue ~55°, chroma kept very low so it reads as paper,
-     not beige. Pure #fff is reserved for raised surfaces so the page itself
-     sits slightly back. */
+     not beige. The page and its surfaces use the owner-approved "Linen" set
+     below (K-HOME, 21 Dec 2026), not the ramp's near-whites. */
   --n-0:   #ffffff;
   --n-25:  #fcfbf8;
   --n-50:  #f8f6f2;
@@ -44,50 +46,54 @@
   --n-900: #1f1d19;
   --n-950: #121110;
 
-  /* Surfaces */
-  --bg:            var(--n-25);
-  --surface:       var(--n-0);
-  --surface-muted: var(--n-50);
-  --surface-sunken: var(--n-100);
-  --surface-hover: var(--n-50);
-  --surface-active: var(--n-100);
+  /* Surfaces: "Linen" (owner, 21 Dec 2026, homepage mockup E). The page is a
+     warm off-white, cards sit one step lighter, muted and sunken fills one and
+     two steps darker. Was #fcfbf8 page / #ffffff cards ("too white"). */
+  --bg:            #F6F1E7;
+  --surface:       #FBF8F2;
+  --surface-muted: #EFE9DD;
+  --surface-sunken: #EAE3D5;
+  --surface-hover: #F3EEE4;
+  --surface-active: #EAE3D5;
 
-  /* Text */
+  /* Text. --fg-subtle darkened from #6f695d (4.27:1 on the sunken Linen fill)
+     to #6a6458 (4.60:1 there, 5.22:1 on the page, 5.54:1 on cards). */
   --fg:        var(--n-900);
   --fg-strong: var(--n-950);
   --fg-muted:  var(--n-600);
-  --fg-subtle: var(--n-500);
+  --fg-subtle: #6a6458;
   --fg-onbrand: #ffffff;
 
-  /* Borders — 1px hairlines. `strong` is for focused/selected chrome. */
-  --border:        var(--n-200);
-  --border-strong: var(--n-300);
-  --border-subtle: var(--n-100);
+  /* Borders — 1px hairlines, re-tinted for Linen so cards still read. `strong` is for focused/selected chrome. */
+  --border:        #E0D8C8;
+  --border-strong: #CBC1AD;
+  --border-subtle: #EAE3D5;
 
   /* Brand — deep clinical teal (default candidate) */
   --brand:          #0f766e;
   --brand-hover:    #0c5e58;
   --brand-active:   #0a4a45;
   --brand-text:     #0c5e58; /* links / accent text on --bg: 6.0:1 */
-  --brand-subtle:   #e6f2f0; /* tinted fill for selected chips */
-  --brand-subtle-hover: #d3e8e5;
+  --brand-subtle:   #E2EEE8; /* tinted fill for selected chips (Linen) */
+  --brand-subtle-hover: #D2E6DD;
   --brand-border:   #a8d3cd;
   --brand-ring:     #0f766e;
 
   /* Status — muted, never fluorescent */
-  --ok:         #146c43;
-  --ok-text:    #0f5132;
-  --ok-subtle:  #e4f1e9;
-  --ok-border:  #a9d3bc;
+  /* Success is leaf green (C-B): teal now means brand only. */
+  --ok:         #1E7A36;
+  --ok-text:    #1a6b30; /* darker than the fill green: 5.85:1 on the Linen page, 5.45:1 on --surface-muted */
+  --ok-subtle:  #e6f3e8;
+  --ok-border:  #b5d9bd;
 
   --warn:        #94620a;
   --warn-text:   #744c05;
-  --warn-subtle: #f9f0dc;
+  --warn-subtle: #F4E9D0;
   --warn-border: #e0c68c;
 
   --danger:        #b42318;
   --danger-text:   #912018;
-  --danger-subtle: #fbeae8;
+  --danger-subtle: #F6E3DD;
   --danger-border: #eeb0aa;
 
   --info:        #1d4ed8;
@@ -108,9 +114,10 @@
   --type-workshop-subtle: #f9efe2;
   --type-workshop-border: #e5c69c;
 
-  --type-degree-text:   #1d6b5e;
-  --type-degree-subtle: #e4f3f0;
-  --type-degree-border: #a9d4cc;
+  /* Degree is plum (C-B): no longer a second teal. */
+  --type-degree-text:   #7B3F78;
+  --type-degree-subtle: #f5eaf4;
+  --type-degree-border: #ddbada;
 
   /* Formats — deliberately quieter than event types: the icon carries most
      of the signal, colour only nudges. */
@@ -118,8 +125,30 @@
   --fmt-online-subtle: #e9eefb;
   --fmt-inperson-text:   #46423a;
   --fmt-inperson-subtle: #f1eee8;
-  --fmt-hybrid-text:   #0c5e58;
-  --fmt-hybrid-subtle: #e6f2f0;
+  /* Hybrid is neutral, same as in-person (C-B): the icon carries the signal. */
+  --fmt-hybrid-text:   #46423a;
+  --fmt-hybrid-subtle: #f1eee8;
+
+  /* Clay — the single warm accent, teal's complement (C-B). HIGHLIGHTS ONLY:
+     "New", "Popular", the "Today" marker, the active-section marker and
+     illustration accents. Under ~5 % of any screen. NEVER for deadlines or
+     urgency (that is --warn / --danger), so it cannot be misread as red. */
+  --clay:        #B4532A; /* fill; white on it 4.99:1 (light) */
+  --clay-text:   #A8461F; /* text on --bg 5.7:1 */
+  --clay-subtle: #F6E5DA;
+  --clay-border: #ecc3ad;
+
+  /* Ink — the near-black band colour (homepage marquee, "Closing soon", CPD tile, closing CTA). Both themes keep
+     a dark band; `.band-ink` below switches every text/border token inside it to the dark set. */
+  --ink:         #121110;
+  --ink-fg:      #efece5;
+  --ink-muted:   #a8a294;
+  --ink-border:  #2a2724;
+  --ink-surface: #1b1a17;
+
+  /* Poster type: Barlow Condensed 700, self-hosted by next/font in layout.tsx. Since S1 (21 Dec 2026) it is also
+     --font-display, the site's one display face (Figtree removed). */
+  --font-poster: var(--font-barlow), 'Arial Narrow', ui-sans-serif, sans-serif;
 
   /* Radii — small and deliberate. 999px is reserved for avatars/dots only. */
   --r-xs: 3px;
@@ -134,8 +163,20 @@
   --sh-sm: 0 1px 2px 0 rgb(31 29 25 / 0.06), 0 2px 6px -1px rgb(31 29 25 / 0.06);
   --sh-md: 0 2px 4px -1px rgb(31 29 25 / 0.07), 0 8px 20px -4px rgb(31 29 25 / 0.10);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion — one set of tokens; components never hard-code curves.
+     out: entering things and press release. in-out: things already on screen
+     that move. drawer: phone menu / sheets (iOS-style curve).
+     NOTE: these tokens intentionally share Tailwind's names (--ease-in-out); being
+     unlayered in :root they win over Tailwind's default theme value, so the stock
+     `ease-in-out` utility now means this stronger curve site-wide (nothing in src/
+     used it at the time of writing). Entering elements use --ease-out / --ease-drawer. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 160ms;
+  --dur-pop-in: 180ms;
+  --dur-pop-out: 120ms; /* exits are faster than entries */
+  --dur-reveal: 300ms;
   --dur-enter: 200ms;
   --dur-exit: 130ms;
 }
@@ -186,10 +227,10 @@
   --brand-border:   rgb(45 190 175 / 0.32);
   --brand-ring:     #35a99d;
 
-  --ok:         #1a7a4d;
-  --ok-text:    #6fc494;
-  --ok-subtle:  rgb(74 200 135 / 0.13);
-  --ok-border:  rgb(74 200 135 / 0.30);
+  --ok:         #1E7A36;
+  --ok-text:    #7CCB8A;
+  --ok-subtle:  rgb(124 203 138 / 0.13);
+  --ok-border:  rgb(124 203 138 / 0.30);
 
   --warn:        #8a6412;
   --warn-text:   #d9a851;
@@ -218,52 +259,38 @@
   --type-workshop-subtle: rgb(215 160 100 / 0.14);
   --type-workshop-border: rgb(215 160 100 / 0.30);
 
-  --type-degree-text:   #6fcdbd;
-  --type-degree-subtle: rgb(100 200 185 / 0.14);
-  --type-degree-border: rgb(100 200 185 / 0.30);
+  --type-degree-text:   #D9A7D4;
+  --type-degree-subtle: rgb(217 167 212 / 0.14);
+  --type-degree-border: rgb(217 167 212 / 0.30);
 
   --fmt-online-text:   #92aeee;
   --fmt-online-subtle: rgb(130 165 235 / 0.13);
   --fmt-inperson-text:   #c9c3b6;
   --fmt-inperson-subtle: rgb(238 232 220 / 0.08);
-  --fmt-hybrid-text:   #67bdb2;
-  --fmt-hybrid-subtle: rgb(45 190 175 / 0.12);
+  --fmt-hybrid-text:   #c9c3b6;
+  --fmt-hybrid-subtle: rgb(238 232 220 / 0.08);
+
+  /* Clay (see :root — highlights only, never deadlines). Fill darkened from #C8653A
+     (white 3.90:1) to #B4532A so white text on it is 4.99:1 in dark mode too. */
+  --clay:        #B4532A;
+  --clay-text:   #E58A5F;
+  --clay-subtle: rgb(229 138 95 / 0.14);
+  --clay-border: rgb(229 138 95 / 0.32);
+
+  /* Ink bands in dark: a step below the #131211 page (C/D black). */
+  --ink:         #0a0908;
+  --ink-border:  #25231f;
+  --ink-surface: #151412;
 
   --sh-xs: 0 1px 2px 0 rgb(0 0 0 / 0.35);
   --sh-sm: 0 1px 2px 0 rgb(0 0 0 / 0.40), 0 2px 6px -1px rgb(0 0 0 / 0.35);
   --sh-md: 0 2px 4px -1px rgb(0 0 0 / 0.45), 0 8px 20px -4px rgb(0 0 0 / 0.45);
 }
 
-/* ------------------------------------------------- ACCENT CANDIDATE: INK --- */
-/* Deep ink-blue alternative. Only the brand ramp changes — everything else
-   (neutrals, status, type colours) is shared, which is the point of the test. */
-[data-accent="ink"] {
-  --brand:          #1e3a8a;
-  --brand-hover:    #172e6d;
-  --brand-active:   #122350;
-  --brand-text:     #1e3a8a; /* 9.6:1 on --bg */
-  --brand-subtle:   #e9edf8;
-  --brand-subtle-hover: #d8e0f2;
-  --brand-border:   #b3c1e4;
-  --brand-ring:     #1e3a8a;
-}
-
-.dark[data-accent="ink"],
-.dark [data-accent="ink"] {
-  --brand:          #2f4fa8;
-  --brand-hover:    #3a5dc0;
-  --brand-active:   #27428e;
-  --brand-text:     #9db0e6;
-  --brand-subtle:   rgb(125 155 235 / 0.15);
-  --brand-subtle-hover: rgb(125 155 235 / 0.22);
-  --brand-border:   rgb(125 155 235 / 0.32);
-  --brand-ring:     #6f8ada;
-}
-
 /* ============================================================== @theme ==== */
 /* Expose tokens as Tailwind utilities: bg-surface, text-fg-muted, border-border,
    rounded-md, shadow-sm, font-display … `inline` so the var() indirection is
-   preserved and the values re-resolve when .dark / data-accent flips. */
+   preserved and the values re-resolve when the .dark class flips. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -306,6 +333,17 @@
   --color-info-text: var(--info-text);
   --color-info-subtle: var(--info-subtle);
   --color-info-border: var(--info-border);
+
+  --color-clay: var(--clay);
+  --color-clay-text: var(--clay-text);
+  --color-clay-subtle: var(--clay-subtle);
+  --color-clay-border: var(--clay-border);
+
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-border: var(--ink-border);
+  --color-ink-surface: var(--ink-surface);
 
   --color-type-conference-text: var(--type-conference-text);
   --color-type-conference-subtle: var(--type-conference-subtle);
@@ -357,9 +395,13 @@
   --shadow-sm: var(--sh-sm);
   --shadow-md: var(--sh-md);
 
-  --font-display: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  /* Display = Barlow Condensed 700 (owner, 21 Dec 2026; S1 removed Figtree). Reach it through the type-poster /
+     type-title utilities below, not raw `font-display`, so the case and leading rules come with it. */
+  --font-display: var(--font-barlow), 'Arial Narrow', ui-sans-serif, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, monospace;
+  /* `font-poster` utility (Barlow Condensed 700). */
+  --font-poster: var(--font-barlow), 'Arial Narrow', ui-sans-serif, sans-serif;
 
   /* 4/8 rhythm — Tailwind's default spacing scale is already 4px-based;
      these are the named steps we reference in component specs. */
@@ -380,31 +422,63 @@
 }
 
 /* ====================================================== TYPE SCALE ======== */
-/* Named steps. Display sizes get negative tracking; small sizes get none or
-   slightly positive so dense rows stay legible. */
-@utility type-display {
+/* One type system, four levels (UX_ROADMAP/SITEWIDE_THEME_PLAN.md §2, ticket S1):
+     poster   Barlow Condensed 700, UPPERCASE  fixed page titles and big section titles (homepage keeps its own,
+                                               larger sizes in components/home/home.module.css)
+     title    Barlow Condensed 700, as written data titles that can be long: event names, landing titles, dialogs.
+                                               Never transformed: the string's own sentence case shows.
+     heading  Inter 600, as written            card / row / month / form-section titles
+     label    JetBrains Mono, small uppercase  metadata, counts, chips (type-mono-label)
+   Barlow is loaded at 700 only, so poster/title always set 700 (no synthesised weights). */
+@utility type-poster {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
-  line-height: 1.04;
-  letter-spacing: -0.032em;
-  font-weight: 600;
+  font-size: clamp(2.25rem, 1.6rem + 2.2vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-@utility type-h1 {
+/* Section titles and titles inside cards (auth card, success panels, dashboard sections). */
+@utility type-poster-sm {
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2rem);
-  line-height: 1.14;
-  letter-spacing: -0.024em;
-  font-weight: 600;
+  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.008em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-@utility type-h2 {
+/* Section titles on working pages (event page sections, the teaser's "About this event"): the poster voice one size
+   down so the page's h1 (type-title) stays at least 1.25x larger at every width (22px vs 30px at 390, 24px vs 42px at
+   1440). Owner, 21 Dec 2026: the theme "mildly on other pages, not as strong". */
+@utility type-poster-xs {
   font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.22;
-  letter-spacing: -0.018em;
-  font-weight: 600;
+  font-size: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
+  line-height: 1;
+  letter-spacing: -0.004em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
-@utility type-h3 {
+@utility type-title {
   font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.45rem + 1.5vw, 2.625rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+/* Dialog titles and the dashboard's Next-up / Get-set-up cards. */
+@utility type-title-sm {
+  font-family: var(--font-display);
+  font-size: 1.4375rem;
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+@utility type-heading {
+  font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.32;
   letter-spacing: -0.011em;
@@ -440,6 +514,40 @@
   letter-spacing: -0.01em;
 }
 
+/* Bracketed mono chip, the homepage's label style: "[ 15 EVENTS ]". The brackets are decoration (generated content with an
+   empty alt, like the homepage status chips), so the text a screen reader or a copy gets is just the label. Breadcrumbs,
+   counts and the label above a card title use it. Colour is --fg-muted (4.5:1+ on Linen, black and the ink band). */
+@utility chip-bracket {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+  /* Plain `content` first: a browser without alt-text support drops the `/ ''` declaration and keeps this one. */
+  &::before { content: '['; content: '[' / ''; color: var(--fg-subtle); }
+  &::after { content: ']'; content: ']' / ''; color: var(--fg-subtle); }
+}
+
+/* A panel that scrolls itself (D1 filter panel, sheet): thin quiet bar, and its scroll never chains into the page. */
+@utility scroll-quiet {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* The same quiet bar for a panel whose scroll SHOULD hand over to the page at its ends (the desktop filter panel:
+   a wheel that reaches its last control keeps scrolling the results instead of stopping dead). */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 /* ========================================================== BASE ========== */
 @layer base {
   * {
@@ -449,6 +557,13 @@
     -webkit-text-size-adjust: 100%;
     overflow-y: scroll; /* no layout shift when a page grows past the fold */
   }
+  /* While a Radix menu, dialog or sheet locks scrolling (body[data-scroll-locked] gets overflow: hidden), <html> must
+     not keep its own overflow: otherwise the body's overflow no longer passes to the viewport, <body> becomes the
+     scroll box, and the sticky header plus any menu anchored to it jump off screen on a scrolled page (owner report,
+     21 Dec 2026). Radix pads the body for the vanished scrollbar, so nothing shifts. */
+  html:has(> body[data-scroll-locked]) {
+    overflow-y: visible;
+  }
   body {
     font-family: var(--font-sans);
     font-size: 0.9375rem;
@@ -456,8 +571,10 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* Inter, not the display face: a heading turns condensed only through type-poster / type-title. */
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
+    font-weight: 600;
   }
   :focus-visible {
     outline: 2px solid var(--brand-ring);
@@ -479,52 +596,196 @@
   ::-webkit-scrollbar-thumb:hover { background-clip: content-box; background-color: var(--fg-subtle); }
 }
 
-/* Motion: exits are faster than entrances; everything yields to the OS setting. */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* Hover effects only on real pointers: `hover-fine:hover:bg-surface-hover` (the variant is the media query only; add `hover:` yourself). */
+@custom-variant hover-fine (@media (hover: hover) and (pointer: fine));
+
+/* An ink band: a near-black full-bleed band in BOTH themes. Every text, border and status token inside it switches
+   to the dark set so components keep working on it (ratios on #121110: fg 16.0, muted 7.4, brand text 8.5:1). */
+.band-ink {
+  --bg: var(--ink);
+  --surface: var(--ink-surface);
+  --surface-muted: #1f1d1a;
+  --surface-hover: #1f1d1a;
+  --fg: var(--ink-fg);
+  --fg-strong: #faf8f4;
+  --fg-muted: var(--ink-muted);
+  --fg-subtle: #938d7b;
+  --border: rgb(238 232 220 / 0.12);
+  --border-strong: rgb(238 232 220 / 0.22);
+  --border-subtle: rgb(238 232 220 / 0.07);
+  --brand: #0f7d74;
+  --brand-hover: #149086;
+  --brand-text: #67bdb2;
+  --brand-subtle: rgb(45 190 175 / 0.13);
+  --brand-border: rgb(45 190 175 / 0.32);
+  --brand-ring: #35a99d;
+  --ok-text: #7CCB8A;
+  --warn-text: #d9a851;
+  --danger-text: #ec8b81;
+  --clay-text: #E58A5F;
+  --clay-subtle: rgb(229 138 95 / 0.14);
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+/* The dark page (#131211) and the ink (#0a0908) sit close: a hairline keeps each band readable as a band. */
+.dark .band-ink { border-block: 1px solid rgb(238 232 220 / 0.09); }
+
+/* Press feedback (button, badge links, chips). Motion-safe only. */
+@media (prefers-reduced-motion: no-preference) {
+  .press,
+  a[data-slot="badge"],
+  button[data-slot="badge"],
+  [data-slot="badge"][aria-pressed] {
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: var(--dur-press), 150ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: var(--ease-out);
+  }
+  .press:active:not(:disabled):not([aria-disabled="true"]),
+  a[data-slot="badge"]:active,
+  button[data-slot="badge"]:active:not(:disabled),
+  [data-slot="badge"][aria-pressed]:active {
+    transform: scale(0.97);
   }
 }
 
+/* ------------------------------------------------------------- REVEAL ----- */
+/* Scroll reveal (see components/motion/Reveal). Content is fully visible
+   without JS and at first paint. `.rv-pending` is added by script ONLY to
+   elements that are below the fold after hydration; `.rv-in` releases them,
+   and the script removes both classes once the transition has finished so the
+   element returns to its own styles. Rules sit in @layer components so utilities win. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .rv-pending {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    .rv-pending.rv-blur { filter: blur(4px); }
+    .rv-pending.rv-in {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out);
+      transition-delay: calc(var(--rv-i, 0) * 40ms);
+    }
+    /* filter is only transitioned when the blur variant is used */
+    .rv-pending.rv-blur.rv-in {
+      filter: none;
+      transition:
+        opacity var(--dur-reveal) var(--ease-out),
+        transform var(--dur-reveal) var(--ease-out),
+        filter var(--dur-reveal) var(--ease-out);
+      transition-delay: calc(var(--rv-i, 0) * 40ms);
+    }
+  }
+  /* Reduced motion: fade only, no movement or blur. */
+  @media (prefers-reduced-motion: reduce) {
+    .rv-pending { opacity: 0; }
+    .rv-pending.rv-in {
+      opacity: 1;
+      transition: opacity 200ms linear;
+    }
+  }
+}
+/* Print: never leave content hidden. */
+@media print {
+  /* unlayered, so it beats the @layer components reveal rules without !important */
+  .rv-pending { opacity: 1; transform: none; filter: none; }
+}
+
+/* Reduced motion: movement off, gentle fades kept. Keyframe animations run for 0.01 ms
+   (instant) except Radix overlays, which fade (opacity only, <= 150 ms) with zoom/slide
+   neutralised. Transitions are only shortened/limited where an element already has one. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The route loading placeholder keeps its 300 ms hold (so a fast navigation never flashes it) and only drops the
+     fade: the `*` rule above would otherwise cancel the delay. */
+  .loading-delay {
+    animation-delay: 300ms !important;
+    animation-duration: 1ms !important;
+  }
+  /* Transitions: keep colour/opacity fades (<= 150 ms) on elements that have one; drop
+     movement. Only elements already carrying a transition are touched. */
+  :where([class*="transition"], [class*="press"], [data-slot="badge"], .rv-pending) {
+    transition-property: opacity, color, background-color, border-color, text-decoration-color, fill, stroke !important;
+    transition-duration: 150ms !important;
+    transition-delay: 0ms !important;
+  }
+  /* tw-animate-css overlays (dropdowns, popovers, dialogs, sheets): fade only. */
+  .animate-in, .animate-out {
+    animation-duration: 150ms !important;
+    --tw-enter-translate-x: 0px;
+    --tw-enter-translate-y: 0px;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0deg;
+    --tw-enter-blur: 0px;
+    --tw-exit-translate-x: 0px;
+    --tw-exit-translate-y: 0px;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0deg;
+    --tw-exit-blur: 0px;
+  }
+}
+
+/* Lenis (smooth scroll) base rules: the library's recommended minimum. */
+html.lenis, html.lenis body { height: auto; }
+/* No `overflow: clip` on `.lenis-stopped` (Lenis' suggested rule). Here Lenis is only stopped while a Radix menu, dialog
+   or sheet locks the body (SmoothScroll.tsx), and Radix already blocks scrolling. Clipping <html> as well stops the
+   body's `overflow: hidden` from passing to the viewport, so <body> becomes the scroll box: the sticky header and any
+   menu anchored to it jumped off screen when opened from a scrolled page (owner report, 21 Dec 2026). */
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+/* The desktop filter panel keeps its native wheel (data-lenis-prevent) but, unlike the lists inside it, hands the scroll
+   over to the page at its ends: a wheel parked over it at the top of the page must still reach the results. */
+.lenis [data-lenis-prevent][data-filter-panel] { overscroll-behavior: auto; }
+/* The search lists inside the panel hand the wheel on too, so a pointer parked over one never stops the panel or the
+   page short of the last filter (review R-FD, MEDIUM). */
+.lenis [data-filter-panel] [data-lenis-prevent] { overscroll-behavior: auto; }
+.lenis.lenis-scrolling iframe { pointer-events: none; }
+
+/* ------------------------------------------- SCRIPTING-ENABLED STATES ----- */
+/* Event page, kinetic F4/F5. Content is complete in the server HTML; these rules apply only under `html.js-collapse`,
+   a class an inline script in <head> adds before the first paint (lib/event/js-collapse.ts). ONE switch: the components
+   read the same class after hydration, so the collapse, its inert / aria-hidden state and its toggle always agree, in
+   every browser that runs scripts (no reliance on the `scripting` media feature, which Safari < 17 lacks).
+   - key-dates timeline: ONE eased progress (--kd-p, 0 -> 1) drives every segment's dash offset, so the line draws once
+     across all segments with a single curve. Unsupported @property = it simply shows drawn.
+   - long fee list: the rows beyond the sixth start collapsed (without JS they are open and the toggle is hidden). */
+@property --kd-p { syntax: '<number>'; inherits: true; initial-value: 1; }
+.kd-timeline { --kd-p: 1; }
+.kd-line { stroke-dashoffset: calc(1 - clamp(0, var(--kd-p) * var(--kd-n) - var(--kd-i), 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  html.js-collapse .kd-timeline[data-draw='pending'] { --kd-p: 0; }
+  html.js-collapse .kd-timeline[data-draw='run'] { --kd-p: 1; transition: --kd-p 900ms var(--ease-out); }
+}
+html.js-collapse .fees-more[data-collapsed='true'] { grid-template-rows: 0fr; opacity: 0; }
+html:not(.js-collapse) .fees-toggle { display: none; }
+
 /* ===================================================== LEGACY (W2–W6) ===== */
-/* Font utilities. The legacy .gradient-text/.glass-card/.bg-grid-pattern
+/* Font utility. The legacy .gradient-text/.glass-card/.bg-grid-pattern
    classes were removed 2026-10-02 once every page was on the token system. */
-.font-display { font-family: var(--font-display); }
 .font-body { font-family: var(--font-sans); }
-.glow-effect { position: relative; }
-.glow-effect::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.4), rgba(20, 184, 166, 0.4));
-  border-radius: inherit;
-  filter: blur(20px);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: -1;
-}
-.glow-effect:hover::before { opacity: 1; }
-.transition-smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.skeleton {
-  background: linear-gradient(90deg, rgba(30,41,59,.8) 25%, rgba(51,65,85,.8) 50%, rgba(30,41,59,.8) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
+
+/* Legal pages (components/legal/LegalPage.tsx renders the Markdown into .legal-prose): the page title is a poster,
+   the prose headings are Inter (type-heading), h2 one step larger than h3. */
+.legal-prose h1 { @apply type-poster; color: var(--fg-strong); margin: 0 0 1.25rem; }
+/* The "Last updated: ..." line, marked explicitly by lib/legal.ts (renderLegal adds class="legal-updated"), so the rule
+   never depends on which paragraph follows the title: a mono label line. */
+.legal-prose p.legal-updated { @apply type-mono-label; line-height: 1.4; color: var(--fg-muted); margin: 0 0 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.legal-prose p.legal-updated strong { color: var(--fg-muted); font-weight: 500; }
+.legal-prose h2 { @apply type-heading; font-size: 1.375rem; color: var(--fg-strong); margin: 2.25rem 0 0.75rem; }
+.legal-prose h3 { @apply type-heading; color: var(--fg-strong); margin: 1.5rem 0 0.5rem; }
+
+/* Route loading placeholders (app/conferences/loading.tsx, app/conferences/[id]/loading.tsx): invisible for the first
+   300 ms so a fast navigation never flashes them, then a short fade. Reduced motion drops the fade but keeps the delay
+   (the override lives in the reduced-motion block above, after the `*` rule it has to beat). */
+@keyframes loading-in { from { opacity: 0; } to { opacity: 1; } }
+.loading-delay { animation: loading-in 180ms var(--ease-out) 300ms both; }
 input, select, textarea { font-family: inherit; }

@@ -48,6 +48,8 @@ export interface DirectoryEvent {
   sourceShortName?: string | null
   /** Organiser's own site (falls back to the booking URL) — used for "See organiser site" prompts. */
   organiserUrl?: string | null
+  /** When the row was first added (ISO timestamp, from the view's created_at); null/absent when unknown. Drives the "New" chip. */
+  createdAt?: string | null
   /** Earliest future early-bird price end (YYYY-MM-DD), from the view; null/absent when none. */
   nextEarlyBirdDeadline?: string | null
   /** Course-hub display fields (see lib/courses/schedule.ts). */
@@ -69,6 +71,12 @@ export interface DirectoryEvent {
    * gradePriceFrom), shown as "from £X for <grade>" instead of the overall minimum. Absent = no confident match.
    */
   gradePrice?: GradePrice | null
+  /**
+   * Kinetic D2: how many stored price rows the event has (the number the event page's fee table lists), counted from
+   * the tiers resolveDirectory's headline query ALREADY fetched. Absent = unknown (not queried, query failed, or that
+   * query hit its row cap on this event); 0 = none stored. Display only ("See all N prices").
+   */
+  tierCount?: number
 }
 
 /**
@@ -156,6 +164,7 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     priceFromGbp: row.price_from_gbp == null || !Number.isFinite(Number(row.price_from_gbp)) ? null : Number(row.price_from_gbp),
     sourceShortName: row.source_short_name,
     organiserUrl: row.organiser_url ?? row.booking_url ?? null,
+    createdAt: row.created_at || null,
     nextEarlyBirdDeadline: row.next_early_bird_deadline ?? null,
     scheduleType: row.schedule_type ?? null,
     locationCount: row.location_count ?? null,

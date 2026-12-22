@@ -647,8 +647,16 @@ def test_one_failed_picture_fails_the_whole_picture_read(monkeypatch):
     from extractors import pricing_step as P
     answers = {"a.png": [{"tier_label": "Early · Member", "price_gbp": 600.0, "currency": "EUR"}], "b.png": []}
     monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls, **kw: answers[urls[0]])
-    with pytest.raises(P.ImageReadFailed, match="picture 2 of 2 gave no prices"):
+    with pytest.raises(P.ImageReadFailed, match="1 of 2 pictures gave no prices beside pictures that did"):
         P._vision_read(["a.png", "b.png"])
+
+
+def test_pictures_without_prices_are_skipped_not_failed(monkeypatch):
+    """19 Dec 2026: a logo or photo on a mapped page (read fine, no prices) no longer fails the whole read."""
+    import vision
+    from extractors import pricing_step as P
+    monkeypatch.setattr(vision, "extract_pricing_from_images", lambda urls, **kw: [])
+    assert P._vision_read(["logo.png", "photo.jpg"]) == []
 
 
 def test_picture_timeout_fails_the_read(monkeypatch):
@@ -833,6 +841,7 @@ def test_esmo_related_event_fee_table_is_not_this_events(page):
 
 # ------------------------------------------------------------------ test maps for the 48 shortlisted sources (16 Dec)
 
+@pytest.mark.xfail(reason="dry-run branch pricing/dryrun-unified: every map is in use on purpose", strict=True)
 def test_test_maps_cover_the_48_and_never_reach_the_nightly_scrape():
     from extractors.pricing_maps_test import TEST_MAPS, TEST_SOURCES, RUNNER_BLOCKED
     from extractors.pricing_maps import MAPS
@@ -940,6 +949,20 @@ def test_ai_free_label_is_kept_at_zero_never_with_a_price(monkeypatch):
                       event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
     assert sorted((t["tier_label"], t["price_gbp"]) for t in res.tiers) == [
         ("Free for ERS members · Member · Free", 0.0), ("Non-members", 10.0)]
+
+
+def test_ai_row_whose_label_prints_its_own_amount_is_never_made_free(monkeypatch):
+    """Haiku dry run 19 Dec 2026 (ERS 3610 / 4250): the AI labelled the non-members' row "€10 for non-members ·
+    Non-member · Free"; the label prints EUR 10 itself, so the row stays EUR 10 (it was made 0)"""
+    from extractors import pricing_step as P
+    page = '<html><body><h2>Registration</h2><p>Fees: Free for ERS members / €10 for non-members</p></body></html>'
+    answer = ('{"tiers": [{"label": "Free for ERS members · Member · Free", "amount_text": "Free"},'
+              '{"label": "€10 for non-members · Non-member · Free", "amount_text": "€10"}]}')
+    monkeypatch.setattr(P, "_AI", [lambda prompt: answer])
+    res = read_prices(_ai_map(), "<html></html>", "https://ers.org/webinar", fetch=lambda u: (u, page),
+                      event={"conference_name": "ERS webinar Airway diseases", "start_date": "2027-02-01"})
+    got = {t["tier_label"]: t["price_gbp"] for t in res.tiers}
+    assert got.get("€10 for non-members · Non-member · Free") == 10.0
 
 
 def test_ai_free_label_without_free_on_the_page_is_dropped(monkeypatch):

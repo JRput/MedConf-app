@@ -28,7 +28,7 @@ export function EventStatus({ event, className }: { event: DirectoryEvent; class
 
   const deadlineDays = daysUntil(event.abstractDeadline)
   if (event.abstractOpen && deadlineDays !== null && deadlineDays >= 0 && deadlineDays <= 14) {
-    return <DeadlineBadge deadline={event.abstractDeadline} className={className} />
+    return <DeadlineBadge deadline={event.abstractDeadline} open className={className} />
   }
 
   if (!event.isOnDemand && isOngoing(event.startDate, event.endDate)) {
@@ -43,7 +43,7 @@ export function EventStatus({ event, className }: { event: DirectoryEvent; class
     const days = daysUntil(event.startDate) // for on-demand rows start_date is the access deadline
     if (days !== null && days >= 0 && days <= 30) {
       return (
-        <Badge variant={days <= 7 ? 'warning' : 'neutral'} className={className}>
+        <Badge variant={days <= 7 ? 'warning' : 'neutral'} caps={false} className={className}>
           {days === 0 ? 'Access ends today' : `Access ends in ${days} days`}
         </Badge>
       )
@@ -52,7 +52,7 @@ export function EventStatus({ event, className }: { event: DirectoryEvent; class
   }
 
   if (event.abstractOpen) {
-    return <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} className={className} />
+    return <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} open className={className} />
   }
 
   return null

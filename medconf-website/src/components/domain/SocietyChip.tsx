@@ -51,6 +51,9 @@ export function SocietyChip({
             // Never truncated — the owner's explicit call (see this file's
             // doc comment). `shrink-0` stops a flex ancestor from squeezing
             // it before anything else; truncate specialty/location instead.
+            // One exception: a caller may pass `max-w-full truncate` so a name
+            // wider than the whole card (EventCardCompact at 360 px) ends in an
+            // ellipsis instead of overflowing; the title keeps the full name.
             'relative z-10 shrink-0 rounded-xs text-[0.8125rem] font-medium whitespace-nowrap text-fg',
             'underline-offset-2 hover:text-brand-text hover:underline',
             'focus-visible:text-brand-text focus-visible:underline focus-visible:outline-none',

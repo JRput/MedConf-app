@@ -1,11 +1,16 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import * as React from 'react'
 import { Filter, Search, SlidersHorizontal, Check } from 'lucide-react'
+import Link from 'next/link'
 import { toast } from 'sonner'
 
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
-import { AccentToggle } from '@/components/theme/AccentToggle'
+import { Logo } from '@/components/brand/Logo'
+import { EmptyState } from '@/components/feedback/EmptyState'
+import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
+import { Reveal } from '@/components/motion/Reveal'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -100,7 +105,7 @@ export default function DesignPage() {
       <Section
         id="colour"
         title="Colour"
-        note="One accent, used only for actions and links. Everything else is neutral; colour elsewhere always means something."
+        note="Teal is the brand and nothing else (actions, links, selection). Success is leaf green, degree is plum, and one warm clay accent marks highlights. Colour elsewhere always means something."
       >
         <SubHead>Warm neutral ramp</SubHead>
         <div className="grid grid-cols-6 gap-px overflow-hidden rounded-md border border-border sm:grid-cols-13">
@@ -119,6 +124,20 @@ export default function DesignPage() {
           <TokenTile name="surface-muted" desc="inset panels" swatch="var(--surface-muted)" />
           <TokenTile name="surface-sunken" desc="wells" swatch="var(--surface-sunken)" />
         </div>
+
+        <SubHead className="mt-8">Linen and ink (homepage mockup E, site-wide)</SubHead>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <TokenTile name="bg" desc="page: Linen in light, warm black in dark" swatch="var(--bg)" />
+          <TokenTile name="surface" desc="cards, one step lighter than bg (both themes)" swatch="var(--surface)" />
+          <TokenTile name="ink" desc="band, near-black in both themes" swatch="var(--ink)" />
+          <TokenTile name="ink-surface" desc="tiles inside a band" swatch="var(--ink-surface)" />
+        </div>
+        <div className="band-ink mt-3 rounded-lg px-5 py-6">
+          <p className="type-poster-sm text-fg-strong">
+            Ink <span className="text-brand-text">band</span>
+          </p>
+          <p className="mt-2 type-small text-fg-muted">Text, border and brand tokens switch to the dark set inside .band-ink.</p>
+        </div>
         <div className="mt-3 grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-3">
           <p className="text-fg">
             <span className="type-mono-label block text-fg-subtle">fg</span>
@@ -134,7 +153,7 @@ export default function DesignPage() {
           </p>
         </div>
 
-        <SubHead className="mt-8">Brand accent (switch it in the header)</SubHead>
+        <SubHead className="mt-8">Brand accent</SubHead>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TokenTile name="brand" desc="solid actions" swatch="var(--brand)" />
           <TokenTile name="brand-hover" desc="hover" swatch="var(--brand-hover)" />
@@ -152,6 +171,23 @@ export default function DesignPage() {
           <Badge variant="outline">Outline</Badge>
           <Badge variant="solid">Solid</Badge>
           <Badge variant="brand">Saved</Badge>
+          <Badge variant="clay">New</Badge>
+        </div>
+
+        <SubHead className="mt-8">Clay — highlights only (never deadlines)</SubHead>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <TokenTile name="clay" desc="fill (white text 4.99:1 in both themes)" swatch="var(--clay)" />
+          <TokenTile name="clay-text" desc="text on bg" swatch="var(--clay-text)" />
+          <TokenTile name="clay-subtle" desc="tinted fill" swatch="var(--clay-subtle)" />
+          <TokenTile name="clay-border" desc="hairline" swatch="var(--clay-border)" />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Badge variant="clay">New</Badge>
+          <Badge variant="clay">Popular</Badge>
+          <Badge variant="clay">Today</Badge>
+          <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-fg-muted">
+            <span className="size-1.5 rounded-full bg-clay" aria-hidden /> Active section marker
+          </span>
         </div>
 
         <SubHead className="mt-8">Event type &amp; format</SubHead>
@@ -169,28 +205,86 @@ export default function DesignPage() {
         </div>
       </Section>
 
+      {/* ------------------------------------------------- KINETIC FOUNDATION */}
+      <Section
+        id="kinetic"
+        title="Brand, motion and feedback"
+        note="Kinetic foundation: logo, press feedback, animated numbers, reveal and empty states. Motion tokens live in globals.css (--ease-out, --ease-in-out, --ease-drawer, --dur-*)."
+      >
+        <SubHead>Logo</SubHead>
+        <div className="flex flex-wrap items-center gap-8">
+          <Logo size="md" />
+          <Logo size="sm" />
+          <Logo size="md" wordmark={false} />
+        </div>
+
+        <SubHead className="mt-8">Press feedback — hold the mouse down (scale 0.97, 160 ms)</SubHead>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>Primary</Button>
+          <Button variant="outline">Outline</Button>
+          <Button variant="subtle">Subtle</Button>
+          <Button variant="ghost">Ghost</Button>
+          <Button variant="destructive">Delete</Button>
+          <Button size="icon" variant="outline" aria-label="Filters"><Filter /></Button>
+          <Badge asChild variant="brand"><a href="#kinetic">Badge link</a></Badge>
+        </div>
+
+        <SubHead className="mt-8">Animated number — change it to roll; counts up once when scrolled into view</SubHead>
+        <AnimatedNumberDemo />
+
+        <SubHead className="mt-8">Reveal — opacity + 8 px rise, once, below the fold only</SubHead>
+        <Reveal stagger as="ul" className="grid max-w-md gap-2">
+          {['Saved events', 'Reminders', 'CPD log'].map((t) => (
+            <li key={t} className="rounded-md border border-border bg-surface px-3 py-2 text-[0.875rem]">{t}</li>
+          ))}
+        </Reveal>
+
+        <SubHead className="mt-8">Empty states</SubHead>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <EmptyState
+            art="bookmark"
+            caption="Saved"
+            title="Save events to see them here"
+            description="Saved events keep their deadlines and reminders in one place."
+            action={<Button asChild size="sm"><Link href="/conferences">Browse the directory</Link></Button>}
+            secondaryAction={<Button variant="ghost" size="sm">Learn how saving works</Button>}
+          />
+          <EmptyState art="calendar" caption="Coming up" title="No events in the next 30 days" description="Widen the date range or pick another specialty." />
+          <EmptyState art="list" caption="CPD log" title="Your CPD log is empty" description="Entries appear here when you mark an event as attended." />
+          <EmptyState art="search" caption="Search" title="Nothing matches those filters" description="Try removing a filter or searching a broader term." />
+        </div>
+      </Section>
+
       {/* -------------------------------------------------------- TYPOGRAPHY */}
       <Section
         id="type"
         title="Typography"
-        note="Figtree for display, Inter for body, JetBrains Mono for anything numeric or label-like. Hierarchy comes from weight and space, not colour."
+        note="Four levels. Poster (Barlow Condensed, uppercase) for fixed page and section titles; title (Barlow Condensed, as written) for long data titles such as event names; heading (Inter 600) for cards, rows and months; label (JetBrains Mono) for metadata. Body is Inter."
       >
         <div className="space-y-6 rounded-lg border border-border bg-surface p-6">
-          <Specimen step="display" meta="Figtree 600 · clamp 32–44px · -0.032em">
-            <p className="type-display text-fg-strong">Find the CPD that fits your rota</p>
+          <Specimen step="poster" meta="type-poster · Barlow Condensed 700 · uppercase · clamp 36-56px / 0.95">
+            <p className="type-poster text-fg-strong">
+              Conference <span className="text-brand-text">directory</span>
+            </p>
           </Specimen>
-          <Specimen step="h1" meta="Figtree 600 · clamp 26–32px · -0.024em">
-            <p className="type-h1 text-fg-strong">Conference directory</p>
+          <Specimen step="poster-sm" meta="type-poster-sm · Barlow Condensed 700 · uppercase · clamp 28-36px">
+            <p className="type-poster-sm text-fg-strong">
+              Saved events
+              <span className="type-mono-label ml-3 inline-block align-[0.4em] tracking-[0.06em] text-fg-subtle">12 events</span>
+            </p>
           </Specimen>
-          <Specimen step="h2" meta="Figtree 600 · 22px · -0.018em">
-            <p className="type-h2 text-fg-strong">Closing soon</p>
+          <Specimen step="title" meta="type-title · Barlow Condensed 700 · as written · clamp 30-42px / 1.05">
+            <p className="type-title text-fg-strong">ESMO Breast Cancer Annual Congress 2027: a multidisciplinary update</p>
           </Specimen>
-          <Specimen step="h3" meta="Figtree 600 · 17px · -0.011em">
-            <p className="type-h3 text-fg-strong">Registration &amp; fees</p>
+          <Specimen step="title-sm" meta="type-title-sm · Barlow Condensed 700 · as written · 23px (dialogs, dashboard cards)">
+            <p className="type-title-sm text-fg-strong">Remove from saved?</p>
+          </Specimen>
+          <Specimen step="heading" meta="type-heading · Inter 600 · 17px · -0.011em">
+            <p className="type-heading text-fg-strong">Registration &amp; fees</p>
           </Specimen>
           <Specimen step="body" meta="Inter 400 · 15px / 1.56">
             <p className="type-body text-fg">
-              MedConf consolidates conferences, courses and CPD from 45 royal colleges, societies and
+              {SITE_NAME} consolidates conferences, courses and CPD from 45 royal colleges, societies and
               international congresses into one directory. We do not take bookings — you register with the
               organiser.
             </p>
@@ -201,7 +295,7 @@ export default function DesignPage() {
           <Specimen step="caption" meta="Inter 400 · 12px">
             <p className="type-caption text-fg-muted">Last checked 4 hours ago by the daily scrape.</p>
           </Specimen>
-          <Specimen step="mono-label" meta="JetBrains Mono 500 · 11px · +0.07em uppercase">
+          <Specimen step="label" meta="type-mono-label · JetBrains Mono 500 · 11px · +0.07em uppercase">
             <p className="type-mono-label text-fg-muted">13 NOV · RCPSYCH · 5 CPD</p>
           </Specimen>
           <Specimen step="numeric" meta="JetBrains Mono · tabular figures">
@@ -456,7 +550,7 @@ export default function DesignPage() {
               <DeadlineBadge deadline={iso(2)} />
               <DeadlineBadge deadline={iso(11)} />
               <DeadlineBadge deadline={iso(96)} />
-              <DeadlineBadge deadline={null} note="see event page" />
+              <DeadlineBadge deadline={null} note="see event page" open />
               <DeadlineBadge deadline={iso(-5)} showClosed />
             </div>
             <div className="mt-4 flex items-center gap-4">
@@ -542,22 +636,36 @@ export default function DesignPage() {
 
 /* ------------------------------------------------------------------ chrome */
 
+function AnimatedNumberDemo() {
+  const [n, setN] = React.useState(1894)
+  return (
+    <div className="flex flex-wrap items-center gap-6">
+      <div className="type-poster text-fg-strong">
+        <AnimatedNumber value={n} />
+      </div>
+      <Button variant="outline" size="sm" onClick={() => setN((v) => v + 137)}>Add 137</Button>
+      <Button variant="ghost" size="sm" onClick={() => setN(1894)}>Reset</Button>
+      <span className="text-[0.8125rem] text-fg-muted">
+        Count-up on view: <AnimatedNumber value={2098} countUpOnView className="type-numeric text-fg" /> events
+      </span>
+    </div>
+  )
+}
+
 function Header() {
   return (
     <header className="sticky top-0 z-40 -mx-4 mb-10 border-b border-border bg-bg px-4 py-4 sm:-mx-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="type-mono-label text-fg-subtle">MedConf · W1</p>
-          <h1 className="type-h1 mt-1 text-fg-strong">Design system</h1>
+          <p className="type-mono-label text-fg-subtle">{SITE_NAME} · design system</p>
+          <h1 className="type-poster mt-1 text-fg-strong">Design system</h1>
         </div>
         <div className="flex items-center gap-3">
-          <AccentToggle />
-          <Separator orientation="vertical" className="h-6" />
           <ThemeToggle className="border-border" />
         </div>
       </div>
       <p className="mt-3 max-w-2xl text-[0.8125rem] text-fg-muted">
-        Not indexed, not linked from the site. Switch accent and theme above — every token, component and
+        Not indexed, not linked from the site. Switch the theme above — every token, component and
         primitive below re-renders live.
       </p>
     </header>
@@ -577,7 +685,7 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-32 border-t border-border pt-10 pb-12 first-of-type:border-t-0 first-of-type:pt-0">
-      <h2 className="type-h2 text-fg-strong">{title}</h2>
+      <h2 className="type-poster-sm text-fg-strong">{title}</h2>
       {note && <p className="mt-1.5 max-w-3xl text-[0.8125rem] text-fg-muted">{note}</p>}
       <div className="mt-6">{children}</div>
     </section>

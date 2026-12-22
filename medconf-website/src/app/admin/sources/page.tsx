@@ -1,8 +1,10 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { AlertTriangle } from 'lucide-react'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { SourceHealthTable } from '@/components/admin/SourceHealthTable'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,7 +27,7 @@ export default function SourceHealthPage() {
   if (!isAdmin) {
     return (
       <AccountContainer className="max-w-[640px]">
-        <AccountEmptyState title="Admins only" description="This area is for MedConf moderators. If you should have access, ask the site owner to flag your account." />
+        <AccountEmptyState title="Admins only" description={`This area is for ${SITE_NAME} moderators. If you should have access, ask the site owner to flag your account.`} />
       </AccountContainer>
     )
   }
@@ -37,7 +39,7 @@ function Sources() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Source health"
         subtitle="How each source is doing after the latest nightly run: red needs attention today."
         action={

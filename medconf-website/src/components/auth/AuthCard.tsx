@@ -1,23 +1,28 @@
 // src/components/auth/AuthCard.tsx
 //
-// The shell every auth page uses: a single centred card, max 420px, sitting on
-// the page background. No blur orbs, no glass, no grid pattern — the three
+// The shell every auth page uses: a single centred card, max 420px, on --surface over the Linen
+// page background. The card title is the page's one h1 (poster-sm) under a bracketed mono label. No blur orbs, no glass, no grid pattern — the three
 // things the old auth pages stacked behind this card (see
 // reports/website-audit/ux.md "AI-look removal list" items 1-2).
 
 import Link from 'next/link'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SITE_NAME } from '@/lib/site'
+import { Logo } from '@/components/brand/Logo'
 import { Input } from '@/components/ui/input'
 
 export function AuthCard({
   title,
+  label,
   intro,
   children,
   footer,
 }: {
+  /** The page's one h1 (set as a poster title). */
   title: string
+  /** Mono label above the title, shown in brackets: "FREE ACCOUNT" renders as [ FREE ACCOUNT ]. */
+  label?: string
   intro?: React.ReactNode
   children: React.ReactNode
   /** The login↔signup cross-link, or "back to sign in" — outside the card. */
@@ -25,15 +30,13 @@ export function AuthCard({
 }) {
   return (
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[420px] flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-7 inline-flex min-h-11 items-center gap-2 self-start">
-        <span className="flex size-7 items-center justify-center rounded-md bg-brand">
-          <span className="text-[0.8125rem] font-bold text-fg-onbrand">M</span>
-        </span>
-        <span className="type-h3 text-fg-strong">MedConf</span>
+      <Link href="/" aria-label={`${SITE_NAME} home`} className="mb-7 inline-flex min-h-11 items-center self-start">
+        <Logo size="sm" />
       </Link>
 
-      <div className="rounded-lg border border-border bg-surface p-6 shadow-xs sm:p-7">
-        <h2 className="type-h2 text-fg-strong">{title}</h2>
+      <div className="rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-7">
+        {label && <p className="chip-bracket mb-3">{label}</p>}
+        <h1 className="type-poster-sm text-fg-strong">{title}</h1>
         {intro && <div className="mt-2 text-[0.875rem] leading-relaxed text-fg-muted">{intro}</div>}
         <div className="mt-6">{children}</div>
       </div>
@@ -131,5 +134,50 @@ export function AuthTerms({ variant = 'login' }: { variant?: 'signup' | 'login' 
       {SITE_NAME} lists third-party events and handles no registration or payment, so fees and CPD points are shown as
       the organiser publishes them.
     </p>
+  )
+}
+
+/**
+ * Label for a submit button that has a loading state INSIDE the button (no layout jump): the idle and busy labels sit
+ * in one grid cell, so the button is always as wide as the longer of the two, and the active one cross-fades in
+ * (opacity only, 150 ms). The button itself stays disabled while busy, as before. The inactive label is aria-hidden.
+ */
+export function PendingLabel({ pending, idle, busy }: { pending: boolean; idle: React.ReactNode; busy: React.ReactNode }) {
+  const cell = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-opacity duration-150 ease-[var(--ease-out)]'
+  return (
+    <span className="inline-grid items-center justify-items-center">
+      <span className={cn(cell, pending && 'opacity-0')} aria-hidden={pending}>
+        {idle}
+      </span>
+      <span className={cn(cell, !pending && 'opacity-0')} aria-hidden={!pending}>
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+        {busy}
+      </span>
+    </span>
+  )
+}
+
+/**
+ * Line art for the "check your email" / success states, in the same house style as EmptyState: 1.5 px round strokes
+ * in --fg-subtle with ONE clay accent stroke. Decorative (aria-hidden); the card's title and sentence carry the meaning.
+ */
+export function AuthArt({ art, className }: { art: 'mail' | 'check'; className?: string }) {
+  return (
+    <div aria-hidden className={cn('mx-auto w-24 text-fg-subtle', className)}>
+      <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-auto w-full [&_.acc]:stroke-clay">
+        {art === 'mail' ? (
+          <>
+            <rect x="14" y="30" width="92" height="62" rx="9" />
+            <path d="M14 42l46 30 46-30" />
+            <path className="acc" d="M34 80h20" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            <circle cx="60" cy="60" r="40" />
+            <path className="acc" d="M42 61l12 12 24-27" strokeWidth="3" />
+          </>
+        )}
+      </svg>
+    </div>
   )
 }

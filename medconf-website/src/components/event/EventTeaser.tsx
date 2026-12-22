@@ -8,6 +8,7 @@ import { Calendar, MapPin, Globe, MonitorSmartphone, Building2 } from 'lucide-re
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
 import { FormatBadge } from '@/components/domain/FormatBadge'
 import { LockedPanel } from '@/components/auth/LockedPanel'
+import { LockedPanelFx } from '@/components/event/LockedPanelFx'
 import { NoSummary, isBlankDescription } from '@/components/event/NoSummary'
 import { formatDateRange } from '@/lib/format'
 import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
@@ -28,8 +29,9 @@ export const LOCKED_EVENT_ITEMS = [
   'Save, reminders and calendar export',
 ]
 
+// inline-flex + min-h-11: a 44 px tap target for the society and specialty links (the text itself stays small).
 const CHIP_LINK =
-  'rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
+  'inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
 
 export function EventTeaser({ event }: { event: PublicEventFields }) {
   const regionDistinct =
@@ -53,17 +55,17 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
           {event.event_format && <FormatBadge format={event.event_format} />}
           {societyName &&
             (societyHref ? (
-              <Link href={societyHref} className={`text-[0.8125rem] font-medium text-fg ${CHIP_LINK}`}>
+              <Link href={societyHref} className={`type-mono-label text-fg ${CHIP_LINK}`}>
                 {societyName}
               </Link>
             ) : (
-              <span className="text-[0.8125rem] font-medium text-fg">{societyName}</span>
+              <span className="type-mono-label text-fg">{societyName}</span>
             ))}
         </div>
-        <h1 className="type-h1 text-fg-strong">{event.conference_name}</h1>
+        <h1 className="type-title text-fg-strong">{event.conference_name}</h1>
         {/* D3-T2: flag only (no notice text, no link: organiser links are locked on the teaser). */}
         {event.may_be_cancelled === true && <CancelNotice />}
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem] text-fg-muted">
           {notice ? (
             <li className="w-full">
               <ScheduleNoticeBlock notice={notice} />
@@ -98,12 +100,14 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         <NoSummary />
       ) : (
         <section className="space-y-2">
-          <h2 className="type-h3 text-fg-strong">About this event</h2>
+          <h2 className="type-poster-xs text-fg-strong">About this event</h2>
           <p className="type-body text-fg-muted">{event.description_excerpt}</p>
         </section>
       )}
 
-      <LockedPanel items={LOCKED_EVENT_ITEMS} next={next} />
+      <LockedPanelFx>
+        <LockedPanel items={LOCKED_EVENT_ITEMS} next={next} />
+      </LockedPanelFx>
     </div>
   )
 }

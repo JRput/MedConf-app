@@ -23,6 +23,25 @@ export function relativeDaysLeft(days: number | null | undefined): string | null
   return `closes in ${Math.round(days)} days`
 }
 
+/** How loud a "closes in N days" chip is: today/tomorrow = urgent, inside a week = soon, later = plain. */
+export type DeadlineTone = 'urgent' | 'soon' | 'plain'
+
+export function deadlineTone(days: number | null | undefined): DeadlineTone {
+  if (typeof days !== 'number' || !Number.isFinite(days) || days < 0) return 'plain'
+  if (days <= 1) return 'urgent'
+  if (days <= 7) return 'soon'
+  return 'plain'
+}
+
+/** Whole days from `today` to an ISO day (UTC days, like relativeDeadline); null when either is unreadable. */
+export function daysBetweenIso(dateIso: string | null | undefined, today: Date | string = new Date()): number | null {
+  if (!dateIso) return null
+  const target = toUtcDay(dateIso)
+  const base = toUtcDay(today)
+  if (target === null || base === null) return null
+  return Math.round((target - base) / 86_400_000)
+}
+
 /**
  * Relative-only deadline wording for anonymous visitors — never the date
  * itself. Null when there is no deadline or it has already passed.
@@ -110,4 +129,35 @@ export function pickSocieties(
     if (picked.length) return picked.slice(0, limit)
   }
   return [...list].sort((a, b) => b.count - a.count || a.society.localeCompare(b.society)).slice(0, limit)
+}
+
+/**
+ * Society tiles for the homepage grid (mockup E: two full rows of six): the featured societies that have events
+ * first, in the given order, then the others by count (ties by code), up to `limit`. No duplicates.
+ */
+export function fillSocieties(
+  list: Array<{ society: string; count: number }>,
+  opts: { featured?: string[]; limit?: number } = {}
+): Array<{ society: string; count: number }> {
+  const limit = opts.limit ?? 12
+  const live = list.filter((x) => x.count > 0)
+  const byCode = new Map(live.map((x) => [x.society, x.count]))
+  const out: Array<{ society: string; count: number }> = []
+  const seen = new Set<string>()
+  for (const code of opts.featured ?? []) {
+    if (out.length >= limit) break
+    const count = byCode.get(code)
+    if (count && !seen.has(code)) {
+      seen.add(code)
+      out.push({ society: code, count })
+    }
+  }
+  for (const x of [...live].sort((a, b) => b.count - a.count || a.society.localeCompare(b.society))) {
+    if (out.length >= limit) break
+    if (!seen.has(x.society)) {
+      seen.add(x.society)
+      out.push(x)
+    }
+  }
+  return out
 }

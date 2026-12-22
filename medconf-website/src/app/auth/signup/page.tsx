@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { resolveNext } from '@/lib/auth/gate'
 import { mapAuthError } from '@/lib/auth/errors'
 import { clearNextCookie, setNextCookie } from '@/lib/auth/next-cookie'
-import { AuthCard, AuthError, AuthField, AuthTerms } from '@/components/auth/AuthCard'
+import { AuthCard, AuthError, AuthField, AuthTerms, PendingLabel } from '@/components/auth/AuthCard'
 import { SocialSignIn } from '@/components/auth/SocialSignIn'
 import { enabledProviders, oauthErrorMessage } from '@/lib/auth/oauth'
 
@@ -97,6 +97,7 @@ function SignUpForm() {
   return (
     <AuthCard
       title="Create a free account"
+      label="Free account"
       intro={
         <ul className="space-y-1.5">
           {BENEFITS.map((benefit) => (
@@ -150,7 +151,7 @@ function SignUpForm() {
         {error && <AuthError message={error} />}
 
         <Button type="submit" disabled={loading} className="w-full max-lg:h-11">
-          {loading ? 'Creating account…' : 'Create account'}
+          <PendingLabel pending={loading} idle="Create account" busy="Creating account…" />
         </Button>
 
         {providers.length === 0 && <AuthTerms variant="signup" />}

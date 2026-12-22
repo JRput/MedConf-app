@@ -4,28 +4,34 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createSupabaseClient } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
+import { readOwnProfile } from '@/hooks/useProfileSummary'
 
 /**
  * True when the signed-in user has user_profiles.is_admin. `null` while the
  * session or lookup is loading, `false` for signed-out users and on any
  * lookup failure (UI-only gate; the server enforces admin via RLS/RPC).
+ * Shares one read of the own profile row with useProfileSummary.
  */
 export function useIsAdmin(): boolean | null {
   const { user, loading } = useAuth()
+  const uid = user?.id ?? null
   const supabase = useMemo(() => createSupabaseClient(), [])
   const [state, setState] = useState<{ uid: string | null; value: boolean } | null>(null)
 
   useEffect(() => {
-    if (loading || !user) return
+    if (loading || !uid) return
     let cancelled = false
-    ;(async () => {
-      const { data, error } = await supabase.from('user_profiles').select('is_admin').eq('id', user.id).maybeSingle()
-      if (!cancelled) setState({ uid: user.id, value: !error && data?.is_admin === true })
-    })()
+    readOwnProfile(supabase, uid)
+      .then((p) => {
+        if (!cancelled) setState({ uid, value: p.ok && p.isAdmin })
+      })
+      .catch(() => {
+        if (!cancelled) setState({ uid, value: false })
+      })
     return () => {
       cancelled = true
     }
-  }, [loading, user, supabase])
+  }, [loading, uid, supabase])
 
   if (loading) return null
   if (!user) return false

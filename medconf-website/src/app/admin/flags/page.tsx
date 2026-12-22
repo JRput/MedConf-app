@@ -1,10 +1,12 @@
 'use client'
 
+import { SITE_NAME } from '@/lib/site'
 import Link from 'next/link'
 import { useState } from 'react'
 import { AlertTriangle, ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
-import { AccountContainer, AccountEmptyState, AccountPageHeader } from '@/components/account/AccountPageHeader'
+import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
+import { PageHeading } from '@/components/account/PageHeading'
 import { FlagStatusButtons } from '@/components/admin/FlagActions'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -38,7 +40,7 @@ export default function FlagsPage() {
   if (!isAdmin) {
     return (
       <AccountContainer className="max-w-[640px]">
-        <AccountEmptyState title="Admins only" description="This area is for MedConf moderators. If you should have access, ask the site owner to flag your account." />
+        <AccountEmptyState title="Admins only" description={`This area is for ${SITE_NAME} moderators. If you should have access, ask the site owner to flag your account.`} />
       </AccountContainer>
     )
   }
@@ -58,7 +60,7 @@ function Flags() {
 
   return (
     <AccountContainer>
-      <AccountPageHeader
+      <PageHeading
         title="Flagged events"
         subtitle="Events and whole societies you flagged as wrong, grouped by society. Each society's sources are reviewed and their scraping fixed, then the flags are closed."
         action={
@@ -111,7 +113,7 @@ function Flags() {
             {groups.map((g) => (
               <section key={g.society ?? g.label} className="space-y-2" aria-label={g.label}>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border-subtle pb-1.5">
-                  <h2 className="type-h3 text-fg-strong">{g.label}</h2>
+                  <h2 className="type-heading text-fg-strong">{g.label}</h2>
                   <p className="type-caption text-fg-muted">
                     {g.societyFlags.length + g.eventFlags.length} {g.societyFlags.length + g.eventFlags.length === 1 ? 'flag' : 'flags'}
                     {' · '}
