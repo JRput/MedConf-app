@@ -3,13 +3,33 @@
 Hooks: year-specific sub-pages (register-overview.aspx, important-dates.aspx) are linked from the landing page,
 fees are <h4>program + <table> (Early | Standard | Onsite) blocks, and the Important Dates table lists the
 date BEFORE its label (the family's key-date reader pairs them the other way round).
+
+After one Kidney Week the landing page stays about it and names the next one in a single sentence: "Kidney Week 2027 will
+be held October 27-31, 2027 at the San Diego Convention Center in San Diego, CA." That sentence is then the edition: its
+dates and place are the only ones used, and the register / important-dates pages are read only when their address carries
+the same year (until 22 Dec 2026 the 2027 row was given a certificate download date, Denver and the 2026 fees).
 """
 import re
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import urljoin
 
-from .single_congress import SingleCongressExtractor, html_lines
+from . import event_site
+from .single_congress import SingleCongressExtractor, find_dates, html_lines
+
+_NEXT_RE = re.compile(r"\bKidney Week (20\d\d) will be held (?:on |from )?([A-Z][a-z]+ \d{1,2}[^.]{0,30}?20\d\d),? (?:at (?:the )?([A-Z][^.]{3,80}?) )?"
+                      r"in ([A-Z][A-Za-z .'-]{1,40}), ([A-Z]{2})\b")
+
+
+def next_edition(lines: List[str]) -> Optional[Dict[str, Any]]:
+    """The next Kidney Week from ASN's own sentence: {year, start, end, venue, city, state, said}, or None."""
+    for ln in lines:
+        m = _NEXT_RE.search(ln)
+        span = [d for d in find_dates(m.group(2), date.today()) if d["range"]] if m else []
+        if len(span) == 1 and span[0]["start"][:4] == m.group(1) and span[0]["end"] >= date.today().isoformat():
+            return {"year": int(m.group(1)), "start": span[0]["start"], "end": span[0]["end"], "venue": m.group(3), "city": m.group(4),
+                    "state": m.group(5), "said": m.group(0)}
+    return None
 
 
 def _txt(frag: str) -> str:
@@ -34,15 +54,57 @@ class AsnOnlineExtractor(SingleCongressExtractor):
     EVENT_NAME = "ASN Kidney Week"
     DEFAULT_SPECIALTY = "Nephrology"
     DEFAULT_CURRENCY = "USD"
+    _between = False
+
+    def _edition_from(self, url, html):
+        ed = super()._edition_from(url, html)
+        if ed and ed["end"] != ed["start"]:
+            return ed                                     # Kidney Week runs for days: a single date on the page is a deadline
+        nxt = next_edition(html_lines(html))
+        return {"start": nxt["start"], "end": nxt["end"], "year": nxt["year"], "url": url, "source": "next-edition sentence"} if nxt else None
+
+    def _discover(self, html, base, want_re, bad_re):
+        if self._between:
+            return []                                     # the menus lead to the Kidney Week that is over
+        return [u for u in super()._discover(html, base, want_re, bad_re) if self._this_edition(u)]
+
+    def _this_edition(self, url: str) -> bool:
+        years = re.findall(r"(?<!\d)20\d\d(?!\d)", url)
+        return not years or str(self._year) in years
 
     def detail_from_html(self, html, url, shell, llm_call):
+        self._year = int(shell.get("edition_year") or (shell.get("start_date") or "0000")[:4])
+
         def link(rx):
-            m = re.search(r'href="([^"]*' + rx + r'[^"]*)"', html)
+            m = next((m for m in re.finditer(r'href="([^"]*' + rx + r'[^"]*)"', html) if self._this_edition(m.group(1))), None)
             return urljoin(url, m.group(1)) if m else None
         reg, dates = link(r"register-overview\.aspx"), link(r"important-dates\.aspx")
         self.REG_URLS = (reg,) if reg else ()
         self.ABSTRACT_URLS = (dates,) if dates else ()
-        return super().detail_from_html(html, url, shell, llm_call)
+        nxt = next_edition(html_lines(html))
+        event_site.own_verdict(self, event_site.FeeRead([], event_site.NONE))
+        self._between = bool(nxt and nxt["year"] == self._year)
+        if not self._between:
+            return super().detail_from_html(html, url, shell, llm_call)
+        # between editions: everything else on the page is about the Kidney Week that is over
+        if not reg:
+            event_site.own_verdict(self, event_site.FeeRead([], event_site.OTHER_EDITION))
+        self.DISCOVERY_ENABLED = False
+        out = super().detail_from_html(html, url, shell, llm_call)
+        out.update(city=nxt["city"], region="United States", event_format="in_person")
+        out.pop("venue_name", None)
+        out.pop("description", None)
+        if nxt["venue"]:
+            out["venue_name"] = nxt["venue"]
+        if not reg:
+            out.pop("pricing_tiers", None)
+        if not dates:
+            for k in ("abstract_deadline", "abstract_deadline_note"):
+                out.pop(k, None)
+            out.update(abstract_open=False, abstract_deadline_note=f"Abstract dates for {self._year} not published yet")
+        event_site.give_evidence(out, url, "own_page", nxt["said"] + ".\nVenue: " + ", ".join(
+            x for x in (nxt["venue"], nxt["city"], "United States") if x))
+        return out
 
     def fees_from_pages(self, pages: Dict[str, str], year: int) -> List[Dict[str, Any]]:
         tiers: List[Dict[str, Any]] = []
