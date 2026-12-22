@@ -1,0 +1,435 @@
+# Abstract reader dry run
+
+493 events, nothing saved.
+
+| result | events |
+|---|---|
+| same | 411 |
+| added | 20 |
+| note_removed | 17 |
+| note | 14 |
+| removed | 12 |
+| kept_past | 10 |
+| changed | 5 |
+| kept_unread | 3 |
+| kept_conflict | 1 |
+
+Left for Haiku: 34
+
+Not read: 50 3
+
+## changed
+
+- 1789 ESC | ESC Acute CardioVascular Care 2027 | starts 2027-03-19
+  - now: 2026-10-29 open=False note=None
+  - new: 2026-11-03 open=False note=None
+  - line: 'Tuesday, 3 November 2026 – 12:00 noon CET - Abstract submission extended deadline.' 
+  - https://www.escardio.org/events/congresses/acute-cardiovascular-care/call-for-science/abstracts/
+- 1792 ESC | EHRA 2027 | starts 2027-04-11
+  - now: 2026-11-05 open=False note='Call for papers — see page for submission date'
+  - new: 2026-11-10 open=False note='Late-breaking abstracts close 19 January 2027'
+  - line: 'Tuesday, 10 November 2026, 12:00 noon CET - Abstract submission extended deadline' 
+  - https://www.escardio.org/events/congresses/ehra-congress/call-for-science/abstracts/
+- 1797 ESC | ESC Preventive Cardiology 2027 | starts 2027-04-15
+  - now: 2026-11-19 open=False note='Abstract submission — see page for submission date'
+  - new: 2026-11-24 open=False note='Late-breaking abstracts close 19 January 2027'
+  - line: 'Tuesday, 24 November 2026 – 12:00 noon CET - Abstract submission extended deadline.' 
+  - https://www.escardio.org/events/congresses/esc-preventive-cardiology/call-for-science/abstracts/
+- 3522 BASL | HCC-UK Annual Meeting | starts 2027-03-11
+  - now: 2026-12-21 open=False note=None
+  - new: 2027-01-29 open=True note=None
+  - line: 'ABSTRACT REMINDER - Deadline: Midday - Friday 29th January 2027' 
+  - https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999
+- 3429 ESHRE | ESHRE 2027 Annual Meeting (43rd) | starts 2027-07-04
+  - now: 2027-04-25 open=True note='Deadline from call for papers (www.eshre.eu)'
+  - new: 2027-02-01 open=True note=None
+  - line: 'All abstracts must be submitted, via the ESHRE website by Monday, 1 February 2027 at 11:59 (midday) Central European Time (CET) .' 
+  - https://www.eshre.eu/ESHRE2027/Programme/Call-for-abstracts
+
+## removed
+
+- 1951 RCR | 3rd Global AI Conference 2027 - AI that delivers: from implementation to impact | starts None
+  - now: 2027-02-08 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://my.rcr.ac.uk/event/a2GdO0000004txB
+- 890 ESMO | ESMO Novel Cancer Therapies 2027 | starts 2027-03-08
+  - now: 2027-01-13 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027
+- 891 ESMO | European Lung Cancer Congress 2027 | starts 2027-03-17
+  - now: 2027-01-12 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/european-lung-cancer-congress-2027
+- 893 ESMO | ESMO Breast Cancer 2027 | starts 2027-05-12
+  - now: 2027-02-02 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-breast-cancer-2027
+- 894 ESMO | ESMO Gynaecological Cancers Congress 2027 | starts 2027-06-16
+  - now: 2027-04-13 open=True note='Abstract submission — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-gynaecological-cancers-congress-2027
+- 1138 ESMO | ESMO Advanced Course on Antibody-Drug Conjugates: Disease-Focused Management and Ongoing Development 2027: Lugano | starts 2027-03-11
+  - now: 2027-01-13 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-advanced-course-on-antibody-drug-conjugates-2027-lugano
+- 2218 EAU | HUCAD Laparoscopic and Robotic Urology: Kidney & Prostate - Hands-On | 8th Edition | starts 2027-02-15
+  - now: 2026-12-31 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://uroweb.org/education-events/hucad-laparoscopic-and-robotic-urology-kidney-prostate-hands-on-8th-edition
+- 2615 EAU | Masterclass on Urolithiasis | starts 2027-05-13
+  - now: 2027-02-15 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://uroweb.org/education-events/masterclass-on-urolithiasis-2
+- 2705 BSGE | RCOG World Congress 2027 | starts 2027-04-22
+  - now: 2026-09-18 open=False note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.bsge.org.uk/event/rcog-world-congress-2027/
+- 3946 BMFMS | BPNA-BAPM: Fetal & Neonatal Neurology Conference | starts 2027-04-21
+  - now: 2027-02-01 open=True note='Call for papers — see page for submission date'
+  - new: None open=True note='Abstract submission is open; the organiser has not published a deadline'
+  - line: 'Abstract Submission is now OPEN!' 
+  - https://courses.bpna.org.uk/ecomm_product_view.php?courseid=1372
+- 3225 ICS | SOA Congress 2027 | #SOA27 | starts 2027-06-29
+  - now: 2027-02-15 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://ics.ac.uk/events/calendar/soa-congress-2027-soa27.html
+- 4002 ESE | ESE Summer School 2027 | starts 2027-06-27
+  - now: 2027-05-25 open=True note=None
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.ese-hormones.org/education-and-training/events-key-dates/ese-summer-school-2027/
+
+## added
+
+- 2222 EAU | 27th Meeting of the European Association of Urology Nurses (EAUN) | starts 2027-03-20
+  - now: None open=False note=None
+  - new: 2026-11-01 open=False note=None
+  - line: 'Abstract submission deadline: 1 November 2026, 23:59 CET' 
+  - https://nurses.uroweb.org/international-eaun-meeting
+- 2286 IFOS | 9th World Meet on ENT, Otolaryngology & HNS | starts 2027-02-04
+  - now: None open=False note=None
+  - new: 2027-01-29 open=True note=None
+  - line: 'Abstract submission opens until 29 January 2027!' 
+  - https://ent.averconferences.com/
+- 4108 IFOS | ESPO 2027 | starts 2027-04-17
+  - now: None open=False note=None
+  - new: 2026-12-31 open=True note=None
+  - line: 'Abstract submission has been extended for ESPO 2027 Prague! | Final deadline is 31st December 2026!' 
+  - https://www.espo2027.com/abstracts
+- 2704 BSGE | 5th International Conference on Gynecology and Obstetrics | starts 2027-04-22
+  - now: None open=False note=None
+  - new: 2026-12-26 open=True note=None
+  - line: 'Abstract deadline Second Phase · December 26, 2026' 
+  - https://www.gynaecology.scientexconference.com/registration
+- 2938 CRF | TCT Plus Africa 2027 | starts 2027-01-28
+  - now: None open=False note=None
+  - new: 2027-01-22 open=True note=None
+  - line: 'Deadline for Clinical Case and Abstract Submission | Jan 22, 2027' 
+  - https://tctpluslatam.com/
+- 2940 CRF | TCT Plus LATAM Valves 2027 | starts 2027-03-17
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: 2027-01-22 open=True note=None
+  - line: 'Deadline for Clinical Case and Abstract Submission | Jan 22, 2027' 
+  - https://tctpluslatam.com/
+- 2943 CRF | TCT 2027 | starts 2027-10-18
+  - now: None open=False note=None
+  - new: 2027-01-22 open=True note=None
+  - line: 'Deadline for Clinical Case and Abstract Submission | Jan 22, 2027' 
+  - https://tctpluslatam.com/
+- 3948 CRF | TCT 2027 | starts 2027-10-18
+  - now: None open=False note=None
+  - new: 2027-01-22 open=True note=None
+  - line: 'Deadline for Clinical Case and Abstract Submission | Jan 22, 2027' 
+  - https://tctpluslatam.com/
+- 3497 AASLD | Digestive Disease Week® 2027 | starts 2027-05-15
+  - now: None open=False note='Abstract submission — see page for submission date'
+  - new: 2026-12-02 open=False note=None
+  - line: 'Contribute to the bigger picture! Submit your abstract and give your research the global exposure it deserves. The abstract submission window will be from Oct. 22 - Dec. 2, 2026.' 
+  - https://www.aasld.org/digestive-disease-weekr-2027
+- 6067 AASLD | EASL 2027 | starts 2027-06-16
+  - now: None open=False note=None
+  - new: 2027-01-19 open=True note='Late-breaking abstracts close 20 April 2027'
+  - line: 'Abstract submission deadline | 19 January 2027' 
+  - https://www.easlcongress.eu/
+- 6070 AASLD | COLDA 2027 | starts 2027-09-16
+  - now: None open=False note=None
+  - new: 2027-05-21 open=True note=None
+  - line: 'Abstract Submission Deadline: Friday, 21 May 2027' 
+  - https://academicmedicaleducation.com/programs/10th-conference-on-liver-disease-in-africa-colda-2027
+- 3322 Vascular Society | Find Your Algorithm | starts 2027-03-18
+  - now: None open=False note='Abstract submissions — closed'
+  - new: 2027-02-09 open=True note=None
+  - line: 'Under 35? Submit an abstract by 9 February and attend for free.' 
+  - https://fya-congress.com/
+- 3323 Vascular Society | Charing Cross International Symposium | starts 2027-04-06
+  - now: None open=False note='Abstract submissions — closed'
+  - new: 2026-10-09 open=False note=None
+  - line: 'Extended submission deadline: 9 October 2026' 
+  - https://www.cxsymposium.com/abstracts/
+- 4020 Vascular Society | Basic Vascular Science Meeting | starts 2027-04-16
+  - now: None open=False note=None
+  - new: 2027-01-07 open=True note=None
+  - line: 'Abstract deadline 7 January 2027' 
+  - https://www.bvssm.com/
+- 6100 BASL | BASL BSG Webinar: Think. Ask. Discover: Unlocking the World of Research | starts 2027-02-11
+  - now: None open=False note=None
+  - new: 2026-12-21 open=False note=None
+  - line: 'Abstract Submission Deadline - Midnight, Monday 21st December 2026' 
+  - https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999
+- 3936 BMFMS | Nursing2027 | 3rd International Summit on Nursing, Midwifery & Healthcare Innovation | starts 2027-05-17
+  - now: None open=False note='Abstract submission — see page for submission date'
+  - new: 2027-01-20 open=True note=None
+  - line: 'Call for Abstracts Closes on | January 20, 2027' 
+  - https://nursing2027.spectrumconferences.com/
+- 3410 PCR | PCR London Valves | starts 2027-11-21
+  - now: None open=False note=None
+  - new: 2026-10-19 open=False note='Late-breaking abstracts close 21 February 2027'
+  - line: 'What is the deadline for submission to PCR Tokyo Valves 2027? | 19 October 2026 (23:59, CET).' 
+  - https://www.pcronline.com/Courses/PCR-Tokyo-Valves/call-for-submissions
+- 3411 PCR | GulfPCR-GIM | starts 2027-01-29
+  - now: None open=False note='Abstract submission — closed'
+  - new: 2026-09-14 open=False note=None
+  - line: 'What is the deadline for submission to GulfPCR-GIM and PCR Gulf Valves 2027? | 14 September 2026 (23:59, CET).' 
+  - https://www.pcronline.com/Courses/GulfPCR-GIM/call-for-submissions
+- 3412 PCR | PCR Tokyo Valves | starts 2027-02-19
+  - now: None open=False note='Call for cases — closed'
+  - new: 2026-10-19 open=False note=None
+  - line: 'What is the deadline for submission to PCR Tokyo Valves 2027? | 19 October 2026 (23:59, CET).' 
+  - https://www.pcronline.com/Courses/PCR-Tokyo-Valves/call-for-submissions
+- 3416 PCR | EuroPCR | starts 2027-05-18
+  - now: None open=False note='Abstract submission — see page for submission date'
+  - new: 2027-01-11 open=True note='Late-breaking abstracts close 25 January 2027'
+  - line: 'Call for Scientific Abstracts, Clinical Cases, Images and Innovations deadline is set on 11 January 23:59 CET.' 
+  - https://www.pcronline.com/Courses/EuroPCR/call-for-submissions
+
+## kept_conflict
+
+- 3989 WFNS | 2027 International Neurosurgical Oncology Congress | starts 2027-06-03
+  - now: 2027-03-01 open=True note=None
+  - new: 2027-03-01 open=True note=None
+  - line: '' several different deadlines: 2026-11-16, 2027-03-01
+  - https://wfns.org/events/14/wfns-official-events/394/2027-international-neurosurgical-oncology-congress
+
+## kept_past
+
+- 884 ESMO | ESMO Genitourinary Cancers Asia 2027 | starts 2027-01-15
+  - now: 2026-10-13 open=False note=None
+  - new: 2026-10-13 open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027
+- 887 ESMO | ESMO Targeted Anticancer Therapies Congress 2027 | starts 2027-02-22
+  - now: 2026-12-01 open=False note='Deadline from call for papers (ESMO-TAT-2027-Abstract-Regulations_d1zrhb.pdf)'
+  - new: 2026-12-01 open=False note='Deadline from call for papers (ESMO-TAT-2027-Abstract-Regulations_d1zrhb.pdf)'
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-targeted-anticancer-therapies-congress-2027
+- 889 ESMO | ESMO Sarcoma and Rare Cancers Congress 2027 | starts 2027-03-04
+  - now: 2026-11-24 open=False note='Deadline from call for papers (ESMO-Sarcoma-and-Rare-Cancers-2027-Abstract-Regulations_n58nfq.pdf)'
+  - new: 2026-11-24 open=False note='Deadline from call for papers (ESMO-Sarcoma-and-Rare-Cancers-2027-Abstract-Regulations_n58nfq.pdf)'
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027
+- 1883 RCPE | Medical Trainees Conference 2027 | starts 2027-02-26
+  - now: 2026-11-11 open=False note=None
+  - new: 2026-11-11 open=False note=None
+  - line: '' 
+  - https://www.rcpe.ac.uk/events/medical-trainees-conference-2027
+- 1786 ESC | EAPCI 2027 | starts 2027-02-18
+  - now: 2026-11-26 open=False note='Abstract submission — see page for submission date'
+  - new: 2026-11-26 open=False note='Abstract submission — see page for submission date'
+  - line: 'Submission is now closed.' 
+  - https://www.escardio.org/events/congresses/eapci-congress/call-for-science/
+- 2221 EAU | 42nd Annual EAU Congress | starts 2027-03-19
+  - now: 2026-08-03 open=False note=None
+  - new: 2026-08-03 open=False note=None
+  - line: '' 
+  - https://uroweb.org/education-events/42nd-annual-eau-congress
+- 3022 AASLD | 2027 Spring Emerging Topic Conference: ACLF & Portal Hypertension — From Mechanism to Mastery | starts 2027-02-19
+  - now: 2026-12-14 open=False note="Junior investigator's call for abstracts will be announced soon."
+  - new: 2026-12-14 open=False note="Junior investigator's call for abstracts will be announced soon."
+  - line: '' 
+  - https://www.aasld.org/save-date-2027-spring-emerging-topic-conference
+- 3386 BASL | BASL X-tra Online Conference | starts 2027-04-27
+  - now: 2026-12-21 open=False note=None
+  - new: 2026-12-21 open=False note=None
+  - line: '' 
+  - https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent817
+- 3997 ESE | TALENT: Transition Adolescence and young aduLts - Endocrine diseases managemenT | starts 2027-02-09
+  - now: 2026-12-20 open=False note='Call for papers — see page for submission date'
+  - new: 2026-12-20 open=False note='Call for papers — see page for submission date'
+  - line: '' 
+  - https://www.ese-hormones.org/education-and-training/events-key-dates/talent-transition-adolescence-and-young-adults-endocrine-diseases-management/
+- 3998 ESE | ESE Obesity and Endocrinology School 2027 | starts 2027-03-15
+  - now: 2026-10-01 open=False note=None
+  - new: 2026-10-01 open=False note=None
+  - line: '' 
+  - https://www.ese-hormones.org/education-and-training/events-key-dates/ese-obesity-and-endocrinology-school-2027/
+
+## note
+
+- 2898 RCOG | National Trainees Conference | starts 2027-06-21
+  - now: 2027-02-11 open=True note='Deadline from call for papers (rcog.eventsair.com)'
+  - new: 2027-02-11 open=True note=None
+  - line: 'Abstract submissions close | Thursday 11 February 2027' 
+  - https://rcog.eventsair.com/ntc2027/call-for-abstracts
+- 1803 ESC | Heart Failure 2027 | starts 2027-05-22
+  - now: 2027-01-07 open=True note=None
+  - new: 2027-01-07 open=True note='Late-breaking abstracts close 23 February 2027'
+  - line: 'Abstracts submission | 2027-01-07' 
+  - https://www.escardio.org/events/congresses/heart-failure/
+- 1812 ESC | ACNAP 2027 | starts 2027-06-11
+  - now: 2027-01-28 open=True note=None
+  - new: 2027-01-28 open=True note='Late-breaking abstracts close 1 April 2027'
+  - line: 'Abstract submission | 2027-01-28' 
+  - https://www.escardio.org/events/congresses/acnap-congress/
+- 2650 ERS | Early Detection and Early Action Conference | starts 2027-06-30
+  - now: 2027-01-15 open=True note='Abstract submission — see page for submission date'
+  - new: 2027-01-15 open=True note=None
+  - line: 'Abstract submission for the ERS Early Detection and Early Action Conference 2027 is open. The deadline to submit is 15 January, 2027.' 
+  - https://channel.ersnet.org/hp-554-1-abstracts-and-bursaries
+- 2671 ERS | Putting pieces of the puzzle together: Multimodal personalised sleep apnoea treatment | starts 2027-02-25
+  - now: None open=False note='Abstract submission — closed'
+  - new: None open=False note='Abstract submission is closed'
+  - line: 'Abstract submissions for this event are now closed.' 
+  - https://www.ersnet.org/events/putting-pieces-of-the-puzzle-together-multimodal-personalised-sleep-apnoea-treatment/
+- 2675 ERS | Identifying a path towards implementation of respiratory oscillometry into research and clinic care | starts 2027-05-27
+  - now: 2027-01-31 open=True note='Abstract submission — closed'
+  - new: 2027-01-31 open=True note=None
+  - line: 'If you wish to contribute, you may upload your abstract via the following link by the registration deadline (31 January, 2027): https://ers.app.box.com/f/22a41b00ac5c4360ab6b1e3faa4a1e60' 
+  - https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/
+- 6066 AASLD | The Liver Week 2027 (KASL) | starts 2027-06-03
+  - now: None open=False note=None
+  - new: None open=False note='Late-breaking abstracts close 19 April 2027'
+  - line: '' several different deadlines: 2027-02-24, 2027-03-29, 2027-05-14
+  - https://www.aasld.org/liver-week-2027-kasl
+- 3318 Vascular Society | SRS2027 Abstract submissions are open | starts 2027-01-07
+  - now: None open=True note='Call for papers — see page for submission date'
+  - new: None open=True note='Abstract submission is open; the organiser has not published a deadline'
+  - line: 'SRS2027 Abstract submissions are open' 
+  - https://vascularsociety.org.uk/events/189/srs2027-abstract-submissions-are-open
+- 3351 BAUS | BAUS FRU & AGUS Section Meeting 2027 | starts 2027-02-22
+  - now: 2027-01-10 open=True note='Deadline from call for papers (bausevents.eventsair.com)'
+  - new: 2027-01-10 open=True note=None
+  - line: 'Please submit your abstract below, the abstract submission portal will close on the 10 January 2027.' 
+  - https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027
+- 4398 BASL | HBP Surgery Week 2027 and 66th Annual Congress of the Korean Association of HBP Surgery | starts 2027-03-18
+  - now: 2027-01-08 open=False note=None
+  - new: 2027-01-08 open=True note=None
+  - line: 'Abstracts - the call for abstracts is now open- abstract deadline 8th January 2027' 
+  - https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999
+- 3228 BSIR | VITALS 2027: Vascular Innovations and Technological Advancements Learning Symposium | starts 2027-03-11
+  - now: 2027-01-03 open=True note='Deadline from call for papers (www.bsir.org)'
+  - new: 2027-01-03 open=True note=None
+  - line: 'Submission Deadline: Sunday 3 rd January 2027 @ Midnight.' 
+  - https://www.bsir.org/meeting-content/vitals-2027-abstract-submissions/
+- 3243 BMFMS | BMFMS Annual Conference 2027 | starts 2027-05-05
+  - now: 2027-03-11 open=True note='Call for papers — see page for submission date'
+  - new: 2027-03-11 open=True note=None
+  - line: 'Abstract submissions are open until 11 March 2027 and can be submitted via Oxford Abstracts .' 
+  - https://www.bmfms.org.uk/professionals/events/1170/bmfms_annual_conference_2027
+- 3415 PCR | PCR Innovators Day | starts 2027-05-17
+  - now: None open=False note=None
+  - new: None open=True note='Abstract submission is open; the organiser has not published a deadline'
+  - line: '➡️ Call for Innovations at #PCRID is open!' 
+  - https://www.pcronline.com/Courses/PCR-Innovators-Day/calls-for-submissions
+- 4564 ESHRE | Fertility preservation in practice: from gametes and tissues to cryobanking | starts 2027-11-11
+  - now: 2027-10-12 open=True note='Call for papers — see page for submission date'
+  - new: 2027-10-12 open=True note=None
+  - line: 'Submission deadline: 12 October 2027' 
+  - https://www.eshre.eu/Education/Calendar-Campus-events/Fertility-preservation-in-practice
+
+## note_removed
+
+- 897 ESMO | ESMO Congress 2027 | starts 2027-09-17
+  - now: None open=False note='Abstract submission — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.esmo.org/meeting-calendar/esmo-congress-2027
+- 2317 IFOS | GICCA 2027 – XII Ibero-American Congress on Cochlear Implants and Related Sciences | starts 2027-09-05
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: 'Abstract submission and registration will be open throughout 2026.' 
+  - https://ifosworld.org/event/gicca-2027-xii-ibero-american-congress-on-cochlear-implants-and-related-sciences/
+- 2649 ERS | Lung Science Conference | starts 2027-03-18
+  - now: None open=False note='Abstract submission — closed'
+  - new: None open=False note=None
+  - line: '' 
+  - https://channel.ersnet.org/event-561-lsc-2027-programming-lung-health-across-the-life-course
+- 3324 Vascular Society | 9th International Conference Cardiology & Cardiovascular Diseases | starts 2027-04-09
+  - now: None open=False note='Abstract submissions — closed'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.vascularsociety.org.uk/events/188/9th-international-conference-cardiology-cardiovascular-diseases
+- 3326 Vascular Society | The BAS 2027 Annual Conference | starts 2027-05-18
+  - now: None open=False note='Abstract submissions — closed'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.vascularsociety.org.uk/events/186/the-bas-2027-annual-conference
+- 3329 Vascular Society | VSASM 2027 | starts 2027-11-24
+  - now: None open=False note='Abstract submissions — closed'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.vascularsociety.org.uk/events/155/vsasm-2027
+- 3230 BSIR | BSIR IOUK Annual Meeting 2027 | starts 2027-06-10
+  - now: None open=False note='Abstracts and Case Studies will open in the New Year.'
+  - new: None open=False note=None
+  - line: 'Abstracts and Case Studies will open in the New Year.' 
+  - https://www.bsir.org/events/bsir-iouk-annual-meeting/
+- 3736 BSIR | BSIR Paediatric IR UK Annual Meeting 2027 | starts 2027-05-17
+  - now: None open=False note='Abstract submissions will open in the New Year. We will be awarding the Little Lumens Prize for the best poster presented.'
+  - new: None open=False note=None
+  - line: 'Abstract submissions will open in the New Year.' 
+  - https://www.bsir.org/events/bsir-paediatric-ir-uk-annual-meeting/
+- 4070 BMFMS | 2nd Edition of Women's Health World Conference | starts 2027-07-19
+  - now: None open=False note='Abstract submission — see page for submission date'
+  - new: None open=False note=None
+  - line: '' several different deadlines: 2026-12-21, 2026-12-23, 2027-01-25
+  - https://www.bmfms.org.uk/professionals/events/1220/2nd_edition_of_womens_health_world_conference
+- 3413 PCR | SASCI-AfricaPCR | starts 2027-01-29
+  - now: None open=False note='Call for cases — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.pcronline.com/Courses/SASCI-AfricaPCR
+- 3423 ESHRE | Adolescent fertility and reproductive health: pathways to a healthy future | starts 2027-03-18
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/Adolescent-fertility-and-reproductive-health
+- 3424 ESHRE | From gamete competence to embryo development: translating reproductive science into clinical practice | starts 2027-04-01
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/From-gamete-competence-to-embryo-development
+- 3425 ESHRE | Shaping infertility with minimally invasive surgery | starts 2027-04-08
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/Shaping-infertility-with-minimally-invasive-surgery
+- 3426 ESHRE | Emerging Stem Cell-Based Technologies in Reproductive Medicine: From Bench to Bedside | starts 2027-04-28
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/Emerging-Stem-Cell-Based-Technologies-in-Reproductive-Medicine
+- 3428 ESHRE | Building safer ART teams: from teamwork to better patient care | starts 2027-05-27
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/Building-safer-ART-teams
+- 4301 ESHRE | PGT Consortium Seminar on troubleshooting: from referral to report | starts 2027-01-28
+  - now: None open=False note='Call for papers — see page for submission date'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.eshre.eu/en/Education/Calendar-Campus-events/PGT-Seminar
+- 4001 ESE | European Congress of Endocrinology (ECE) 2027 | starts 2027-05-08
+  - now: None open=True note='see event page for details'
+  - new: None open=False note=None
+  - line: '' 
+  - https://www.ese-hormones.org/education-and-training/events-key-dates/european-congress-of-endocrinology-ece-2027/
