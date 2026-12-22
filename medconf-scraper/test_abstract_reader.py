@@ -225,3 +225,17 @@ def test_heading_over_a_list_of_dates_and_heading_labels():
             "<p>APR 12, 2027 (Mon)</p><h4>Late-Breaking Abstract Submission Closes</h4>")
     r = R.read_abstracts({"conference_name": "Alpha Beta Congress 2027", "start_date": "2027-06-03"}, [R.Page("https://ab.org/", html)], TODAY)
     assert (r.deadline, r.late_breaking) == (date(2027, 2, 24), date(2027, 4, 12))
+
+
+def test_closed_main_call_with_a_late_breaking_window_is_held():
+    r = _listed("Abstract submissions are now open for the conference.", "Submissions have now closed. Authors will be notified after 9 December.",
+                "Late breaking abstracts", "Submissions will open on Thursday 7 January.", "Abstract deadline",
+                "The deadline for submissions is Thursday 28 January at 12:00.",
+                "Notifications for successful late-breaking abstracts will be sent on the week of Monday 15 February.",
+                start="2027-04-13", url="https://ab.org/abstract-submissions-27/")
+    assert r.deadline is None and "closed" in r.held and r.late_breaking != date(2027, 2, 15)
+
+
+def test_course_application_page_is_not_an_abstract_call():
+    r = _listed("Online application procedure", "OPEN", "1 December 2026", "CLOSE", "1 February 2027", url="https://ab.org/mccr2027/application-submission/")
+    assert r.deadline is None

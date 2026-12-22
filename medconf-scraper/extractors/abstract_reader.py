@@ -192,6 +192,8 @@ def _kind_of(words: str) -> Tuple[Optional[str], bool]:
         return REGISTRATION, ext
     if _EDIT.search(words) and not re.search(r"\babstract\s+(?:submission\s+)?(?:deadline|closes)", words, re.I):
         return NOTIFY, ext
+    if _LATE.search(words) and _NOTIFY.search(words) and not _CLOSE.search(words):
+        return NOTIFY, ext                                           # "Notifications for late-breaking abstracts will be sent on"
     if _LATE.search(words):
         return (OTHER if _OPEN.search(words) and not _CLOSE.search(words) else LATE), ext
     if _NOTIFY.search(words) and not re.search(r"\bsubmission\s+(?:deadline|clos)|\bdeadline\s+(?:for|to)\s+submi|"
@@ -483,6 +485,9 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
     page_subject = bool(_SUBJECT.search(title)) or bool(re.search(r"abstract|call-for-(?:papers|posters)", page.url.split("?")[0], re.I))
     # a page about the late-breaking call only
     page_late = bool(_LATE.search(title) or _LATE.search(re.sub(r"[-_]", " ", _path(page.url).split("/")[-1])))
+    # "/application-submission/": a place on a course, not an abstract
+    page_course = bool(re.search(r"\bapplications?\b", re.sub(r"[-_]", " ", _path(page.url)), re.I)) and not _SUBJECT.search(title) \
+        and not any(re.search(r"\babstracts?\b", x, re.I) for x in lines)
     out: List[DateMention] = []
     heading = topic = ""
     for i, line in enumerate(lines):
@@ -559,6 +564,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                 near = " ".join((clause, label))
                 if kind == DEADLINE and page_late and not re.search(r"\b(?:regular|general|first|main)\b", near, re.I):
                     kind = LATE
+                if kind == DEADLINE and page_course:
+                    kind = SIDE
                 if kind == DEADLINE and topic and not _SUBJECT.search(near):
                     kind = SIDE if _SIDE_CALL.search(topic) else LATE
                 if kind == DEADLINE and label and (_SIDE_CALL.search(label) or _LATE.search(label)):
@@ -618,6 +625,16 @@ def _said(pages: Iterable[Tuple[Page, Optional[set]]], name: str = "") -> Tuple[
     return k, line[:300], url
 
 
+def _closed_and_late(pages: Iterable[Tuple[Page, Optional[set]]], url: str) -> bool:
+    """The page of the deadline says "submissions have now closed" and also describes a late-breaking call: the date still to
+    come is most likely the late-breaking one."""
+    for p, only in pages:
+        if p.url == url:
+            lines = [x for i, x in enumerate(_page_lines(p)[0]) if only is None or i in only]
+            return any(_CLOSED_SAID.search(x) and not _LATE.search(x) and not _QUESTION.search(x) for x in lines) and any(_LATE.search(x) for x in lines)
+    return False
+
+
 def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional[date] = None) -> AbstractRead:
     """`event`: conference_name, start_date, end_date. `pages`: the event's own page first, then the pages linked from it
     (_belongs drops, or cuts down, those that are not this event's)."""
@@ -662,6 +679,9 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         # "submission is now closed" and a date still to come: that date is some other deadline (travel grants, awards)
         res.held = f"{res.deadline.isoformat()}: the page says submission is closed"
         res.deadline, res.line, res.url, res.extended = None, "", "", False
+    if res.deadline and res.deadline > today and not res.extended and _closed_and_late(mine, res.url):
+        res.held = f"{res.deadline.isoformat()}: the page says submissions have closed and has a late-breaking call"
+        res.deadline, res.line, res.url = None, "", ""
     opened = [m for m in res.mentions if m.kind == OPENS and m.day <= today]
     if said == "later" and opened and not any(m.kind == OPENS and m.day > today and not m.problem for m in res.mentions):
         said = ""                                                    # "opens on 1 December", and that day has passed
