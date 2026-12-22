@@ -310,6 +310,8 @@ class ErsnetExtractor(WordPressGenericExtractor):
         if parts:
             online = any(o for _p, o in parts)
             out["event_format"] = "hybrid" if place and online else "online" if online else "in_person"
+            # read from ERS's own banner: may correct a stored format (a stored one is otherwise never overwritten)
+            out["_evidence"] = sorted(set(out.get("_evidence") or []) | {"event_format"})
         if place:
             out["city"], out["region"] = place.group(1).strip(), place.group(2).strip()
         for i, ln in enumerate(lines):
