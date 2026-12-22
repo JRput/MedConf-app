@@ -199,3 +199,14 @@ def test_early_registration_deadline_named_two_lines_below():
     r = _listed("01 - 12 February 2027", "Deadline", "ESCMID Global 2027 - Late-breaking abstract submissions", "Get to know more", "10", "Feb 27",
                 "10 February 2027", "Deadline", "10 February 2027", "Deadline", "ESCMID Global 2027 - Early registration deadline", url="https://ab.org/abstracts/")
     assert r.deadline is None
+
+
+@pytest.mark.parametrize("lines,want", [
+    (("Abstract Center Closes", "Thursday, October 1, 2026", "Abstract submission - DEADLINE EXTENDED", "Sunday, October 4, 2026 – CLOSED"), date(2026, 10, 4)),
+    (("Abstract submission closes", "10 December 2026", "April 2027", "Abstract presenter registration closes", "25 March 2027"), date(2026, 12, 10)),
+    (("Abstract submission closes (last day for any change)", "30 January 2027"), date(2027, 1, 30)),
+    (("The regular abstract submission deadline was Monday, December 7, 2026 .", "The clinical trial abstract submission deadline is Wednesday, January 27, 2027 ."),
+     date(2026, 12, 7)),
+])
+def test_dates_of_the_main_call(lines, want):
+    assert _listed(*lines, url="https://ab.org/abstracts/").deadline == want

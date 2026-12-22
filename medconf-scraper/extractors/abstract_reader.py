@@ -94,9 +94,9 @@ _SIDE = re.compile(r"\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progres
                    r"\bbursar(?:y|ies)\b|\bfellowships?\b|\bscholarships?\b|\bspecial\s+interest\b|\bsub-?committees?\b|"
                    r"\bpre-?courses?\b|\bspeakers?\b|\bfaculty\b|\breviewers?\b|\bexhibit|\bsponsor", re.I)
 # these name ANOTHER call even beside "abstract submission deadline"
-_SIDE_CALL = re.compile(r"\bspecial\s+interest\b|\bSIGs?\b|\bsub-?committees?\b|\bconcurrent\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|"
+_SIDE_CALL = re.compile(r"\bclinical[\s-]+trials?\s+abstracts?\b|\bspecial\s+interest\b|\bSIGs?\b|\bsub-?committees?\b|\bconcurrent\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|"
                         r"\bfor\s+(?:\w+\s+){0,2}members\b|\brandomi[sz]ed\s+controlled\s+trials?\b|\bRCTs?\b", re.I)
-_REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmust\s+(?:be\s+)?regist|"
+_REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmust\s+(?:be\s+)?regist|\bpresenters?\s+registration\s+(?:clos|deadline)|"
                            r"\bregistered\s+(?:by|before)\b|\b(?:early|registration)\b[^.]{0,30}\brates?\b", re.I)
 _EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b|\bwill\s+be\s+complete\b|"
                    r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
@@ -190,7 +190,7 @@ def _kind_of(words: str) -> Tuple[Optional[str], bool]:
     ext = bool(_EXTEND.search(words))
     if _REG_DEADLINE.search(words) and not re.search(r"\b(?:submit|upload|send)\s+(?:your|an|the)\s+abstract", words, re.I):
         return REGISTRATION, ext
-    if _EDIT.search(words) and not re.search(r"\babstract\s+(?:submission\s+)?deadline", words, re.I):
+    if _EDIT.search(words) and not re.search(r"\babstract\s+(?:submission\s+)?(?:deadline|closes)", words, re.I):
         return NOTIFY, ext
     if _LATE.search(words):
         return (OTHER if _OPEN.search(words) and not _CLOSE.search(words) else LATE), ext
@@ -378,7 +378,8 @@ def _titled_otherwise(page: Page, event: Dict[str, Any]) -> bool:
     """For a very short name: the page's title carries two or more telling words the event's name lacks
     (TCT 2027 / "TCT Plus LATAM Valves 2027")."""
     want = _name_words(str(event.get("conference_name") or ""))
-    return len(want) <= 1 and bool(want & _name_words(_page_lines(page)[2])) and len(_name_words(_page_lines(page)[2]) - want) >= 2
+    title = _name_words(re.split(r"\s[|–—-]\s", _page_lines(page)[2])[0])
+    return len(want) <= 1 and bool(want & title) and len(title - want) >= 2
 
 
 def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]) -> List[Tuple[Page, Optional[set]]]:
@@ -542,7 +543,7 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                     late_start = True                                                          # a late-breaking window: its end counts
                 if kind is None:
                     kind, ext2 = _kind_of(after)
-                    ext = ext or ext2
+                    ext = ext or ext2 or (kind == DEADLINE and _kind_of(label) == (DEADLINE, True))   # "DEADLINE EXTENDED / October 4 – CLOSED"
                 elif not ext and re.match(r"\W{0,4}(?:\(?\s*(?:deadline\s+)?extended|extension)\b", after, re.I) and n + 1 == len(spans):
                     ext = True
                 if ext and kind in (None, OPENS):
