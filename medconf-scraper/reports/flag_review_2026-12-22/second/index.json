@@ -1,0 +1,335 @@
+{
+ "ksbmr": [
+  {
+   "url": "https://ssbh2027.ksbmr.org/",
+   "file": "ksbmr_0_.html",
+   "status_httpx": 200,
+   "final_url": "https://ssbh2027.ksbmr.org/",
+   "bytes": 30371,
+   "delivered_by": "httpx",
+   "fetch_log": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/index.php",
+   "file": "ksbmr_1_registration-index-php.html",
+   "status_httpx": 200,
+   "final_url": "https://ssbh2027.ksbmr.org/registration/index.php",
+   "bytes": 11044,
+   "delivered_by": "httpx",
+   "fetch_log": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/registration.php",
+   "file": "ksbmr_2_registration-registration-php.html",
+   "status_httpx": 200,
+   "final_url": "https://ssbh2027.ksbmr.org/registration/registration.php",
+   "bytes": 7109,
+   "delivered_by": "httpx",
+   "fetch_log": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/how.php?lang=ENG",
+   "file": "ksbmr_3_registration-how-php-lang-eng.html",
+   "status_httpx": 200,
+   "final_url": "https://ssbh2027.ksbmr.org/registration/how.php?lang=ENG",
+   "bytes": 11349,
+   "delivered_by": "httpx",
+   "fetch_log": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/how.php",
+   "file": "ksbmr_4_registration-how-php.html",
+   "status_httpx": 200,
+   "final_url": "https://ssbh2027.ksbmr.org/registration/how.php",
+   "bytes": 7236,
+   "delivered_by": "httpx",
+   "fetch_log": []
+  }
+ ],
+ "ehsf": [
+  {
+   "load": 1,
+   "final_url": "https://ehsf-conference.com/",
+   "title": "NinjaFirewall 403 Forbidden",
+   "status": 403,
+   "html_len": 682,
+   "body_text_len": 217,
+   "main_text_len": 217,
+   "content_chars_main": 201,
+   "degraded_read": "thin_page",
+   "looks_like_challenge": false,
+   "body_start": "Sorry 0.0.0.0 , your request cannot be processed.\nFor security reasons, it was blocked and logged.\nIf you believe this was an error, please contact the\nwebmaster and enclose the following incident ID:\n[ #1660065 ]",
+   "file": "ehsf_load1.html"
+  },
+  {
+   "load": 2,
+   "final_url": "https://ehsf-conference.com/",
+   "title": "NinjaFirewall 403 Forbidden",
+   "status": 403,
+   "html_len": 682,
+   "body_text_len": 217,
+   "main_text_len": 217,
+   "content_chars_main": 201,
+   "degraded_read": "thin_page",
+   "looks_like_challenge": false,
+   "body_start": "Sorry 0.0.0.0 , your request cannot be processed.\nFor security reasons, it was blocked and logged.\nIf you believe this was an error, please contact the\nwebmaster and enclose the following incident ID:\n[ #7250870 ]",
+   "file": "ehsf_load2.html"
+  },
+  {
+   "load": 3,
+   "final_url": "https://ehsf-conference.com/",
+   "title": "NinjaFirewall 403 Forbidden",
+   "status": 403,
+   "html_len": 682,
+   "body_text_len": 217,
+   "main_text_len": 217,
+   "content_chars_main": 201,
+   "degraded_read": "thin_page",
+   "looks_like_challenge": false,
+   "body_start": "Sorry 0.0.0.0 , your request cannot be processed.\nFor security reasons, it was blocked and logged.\nIf you believe this was an error, please contact the\nwebmaster and enclose the following incident ID:\n[ #7968090 ]",
+   "file": "ehsf_load3.html"
+  }
+ ],
+ "esdr": {
+  "id": 4305,
+  "conference_name": "26th World Congress of Dermatology",
+  "source_url": "https://esdrmeeting.org/",
+  "start_date": "2027-09-01",
+  "end_date": "2027-09-04",
+  "city": "Toulouse",
+  "venue_name": null
+ },
+ "ksbmr_registration_links": [
+  "https://ssbh2027.ksbmr.org/registration/index.php",
+  "https://ssbh2027.ksbmr.org/registration/registration.php"
+ ],
+ "ksbmr_read_pages": [
+  {
+   "url": "https://ssbh2027.ksbmr.org/",
+   "state": "none",
+   "fee_url": "",
+   "tiers": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/index.php",
+   "state": "none",
+   "fee_url": "",
+   "tiers": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/registration.php",
+   "state": "none",
+   "fee_url": "",
+   "tiers": []
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/how.php?lang=ENG",
+   "state": "ok",
+   "fee_url": "https://ssbh2027.ksbmr.org/registration/how.php?lang=ENG",
+   "tiers": [
+    {
+     "tier_label": "Professor · Pre-registration",
+     "price_gbp": 150.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Professor · On-site registration",
+     "price_gbp": 180.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Board-certified specialist · Pre-registration",
+     "price_gbp": 150.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Board-certified specialist · On-site registration",
+     "price_gbp": 180.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "General practitioner · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "General practitioner · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Fellow · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Fellow · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Resident · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Resident · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Millitary Medical Officer · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Millitary Medical Officer · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Public Health Doctor · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Public Health Doctor · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Nurse · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Nurse · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Nutritionist · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Nutritionist · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Pharmacist · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Pharmacist · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "College Student · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "College Student · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Researcher · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Researcher · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Corporate Member · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Corporate Member · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    },
+    {
+     "tier_label": "Other · Pre-registration",
+     "price_gbp": 70.0,
+     "currency": "USD",
+     "is_early_bird": true,
+     "early_bird_deadline": "2027-04-30"
+    },
+    {
+     "tier_label": "Other · On-site registration",
+     "price_gbp": 90.0,
+     "currency": "USD",
+     "is_early_bird": false,
+     "early_bird_deadline": null
+    }
+   ]
+  },
+  {
+   "url": "https://ssbh2027.ksbmr.org/registration/how.php",
+   "state": "none",
+   "fee_url": "",
+   "tiers": []
+  }
+ ]
+}
