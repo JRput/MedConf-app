@@ -232,6 +232,34 @@ def test_ese_course_on_the_organisers_site(monkeypatch):
     assert out["event_type"] == "course" and "event_type" in out["_evidence"]
 
 
+def test_ese_call_that_opens_later_is_not_open(monkeypatch):
+    said = "Poster title submissions will open in January 2027."
+    body = f"<p>Summer School 2027 for early career endocrinologists.</p><p>{said}</p>"
+    _r, out = ese_detail(monkeypatch, body, "ESE Summer School 2027", "2027-08-30", "2027-09-03", "Innsbruck, Austria")
+    assert out["abstract_open"] is False and out["abstract_deadline_note"] == "Poster title submissions open in January 2027"
+
+    def write(texts):
+        ctx = dc.ContractContext(source_id=163, writer="scraper", corpus=[evidence.EvidenceText("https://x", "own_page", kind, t) for kind, t in texts])
+        stored = {"conference_name": "ESE Summer School 2027", "start_date": "2027-08-30", "abstract_open": True}
+        return dc.check_conference({"abstract_open": False}, stored, ctx).row.get("abstract_open")
+    page = ("page", "ESE Summer School 2027\n" + "The ESE Summer School 2027 is a course for early career endocrinologists in Innsbruck.\n" * 6)
+    assert write([page] + [(e["kind"], e["text"]) for e in out["_evidence_texts"]]) is False
+    assert write([page]) is not False                                  # no line handed over: the stored value stays
+
+
+def test_ese_organiser_page_that_first_asks_who_you_are(monkeypatch):
+    org = "https://ssbh2027.example.org/"
+    menu = '<a href="/registration/index.php">How to Register</a><a href="/registration/registration.php">Registration</a>'
+    site = {org: "<p>KSBMR 2027</p>" + menu, org + "registration/registration.php": "<p>Log in to register</p>" + menu,
+            org + "registration/index.php": menu + '<a href="/registration/how.php?lang=KOR">\uad6d\ub0b4\ub4f1\ub85d</a>'
+                                                   '<a href="/registration/how.php?lang=ENG">International</a>',
+            org + "registration/how.php?lang=ENG": """<p>KSBMR 2027</p><table><tr><th>Category</th><th>Pre-registration (by April 30, 2027)</th>
+            <th>On-site registration</th></tr><tr><td>Professor</td><td>USD 150</td><td>USD 180</td></tr></table>"""}
+    _r, out = ese_detail(monkeypatch, f'<p>KSBMR 2027</p><a href="{org}">Find out more</a>', "KSBMR 2027", "2027-05-27", "2027-05-29", None, site)
+    assert rows(out["pricing_tiers"]) == [("Professor \u00b7 Pre-registration", 150.0, "USD", "2027-04-30"),
+                                          ("Professor \u00b7 On-site registration", 180.0, "USD", None)]
+
+
 def test_ese_banner_place():
     got = ese_hormones.banner_place("The 39th Annual Meeting (KSBMR 2027) May 27\u201329, 2027 | Grand Walkerhill Seoul, Korea")
     assert got == {"event_format": "in_person", "venue_name": "Grand Walkerhill Seoul", "city": "Seoul", "region": "South Korea"}

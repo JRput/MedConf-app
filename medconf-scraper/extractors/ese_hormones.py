@@ -331,6 +331,9 @@ class EseHormonesExtractor(BaseExtractor):
         if re.search(r"(?i)\bEACCME\b", body_text):
             out["cpd_accredited"] = True
         out.update(abstract_fields(lines, shell.get("start_date")))
+        opens = next((l for l in lines if _CALL_OPENS_RE.search(l)), None)
+        if opens and out.get("abstract_open") is False:
+            event_site.give_evidence(out, url, "own_page", opens)
         if out.get("abstract_deadline"):
             said = next((i for i, l in enumerate(lines) if re.match(r"(?i)submit your (?:abstract|case)", l)), None)
             if said is not None:
@@ -415,11 +418,17 @@ class EseHormonesExtractor(BaseExtractor):
         pages = [(site, home)]
         read = event_site.read_pages(pages, start) if str(start.year) in " ".join(event_site.page_lines(home)) else None
         if read is None or not read.tiers:
-            for link in event_site.registration_links(home, site)[:event_site.MAX_PAGES]:
-                page = self._get(link)
-                read = event_site.read_pages([(link, page)], start) if page else read
+            links = event_site.registration_links(home, site)
+            for n in range(event_site.MAX_PAGES):
+                if n >= len(links):
+                    break
+                page = self._get(links[n])
+                read = event_site.read_pages([(links[n], page)], start) if page else read
                 if read and read.state != event_site.NONE:
                     break
+                # a "How to register" page may only ask who you are (KSBMR: "International" -> the fee table): its links go next
+                more = [u for u in event_site.registration_links(page or "", links[n]) if u not in links and u.rstrip("/") != site.rstrip("/")]
+                links[n + 1:n + 1] = more
         if read:
             event_site.own_verdict(self, read)
         if read and read.tiers:
