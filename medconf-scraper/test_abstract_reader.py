@@ -237,5 +237,12 @@ def test_closed_main_call_with_a_late_breaking_window_is_held():
 
 
 def test_course_application_page_is_not_an_abstract_call():
-    r = _listed("Online application procedure", "OPEN", "1 December 2026", "CLOSE", "1 February 2027", url="https://ab.org/mccr2027/application-submission/")
+    r = _listed("Online application procedure", "OPEN", "1 December 2026", "CLOSE", "1 February 2027", name="Application submission",
+                url="https://ab.org/mccr2027/application-submission/")
+    assert r.deadline is None
+
+
+def test_volunteering_as_a_moderator_is_not_the_abstract_call():
+    html = "<title>Abstracts</title><h1>Abstracts</h1><h3>Volunteer for ARVO 2027 - Session Moderator</h3><p>Share your expertise.</p><a>Submit by Jan. 8, 2027</a>"
+    r = R.read_abstracts({"conference_name": "ARVO Annual Meeting 2027", "start_date": "2027-05-02"}, [R.Page("https://arvo.org/abstracts", html)], TODAY)
     assert r.deadline is None

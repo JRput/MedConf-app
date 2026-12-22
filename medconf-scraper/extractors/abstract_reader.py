@@ -89,7 +89,7 @@ _SUBJECT = re.compile(r"\babstracts?\b|\bcalls?\s+for\s+(?:papers|posters|contri
                       r"\b(?:posters?|papers?|case\s+reports?|e-?posters?)\s+(?:submissions?|competition|deadline)|"
                       r"\bsubmi(?:t|ssion|ssions|tted|tting)\b[^.]{0,60}\b(?:posters?|papers?|case\s+reports?|research)\b", re.I)
 _LATE = re.compile(r"\blate[\s-]*break|\bLBAs?\b|\blate\s+abstracts?\b|\bhot[\s-]*topics?\b|\bhotline\b|\bsecond\s+(?:round|call)\b", re.I)
-_SIDE = re.compile(r"\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
+_SIDE = re.compile(r"\bvolunteer|\bmoderators?\b|\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
                    r"\bproposals?\b|\bcourse\s+(?:proposals?|submissions?)|\bvideos?\b|\bawards?\b|\bprizes?\b|\bgrants?\b|"
                    r"\bbursar(?:y|ies)\b|\bfellowships?\b|\bscholarships?\b|\bspecial\s+interest\b|\bsub-?committees?\b|"
                    r"\bpre-?courses?\b|\bspeakers?\b|\bfaculty\b|\breviewers?\b|\bexhibit|\bsponsor", re.I)
@@ -486,8 +486,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
     # a page about the late-breaking call only
     page_late = bool(_LATE.search(title) or _LATE.search(re.sub(r"[-_]", " ", _path(page.url).split("/")[-1])))
     # "/application-submission/": a place on a course, not an abstract
-    page_course = bool(re.search(r"\bapplications?\b", re.sub(r"[-_]", " ", _path(page.url)), re.I)) and not _SUBJECT.search(title) \
-        and not any(re.search(r"\babstracts?\b", x, re.I) for x in lines)
+    page_course = bool(re.search(r"\bapplications?\b", re.sub(r"[-_]", " ", _path(page.url)), re.I)) \
+        and not any(re.search(r"\babstracts?\b", x, re.I) for x in (title, *lines))
     out: List[DateMention] = []
     heading = topic = ""
     for i, line in enumerate(lines):
