@@ -91,6 +91,11 @@ export function isGenericAbstractNote(note: string | null | undefined): boolean 
   return GENERIC_ABSTRACT_NOTES.includes(n) || GENERIC_NOTE_SHAPES.some((re) => re.test(n))
 }
 
+/** The scraper's own "<kind> \u2014 closed" note ("Abstract submission \u2014 closed"): the page says the call is over, without a date. */
+export function isClosedAbstractNote(note: string | null | undefined): boolean {
+  return !!note && /^[a-z' ]{3,40}\s*[\u2014\u2013:-]\s*closed$/.test(normaliseNote(note))
+}
+
 /** Local calendar date as YYYY-MM-DD. */
 export function localTodayIso(now: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0')
@@ -146,6 +151,18 @@ export function abstractStatus(input: AbstractInput, today: string = localTodayI
         hint: null,
       }
     }
+    if (isClosedAbstractNote(note)) {
+      return {
+        ...base,
+        kind: 'closed',
+        word: 'Closed',
+        deadlineLine: null,
+        pill: closedPill(),
+        hint: null,
+        // "Poster submissions — closed" still says which call; "Abstract submission — closed" only repeats the state
+        noteIsGeneric: /^abstract submissions?\b/.test(normaliseNote(note)),
+      }
+    }
     return {
       ...base,
       kind: 'call-listed',
@@ -188,7 +205,7 @@ export function abstractStatus(input: AbstractInput, today: string = localTodayI
   }
 }
 
-/** The note, unless it adds nothing next to a state that already shows a dated line. */
+/** The note, unless it adds nothing next to a state that already shows a dated line or says "Closed". */
 export function informativeNote(s: AbstractStatus): string | null {
   if (!s.note) return null
   const dated = s.kind === 'open-dated' || s.kind === 'closed' || s.kind === 'dated-unconfirmed'
