@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { parseSourceHealth } from '@/lib/admin/source-health'
+import { RESTRICTED_SOURCES } from '@/lib/admin/restricted-sources'
 
 const h = vi.hoisted(() => ({
   isAdmin: null as boolean | null,
@@ -58,6 +59,10 @@ describe('/admin/sources page gate and states', () => {
     const html = renderToStaticMarkup(<SourceHealthPage />)
     expect(html).toContain('role="alert"')
     expect(html).toContain('not available yet')
+  })
+
+  it('admin: offers the list of sites that do not allow automated readers', () => {
+    expect(renderToStaticMarkup(<SourceHealthPage />)).toContain(`Not allowed (${RESTRICTED_SOURCES.length})`)
   })
 
   it('admin: empty state', () => {
