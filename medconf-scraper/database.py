@@ -318,6 +318,63 @@ def tool_context(name: str, source_id: Any = None, **kw) -> "data_contract.Contr
     return data_contract.ContractContext(source_id=source_id, writer=f"tool:{name}", **kw)
 
 
+# The abstract columns have ONE writer since Dec 2026: abstract_nightly.py, through write_abstract_fields() below. Whatever a
+# source's own reader or the remediator says about abstracts is dropped here. Exempt: community entries (what the contributor
+# typed) and owner tools (ctx writer 'tool:...').
+ABSTRACT_FIELDS = ("abstract_open", "abstract_deadline", "abstract_deadline_note")
+_ABSTRACT_COLUMNS = ABSTRACT_FIELDS + ("abstract_evidence_url", "abstract_evidence_identity")
+COMMUNITY_SOURCE = 1000
+
+
+def _abstracts_reserved(ctx, *hints, conference_id: Optional[int] = None) -> bool:
+    """True when this writer may not touch the abstract columns of this row."""
+    if str(getattr(ctx, "writer", "") or "").startswith("tool:"):
+        return False
+    sid = next((h["source_id"] for h in hints if isinstance(h, dict) and h.get("source_id") is not None), getattr(ctx, "source_id", None))
+    if sid is None and conference_id is not None:
+        sid = _source_id_of(conference_id)
+    return str(sid) != str(COMMUNITY_SOURCE)
+
+
+def _drop_abstracts(data: Dict[str, Any], ctx, *hints, conference_id: Optional[int] = None) -> None:
+    if any(k in data for k in _ABSTRACT_COLUMNS) and _abstracts_reserved(ctx, data, *hints, conference_id=conference_id):
+        for k in _ABSTRACT_COLUMNS:
+            data.pop(k, None)
+
+
+def write_abstract_fields(conference_id: int, new: Dict[str, Any], expected: Dict[str, Any], *, line: str = "", url: str = "") -> bool:
+    """THE writer of an event's abstract status / deadline / note (abstract_nightly.py). `expected`: the three columns as read;
+    the row is written only while they still hold. Every stored value that is replaced or emptied is copied to data_quarantine
+    first (no copy -> no write). True only if the write landed."""
+    new = {k: new.get(k) or None for k in ABSTRACT_FIELDS}
+    new["abstract_open"] = bool(new["abstract_open"])
+    ex = _read_conference(conference_id)
+    if ex is None or ex.get("archived"):
+        return False
+    old = {k: ex.get(k) for k in ABSTRACT_FIELDS}
+    if any((old[k] or None) != (expected.get(k) or None) for k in ABSTRACT_FIELDS):
+        return False                                   # somebody changed it since it was read
+    changed = [k for k in ABSTRACT_FIELDS if (old[k] or None) != (new[k] or None)]
+    if not changed:
+        return False
+    sid = ex.get("source_id")
+    ctx = data_contract.ContractContext(source_id=sid, writer="abstract_reader")
+    quarantine.require(supabase)
+    copies = [_qrow(ctx, sid, "conferences", "replaced" if new[k] not in (None, "") else "nulled", row_id=conference_id,
+                    conference_id=conference_id, field=k, old=old[k], new={"proposed": new[k], "written": new[k]})
+              for k in changed if old[k] not in (None, "")]
+    quarantine.record(supabase, copies)
+    evidence = dict(ex.get("field_evidence") or {})
+    evidence.pop("abstract_deadline", None)
+    if new["abstract_deadline"]:
+        evidence["abstract_deadline"] = {"text": (line or "")[:300], "url": url, "identity": "strong", "method": "abstract_reader",
+                                         "at": london_today()}
+    row = {**new, "abstract_evidence_url": url or None, "abstract_evidence_identity": None, "field_evidence": evidence,
+           "updated_at": datetime.utcnow().isoformat()}
+    row.pop("description", None)
+    return bool(_apply_cas(supabase.table("conferences").update(row).eq("id", conference_id), old).execute().data)
+
+
 def _apply_cas(q, expected: Optional[Dict[str, Any]]):
     """Condition a query on the values that were read (None -> IS NULL; a bool is sent as PostgREST text)."""
     for col, v in (expected or {}).items():
@@ -403,6 +460,12 @@ def _judge_conference(patch: Dict[str, Any], existing: Optional[Dict[str, Any]],
     now - they are recorded right before the staged write lands, or become the held entries; every other copy (a refused
     proposal, a stored value that stays) is recorded now as before."""
     verdict = data_contract.check_conference(patch, existing, ctx)
+    if _abstracts_reserved(ctx, existing, patch):       # judged by abstract_nightly.py, not by tonight's page corpus
+        for k in _ABSTRACT_COLUMNS:
+            verdict.row.pop(k, None)
+            verdict.evidence.pop(k, None)
+        verdict.rejections[:] = [r for r in verdict.rejections if r.field not in _ABSTRACT_COLUMNS]
+        verdict.flags[:] = [r for r in verdict.flags if r.field not in _ABSTRACT_COLUMNS]
     _note_conference_rejections(ctx, source_id, label, verdict, only_fields)
     rows = _conference_quarantine_rows(ctx, source_id, conference_id, existing, verdict, only_fields)
     if defer is not None:
@@ -522,6 +585,7 @@ def insert_conference(data: Dict[str, Any], ctx=None) -> Optional[int]:
     data_contract.check_conference; the verdict row is what is stored; rejected values are copied to data_quarantine first.
     Returns None when the contract rejects the whole row (logged + counted). OFF: `ctx` is ignored, behaviour as before."""
     label = f"new {str(data.get('conference_name', ''))[:40]!r}"
+    _drop_abstracts(data, ctx)
     on, source_id = _contract_on_for(None, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     _guard_organiser_name(data)
@@ -748,6 +812,7 @@ def update_conference(conference_id: int, data: Dict[str, Any], ctx=None, existi
     holds changes only) - their kept-unconfirmed flags are cleared unless this write flags them again."""
     if _owner_change_refused(conference_id, data, existing, "update_conference"):
         return
+    _drop_abstracts(data, ctx, existing, conference_id=conference_id)
     on, source_id = _contract_on_for(conference_id, existing, data, ctx=ctx)
     data.pop("_desc_blanked", None)
     _drop_venue_address_if_missing(data)
@@ -3038,6 +3103,8 @@ def remediator_patch(conference_id: int, field: str, value: Any, expected: Any, 
     if field == "description":
         logger.warning(f"remediator: description patch refused for {conference_id} (only the description writer publishes)")
         return False
+    if field == "abstract_status" and _abstracts_reserved(ctx, existing, conference_id=conference_id):
+        return False
     prefix = _REMEDIATOR_PROVENANCE_FIELDS.get(field)
     cols = dict(evidence_cols or {})
     if prefix is not None:
@@ -3320,6 +3387,10 @@ def patch_conference(conference_id: int, patch: Dict[str, Any], *, expected: Opt
         if not patch:
             return False
     if _owner_change_refused(conference_id, patch, existing, "patch_conference"):
+        return False
+    had = bool(patch)
+    _drop_abstracts(patch, ctx, existing, conference_id=conference_id)
+    if had and not patch:
         return False
     on, source_id = _contract_on_for(conference_id, existing, ctx=ctx)
     if not on:

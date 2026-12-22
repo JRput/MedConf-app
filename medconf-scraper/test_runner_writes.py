@@ -255,6 +255,7 @@ AB_VALUE = {"abstract_open": True, "abstract_deadline": "2027-01-31",
 
 
 def test_abstract_status_not_overwritten_when_note_changes(monkeypatch, caplog):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     sb = _sb(abstract_open=True, abstract_deadline=None, abstract_deadline_note=PLACEHOLDER)
 
     def fixer(row, page_text, llm_call):
@@ -271,6 +272,7 @@ def test_abstract_status_not_overwritten_when_note_changes(monkeypatch, caplog):
 
 
 def test_abstract_status_happy_path(monkeypatch):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     sb = _sb(abstract_open=True, abstract_deadline=None, abstract_deadline_note=PLACEHOLDER)
     applied = _run(monkeypatch, sb, ["abstract_status"],
                    fixers={"abstract_status": lambda row, t, llm: (AB_VALUE, "text")})
@@ -281,6 +283,7 @@ def test_abstract_status_happy_path(monkeypatch):
 
 
 def test_abstract_status_side_finding_not_overwritten(monkeypatch):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     sb = _sb(abstract_open=True, abstract_deadline=None, abstract_deadline_note=PLACEHOLDER)
 
     def explorer(**kw):
@@ -299,6 +302,7 @@ def test_abstract_status_side_finding_not_overwritten(monkeypatch):
 
 
 def test_abstract_status_side_finding_happy_path(monkeypatch):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     sb = _sb(abstract_open=True, abstract_deadline=None, abstract_deadline_note=PLACEHOLDER)
 
     def explorer(**kw):

@@ -309,6 +309,7 @@ def test_record_failure_drops_pattern_after_three(monkeypatch, tmp_path):
 
 # ----------------------------------------------------------- fixer order
 def test_fixer_order(monkeypatch):
+    monkeypatch.setattr("database._abstracts_reserved", lambda *a, **k: False)       # a community entry
     order = []
     mk = lambda n: (lambda row, t, llm, **kw: order.append(n) or (None, None))
     fx = {n: mk(n) for n in ("description", "cpd_points", "city", "venue_name",

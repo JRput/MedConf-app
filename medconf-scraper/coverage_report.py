@@ -370,6 +370,8 @@ def _drops(baseline: dict | None, current: dict, min_events: int | None, max_eve
         if not b or (min_events is not None and n < min_events) or (max_events is not None and n >= max_events):
             continue
         for m in METRICS:
+            if m == "abstracts_pct":      # most events have no call: fewer notes is no regression (abstract_nightly.py)
+                continue
             nv, bv = e.get(m), b.get(m)
             if nv is None or bv is None:
                 continue

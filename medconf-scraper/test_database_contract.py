@@ -328,7 +328,7 @@ def test_remediator_patch_refusals(monkeypatch, caplog):
 
 
 def test_remediator_patch_abstract_status_cas(monkeypatch):
-    row = conf_row(abstract_open=None, abstract_deadline=None, abstract_deadline_note=None)
+    row = conf_row(source_id=1000, abstract_open=None, abstract_deadline=None, abstract_deadline_note=None)      # community entry
     sb = install(monkeypatch, conferences=[row])
     ev = {"abstract_evidence_url": URL, "abstract_evidence_identity": "own_page"}
     ok = database.remediator_patch(1, "abstract_status", {"abstract_open": True, "abstract_deadline": "2027-01-15"}, row, None, evidence_cols=ev)

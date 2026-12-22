@@ -52,8 +52,8 @@ class BaseExtractor(ABC):
     `FORBIDDEN_HOSTS` (default ()): hosts the pipeline must never fetch for this
     source, e.g. a subsite whose terms bar scraping. Matching rule: a URL's host is
     forbidden when it equals an entry or ends with "." + entry (host suffix on a
-    label boundary, case-insensitive). Currently enforced for the call-for-papers
-    link followed by llm_agent._ensure_submission_info.
+    label boundary, case-insensitive). Enforced by the
+    abstract reader (abstract_nightly.py) and the description reader.
 
     `SPECIALTY_V2` (default False): opt this source into the v2 specialty classifier (specialty_classifier.SPECIALTY_RULES_V2:
     title-first, menu-proof body, life-support -> Emergency Medicine, ICM carve-out). The switch is per source because v2

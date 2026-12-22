@@ -107,7 +107,7 @@ def test_navigating_extractor_is_unchanged():
     merged = a.extract_detail_for_shell(SHELL)
     assert a.browser.navigated == [SHELL["booking_url"]]
     assert "_page_html" in merged
-    assert sorted(a.guarded) == ["_discover_missing", "_drop_nav_venue", "_ensure_submission_info"]
+    assert sorted(a.guarded) == ["_discover_missing", "_drop_nav_venue"]
 
 
 def test_scraper_judges_a_non_navigating_read_by_the_extractor_result_not_the_browser_counter(scrape_on):

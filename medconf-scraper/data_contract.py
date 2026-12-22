@@ -215,7 +215,7 @@ CPD_MAX_PER_DAY = 10            # owner default (brief F3 "configurable")
 SITEWIDE_DEADLINE_MIN = 5       # brief F3: the same abstract deadline on >= 5 events of one source
 WINDOW_YEARS_BACK = 1           # brief F3: event within -1 ... +4 years of today
 WINDOW_YEARS_AHEAD = 4
-WRITERS = ("scraper", "remediator", "refresh", "description_writer")
+WRITERS = ("scraper", "remediator", "refresh", "description_writer", "abstract_reader")
 ENV_SWITCH = "DATA_CONTRACT_SOURCES"
 NO_VALUE_POLICIES = frozenset({"none", "not_published", "never"})
 EVIDENCE_FIELDS = ("venue_name", "venue_address", "city", "abstract_deadline", "cpd_points")   # VP2: venue_address like the venue

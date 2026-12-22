@@ -213,10 +213,6 @@ def test_ese_fee_lines_and_early_bird_is_no_abstract_deadline(monkeypatch):
         ("ESE Member \u00b7 Early bird", 145.0, "EUR", "2027-01-04"), ("Non-Member \u00b7 Early bird", 210.0, "EUR", "2027-01-04"),
         ("ESE Member \u00b7 After early bird", 210.0, "EUR", None), ("Non-Member \u00b7 After early bird", 265.0, "EUR", None)]
     assert not out.get("abstract_deadline") and reader.OWN_ABSTRACT_VERDICT
-    agent = SimpleNamespace(extractor=reader, browser=SimpleNamespace(get_page_text=lambda: pytest.fail("the page must not be classified")))
-    merged = dict(out)
-    llm_agent.AgentLoop._ensure_submission_info(agent, merged, "https://x")
-    assert not merged.get("abstract_deadline")
 
 
 def test_ese_course_on_the_organisers_site(monkeypatch):
