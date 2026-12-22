@@ -1,0 +1,711 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+        <script src="https://mmcdnjs.stream-up.eu/fullcalendar-scheduler-6.1.17/dist/index.global.min.js"/></script>
+        
+        <meta name="robots" content="index,follow">
+            <title>ERS Respiratory Channel</title>
+        <meta name="description" content="">
+    		<!-- FB Share (Google also) -->
+		<meta property="og:title" content="ERS Respiratory Channel" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content="\\channel.ersnet.org/container-detail-media-viewer.php?id=177934&cont=115001" />
+					<meta property="og:image" content="1_l_1650038741_1-redactor-1565166454-logo-backoffice.png" />
+			<link href="1_l_1650038741_1-redactor-1565166454-logo-backoffice.png" rel="image_src" />
+					<meta property="og:site_name" content="ERS Respiratory Channel" />
+
+
+        
+        <link rel="stylesheet" type="text/css"
+              href="https://mmcdnimg.stream-up.eu/DEFAULT/css/reset.min.css?v=1797256122">
+            <link rel="stylesheet" type="text/css"
+          href="https://mmcdnjs.stream-up.eu/jquery-ui/jquery-ui-themes-1.10.4/themes/flick/jquery-ui.css"/>
+    <script src="https://mmcdnjs.stream-up.eu/jquery/jquery-1.12.2.min.js"></script>
+<script src="https://mmcdnjs.stream-up.eu/jquery-ui/jquery-ui-1.10.4/ui/minified/jquery-ui.min.js"></script>
+
+
+<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/swfobject/swfobject.js"></script>
+
+<!-- Font awesome -->
+<!--<link href="https://cdnlive.stream-up.eu/k4econgress-static-assets/fontawesome-pro-6.4.2-web/css/all.min.css" rel="stylesheet"> -->
+    <script src="https://kit.fontawesome.com/7ca21305c9.js" crossorigin="anonymous"></script>
+
+<!-- Add fancyBox -->
+<!-- http://fancyapps.com/fancybox/ -->
+<link rel="stylesheet" href="https://mmcdnjs.stream-up.eu/jquery.fancybox/jquery.fancybox.css" type="text/css"
+      media="screen"/>
+<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/jquery.fancybox/jquery.fancybox.pack.js"></script>
+<!-- End Add fancyBox -->
+
+<!-- Add textExpander (readMore) -->
+<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/jquery.expander/jquery.expander.min.js"></script>
+<!-- End Add textExpander -->
+
+<!-- Add imgCrop (new)-->
+<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/jquery.imgLiquid/js/imgLiquid.js"></script>
+<!-- End Add imgCrop -->
+
+<!-- Add SelectMultiselect -->
+<!--<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/jquery.multiselect/jquery.multiselect.min.js"></script>-->
+<!-- End SelectMultiselect -->
+
+<!-- Add jEditable plugin  -->
+<!-- End jEditable -->
+
+<!-- Add js-cookie Plugin -->
+<!-- https://github.com/js-cookie/js-cookie -->
+<script type="application/javascript" src="https://mmcdnjs.stream-up.eu/js-cookie/src/js.cookie.js"></script>
+<!-- End js-cookie Plugin-->
+
+
+<script type="text/javascript"
+        src="https://mmcdnjs.stream-up.eu/fonctions_player_videojs5.min.js?v=1797256122"></script>
+<script type="text/javascript"
+        src="https://mmcdnjs.stream-up.eu/fonctions.js?v=1797256122"></script>
+
+    <!-- Infinite scroll -->
+    <script type="text/javascript"
+            src="https://mmcdnjs.stream-up.eu/infinite-scroll-master/jquery.infinitescroll.min.js"></script>
+    <script>
+    let socketActivated = 0;
+
+    let ModuleHelper = {
+        moduleStatuses: {
+    "media_library": true,
+    "live_events": true,
+    "networking": true,
+    "sponsoring_tools": true,
+    "posters": true
+},
+        isModuleEnabled: function(...moduleNames) {
+            return moduleNames.some(module => this.moduleStatuses[module] === true);
+        },
+        isMediaLibraryEnabled: function() {
+            return this.isModuleEnabled("media_library");
+        },
+        isLiveEventsEnabled: function() {
+            return this.isModuleEnabled("live_events");
+        },
+        isNetworkingEnabled: function() {
+            return this.isModuleEnabled("networking");
+        },
+        isSponsoringToolsEnabled: function() {
+            return this.isModuleEnabled("sponsoring_tools");
+        },
+        isPostersEnabled: function() {
+            return this.isModuleEnabled("posters");
+        }
+    };
+</script>
+
+    <script>
+        socketActivated = 1;
+    </script>
+    
+    <script>
+        var adblockPasActive = 0;
+    </script>
+    <!--<script src="https://mmcdnjs.stream-up.eu/advertisement.js?nocache=2" type="text/javascript"></script>-->
+    <script>
+
+        /*Cookies*/
+        function cookieWrite(nom, valeur, expires) {
+            document.cookie = nom + "=" + escape(valeur) +
+                ((expires == null) ? "" : ("; expires=" + expires.toGMTString())) + "; path=/";
+        }
+
+        function cookieArgs(offset) {
+            var endstr = document.cookie.indexOf(";", offset);
+            if (endstr == -1) endstr = document.cookie.length;
+            return unescape(document.cookie.substring(offset, endstr));
+        }
+
+        function cookieRead(nom) {
+            var arg = nom + "=";
+            var alen = arg.length;
+            var clen = document.cookie.length;
+            var i = 0;
+            while (i < clen) {
+                var j = i + alen;
+                if (document.cookie.substring(i, j) == arg)
+                    return cookieArgs(j);
+                i = document.cookie.indexOf(" ", i) + 1;
+                if (i == 0) break;
+            }
+            return null;
+        }
+
+        function headerPostItStop() {
+            var ladate = new Date(2027, 0o7, 10);
+            cookieWrite('headerpostithide', 1, ladate);
+            $('#headerPostItBar').fadeOut();
+        }
+    </script>
+        <link href="https://mmcdnjs.stream-up.eu/select2/css/select2.min.css" rel="stylesheet"/>
+    <script type="text/javascript" src="https://mmcdnjs.stream-up.eu/select2/js/select2.full.min.js"></script>
+    <script type="text/javascript" charset="UTF-8" src="https://mmcdnjs.stream-up.eu/select2/js/i18n/fr.js"></script>
+
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            
+
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
+            integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.min.js"></script>
+    <script type="text/javascript">
+        let textAlert = ""
+    </script>
+            <link rel="stylesheet" type="text/css"
+              href="https://mmcdnjs.stream-up.eu/bootstrap-select/dist/css/bootstrap-select.min.css">
+        <script src="https://mmcdnjs.stream-up.eu/bootstrap-select/dist/js/bootstrap-select.min.js"></script>
+        <script>
+            // https://developer.snapappointments.com/bootstrap-select/
+            // Override default constructor
+            $.fn.selectpicker.Constructor.DEFAULTS.style = '';
+            $.fn.selectpicker.Constructor.DEFAULTS.styleBase = 'form-control form-control-sm';
+            $.fn.selectpicker.Constructor.BootstrapVersion = '4';
+        </script>
+                    <script type="text/javascript"
+                    src="https://mmcdnjs.stream-up.eu/js_include/fo_navbar.js?v=1797256122"></script>
+                        <script type="text/javascript"
+                    src="https://mmcdnjs.stream-up.eu/js_include/fo_popup_detail.js?v=1797256122"></script>
+                        <script type="text/javascript"
+                    src="https://mmcdnjs.stream-up.eu/js_include/bo_analytics.js?v=1797256122"></script>
+                        <script type="text/javascript"
+                    src="https://mmcdnjs.stream-up.eu/js_include/fo_sidebar_menu_left.js?v=1797256122"></script>
+                        <script type="text/javascript"
+                    src="https://mmcdnjs.stream-up.eu/js_include/fo_networking_modale_user.js?v=1797256122"></script>
+            
+    <!-- add Select2 -->
+    <script type="text/javascript"
+            src="https://mmcdnjs.stream-up.eu/select2/select2.min.js"></script>
+    <link rel="stylesheet" type="text/css"
+          href="https://mmcdnjs.stream-up.eu/select2/select2.min.css"/>
+
+
+
+
+
+<script type="text/javascript">
+    var commonCurLangId = '2';
+    //var commonSessionId = '&';
+    var commonSessionId = '&PHPSESSID=424ff9b1981b208de81fd0a69862941c';
+    var commonLicenceId = '98';
+    var commonNetworkingMode = '0'; //0 => disable, 1 => chat, 2 => messenger
+</script>
+
+
+
+
+
+
+<script type="text/javascript" src="https://mmcdnjs.stream-up.eu/tabUtils/tabUtils.js"></script>
+<script>
+    TabUtils.OnBroadcastMessage("broadcastAlert", function (eventDataString) {
+        if (confirm(eventDataString)) {
+            top.location.reload();
+        }
+    });
+
+</script>
+        <link rel="stylesheet" type="text/css"
+              href="https://mmcdnimg.stream-up.eu/DEFAULT/css/style.min.css?v=1797256122">
+        <link rel="stylesheet" type="text/css"
+              href="https://mmcdnimg.stream-up.eu/DEFAULT/css/econgress.css?v=1797256122">
+
+        <!-- CSS Template -->
+        <link rel="stylesheet" type="text/css" href="https://mmcdnimg.stream-up.eu/DEFAULT/css/article-editor-content-reset.min.css?v=1797256122"/>
+                    <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/mediamanager_ers/css/style.css?v=1797256122"/>
+                <!-- Header asset list !-->
+                <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/DEFAULT/css/channel-home.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/mediamanager_ers/css/channel-home.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/DEFAULT/css/sidebar.min.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/DEFAULT/css/fonts.min.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/mediamanager_ers/css/fonts.min.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/DEFAULT/css/navbar.min.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/mediamanager_ers/css/navbar.min.css?v=1797256122">
+                        <link rel="stylesheet" type="text/css"
+                  href="https://mmcdnimg.stream-up.eu/DEFAULT/css/wysiwyg.min.css?v=1797256122">
+                    <link href='//fonts.googleapis.com/css?family=Roboto:100,300,700,100italic,300italic,700italic' rel='stylesheet'
+              type='text/css'>
+
+                        
+                    <link rel="stylesheet" type="text/css" href="https://mmcdnimg.stream-up.eu/mediamanager_ers/css/spe.min.css?v=1797256122">
+                <style type="text/css">#question-response-button{margin-bottom:10px;display:block;}.slider-holder .more-info{background:darkblue;}#arrowchat_popout_user_cr-2_convo .arrowchat_popout_input_container.arrowchat_no_file_upload{visibility:hidden;}.backoffice #advanced-slider-pictogram-section .logo_vignette{background-color: #000000;max-width: 100px;}#home-page-section{width: 100%!important;}.carousel-link-blocks-item, .channel-blocks-item, .media-page-blocks-item{filter:saturate(100%);}.carousel-link-blocks-item a:hover{filter:saturate(100%)!important;}.backoffice .containerSelectArea{height:300px;}::-webkit-scrollbar{width: 5px;}::-webkit-scrollbar-track{background: #888;}::-webkit-scrollbar-thumb{background: #f1f1f1;}::-webkit-scrollbar-thumb:hover{background: #555;}.slick-track{margin-left:0px;}.channel-home__case-reports .case-reports__banner-content{max-width:1240px!important;}.ers_button__white .ers_button__white__label{cursor:pointer!important;margin-bottom:0;}.channel-home__icon-color{cursor:pointer;}.guideline-content__holder .guidelines__container-text-holder, .guideline-content__holder .load-more-holder{display:none;}#navbar-dropdown-menu-myagenda{display:none!important;}#navbar-dropdown-menu-profile{display:none !important;}.ers-home-carousel a:hover{text-decoration:none;}.video-js .vjs-big-play-button{left:52%!important;}.link-carousel-holder.link-carousel-blocks-display-list .row.ers-carousel-link{/*Margin-left:0px;Margin-right: 0px;*/}.snippet-block.snippet-banner-blue .container-detail__watch-live-banner, .snippet-block.snippet-banner-blue .container-detail__register-now-banner{height:100%;padding-bottom:10px;padding-top:10px;}.container-detail__register-now-banner .container-detail__register-now-banner__btn, .container-detail__register-now-banner .container-detail__register-now-banner__btn,  .container-detail__watch-live-banner .container-detail__watch-live-banner__btn{font-size:11px!important;padding:4px 14px 4px 14px !important;}.intervention-row-details:not(:has(.intervention-row-details_body)) .replay-congress__session-link {/* remove link on program list if no media available */pointer-events: none;}.intervention-row-details:not(:has(p.ers_font_14_20.mr-3)) .replay-congress__session-link {/* remove link on program list if no media available */pointer-events: none;}.ers-white-theme .wysiwyg-v2-edited a{text-decoration:underline;}#ubiquity-timeline .ubiquity-timeline-element.type-chat{background-color:#d5deff!important;}.fancybox-opened div.sidebar-titre{color:#000000;font-size:25px;font-weight:bold;}.fancybox-opened .ui-state-default{background:#0F589A!important;color:white;font-family:'Avenir Next';text-transform:uppercase;} .fancybox-opened h3{color:#000000!important;font-size:15px;font-weight:bold!important;}a.modal-sessions-interventions-group_btn-see-abstract, a.modal-sessions-interventions-group_btn-see-abstract:visited{color:#0F589A!important;font-size:16px;}.modal-session-faculties, .modal-session-faculties > span{float:left;}#modal-user-profile div .speaker-list-info-category-congress-type{color:#ffffff!important;}.vote-room.js-vote-room{background-color:#ffffff;}.vote-room.js-vote-room button{letter-spacing: 0em;text-transform: none;}.speaker-list-info-category-congress-detail-session-line .fas.fa-stop{display:none;}#programme-advanced-search-header #programmeExportPdfBtn{display:none;}.io-header, .io-footer{background-color:#0F589A!important;}.program-session-card-reference{display: none!important;}#modalSessionsInfos .modal-session-name > h3 > span{display:none!important;}.wysiwyg-v2-edited table tr td:first-child{background-color: #f6f6f6;vertical-align: top;}.wysiwyg-v2-edited .accordion .card{  padding: 0;  background-color: #F6F6F6;}.wysiwyg-v2-edited .accordion .card-header{  padding: 0.95rem 1.25rem;}.wysiwyg-v2-edited .accordion .card-header a.card-title{  display: flex;  align-items: center;  justify-content: space-between;  margin-bottom: 0;}.wysiwyg-v2-edited .accordion .card-header a.card-title::after{  font-family: 'FontAwesome';    content: "\f078";  margin-left: 12px;}.wysiwyg-v2-edited .accordion .card-header.collapsed a.card-title::after{  font-family: 'FontAwesome';  content: "\f077";  margin-left: 12px; }.wysiwyg-v2-edited .accordion .card-title{text-decoration: none;}.replay-congress__session-holder .session-row-details a.replay-congress__session-link{display:inline-flex!important;}.add-to-agenda, .link-agenda-click-side-panel{color:#020265!important;}.modal-sessions-interventions-group_btn-see-abstract{/*display:none!important;*/}#link-to-prg-sidepanel{/*visibility:hidden!important;*/}form[name=channel-sync-program-form] #programK4Synchro{display:none;}#modal-agenda{display:none!important;}.add-to-agenda{display:none!important;}.download-ics{display:none!important;}.livePanelSessionSessionInfo{color:#020265!important;}.replay-congress__banners-desktop h1, .replay-congress__banners-desktop h2{font-weight:normal;font-family:"Avenir", Roboto, Arial, serif;}.wysiwyg-v2-edited .replay-congress__banners-desktop h1{font-size:40px;}.vdo_viewer_text p{padding:10px;color:#000000!important;}.vdo_viewer_text h2{padding-left:10px;padding-right:10px;color:#000000!important;}.vdo_viewer_text{background-color:#ffffff!important;color:#000000!important;min-height:100vh;}.js-add-faculty-bookmark{display:none!important;}.modal-title{color:#000000!important;}#agenda-calendar .agenda__content-holder{min-height:400px;}#agenda-calendar .agenda-export-pdf{display:none;}.sm-event-replay h1.ers__black{display:none!important;}#container-list-advanced-search-button{display:none!important;}.vdo_viewer_text h3{background-color:#ffffff!important;height:0.5rem;}a.btn-back-to-event{font-size:1em;}.vdo_viewer_text div.wysiwyg-v2-edited{color:#000000;padding:10px;}#mediaTab{margin-left:0px;}.cme-online-specific-tagtype{font-size: x-small;padding: 2px 3px 2px 4px;height: 20px;}.cme-online-specific-tagtype{font-size: x-small;padding: 2px 3px 2px 4px;height: 20px;}.vdo_viewer_text > h2{padding-top: 20px;}.vdo_viewer_text > h2:empty{padding-top:0px;}.ers-input-group label input, #userLoginForm input{color:#b3b3b3!important;}.programme-text-intro .wysiwyg-v2-edited *{font-size: revert;}.programme-text-intro > .wysiwyg-v2-edited *{font-size: revert;}.vdo_viewer_text strong, .vdo_viewer_text strong{color:#000000!important;}.disable-arrow{cursor: default;}.vdo_viewer_cme_text .wysiwyg-v2-edited a{color:var(--ers-black100-color) !important;text-decoration: underline;}.ers-button-multiple .ers-button-ajust{display:block; width:205px; font-weight: bold !important; font-size: 16px  !important;}.programme-session-card[data-cat="262"][data-session-reference="16"],  .programme-session-card[data-cat="262"][data-session-reference="15"], .programme-session-card[data-cat="262"][data-session-reference="14"],  .programme-session-card[data-cat="262"][data-session-reference="13"]{width:70px!important;}.programme-session-card[data-cat="262"][data-session-reference="15"]{Margin-left:76px!important;margin-top:-136px!important;}.programme-session-card[data-cat="262"][data-session-reference="14"]{margin-left:150px!important;margin-top:-272px!important;}.programme-session-card[data-cat="262"][data-session-reference="13"]{margin-top:-407px!important;margin-left:225px!important;}.programme-session-card[data-cat="262"][data-session-reference="16"],  .programme-session-card[data-cat="262"][data-session-reference="15"], .programme-session-card[data-cat="262"][data-session-reference="14"],  .programme-session-card[data-cat="262"][data-session-reference="13"]{font-size:14px;line-height:100%;}.channel-home__load-more{color:white;}.channel-home__load-more{color:white;}#ubiquity-interactive-conteneur .btn.breakoutbtn{background-color:#ff6728!important;border:0;}.programme-session-card[data-cat="262"][data-session-reference="32"], .programme-session-card[data-cat="262"][data-session-reference="33"], .programme-session-card[data-cat="262"][data-session-reference="30"], .programme-session-card[data-cat="262"][data-session-reference="31"]{width:70px!important;}.programme-session-card[data-cat="262"][data-session-reference="30"]{margin-top:-407px !important;margin-left:225px!important;}.programme-session-card[data-cat="262"][data-session-reference="31"]{margin-left:150px!important;margin-top:-272px!important;}.programme-session-card[data-cat="262"][data-session-reference="33"]{Margin-left:76px!important;margin-top:-136px!important;}.programme-session-card[data-cat="262"][data-session-reference="32"], .programme-session-card[data-cat="262"][data-session-reference="33"], .programme-session-card[data-cat="262"][data-session-reference="30"], .programme-session-card[data-cat="262"][data-session-reference="31"]{font-size:14px;line-height:100%;}.ubiquity-room-name select{}#cme-advanced-search > div.cme-online-tag-types-selector.row > div:nth-child(2), #cme-advanced-search > div.cme-online-tag-types-selector.row > div:nth-child(3), #cme-advanced-search > div.cme-online-tag-types-selector.row > div:nth-child(4){}._hj-widget-container{display:none;}.fixed-height-page-banner{height: 310px;}body__global-search__search-results__headband__relevance{display:none;}.course-page-media-template .case-report-table{border-bottom: none;}.course-page-media-template .case-report-table{border-bottom: none;}.course-page-media-template .case-report-table{border-bottom: none;}.course-page-media-template .case-report-table{border-bottom: none;}.course-page-media-template .case-report-table{border-bottom: none;}.course-page-media-template .case-report-table .case-report-table-row:last-child .case-report-left-col-table, .course-page-media-template .case-report-table .case-report-table-row:last-child .case-report-right-col-table{    border-bottom: solid 1px var(--ers-cobalt-color);}#coursePageErsTemplate > #cmeWhiteBannerContainer > div > div.col-12.col-md-11.p-0 > h1{display:none;}div.timelineQuestion.pl-2.min-height.d-flex.align-items-center.align-self-center.flex-wrap.col-10.timelineElementContent > div > div > p > a{color: #ffffff !important;}.ubiquity-timeline-element{height: unset !important;}.programme-session-card[data-cat='334'][data-session-reference='20283'], .programme-session-card[data-cat='334'][data-session-reference='20277'], .programme-session-card[data-cat='334'][data-session-reference='20271'], .programme-session-card[data-cat='334'][data-session-reference='20280']{width:115px !important;}.programme-session-card[data-cat='334'][data-session-reference='20277'], .programme-session-card[data-cat='334'][data-session-reference='20280']{margin-left:118px !important;}.programme-session-card[data-cat="334"][data-session-reference="20282"], .programme-session-card[data-cat="334"][data-session-reference="20281"], .programme-session-card[data-cat="334"][data-session-reference="20279"], .programme-session-card[data-cat="334"][data-session-reference="20272"], .programme-session-card[data-cat="334"][data-session-reference="20278"]{width:45px !important;}.programme-session-card[data-cat='334'][data-session-reference='20281']{margin-left:49px !important;}.programme-session-card[data-cat='334'][data-session-reference='20279']{margin-left:96px !important;}.programme-session-card[data-cat='334'][data-session-reference='20272']{margin-left:143px !important;}.programme-session-card[data-cat='334'][data-session-reference='20278']{margin-left:190px !important;}.programme-session-card[data-cat='334'][data-session-reference='20282'] > div > p, .programme-session-card[data-cat='334'][data-session-reference='20281'] > div > p, .programme-session-card[data-cat='334'][data-session-reference='20279'] > div > p, .programme-session-card[data-cat='334'][data-session-reference='20272'] > div > p, .programme-session-card[data-cat='334'][data-session-reference='20278'] > div > p{display:none;}#zone-principale #fil-ariane-holder{display:none;}#navbar-sub-menu-8984 .navbar_sub-menu__title .navbar_sub-menu__text{margin-left:-10px;font-weight:700!important;}@media(max-width:575px){ .snippet-home-registration_img{display: block;width: 100%;max-width: 100%;height: auto;}.snippet-event-home-registration{width: 100%;max-width: 100%; box-sizing: border-box;}.snippet-event-home-registration > .d-flex{  max-width: 100% !important;}.banner-academy-thoracic-onc .article-snippet{    background-position: 55% 40% !important;    min-height: 200px !important;}}@media(min-width:992px){.banner-academy-thoracic-onc .article-snippet{  background: var(--image2) no-repeat !important;  background-size: cover !important;  background-position: center 45% !important;  min-height: 200px !important;}}@media(min-width:576px) and (max-width:767px){.banner-academy-thoracic-onc .article-snippet{    background-position: center 40% !important;    min-height: 250px !important;}}</style>
+            <link rel="apple-touch-icon" sizes="180x180" href="https://mmcdnfiles.stream-up.eu/98/service_logos/180-1673530625-favicon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://mmcdnfiles.stream-up.eu/98/service_logos/32-1673530625-favicon.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://mmcdnfiles.stream-up.eu/98/service_logos/16-1673530625-favicon.png">
+        </head>
+<body style="background-color:transparent;" class="frontoffice  ">
+    <input id="is-econgress-v2" type="hidden" name="is-econgress-v2" value="1" />
+    <!-- Require chat room functionality -->
+<style>
+    #cdn-error-box {
+        display: none;
+    }
+
+    #cdn-error-box .box-dialog {
+        max-width: 500px;
+        margin: 1.75rem auto;
+        background-color: #FFFFFF;
+    }
+
+    #cdn-error-box .box-content {
+        border: 1px solid rgba(0,0,0,.2);
+    }
+
+    #cdn-error-box .box-header {
+        padding: 1rem;
+        border-bottom: 1px solid rgba(0,0,0,.2);
+    }
+
+    #cdn-error-box .box-title {
+        color: #000000!important;
+        margin: 0;
+    }
+
+    #cdn-error-box .box-body {
+        padding: 1rem;
+    }
+
+    #cdn-error-box .box-body p {
+        color: #000000!important;
+        margin-top: 0;
+    }
+</style>
+
+<div id="cdn-error-box" tabindex="-1" aria-labelledby="cdnErrorModal" aria-hidden="true"
+     data-cdn-test-path="https://mmcdnimg.stream-up.eu/DEFAULT/images/test-cdn.png" data-nosnippet>
+    <div class="box-dialog">
+        <div class="box-content">
+            <div class="box-header">
+                <h4 class="box-title">
+                    CDN Connection Issue                </h4>
+            </div>
+            <div class="box-body ">
+                <p>It appears that your current network does not allow connection to the CDN (Content Delivery Network) required for this service to function properly.</p>
+                <p>To resolve this issue, please try the following actions :</p>
+                <p>&bull; <b>Contact your network administrator :</b>
+                    Inform them of this restriction so they can adjust the network settings accordingly.</p>
+                <p>&bull; <b>Use another network :</b>
+                    Try connecting from a different network, such as another Wi-Fi network or a mobile connection.</p>
+                <p>We apologize for the inconvenience and thank you for your understanding.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        localStorage.clear();
+        if (!localStorage.getItem('cdnTested')) {
+            testCdnImageLoading();
+        }
+    });
+
+    /**
+     * TEST CDN
+     */
+    function testCdnImageLoading() {
+        const cdnErrorModal = document.getElementById('cdn-error-box');
+        const img = new Image();
+        img.src = cdnErrorModal.getAttribute('data-cdn-test-path');
+
+        img.onerror = function() {
+            console.log('cc');
+            cdnErrorModal.style.display = 'block';
+        };
+
+        localStorage.setItem('cdnTested', 'true');
+    }
+</script>
+<!-- Affichage de video (mode standard) -->
+                        <div class="vdo_viewer_text ">
+                            <h2 class="ers-media-title">Overview</h2>
+                            <div class="wysiwyg-v2-edited"><div class="row w-100 course-page-media-template mt-4 d-flex">
+    <div class="col-md-8 col-12 order-md-0 order-1 ers-course-page-media-column-left">
+    </div>
+</div>
+<div class="row w-100 course-page-media-template mt-4 d-flex">
+    <div class="col-md-8 col-12 order-md-0 order-1 ers-course-page-media-column-left">
+        <p>
+            This course provides a comprehensive, multidisciplinary perspective on pulmonary rehabilitation and chronic respiratory care, integrating insights from clinicians, physiotherapists, behavioural scientists, and clinical exercise physiologists. Participants will gain up-to-date knowledge on the delivery of treatments, explore the latest tools and approaches, and develop practical skills to assess, design, and personalise pulmonary rehabilitation programmes and to sustain their benefits over the long term.
+        </p>
+        <p>
+             Participants may register for <i>p</i><em>art one (online)</em> exclusively or <i>p</i><em>art one (online) + part two (Milan)</em>.
+        </p>
+        <div class="smb-20">
+        </div>
+        <figure class="col-7 mb-3">
+            <img src="https://www.ersnet.org/wp-content/uploads/2023/12/pulmonary-rehabilitation-3.jpg" class="img-fluid">
+        </figure>
+        <div class="row no-gutters snippet-block snippet-banner-blue">
+        </div>
+        <h2>
+             Course format
+        </h2>
+        <ul>
+            <li>Part one (online):
+                <ul>
+                    <li>Lectures</li>
+                    <li>Meet the expert sessions</li>
+                    <li>Faculty discussion</li>
+                </ul></li>
+            <li>Part two (Milan, Italy):
+                <ul>
+                    <li><span style="font-size: 16px;">Hands-on workshops</span></li>
+                    <li>Taking place on Saturday, 11 September 2027 at <b>Istituti Clinici Scientifici Maugeri IRCCS in Milan, Italy</b></li>
+                    <li>Part two will not be live streamed.</li>
+                </ul></li>
+        </ul>
+        <p>
+             Recordings and educational materials will be made available to registered participants within two weeks after the event, apart from the on-site workshop sessions.
+        </p>
+        <p>
+             Replays will remain accessible until December 2027 on the ERS Respiratory Channel.
+        </p>
+        <p>
+             Please note that all timings are in Central European Summer Time (CEST).
+        </p>
+        <div>
+        </div>
+        <h2>
+             Learning Outcomes
+        </h2>
+        <p>
+             Following this course, participants will be able to:
+        </p>
+        <ul class="ers-course-page-media-column-list-template">
+            <li>Optimise pulmonary rehabilitation and position it within the wider chronic respiratory care pathway, through organisation, resources, multidisciplinary integration, and personalised care.</li>
+            <li>Compare models of rehabilitation and chronic respiratory care across inpatient, community, and home settings and ensure continuity of care after rehabilitation ends.</li>
+            <li>Understand physiological and behavioural determinants of functional and emotional limitations in chronic respiratory disease.</li>
+            <li>Design and adapt pulmonary rehabilitation and chronic respiratory care for varied resource settings, including low- and middle-income countries, addressing barriers and cultural relevance.</li>
+            <li>Recognise the role of comprehensive exercise and behavioural interventions, and of high-flow oxygen therapy and NIV as adjuncts to exercise training, in improving outcomes.</li>
+            <li>Use clinical reasoning to tailor rehabilitation and chronic respiratory care for complex and diverse patients, including weaning in chronic respiratory failure.</li>
+            <li>Apply practical skills to assess outcomes, including CPET and exercise ventilatory support, and deliver pulmonary rehabilitation alongside behavioural modification strategies.</li>
+            <li>Recognise when rehabilitation needs to be combined with non-invasive/home ventilation and airway clearance in chronic respiratory failure and neuromuscular disease.</li>
+            <li>Apply integrated, long-term chronic respiratory care models that sustain the benefits of rehabilitation after the programme ends by linking assessment, self-management, exacerbation prevention, home care and digital follow-up.</li>
+        </ul>
+        <p></p>
+        <div class="smb-20">
+        </div>
+    </div>
+    <div class="col-md-1 col-12">
+    </div>
+    <div class="col-md-3 col-12 order-md-1 order-0 ers-course-page-media-column-right">
+        <div class="row snippet-block snippet-event-home-registration flex-column flex-wrap">
+            <div class="d-flex flex-column flex-nowrap justify-content-center align-items-center" style="max-width:18.75rem;">
+                <figure class="w-100">
+                    <img class="snippet-home-registration_img img-fluid" src="https://mmcdnimg.stream-up.eu/mediamanager_ers/images//event-home-registration-snippet.jpg">
+                </figure>
+                <div class="snippet-event-home-registration__unregistered d-inline-block text-center text-sm-left ers_banner__cobalt w-100 px-3 pt-2" style="background-color: var(--color);">
+                    <p>
+                        <a class="smt-16 smb-16 smt-sm-24 ers_button__white" href="https://my.ersnet.org/Events/1207" target="_blank">REGISTER NOW</a>
+                    </p>
+                </div>
+                <div class="snippet-event-home-registration__registered">
+                    <div class="d-inline-block text-center text-sm-left ers_banner__orange w-100 px-3 py-2" style="background-color: var(--color);">
+                        <p>
+                             You are registered to this event
+                        </p>
+                    </div>
+                    <div class="d-inline-block text-center text-sm-left w-100 mt-2">
+                        <p>
+                            <i class="fa-regular fa-calendar-circle-exclamation snippet-event-home-registration__registered-icon"></i><a href="https://my.ersnet.org/Events/1207" class="smt-12 smt-sm-16" target="_blank"> check your registration</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p>
+            <a href="https://ers.box.com/s/r3i03bwqpeqgizxeqob7i44mnvgnzh4w" target="_blank" class="cobalt-link-item"> <i class="fa-regular fa-arrow-right-long"></i> ACCESS PROGRAMME</a>
+        </p>
+        <p>
+            &nbsp;
+        </p>
+        <h2>
+             Organisers
+        </h2>
+        <p>
+             I. Vogiatzis, H. Demeyer, M. Paneroni and M. Vitacca
+        </p>
+        <p></p>
+        <h2>
+             Faculty
+        </h2>
+        <p>
+             A. Araújo Oliveira, A. Marques, A. Nyberg, C. Burtin, D. Langer, D. Rozenberg, F. Franssen, F. De Oliveira Pitta, H. Demeyer, H. Pinnock, I. Vogiatzis, J. Cruz, J. De Brandt, L. Brighton, M. Habib, M. Paneroni, M. Spruit, M. Vitacca, R. Evans, R. Gloeckl, S. Singh, S.C. Chan, S. Salvi, T. Sooronbaev, T. Troosters, W. Man.
+        </p>
+        <p></p>
+        <h2>
+             Target audience
+        </h2>
+        <p>
+             The target audience is primarily beginners in the following groups:<br>
+        </p>
+        <ul class="ers-course-page-media-column-list-template">
+            <li>Respiratory physicians</li>
+            <li>Respiratory therapists</li>
+            <li>Physiotherapists</li>
+            <li>Occupational therapists</li>
+            <li>Psychologists</li>
+            <li>Clinical exercise physiologists</li>
+            <li>Respiratory physiologists</li>
+            <li>Nurses</li>
+            <li>Trainees in the above specialties</li>
+        </ul>
+    </div>
+</div></div>
+                        </div>
+                    <script type="text/javascript"
+        src="https://mmcdnimg.stream-up.eu/mediamanager_ers/js/footer.js"></script>
+
+<script type="text/javascript"
+        src="https://mmcdnimg.stream-up.eu/mediamanager_ers/js/main.js"></script>
+
+
+<div id="notifyConteneur" style="display:none ; ">
+    <div id="basic-template">
+        <a class="ui-notify-cross ui-notify-close" href="#"><span class="ui-icon ui-icon-close"
+                                                                  style="float:right"></span></a>
+        <h1>#{title}</h1>
+        <p>#{text}</p>
+        <div style="clear:both"></div>
+    </div>
+
+</div>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5Z6KP9');</script>
+<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5Z6KP9"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe>
+
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "syaje3sbd1");
+</script>
+  
+<button type="button" id="chatBtn" class="erspulmowidgetbtn kundi"></button>
+<div id="erspulmo-backdrop" class="erspulmo-backdrop"></div>
+<div id="erspulmo-modal" class="erspulmo-modal">
+  <div class="erspulmo-modal-dialog">
+    <div class="erspulmo-modal-content">
+      <button type="button" id="erspulmo-close-btn" class="erspulmo-close-btn"></button>
+      <div class="erspulmo-modal-body" id="erspulmo-modal-body">
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  // Détecte si la page est affichée dans une iframe ayant la classe "k4-embed-frame"
+  function isInK4EmbedFrame() {
+    try {
+      var frame = window.frameElement; // null si pas d'iframe ou si cross-origin
+      return !!(frame && frame.classList.contains('k4-embed-frame'));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Ne rien exécuter si on est dans une iframe (video, live room ou k4-embed-frame)
+  if (
+    isInK4EmbedFrame() ||
+    ($('#vdo_viewer_video_player_error_message').length > 0) ||
+    ($('#ubiquity-conteneur').length > 0) ||
+    ($('.vdo_viewer_embed_ers_blocage').length > 0) ||
+    (($('.iframe-detail').length > 0) && ($('.media-iframe-container-iframe').length == 0)) ||
+    ($('.vdo_viewer_text').length > 0)
+  ) {
+    $('.erspulmowidgetbtn').hide();
+  }
+
+  let loaded = false;
+  function openModal() {
+    document.addEventListener("securitypolicyviolation", (e) => {
+      console.log("URI bloquée :", e.blockedURI);
+      console.log("Fichier source :", e.sourceFile, "ligne :", e.lineNumber);
+      console.log("Directive violée :", e.violatedDirective);
+      console.log("Document URL (contexte) :", e.documentURI);
+    });
+    if (!loaded) {
+      const iframe = document.createElement("iframe");
+      iframe.title = "Chat Pulmo";
+      iframe.src = "https://copilotstudio.microsoft.com/environments/Default-28312919-0d04-4115-a86a-3cc01fe31fef/bots/cr6f6_pulmo/webchat?__version__=2";
+      document.getElementById("erspulmo-modal-body").appendChild(iframe);
+      loaded = true;
+    }
+    document.getElementById("erspulmo-modal").style.display = "block";
+    document.getElementById("erspulmo-backdrop").style.display = "block";
+  }
+  function closeModal() {
+    document.getElementById("erspulmo-modal").style.display = "none";
+    document.getElementById("erspulmo-backdrop").style.display = "none";
+  }
+  document.getElementById("chatBtn").addEventListener("click", function () {
+    const modal = document.getElementById("erspulmo-modal");
+    if (modal.style.display === "block") {
+      closeModal();
+    } else {
+      openModal();
+    }
+  });
+  document.getElementById("erspulmo-close-btn").addEventListener("click", closeModal);
+  document.getElementById("erspulmo-backdrop").addEventListener("click", closeModal);
+})();
+</script>        <!-- Google Analytics 4 Content Group Script -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-9NMFJ9RQVE"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            gtag("js", new Date());
+            gtag("config", "G-9NMFJ9RQVE", {
+                send_page_view: false
+            });
+
+            window.addEventListener('load', function () {
+                if (typeof gtag === 'undefined') {
+                    return;
+                }
+                let contentGroupsJson = '';
+
+                if (contentGroupsJson && contentGroupsJson.trim() !== '') {
+                    try {
+                        let contentGroups = JSON.parse(contentGroupsJson);
+
+                        if (contentGroups && Object.keys(contentGroups).length > 0) {
+                            gtag("event", "page_view", contentGroups);
+                        } else {
+                            gtag("event", "page_view");
+                        }
+
+                    } catch (e) {
+                        console.error("Error parsing content groups JSON:", e);
+                        gtag("event", "page_view");
+                    }
+                } else {
+                    gtag("event", "page_view");
+                }
+            });
+        </script>
+        <!-- Require chat bar functionality -->
+
+<!-- add default footer require -->
+<div id="modal-user-profile" class="modal" tabindex="-1" role="dialog">
+    <div id="modal-user-profile-dialog" class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg scrollbar" role="document">
+        <div class="modal-content"></div>
+    </div>
+</div>
+
+<!-- Modal Confirmation -->
+<div class="modal fade" id="modalActionConfirm" tabindex="-1" aria-labelledby="modalActionConfirm" aria-hidden="true">
+    <div class="modal-dialog modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Confirmation</h5>
+                <button type="button" class="btn btn-transparent outline-none close"
+                            data-bs-dismiss="modal"
+                            data-action="cancel"
+                            aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="text-center" style="font-size: 1rem; font-weight: bold"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-action="cancel">
+                    Cancel                </button>
+                <button type="button" class="btn btn-secondary" data-action="confirm">
+                    Confirm                </button>
+            </div>
+        </div>
+    </div>
+</div><div id="login-warning-modal" class="modal fade" tabindex="-1" role="dialog" data-nosnippet>
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    You are not log in.                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    You have to be log in to access this feature.                </p>
+            </div>
+            <div class="modal-footer">
+                <a type="button" class="btn btn-primary" href="/login">
+                    Log in                </a>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Close                </button>
+            </div>
+        </div>
+    </div>
+</div><div id="meeting-redirect-warning-modal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Meeting.                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>
+                    Click on continue to be redirected to the meeting video room.                </p>
+            </div>
+            <div class="modal-footer">
+                <a type="button" class="btn btn-primary meetingRedirectBtn" target="_blank" href="">
+                    Continue                </a>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Close                </button>
+            </div>
+        </div>
+    </div>
+</div><!-- Networking access modal -->
+<div class="modal fade"
+     id="networking-available-list-modal"
+     tabindex="-1"
+     role="dialog"
+     aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    Networking page access list                </h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Leave                </button>
+            </div>
+        </div>
+    </div>
+</div></body>
+</html>
