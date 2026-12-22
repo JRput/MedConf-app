@@ -197,6 +197,13 @@ jobs:
       - name: Install Playwright Chromium
         run: python -m playwright install --with-deps chromium
 
+      # EADV (81): one congress publishes its fee table as a picture (extractors/event_site.read_picture). Without the program
+      # that picture is simply not read and the stored prices stay, so a failed install never stops the scrape.
+      - name: Install text recognition for fee pictures
+        if: ${{ matrix.group == 'H' }}
+        continue-on-error: true
+        run: sudo apt-get install -y tesseract-ocr
+
       - name: Scrape group ${{ matrix.group }} (${{ matrix.source_names }})
         working-directory: medconf-scraper
         env:
