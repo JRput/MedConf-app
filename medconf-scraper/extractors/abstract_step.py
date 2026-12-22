@@ -49,7 +49,11 @@ _NOT_A_CALL = re.compile(r"(?i)\bsubmit\s+(?:an?\s+)?(?:event|job|vacancy|news|e
 def _links(html: str, base: str) -> List[Tuple[str, str]]:
     out, seen = [], set()
     for href, inner in _ANCHOR.findall(html or ""):
-        url = _TRACKING.sub("", urljoin(base, _html.unescape(href.strip()))).replace("?&", "?").rstrip("?&")
+        raw = _html.unescape(href).strip()
+        clean = raw.strip("\"'“”″‘’")
+        if clean != raw and not re.match(r"(?i)\w+:|/", clean):
+            clean = "/" + clean                                      # an editor's stray quotes around the address (ors.org)
+        url = _TRACKING.sub("", urljoin(base, clean)).replace("?&", "?").rstrip("?&")
         key = url.split("#")[0].rstrip("/")
         if key in seen or not url.lower().startswith("http") or _NEVER.search(href.strip()) or _NEVER.search(url):
             continue
@@ -106,6 +110,12 @@ def find_and_read(event: Dict[str, Any], html: str, url: str, fetch: Callable[[s
                 seen.add(key)
                 queue.append((-score, len(seen), depth, u, t))
 
+    for u in (event.get("booking_url"), event.get("organiser_url")):   # the organiser's own page, when MedConf already knows it
+        u = str(u or "").split("#")[0]
+        if u.lower().startswith("http") and u.rstrip("/") not in seen and not _NEVER.search(u) \
+                and not _NOT_AN_EVENT_SITE.search("." + R._host(u)):
+            seen.add(u.rstrip("/"))
+            queue.append((-88, len(seen), 1, u, ""))
     add(pages[0], 1)
     fetched = 0
     res = R.read_abstracts(event, pages, today)
@@ -138,9 +148,11 @@ def decide(stored: Dict[str, Any], res: R.AbstractRead, whole_read: bool, today:
       kept_unread     the page did not load: nothing changes
       kept_past       the stored deadline has passed and the organiser no longer shows it: it stays, as closed
       kept_conflict   the pages give several dates and the stored one is among them: it stays, for the weekly check
+      kept_unproven   the reader found no deadline, but nothing on the pages shows the stored date is wrong: it stays, flagged
+      removed         the stored date IS on the pages, as something else (early bird, notification, late-breaking, another event)
       same | note | added | changed | removed | note_removed"""
     today = today or date.today()
-    old_day = R._ev._as_date(stored.get("abstract_deadline"))
+    old_day, start_day = R._ev._as_date(stored.get("abstract_deadline")), R._ev._as_date(stored.get("start_date"))
     old = {"abstract_open": bool(stored.get("abstract_open")), "abstract_deadline": old_day.isoformat() if old_day else None,
            "abstract_deadline_note": stored.get("abstract_deadline_note") or None}
     if not whole_read:
@@ -149,10 +161,10 @@ def decide(stored: Dict[str, Any], res: R.AbstractRead, whole_read: bool, today:
     if old_day and not res.deadline:
         if res.held and any(m.day == old_day and m.kind == R.DEADLINE and m.subject and not m.problem for m in res.mentions):
             return "kept_conflict", old
-        if old_day < today and res.status in ("none", "closed") and not res.held \
-                and not any(m.day == old_day and m.kind != R.DEADLINE for m in res.mentions):
-            return "kept_past", {**old, "abstract_open": False}
-        return "removed", new
+        elsewhere = [m for m in res.mentions if m.day == old_day and (m.kind not in (R.DEADLINE, R.OTHER) or m.problem)]
+        if elsewhere or (start_day and old_day >= start_day) or res.status == "not_open_yet":
+            return "removed", new
+        return ("kept_past", {**old, "abstract_open": False}) if old_day < today else ("kept_unproven", old)
     if res.deadline and not old_day:
         return "added", new
     if res.deadline and old_day != res.deadline:

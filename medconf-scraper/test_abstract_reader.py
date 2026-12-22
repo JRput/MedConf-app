@@ -105,6 +105,19 @@ def test_what_happens_to_a_stored_date():
     assert _decide("2027-01-20", line) == ("same", "2027-01-20", True)
     assert _decide("2027-03-01", line) == ("changed", "2027-01-20", True)
     assert _decide("2027-03-01", "Early bird until 1 March 2027") == ("removed", None, False)
+    assert _decide("2027-03-01", "Welcome") == ("kept_unproven", "2027-03-01", True)         # nothing found is not proof it is wrong
     assert _decide("2027-03-01", "", whole=False) == ("kept_unread", "2027-03-01", True)      # an unread page removes nothing
     assert _decide("2026-11-23", "Welcome") == ("kept_past", "2026-11-23", False)
     assert _decide("2027-02-03", line, "Abstract submission deadline: 3 February 2027") == ("kept_conflict", "2027-02-03", True)
+
+
+# from the blind test of 22 Dec 2026
+def test_blind_test_findings():
+    assert read("Submit an abstract to Cardiology Congress, 2027-06-10 – 2027-06-12. Abstract submission deadline: 2026-12-31.").deadline == date(2026, 12, 31)
+    r = read("Abstract Submission", "Abstract submission deadline: January 11, 2027", "Late-breaking Abstract", "Submission Opens: February 15, 2027",
+             "Submission Deadline: February 22, 2027")
+    assert (r.deadline, r.late_breaking) == (date(2027, 1, 11), date(2027, 2, 22))
+    assert read("Poster title submissions will open in January 2027.").status == "not_open_yet"
+    own = R.Page("https://x.org/cardiology-congress-2027", text="Welcome", title="Cardiology Congress 2027")
+    old = R.Page("https://x.org/cardiology-congress/2025/dates", text="Abstract submission deadline: 13 May", title="Cardiology Congress 2025")
+    assert R.read_abstracts(EVENT, [own, old], TODAY).status == "none"

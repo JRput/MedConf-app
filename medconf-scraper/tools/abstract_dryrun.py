@@ -18,7 +18,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-COLS = ("id,source_id,conference_name,start_date,end_date,event_type,source_url,booking_url,abstract_open,abstract_deadline,"
+COLS = ("id,source_id,conference_name,start_date,end_date,event_type,source_url,booking_url,organiser_url,abstract_open,abstract_deadline,"
         "abstract_deadline_note")
 SKIP_SOURCES = {90, 105, 1000}          # AUA and DDW refuse automated readers (paused 22 Dec 2026); community entries are not scraped
 SECONDS_PER_EVENT = 90
@@ -121,7 +121,7 @@ def run_source(sid, rows, stop_at):
                         return None if not g or g[0] == "refused" else g
                     res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch)
                 whole = not why and words(own[1]) >= 30
-                what, fields = abstract_step.decide(rec["stored"], res, whole)
+                what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
                 rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,
                            not_read=why or ("" if whole else "page almost empty"), pages=[p.url for p in pages],
                            mentions=[(m.day.isoformat(), m.kind, m.subject, m.problem, m.line[:160]) for m in res.mentions if m.subject][:20])
@@ -138,7 +138,7 @@ def run_source(sid, rows, stop_at):
 def leftover(rec):
     """Events the reader could not settle: a conflict or an untrusted date, a stored date it cannot find, or abstract dates
     on the page without a result. These, and only these, go to the Haiku test."""
-    return bool(rec.get("held")) or rec["what"] in ("removed", "kept_conflict", "kept_past") \
+    return bool(rec.get("held")) or rec["what"] in ("removed", "kept_conflict", "kept_past", "kept_unproven") \
         or (rec["status"] in ("none", "open") and not rec["new"].get("abstract_deadline")
             and (rec["status"] == "open" or any(m[1] in ("deadline", "other", "notification") for m in rec["mentions"])))
 
@@ -169,7 +169,7 @@ def merge(folder, out):
     md += [f"| {k} | {v} |" for k, v in n.most_common()]
     md.append(f"\nLeft for Haiku: {sum('excerpt' in r for r in recs)}\n\nNot read: " + ", ".join(
         f"{k} {v}" for k, v in Counter(str(r["source_id"]) for r in recs if r["what"] == "kept_unread").most_common()))
-    for k in ("changed", "removed", "added", "kept_conflict", "kept_past", "note", "note_removed"):
+    for k in ("changed", "removed", "added", "kept_unproven", "kept_conflict", "kept_past", "note", "note_removed"):
         md.append(f"\n## {k}\n")
         for r in recs:
             if r["what"] == k:

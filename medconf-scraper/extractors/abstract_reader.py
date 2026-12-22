@@ -115,7 +115,7 @@ _OPEN_SAID = re.compile(
     r"\b(?:abstracts?|posters?|papers?|calls?\s+for)\b[^.?!]{0,80}\b(?:is|are)\b[^.?!]{0,8}\bopen\b|"
     r"\babstract\s+submissions?\s*(?:[:\-–—]\s*)?(?:now\s+)?open\b(?!\s*(?:s|ing)\b)|"
     r"\bnow\s+(?:open\s+for|accepting|inviting|welcoming)\s+(?:\w+\s+){0,2}?(?:abstracts?|posters?)", re.I)
-_LATER_SAID = re.compile(r"\babstracts?\b[^.?!]{0,80}\b(?:will\s+(?:be\s+)?open|opens?\s+(?:in|soon|on|from)|opening\s+(?:in|soon)|coming\s+soon)\b|"
+_LATER_SAID = re.compile(r"\b(?:abstracts?|posters?|papers?)\b[^.?!]{0,80}\b(?:will\s+(?:be\s+)?open|opens?\s+(?:in|soon|on|from)|opening\s+(?:in|soon)|coming\s+soon)\b|"
                          r"\bcall\s+for\s+abstracts?\b[^.?!]{0,60}\b(?:will|opens?\s+in|coming\s+soon)\b", re.I)
 _QUESTION = re.compile(r"\?\s*$")
 _PREVIOUS = re.compile(r"\b(?:last|previous|past)\s+(?:year|edition|congress|meeting|conference)", re.I)
@@ -135,8 +135,8 @@ _MONTH_COMMA = re.compile(r"(?i)\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|d
 
 
 def _scan(text: str):
-    """evidence.scan_dates, also reading "January, 6th 2027" (same positions in the text)."""
-    return _ev.scan_dates(_MONTH_COMMA.sub(r"\1\2 ", text))
+    """evidence.scan_dates, also reading "January, 6th 2027" and "2026-12-31." (same positions in the text)."""
+    return _ev.scan_dates(re.sub(r"(\d{4}-\d\d-\d\d)\.(?!\d)", r"\1 ", _MONTH_COMMA.sub(r"\1\2 ", text)))
 
 
 def _page_says_it(words: str) -> bool:
@@ -347,6 +347,18 @@ def _other_event_date(line: str, start: date, end: date) -> bool:
     return bool(days) and not any(start - timedelta(days=1) <= d <= end + timedelta(days=1) for d in days)
 
 
+def _other_edition(page: Page, start: Optional[date]) -> bool:
+    """The page's title, heading or address names another year, and nothing on it names this event's."""
+    if not start:
+        return False
+    named = {int(y) for y in _YEAR.findall(_page_lines(page)[2] + " " + re.sub(r"[-_/]", " ", _path(page.url)))}
+    if not named or start.year in named:
+        return False
+    body = " ".join(_page_lines(page)[0])
+    return str(start.year) not in body and not any(d.year == start.year for y, mo, dd, *_ in _scan(body) if y
+                                                   for d in [date(y, mo, dd)])
+
+
 def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]) -> List[Tuple[Page, Optional[set]]]:
     """(page, None = all of it | the lines about this event). A page that is not this event's gives no lines.
     This event's: its own page, pages under that address, an event's own web site, a page whose title names the event, and
@@ -362,6 +374,9 @@ def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]
     good_hosts: Dict[str, bool] = {}
     for p in pages[1:]:
         h = _host(p.url)
+        if _other_edition(p, start):
+            out.append((p, set()))
+            continue
         if h == host:
             under = named and len(path) > 1 and _path(p.url).startswith(path + "/")
             whole = own_site or under or _names_event(_page_lines(p)[2], event, start)
@@ -389,6 +404,8 @@ def _headed_dates(lines: Sequence[str], heads: Dict[str, int], i: int) -> Option
         j = k
     if j and lines[j - 1] in heads:
         return False
+    if j == i and j and _kind_of(lines[j - 1])[0]:
+        return None                                                  # one date under a plain label; the next heading is a new topic
     return True if j + 1 < len(lines) and lines[j + 1] in heads else None
 
 
@@ -420,10 +437,13 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
     lines, heads, title = _page_lines(page)
     page_subject = bool(_SUBJECT.search(title)) or bool(re.search(r"abstract|call-for-(?:papers|posters)", page.url.split("?")[0], re.I))
     out: List[DateMention] = []
-    heading = ""
+    heading = topic = ""
     for i, line in enumerate(lines):
         if line in heads:
             heading = line
+        if not _scan(line):
+            # "Late-breaking Abstract" on a line of its own rules the dated lines right under it
+            topic = line if len(line) <= 60 and (_LATE.search(line) or _SIDE_CALL.search(line)) else ""
         if not re.search(r"\d", line) or (only is not None and i not in only):
             continue
         label, above = "", lines[i - 1] if i and not _scan(lines[i - 1]) else ""
@@ -480,6 +500,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                 kind = kind or OTHER
                 # a side call / registration heading over a bare "Deadline" line decides what the deadline is for
                 near = " ".join((clause, label))
+                if kind == DEADLINE and topic and not _SUBJECT.search(near):
+                    kind = SIDE if _SIDE_CALL.search(topic) else LATE
                 if kind == DEADLINE and label and (_SIDE_CALL.search(label) or _LATE.search(label)):
                     kind = SIDE if _SIDE_CALL.search(label) else LATE
                 if kind == DEADLINE and not _SUBJECT.search(near):
@@ -488,7 +510,7 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                         kind = over
                 elif kind == DEADLINE and _LATE.search(section) and not _LATE.search(near):
                     kind = LATE
-                subject = bool(_SUBJECT.search(near) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
+                subject = bool(_SUBJECT.search(near) or _SUBJECT.search(topic) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
                 try:
                     day = date(y, mo, d) if y else _resolve_year(mo, d, start, today)
                 except ValueError:
@@ -577,6 +599,7 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         said = ""                                                    # "opens on 1 December", and that day has passed
     if opens and (not res.deadline or opens[0].day < res.deadline):
         res.opens = opens[0].day
+    late = [m for m in late if not res.deadline or m.day > res.deadline]      # "a placeholder is required by the January 26 deadline"
     if late:
         res.late_breaking = late[0].day
     if res.deadline and res.deadline < today:
