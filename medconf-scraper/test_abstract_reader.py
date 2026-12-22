@@ -180,3 +180,22 @@ def test_extension_news_uses_the_new_deadline_not_the_day_of_the_news():
     r = _listed("Abstract Submission Deadline Extended", "Oct 28, 2026", "We have extended the abstract submission. The deadline is now November 6, 2026 at 23.59 CET.",
                 "Late breaking submission opens: February 16, 2027", "Late breaking abstracts February 16, 2027", "Late breaking submission closes: March 1, 2027", url="https://ab.org/abstracts/")
     assert (r.deadline, r.late_breaking) == (date(2026, 11, 6), date(2027, 3, 1))
+
+
+def test_date_with_several_labels_under_it():
+    r = _listed("Key dates", "General FAQs", "November 2026", "Registration opens", "Abstract submissions open", "Exhibition bookings open (IAS 2027 only)",
+                "20 January 2027", "Abstract submissions close", "Scholarship submissions close", "26 January 2027", "Early fee deadline for satellites",
+                "9 February 2027", "Satellite bookings close")
+    assert r.deadline == date(2027, 1, 20)
+
+
+def test_footnote_under_a_list_is_not_a_label():
+    r = _listed("Key Dates", "A bstract Submission Opens", "13 October 2026", "Abstract Submission Deadline", "Tuesday, 19 January 2027 midnight CET (23:59)",
+                "Abstract Notifications*", "End February 2027", "*The abstract notification dates may change slightly")
+    assert r.deadline == date(2027, 1, 19)
+
+
+def test_early_registration_deadline_named_two_lines_below():
+    r = _listed("01 - 12 February 2027", "Deadline", "ESCMID Global 2027 - Late-breaking abstract submissions", "Get to know more", "10", "Feb 27",
+                "10 February 2027", "Deadline", "10 February 2027", "Deadline", "ESCMID Global 2027 - Early registration deadline", url="https://ab.org/abstracts/")
+    assert r.deadline is None

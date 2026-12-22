@@ -89,7 +89,7 @@ _SUBJECT = re.compile(r"\babstracts?\b|\bcalls?\s+for\s+(?:papers|posters|contri
                       r"\b(?:posters?|papers?|case\s+reports?|e-?posters?)\s+(?:submissions?|competition|deadline)|"
                       r"\bsubmi(?:t|ssion|ssions|tted|tting)\b[^.]{0,60}\b(?:posters?|papers?|case\s+reports?|research)\b", re.I)
 _LATE = re.compile(r"\blate[\s-]*break|\bLBAs?\b|\blate\s+abstracts?\b|\bhot[\s-]*topics?\b|\bhotline\b|\bsecond\s+(?:round|call)\b", re.I)
-_SIDE = re.compile(r"\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
+_SIDE = re.compile(r"\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
                    r"\bproposals?\b|\bcourse\s+(?:proposals?|submissions?)|\bvideos?\b|\bawards?\b|\bprizes?\b|\bgrants?\b|"
                    r"\bbursar(?:y|ies)\b|\bfellowships?\b|\bscholarships?\b|\bspecial\s+interest\b|\bsub-?committees?\b|"
                    r"\bpre-?courses?\b|\bspeakers?\b|\bfaculty\b|\breviewers?\b|\bexhibit|\bsponsor", re.I)
@@ -458,11 +458,21 @@ def _date_first(lines: Sequence[str], i: int) -> bool:
     if k_below and not k_above:
         return True
     # both speak: the last date of the list decides (a label below it = date first; nothing below it = label first)
+    if j == i and not (i + 2 < len(lines) and dated(i + 2)):
+        # a date with several labels under it ("20 January 2027 / Abstract submissions close / Scholarship submissions close"):
+        # walk up to the first date of the list; what stands above that one?
+        top = i
+        while True:
+            k = next((k for k in range(top - 1, max(-1, top - 10), -1) if dated(k) or len(lines[k]) > 120), None)
+            if k is None or not dated(k):
+                break
+            top = k
+        return top < i and top > 0 and not _kind_of(lines[top - 1])[0]
     k = i
     while k + 2 < len(lines) and dated(k + 2) and not dated(k + 1):
         k += 2
     tail = lines[k + 1] if k + 1 < len(lines) else ""
-    return bool(_kind_of(tail)[0]) and len(tail) < 200 and j < k
+    return bool(_kind_of(tail)[0]) and len(tail) < 120 and not tail.startswith(("*", "(")) and j < k
 
 
 def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: date,
@@ -486,6 +496,11 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
             first = _headed_dates(lines, heads, i)
             if (_date_first(lines, i) if first is None else first) and i + 1 < len(lines):
                 label = lines[i + 1]
+                k = i + 2
+                while k + 1 < len(lines) and (lines[k], lines[k + 1]) == (line, label):
+                    k += 2                                           # the same date and word printed twice (phone and desktop)
+                if re.fullmatch(r"(?i)\W*(?:deadlines?|closes|due)\W*", label) and k < len(lines) and not _bare(lines[k]):
+                    label = f"{label}: {lines[k]}"               # "10 February 2027 / Deadline / ... Early registration deadline"
             elif i and not _bare(lines[i - 1]):
                 label = lines[i - 1]
                 over = lines[i - 2] if i > 1 and not _scan(lines[i - 2]) else ""
@@ -550,6 +565,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                     over = _kind_of(section)[0]
                     if over in (LATE, SIDE, REGISTRATION, NOTIFY) and not _SUBJECT.search(section):
                         kind = over
+                    elif re.search(r"\bapplications?\b", section, re.I) and not re.search(r"\babstract|\bposter|\bpaper", section, re.I):
+                        kind = SIDE                                  # "Application submission: closes 1 February": a place on a course
                 elif kind == DEADLINE and _LATE.search(section) and not _LATE.search(near):
                     kind = LATE
                 subject = bool(_SUBJECT.search(near) or _SUBJECT.search(topic) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
