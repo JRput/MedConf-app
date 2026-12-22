@@ -55,6 +55,12 @@ BROWSER_TEXT_CHARS = 60_000
 PROBLEM_SOURCES = frozenset({1, 9, 12, 25, 52, 59, 65, 74, 77, 79, 83, 87, 88, 90, 102, 111, 117, 118, 122, 131, 161, 172})
 # sources that publish no reachable prices (round-2 research): left off the Sunday list unless an admin flags one
 NO_PRICE_SOURCES = frozenset({61, 171, 39, 56, 85, 64, 12, 18})
+# Never sent to Haiku, even when flagged (Haiku browses with Anthropic's web fetch, an AI crawler):
+# ERS (60): both ERS hosts' robots.txt disallow AI crawlers (ClaudeBot), and channel.ersnet.org disallows every
+# address with a "?" (flag review thread, 22 Dec 2026). The site's robots rules are respected.
+HAIKU_SKIP_SOURCES = frozenset({60})
+# Events Rai decided show no price and link to the organiser (ERS academy / virtual school, 22 Dec 2026)
+HAIKU_SKIP_EVENTS = frozenset({3617, 2669, 4230, 4231, 4638, 5994})
 FAILING_NIGHTS = 3
 COPIED_MIN_EVENTS = 3
 
@@ -1053,6 +1059,10 @@ def select_candidates(sb, today: Optional[date] = None, sources: Optional[Iterab
     memo = memo or {}
     out = []
     for c in confs:
+        if c["source_id"] in HAIKU_SKIP_SOURCES or c["id"] in HAIKU_SKIP_EVENTS:
+            if skipped is not None:
+                skipped[c["id"]] = "haiku_skip"
+            continue
         rs = sorted(set(reasons.get(c["id"], [])), key=REASON_ORDER.index)
         if want_ids is None:
             if not rs:
