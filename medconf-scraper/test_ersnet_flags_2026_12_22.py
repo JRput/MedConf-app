@@ -129,6 +129,10 @@ def test_academy_fee_tab_is_never_fetched_and_no_price_is_shown(ers):
     out = ers(ACADEMY, ACADEMY_URL, "Academy of pulmonary rehabilitation", "2027-06-23", "2027-06-24")
     assert not out.get("pricing_tiers") and ers.asked == []
     assert (out["event_format"], out["city"]) == ("hybrid", "Milan")
+    # the row was stored as "online": the banner's own words may correct it
+    from scraper import _non_destructive_changes
+    assert _non_destructive_changes({"event_format": "online"}, {"event_format": out["event_format"]},
+                                    out["_evidence"]) == {"event_format": "hybrid"}
 
 
 @pytest.mark.parametrize("old, new", [
