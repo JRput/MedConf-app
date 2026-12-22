@@ -40,7 +40,7 @@ def _get(table, params):
 
 
 def load_events():
-    active = {s["id"]: s for s in _get("scraper_sources", {"select": "id,name,society,active", "active": "eq.true", "order": "id"})}
+    active = {s["id"]: s for s in _get("scraper_sources", {"select": "id,society,active", "active": "eq.true", "order": "id"})}
     rows = _get("conferences", {"select": COLS, "archived": "eq.false", "event_type": "in.(conference,workshop)", "order": "id"})
     by = defaultdict(list)
     for r in rows:

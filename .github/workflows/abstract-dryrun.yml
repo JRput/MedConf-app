@@ -15,7 +15,49 @@ permissions:
   contents: write
 
 jobs:
+  mode:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.m.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "mode=$(head -1 medconf-scraper/tools/abstract_dryrun_RUN | tr -dc 'a-z')" >> "$GITHUB_OUTPUT"
+
+  # Haiku on what the reader could not settle: text already fetched, no browsing, nothing saved, stops at $2 in total
+  haiku:
+    needs: mode
+    if: needs.mode.outputs.mode == 'haiku'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Haiku on the hand-checked events ($0.40 stop), then on the leftovers ($1.60 stop)
+        working-directory: medconf-scraper
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
+        run: |
+          pip install -q anthropic
+          RES=$(sed -n 2p tools/abstract_dryrun_RUN | tr -dc 'A-Za-z0-9_./-')
+          OUT=reports/abstracts/haiku_run${{ github.run_id }}
+          mkdir -p $OUT
+          python -m tools.abstract_haiku --key --stop 0.40 --out $OUT/key.jsonl | tee $OUT/log.txt
+          python -m tools.abstract_haiku --results $RES --stop 1.60 --out $OUT/leftovers.jsonl | tee -a $OUT/log.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add $OUT && git commit -qm "Abstract Haiku test: results (run ${{ github.run_id }})"
+          for i in 1 2 3 4 5; do
+            git pull --rebase -q origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && exit 0
+            sleep 10
+          done
+          exit 1
+
   read:
+    needs: mode
+    if: needs.mode.outputs.mode != 'haiku'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -51,8 +93,8 @@ jobs:
           retention-days: 7
 
   report:
-    needs: read
-    if: always()
+    needs: [mode, read]
+    if: always() && needs.mode.outputs.mode != 'haiku'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
