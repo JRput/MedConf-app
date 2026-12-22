@@ -1231,6 +1231,7 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
                               or merged.get("schedule_type") is not None)
     specialty_authoritative = merged.pop("_specialty_authoritative", False) is True
     merged.pop("_invitation_only", None)      # display-only hint, not a column
+    merged.pop("_organiser_not_from_page", None)   # organiser-hook hint (llm_agent), not a column
     walk_incomplete = merged.pop("_walk_incomplete", False) is True
     centres_in = merged.pop("_centres", None)
     centres_complete = merged.pop("_centres_complete", False) is True

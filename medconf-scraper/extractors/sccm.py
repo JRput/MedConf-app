@@ -43,6 +43,7 @@ from .base import BaseExtractor
 from .http_fetch import fetch_html
 from .specialty_classifier import classify_specialty
 from .abstract_classifier import extract_abstract_info
+from .organiser import clean_organiser_name
 from logger import logger
 
 HOST = "https://sccm.org"
@@ -142,6 +143,11 @@ def _event_type(types: List[str]) -> str:
 # --------------------------------------------------------------------------- #
 # Listing parser
 # --------------------------------------------------------------------------- #
+# The card's own "Hosted by the Florida Chapter." sentence (capital H, a sentence of its own). Prose such as
+# "REVIVE, hosted by Penn Medicine's Center ..., is a ..." is not taken. A card without the sentence has no organiser.
+_HOST_SENTENCE_RE = re.compile(r"(?:^|[.!?]\s+)Hosted by ([^.!?]{3,90}?)\s*\.(?:\s|$)")
+
+
 def parse_cards(page_html: str, today: Optional[date] = None) -> List[Dict[str, Any]]:
     """Parse every calendar card on the listing page. Pure function."""
     today_iso = (today or date.today()).isoformat()
@@ -186,6 +192,8 @@ def parse_cards(page_html: str, today: Optional[date] = None) -> List[Dict[str, 
         desc = re.split(r"\s(?:Host|Phone|E-Mail):", " " + _txt(seg), maxsplit=1)[0].strip()
 
         ident = _identity(title, start, end or start, time_txt, loc, "/".join(cats))
+        m_host = _HOST_SENTENCE_RE.search(desc)
+        host = clean_organiser_name(m_host.group(1)) if m_host else None
         if ident in seen:
             continue
         seen.add(ident)
@@ -193,6 +201,7 @@ def parse_cards(page_html: str, today: Optional[date] = None) -> List[Dict[str, 
             "ident": ident, "title": title, "start_date": start, "end_date": end or start,
             "time_txt": time_txt, "location": loc, "types": types, "categories": cats,
             "description": desc, "href": _abs(m_href.group(1)) if m_href else "",
+            "host": host,
         })
     return out
 
@@ -315,7 +324,7 @@ class SccmExtractor(BaseExtractor):
                 "_sccm": {
                     "end_date": c["end_date"], "location": c["location"], "online": online,
                     "types": c["types"], "categories": c["categories"], "href": c["href"],
-                    "own_page": own_page,
+                    "own_page": own_page, "host": c.get("host"),
                 },
             })
 
@@ -366,7 +375,8 @@ class SccmExtractor(BaseExtractor):
                 return self._card_detail(
                     {**shell, "description_hint": c["description"] or None},
                     {"end_date": c["end_date"], "location": c["location"], "online": online,
-                     "types": c["types"], "categories": c["categories"], "href": c["href"]},
+                     "types": c["types"], "categories": c["categories"], "href": c["href"],
+                     "host": c.get("host")},
                     llm_call)
         return {}
 
@@ -386,6 +396,9 @@ class SccmExtractor(BaseExtractor):
             "end_date": meta.get("end_date"),
             "booking_url": href or None,
             "organiser_url": href or None,
+            # Only the card's own "Hosted by ..." sentence; never the shared calendar page (llm_agent organiser hook).
+            "organiser_name": meta.get("host") or None,
+            "_organiser_not_from_page": True,
             "pricing_tiers": [],
             # Calendar cards never advertise abstracts; only the event's OWN page can.
             "abstract_open": False,
