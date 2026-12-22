@@ -604,7 +604,8 @@ def title_is_navigation(title) -> bool:
 _TITLE_YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?:\s*[/\-–]\s*(20\d\d|\d\d))?(?![0-9])")
 _YEAR_NOT_EDITION_BEFORE = re.compile(
     r"(?:\bfor|\bexams?|\bexaminations?|\bsittings?|\bdiet|\bintake|\bcohort|\bacademic\s+year|\bsince|\best\.?|"
-    r"\bfounded|\bguidelines?|\bupdate\s+on|\bnice|\bpost|\bpre)\s*[:(]?\s*$", re.I)
+    r"\bfounded|\bguidelines?|\bupdate\s+on|\bnice|\bpost|\bpre|"
+    r"\byear\s+in\s+review)\s*[:(]?\s*$", re.I)     # "year in review 2026" (ERS #6122, held Jan 2027): the year reviewed
 _YEAR_NOT_EDITION_AFTER = re.compile(r"^\s*\)?\s*(?:exams?|examinations?|sittings?|intake|cohort|entry|guidelines?|diet)\b", re.I)
 
 

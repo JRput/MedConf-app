@@ -276,7 +276,7 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     87: AasldExtractor,                      # 87: AASLD - Drupal JSON:API /jsonapi/index/events (browser), plus The Liver Meeting microsite (/tlm-NN/home + /event-registration) which the index omits
     88: BessExtractor,                       # 88: BESS - CoBlocks events carousel read from the rendered listing; links to event pages, partner (ORUK) pages and WooCommerce product pages followed
     89: UkioExtractor,                       # 89: UKIO single-congress site (one upcoming edition) - single_congress family
-    90: DdwExtractor,                        # 90: DDW single-congress site (one upcoming edition) - single_congress family
+    90: DdwExtractor,                        # 90: PAUSED 2026-12-22 (site refuses automated readers). DDW single-congress site (one upcoming edition) - single_congress family
     91: EctrimsExtractor,                    # 91: ECTRIMS single-congress site (one upcoming edition) - single_congress family
     92: EfortExtractor,                      # 92: EFORT single-congress site (one upcoming edition) - single_congress family
     93: EapsExtractor,                       # 93: EAPS single-congress site (one upcoming edition) - single_congress family
@@ -291,7 +291,7 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     102: ViveExtractor,                       # 102: ViVE single-congress site (one upcoming edition) - single_congress family
     103: EanExtractor,                        # 103: EAN single-congress site (one upcoming edition) - single_congress family
     104: AaicExtractor,                       # 104: AAIC single-congress site (one upcoming edition) - single_congress family
-    105: AuanetExtractor,                     # 105: AUA single-congress site (one upcoming edition) - single_congress family
+    105: AuanetExtractor,                     # 105: PAUSED 2026-12-22 (terms bar bots / AI tools). AUA single-congress site (one upcoming edition) - single_congress family
     106: AaoExtractor,                        # 106: AAO single-congress site (one upcoming edition) - single_congress family
     107: RsnaExtractor,                       # 107: RSNA single-congress site (one upcoming edition) - single_congress family
     108: ChestnetExtractor,                   # 108: CHEST single-congress site (one upcoming edition) - single_congress family
