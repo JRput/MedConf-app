@@ -327,6 +327,18 @@ def _scope(page: Page, event: Dict[str, Any], start: Optional[date]) -> set:
     return keep
 
 
+def _dated_block(page: Page, event: Dict[str, Any], start: Optional[date]) -> Optional[set]:
+    """A submission site that lists several meetings by place and dates ("Tallinn, Estonia / 14 - 15 May 2027 / Deadline /
+    01 April 2027"): the lines from this event's own dates down to the next meeting's. None = not such a list."""
+    lines = _page_lines(page)[0]
+    ranges = {i: {(y, mo, d) for y, mo, d, *_ in _scan(ln)} for i, ln in enumerate(lines) if _bare(ln)}
+    ranges = {i: days for i, days in ranges.items() if len(days) > 1}
+    own = [i for i, days in ranges.items() if start and (start.year, start.month, start.day) in days]
+    if not own or len(own) == len(ranges):
+        return None
+    return {j for i in own for j in range(i, min([k for k in ranges if k > i] or [len(lines)]))}
+
+
 def _other_event_date(line: str, start: date, end: date) -> bool:
     if len(line) > 200 or _kind_of(line)[0]:
         return False
@@ -359,7 +371,8 @@ def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]
                     not start or str(start.year) in (p.html or p.text or ""))
             whole = good_hosts[h] or (start is not None and any((y, mo, d) == (start.year, start.month, start.day) for ln in
                                                                 _page_lines(p)[0] for y, mo, d, *_ in _scan(ln)))
-        out.append((p, None if whole else _scope(p, event, start)))
+        block = _dated_block(p, event, start) if whole and h != host and not _names_event(_page_lines(p)[2], event, start) else None
+        out.append((p, block if whole else _scope(p, event, start)))
     return out
 
 
