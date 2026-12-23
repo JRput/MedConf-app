@@ -49,6 +49,13 @@ describe('Near me never stores or sends a location', () => {
     expect(writer).toContain('replaceState')
   })
 
+  it('"Use my location" says so (and offers a town) when the page\'s permission policy blocks location', () => {
+    const text = ATLAS.find((f) => f.path === 'components/atlas/AtlasNearMe.tsx')!.text
+    const handler = text.slice(text.indexOf('const useLocation = () => {'), text.indexOf('return (\n'))
+    expect(handler).toMatch(/if \(policyAllowsLocation\(\) === false\) return townMode\("Location isn't available on this page right now\. Choose a town instead\."\)/)
+    expect(handler.indexOf('policyAllowsLocation()')).toBeLessThan(handler.indexOf('getCurrentPosition'))
+  })
+
   it('the consent card says exactly what the owner approved', () => {
     const text = ATLAS.find((f) => f.path === 'components/atlas/AtlasNearMe.tsx')!.text
     expect(text).toContain("Use your location to sort events by distance. It's used on this device only and never stored or sent to MediCon.")

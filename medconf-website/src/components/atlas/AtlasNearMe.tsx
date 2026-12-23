@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import type { AtlasData } from '@/lib/atlas/data'
 import { placeIndex } from '@/lib/atlas/search'
 import { coarse } from '@/lib/atlas/distance'
+import { policyAllowsLocation } from '@/lib/atlas/policy'
 import type { NearPoint } from '@/lib/atlas/group'
 import { COUNT, FILTER_INPUT, Option, useListNav } from '@/components/atlas/listbox'
 
@@ -68,6 +69,8 @@ export function AtlasNearMe({
   }
 
   const useLocation = () => {
+    // blocked by the page's permission policy (the browser would refuse without asking): say so, offer a town
+    if (policyAllowsLocation() === false) return townMode("Location isn't available on this page right now. Choose a town instead.")
     if (!('geolocation' in navigator)) return townMode("Your browser can't share a location. Choose a town instead.")
     setFinding(true)
     navigator.geolocation.getCurrentPosition(

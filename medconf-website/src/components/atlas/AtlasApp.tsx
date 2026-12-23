@@ -43,6 +43,7 @@ import type { Padding } from '@/lib/atlas/camera'
 import type { DirectoryFilters } from '@/lib/directory-query'
 import { localTodayIso } from '@/lib/event/abstract-status'
 import { loginHrefFor } from '@/lib/auth/gate'
+import { loadedDocumentUrl, policyAllowsLocation, shouldReloadForLocation } from '@/lib/atlas/policy'
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: AtlasData }
 
@@ -89,17 +90,11 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const { isSaved, toggleSave } = useSaved()
 
   /* ------------------------------------------------------------------ location permission (per document) */
-  // Only /atlas is served with geolocation=(self) (next.config.ts). A Permissions-Policy belongs to the document, so a
-  // visitor who arrived by an in-app link still has the previous page's geolocation=() and "Use my location" would
-  // fail: load the page once more, for real, where the browser can tell (never twice in a row).
+  // Only /atlas is served with geolocation=(self) (next.config.ts) and a Permissions-Policy belongs to the document:
+  // arriving by an in-app link keeps the first page's geolocation=(). Reload once, only when this document was not
+  // loaded at /atlas (lib/atlas/policy.ts; the reloaded document was, so it can never happen twice).
   React.useEffect(() => {
-    type Policy = { allowsFeature(feature: string): boolean }
-    const doc = document as Document & { permissionsPolicy?: Policy; featurePolicy?: Policy }
-    const policy = doc.permissionsPolicy ?? doc.featurePolicy
-    if (!policy || policy.allowsFeature('geolocation')) return
-    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    if (nav?.type === 'reload') return
-    window.location.reload()
+    if (shouldReloadForLocation(policyAllowsLocation(), loadedDocumentUrl())) window.location.reload()
   }, [])
 
   /* ------------------------------------------------------------------ data */
