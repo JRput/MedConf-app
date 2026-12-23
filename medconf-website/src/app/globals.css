@@ -631,6 +631,37 @@
 /* The dark page (#131211) and the ink (#0a0908) sit close: a hairline keeps each band readable as a band. */
 .dark .band-ink { border-block: 1px solid rgb(238 232 220 / 0.09); }
 
+/* The MediCon logo's colours (owner's logo pack, 23 Dec 2026): "Cream" on light pages (teal mark, near-black name),
+   "Midnight" on dark pages and ink bands (cream + light-teal mark, cream name). Used by components/brand/Logo.tsx. */
+:root {
+  --logo-mark-a: #0f766e;
+  --logo-mark-b: #0f766e;
+  --logo-word: #121110;
+}
+.dark,
+.band-ink {
+  --logo-mark-a: #f6f1e7;
+  --logo-mark-b: #67bdb2;
+  --logo-word: #f6f1e7;
+}
+/* High-contrast mode drops backgrounds (the name is a masked background) and recolours text: draw the whole logo in
+   the system text colour instead. */
+@media (forced-colors: active) {
+  :root,
+  .dark,
+  .band-ink {
+    --logo-mark-a: CanvasText;
+    --logo-mark-b: CanvasText;
+    --logo-word: CanvasText;
+  }
+  .logo-word { forced-color-adjust: none; }
+}
+/* Printing skips backgrounds by default; keep the logo's name on paper. */
+.logo-word {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 /* Press feedback (button, badge links, chips). Motion-safe only. */
 @media (prefers-reduced-motion: no-preference) {
   .press,

@@ -217,6 +217,12 @@ export default function DesignPage() {
           <Logo size="sm" />
           <Logo size="md" wordmark={false} />
         </div>
+        <div className="band-ink mt-4 flex flex-wrap items-center gap-8 rounded-xl p-5">
+          <Logo size="md" />
+          <Logo size="md" wordmark={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- the favicon file itself, shown as-is */}
+          <img src="/icon.svg" alt="Browser tab icon" width={32} height={32} className="rounded-md" />
+        </div>
 
         <SubHead className="mt-8">Press feedback — hold the mouse down (scale 0.97, 160 ms)</SubHead>
         <div className="flex flex-wrap items-center gap-3">
