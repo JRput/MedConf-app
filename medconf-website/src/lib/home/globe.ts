@@ -124,5 +124,5 @@ export function globeCaption(sel: GlobeSelection): string {
   const names = listOf(sel.places.map((p) => p.name))
   return sel.example
     ? `Example routes from London to ${names}.`
-    : `Routes from London to cities with upcoming in-person events on MediCon: ${names}.`
+    : `Routes from London to cities with upcoming in-person and hybrid events on MediCon: ${names}.`
 }

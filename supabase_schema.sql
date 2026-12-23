@@ -779,7 +779,8 @@ COMMENT ON FUNCTION public.landing_window(date, date, boolean) IS
 -- count; counts.non_clinical = live non-clinical events left out.
 -- Ticket R-T4 (2026-12-14, migration 20261214000020): + landing_specialties (per raw value, LIMIT 400) and
 -- landing_societies (LIMIT 200), counted with landing_events' clinical-page rules (landing_window); migration
--- 20261223000000 adds 'cities' (the homepage globe: live, clinical, upcoming, not-online events per city, top 40); every other key
+-- 20261223000000/000001 add 'cities' (the homepage globe: live, clinical, dated upcoming in-person or hybrid events per
+-- city and country, top 40); every other key
 -- unchanged. The homepage tiles use them (tile = public page total); the hero chips keep specialties / societies.
 CREATE OR REPLACE FUNCTION public.home_preview()
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -844,21 +845,23 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     WHERE society IS NOT NULL AND society <> ''
     GROUP BY society ORDER BY n DESC, society ASC LIMIT 200
   ),
-  -- Migration 20261223000000: the homepage globe's cities (aggregate counts only, no venues): live, clinical,
-  -- upcoming events that are not online, grouped by city (country = the city's most common country), top 40.
+  -- Migrations 20261223000000 + 20261223000001: the homepage globe's cities (aggregate counts only, no venues):
+  -- live, clinical, DATED upcoming or running events that are in person or hybrid, grouped by city AND country (two
+  -- Cambridges stay apart), top 40.
   city_live AS (
     SELECT btrim(c.city) AS city, c.country
     FROM public.conferences c
     WHERE c.archived = FALSE
       AND c.is_non_clinical = FALSE
-      AND (c.start_date IS NULL OR c.start_date >= current_date OR c.end_date >= current_date)
-      AND COALESCE(c.event_format, '') <> 'online'
+      AND c.start_date IS NOT NULL
+      AND (c.start_date >= current_date OR c.end_date >= current_date)
+      AND c.event_format IN ('in_person', 'hybrid')
       AND NULLIF(btrim(c.city), '') IS NOT NULL
       AND lower(btrim(c.city)) NOT IN ('tbc', 'tba', 'to be confirmed', 'to be announced', 'online', 'virtual')
   ),
   city_rank AS (
-    SELECT city, mode() WITHIN GROUP (ORDER BY country) AS country, count(*) AS n FROM city_live
-    GROUP BY city ORDER BY n DESC, city ASC LIMIT 40
+    SELECT city, country, count(*) AS n FROM city_live
+    GROUP BY city, country ORDER BY n DESC, city ASC, country ASC NULLS LAST LIMIT 40
   )
   SELECT jsonb_build_object(
     'counts', jsonb_build_object(
@@ -899,7 +902,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
       SELECT jsonb_agg(jsonb_build_object('society', society, 'count', n) ORDER BY n DESC, society ASC)
       FROM landing_soc), '[]'::jsonb),
     'cities', COALESCE((
-      SELECT jsonb_agg(jsonb_build_object('city', city, 'country', country, 'count', n) ORDER BY n DESC, city ASC)
+      SELECT jsonb_agg(jsonb_build_object('city', city, 'country', country, 'count', n) ORDER BY n DESC, city ASC, country ASC NULLS LAST)
       FROM city_rank), '[]'::jsonb)
   );
 $$;

@@ -35,7 +35,7 @@ describe('route globe places', () => {
     // Europe is too close to the London label; Chicago is 25 degrees from San Diego (they collided in the browser).
     expect(sel.places.filter((p) => p.label).map((p) => p.name)).toEqual(['San Diego', 'Honolulu', 'Athens', 'Boston'])
     expect(globeTitle(sel)).toBe('Routes from London')
-    expect(globeCaption(sel)).toMatch(/^Routes from London to cities with upcoming in-person events on MediCon: Edinburgh, .* and San Francisco\.$/)
+    expect(globeCaption(sel)).toMatch(/^Routes from London to cities with upcoming in-person and hybrid events on MediCon: Edinburgh, .* and San Francisco\.$/)
     expect(globeCaption(sel)).not.toMatch(/example/i)
   })
 
