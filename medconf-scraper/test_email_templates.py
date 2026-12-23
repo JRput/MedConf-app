@@ -56,7 +56,7 @@ def test_footer_links_and_one_click_url(cfg):
     u = et.unsubscribe_urls("https://medconf.example", TOKEN, "reminders")
     assert u["post"] == f"https://medconf.example/api/email/unsubscribe?t={TOKEN}&k=reminders"
     _, h2, t2 = et.render_reminder({"token": TOKEN, "title": "T", "body": "B", "conference_id": 3})
-    assert f"/email/unsubscribe?t={TOKEN}&amp;k=reminders" in h2 and "Manage email settings" in h2 and "k=reminders" in t2
+    assert f"/email/unsubscribe?t={TOKEN}&amp;k=reminders" in h2 and "Want to stop these emails?" in h2 and "https://medconf.example/settings" in h2 and "Want to stop these emails?" in t2 and "k=reminders" in t2
 
 
 def test_escaping_of_scraped_strings(cfg):

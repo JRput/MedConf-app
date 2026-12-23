@@ -226,13 +226,13 @@ def _why(settings, kind: str) -> str:
 
 def _page(subject: str, preheader: str, header: str, content: str, settings, kind: str, token) -> str:
     base = _base(settings)
+    stop = (f'Want to stop these emails? Turn them off any time in your {small_link(f"{base}/settings", "email settings")}, '
+            f'or {small_link(unsubscribe_urls(base, token, kind)["page"], "unsubscribe here")}.')
     footer = " &middot; ".join([
-        small_link(f"{base}/settings", "Manage email settings"),
-        small_link(unsubscribe_urls(base, token, kind)["page"], "Unsubscribe"),
         small_link(f"{base}/privacy", "Privacy"),
         small_link(f"mailto:{CONTACT_EMAIL}", CONTACT_EMAIL),
     ])
-    return shell(subject, preheader, header, content, f"{_e(_why(settings, kind))}<br>{footer}", base,
+    return shell(subject, preheader, header, content, f"{_e(_why(settings, kind))}<br>{stop}<br>{footer}", base,
                  TEST_BANNER if _is_test(settings) else "")
 
 
@@ -241,7 +241,8 @@ def _text_footer(settings, kind: str, token) -> str:
     return "\n".join([
         "--",
         _why(settings, kind),
-        f"Manage email settings: {base}/settings",
+        "Want to stop these emails? Turn them off any time in your email settings, or unsubscribe.",
+        f"Email settings: {base}/settings",
         f"Unsubscribe: {unsubscribe_urls(base, token, kind)['page']}",
         f"Privacy: {base}/privacy",
         f"Contact: {CONTACT_EMAIL}",
