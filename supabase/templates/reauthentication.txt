@@ -1,11 +1,15 @@
-Your verification code
+Hello,
 
-Enter this code in MedConf to confirm it is you. It is needed for a sensitive change to the account {{ .Email }}.
+Enter this code in MediCon to confirm it's you. We ask for it before a sensitive change to your account.
 
 Your code: {{ .Token }}
 
-This code expires in 1 hour.
-If you did not ask for a code, ignore this email and consider changing your password.
+This code works for 1 hour. Please don't share it with anyone.
+Didn't ask for a code? Ignore this email and consider changing your password.
+
+Thank you,
+The MediCon team
 
 --
-MedConf · medical conferences, courses and CPD in one directory
+MediCon · medical conferences, courses and CPD in one place
+{{ .SiteURL }}/privacy

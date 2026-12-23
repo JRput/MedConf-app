@@ -10,7 +10,7 @@ Environment (never put these in a file):
   SUPABASE_ACCESS_TOKEN  personal access token (sbp_...), Account -> Access Tokens
   SUPABASE_PROJECT_REF   default zcpszfbmvfylicpxgsfc
   SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_SENDER_EMAIL   (smtp subcommand)
-  SMTP_SENDER_NAME       default "MedConf"
+  SMTP_SENDER_NAME       default "MediCon"
   SMTP_RATE_LIMIT_EMAILS_PER_HOUR   optional integer -> rate_limit_email_sent
 
 Endpoint: GET/PATCH https://api.supabase.com/v1/projects/{ref}/config/auth
@@ -43,12 +43,12 @@ API = "https://api.supabase.com/v1/projects/{ref}/config/auth"
 
 # (api key suffix, template file, subject) - subjects match EMAIL_TEMPLATES.md section 1.
 TEMPLATES = [
-    ("confirmation", "confirm_signup.html", "Confirm your MedConf account"),
-    ("recovery", "recovery.html", "Reset your MedConf password"),
-    ("magic_link", "magic_link.html", "Your MedConf sign-in link"),
-    ("email_change", "email_change.html", "Confirm your new email for MedConf"),
-    ("invite", "invite.html", "You're invited to MedConf"),
-    ("reauthentication", "reauthentication.html", "Your MedConf verification code"),
+    ("confirmation", "confirm_signup.html", "Confirm your MediCon account"),
+    ("recovery", "recovery.html", "Reset your MediCon password"),
+    ("magic_link", "magic_link.html", "Your MediCon sign-in link"),
+    ("email_change", "email_change.html", "Confirm your new email for MediCon"),
+    ("invite", "invite.html", "You're invited to MediCon"),
+    ("reauthentication", "reauthentication.html", "Your MediCon verification code"),
 ]
 
 SECRET_FIELDS = {"smtp_pass"}
@@ -115,7 +115,7 @@ def build_smtp():
         "smtp_user": need("SMTP_USER"),
         "smtp_pass": need("SMTP_PASS"),
         "smtp_admin_email": need("SMTP_SENDER_EMAIL"),
-        "smtp_sender_name": os.environ.get("SMTP_SENDER_NAME", "").strip() or "MedConf",
+        "smtp_sender_name": os.environ.get("SMTP_SENDER_NAME", "").strip() or "MediCon",
     }
     rl = os.environ.get("SMTP_RATE_LIMIT_EMAILS_PER_HOUR", "").strip()
     if rl:
@@ -132,7 +132,7 @@ def build_smtp_dry():
                        ("smtp_user", "SMTP_USER"), ("smtp_pass", "SMTP_PASS"),
                        ("smtp_admin_email", "SMTP_SENDER_EMAIL")):
         body[field] = os.environ.get(env, "")
-    body["smtp_sender_name"] = os.environ.get("SMTP_SENDER_NAME", "").strip() or "MedConf"
+    body["smtp_sender_name"] = os.environ.get("SMTP_SENDER_NAME", "").strip() or "MediCon"
     rl = os.environ.get("SMTP_RATE_LIMIT_EMAILS_PER_HOUR", "").strip()
     if rl.isdigit():
         body["rate_limit_email_sent"] = int(rl)

@@ -1,4 +1,4 @@
-# MedConf auth emails
+# MediCon auth emails
 
 Six transactional emails, one HTML and one plain-text file each, in `supabase/templates/`. Locally they are wired through `supabase/config.toml` (`[auth.email.template.*]`). In production they are pasted into the Supabase dashboard; the repo files are the source.
 
@@ -8,14 +8,14 @@ The welcome email is NOT one of these: the website sends it through Resend from 
 
 | Template | Journey | Trigger | Subject |
 |---|---|---|---|
-| `confirm_signup` | First-time user | Sign-up on `/auth/signup`; `enable_confirmations = true`. Link goes to `/auth/callback`, then `/onboarding` | Confirm your MedConf account |
-| `recovery` | Forgot password | `/auth/forgot-password`. Link goes to `/auth/callback`, then `/auth/reset-password` | Reset your MedConf password |
-| `magic_link` | Passwordless sign-in | Only sent if a magic-link / OTP sign-in is called. The site has no such UI today, so this is a ready fallback | Your MedConf sign-in link |
-| `email_change` | Account settings | User changes email. `double_confirm_changes = true` sends one to the old and one to the new address | Confirm your new email for MedConf |
-| `reauthentication` | Sensitive change | Supabase asks for a code before e.g. a password change when `secure_password_change` is on (currently false). Contains `{{ .Token }}` | Your MedConf verification code |
-| `invite` | Admin invite | Dashboard "Invite user" or `auth.admin.inviteUserByEmail` | You're invited to MedConf |
+| `confirm_signup` | First-time user | Sign-up on `/auth/signup`; `enable_confirmations = true`. Link goes to `/auth/callback`, then `/onboarding` | Confirm your MediCon account |
+| `recovery` | Forgot password | `/auth/forgot-password`. Link goes to `/auth/callback`, then `/auth/reset-password` | Reset your MediCon password |
+| `magic_link` | Passwordless sign-in | Only sent if a magic-link / OTP sign-in is called. The site has no such UI today, so this is a ready fallback | Your MediCon sign-in link |
+| `email_change` | Account settings | User changes email. `double_confirm_changes = true` sends one to the old and one to the new address | Confirm your new email for MediCon |
+| `reauthentication` | Sensitive change | Supabase asks for a code before e.g. a password change when `secure_password_change` is on (currently false). Contains `{{ .Token }}` | Your MediCon verification code |
+| `invite` | Admin invite | Dashboard "Invite user" or `auth.admin.inviteUserByEmail` | You're invited to MediCon |
 
-Variables used: `{{ .SiteURL }}`, `{{ .TokenHash }}`, `{{ .Token }}` (reauthentication only), `{{ .Email }}`, `{{ .NewEmail }}` (email change only). The site has no code-entry screen, so confirm and recovery omit the 6-digit code (decision recorded; default).
+Variables used: `{{ .SiteURL }}`, `{{ .TokenHash }}`, `{{ .Token }}` (reauthentication only), `{{ .NewEmail }}` (email change only; the reader's own address is not repeated, owner 23 Dec 2026). The site has no code-entry screen, so confirm and recovery omit the 6-digit code (decision recorded; default).
 
 ### Why token_hash links
 
@@ -27,21 +27,9 @@ Trade-off: the sign-up intent (`next`) is kept by the site in a short-lived cook
 
 Expiry: the emails say "1 hour". That is `otp_expiry = 3600` in `config.toml` and the Supabase default. The hosted value is set under Authentication → Sign In / Providers → Email → "Email OTP Expiration". If you change it there, edit the sentence in all six files.
 
-Design: single column, 560px max, table layout with inline CSS, system font stack, no images, one button. Colours come from `medconf-website/src/app/globals.css` (light theme):
+Design: every email we send shares the welcome email's look and tone (owner, 23 Dec 2026). The layout is `shell()` in `medconf-scraper/email_templates.py`, used by the reminders, the weekly digest and these six. **Do not edit the files in `supabase/templates/` by hand:** change the words in `scripts/build_auth_emails.py`, run it, then upload (section 3c). `medconf-scraper/test_auth_emails.py` fails when they are out of date. The welcome email has its own copy of the layout in `welcome.ts`; keep the two in step.
 
-| Use | Hex | Token |
-|---|---|---|
-| Button, wordmark | `#0f766e` | `--brand` |
-| Fallback link text | `#0c5e58` | `--brand-text` |
-| Headline | `#121110` | `--fg-strong` (`--n-950`) |
-| Body text | `#1f1d19` | `--fg` (`--n-900`) |
-| Muted text | `#5f5a50` | `--fg-muted` (`--n-600`) |
-| Footer text | `#6f695d` | `--fg-subtle` (`--n-500`) |
-| Page background | `#fcfbf8` | `--bg` (`--n-25`) |
-| Card, border | `#ffffff`, `#e5e1d8` | `--surface`, `--border` |
-| Code box | `#f1eee8` | `--n-100` |
-
-Dark mode: every colour is set explicitly, so clients that auto-invert keep contrast. Clients that honour `prefers-color-scheme` get a dark card via a small style block (page `#121110`, card `#1f1d19`, text `#f1eee8`).
+The logo and headline are one picture per email, `medconf-website/public/brand/email/<name>-header.png`, drawn by `medconf-website/scripts/render-email-headers.mjs`. They load from `https://www.medi-con.co.uk/brand/email/`, so deploy the website before uploading a template that uses a new picture.
 
 ## 2. Production: Supabase dashboard
 
@@ -49,12 +37,12 @@ Dashboard → project `zcpszfbmvfylicpxgsfc` → Authentication → Email Templa
 
 | Dashboard tab | Subject | Paste HTML from |
 |---|---|---|
-| Confirm sign up | Confirm your MedConf account | `supabase/templates/confirm_signup.html` |
-| Invite user | You're invited to MedConf | `supabase/templates/invite.html` |
-| Magic link | Your MedConf sign-in link | `supabase/templates/magic_link.html` |
-| Change email address | Confirm your new email for MedConf | `supabase/templates/email_change.html` |
-| Reset password | Reset your MedConf password | `supabase/templates/recovery.html` |
-| Reauthentication | Your MedConf verification code | `supabase/templates/reauthentication.html` |
+| Confirm sign up | Confirm your MediCon account | `supabase/templates/confirm_signup.html` |
+| Invite user | You're invited to MediCon | `supabase/templates/invite.html` |
+| Magic link | Your MediCon sign-in link | `supabase/templates/magic_link.html` |
+| Change email address | Confirm your new email for MediCon | `supabase/templates/email_change.html` |
+| Reset password | Reset your MediCon password | `supabase/templates/recovery.html` |
+| Reauthentication | Your MediCon verification code | `supabase/templates/reauthentication.html` |
 
 Paste the whole file including `<!DOCTYPE html>`. Save each tab separately. Leave the `{{ ... }}` placeholders untouched.
 
@@ -64,7 +52,7 @@ Supabase's built-in sender only delivers to addresses that belong to the project
 
 The owner has no domain yet. Resend needs a verified domain, so for now use one of the options in 3a, which verify a single sender address instead.
 
-**Production setting since 2026-10-26:** Gmail with App Password (3a, Gmail column) — host `smtp.gmail.com`, port 587, username and sender `hellomedicon@gmail.com`, sender name MedConf, Supabase email rate limit 20/hour. Pushed with the script in 3c together with the six templates; verified by read-back and a live send to a non-team address. Replies to auth emails land in that Gmail inbox.
+**Production setting since 2026-10-26:** Gmail with App Password (3a, Gmail column) — host `smtp.gmail.com`, port 587, username and sender `hellomedicon@gmail.com`, sender name MediCon, Supabase email rate limit 20/hour. Pushed with the script in 3c together with the six templates; verified by read-back and a live send to a non-team address. Replies to auth emails land in that Gmail inbox.
 
 ### 3a. No domain yet: options that verify a single sender address
 
@@ -75,7 +63,7 @@ In every case the Supabase fields are under Authentication → SMTP Settings (en
 | Daily cap | 300 emails/day | about 500 emails/day | 100 emails/day on the free tier (SendGrid has been moving to a time-limited trial; check what your account gets) |
 | Hourly cap | none published | none published, bursts can trigger a temporary block | none published |
 | Sender email | the address you verify in Brevo (Senders & IP → Senders) | the Gmail address itself | the address verified under Single Sender Verification |
-| Sender name | `MedConf` | `MedConf` | `MedConf` |
+| Sender name | `MediCon` | `MediCon` | `MediCon` |
 | Host | `smtp-relay.brevo.com` | `smtp.gmail.com` | `smtp.sendgrid.net` |
 | Port | `587` | `587` (STARTTLS) or `465` (SSL) | `587` |
 | Username | your Brevo login email | the full Gmail address | the literal text `apikey` |
@@ -99,7 +87,7 @@ Free mail domains such as gmail.com or hotmail.com cannot be verified with Resen
    - Username `resend`
    - Password: the API key
    - Sender email `no-reply@<domain>`
-   - Sender name `MedConf`
+   - Sender name `MediCon`
 5. Save, then raise the email rate limit (3d) and run the smoke test (3e).
 
 Never put the API key in the repo or in `config.toml`; if you need it locally use `env(RESEND_API_KEY)`.
@@ -121,7 +109,7 @@ export SMTP_PORT=587
 export SMTP_USER=you@example.com
 export SMTP_PASS=...                             # SMTP key / app password / API key
 export SMTP_SENDER_EMAIL=medconf.noreply@example.com
-export SMTP_SENDER_NAME=MedConf                  # optional, default MedConf
+export SMTP_SENDER_NAME=MediCon                  # optional, default MediCon
 export SMTP_RATE_LIMIT_EMAILS_PER_HOUR=100       # optional, see 3d
 ```
 

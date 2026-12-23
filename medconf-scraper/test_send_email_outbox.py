@@ -245,6 +245,7 @@ def test_headers_and_body_for_resend():
     assert body["headers"]["List-Unsubscribe"] == "<https://x/api/email/unsubscribe?t=tok1&k=reminder>"
     assert body["headers"]["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
     assert body["from"] == TEST.sender and body["to"] == ["tester@example.com"]
+    assert body["reply_to"] == "hellomedicon@gmail.com"
     assert body["subject"] == "[TEST] s1" and body["html"] and body["text"] == "x"
 
 

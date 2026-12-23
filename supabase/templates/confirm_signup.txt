@@ -1,14 +1,18 @@
-Confirm your email address
+Hello,
 
-You created a MedConf account with {{ .Email }}. Confirm this address to finish signing up.
+Thank you for signing up to MediCon. Confirm your email address and you're in.
 
-After you confirm, you choose your specialty and grade so the directory can show relevant events first.
+Next, we'll ask for your specialty and grade, so you see the most relevant events first.
 
-Confirm email address:
+Confirm my email:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=signup
 
-This link expires in 1 hour.
-If you did not create a MedConf account, ignore this email and nothing will happen.
+This link works for 1 hour.
+Didn't sign up to MediCon? You can ignore this email and nothing will happen.
+
+Thank you,
+The MediCon team
 
 --
-MedConf · medical conferences, courses and CPD in one directory
+MediCon · medical conferences, courses and CPD in one place
+{{ .SiteURL }}/privacy

@@ -219,7 +219,8 @@ def write_synthetic_previews(sb, today: date) -> int:
         for name, rtype, target in cases:
             title, body = build_notification(rtype, conf, [], target, today)
             _s, html, _t = email_templates.render_reminder(
-                {"token": SAMPLE_TOKEN, "title": title, "body": body, "conference_id": conf["id"]})
+                {"token": SAMPLE_TOKEN, "title": title, "body": body, "conference_id": conf["id"],
+                 "reminder_type": rtype, "target_date": target})
             email_templates.write_preview("reminder", name, html)
             n += 1
         return n
@@ -285,7 +286,7 @@ class _Email:
             print(f"  - user {short_id(uid)}: could not create preferences row ({type(e).__name__})")
         return {}
 
-    def handle(self, r, conf, title, body) -> bool:
+    def handle(self, r, conf, title, body, target=None) -> bool:
         """Queue (or report) the email for one fired reminder. Returns False on a write error."""
         pr = self.prefs.get(r["user_id"]) or {}
         if not pr and r["user_id"] in self.testers:  # tester who never opened Settings: no row, no token
@@ -298,7 +299,8 @@ class _Email:
             print(f"  - reminder {r['id']}: no email token for user {short_id(r['user_id'])}; email skipped.")
             return True
         subject, html, text = self.templates.render_reminder(
-            {"token": pr["email_token"], "title": title, "body": body, "conference_id": r["conference_id"]})
+            {"token": pr["email_token"], "title": title, "body": body, "conference_id": r["conference_id"],
+             "reminder_type": r["reminder_type"], "target_date": target})
         if delivery == "would_send":
             self.would += 1
             print(f"would send: reminder for user {short_id(r['user_id'])}")
@@ -466,7 +468,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
                   + (" [target moved]" if changed_to else ""))
             fired += 1
             if email.on:
-                email.handle(r, conf, title, body)
+                email.handle(r, conf, title, body, target)
             continue
         try:
             if changed_to:
@@ -491,7 +493,7 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
             print(f"  - reminder {r['id']}: failed to fire ({type(e).__name__})")
             errors += 1
             continue
-        if email.on and not email.handle(r, conf, title, body):
+        if email.on and not email.handle(r, conf, title, body, target):
             errors += 1  # the in-app notification is already written; make the run visible
 
     print(f"[{today_iso}] Found {due} due reminder(s).")

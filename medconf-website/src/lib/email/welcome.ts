@@ -33,7 +33,7 @@ const STEPS: readonly { title: string; body: string; path: string }[] = [
 ]
 
 // The live site's Linen theme (globals.css). Inter loads in Apple Mail; Gmail and Outlook ignore web fonts and use the
-// fallbacks, so the logo and headline are one picture (scripts/render-welcome-header.mjs), readable in dark mode too.
+// fallbacks, so the logo and headline are one picture (scripts/render-email-headers.mjs), readable in dark mode too.
 const FONT = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;"
 const MONO = "font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;"
 const ASSETS = `${SITE_URL}/brand/email`
