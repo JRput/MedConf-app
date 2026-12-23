@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Calendar, MapPin, Building2, Globe, MonitorSmartphone, ExternalLink, Download, Share2, Check, Clock, Bookmark } from 'lucide-react'
+import { Calendar, MapPin, Building2, Globe, MonitorSmartphone, ExternalLink, Share2, Check, Clock, Bookmark } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CpdLabel } from '@/components/domain/CpdLabel'
 import { PriceLabel } from '@/components/domain/PriceLabel'
@@ -13,7 +13,7 @@ import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBloc
 import type { ScheduleNotice } from '@/lib/courses/schedule'
 import { formatDateRange } from '@/lib/format'
 import { summarisePrices } from '@/lib/conference-helpers'
-import { downloadIcs } from '@/lib/ics'
+import { AddToCalendarMenu } from '@/components/event/AddToCalendarMenu'
 import { useAuth } from '@/hooks/useAuth'
 import { useSaved } from '@/hooks/useSaved'
 import { cn } from '@/lib/utils'
@@ -179,7 +179,7 @@ export function EventSidebar({
             <Bookmark className="size-4" strokeWidth={1.75} fill={saved ? 'currentColor' : 'none'} aria-hidden />
             {saved ? 'Saved' : 'Save'}
           </Button>
-          <CalendarButton conference={c} sessions={sessions} />
+          <AddToCalendarMenu conference={c} sessions={sessions} />
         </div>
         <ShareButton conference={c} />
         <AddInfoTrigger conference={c} tiers={tiers} />
@@ -217,19 +217,6 @@ export function SidebarPrice({
 function FormatIcon({ format }: { format: Conference['event_format'] }) {
   const Icon = format === 'online' ? Globe : format === 'hybrid' ? MonitorSmartphone : format === 'in_person' ? Building2 : MapPin
   return <Icon className="mt-0.5 size-4 shrink-0 text-fg-subtle" strokeWidth={1.75} aria-hidden />
-}
-
-function CalendarButton({ conference, sessions }: { conference: Conference; sessions?: readonly CourseSession[] }) {
-  if (!conference.start_date && !conference.abstract_deadline) return null
-  return (
-    // Labelled for what it is: a file for an EXTERNAL calendar. Inside
-    // MedConf, saving an event is what puts it on /calendar — there is no
-    // separate "add to calendar" step to confuse this with.
-    <Button variant="outline" className="h-11 xl:h-9" onClick={() => downloadIcs(conference, sessions)}>
-      <Download className="size-4" aria-hidden />
-      Export .ics
-    </Button>
-  )
 }
 
 function ShareButton({ conference }: { conference: Conference }) {
