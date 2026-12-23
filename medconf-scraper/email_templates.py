@@ -1,14 +1,18 @@
 """
 email_templates.py
 
-HTML + plain-text renderers for the two MedConf emails (UX Brief C):
+HTML + plain-text renderers for the digest and reminder emails (UX Brief C):
 
     render_digest(ctx)   -> (subject, html, text)
     render_reminder(ctx) -> (subject, html, text)
 
 Design rules (Brief C section 4):
+  * one look for every email we send: the layout, colours and tone of the welcome email
+    (medconf-website/src/lib/email/welcome.ts, owner-approved 23 Dec 2026). `shell()` below is that
+    layout; scripts/build_auth_emails.py uses it for the Supabase account emails too;
   * table layout, <= 600 px, inline CSS, explicit colours, a `color-scheme`
-    meta plus a dark-mode @media block; no background images;
+    meta plus a dark-mode @media block; no background images. The one picture is the header
+    ({ASSETS}/<name>-header.png, drawn by medconf-website/scripts/render-email-headers.mjs);
   * no tracking pixels, no click-tracking redirects: every link is a plain
     `{base}/...` URL;
   * every scraped / user string is HTML-escaped before it reaches the page;
@@ -29,6 +33,8 @@ ctx for render_digest:
     starting         [{id, name, date, city}]
 ctx for render_reminder:
     token, title, body, conference_id
+    reminder_type    optional: abstract_deadline | registration_deadline | conference_start
+    target_date      optional: shown for a start reminder, whose body is only the place
 """
 
 import html as _html
@@ -43,11 +49,10 @@ try:  # contract module (C-send, written in parallel); tests patch this name
 except ImportError:  # pragma: no cover
     email_config = None
 
-SITE_NAME = "MedConf"
+SITE_NAME = "MediCon"
 CONTACT_EMAIL = "hellomedicon@gmail.com"  # keep in step with medconf-website/src/lib/site.ts
 TEST_PREFIX = "[TEST] "
-TEST_BANNER = (f"Test email from {SITE_NAME} — sent from a Mediguide address "
-               f"while {SITE_NAME} has no domain of its own. "
+TEST_BANNER = (f"Test email from {SITE_NAME}. "
                f"Testers keep receiving test emails while they are on the test list.")
 
 PREVIEW_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "email-previews")
@@ -120,105 +125,150 @@ def write_preview(kind: str, n: int, html: str, preview_dir: Optional[str] = Non
 
 
 # ----------------------------------------------------------------------------
-# shared layout
+# shared layout (keep in step with medconf-website/src/lib/email/welcome.ts)
 # ----------------------------------------------------------------------------
-_CSS = """
-:root { color-scheme: light dark; supported-color-schemes: light dark; }
-body, table, td { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-@media (prefers-color-scheme: dark) {
-  .bg { background-color: #0f1115 !important; }
-  .card { background-color: #181b22 !important; border-color: #2a2f3a !important; }
-  .txt { color: #e8eaed !important; }
-  .muted { color: #a8b0bd !important; }
-  .lnk { color: #8ab4f8 !important; }
-  .rule { border-color: #2a2f3a !important; }
-  .banner { background-color: #3a2f0b !important; color: #ffe08a !important; }
-}
-@media only screen and (max-width: 620px) { .wrap { width: 100% !important; } }
+# Pictures and the font always come from the live site, whatever SITE_URL says: a mail client must be able to reach them.
+ASSETS = "https://www.medi-con.co.uk/brand/email"
+FONT = "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;"
+MONO = "font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;"
+
+_CSS = f"""
+@font-face {{ font-family:Inter; font-weight:100 900; src:url({ASSETS}/inter-latin.woff2) format('woff2'); }}
+@media (prefers-color-scheme: dark) {{
+  .mc-body {{ background-color:#131211 !important; }}
+  .mc-card {{ background-color:#191816 !important; border-color:#2a2724 !important; }}
+  .mc-rule {{ border-color:#2a2724 !important; }}
+  .mc-txt {{ color:#efece5 !important; }}
+  .mc-muted {{ color:#a8a294 !important; }}
+  .mc-link {{ color:#67bdb2 !important; }}
+  .mc-banner {{ background-color:#3a2f0b !important; color:#ffe08a !important; }}
+}}
 """
 
-_TXT = "color:#1a1a1a;font-size:15px;line-height:22px;"
-_MUTED = "color:#5b6472;font-size:13px;line-height:19px;"
-_LNK = "color:#1a56db;text-decoration:underline;"
+# header picture -> its words, shown when a mail client blocks pictures
+HEADERS = {
+    "abstract": "Abstracts close soon.",
+    "early-bird": "Early bird ends soon.",
+    "start": "Nearly time to go.",
+    "reminder": "Don't miss this one.",
+    "digest": "Your week at a glance.",
+    "confirm": "Just one more click.",
+    "recovery": "Let's get you back in.",
+    "sign-in": "Your link to sign in.",
+    "email-change": "New email? Let's confirm it.",
+    "invite": "You're invited.",
+    "code": "Your security code.",
+}
 
 
-def _page(preheader_title: str, body_rows: str, settings, kind: str, token) -> str:
-    base = _base(settings)
-    urls = unsubscribe_urls(base, token, kind)
-    test = _is_test(settings)
-    why = ("You are receiving this because you are on the MedConf test-recipient list."
-           if test else
-           ("You are receiving this because you turned on the weekly digest in your MedConf settings."
-            if kind == "digest" else
-            "You are receiving this because you chose to get your reminders by email in your MedConf settings."))
-    banner = (f'<tr><td class="banner" style="background-color:#fff4cc;color:#5c4400;padding:10px 24px;'
-              f'font-size:13px;line-height:19px;">{_e(TEST_BANNER)}</td></tr>') if test else ""
-    return f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+def para(inner: str, margin: str = "0 0 18px") -> str:
+    """A paragraph of body text. `inner` is HTML: escape anything scraped before calling."""
+    return f'<p class="mc-txt" style="margin:{margin};{FONT}font-size:16px;line-height:1.6;color:#1f1d19;">{inner}</p>'
+
+
+def button(href: str, label: str) -> str:
+    return (f'<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:10px 0 30px;"><tr>'
+            f'<td bgcolor="#0f766e" style="background-color:#0f766e;border-radius:999px;">'
+            f'<a href="{_e(href)}" style="display:inline-block;padding:15px 28px;{FONT}font-size:16px;font-weight:600;'
+            f'line-height:1.2;color:#ffffff;text-decoration:none;border-radius:999px;">{_e(label)}&nbsp;&rarr;</a></td></tr></table>')
+
+
+def sign_off(bye: str = "See you at the next one,") -> str:
+    return para(f'{_e(bye)}<br><strong style="font-weight:600;">The {_e(SITE_NAME)} team</strong>', "0")
+
+
+def small_link(href: str, label: str) -> str:
+    return f'<a class="mc-link" href="{_e(href)}" style="color:#0c5e58;">{_e(label)}</a>'
+
+
+def shell(title: str, preheader: str, header: str, content: str, footer: str, home: str, banner: str = "") -> str:
+    """The whole page. `content` and `footer` are HTML; the rest is plain text."""
+    alt = f"{SITE_NAME}. {HEADERS[header]}"
+    banner_row = (f'<tr><td class="mc-banner" style="background-color:#fff4cc;color:#5c4400;padding:10px 32px;{FONT}'
+                  f'font-size:13px;line-height:1.5;">{_e(banner)}</td></tr>\n') if banner else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>{_e(preheader_title)}</title>
+<title>{_e(title)}</title>
 <style>{_CSS}</style>
 </head>
-<body class="bg" style="margin:0;padding:0;background-color:#f4f5f7;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#f4f5f7;">
-<tr><td align="center" style="padding:16px 8px;">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
-{banner}
-<tr><td class="card" style="background-color:#ffffff;border:1px solid #e1e4e8;padding:24px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td class="txt" style="color:#1a1a1a;font-size:20px;line-height:26px;font-weight:700;padding-bottom:16px;">{_e(SITE_NAME)}</td></tr>
-{body_rows}
-</table>
-</td></tr>
-<tr><td style="padding:16px 24px;">
-<p class="muted" style="margin:0 0 8px 0;{_MUTED}">{_e(why)}</p>
-<p class="muted" style="margin:0;{_MUTED}">
-<a class="lnk" href="{_e(base)}/settings" style="{_LNK}">Manage email settings</a> &middot;
-<a class="lnk" href="{_e(urls['page'])}" style="{_LNK}">Unsubscribe</a> &middot;
-Contact: <a class="lnk" href="mailto:{_e(CONTACT_EMAIL)}" style="{_LNK}">{_e(CONTACT_EMAIL)}</a>
-</p>
+<body class="mc-body" style="margin:0;padding:0;background-color:#F6F1E7;">
+<div style="display:none;max-height:0;overflow:hidden;">{_e(preheader)}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="mc-body" bgcolor="#F6F1E7" style="background-color:#F6F1E7;">
+<tr><td align="center" style="padding:24px 12px 32px;">
+<!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="mc-card" bgcolor="#FBF8F2" style="max-width:600px;background-color:#FBF8F2;border:1px solid #E0D8C8;border-radius:12px;overflow:hidden;">
+{banner_row}<tr><td bgcolor="#F6F1E7" style="background-color:#F6F1E7;font-size:0;line-height:0;"><a href="{_e(home)}" style="text-decoration:none;"><img src="{ASSETS}/{header}-header.png" width="600" alt="{_e(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;{FONT}font-size:28px;line-height:1.3;font-weight:700;color:#0c5e58;"></a></td></tr>
+<tr><td class="mc-rule" style="padding:32px;border-top:1px solid #E0D8C8;">
+{content}
 </td></tr>
 </table>
-</td></tr></table>
-</body></html>
+<!--[if mso]></td></tr></table><![endif]-->
+<p class="mc-muted" style="margin:20px auto 0;max-width:520px;{FONT}font-size:12px;line-height:1.6;color:#6a6458;text-align:center;">{footer}</p>
+</td></tr>
+</table>
+</body>
+</html>
 """
+
+
+def _why(settings, kind: str) -> str:
+    if _is_test(settings):
+        return f"You're getting this because you're on the {SITE_NAME} test list."
+    if kind == "digest":
+        return f"You're getting this because you turned on the weekly digest in your {SITE_NAME} settings."
+    return f"You're getting this because you chose to have your {SITE_NAME} reminders by email."
+
+
+def _page(subject: str, preheader: str, header: str, content: str, settings, kind: str, token) -> str:
+    base = _base(settings)
+    footer = " &middot; ".join([
+        small_link(f"{base}/settings", "Manage email settings"),
+        small_link(unsubscribe_urls(base, token, kind)["page"], "Unsubscribe"),
+        small_link(f"{base}/privacy", "Privacy"),
+        small_link(f"mailto:{CONTACT_EMAIL}", CONTACT_EMAIL),
+    ])
+    return shell(subject, preheader, header, content, f"{_e(_why(settings, kind))}<br>{footer}", base,
+                 TEST_BANNER if _is_test(settings) else "")
 
 
 def _text_footer(settings, kind: str, token) -> str:
     base = _base(settings)
-    urls = unsubscribe_urls(base, token, kind)
-    test = _is_test(settings)
-    why = ("You are receiving this because you are on the MedConf test-recipient list."
-           if test else
-           ("You are receiving this because you turned on the weekly digest in your MedConf settings."
-            if kind == "digest" else
-            "You are receiving this because you chose to get your reminders by email in your MedConf settings."))
     return "\n".join([
         "--",
-        why,
+        _why(settings, kind),
         f"Manage email settings: {base}/settings",
-        f"Unsubscribe: {urls['page']}",
+        f"Unsubscribe: {unsubscribe_urls(base, token, kind)['page']}",
+        f"Privacy: {base}/privacy",
         f"Contact: {CONTACT_EMAIL}",
     ])
 
 
-def _row(inner: str, pad: str = "0 0 16px 0") -> str:
-    return f'<tr><td style="padding:{pad};">{inner}</td></tr>'
+def _table(rows: list) -> str:
+    return ('<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;">\n'
+            + "\n".join(rows) + "\n</table>")
 
 
 def _heading(text: str) -> str:
-    return (f'<tr><td class="txt rule" style="color:#1a1a1a;font-size:16px;line-height:22px;font-weight:700;'
-            f'padding:8px 0 6px 0;border-top:1px solid #e1e4e8;">{_e(text)}</td></tr>')
+    return (f'<h2 class="mc-txt" style="margin:10px 0 12px;{FONT}font-size:18px;line-height:1.4;font-weight:600;'
+            f'color:#1f1d19;">{_e(text)}</h2>')
 
 
-def _event_line(base: str, cid, name, detail: str) -> str:
-    return (f'<tr><td style="padding:0 0 10px 0;">'
-            f'<a class="lnk" href="{_e(event_url(base, cid))}" style="{_LNK}font-size:15px;line-height:22px;">{_e(_one_line(name))}</a>'
-            + (f'<br><span class="muted" style="{_MUTED}">{_e(detail)}</span>' if detail else "")
-            + '</td></tr>')
+def _event_row(href: str, name, detail: str) -> str:
+    d = (f'\n<p class="mc-muted" style="margin:2px 0 0;{FONT}font-size:15px;line-height:1.55;color:#5f5a50;">{_e(detail)}</p>'
+         if detail else "")
+    return (f'<tr><td class="mc-rule" style="padding:14px 0;border-top:1px solid #E0D8C8;">'
+            f'<a class="mc-link" href="{_e(href)}" style="{FONT}font-size:16px;line-height:1.5;font-weight:600;'
+            f'color:#0c5e58;text-decoration:none;">{_e(_one_line(name))}&nbsp;&rarr;</a>{d}</td></tr>')
+
+
+def _more_row(href: str, label: str) -> str:
+    return (f'<tr><td class="mc-rule" style="padding:14px 0;border-top:1px solid #E0D8C8;{FONT}font-size:15px;'
+            f'line-height:1.5;">{small_link(href, label)}</td></tr>')
 
 
 def _plural(n: int, one: str, many: str) -> str:
@@ -265,17 +315,19 @@ def render_digest(ctx: dict) -> tuple:
     label = ctx.get("specialty_label")
     kind_name = {"abstract": "Abstract deadline", "early_bird": "Early-bird price ends"}
 
-    rows = [_row(f'<span class="txt" style="{_TXT}">Here is your weekly summary.</span>', "0 0 12px 0")]
-    text = [f"{SITE_NAME} weekly digest", ""]
+    intro = "Here's your weekly round-up, with the dates worth keeping an eye on."
+    content = [para("Hello,"), para(intro)]
+    text = [f"{SITE_NAME} weekly digest", "", "Hello,", "", intro, ""]
     if _is_test(settings):
         text = [TEST_BANNER, ""] + text
 
     if new_events:
         title = f"New in {label}" if label else "New events"
-        rows.append(_heading(title))
+        content.append(_heading(title))
+        rows = []
         text += [title.upper()]
         for ev in new_events:
-            rows.append(_event_line(base, ev["id"], ev["name"], _event_detail(ev)))
+            rows.append(_event_row(event_url(base, ev["id"]), ev["name"], _event_detail(ev)))
             d = _event_detail(ev)
             text.append(f"- {_one_line(ev['name'])}" + (f" ({d})" if d else ""))
             text.append(f"  {event_url(base, ev['id'])}")
@@ -283,63 +335,102 @@ def render_digest(ctx: dict) -> tuple:
         if more > 0:
             q = "?sort=newest" + (f"&specialty={quote(str(ctx['specialty_slug']), safe='')}" if ctx.get("specialty_slug") else "")
             link = f"{base}/conferences{q}"
-            rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">and {more} more</a>', "0 0 12px 0"))
+            rows.append(_more_row(link, f"and {more} more"))
             text += [f"  and {more} more: {link}"]
+        content.append(_table(rows))
         text.append("")
 
     if deadlines:
-        rows.append(_heading("Deadlines in the next 14 days"))
+        content.append(_heading("Deadlines in the next 14 days"))
+        rows = []
         text += ["DEADLINES IN THE NEXT 14 DAYS"]
         for dl in deadlines:
             what = kind_name.get(dl.get("kind"), "Deadline")
-            rows.append(_event_line(base, dl["id"], dl["name"], f"{what}: {fmt_date(dl.get('date'))}"))
+            rows.append(_event_row(event_url(base, dl["id"]), dl["name"], f"{what}: {fmt_date(dl.get('date'))}"))
             text.append(f"- {_one_line(dl['name'])} ({what}: {fmt_date(dl.get('date'))})")
             text.append(f"  {event_url(base, dl['id'])}")
         if dl_more > 0:
             link = f"{base}/conferences?sort=deadline"
-            rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">and {dl_more} more deadlines</a>', "0 0 12px 0"))
+            rows.append(_more_row(link, f"and {dl_more} more deadlines"))
             text.append(f"  and {dl_more} more deadlines: {link}")
+        content.append(_table(rows))
         text.append("")
 
     if starting:
-        rows.append(_heading("Your saved events starting in the next 30 days"))
+        content.append(_heading("Your saved events starting in the next 30 days"))
+        rows = []
         text += ["YOUR SAVED EVENTS STARTING IN THE NEXT 30 DAYS"]
         for ev in starting:
-            rows.append(_event_line(base, ev["id"], ev["name"], _event_detail({"start_date": ev.get("date"), "city": ev.get("city")})))
+            rows.append(_event_row(event_url(base, ev["id"]), ev["name"], _event_detail({"start_date": ev.get("date"), "city": ev.get("city")})))
             d = _event_detail({"start_date": ev.get("date"), "city": ev.get("city")})
             text.append(f"- {_one_line(ev['name'])}" + (f" ({d})" if d else ""))
             text.append(f"  {event_url(base, ev['id'])}")
         if st_more > 0:
             link = f"{base}/saved"
-            rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">and {st_more} more saved events</a>', "0 0 12px 0"))
+            rows.append(_more_row(link, f"and {st_more} more saved events"))
             text.append(f"  and {st_more} more saved events: {link}")
+        content.append(_table(rows))
         text.append("")
 
-    rows.append(_row(f'<a class="lnk" href="{_e(base)}/conferences" style="{_LNK}">Browse all events on {_e(SITE_NAME)}</a>', "8px 0 0 0"))
-    text += [f"Browse all events: {base}/conferences", "", _text_footer(settings, "digest", token)]
+    help_ = ("Can't find an event, or spotted something we could do better? Just reply to this email. "
+             "It comes straight to us, and we'd love to hear from you.")
+    content += [button(f"{base}/conferences", "Browse all events"), para(_e(help_)), sign_off()]
+    text += [f"Browse all events: {base}/conferences", "", help_, "",
+             f"See you at the next one,\nThe {SITE_NAME} team", "", _text_footer(settings, "digest", token)]
 
-    return subject, _page(subject, "\n".join(rows), settings, "digest", token), "\n".join(text) + "\n"
+    return (subject, _page(subject, intro, "digest", "\n".join(content), settings, "digest", token),
+            "\n".join(text) + "\n")
 
 
 # ----------------------------------------------------------------------------
 # reminder
 # ----------------------------------------------------------------------------
+_SYMBOL = {"GBP": "£", "EUR": "€", "USD": "$"}
+
+# reminder_type -> (header picture, opening line, what to do next, sign-off)
+_REMINDERS = {
+    "abstract_deadline": (
+        "abstract",
+        "A quick heads-up: there isn't long left to send in an abstract for an event you're keeping an eye on.",
+        "If you're planning to submit, the event page has the details and a link to the organiser's site.",
+        "Good luck with it,"),
+    "registration_deadline": (
+        "early-bird",
+        "A quick heads-up: the early-bird price is about to end for an event you're keeping an eye on.",
+        "If you're planning to go, it's worth booking before then. You book on the organiser's own site, "
+        "and the event page will take you there.",
+        "See you at the next one,"),
+    "conference_start": (
+        "start",
+        "It's nearly here: an event you're keeping an eye on is about to start.",
+        "Before it starts, have a quick look at the organiser's site for any last-minute changes. We hope you enjoy it.",
+        "Have a great time,"),
+}
+_REMINDER_DEFAULT = ("reminder", "Here's your reminder about an event you're keeping an eye on.",
+                     "The event page has the details and a link to the organiser's site.", "See you at the next one,")
+
+
 def render_reminder(ctx: dict) -> tuple:
     settings = email_config.get_settings()
     base = _base(settings)
     token = ctx.get("token")
     title = _one_line(ctx.get("title"))
-    body = _one_line(ctx.get("body"))
+    # the in-app wording ("18 Jan 2027 — from 295 GBP (early-bird)"), with the price as people write it
+    detail = _one_line(ctx.get("body")).replace(" — ", " · ").replace(" (early-bird)", "")
+    detail = re.sub(r"\bfrom (\d[\d.]*) (GBP|EUR|USD)\b", lambda m: f"from {_SYMBOL[m[2]]}{m[1]}", detail)
+    rtype = ctx.get("reminder_type")
+    header, intro, next_step, bye = _REMINDERS.get(rtype, _REMINDER_DEFAULT)
+    when = fmt_date(ctx.get("target_date"))
+    if rtype == "conference_start" and when and when not in detail:
+        detail = f"{when} \u00b7 {detail}" if detail else when
     link = event_url(base, ctx["conference_id"])
     subject = (TEST_PREFIX if _is_test(settings) else "") + title
 
-    rows = [
-        _row(f'<span class="txt" style="color:#1a1a1a;font-size:18px;line-height:25px;font-weight:600;">{_e(title)}</span>', "0 0 8px 0"),
-    ]
-    if body:
-        rows.append(_row(f'<span class="txt" style="{_TXT}">{_e(body)}</span>', "0 0 16px 0"))
-    rows.append(_row(f'<a class="lnk" href="{_e(link)}" style="{_LNK}">View the event on {_e(SITE_NAME)}</a>', "0"))
-
-    text = ([TEST_BANNER, ""] if _is_test(settings) else []) + [title] + ([body] if body else []) + [
-        "", f"View the event: {link}", "", _text_footer(settings, "reminders", token)]
-    return subject, _page(subject, "\n".join(rows), settings, "reminders", token), "\n".join(text) + "\n"
+    content = "\n".join([para("Hello,"), para(_e(intro)), _table([_event_row(link, title, detail)]),
+                         para(_e(next_step)), button(link, "View the event"), sign_off(bye)])
+    text = ([TEST_BANNER, ""] if _is_test(settings) else []) + [
+        "Hello,", "", intro, "", title] + ([detail] if detail else []) + [
+        "", next_step, "", f"View the event: {link}", "", f"{bye}\nThe {SITE_NAME} team", "",
+        _text_footer(settings, "reminders", token)]
+    return (subject, _page(subject, detail or intro, header, content, settings, "reminders", token),
+            "\n".join(text) + "\n")

@@ -1,14 +1,16 @@
-Confirm your new email address
+Hello,
 
-You asked to change the email on your MedConf account from {{ .Email }} to {{ .NewEmail }}.
+You asked to change the email on your MediCon account from {{ .Email }} to {{ .NewEmail }}. Confirm it here.
 
-Confirm the change with the button below.
-
-Confirm new email address:
+Confirm the change:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email_change
 
-This link expires in 1 hour.
-If you did not ask for this change, ignore this email and consider changing your password. Your account email stays as it is until the change is confirmed.
+This link works for 1 hour.
+Didn't ask for this? Ignore this email and consider changing your password. Your email stays as it is until the change is confirmed.
+
+Thank you,
+The MediCon team
 
 --
-MedConf · medical conferences, courses and CPD in one directory
+MediCon · medical conferences, courses and CPD in one place
+{{ .SiteURL }}/privacy

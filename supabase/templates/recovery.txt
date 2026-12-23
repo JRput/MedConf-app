@@ -1,14 +1,16 @@
-Reset your password
+Hello,
 
-Someone asked to reset the password for the MedConf account {{ .Email }}.
-
-Use the button to choose a new password.
+Someone asked to reset the password for your MediCon account, {{ .Email }}. If that was you, choose a new one here.
 
 Choose a new password:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=%2Fauth%2Freset-password
 
-This link expires in 1 hour and can be used once.
-If you did not ask for this, ignore this email. Your password stays the same.
+This link works once, for 1 hour.
+Didn't ask for this? You can ignore this email. Your password stays the same.
+
+Thank you,
+The MediCon team
 
 --
-MedConf · medical conferences, courses and CPD in one directory
+MediCon · medical conferences, courses and CPD in one place
+{{ .SiteURL }}/privacy

@@ -1,14 +1,18 @@
-You are invited to MedConf
+Hello,
 
-You have been invited to join MedConf with {{ .Email }}.
+You've been invited to join MediCon with {{ .Email }}.
 
-MedConf lists medical conferences, courses and CPD events from many organisers in one searchable directory. We link to the organiser to book; we do not take bookings.
+MediCon brings medical conferences, courses and CPD from many organisers into one place, so you can find the right one without trawling through society websites. You book on the organiser's own site.
 
 Accept the invitation:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=invite
 
-This link expires in 1 hour.
-If you were not expecting an invitation, ignore this email.
+This link works for 1 hour.
+Weren't expecting this? You can ignore this email.
+
+Thank you,
+The MediCon team
 
 --
-MedConf · medical conferences, courses and CPD in one directory
+MediCon · medical conferences, courses and CPD in one place
+{{ .SiteURL }}/privacy
