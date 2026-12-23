@@ -220,8 +220,8 @@ def _why(settings, kind: str) -> str:
     if _is_test(settings):
         return f"You're getting this because you're on the {SITE_NAME} test list."
     if kind == "digest":
-        return f"You're getting this because you turned on the weekly digest in your {SITE_NAME} settings."
-    return f"You're getting this because you chose to have your {SITE_NAME} reminders by email."
+        return f"You're getting this because the weekly digest comes with your {SITE_NAME} account."
+    return f"You're getting this because you have a reminder set for an event on {SITE_NAME}."
 
 
 def _page(subject: str, preheader: str, header: str, content: str, settings, kind: str, token) -> str:

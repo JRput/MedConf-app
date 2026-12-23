@@ -21,9 +21,9 @@ export const EMAIL_ERROR = 'Could not update your email setting. Please try agai
 export const EMAIL_TEST_NOTE = 'Test mode — emails only reach the shared testers'
 export const EMAIL_COMING_SOON = 'Coming soon'
 
-/** A missing row, or a missing or null column, means off. */
+/** On by default since 2026-12-23 (migration 20261223000002): only an explicit false means off. */
 export function emailPrefsFromRow(row: Partial<Record<EmailColumn, boolean | null>> | null | undefined): EmailPrefs {
-  return { email_digest: row?.email_digest === true, email_reminders: row?.email_reminders === true }
+  return { email_digest: row?.email_digest !== false, email_reminders: row?.email_reminders !== false }
 }
 
 /**

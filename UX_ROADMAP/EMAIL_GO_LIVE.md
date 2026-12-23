@@ -1,6 +1,6 @@
 # Email go-live checklist (UX Brief C)
 
-**LIVE since 23 December 2026** (Rai's go-ahead): `EMAIL_MODE=live`, sender `MediCon <updates@mail.medi-con.co.uk>`. Users only get these emails if they switch them on.
+**LIVE since 23 December 2026** (Rai's go-ahead): `EMAIL_MODE=live`, sender `MediCon <updates@mail.medi-con.co.uk>`. Both emails are on by default (migration `20261223000002_email_default_on`); users turn them off in Settings or with the unsubscribe link. Before public launch, check the digest against UK marketing-email rules (PECR).
 To go back to testers only, set `EMAIL_MODE` to `test`; to stop everything, set it to `off`. The list below is the record of how it was done.
 Settings live in GitHub: repo Settings, Secrets and variables, Actions. Variables are `EMAIL_MODE`, `EMAIL_FROM`, `EMAIL_DAILY_CAP`. Secrets are `RESEND_API_KEY`, `EMAIL_TEST_RECIPIENTS`.
 
