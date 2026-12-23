@@ -43,7 +43,7 @@ export function buildWelcomeEmail(fullName: string): { subject: string; html: st
   const subject = first ? `Welcome to ${SITE_NAME}, ${first}` : `Welcome to ${SITE_NAME}`
   const hello = first ? `Hi ${first},` : 'Hello,'
   const thanks = `Thank you for joining ${SITE_NAME}. It's lovely to have you with us.`
-  const story = `Finding the right conference often means trawling through one society website after another, and it's easy to miss a deadline along the way. We built ${SITE_NAME} to take that job off your hands.`
+  const story = `Finding the right conference often means trawling through Google and jumping from one society website to another, and it's easy to miss a deadline along the way. We built ${SITE_NAME} to take that job off your hands.`
   const start = 'Here are three good places to start:'
   const help = `Can't find an event, or spotted something we could do better? Just reply to this email. It comes straight to us, and we'd love to hear from you.`
   const bye = 'See you at the next one,'
