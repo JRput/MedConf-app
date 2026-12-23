@@ -325,6 +325,8 @@ export function summaryKeyDates(event: DirectoryEvent, today: string): SummaryKe
       sub: deadlineCountdown(abs.deadline, today),
       tone: abs.days <= 3 ? 'text-danger-text' : abs.days <= 14 ? 'text-warn-text' : undefined,
     })
+  } else if (abs.kind === 'closed' && !abs.dateText) {
+    out.push({ key: 'abstracts', label: 'Abstracts', value: 'Closed', sub: absNote, tone: 'text-fg-subtle' })
   } else if (abs.kind === 'closed') {
     out.push({ key: 'abstracts', label: 'Abstracts closed', value: abs.dateText ?? '', sub: null, tone: 'text-fg-subtle' })
   } else if (abs.kind === 'dated-unconfirmed') {

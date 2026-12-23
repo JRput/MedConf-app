@@ -44,7 +44,12 @@ _STARTERS = {
     135: _starter("outside: Jotform", hosts=("form.jotform.com",)),
     122: _starter("own page"),
     49: _starter("own page + espcongress.org", hosts=("espcongress.org",)),
-    60: _starter("own page"),
+    # ERS (flag review 22 Dec 2026, all 32 live events read): only the course pages hold a fee table, and it sits in the
+    # "Fees" tab, which is hidden until clicked - the whole-page starter map saw hidden price tables and refused, which
+    # also blocked ERS's own reader. Every other page type (conference, academy, seminar, webinar) has no "Fees" tab:
+    # nothing is refused there and ERS's own reader (extractors/ersnet.py) gives the prices.
+    60: PricingMap(location="tab", section="Fees", layout="table", ignore=_IGNORE, checked="2026-12-22",
+                   notes="course pages: table in the hidden 'Fees' tab"),
     28: _starter("own page"),
     # RCEM: one page heads its table "Fees"; RCEM's own reader stores the row labels alone (flag review 18 Dec)
     7: dataclasses.replace(_starter("own page"), label_map={"Fees · ": ""}),

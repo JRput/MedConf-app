@@ -215,7 +215,7 @@ CPD_MAX_PER_DAY = 10            # owner default (brief F3 "configurable")
 SITEWIDE_DEADLINE_MIN = 5       # brief F3: the same abstract deadline on >= 5 events of one source
 WINDOW_YEARS_BACK = 1           # brief F3: event within -1 ... +4 years of today
 WINDOW_YEARS_AHEAD = 4
-WRITERS = ("scraper", "remediator", "refresh", "description_writer")
+WRITERS = ("scraper", "remediator", "refresh", "description_writer", "abstract_reader")
 ENV_SWITCH = "DATA_CONTRACT_SOURCES"
 NO_VALUE_POLICIES = frozenset({"none", "not_published", "never"})
 EVIDENCE_FIELDS = ("venue_name", "venue_address", "city", "abstract_deadline", "cpd_points")   # VP2: venue_address like the venue
@@ -604,7 +604,8 @@ def title_is_navigation(title) -> bool:
 _TITLE_YEAR_RX = re.compile(r"(?<![0-9])(20\d\d)(?:\s*[/\-–]\s*(20\d\d|\d\d))?(?![0-9])")
 _YEAR_NOT_EDITION_BEFORE = re.compile(
     r"(?:\bfor|\bexams?|\bexaminations?|\bsittings?|\bdiet|\bintake|\bcohort|\bacademic\s+year|\bsince|\best\.?|"
-    r"\bfounded|\bguidelines?|\bupdate\s+on|\bnice|\bpost|\bpre)\s*[:(]?\s*$", re.I)
+    r"\bfounded|\bguidelines?|\bupdate\s+on|\bnice|\bpost|\bpre|"
+    r"\byear\s+in\s+review)\s*[:(]?\s*$", re.I)     # "year in review 2026" (ERS #6122, held Jan 2027): the year reviewed
 _YEAR_NOT_EDITION_AFTER = re.compile(r"^\s*\)?\s*(?:exams?|examinations?|sittings?|intake|cohort|entry|guidelines?|diet)\b", re.I)
 
 
@@ -1866,6 +1867,7 @@ _OPEN_CALL_RX = re.compile(
     r"(?:now\s+)?open\b|\bsubmit\s+(?:your|an)\s+abstracts?\b|\babstracts?\s+(?:are\s+|is\s+)?(?:now\s+)?"
     r"(?:open|invited|welcome|being\s+accepted)\b|\bsubmission\s+(?:portal|site)\s+(?:is\s+)?(?:now\s+)?open\b", re.I)
 _CALL_CLOSED_RX = re.compile(r"\b(?:closed|has\s+closed|now\s+closed|ended|no\s+longer)\b", re.I)
+_CALL_NOT_YET_RX = re.compile(r"\bwill\s+open\s+(?:in|on)\b", re.I)
 
 
 def _open_call_on_page(ctx: "ContractContext") -> bool:
@@ -1919,7 +1921,9 @@ def _closed_call_on_page(ctx: "ContractContext", title=None, event_years: Option
         if named and years and not (named & years):
             continue
         return True
-    return False
+    # the page's own line that a source's reader handed over as evidence: "Poster title submissions will open in January 2027."
+    return any(_CALL_WORD_RX.search(ln) and _CALL_NOT_YET_RX.search(ln) for e in ctx.corpus
+               if e.kind == "structured" and e.identity in identities for ln in (e.text or "").split("\n"))
 
 
 def _true_to_false_reason(w: _Work, f: str) -> Optional[str]:

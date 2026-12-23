@@ -10,6 +10,11 @@ cookies as a visitor's browser), so no challenge is replayed. If it fails, no sh
 Relevance: patient forums, awareness days and key-date/deadline entries are for patients or administration and are dropped (logged);
 clinician courses, congresses, webinars and external (endorsed) meetings stay. Detail `/<slug>/`: an intro, optional fee grid
 (`pricing_tables`), a REGISTER link to the registrar and a "Website" link for external events.
+
+Three of its fee and abstract pages are not on the event page (22 Dec 2026): ESE's own congress (ECE) has a small site of
+its own on ese-hormones.org with "Registration", "Abstracts and Posters" and "Venue and Travel" pages; endorsed meetings are only
+announced and link the organiser's site ("event website", "Find out more"), whose registration page carries the fees. Both are
+followed with extractors/event_site.py, one hop from ESE's own link, and only for prices, abstracts and venue the ESE page lacks.
 """
 import html as html_lib
 import json
@@ -17,10 +22,12 @@ import re
 from datetime import date
 from typing import Any, Callable, Dict, List, Optional
 
+import location
 import money
 import robots_gate
 from logger import logger
 
+from . import event_site
 from .abstract_classifier import classify_submission
 from .base import BaseExtractor
 from .http_fetch import fetch_html
@@ -47,7 +54,17 @@ _JS_SEARCH = """async ([n, size]) => {
 _DROP_TYPES = {"patient forums", "awareness days", "deadlines", "key dates"}
 _ONLINE_RE = re.compile(r"(?i)\b(online|virtual|webinar)\b")
 _HYBRID_RE = re.compile(r"(?i)\bhybrid\b|in[- ]person\b[^.]{0,40}\band (?:also )?online|in[- ]person or online|online and in[- ]person")
-_CTA_RE = re.compile(r"(?i)regist|website|more information|event website|book")
+_CTA_RE = re.compile(r"(?i)regist|website|more information|event website|book|find out more")
+# the organiser's own site (never a sign-in or booking form)
+_SITE_TEXT_RE = re.compile(r"(?i)\bwebsite\b|\bfind out more\b|\bmore information\b")
+_FORM_URL_RE = re.compile(r"(?i)login|signin|civicrm|m-anage|deskonline|register\?|/ssp/")
+_ECE_SITE_RE = re.compile(r"(?i)^/education-and-training/european-congress-of-endocrinology/ece-(20\d\d)/$")
+# "Early Bird deadline: 25 May 2027" / "Deadline for applications" is no abstract deadline
+_OTHER_DEADLINE_RE = re.compile(r"(?i)\bearly[ -]?bird\b|\bregistration (?:deadline|will|closes)\b|\bapplications?\b")
+_CALL_OPENS_RE = re.compile(r"(?i)\b((?:abstract|poster|case)[^.]{0,40}\bsubmissions?) will open in ([A-Z][a-z]+ 20\d\d)\b")
+_COURSE_RE = re.compile(r"(?i)\bthis (?:[a-z]+-day |online |live )?course\b")
+_VENUE_AT_RE = re.compile(r"\bwill take place (?:in [A-Z][^.]{0,40} )?at (?:the )?([A-Z][^.,(]{3,70}?)\s*(?:[.,(]|$)")
+_FEE_LINE_RE = re.compile(r"^([A-Z][^:\u20ac]{3,80}?)\*?:\s*\u20ac\s?(\d[\d,]*(?:\.\d{2})?)$")
 
 
 def _api_date(o: Any) -> Optional[str]:
@@ -140,6 +157,38 @@ def parse_fee_grid(html: str, page_text: str = "") -> List[Dict[str, Any]]:
     return tiers
 
 
+def fee_lines(lines: List[str]) -> List[Dict[str, Any]]:
+    """Fees printed as "ESE Member: €145" lines, under "Early Bird Deadline (until Monday 4 January 2027 …)" and "After Early Bird
+    Deadline (…)" headings when the price changes. [] when two lines give one ticket two prices. Pure."""
+    tiers: List[Dict[str, Any]] = []
+    when, deadline = "", None
+    for ln in lines:
+        h = re.match(r"(?i)(after |before )?early bird deadline\s*\((.{6,60})\)$", ln)
+        if h:
+            late = (h.group(1) or "").lower() == "after "
+            d = None if late else event_site.one_date(re.sub(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\d\d:\d\d.*$", " ", h.group(2)))
+            when, deadline = ("After early bird", None) if late else ("Early bird", d.isoformat() if d else None)
+            continue
+        m = _FEE_LINE_RE.match(ln)
+        if not m or re.search(r"(?i)accommodation|service|dinner|grant", m.group(1)):
+            continue
+        who = re.sub(r"(?i)^(school \+ symposium|symposium) registration fee ", lambda k: k.group(1)[:1].upper() + k.group(1)[1:] + " \u00b7 ", m.group(1)).strip()
+        tiers.append(event_site.tier([who, when], float(m.group(2).replace(",", "")), "EUR", when == "Early bird", deadline))
+    prices: Dict[str, float] = {}
+    if any(prices.setdefault(t["tier_label"].lower(), t["price_gbp"]) != t["price_gbp"] for t in tiers):
+        return []
+    return tiers
+
+
+def banner_place(line: str) -> Dict[str, Any]:
+    """'… (KSBMR 2027) May 27–29, 2027 | Grand Walkerhill Seoul, Korea' -> venue and city, when the listing gives no place."""
+    m = re.search(r"20\d\d\s*\|\s*([A-Z][^|,]{3,60}?) ([A-Z][a-z]+), ([A-Z][A-Za-z ]{3,30})$", line or "")
+    if not m or not location.is_known_place(m.group(2)):
+        return {}
+    country = {"Korea": "South Korea"}.get(m.group(3), m.group(3))
+    return {"event_format": "in_person", "venue_name": f"{m.group(1)} {m.group(2)}", "city": m.group(2), "region": country}
+
+
 def abstract_fields(lines: List[str], start_iso: Optional[str]) -> Dict[str, Any]:
     """Abstract status from the event page's own text lines (one line per cell keeps 'Abstract Submission Deadline' next to its date).
     Open only with a future deadline or explicit open wording; a programme with no date gives a note. Pure."""
@@ -147,6 +196,16 @@ def abstract_fields(lines: List[str], start_iso: Optional[str]) -> Dict[str, Any
         start = date.fromisoformat(start_iso) if start_iso else None
     except ValueError:
         start = None
+    for ln in lines:
+        m = _CALL_OPENS_RE.search(ln)
+        if m:
+            return {"abstract_open": False, "abstract_deadline_note": f"{m.group(1)}s open in {m.group(2)}".replace("ss open", "s open")}
+    for i, ln in enumerate(lines[:-1]):
+        m = re.match(r"Deadline: (?:[A-Z][a-z]+day )?(\d{1,2} [A-Z][a-z]+ 20\d\d)\b", lines[i + 1])
+        d = event_site.one_date(m.group(1)) if m and re.match(r"(?i)submit your (?:abstract|case study|case)\b", ln) else None
+        if d:
+            return {"abstract_open": d >= date.today(), "abstract_deadline": d.isoformat()}
+    lines = [l for l in lines if not _OTHER_DEADLINE_RE.search(l) or re.search(r"(?i)abstract submissions?\b.{0,20}\b(?:deadline|open)", l)]
     is_open, deadline, note = classify_submission("\n".join(lines), date.today(), start)
     out: Dict[str, Any] = {}
     if deadline:
@@ -159,6 +218,7 @@ def abstract_fields(lines: List[str], start_iso: Optional[str]) -> Dict[str, Any
 class EseHormonesExtractor(BaseExtractor):
 
     SOURCE_TYPE = "api_feed"
+    OWN_ABSTRACT_VERDICT = True
 
     def _search(self, page, n: int) -> Optional[Dict[str, Any]]:
         try:
@@ -241,9 +301,23 @@ class EseHormonesExtractor(BaseExtractor):
                 desc = cut[:idx + 1] if idx >= 150 else cut_at_sentence(desc, 400)
             out["description"] = desc
 
-        tiers = (parse_fee_grid(body, body_text) or parse_pricing_tables(body, default_currency="")) if body else []
+        event_site.own_verdict(self, event_site.FeeRead([], event_site.NONE))
+        tiers = parse_fee_grid(body, body_text) if body else []
+        said = [] if tiers else fee_lines(lines)
         if tiers:
             out["pricing_tiers"] = tiers
+        elif said:
+            self.PRICING_READER_ONLY = True
+            event_site.set_tiers(out, said, url, "own_page")
+        elif body:
+            tiers = parse_pricing_tables(body, default_currency="")
+            free = None if tiers else event_site.free_line(lines)
+            if tiers:
+                out["pricing_tiers"] = tiers
+            elif free:
+                self.PRICING_READER_ONLY = True
+                event_site.set_tiers(out, [event_site.tier(["Registration", "Free"], 0, "EUR")], url, "own_page")
+                event_site.give_evidence(out, url, "own_page", free + ".")
 
         org = None
         for am in re.finditer(r"""(?is)<a\b[^>]*href=["'](https?://[^"']+)["'][^>]*>(.*?)</a>""", body):
@@ -257,5 +331,105 @@ class EseHormonesExtractor(BaseExtractor):
         if re.search(r"(?i)\bEACCME\b", body_text):
             out["cpd_accredited"] = True
         out.update(abstract_fields(lines, shell.get("start_date")))
-        out["specialty"] = classify_specialty(title) or DEFAULT_SPECIALTY
+        opens = next((l for l in lines if _CALL_OPENS_RE.search(l)), None)
+        if opens and out.get("abstract_open") is False:
+            event_site.give_evidence(out, url, "own_page", opens)
+        if out.get("abstract_deadline"):
+            said = next((i for i, l in enumerate(lines) if re.match(r"(?i)submit your (?:abstract|case)", l)), None)
+            if said is not None:
+                event_site.give_evidence(out, url, "own_page", "Abstract submission. " + " ".join(lines[said:said + 2]))
+        specialty = classify_specialty(title)
+        out["specialty"] = specialty if specialty and specialty not in ("Research", "Medical Education") else DEFAULT_SPECIALTY
+
+        if re.search(r"(?i)\bschool\b", title) or (_COURSE_RE.search(" ".join(lines[:4]))
+                                                    and not re.search(r"(?i)\b(?:congress|meeting|symposium|conference|forum)\b", title)):
+            out["event_type"] = "course"
+            out["_evidence"] = ["event_type"]
+        if not out.get("city") and not out.get("event_format"):
+            out.update(next((p for p in (banner_place(l) for l in lines[:4]) if p), {}))
+        self._own_venue(out, lines, url)
+        self._own_venue(out, event_site.page_lines(html), url)     # a venue section below the page's first news card
+        self._follow(out, body, url, shell)
         return out
+
+    # ---- pages one hop from ESE's own link ---------------------------------
+    def _own_venue(self, out: Dict[str, Any], lines: List[str], url: str, identity: str = "own_page") -> None:
+        """'ESE Summer School 2027 will take place at Tyrolean Education Institute Grillhof (…)' in the Venue section."""
+        if out.get("venue_name"):
+            return
+        for i, ln in enumerate(lines):
+            if ln not in ("Venue", "Venue and travel", "Venue and Travel"):
+                continue
+            named = re.compile(rf"^([^,]{{4,70}}), {re.escape(out.get('city') or '-')}, {re.escape(out.get('region') or '-')}$")
+            m = next((m for x in lines[i + 1:i + 4] for m in (_VENUE_AT_RE.search(x), named.match(x)) if m), None)
+            if m:
+                out["venue_name"] = m.group(1).strip()
+                event_site.give_evidence(out, url, identity, "Venue: " + ", ".join(
+                    x for x in (out["venue_name"], out.get("city"), out.get("region")) if x))
+                return
+
+    def _follow(self, out: Dict[str, Any], body: str, url: str, shell: Dict[str, Any]) -> None:
+        start = date.fromisoformat(shell["start_date"]) if shell.get("start_date") else None
+        if start is None:
+            return
+        for m in re.finditer(r"""(?is)<a\b[^>]*href=["']([^"'#]+)["'][^>]*>(.*?)</a>""", body):
+            href = html_lib.unescape(m.group(1)).strip()
+            ece = _ECE_SITE_RE.match(href.replace(ROOT, ""))
+            if ece and int(ece.group(1)) == start.year:
+                self._ece_site(out, ROOT + href.replace(ROOT, ""), start)
+                return
+            if (href.startswith("http") and not href.startswith(ROOT) and _SITE_TEXT_RE.search(event_site.plain(m.group(2)))
+                    and not _FORM_URL_RE.search(href)):
+                if not out.get("pricing_tiers"):
+                    self._organiser_fees(out, href, start)
+                return
+
+    def _get(self, url: str) -> Optional[str]:
+        return event_site.get(url, getattr(self, "browser", None))
+
+    def _ece_site(self, out: Dict[str, Any], site: str, start: date) -> None:
+        """ECE's own pages, at fixed addresses under the congress page the event page links."""
+        out["organiser_url"] = site
+        reg = self._get(site + "registration/")
+        read = event_site.fee_tables(reg or "", start)
+        event_site.own_verdict(self, read)
+        if read.tiers:
+            event_site.set_tiers(out, read.tiers, site + "registration/", "strong")
+            if any("ece@home" in t["tier_label"].lower() for t in read.tiers) and any("in-person" in t["tier_label"].lower() for t in read.tiers):
+                out["event_format"] = "hybrid"
+                out["_evidence"] = sorted(set(out.get("_evidence") or []) | {"event_format"})
+        lines = event_site.page_lines(self._get(site + "abstracts-and-posters/") or "")
+        for ln in lines:
+            m = re.match(r"(?i)abstract submission deadline\s*[-\u2013:]\s*(?:[a-z]+day )?(\d{1,2} [A-Z][a-z]+ 20\d\d)\b", ln)
+            d = event_site.one_date(m.group(1)) if m else None
+            if d and d < start:
+                out.update(abstract_open=d >= date.today(), abstract_deadline=d.isoformat())
+                out.pop("abstract_deadline_note", None)
+                event_site.give_evidence(out, site + "abstracts-and-posters/", "strong", ln)
+                break
+        self._own_venue(out, event_site.page_lines(self._get(site + "general-information/venue-and-travel/") or ""),
+                        site + "general-information/venue-and-travel/", "strong")
+
+    def _organiser_fees(self, out: Dict[str, Any], site: str, start: date) -> None:
+        """The fees on the organiser's site: on the linked page itself, else on its registration page. The page must name the year."""
+        home = self._get(site)
+        if not home:
+            return
+        pages = [(site, home)]
+        read = event_site.read_pages(pages, start) if str(start.year) in " ".join(event_site.page_lines(home)) else None
+        if read is None or not read.tiers:
+            links = event_site.registration_links(home, site)
+            for n in range(event_site.MAX_PAGES):
+                if n >= len(links):
+                    break
+                page = self._get(links[n])
+                read = event_site.read_pages([(links[n], page)], start) if page else read
+                if read and read.state != event_site.NONE:
+                    break
+                # a "How to register" page may only ask who you are (KSBMR: "International" -> the fee table): its links go next
+                more = [u for u in event_site.registration_links(page or "", links[n]) if u not in links and u.rstrip("/") != site.rstrip("/")]
+                links[n + 1:n + 1] = more
+        if read:
+            event_site.own_verdict(self, read)
+        if read and read.tiers:
+            event_site.set_tiers(out, read.tiers, read.url, "strong")

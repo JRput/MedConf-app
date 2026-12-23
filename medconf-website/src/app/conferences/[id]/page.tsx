@@ -60,6 +60,7 @@ import { cancelNoticeHref, hasCancelNotice } from '@/lib/cancel-notice'
 import { CancelNotice } from '@/components/event/CancelNotice'
 import { fetchUserGrade } from '@/lib/user-grade'
 import { FlagEventButton } from '@/components/admin/FlagEventButton'
+import { NotScrapableIcon } from '@/components/admin/NotScrapableIcon'
 
 /**
  * `full: false` (anonymous render and metadata) fetches the conference row and
@@ -337,6 +338,7 @@ export default async function ConferenceDetailPage({
               {hasCancelNotice(scraped.cancel_notice) && <CancelNotice href={cancelNoticeHref(scraped)} />}
               <CheckedLine conference={c} />
               {/* Admin-only (renders nothing for everyone else): flag wrong details for review. */}
+              <NotScrapableIcon sourceId={c.source_id} conferenceId={c.id} showLabel />
               <FlagEventButton conferenceId={c.id} conferenceName={c.conference_name} />
             </header>
 

@@ -64,7 +64,7 @@ def go(r, html=MAIN, net=None, **kw):
 
 # --------------------------------------------------------------------------
 def test_missing_fields():
-    assert set(missing_fields(row())) == {"fees", "venue", "abstract"}
+    assert set(missing_fields(row())) == {"fees", "venue"}      # abstracts have their own reader (abstract_nightly.py)
     full = row(pricing_tiers=[{"x": 1}], venue_name="V", city="C", abstract_open=True)
     assert missing_fields(full) == []
     assert "venue" not in missing_fields(row(event_format="online"))
@@ -178,18 +178,12 @@ def test_venue_from_maps_embed(monkeypatch):
     assert res.venue_name == "ICM Munich" and res.city == "Munich"
 
 
-def test_abstract_deadline_from_call_for_papers_page(monkeypatch):
-    monkeypatch.setattr(discovery, "_fetch_html", Net({BASE + "call-for-papers": CFP}))
-    res = discover(row(pricing_tiers=[{"a": 1}], event_format="online"), MAIN, "", BASE)
-    assert res.abstract_deadline == "2099-06-30" and res.abstract_open is True
-
-
 def test_skip_urls_not_refetched(monkeypatch):
     net = Net({BASE + "call-for-papers": CFP})
     monkeypatch.setattr(discovery, "_fetch_html", net)
     res = discover(row(pricing_tiers=[{"a": 1}], event_format="online"), MAIN, "", BASE,
                    skip_urls=[BASE + "call-for-papers"])
-    assert net.fetched == [] and not res.has_abstract()
+    assert net.fetched == []
 
 
 def test_at_most_two_html_fetches(monkeypatch):
@@ -266,15 +260,14 @@ def test_never_raises_and_no_llm(monkeypatch):
 def test_apply_to_row_fills_only_empty_fields():
     res = discovery.DiscoveryResult(
         tiers=[{"tier_label": "A", "price_gbp": 1.0, "currency": "GBP"}],
-        venue_name="New Venue", city="New City", abstract_open=True, abstract_deadline="2099-01-01")
-    r = {"pricing_tiers": [{"keep": 1}], "venue_name": "Old Venue", "city": None, "abstract_deadline_note": "n"}
+        venue_name="New Venue", city="New City")
+    r = {"pricing_tiers": [{"keep": 1}], "venue_name": "Old Venue", "city": None}
     written = apply_to_row(r, res)
     assert r["pricing_tiers"] == [{"keep": 1}] and r["venue_name"] == "Old Venue"
-    assert r["city"] == "New City" and "abstract_deadline" not in r
+    assert r["city"] == "New City"
     assert written == ["city"]
     r2 = {}
-    assert set(apply_to_row(r2, res)) == {"pricing_tiers", "venue_name", "city", "abstract"}
-    assert r2["abstract_deadline"] == "2099-01-01"
+    assert set(apply_to_row(r2, res)) == {"pricing_tiers", "venue_name", "city"}
 
 
 def _agent(extractor, html=MAIN):
@@ -372,25 +365,6 @@ def test_venue_from_banner_on_the_page_itself(monkeypatch):
     res = discover(row(pricing_tiers=[{"a": 1}], abstract_open=True), page, "", BASE)
     assert res.venue_name == "JW Marriott Los Angeles L.A. Live" and res.city == "Los Angeles"
     assert res.evidence[0]["step"] == "page"
-
-
-def test_second_hop_from_organiser_homepage_to_its_abstracts_page(monkeypatch):
-    org = "https://emuc.example.net/"
-    home = ('<html><body><h1>Zebrafish Symposium 2027</h1>'
-            '<a href="/scientific-programme/abstracts/">Abstract Submission</a> Welcome</body></html>')
-    abs_ = ("<html><body><h1>Zebrafish Symposium 2027 abstracts</h1>"
-            "<p>Abstract submission deadline: 1 August 2099. Submit your abstract.</p></body></html>")
-    net = Net({org: home, "https://emuc.example.net/scientific-programme/abstracts/": abs_})
-    monkeypatch.setattr(discovery, "_fetch_html", net)
-    r = row(pricing_tiers=[{"a": 1}], event_format="online", organiser_url=org,
-            conference_name="Zebrafish Symposium 2027")
-    res = discover(r, "<html><body>stub</body></html>", "", BASE)
-    assert res.abstract_deadline == "2099-08-01" and len(net.fetched) == 2
-    # FV4 trade-off: a homepage whose heading is not the event title is WEAK -> no second hop
-    net.pages[org] = home.replace("<h1>Zebrafish Symposium 2027</h1>", "")
-    net.fetched.clear()
-    res = discover(r, "<html><body>stub</body></html>", "", BASE)
-    assert not res.has_abstract() and net.fetched == [org]
 
 
 def test_site_wide_pages_that_never_name_the_field_are_not_fetched(monkeypatch):

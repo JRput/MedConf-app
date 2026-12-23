@@ -1,0 +1,2447 @@
+{
+ "as_of": "2026-12-22",
+ "notes": {
+  "status": "not_open_yet = page says a call will open; open/closed = judged on 22 Dec 2026; no_call = the pages read carry no abstract call for this event; unknown = could not be settled from the pages read",
+  "dates": "ISO when the page gives an exact day; plain words when it gives only a month or period; null when not given",
+  "read_line": "' / ' joins neighbouring lines of the page",
+  "left_out": "3143 (AUA) and 3031 (DDW): those sites refuse automated reading, so no page was fetched and no truth is given"
+ },
+ "events": [
+  {
+   "id": 348,
+   "source_id": 1,
+   "society": "RCGP",
+   "name": "Learn & Connect: 6-8 week baby check, Warrington, 9.00am",
+   "start_date": "2027-01-29",
+   "end_date": "2027-01-29",
+   "event_type": "conference",
+   "source_url": "https://engage.rcgp.org.uk/event/a2kWS000000ZQHN?recordId=a2kWS000000ZQHN&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "organiser_url": "https://engage.rcgp.org.uk/event/a2kWS000000ZQHN?recordId=a2kWS000000ZQHN&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "booking_url": "https://engage.rcgp.org.uk/event/a2kWS000000ZQHN?recordId=a2kWS000000ZQHN&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 595,
+   "source_id": 7,
+   "society": "RCEM",
+   "name": "Caring for patients with learning disability, autism or complex needs in the ED",
+   "start_date": "2027-02-19",
+   "end_date": "2027-02-19",
+   "event_type": "workshop",
+   "source_url": "https://rcem.ac.uk/on-demand/caring-for-patients-with-learning-disability-autism-or-complex-needs-in-the-ed-on-demand/",
+   "organiser_url": "https://rcem.ac.uk/on-demand/caring-for-patients-with-learning-disability-autism-or-complex-needs-in-the-ed-on-demand/",
+   "booking_url": "https://www.rcem-events.uk/rcem/441/register?externalLogin=1",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 610,
+   "source_id": 1,
+   "society": "RCGP",
+   "name": "Next steps for First5 and GP Registrars",
+   "start_date": "2027-01-21",
+   "end_date": "2027-01-21",
+   "event_type": "conference",
+   "source_url": "https://engage.rcgp.org.uk/event/a2kWS000000aHNJ?recordId=a2kWS000000aHNJ&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "organiser_url": "https://engage.rcgp.org.uk/event/a2kWS000000aHNJ?recordId=a2kWS000000aHNJ&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "booking_url": "https://engage.rcgp.org.uk/event/a2kWS000000aHNJ?recordId=a2kWS000000aHNJ&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 833,
+   "source_id": 1,
+   "society": "RCGP",
+   "name": "Active Bystander Training",
+   "start_date": "2027-01-14",
+   "end_date": "2027-01-14",
+   "event_type": "conference",
+   "source_url": "https://engage.rcgp.org.uk/event/a2kWS000000bBm5?recordId=a2kWS000000bBm5&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "organiser_url": "https://engage.rcgp.org.uk/event/a2kWS000000bBm5?recordId=a2kWS000000bBm5&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "booking_url": "https://engage.rcgp.org.uk/event/a2kWS000000bBm5?recordId=a2kWS000000bBm5&utm_source=rcgpwebsite&utm_medium=listing&utm_campaign=events",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 884,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO Genitourinary Cancers Asia 2027",
+   "start_date": "2027-01-15",
+   "end_date": "2027-01-17",
+   "event_type": "conference",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-10-13",
+    "note": null
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-10-13",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "mid-November 2026"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Tuesday, 13 October 2026, 18:00 Hong Kong Time",
+   "read_file": "884_sub1.html.gz",
+   "read_url": "https://www.esmo.org/meeting-calendar/esmo-genitourinary-cancers-asia-2027/abstracts",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 889,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO Sarcoma and Rare Cancers Congress 2027",
+   "start_date": "2027-03-04",
+   "end_date": "2027-03-06",
+   "event_type": "conference",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-11-24",
+    "note": "Deadline from call for papers (ESMO-Sarcoma-and-Rare-Cancers-2027-Abstract-Regulations_n58nfq.pdf)"
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-11-24",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "mid-December (page prints 2027, evidently 2026)"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Tuesday, 24 November 2026",
+   "read_file": "889_sub1.html.gz",
+   "read_url": "https://www.esmo.org/meeting-calendar/esmo-sarcoma-and-rare-cancers-congress-2027/abstracts",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 890,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO Novel Cancer Therapies 2027",
+   "start_date": "2027-03-08",
+   "end_date": "2027-03-10",
+   "event_type": "conference",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-novel-cancer-therapies-2027",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-13",
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "2027-01-13 is the early-registration date"
+  },
+  {
+   "id": 896,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO Gastrointestinal Cancers Congress 2027",
+   "start_date": "2027-06-30",
+   "end_date": "2027-07-03",
+   "event_type": "conference",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-gastrointestinal-cancers-congress-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-gastrointestinal-cancers-congress-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-gastrointestinal-cancers-congress-2027",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 899,
+   "source_id": 16,
+   "society": "ASCO",
+   "name": "2027 ASCO Gastrointestinal Cancers Symposium",
+   "start_date": "2027-01-21",
+   "end_date": "2027-01-23",
+   "event_type": "conference",
+   "source_url": "https://www.asco.org/gi",
+   "organiser_url": "https://www.asco.org/gi",
+   "booking_url": "https://www.asco.org/gi",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-08",
+    "note": null
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-09-22",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": null,
+      "closes": "2026-10-22"
+     }
+    ],
+    "side_calls": [],
+    "opens": "late July 2026",
+    "notification": "early November 2026"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "SEPTEMBER 22, 2026 at 11:59 PM (ET) / Abstract Submission Deadline",
+   "read_file": "899_sub1.html.gz",
+   "read_url": "https://www.asco.org/gi/dates-know",
+   "other_lines": [
+    {
+     "line": "OCTOBER 22, 2026 at 12:00 PM (ET) / Late-Breaking Data Submission Deadline",
+     "file": "899_sub1.html.gz",
+     "url": "https://www.asco.org/gi/dates-know"
+    }
+   ],
+   "verdict": "WRONG DATE",
+   "cause": "Stored 2027-01-08 is the date for accepted authors to upload poster files ('First authors should submit their poster and optional materials ... by January 8, 2027' on the main page)"
+  },
+  {
+   "id": 956,
+   "source_id": 18,
+   "society": "AACR",
+   "name": "AACR Special Conference in Cancer Research: Cancer Dormancy and Residual Disease",
+   "start_date": "2027-07-15",
+   "end_date": "2027-07-18",
+   "event_type": "conference",
+   "source_url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-cancer-dormancy-and-residual-disease/",
+   "organiser_url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-cancer-dormancy-and-residual-disease/",
+   "booking_url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-cancer-dormancy-and-residual-disease/",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-04-20",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-04-20",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "about five weeks after the deadline"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "The abstract submission deadline is Tuesday, April 20, 2027, 1 p.m. ET.",
+   "read_file": "956_sub1.html.gz",
+   "read_url": "https://www.aacr.org/meeting/aacr-special-conference-in-cancer-research-cancer-dormancy-and-residual-disease/abstracts/",
+   "other_lines": [],
+   "verdict": "WRONG DATE",
+   "cause": "The overview page misprints the year ('Tuesday, April 20, 2026'); 20 April is a Tuesday in 2027, not 2026"
+  },
+  {
+   "id": 1428,
+   "source_id": 25,
+   "society": "RCPSG",
+   "name": "Essentials of Local Anaesthesia in Podiatry",
+   "start_date": "2027-02-09",
+   "end_date": "2027-02-09",
+   "event_type": "conference",
+   "source_url": "https://rcpsg.ac.uk/education/essentials-of-local-anaesthesia-in-podiatry",
+   "organiser_url": "https://rcpsg.ac.uk/education/essentials-of-local-anaesthesia-in-podiatry",
+   "booking_url": "https://rcpsg.ac.uk/education/essentials-of-local-anaesthesia-in-podiatry",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 1457,
+   "source_id": 28,
+   "society": "RCSEd",
+   "name": "Advanced Trauma Life Support (ATLS)",
+   "start_date": "2027-03-10",
+   "end_date": "2027-03-24",
+   "event_type": "conference",
+   "source_url": "https://services.rcsed.ac.uk/events-courses/advanced-trauma-life-support-atls/",
+   "organiser_url": "https://services.rcsed.ac.uk/events-courses/advanced-trauma-life-support-atls/",
+   "booking_url": "https://services.rcsed.ac.uk/events-courses/advanced-trauma-life-support-atls/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 1467,
+   "source_id": 25,
+   "society": "RCPSG",
+   "name": "Glasgow Oral Surgery Symposium",
+   "start_date": "2027-05-21",
+   "end_date": "2027-05-21",
+   "event_type": "conference",
+   "source_url": "https://rcpsg.ac.uk/education/glasgow-oral-surgery-symposium",
+   "organiser_url": "https://rcpsg.ac.uk/education/glasgow-oral-surgery-symposium",
+   "booking_url": "https://rcpsg.ac.uk/education/glasgow-oral-surgery-symposium",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-10-23",
+    "note": "Deadline from call for papers (rcpsg.ac.uk)"
+   },
+   "truth": {
+    "status": "not_open_yet",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": "Abstract submissions will open in due course.",
+   "read_file": "1467_main.html.gz",
+   "read_url": "https://rcpsg.ac.uk/education/glasgow-oral-surgery-symposium",
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "2026-10-23 belongs to another event (Glasgow Surgical Forum), taken from a shared posters page"
+  },
+  {
+   "id": 1700,
+   "source_id": 12,
+   "society": "RCR",
+   "name": "RCR Portfolio Pathway Drop-in Clinic, 9 February 2027",
+   "start_date": "2027-02-09",
+   "end_date": "2027-02-09",
+   "event_type": "conference",
+   "source_url": "https://my.rcr.ac.uk/event/a2GdO0000005dC1",
+   "organiser_url": "https://my.rcr.ac.uk/event/a2GdO0000005dC1",
+   "booking_url": "https://my.rcr.ac.uk/event/a2GdO0000005dC1",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 1707,
+   "source_id": 12,
+   "society": "RCR",
+   "name": "RCR Portfolio Pathway Drop-in Clinic, 29 June 2027",
+   "start_date": "2027-06-29",
+   "end_date": "2027-06-29",
+   "event_type": "conference",
+   "source_url": "https://my.rcr.ac.uk/event/a2GdO0000005dK5",
+   "organiser_url": "https://my.rcr.ac.uk/event/a2GdO0000005dK5",
+   "booking_url": "https://my.rcr.ac.uk/event/a2GdO0000005dK5",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": "Read less closely than the rest"
+  },
+  {
+   "id": 1752,
+   "source_id": 27,
+   "society": "RCPsych",
+   "name": "Faculty of Medical Psychotherapy Annual Conference 2027",
+   "start_date": "2027-04-14",
+   "end_date": "2027-04-16",
+   "event_type": "conference",
+   "source_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/14/default-calendar/faculty-of-medical-psychotherapy-annual-conference-2027",
+   "organiser_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/14/default-calendar/faculty-of-medical-psychotherapy-annual-conference-2027",
+   "booking_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/14/default-calendar/faculty-of-medical-psychotherapy-annual-conference-2027",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Call for posters — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-31",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Call for posters - closes 31 January 2027",
+   "read_file": "1752_main.html.gz",
+   "read_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/14/default-calendar/faculty-of-medical-psychotherapy-annual-conference-2027",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Date is in a heading; the month is misspelt ('Janaury') in the body"
+  },
+  {
+   "id": 1792,
+   "source_id": 36,
+   "society": "ESC",
+   "name": "EHRA 2027",
+   "start_date": "2027-04-11",
+   "end_date": "2027-04-13",
+   "event_type": "conference",
+   "source_url": "https://www.escardio.org/events/congresses/ehra-congress/",
+   "organiser_url": "https://www.escardio.org/events/congresses/ehra-congress/",
+   "booking_url": "https://www.escardio.org/events/congresses/ehra-congress/registration/",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-11-05",
+    "note": "Call for papers — see page for submission date"
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-11-10",
+    "extended": true,
+    "late_breaking": [
+     {
+      "opens": null,
+      "closes": "2027-01-19"
+     }
+    ],
+    "side_calls": [
+     {
+      "label": "Innovation in AI and digital medicine in clinical EP",
+      "opens": null,
+      "date": "2027-01-12"
+     }
+    ],
+    "opens": "2026-09-09",
+    "notification": "mid January 2027"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Tuesday, 10 November 2026, 12:00 noon CET - Abstract submission extended deadline",
+   "read_file": "1792_sub2.html.gz",
+   "read_url": "https://www.escardio.org/events/congresses/ehra-congress/call-for-science/abstracts/",
+   "other_lines": [
+    {
+     "line": "Submission is now open until 19 January 2027, 12:00 (noon) CET",
+     "file": "1792_sub1.html.gz",
+     "url": "https://www.escardio.org/events/congresses/ehra-congress/call-for-science/"
+    },
+    {
+     "line": "Submission is now open until 12 January 2027, 12:00 (noon) CET.",
+     "file": "1792_sub1.html.gz",
+     "url": "https://www.escardio.org/events/congresses/ehra-congress/call-for-science/"
+    }
+   ],
+   "verdict": "WRONG DATE",
+   "cause": "Original deadline 2026-11-05 stored; the extension was not picked up"
+  },
+  {
+   "id": 1895,
+   "source_id": 30,
+   "society": "RCPE",
+   "name": "Skin Lesions Across the Specialties",
+   "start_date": "2027-04-27",
+   "end_date": "2027-04-27",
+   "event_type": "conference",
+   "source_url": "https://www.rcpe.ac.uk/events/skin-lesions-across-specialties",
+   "organiser_url": "https://www.rcpe.ac.uk/events/skin-lesions-across-specialties",
+   "booking_url": "https://www.rcpe.ac.uk/events/skin-lesions-across-specialties",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 1970,
+   "source_id": 37,
+   "society": "ACPGBI",
+   "name": "World Congress on Nursing and Health Care",
+   "start_date": "2027-04-05",
+   "end_date": "2027-04-06",
+   "event_type": "conference",
+   "source_url": "https://www.acpgbi.org.uk/events/1848/world_congress_on_nursing_and_health_care",
+   "organiser_url": "https://www.acpgbi.org.uk/events/1848/world_congress_on_nursing_and_health_care",
+   "booking_url": "https://www.acpgbi.org.uk/events/1848/world_congress_on_nursing_and_health_care",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Deadline from call for papers (www.acpgbi.org.uk)"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2026-12-29",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract Submission Deadline Closes / › / 29th December, 2026",
+   "read_file": "1970_sub2.html.gz",
+   "read_url": "https://nursinghealthcareconferences.com/",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Date only on the external organiser site; our note cites the listing society instead"
+  },
+  {
+   "id": 2223,
+   "source_id": 50,
+   "society": "EAU",
+   "name": "Masterclass on Muscle-invasive bladder cancer",
+   "start_date": "2027-04-15",
+   "end_date": "2027-04-16",
+   "event_type": "workshop",
+   "source_url": "https://uroweb.org/education-events/masterclass-on-muscle-invasive-bladder-cancer-2",
+   "organiser_url": "https://masterclasses.uroweb.org/MC-MIBC27/overview",
+   "booking_url": "https://masterclasses.uroweb.org/MC-MIBC27/overview",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": "Borderline"
+  },
+  {
+   "id": 2226,
+   "source_id": 50,
+   "society": "EAU",
+   "name": "12th Baltic meeting in collaboration with the EAU",
+   "start_date": "2027-05-14",
+   "end_date": "2027-05-15",
+   "event_type": "conference",
+   "source_url": "https://uroweb.org/education-events/12th-baltic-meeting-in-conjunction-with-the-eau",
+   "organiser_url": "https://uroweb.org/education-events/12th-baltic-meeting-in-conjunction-with-the-eau",
+   "booking_url": "https://uroweb.org/education-events/12th-baltic-meeting-in-conjunction-with-the-eau",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-04-01",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Baltic27 - EAU Baltic Meeting abstract submission / Tallinn, Estonia / 14 - 15 May 2027 / Deadline / 01 April 2027 00:59",
+   "read_file": "2226_sub1.html.gz",
+   "read_url": "https://abstracts.uroweb.org/abstracts",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Date only on the linked submission portal, which shows it in the reader's own time zone (00:59 on 1 April in the UK is 23:59 UTC on 31 March), so 2027-03-31 is also acceptable"
+  },
+  {
+   "id": 2419,
+   "source_id": 53,
+   "society": "Advance HE",
+   "name": "Becoming a Mentor Workshop 26/27 Cohort 4",
+   "start_date": "2027-02-23",
+   "end_date": "2027-03-09",
+   "event_type": "workshop",
+   "source_url": "https://advance-he.ac.uk/events/becoming-a-mentor-workshop-26-27-cohort-4/",
+   "organiser_url": "https://advance-he.ac.uk/events/becoming-a-mentor-workshop-26-27-cohort-4/",
+   "booking_url": "https://advance-he.ac.uk/events/becoming-a-mentor-workshop-26-27-cohort-4/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 2593,
+   "source_id": 27,
+   "society": "RCPsych",
+   "name": "Grant writing retreat 2027",
+   "start_date": "2027-04-19",
+   "end_date": "2027-04-20",
+   "event_type": "conference",
+   "source_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/19/default-calendar/grant-writing-retreat-2027",
+   "organiser_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/19/default-calendar/grant-writing-retreat-2027",
+   "booking_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/04/19/default-calendar/grant-writing-retreat-2027",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Poster submissions — see page for submission date"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "False note"
+  },
+  {
+   "id": 2649,
+   "source_id": 60,
+   "society": "ERS",
+   "name": "Lung Science Conference",
+   "start_date": "2027-03-18",
+   "end_date": "2027-03-20",
+   "event_type": "conference",
+   "source_url": "https://channel.ersnet.org/event-561-lsc-2027-programming-lung-health-across-the-life-course",
+   "organiser_url": "https://channel.ersnet.org/event-561-lsc-2027-programming-lung-health-across-the-life-course",
+   "booking_url": "https://channel.ersnet.org/event-561-lsc-2027-programming-lung-health-across-the-life-course",
+   "group": "extra",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": "Abstract submission for the ERS Lung Science Conference 2027 is now closed.",
+   "read_file": "2649_sub1.html.gz",
+   "read_url": "https://channel.ersnet.org/hp-583-1-abstracts-bursaries-notification",
+   "other_lines": [],
+   "verdict": "MISSED (status)",
+   "cause": "Closed status is stated on the linked abstracts page, not the event page; the closing date is no longer shown"
+  },
+  {
+   "id": 2650,
+   "source_id": 60,
+   "society": "ERS",
+   "name": "Early Detection and Early Action Conference",
+   "start_date": "2027-06-30",
+   "end_date": "2027-07-02",
+   "event_type": "conference",
+   "source_url": "https://channel.ersnet.org/event-562-ers-early-detection-and-early-action-conference-2027",
+   "organiser_url": "https://channel.ersnet.org/event-562-ers-early-detection-and-early-action-conference-2027",
+   "booking_url": "https://channel.ersnet.org/event-562-ers-early-detection-and-early-action-conference-2027",
+   "group": "extra",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-15",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": "2026-11-03",
+    "notification": "March 2027"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract submission for the ERS Early Detection and Early Action Conference 2027 is open. The deadline to submit is 15 January, 2027.",
+   "read_file": "2650_sub1.html.gz",
+   "read_url": "https://channel.ersnet.org/hp-554-1-abstracts-and-bursaries",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Date is on the linked abstracts page, not the event page"
+  },
+  {
+   "id": 2670,
+   "source_id": 60,
+   "society": "ERS",
+   "name": "Beyond silicosis: artificial stone dust as a new global clinical emergency",
+   "start_date": "2027-02-22",
+   "end_date": "2027-02-22",
+   "event_type": "workshop",
+   "source_url": "https://channel.ersnet.org/media-122261-beyond-silicosis-artificial-stone-dust-as-a-new-global-clinical-emergency-22-february-2027",
+   "organiser_url": "https://channel.ersnet.org/media-122261-beyond-silicosis-artificial-stone-dust-as-a-new-global-clinical-emergency-22-february-2027",
+   "booking_url": "https://channel.ersnet.org/media-122261-beyond-silicosis-artificial-stone-dust-as-a-new-global-clinical-emergency-22-february-2027",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "False note"
+  },
+  {
+   "id": 2675,
+   "source_id": 60,
+   "society": "ERS",
+   "name": "Identifying a path towards implementation of respiratory oscillometry into research and clinic care",
+   "start_date": "2027-05-27",
+   "end_date": "2027-05-28",
+   "event_type": "workshop",
+   "source_url": "https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/",
+   "organiser_url": "https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/",
+   "booking_url": "https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/",
+   "group": "extra",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — closed"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-31",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "February 2027"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "you may upload your abstract via the following link by the registration deadline (31 January, 2027)",
+   "read_file": "2675_main.html.gz",
+   "read_url": "https://www.ersnet.org/events/identifying-a-path-towards-implementation-of-respiratory-oscillometry-into-research-and-clinic-care/",
+   "other_lines": [],
+   "verdict": "WRONG STATUS",
+   "cause": "Row says 'closed'; the page takes abstracts until the registration deadline. The menu's ERS Congress abstract page is a different event"
+  },
+  {
+   "id": 2699,
+   "source_id": 61,
+   "society": "BSGE",
+   "name": "BSGE & Arthrex Laparoscopic Skills Academy 2027",
+   "start_date": "2027-01-25",
+   "end_date": "2027-01-26",
+   "event_type": "conference",
+   "source_url": "https://www.bsge.org.uk/event/bsge-arthrex-laparoscopic-skills-academy-2027/",
+   "organiser_url": "https://www.bsge.org.uk/event/bsge-arthrex-laparoscopic-skills-academy-2027/",
+   "booking_url": "https://www.bsge.org.uk/event/bsge-arthrex-laparoscopic-skills-academy-2027/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 2735,
+   "source_id": 65,
+   "society": "EASL",
+   "name": "EASL Liver Cancer Summit 2027",
+   "start_date": "2027-01-14",
+   "end_date": "2027-01-16",
+   "event_type": "conference",
+   "source_url": "https://easl.eu/event/easl-liver-cancer-summit-2027/",
+   "organiser_url": "https://touchoncology.com/",
+   "booking_url": "https://easl.eu/event/easl-liver-cancer-summit-2027/",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-08-07",
+    "note": null
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-10-13",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": "2026-08-07",
+    "notification": "2026-11-26"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract submission deadline is 13 October 2026, at 23:59 CEST.",
+   "read_file": "2735_main.html.gz",
+   "read_url": "https://easl.eu/event/easl-liver-cancer-summit-2027/",
+   "other_lines": [],
+   "verdict": "WRONG DATE",
+   "cause": "Start of the submission window (7 August) stored instead of the end"
+  },
+  {
+   "id": 2766,
+   "source_id": 67,
+   "society": "ESICM",
+   "name": "Euro-Brazil",
+   "start_date": "2027-04-08",
+   "end_date": "2027-04-09",
+   "event_type": "conference",
+   "source_url": "https://www.esicm.org/events/euro-brazil2027/",
+   "organiser_url": "https://www.esicm.org/events/euro-brazil2027/",
+   "booking_url": "https://www.esicm.org/events/euro-brazil2027/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 2822,
+   "source_id": 73,
+   "society": "BIA",
+   "name": "BIA Dilemmas Day 2027 - Virology & HIV",
+   "start_date": "2027-01-26",
+   "end_date": "2027-01-26",
+   "event_type": "conference",
+   "source_url": "https://www.britishinfection.org/education-events/infection-events/bia-dilemmas-day-2027-virology-hiv?occurrenceID=441",
+   "organiser_url": "https://fitwise-bia-dilemmas-day-2027.eventsairsite.com/",
+   "booking_url": "https://fitwise-bia-dilemmas-day-2027.eventsairsite.com/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": "Microsite sub-pages not opened"
+  },
+  {
+   "id": 2948,
+   "source_id": 81,
+   "society": "EADV",
+   "name": "7th World Congress of Dermoscopy",
+   "start_date": "2027-05-12",
+   "end_date": "2027-05-15",
+   "event_type": "conference",
+   "source_url": "https://www.ids-wcd2027.com/",
+   "organiser_url": "https://www.ids-wcd2027.com/",
+   "booking_url": "https://www.ids-wcd2027.com/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-08",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-08",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [
+     {
+      "label": "Grant for authors from low- and lower-middle-income countries",
+      "opens": null,
+      "date": "2027-01-08"
+     }
+    ],
+    "opens": "2026-02-18",
+    "notification": "February 2027"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Submission deadline: 8 January 2027 23:59:00 (GMT+02)",
+   "read_file": "2948_sub1.html.gz",
+   "read_url": "https://www.ids-wcd2027.com/abstract-submission",
+   "other_lines": [
+    {
+     "line": "Application deadline: 8 January 2027 (abstract submission deadline)",
+     "file": "2948_sub1.html.gz",
+     "url": "https://www.ids-wcd2027.com/abstract-submission"
+    }
+   ],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 2951,
+   "source_id": 81,
+   "society": "EADV",
+   "name": "11th International Congress: Psoriasis from Gene to Clinic",
+   "start_date": "2027-12-02",
+   "end_date": "2027-12-04",
+   "event_type": "conference",
+   "source_url": "https://psoriasisg2c.com/",
+   "organiser_url": "https://psoriasisg2c.com/",
+   "booking_url": "https://psoriasisg2c.com/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-07-30",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-07-30",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "about three weeks after the deadline"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "The deadline for the submission of abstracts – Friday 30th July 2027.",
+   "read_file": "2951_sub1.html.gz",
+   "read_url": "https://psoriasisg2c.com/abstracts/",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 3026,
+   "source_id": 88,
+   "society": "BESS",
+   "name": "BESS 2027 Manchester: Annual Scientific Meeting and Instructional Course",
+   "start_date": "2027-06-30",
+   "end_date": "2027-07-02",
+   "event_type": "conference",
+   "source_url": "https://bess.ac.uk/courses-and-events/#bess-2027-manchester-annual-scientific-meeting-and-instructi",
+   "organiser_url": "https://bess.ac.uk/courses-and-events/#bess-2027-manchester-annual-scientific-meeting-and-instructi",
+   "booking_url": "https://bess.ac.uk/courses-and-events/#bess-2027-manchester-annual-scientific-meeting-and-instructi",
+   "group": "B",
+   "stored": {
+    "open": true,
+    "deadline": null,
+    "note": "see event page for details"
+   },
+   "truth": {
+    "status": "unknown",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": "2026-12-01",
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": "Abstract submission opens on 1 December 2026.",
+   "read_file": "3026_sub1.html.gz",
+   "read_url": "https://bess.ac.uk/bess-2027/",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": "Opening date has passed but no page read confirms the call is open or gives a closing date"
+  },
+  {
+   "id": 3035,
+   "source_id": 93,
+   "society": "EAPS",
+   "name": "EAPS 2027",
+   "start_date": "2027-09-16",
+   "end_date": "2027-09-19",
+   "event_type": "conference",
+   "source_url": "https://eaps2027.kenes.com/",
+   "organiser_url": "https://eaps2027.kenes.com/",
+   "booking_url": "https://eaps2027.kenes.com/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-03-24",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-03-24",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract deadline: 24 March 2027, 23:59 CEST",
+   "read_file": "3035_sub1.html.gz",
+   "read_url": "https://eaps2027.kenes.com/abstract-guidelines-submission/",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 3145,
+   "source_id": 108,
+   "society": "CHEST",
+   "name": "CHEST Annual Meeting 2028",
+   "start_date": "2028-10-08",
+   "end_date": "2028-10-11",
+   "event_type": "conference",
+   "source_url": "https://www.chestnet.org/learning-and-events/events/chest-annual-meeting",
+   "organiser_url": "https://www.chestnet.org/learning-and-events/events/chest-annual-meeting",
+   "booking_url": "https://www.chestnet.org/learning-and-events/events/chest-annual-meeting",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-02-24",
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "2027-02-24 is the CHEST 2027 deadline; the 2028 meeting is only a save-the-date"
+  },
+  {
+   "id": 3209,
+   "source_id": 132,
+   "society": "ESCRS",
+   "name": "41st Congress of the Hellenic Society of Intraocular Implant and Refractive Surgery (HSIOIRS)",
+   "start_date": "2027-03-04",
+   "end_date": "2027-03-06",
+   "event_type": "conference",
+   "source_url": "https://hsioirscongress.gr/en/",
+   "organiser_url": "https://hsioirscongress.gr/en/",
+   "booking_url": "https://hsioirscongress.gr/en/",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-06",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract submission deadline for free papers, e-posters and video presentations is / January, 6th 2027",
+   "read_file": "3209_main.html.gz",
+   "read_url": "https://hsioirscongress.gr/en/",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Unusual date format, split over two lines"
+  },
+  {
+   "id": 3228,
+   "source_id": 124,
+   "society": "BSIR",
+   "name": "VITALS 2027: Vascular Innovations and Technological Advancements Learning Symposium",
+   "start_date": "2027-03-11",
+   "end_date": "2027-03-12",
+   "event_type": "conference",
+   "source_url": "https://www.bsir.org/events/VITALS/",
+   "organiser_url": "https://www.bsir.org/events/VITALS/",
+   "booking_url": "https://www.bsir.org/events/VITALS/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-03",
+    "note": "Deadline from call for papers (www.bsir.org)"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-03",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Submission Deadline: Sunday 3rd January 2027 @ Midnight.",
+   "read_file": "3228_sub1.html.gz",
+   "read_url": "https://www.bsir.org/meeting-content/vitals-2027-abstract-submissions/",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 3242,
+   "source_id": 125,
+   "society": "BMFMS",
+   "name": "Advanced Fetal Anomaly Scan",
+   "start_date": "2027-02-26",
+   "end_date": "2027-02-27",
+   "event_type": "conference",
+   "source_url": "https://www.bmfms.org.uk/professionals/events/1200/advanced_fetal_anomaly_scan",
+   "organiser_url": "https://onsite.extempore.info/afas_valencia_2027",
+   "booking_url": "https://www.bmfms.org.uk/professionals/events/1200/advanced_fetal_anomaly_scan",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": "Organiser site read in part"
+  },
+  {
+   "id": 3351,
+   "source_id": 118,
+   "society": "BAUS",
+   "name": "BAUS FRU & AGUS Section Meeting 2027",
+   "start_date": "2027-02-22",
+   "end_date": "2027-02-23",
+   "event_type": "conference",
+   "source_url": "https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027",
+   "organiser_url": "https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027",
+   "booking_url": "https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-10",
+    "note": "Deadline from call for papers (bausevents.eventsair.com)"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-10",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "the abstract submission portal will close on the 10 January 2027",
+   "read_file": "3351_main.html.gz",
+   "read_url": "https://www.baus.org.uk/professionals/events/4708/baus_fru_agus_section_meeting_2027",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": "Was 4 Jan on 11 Dec; nightly re-read picked up the change"
+  },
+  {
+   "id": 3376,
+   "source_id": 121,
+   "society": "ABS",
+   "name": "International Breast Cancer Congress 2027",
+   "start_date": "2027-09-09",
+   "end_date": "2027-09-11",
+   "event_type": "conference",
+   "source_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/international-breast-cancer-congress-2027/",
+   "organiser_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/international-breast-cancer-congress-2027/",
+   "booking_url": "https://associationofbreastsurgery.org.uk/courses-events/abs-courses-events-calendar/international-breast-cancer-congress-2027/",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-11-23",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-04-02",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": "2027-04-03",
+      "closes": "2027-06-30"
+     }
+    ],
+    "side_calls": [],
+    "opens": "2026-10-12",
+    "notification": "by 2027-04-23"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract Submission Deadline / 02 April 2027",
+   "read_file": "3376_sub3.html.gz",
+   "read_url": "https://www.ibccdublin.ie/abstracts",
+   "other_lines": [
+    {
+     "line": "Late Breaking Abstracts / 03 April - 30 June 2027",
+     "file": "3376_sub3.html.gz",
+     "url": "https://www.ibccdublin.ie/abstracts"
+    }
+   ],
+   "verdict": "WRONG DATE",
+   "cause": "Stored 2026-11-23 belongs to the sister ABS Conference (its video submissions closed that day). The congress's own site gives the real dates"
+  },
+  {
+   "id": 3385,
+   "source_id": 122,
+   "society": "BASL",
+   "name": "BASL Basic Science Retreat Meeting",
+   "start_date": "2027-03-01",
+   "end_date": "2027-03-03",
+   "event_type": "conference",
+   "source_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent791",
+   "organiser_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent791",
+   "booking_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent791",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-12-21",
+    "note": null
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-12-21",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract Submission Deadline - Midnight, Monday 21st December 2026",
+   "read_file": "3385_main.html.gz",
+   "read_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": "The same page gives HCC-UK's deadline as 29 Jan 2027, but our HCC-UK row (3522, outside the sample) also stores 21 Dec"
+  },
+  {
+   "id": 3425,
+   "source_id": 137,
+   "society": "ESHRE",
+   "name": "Shaping infertility with minimally invasive surgery",
+   "start_date": "2027-04-08",
+   "end_date": "2027-04-10",
+   "event_type": "workshop",
+   "source_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Shaping-infertility-with-minimally-invasive-surgery",
+   "organiser_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Shaping-infertility-with-minimally-invasive-surgery",
+   "booking_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/Shaping-infertility-with-minimally-invasive-surgery",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Call for papers — see page for submission date"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "Note came from menu/footer links"
+  },
+  {
+   "id": 3489,
+   "source_id": 129,
+   "society": "SBNS",
+   "name": "The British Neurovascular Group Meeting 2027",
+   "start_date": "2027-02-04",
+   "end_date": "2027-02-05",
+   "event_type": "conference",
+   "source_url": "https://www.sbns.org.uk/event-calendar/the-british-neurovascular-group-meeting-2027.html",
+   "organiser_url": "https://uk.aesculap-academy.com/eventdetails/500512/500515",
+   "booking_url": "https://www.sbns.org.uk/event-calendar/the-british-neurovascular-group-meeting-2027.html",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Deadline from call for papers (www.sbns.org.uk)"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "Sister meeting's call in the menu"
+  },
+  {
+   "id": 3510,
+   "source_id": 3,
+   "society": "RSM",
+   "name": "Advances in Hand and Wrist Surgery: Evidence and Updates",
+   "start_date": "2027-03-05",
+   "end_date": "2027-03-05",
+   "event_type": "conference",
+   "source_url": "https://www.rsm.ac.uk/events/plastic-surgery/2026-27/psv02/",
+   "organiser_url": "https://www.rsm.ac.uk/events/plastic-surgery/2026-27/psv02/",
+   "booking_url": "https://www.rsm.ac.uk/events/plastic-surgery/2026-27/psv02/",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-08",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Submission deadline: Friday 8 January 2027",
+   "read_file": "3510_sub1.html.gz",
+   "read_url": "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27RSM%27&Project_Id=%2702PSV03%27&System_Id=1",
+   "other_lines": [],
+   "verdict": "MISSED",
+   "cause": "Trainee case presentations; date only on the external submission portal"
+  },
+  {
+   "id": 3519,
+   "source_id": 27,
+   "society": "RCPsych",
+   "name": "Female sex hormones, menopause, and mental health",
+   "start_date": "2027-01-28",
+   "end_date": "2027-01-28",
+   "event_type": "conference",
+   "source_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/01/28/default-calendar/female-sex-hormones--menopause--and-mental-health",
+   "organiser_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/01/28/default-calendar/female-sex-hormones--menopause--and-mental-health",
+   "booking_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/01/28/default-calendar/female-sex-hormones--menopause--and-mental-health",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Poster submissions — see page for submission date"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "False note"
+  },
+  {
+   "id": 3522,
+   "source_id": 122,
+   "society": "BASL",
+   "name": "HCC-UK Annual Meeting",
+   "start_date": "2027-03-11",
+   "end_date": "2027-03-12",
+   "event_type": "conference",
+   "source_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent819",
+   "organiser_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent819",
+   "booking_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999#eventContent819",
+   "group": "extra",
+   "stored": {
+    "open": false,
+    "deadline": "2026-12-21",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-29",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "ABSTRACT REMINDER - Deadline: Midday - Friday 29th January 2027",
+   "read_file": "3522_main.html.gz",
+   "read_url": "https://www.basl.org.uk/index.cfm/events/list/cid/16/eid/999",
+   "other_lines": [],
+   "verdict": "WRONG DATE",
+   "cause": "Several events share one page; the neighbouring Basic Science Retreat's deadline (2026-12-21) was stored on this row"
+  },
+  {
+   "id": 3544,
+   "source_id": 129,
+   "society": "SBNS",
+   "name": "Leeds 2027",
+   "start_date": "2027-10-12",
+   "end_date": "2027-10-15",
+   "event_type": "conference",
+   "source_url": "https://www.sbns.org.uk/event-calendar/sbns-leeds-2027.html",
+   "organiser_url": "https://www.sbns.org.uk/event-calendar/sbns-leeds-2027.html",
+   "booking_url": "https://www.sbns.org.uk/event-calendar/sbns-leeds-2027.html",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Deadline from call for papers (www.sbns.org.uk)"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "Sister meeting's call in the menu; this event says more information is coming soon"
+  },
+  {
+   "id": 3550,
+   "source_id": 126,
+   "society": "BTS",
+   "name": "EMBARC European Bronchiectasis Workshop & International Forum on Respiratory Tract Infections",
+   "start_date": "2027-02-08",
+   "end_date": "2027-02-11",
+   "event_type": "workshop",
+   "source_url": "https://bronchiectasis-rti.org/2027/",
+   "organiser_url": "https://bronchiectasis-rti.org/2027/",
+   "booking_url": "https://bronchiectasis-rti.org/2027/",
+   "group": "A",
+   "stored": {
+    "open": false,
+    "deadline": "2026-11-23",
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "closed",
+    "main_deadline": "2026-11-23",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": "2027-01-04",
+      "closes": "2027-01-10"
+     }
+    ],
+    "side_calls": [],
+    "opens": null,
+    "notification": "mid-January 2027"
+   },
+   "main_deadline_on_saved_pages": false,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [
+    {
+     "line": "Abstract Late breaking abstract window — 4-10 January 2027",
+     "file": "3550_main.html.gz",
+     "url": "https://bronchiectasis-rti.org/2027/"
+    }
+   ],
+   "verdict": "CORRECT",
+   "cause": "Main deadline known only from the evidence text stored with the row; today's pages show only the late-breaking window. A reader of these pages alone cannot find 2026-11-23"
+  },
+  {
+   "id": 3810,
+   "source_id": 149,
+   "society": "BAD",
+   "name": "BAD Annual Meeting 2027",
+   "start_date": "2027-06-29",
+   "end_date": "2027-07-01",
+   "event_type": "conference",
+   "source_url": "https://badannualmeeting.co.uk/",
+   "organiser_url": "https://badannualmeeting.co.uk/",
+   "booking_url": "https://badannualmeeting.co.uk/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-11",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-11",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": null,
+      "closes": "2027-05-17"
+     }
+    ],
+    "side_calls": [
+     {
+      "label": "Special Interest Groups and concurrent sessions",
+      "opens": null,
+      "date": "2027-02-08"
+     },
+     {
+      "label": "Hot Topic application",
+      "opens": null,
+      "date": "2026-12-07"
+     }
+    ],
+    "opens": "October 2026",
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Main Meeting Abstract Deadline – Midnight on 11 January 2027",
+   "read_file": "3810_sub1.html.gz",
+   "read_url": "https://badannualmeeting.co.uk/abstracts/",
+   "other_lines": [
+    {
+     "line": "Special Interest Groups and Concurrent Session Deadline – Midnight on 8 February 2027",
+     "file": "3810_sub1.html.gz",
+     "url": "https://badannualmeeting.co.uk/abstracts/"
+    },
+    {
+     "line": "Late Breaking Deadline – Midnight on 17 May 2027",
+     "file": "3810_sub1.html.gz",
+     "url": "https://badannualmeeting.co.uk/abstracts/"
+    },
+    {
+     "line": "Hot Topic Application form - Deadline 7th December 2026",
+     "file": "3810_main.html.gz",
+     "url": "https://badannualmeeting.co.uk/"
+    }
+   ],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 3815,
+   "source_id": 154,
+   "society": "EULAR",
+   "name": "EULAR Congress 2027",
+   "start_date": "2027-06-09",
+   "end_date": "2027-06-12",
+   "event_type": "conference",
+   "source_url": "https://congress.eular.org/",
+   "organiser_url": "https://congress.eular.org/",
+   "booking_url": "https://congress.eular.org/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-01-15",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-15",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": "2026-10-01",
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Regular Abstract submission is open from 1 October 2026 until 15 January 2027.",
+   "read_file": "3815_sub1.html.gz",
+   "read_url": "https://congress.eular.org/regularsubmission",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 4029,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO AI & Digital Oncology Congress 2027",
+   "start_date": "2027-11-15",
+   "end_date": "2027-11-17",
+   "event_type": "conference",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-ai-digital-oncology-congress-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-ai-digital-oncology-congress-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-ai-digital-oncology-congress-2027",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 4074,
+   "source_id": 43,
+   "society": "IAS",
+   "name": "HIV Science Geneva 2027",
+   "start_date": "2027-07-10",
+   "end_date": "2027-07-12",
+   "event_type": "conference",
+   "source_url": "https://www.iasociety.org/conferences/hivscience2027",
+   "organiser_url": "https://www.iasociety.org/conferences/hivscience2027",
+   "booking_url": "https://www.iasociety.org/conferences/hivscience2027",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-20",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": "2027-03-25",
+      "closes": "2027-04-21"
+     }
+    ],
+    "side_calls": [],
+    "opens": "November 2026",
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract submissions close: 20 January 2027, 23:59 CET",
+   "read_file": "4074_sub2.html.gz",
+   "read_url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission",
+   "other_lines": [
+    {
+     "line": "Late-breaker abstract submissions open: 25 March 2027",
+     "file": "4074_sub2.html.gz",
+     "url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission"
+    },
+    {
+     "line": "Late-breaker abstract submissions close: 21 April 2027, 23:59 CEST",
+     "file": "4074_sub2.html.gz",
+     "url": "https://www.iasociety.org/conferences/hivscience2027/take-part/abstract-submission"
+    }
+   ],
+   "verdict": "MISSED",
+   "cause": "Date is on linked pages, not the event page"
+  },
+  {
+   "id": 4186,
+   "source_id": 126,
+   "society": "BTS",
+   "name": "RCPSG Respiratory Conference",
+   "start_date": "2027-03-12",
+   "end_date": "2027-03-12",
+   "event_type": "conference",
+   "source_url": "https://rcpsg.ac.uk/education/respiratory-conference?selected_date=2027-03-12",
+   "organiser_url": "https://rcpsg.ac.uk/education/respiratory-conference?selected_date=2027-03-12",
+   "booking_url": "https://rcpsg.ac.uk/education/respiratory-conference?selected_date=2027-03-12",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-02-11",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-02-11",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "Abstract submission deadline: Thursday 11 February 2027",
+   "read_file": "4186_main.html.gz",
+   "read_url": "https://rcpsg.ac.uk/education/respiratory-conference?selected_date=2027-03-12",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 4196,
+   "source_id": 126,
+   "society": "BTS",
+   "name": "ERS International Congress 2027",
+   "start_date": "2027-09-11",
+   "end_date": "2027-09-14",
+   "event_type": "conference",
+   "source_url": "https://www.ersnet.org/congress-and-events/congress/",
+   "organiser_url": "https://www.ersnet.org/congress-and-events/congress/",
+   "booking_url": "https://www.ersnet.org/congress-and-events/congress/",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-02-04",
+    "note": "Abstract submission — see page for submission date"
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-02-04",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": "2027-04-29",
+      "closes": "2027-05-31"
+     }
+    ],
+    "side_calls": [
+     {
+      "label": "Randomised controlled trials (RCT)",
+      "opens": "2027-06-09",
+      "date": "2027-06-30"
+     },
+     {
+      "label": "Clinical cases",
+      "opens": null,
+      "date": "2027-02-04"
+     }
+    ],
+    "opens": "2026-12-01",
+    "notification": "June 2027"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "1 December 2026 – 4 February 2027, 23:59 CET",
+   "read_file": "4196_sub1.html.gz",
+   "read_url": "https://www.ersnet.org/congress-and-events/congress/abstract-and-clinical-case-submission/",
+   "other_lines": [
+    {
+     "line": "29 April – 31 May, 2027, 23:59 CEST",
+     "file": "4196_sub1.html.gz",
+     "url": "https://www.ersnet.org/congress-and-events/congress/abstract-and-clinical-case-submission/"
+    },
+    {
+     "line": "9 – 30 June, 2027, 23:59 CEST",
+     "file": "4196_sub1.html.gz",
+     "url": "https://www.ersnet.org/congress-and-events/congress/abstract-and-clinical-case-submission/"
+    }
+   ],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 4201,
+   "source_id": 6,
+   "society": "RCEM",
+   "name": "Portfolio pathway applicants training day",
+   "start_date": "2027-02-05",
+   "end_date": "2027-02-05",
+   "event_type": "workshop",
+   "source_url": "https://rcem.ac.uk/face-to-face-events/portfolio-pathway-applicants-training-day-2/",
+   "organiser_url": "https://rcem.ac.uk/face-to-face-events/portfolio-pathway-applicants-training-day-2/",
+   "booking_url": "https://www.rcem-events.uk/rcem/496/register?externalLogin=1",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 4222,
+   "source_id": 167,
+   "society": "ESSKA",
+   "name": "ESSKA Congress 2028",
+   "start_date": "2028-06-07",
+   "end_date": "2028-06-09",
+   "event_type": "conference",
+   "source_url": "https://esska-congress.org/",
+   "organiser_url": "https://esska-congress.org/",
+   "booking_url": "https://esska-congress.org/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 4301,
+   "source_id": 137,
+   "society": "ESHRE",
+   "name": "PGT Consortium Seminar on troubleshooting: from referral to report",
+   "start_date": "2027-01-28",
+   "end_date": "2027-01-29",
+   "event_type": "workshop",
+   "source_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/PGT-Seminar",
+   "organiser_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/PGT-Seminar",
+   "booking_url": "https://www.eshre.eu/en/Education/Calendar-Campus-events/PGT-Seminar",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Call for papers — see page for submission date"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "Note came from menu/footer links; centres may send in difficult cases, which is not an abstract call"
+  },
+  {
+   "id": 4393,
+   "source_id": 37,
+   "society": "ACPGBI",
+   "name": "GIRFT webinar: Shared decision-making and patient consent for elective surgery",
+   "start_date": "2027-01-20",
+   "end_date": "2027-01-20",
+   "event_type": "workshop",
+   "source_url": "https://www.acpgbi.org.uk/events/1931/girft_webinar_shared_decisionmaking_and_patient_consent_for_elective_surgery",
+   "organiser_url": "https://www.events.england.nhs.uk/events/girft-webinar-shared-decision-making-and-patient-consent-for-elective-surgery",
+   "booking_url": "https://www.acpgbi.org.uk/events/1931/girft_webinar_shared_decisionmaking_and_patient_consent_for_elective_surgery",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Deadline from call for papers (www.acpgbi.org.uk)"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "STORED BUT NOT ON PAGE",
+   "cause": "Note came from a site-wide menu link"
+  },
+  {
+   "id": 4394,
+   "source_id": 6,
+   "society": "RCEM",
+   "name": "ACP conference 2027",
+   "start_date": "2027-06-08",
+   "end_date": "2027-06-09",
+   "event_type": "conference",
+   "source_url": "https://rcem.ac.uk/face-to-face-events/acp-conference-2027/",
+   "organiser_url": "https://rcem.ac.uk/face-to-face-events/acp-conference-2027/",
+   "booking_url": "https://www.rcem-events.uk/rcem/494/register?externalLogin=1",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-03-24",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-03-24",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": "2027-04-07"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "The deadline for submissions is Wednesday 24 March at 12:00 noon.",
+   "read_file": "4394_main.html.gz",
+   "read_url": "https://rcem.ac.uk/face-to-face-events/acp-conference-2027/",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": "No year printed; Wednesday 24 March is 2027"
+  },
+  {
+   "id": 4407,
+   "source_id": 60,
+   "society": "ERS",
+   "name": "Respiratory Meets: Cardiology",
+   "start_date": "2027-01-25",
+   "end_date": "2027-01-25",
+   "event_type": "conference",
+   "source_url": "https://channel.ersnet.org/media-122666-respiratory-meets-cardiology",
+   "organiser_url": "https://channel.ersnet.org/media-122666-respiratory-meets-cardiology",
+   "booking_url": "https://channel.ersnet.org/media-122666-respiratory-meets-cardiology",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 4617,
+   "source_id": 27,
+   "society": "RCPsych",
+   "name": "Faculty of General Adult Psychiatry Spring Conference | When Diagnoses Overlap: Complexity and Comorbidity in General Adult Psychiatry",
+   "start_date": "2027-03-17",
+   "end_date": "2027-03-17",
+   "event_type": "conference",
+   "source_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/17/default-calendar/faculty-of-general-adult-psychiatry-spring-conference-2027",
+   "organiser_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/17/default-calendar/faculty-of-general-adult-psychiatry-spring-conference-2027",
+   "booking_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/17/default-calendar/faculty-of-general-adult-psychiatry-spring-conference-2027",
+   "group": "A",
+   "stored": {
+    "open": true,
+    "deadline": "2027-02-01",
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-02-01",
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "The submission closing date is 9am on Monday 1 February 2027.",
+   "read_file": "4617_main.html.gz",
+   "read_url": "https://www.rcpsych.ac.uk/events/conferences/detail/2027/03/17/default-calendar/faculty-of-general-adult-psychiatry-spring-conference-2027",
+   "other_lines": [],
+   "verdict": "CORRECT",
+   "cause": null
+  },
+  {
+   "id": 4630,
+   "source_id": 17,
+   "society": "ESMO",
+   "name": "ESMO Deep Dive: Upper Digestive Cancers Webinar: Hepatocellular Carcinoma: Staging Systems and Stage-Adapted Strategies 2027",
+   "start_date": "2027-06-02",
+   "end_date": "2027-06-02",
+   "event_type": "workshop",
+   "source_url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-hepatocellular-carcinoma-staging-systems-and-stage-adapted-strategies-2027",
+   "organiser_url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-hepatocellular-carcinoma-staging-systems-and-stage-adapted-strategies-2027",
+   "booking_url": "https://www.esmo.org/meeting-calendar/esmo-deep-dive-upper-digestive-cancers-webinar-hepatocellular-carcinoma-staging-systems-and-stage-adapted-strategies-2027",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 4698,
+   "source_id": 13,
+   "society": "BOPA",
+   "name": "The ISOPP & BOPA Joint Conference 2028",
+   "start_date": "2028-10-13",
+   "end_date": "2028-10-15",
+   "event_type": "conference",
+   "source_url": "https://www.bopa.org.uk/latest-conference-2028/",
+   "organiser_url": "https://www.bopa.org.uk/latest-conference-2028/",
+   "booking_url": "https://www.bopa.org.uk/latest-conference-2028/",
+   "group": "B",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": "Abstract submission not yet announced"
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 5959,
+   "source_id": 156,
+   "society": "NHS England",
+   "name": "EoE Live kidney transplant workshop",
+   "start_date": "2027-01-13",
+   "end_date": "2027-01-13",
+   "event_type": "workshop",
+   "source_url": "https://www.events.england.nhs.uk/537940",
+   "organiser_url": "https://www.events.england.nhs.uk/537940",
+   "booking_url": "https://www.events.england.nhs.uk/537940",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  },
+  {
+   "id": 6067,
+   "source_id": 87,
+   "society": "AASLD",
+   "name": "EASL 2027",
+   "start_date": "2027-06-16",
+   "end_date": "2027-06-19",
+   "event_type": "conference",
+   "source_url": "https://www.aasld.org/easl-2027",
+   "organiser_url": "https://www.aasld.org/easl-2027",
+   "booking_url": "https://www.aasld.org/easl-2027",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "open",
+    "main_deadline": "2027-01-19",
+    "extended": false,
+    "late_breaking": [
+     {
+      "opens": "2027-04-07",
+      "closes": "2027-04-20"
+     }
+    ],
+    "side_calls": [],
+    "opens": "2026-09-28",
+    "notification": "2027-04-06"
+   },
+   "main_deadline_on_saved_pages": true,
+   "read_line": "19 January 2027 / Abstract submission deadline",
+   "read_file": "6067_sub1.html.gz",
+   "read_url": "https://www.easlcongress.eu/",
+   "other_lines": [
+    {
+     "line": "7 April 2027 / Late-breaker submission opens",
+     "file": "6067_sub1.html.gz",
+     "url": "https://www.easlcongress.eu/"
+    },
+    {
+     "line": "20 April 2027 / Late-breaker submission closes",
+     "file": "6067_sub1.html.gz",
+     "url": "https://www.easlcongress.eu/"
+    }
+   ],
+   "verdict": "MISSED",
+   "cause": "Date on the external organiser site; duplicate of event 2738"
+  },
+  {
+   "id": 6121,
+   "source_id": 53,
+   "society": "Advance HE",
+   "name": "Mental Wellbeing in Higher Education: Recharge event 2027",
+   "start_date": "2027-06-17",
+   "end_date": null,
+   "event_type": "conference",
+   "source_url": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+   "organiser_url": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+   "booking_url": "https://advance-he.ac.uk/events/mental-wellbeing-in-higher-education-recharge-event-2027/",
+   "group": "C",
+   "stored": {
+    "open": false,
+    "deadline": null,
+    "note": null
+   },
+   "truth": {
+    "status": "no_call",
+    "main_deadline": null,
+    "extended": false,
+    "late_breaking": [],
+    "side_calls": [],
+    "opens": null,
+    "notification": null
+   },
+   "main_deadline_on_saved_pages": null,
+   "read_line": null,
+   "read_file": null,
+   "read_url": null,
+   "other_lines": [],
+   "verdict": "CORRECTLY EMPTY",
+   "cause": null
+  }
+ ]
+}

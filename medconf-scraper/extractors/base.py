@@ -52,8 +52,8 @@ class BaseExtractor(ABC):
     `FORBIDDEN_HOSTS` (default ()): hosts the pipeline must never fetch for this
     source, e.g. a subsite whose terms bar scraping. Matching rule: a URL's host is
     forbidden when it equals an entry or ends with "." + entry (host suffix on a
-    label boundary, case-insensitive). Currently enforced for the call-for-papers
-    link followed by llm_agent._ensure_submission_info.
+    label boundary, case-insensitive). Enforced by the
+    abstract reader (abstract_nightly.py) and the description reader.
 
     `SPECIALTY_V2` (default False): opt this source into the v2 specialty classifier (specialty_classifier.SPECIALTY_RULES_V2:
     title-first, menu-proof body, life-support -> Emergency Medicine, ICM carve-out). The switch is per source because v2
@@ -90,6 +90,12 @@ class BaseExtractor(ABC):
     # Pricing fix (Dec 2026): where this site keeps its fees (extractors/pricing_map.py). Used only while the source is on
     # PRICING_MAP_SOURCES or PRICING_COMPARE_SOURCES (pricing_switch.py); None = the old way.
     PRICING_MAP: Optional[Any] = None
+    # Set by a reader, per event, when it has itself read (or refused) the event's own fee page: the shared pricing map is
+    # then not tried for that event (extractors/pricing_maps.map_for). Off by default.
+    PRICING_READER_ONLY: bool = False
+    # The reader's word on abstracts is final: when it finds none, llm_agent does not guess one from the whole page's text
+    # (ESE prints early-bird and course application deadlines that read like calls). Off by default.
+    OWN_ABSTRACT_VERDICT: bool = False
     FORBIDDEN_HOSTS: tuple = ()
     ALWAYS_REDETAIL: bool = False
     DETAIL_NAVIGATION: bool = True

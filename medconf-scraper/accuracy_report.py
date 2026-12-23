@@ -26,8 +26,7 @@ existing fixed browser agent; no custom User-Agent is introduced). Ids, titles a
 VERDICT MAPPING (audit check -> match / mismatch / unverifiable). The audit's own OK only proves PRESENCE for most
 fields, so it never becomes `match` by itself: `match` needs the stored value to be found on the page.
   audit SUSPECT          -> mismatch      (stored value looks wrong: venue prose, nav-leak description, title city vs
-                                           online, 'stored as free' with fees on the page, abstract_open with no
-                                           programme) - except length-only description findings -> unverifiable
+                                           online, 'stored as free' with fees on the page) - except length-only description findings -> unverifiable
   audit MISSING          -> unverifiable  detail 'missing: ...' (completeness is coverage_report's job, not accuracy)
   audit OK / ABSENT / NA -> the local value-vs-page comparison decides (below); nothing to compare -> unverifiable/skip
   start_date / end_date  (dates are read from the event's own part of the page: text after a 'Related Events' / 'You may
@@ -43,9 +42,9 @@ fields, so it never becomes `match` by itself: `match` needs the stored value to
                          contradict; else unverifiable
   cpd_points             match if the number (or a whole multiple, multi-day) appears next to 'CPD'; mismatch if the
                          page gives other CPD numbers; else unverifiable
-  abstract_deadline      match if the date sits in an abstract/submission/deadline window; mismatch if the page has such
-                         windows with dates and the stored one is nowhere on the page; else unverifiable
-  abstract_status        audit only: OK with abstract_open true -> match; SUSPECT -> mismatch
+  abstract_deadline      read with extractors/abstract_reader.py: match if the page gives that day as the deadline; mismatch
+                         if it gives another abstract deadline, or that day for something else (early bird, notification,
+                         late-breaking ...); else unverifiable
   pricing_tiers          tiers read from the event's own page are matched by amount (or stored evidence_text); >= half
                          found -> match, fewer -> mismatch (only when the page shows amounts); tiers read from other
                          pages, or a page with no amounts -> unverifiable; 'stored free' guard from the audit
@@ -94,7 +93,7 @@ REPEAT_MIN_ROWS = 2         # distinct rows with a mismatch on one field => foll
 ROW_BUDGET_S = 60.0
 DEFAULT_BUDGET_S = 3000.0
 MEASURED_FIELDS = ("start_date", "end_date", "venue_name", "city", "event_format", "cpd_points", "abstract_deadline",
-                   "abstract_status", "pricing_tiers", "description")
+                   "pricing_tiers", "description")
 PAGE_MARKER = "_page"
 CHECKED_MARKERS = ("start_date", PAGE_MARKER)   # every checked row has one of these (last-checked reads use them)
 MIN_PAGE_CHARS = 200
@@ -415,24 +414,21 @@ def check_cpd(row: dict, page_text: str) -> Optional[FieldResult]:
     return FieldResult("cpd_points", "mismatch", v, ", ".join(f"{n:g}" for n in nums[:4]), "page gives other CPD numbers")
 
 
-_ABS_KEY_RX = re.compile(r"(?i)abstract|submission|call for (?:papers|abstracts|posters)|poster|deadline|close[sd]?\b")
-
-
-def check_abstract_deadline(row: dict, page_text: str, dates: set, numeric: Optional[str] = None) -> Optional[FieldResult]:
+def check_abstract_deadline(row: dict, page_text: str) -> Optional[FieldResult]:
+    """Judged with the reader that stores the date (extractors/abstract_reader.py): what does the page call that day?"""
     d = _d(row.get("abstract_deadline"))
     if d is None:
         return None
-    win_dates: set = set()
-    for m in re.finditer(r"(?i)abstract|call for (?:papers|abstracts|posters)|submission", page_text or ""):
-        w = page_text[max(0, m.start() - 160): m.end() + 260]
-        wd, _ = extract_dates(w, numeric)
-        win_dates |= wd
-    if d in win_dates:
-        return FieldResult("abstract_deadline", "match", d.isoformat(), d.isoformat(), "date next to an abstract/submission mention")
-    if win_dates and d not in dates:
-        return FieldResult("abstract_deadline", "mismatch", d.isoformat(), ", ".join(x.isoformat() for x in sorted(win_dates)[:4]),
-                           "page abstract/submission dates do not include the stored one")
-    return FieldResult("abstract_deadline", "unverifiable", d.isoformat(), None, "no abstract date to compare")
+    from extractors import abstract_reader as R
+    res = R.read_abstracts(row, [R.Page(row.get("source_url") or "", "", text=page_text or "")])
+    here = [m for m in res.mentions if m.day == d]
+    if res.deadline == d or any(m.kind == R.DEADLINE and not m.problem for m in here):
+        return FieldResult("abstract_deadline", "match", d.isoformat(), d.isoformat(), "the page gives this day as the deadline")
+    if res.deadline:
+        return FieldResult("abstract_deadline", "mismatch", d.isoformat(), res.deadline.isoformat(), "the page gives another abstract deadline")
+    if here and all(m.kind not in (R.DEADLINE, R.OTHER) for m in here):
+        return FieldResult("abstract_deadline", "mismatch", d.isoformat(), here[0].kind, "the page gives this day for something else")
+    return FieldResult("abstract_deadline", "unverifiable", d.isoformat(), None, "no abstract deadline on the own page")
 
 
 def _same_url(a: Optional[str], b: Optional[str]) -> bool:
@@ -528,7 +524,7 @@ def _audit_results(row: dict, tiers: list, page_text: str, page_html: Optional[s
         return out
     pairs = [("description", audit.check_description), ("venue_name", audit.check_venue_name),
              ("city", audit.check_city), ("event_format", audit.check_event_format),
-             ("cpd_points", audit.check_cpd_points), ("abstract_status", audit.check_abstract_status)]
+             ("cpd_points", audit.check_cpd_points)]
     for name, fn in pairs:
         try:
             out[name] = fn(row, page_text, page_html, source)
@@ -575,7 +571,7 @@ def check_row(row: dict, tiers: list, page_text: str, page_html: Optional[str], 
     for fn in (lambda: check_start_date(row, dates, ranges), lambda: check_end_date(row, dates, ranges),
                lambda: check_place(row, "venue_name", text, pn), lambda: check_place(row, "city", text, pn),
                lambda: check_event_format(row, text), lambda: check_cpd(row, text),
-               lambda: check_abstract_deadline(row, own_text, dates, numeric),
+               lambda: check_abstract_deadline(row, own_text),
                lambda: check_pricing_tiers(row, tiers, text, pn), lambda: check_description(row, pn, text)):
         try:
             r = fn()
@@ -588,10 +584,6 @@ def check_row(row: dict, tiers: list, page_text: str, page_html: Optional[str], 
     for field, fv in audit.items():
         mapped = map_audit(field, fv)
         if mapped is None:
-            # audit OK: abstract_open with an abstract programme on the page is a presence proof of the stored flag
-            if field == "abstract_status" and getattr(fv, "status", None) == "OK" and row.get("abstract_open") is True \
-                    and "abstract_status" not in results:
-                results[field] = FieldResult(field, "match", "abstract_open=true", None, "page has an abstract programme", "audit")
             continue
         cur = results.get(field)
         if mapped.verdict == "mismatch" or cur is None:

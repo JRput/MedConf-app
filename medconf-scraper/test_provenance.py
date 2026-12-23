@@ -138,8 +138,6 @@ def test_discovery_per_field_evidence_from_subpages(monkeypatch, _no_net):
     assert res.evidence_for("venue") == {"url": BASE + "travel", "identity": "strong"}
     assert res.evidence_for("abstract") is None
     assert res.evidence_for("nothing") is None
-    res2 = discover(_row(pricing_tiers=[{"a": 1}], event_format="online"), MAIN, "", BASE)
-    assert res2.evidence_for("abstract") == {"url": BASE + "call-for-papers", "identity": "strong"}
 
 
 def test_discovery_own_page_evidence(monkeypatch, _no_net):
@@ -160,9 +158,6 @@ def test_apply_to_row_carries_evidence_into_tiers_and_columns(monkeypatch, _no_n
                for t in r["pricing_tiers"])
     assert database.tiers_have_provenance(r["pricing_tiers"])
     assert (r["venue_evidence_url"], r["venue_evidence_identity"]) == (BASE + "travel", "strong")
-    r2 = _row(pricing_tiers=[{"a": 1}], event_format="online")
-    assert "abstract" in apply_to_row(r2, discover(r2, MAIN, "", BASE))
-    assert (r2["abstract_evidence_url"], r2["abstract_evidence_identity"]) == (BASE + "call-for-papers", "strong")
 
 
 def test_agent_hook_rides_the_evidence_to_the_row(monkeypatch, _no_net):
@@ -485,6 +480,7 @@ def test_patch_row_venue_and_city_write_the_venue_evidence_columns(monkeypatch, 
 def test_patch_row_abstract_writes_the_abstract_evidence_columns(monkeypatch, remediator_db_bridge):
     sb = _SB()
     monkeypatch.setattr(runner, "_get_supabase", lambda: sb)
+    monkeypatch.setattr(database, "_abstracts_reserved", lambda *a, **k: False)       # a community entry
     val = {"abstract_open": True, "abstract_deadline": "2027-08-01"}
     assert runner._patch_row(sb, 1, "abstract_status", val, expected={}, evidence=(SB + "/abstracts", "strong"))
     assert sb.updates[-1] == {**val, "abstract_evidence_url": SB + "/abstracts",

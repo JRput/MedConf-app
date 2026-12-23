@@ -1075,6 +1075,7 @@ _FORWARDED_DETAIL_KEYS = (
     "_centres", "_centres_complete",
     "_specialty_authoritative", "_location_authoritative",
     "_invitation_only", "_sessions_confirmed_empty", "_walk_incomplete",
+    "_organiser_not_from_page",   # popped by the organiser hook below (never reaches a write)
     "organiser_name",     # Brief F: the real organiser an extractor read (a plain column; database.py writes it when non-NULL)
     "venue_address",      # VP2: an extractor that hands over a pre-split venue keeps its address (database.py: column permitting)
 )
@@ -1342,7 +1343,6 @@ class AgentLoop:
                 self._stamp_own_page_tiers(merged, booking_url)
             self._stamp_own_page_fields(merged, booking_url)
             if navigates:      # both read the browser's held page: nothing of this event when it was never loaded
-                self._ensure_submission_info(merged, booking_url)
                 owned = self._pricing_map_mode() == "on"
                 try:   # merge (18 Dec 2026): with the reader as fall-back, the sub-page follower may still fill its fees
                     import pricing_switch
@@ -1394,7 +1394,10 @@ class AgentLoop:
         except Exception as e:  # noqa: BLE001
             logger.warning(f"  specialty v2 skipped: {e}")
         try:
-            if not merged.get("organiser_name") and _find_organiser is not None and page_html:
+            # `_organiser_not_from_page`: the extractor's "own page" is shared by many events (SCCM's one calendar
+            # page), so its first "Hosted by" belongs to one event only. The extractor read the event's own entry.
+            from_page = not merged.pop("_organiser_not_from_page", False)
+            if from_page and not merged.get("organiser_name") and _find_organiser is not None and page_html:
                 name = _find_organiser(page_html, merged)
                 if name:
                     merged["organiser_name"] = name
@@ -1596,66 +1599,6 @@ class AgentLoop:
             merged["abstract_evidence_url"] = url
             merged["abstract_evidence_identity"] = "own_page"
 
-    def _ensure_submission_info(self, merged: Dict[str, Any], url: str) -> None:
-        """Pipeline-level guarantee (Mission P6): if the extractor left every
-        submission field empty, classify the already-loaded detail page text and,
-        failing that, follow ONE call-for-papers link. Extractor values always
-        win. Never raises."""
-        self._cfp_not_followed = None
-        try:
-            if (merged.get("abstract_deadline") or merged.get("abstract_deadline_note")
-                    or merged.get("abstract_open") is True):
-                return
-            from datetime import date
-            from extractors.abstract_classifier import classify_page_submission
-            text = (self.browser.get_page_text() or "")[:250_000]
-            html = ""
-            try:
-                html = self.browser.page.content()
-            except Exception:
-                pass
-            start = None
-            try:
-                start = date.fromisoformat(str(merged.get("start_date"))[:10])
-            except (ValueError, TypeError):
-                pass
-            forbidden = getattr(getattr(self, "extractor", None), "FORBIDDEN_HOSTS", ())
-            if forbidden and html:
-                from extractors.abstract_classifier import find_call_for_papers_link
-                cfp_host = (urlparse(find_call_for_papers_link(html, url) or "").hostname or "").lower()
-                if cfp_host and any(cfp_host == h or cfp_host.endswith("." + h) for h in forbidden):
-                    logger.info(f"  submission link skipped: forbidden host {cfp_host}")
-                    html = ""
-            from extractors import abstract_classifier as _ac
-            followed = []
-
-            def _fetch(link):
-                followed.append(link)
-                return _ac._default_fetcher(link)
-            hit = classify_page_submission(text, html, url, date.today(), start, fetcher=_fetch)
-            if not followed:
-                # OR-FW6: this row's page was classified and its call-for-papers link NOT followed (the page text did not
-                # advertise a programme: ACPGBI's link sits in a hidden nav menu) -> discovery may still try that link
-                self._cfp_not_followed = url
-            if not hit:
-                return
-            is_open, deadline, note, source = hit
-            merged["abstract_open"] = bool(is_open)
-            merged["abstract_deadline"] = deadline.isoformat() if deadline else None
-            merged["abstract_deadline_note"] = note
-            if source == "page text":
-                merged["abstract_evidence_url"] = url
-                merged["abstract_evidence_identity"] = "own_page"
-            else:
-                # read off a followed call-for-papers link whose identity is not verified here:
-                # leave the provenance unknown rather than mislabel it
-                merged.pop("abstract_evidence_url", None)
-                merged.pop("abstract_evidence_identity", None)
-            logger.info(f"  submission info from {source}: open={is_open} "
-                        f"deadline={deadline} note={note}")
-        except Exception as e:
-            logger.warning(f"  submission guarantee skipped: {e}")
-
     def _pricing_map_mode(self) -> Optional[str]:
         """'on' | 'compare' | None for this source (pricing_switch.py); None when the reader has no PRICING_MAP."""
         try:
@@ -1804,26 +1747,12 @@ class AgentLoop:
             except Exception:
                 pass
             base = getattr(page, "url", None) or url
-            skip = []
-            try:  # _ensure_submission_info already followed this call-for-papers link
-                from extractors.abstract_classifier import find_call_for_papers_link
-                cfp = find_call_for_papers_link(html, base)
-                # OR-FW6: unless it classified THIS row's page and did not follow the link (never a host the extractor
-                # forbids); the page discovery then fetches is judged by page_identity for this row like any other
-                forbidden = getattr(self.extractor, "FORBIDDEN_HOSTS", ()) or ()
-                host = (urlparse(cfp or "").hostname or "").lower()
-                if not (getattr(self, "_cfp_not_followed", None) == url and cfp
-                        and not any(host == h or host.endswith("." + h) for h in forbidden)):
-                    skip.append(cfp)
-            except Exception:
-                pass
             if getattr(self, "_vision_ledger", None) is None:
                 self._vision_ledger = discovery.VisionLedger()   # one per source run
             res = discovery.discover(
                 merged, html, text, base,
                 hints=getattr(self.extractor, "DISCOVERY_HINTS", None),
                 budget=discovery.DiscoveryBudget(vision=self._vision_ledger),
-                skip_urls=[u for u in skip if u],
                 shell_titles=others,
                 contract=bool(getattr(self, "contract", False)))
             written = discovery.apply_to_row(merged, res)

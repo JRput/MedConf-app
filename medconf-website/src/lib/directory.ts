@@ -29,6 +29,8 @@ export interface DirectoryEvent {
   venueName?: string | null
   region: string | null
   society: string | null
+  /** scraper_sources.id; set for rows built from the directory view. */
+  sourceId?: number | null
   priceMin: number | null
   priceMax: number | null
   currency: string
@@ -152,6 +154,7 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     venueName: row.venue_name,
     region: row.region,
     society: row.society,
+    sourceId: row.source_id,
     priceMin: priceFrom != null && Number.isFinite(priceFrom) ? priceFrom : null,
     priceMax: priceFrom != null && Number.isFinite(priceFrom) ? priceFrom : null, // view only carries the MIN tier; see directory-query.ts
     currency: row.price_currency ?? 'GBP',

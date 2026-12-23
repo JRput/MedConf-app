@@ -144,14 +144,14 @@ jobs:
             source_ids: "75,76,77,78,79,80,81,82,83,84"
             source_names: "AAOS UltrasoundSite Endocrine ARRS BSCCP CRF EADV ATACC InterfaceAesthetics BDIAP"
           - group: I
-            source_ids: "85,86,87,88,89,90,91,92,93,94"
-            source_names: "ESAIC Euretina AASLD BESS UKIO DDW ECTRIMS EFORT EAPS ESPID"
+            source_ids: "85,86,87,88,89,91,92,93,94"
+            source_names: "ESAIC Euretina AASLD BESS UKIO ECTRIMS EFORT EAPS ESPID"
           - group: J
             source_ids: "95,96,97,98,99,100,101,102"
             source_names: "PAS ACOG ESCMID CROI ECR CCRLondon NHSConfedExpo ViVE"
           - group: K
-            source_ids: "103,104,105,107,108,109,110,111,112,113"
-            source_names: "EAN AAIC AUA RSNA CHEST BOFAS BPNA ACC ASN ASA"
+            source_ids: "103,104,107,108,109,110,111,112,113"
+            source_names: "EAN AAIC RSNA CHEST BOFAS BPNA ACC ASN ASA"
           - group: L
             source_ids: "114,115,130,131,132,133"
             source_names: "UEG BAAPS BSG BOA ESCRS ICS"
@@ -196,6 +196,13 @@ jobs:
 
       - name: Install Playwright Chromium
         run: python -m playwright install --with-deps chromium
+
+      # EADV (81): one congress publishes its fee table as a picture (extractors/event_site.read_picture). Without the program
+      # that picture is simply not read and the stored prices stay, so a failed install never stops the scrape.
+      - name: Install text recognition for fee pictures
+        if: ${{ matrix.group == 'H' }}
+        continue-on-error: true
+        run: sudo apt-get install -y tesseract-ocr
 
       - name: Scrape group ${{ matrix.group }} (${{ matrix.source_names }})
         working-directory: medconf-scraper
