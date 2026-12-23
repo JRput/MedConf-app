@@ -3,7 +3,7 @@
  * "How it works" (mockup E): C's 4-stop route line driving D's demo panel. Values ported from e-combined.html.
  *
  * Layout is decided by CSS alone, so nothing jumps when the island hydrates:
- *   - default (phones, tablets, scripts off): a vertical line; each stop is followed by its own still example frame.
+ *   - default (phones, tablets, scripts off): a vertical line; each stop is followed by its own still frame.
  *   - >= 1024 px with scripts: a horizontal line above ONE demo panel ("row").
  *   - ... and motion allowed: a sticky stage. The section scrolls at normal speed while line + panel stay pinned
  *     under the navbar; four sentinels in the scroll track (IntersectionObserver in HowStage) decide the lit stop.
@@ -197,7 +197,7 @@
   max-width: 36ch;
 }
 
-/* ---------------------------------------------------------------- still example frames (stacked mode) */
+/* ---------------------------------------------------------------- still frames (stacked mode) */
 .sf {
   position: relative;
   margin-top: 18px;
@@ -712,7 +712,7 @@
     margin-top: 6px;
   }
 }
-/* Tablets: text left, example frame right. */
+/* Tablets: text left, frame right. */
 @media (max-width: 1023px) and (min-width: 768px) {
   .stop {
     display: grid;
@@ -914,27 +914,6 @@
   min-height: 30px;
   margin-top: 8px;
 }
-/* the slot is never empty: a hint before the event is saved, the button after, so nothing shifts */
-.dcalHint {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  font-size: 12.5px;
-  line-height: 1.2;
-  color: var(--fg-muted);
-  white-space: nowrap;
-  transition: opacity 200ms ease;
-}
-.win[data-st~='saved'] .dcalHint {
-  opacity: 0;
-}
-.win .dcalW .dcal {
-  opacity: 0;
-}
-.win[data-st~='saved'] .dcalW .dcal {
-  opacity: 1;
-}
 .cmenu {
   position: absolute;
   left: 0;
@@ -986,12 +965,6 @@
   height: 15px;
   color: var(--fg-muted);
 }
-.cmOk {
-  display: none;
-}
-.win[data-st~='cal-done'] .cmOk {
-  display: inline-flex;
-}
 .dToast {
   position: absolute;
   left: 50%;
@@ -1001,12 +974,13 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 999px;
+  border-radius: 16px;
   background: var(--fg);
   color: var(--bg);
   font-size: 13.5px;
   box-shadow: var(--sh-md);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100% - 32px);
   transform: translate(-50%, calc(100% + 24px));
   opacity: 0;
   transition:
@@ -1014,8 +988,19 @@
     opacity 160ms ease;
 }
 .dToast svg {
+  flex: none;
   width: 16px;
   height: 16px;
+}
+.dToast span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dToast small {
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.8;
 }
 .win[data-st~='toast-on'] .dToast {
   transform: translate(-50%, 0);

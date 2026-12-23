@@ -2,8 +2,9 @@
 
 // src/components/home/HowDemo.tsx
 //
-// D's live demo, driven by the How-it-works line (mockup E). Static example UI on a pausable virtual clock: no
-// query, no real event, fee, CPD value or venue; the window and the hint both say "Example". Loaded as its own
+// D's live demo, driven by the How-it-works line (mockup E). The real site's interface and wording on a pausable
+// virtual clock, with invented events: no query, no real event, fee, CPD value or venue; the window and the hint
+// both say "Illustration" (the events are made up, the features are not). Loaded as its own
 // chunk by HowStage, only where the panel shows (>= 1024 px).
 //
 // Each step plays ONCE when its stop is reached or picked (`step`); `still` (reduced motion) shows the step's
@@ -13,7 +14,7 @@
 // cannot undo them; one requestAnimationFrame loop at a time, nothing else per frame.
 
 import * as React from 'react'
-import { Bookmark, Calendar, Check, ChevronDown, Download, Rss } from 'lucide-react'
+import { Bookmark, Calendar, Check, ChevronDown, Download } from 'lucide-react'
 import { homeMotion } from '@/lib/home/pause'
 import { HOW_STEP_SAY } from '@/lib/home/how'
 import h from './how.module.css'
@@ -27,9 +28,10 @@ interface Controller {
   destroy(): void
 }
 
-function createController(win: HTMLElement, total: string): Controller {
+function createController(win: HTMLElement, total: string, societies: string): Controller {
   const R = (n: string) => win.querySelector<HTMLElement>(`[data-r="${n}"]`)!
   const countEl = R('count')
+  const socEl = R('soc')
   const sr = win.querySelector<HTMLElement>('[data-sr]')!
   const flags = new Set<string>()
   const apply = () => {
@@ -61,6 +63,8 @@ function createController(win: HTMLElement, total: string): Controller {
     }
     countRaf = requestAnimationFrame(tick)
   }
+  // The filtered list's society count is invented, like its events.
+  const FILTERED_SOCIETIES = '9'
   const totalN = Number(total.replace(/[^\d]/g, '')) || 1857
 
   // Calendar menu: below its button; with no room below, beside it (inside the panel); else above it.
@@ -108,6 +112,7 @@ function createController(win: HTMLElement, total: string): Controller {
           1040,
           () => {
             on('f-on')
+            socEl.textContent = FILTERED_SOCIETIES
             countTo(totalN, 38, 700)
           },
         ],
@@ -205,6 +210,7 @@ function createController(win: HTMLElement, total: string): Controller {
       on('f-on')
       cancelAnimationFrame(countRaf)
       countEl.textContent = '38'
+      socEl.textContent = FILTERED_SOCIETIES
     },
     () => {
       on('saved')
@@ -239,6 +245,7 @@ function createController(win: HTMLElement, total: string): Controller {
     apply()
     cancelAnimationFrame(countRaf)
     countEl.textContent = total
+    socEl.textContent = societies
     clearUse()
   }
   const instantly = (fn: () => void) => {
@@ -330,59 +337,69 @@ export default function HowDemo({
   still,
   announce,
   eventCount,
+  societyCount,
 }: {
   step: number
   still: boolean
   /** Increments when the visitor picks a stop: only then is the step announced. */
   announce: number
   eventCount: number
+  societyCount: number
 }) {
   const winRef = React.useRef<HTMLDivElement | null>(null)
   const ctrl = React.useRef<Controller | null>(null)
   const announced = React.useRef(announce)
   const total = eventCount.toLocaleString('en-GB')
+  const societies = societyCount.toLocaleString('en-GB')
 
   React.useEffect(() => {
     if (!winRef.current) return
-    const c = createController(winRef.current, total)
+    const c = createController(winRef.current, total, societies)
     ctrl.current = c
     return () => {
       c.destroy()
       ctrl.current = null
     }
-  }, [total])
+  }, [total, societies])
 
   React.useEffect(() => {
     const picked = announce !== announced.current
     announced.current = announce
     ctrl.current?.go(step, { still, announce: picked })
-  }, [step, still, announce, total])
+  }, [step, still, announce, total, societies])
 
   return (
-    <div ref={winRef} className={h.win} role="region" aria-label="Example of MediCon in use, with example data">
+    <div ref={winRef} className={h.win} role="region" aria-label="Illustration: MediCon in use, with invented events">
       <div className={h.winBar} aria-hidden="true">
         <span className={h.cap}>Directory</span>
-        <span className={`${h.badge} ${h.bEx}`}>Example</span>
+        <span className={`${h.badge} ${h.bEx}`}>Illustration</span>
       </div>
       <div className={h.wb} data-wb aria-hidden="true">
         <div className={h.dTop}>
           <div className={h.dChips}>
             <span className={`${h.dchip} ${h.dchipP}`} data-r="preset">
               <Check />
-              <span>Oncology · UK · Spring</span>
+              <span>Oncology</span>
             </span>
-            <span className={h.dchip}>Any format</span>
+            <span className={`${h.dchip} ${h.dchipP}`}>
+              <Check />
+              <span>UK</span>
+            </span>
+            <span className={`${h.dchip} ${h.dchipP}`}>
+              <Check />
+              <span>Next 3 months</span>
+            </span>
           </div>
           <div className={h.dCount}>
-            <b data-r="count">{total}</b> events
+            <b data-r="count">{total}</b> events · <span data-r="soc">{societies}</span> societies
           </div>
         </div>
         <div className={h.dList}>
           <div className={`${h.dRows} ${h.dAll}`}>
-            <Row day="12" mon="JAN" title="Critical Care Update Day" meta="Example society · London · In person" badges={[[h.bCourse, 'Course'], [h.bNew, 'New']]} />
-            <Row day="20" mon="JAN" title="GP Update Course" meta="Example society · Salford · Hybrid" badges={[[h.bCourse, 'Course']]} />
-            <Row day="03" mon="FEB" title="Paediatrics Annual Meeting" meta="Example society · Edinburgh · In person" badges={[[h.bConf, 'Conference']]} />
-            <Row day="11" mon="FEB" title="Cardiology Study Day" meta="Example society · Online" badges={[[h.bCourse, 'Course']]} />
+            <Row day="12" mon="JAN" title="Critical Care Update Day" meta="Critical care · London" badges={[[h.bCourse, 'Course'], [h.bEx, 'In person'], [h.bNew, 'New']]} />
+            <Row day="20" mon="JAN" title="GP Update Course" meta="General practice · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid']]} />
+            <Row day="03" mon="FEB" title="Paediatrics Annual Meeting" meta="Paediatrics · Edinburgh" badges={[[h.bConf, 'Conference'], [h.bEx, 'In person']]} />
+            <Row day="11" mon="FEB" title="Cardiology Study Day" meta="Cardiology" badges={[[h.bCourse, 'Course'], [h.bEx, 'Online']]} />
           </div>
           <div className={`${h.dRows} ${h.dOnc}`}>
             <div className={h.drow}>
@@ -391,13 +408,13 @@ export default function HowDemo({
               </div>
               <div>
                 <h4 data-r="otitle">Oncology Congress</h4>
-                <div className={h.m}>Example society · London · In person</div>
+                <div className={h.m}>Oncology · London</div>
                 <div className={h.k}>
                   <span className={`${h.badge} ${h.bConf}`}>Conference</span>
+                  <span className={`${h.badge} ${h.bEx}`}>In person</span>
                   <span className={`${h.badge} ${h.bDanger}`}>Abstracts close in 3 days</span>
                 </div>
                 <div className={h.dcalW}>
-                  <span className={h.dcalHint}>Save it to add its dates to a calendar</span>
                   <span className={h.dcal} data-r="cal">
                     <Calendar />
                     Add to calendar
@@ -407,10 +424,6 @@ export default function HowDemo({
                     <div className={h.cmI} data-r="gcal">
                       <Calendar />
                       Google Calendar
-                      <span className={`${h.ok} ${h.cmOk}`}>
-                        <Check />
-                        Added
-                      </span>
                     </div>
                     <div className={h.cmI}>
                       <Calendar />
@@ -420,10 +433,6 @@ export default function HowDemo({
                       <Download />
                       Download .ics
                     </div>
-                    <div className={h.cmI}>
-                      <Rss />
-                      Subscribe to calendar feed
-                    </div>
                   </div>
                 </div>
               </div>
@@ -431,18 +440,21 @@ export default function HowDemo({
                 <Bookmark />
               </span>
             </div>
-            <Row day="09" mon="APR" title="Lung Cancer Study Day" meta="Example society · Salford · Hybrid" badges={[[h.bCourse, 'Course'], [h.bWarn, 'Early bird ends in 9 days']]} />
-            <Row day="14" mon="MAY" title="Radiotherapy Workshop" meta="Example society · Edinburgh · In person" badges={[[h.bWork, 'Workshop']]} />
+            <Row day="09" mon="APR" title="Lung Cancer Study Day" meta="Oncology · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid'], [h.bWarn, 'Early bird ends 12 Mar']]} />
+            <Row day="14" mon="MAY" title="Radiotherapy Workshop" meta="Oncology · Edinburgh" badges={[[h.bWork, 'Workshop'], [h.bEx, 'In person']]} />
           </div>
         </div>
         <div className={h.dToast}>
           <Check />
-          Saved · we&apos;ll remind you
+          <span>
+            <b>Saved</b>
+            <small>We&apos;ll remind you before its key dates unless you&apos;ve turned reminders off in Settings.</small>
+          </span>
         </div>
         <div className={h.dPanel}>
           <div className={h.back}>Directory / Oncology Congress</div>
           <h4>Oncology Congress</h4>
-          <div className={h.m}>Example society · London · In person</div>
+          <div className={h.m}>Oncology · London</div>
           <div className={h.lbl}>Key dates</div>
           <div className={h.dtl}>
             <div className={h.dtlTrack} />
@@ -462,29 +474,28 @@ export default function HowDemo({
             <div className={`${h.dm} ${h.dm2}`} style={{ left: '67%' }}>
               <i className={h.iWarn} />
               <span className={h.cWarn}>
-                Early bird ends<small>in 3 weeks</small>
+                Early bird ends<small>in 21 days</small>
               </span>
             </div>
             <div className={`${h.dm} ${h.dm3}`} style={{ left: '100%' }}>
               <i className={h.iBrand} />
               <span className={h.cBrand}>
                 <span className={h.sA}>
-                  Starts<small>in 2 months</small>
+                  Starts<small>in 61 days</small>
                 </span>
                 <span className={h.sB}>
-                  On now<small>today</small>
+                  Starts<small>today</small>
                 </span>
               </span>
             </div>
           </div>
           <div className={h.dLog}>
-            <span className={h.q}>Went to it? Add it to your CPD log.</span>
             <span className={h.dAtt} data-r="att">
-              I attended
+              I attended — add to CPD log
             </span>
             <span className={h.dDone}>
               <Check />
-              Logged to your CPD record
+              In your CPD log
             </span>
           </div>
         </div>

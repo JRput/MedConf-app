@@ -20,7 +20,7 @@ export interface HowStop {
 export const HOW_STOPS: readonly HowStop[] = [
   { num: '01', title: 'Find', body: 'Search {events} events by specialty, place, date and price.' },
   { num: '02', title: 'Track', body: 'Save it. Get reminders, and add the key dates to Google Calendar or Apple Calendar.' },
-  { num: '03', title: 'Log', body: 'Record your CPD and reflections, then export a PDF or CSV for appraisal.' },
+  { num: '03', title: 'Log', body: 'Record your CPD points and reflections, then export a PDF or CSV for appraisal.' },
   {
     num: '04',
     title: 'Connect',
@@ -37,9 +37,9 @@ export function stopBody(stop: HowStop, events: number): string {
 
 /** Screen-reader line for each demo step (announced only when the visitor picks a stop). */
 export const HOW_STEP_SAY: readonly string[] = [
-  'Step 1 of 4, Find: the filter Oncology, UK, Spring narrows the example list to 38 events.',
-  'Step 2 of 4, Track: the Oncology Congress is saved, reminders are set and its key dates are added to Google Calendar. Apple Calendar, an .ics download and a calendar feed are also offered.',
-  'Step 3 of 4, Log: the key dates run from today to the start date, then the event is logged to the CPD record.',
+  'Step 1 of 4, Find: the filters Oncology, UK and Next 3 months narrow the list to 38 events. Illustration with invented events.',
+  'Step 2 of 4, Track: the Oncology Congress is saved with the message Saved, we will remind you before its key dates, and Add to calendar offers Google Calendar, Apple Calendar and Download .ics.',
+  'Step 3 of 4, Log: the key dates run from today to the start date, then I attended, add to CPD log, puts the event in your CPD log.',
   'Step 4 of 4, Connect, coming soon: MediConnect shows 12 colleagues going and the visitor marks Going.',
 ]
 

@@ -76,7 +76,7 @@ describe('HomeMarquee', () => {
 })
 
 describe('HowItWorks', () => {
-  const html = renderToStaticMarkup(<HowItWorks eventCount={1859} />)
+  const html = renderToStaticMarkup(<HowItWorks eventCount={1859} societyCount={147} />)
 
   it('shows the four stops as buttons, with MediConnect coming soon and its rules, without JavaScript', () => {
     for (const title of ['Find', 'Track', 'Log', 'Connect']) expect(html).toMatch(new RegExp(`<button[^>]*>.*${title}`))
@@ -86,12 +86,14 @@ describe('HowItWorks', () => {
     expect(textOf(html)).toContain('Counts show from 3 people. Members only. No chat yet.')
   })
 
-  it('each stop has a still example frame, labelled Example, incl. the calendar options', () => {
+  it('each stop has a still frame, labelled Illustration, with the real calendar options and CPD wording', () => {
     expect(html.match(/<figure/g)).toHaveLength(4)
-    expect(html.match(/>Example</g)!.length).toBeGreaterThanOrEqual(3)
-    for (const item of ['Google Calendar', 'Apple Calendar', 'Download .ics', 'Subscribe to calendar feed', 'Logged to your CPD record']) {
+    expect(html.match(/>Illustration</g)!.length).toBeGreaterThanOrEqual(3)
+    expect(html).not.toMatch(/example/i)
+    for (const item of ['Google Calendar', 'Apple Calendar', 'Download .ics', 'In your CPD log', 'Oncology', 'Next 3 months', '38 events · 9 societies']) {
       expect(textOf(html)).toContain(item)
     }
+    expect(textOf(html)).not.toContain('Subscribe to calendar feed')
   })
 
   it('uses no em or en dashes', () => {
@@ -100,21 +102,28 @@ describe('HowItWorks', () => {
 })
 
 describe('FreeAccountBento', () => {
-  const html = renderToStaticMarkup(<FreeAccountBento />)
+  const html = renderToStaticMarkup(<FreeAccountBento societyCounts={{ RCGP: 150, ESMO: 40 }} specialtyCounts={{ oncology: 127 }} />)
 
-  it('has exactly three cells, all labelled Example', () => {
+  it('has exactly three cells; the two with invented events are labelled Illustration', () => {
     expect(html.match(/<article/g)).toHaveLength(3)
-    expect(html.match(/>Example</g)!.length).toBeGreaterThanOrEqual(3)
-    expect(textOf(html)).toContain('Follow societies and specialties')
+    expect(html.match(/>Illustration</g)!.length).toBeGreaterThanOrEqual(2)
+    expect(html).not.toMatch(/example/i)
+    expect(textOf(html)).toContain('Follow societies, choose specialties')
     expect(textOf(html)).toContain('Your dates, in your calendar')
     expect(textOf(html)).toContain('A CPD log for appraisal')
   })
 
-  it('follow chips are toggle buttons and the feed shows three example rows', () => {
+  it('follow chips are toggle buttons with live counts, and the For you list shows three invented rows', () => {
     expect(html.match(/<button[^>]*aria-pressed="true"/g)).toHaveLength(3)
     expect(html.match(/<button[^>]*aria-pressed="false"/g)).toHaveLength(3)
     expect(html.match(/<li[^>]*class="[^"]*frow/g)).toHaveLength(3)
-    expect(textOf(html)).toContain('5 new Oncology events this week')
+    expect(textOf(html)).toContain('For you')
+    expect(textOf(html)).toContain('3 new events for you')
+    expect(textOf(html)).toContain('From societies you follow: RCGP, ESMO')
+    expect(textOf(html)).toContain('In your specialty: Oncology')
+    expect(html).toMatch(/RCGP\s*<small>150<\/small>/)
+    expect(html).toMatch(/Oncology\s*<small>127<\/small>/)
+    expect(html).not.toMatch(/BTS\s*<small>/)
   })
 
   it('names Google, Apple and .ics for the calendar and the ink CPD tile', () => {

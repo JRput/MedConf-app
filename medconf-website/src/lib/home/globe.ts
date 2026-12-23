@@ -1,8 +1,11 @@
 // src/lib/home/globe.ts
 //
-// Places for the hero's route globe. The homepage data (home_preview) carries no city for any event, so the globe
-// cannot plot real ones without a new query (out of scope). It shows a fixed, representative set of congress
-// cities and SAYS so: the caption and canvas label call them example routes (Level-2 decision, K-HOME).
+// Places for the hero's route globe. Since migration 20261223000000, home_preview().cities lists the cities with the
+// most live, upcoming, in-person or hybrid events; the globe draws routes from London to those it has a map position
+// for (globe-cities.ts). Only if that list is missing or too short (an older database, the fixture) does it fall back
+// to the fixed representative set below, and then the title and caption say "Example routes".
+
+import { CITY_POINTS, type CityPoint } from './globe-cities'
 
 export interface GlobePlace {
   name: string
@@ -35,23 +38,50 @@ export interface GlobeSelection {
   example: boolean
 }
 
+/** One row of home_preview().cities. */
+export interface LiveCity {
+  city: string
+  country: string | null
+  count: number
+}
+
+const norm = (x: string | null | undefined) => (x ?? '').trim().toLowerCase()
+
+function pointFor(city: string, country: string | null): CityPoint | null {
+  const sameName = CITY_POINTS.filter((p) => norm(p.city) === norm(city))
+  if (country) return sameName.find((p) => norm(p.country) === norm(country)) ?? null
+  // No country on the row: only an unambiguous name gets a pin.
+  return sameName.length === 1 ? sameName[0] : null
+}
+
+/** UK pins sit right next to the London hub; a few show the home routes, the rest of the globe shows the reach. */
+const MAX_PLACES = 12
+const MAX_UK = 4
+
 /**
- * Pick the globe's places. Real city names (when a caller has them) are matched against the known coordinates;
- * at least `min` matches are needed, otherwise the representative list is used and marked as an example.
+ * Pick the globe's places from live cities (ordered by event count, most first): London is the hub, so it is
+ * skipped; a city without a map position is skipped; at most MAX_UK UK cities; up to MAX_PLACES in all. Fewer than
+ * `min` matches (no data, an older database) falls back to the representative list, marked as an example.
+ * Names on the globe are drawn for the places outside the UK (UK labels would overlap the hub).
  */
-export function selectGlobePlaces(realCities: ReadonlyArray<string | null | undefined> = [], min = 4): GlobeSelection {
-  const known = new Map(EXAMPLE_PLACES.map((p) => [p.name.toLowerCase(), p]))
+export function selectGlobePlaces(cities: ReadonlyArray<LiveCity> | null | undefined = [], min = 4): GlobeSelection {
+  const places: GlobePlace[] = []
   const seen = new Set<string>()
-  const matched: GlobePlace[] = []
-  for (const city of realCities) {
-    const key = (city ?? '').trim().toLowerCase()
-    const place = known.get(key)
-    if (place && !seen.has(key) && key !== GLOBE_HUB.name.toLowerCase()) {
-      seen.add(key)
-      matched.push(place)
-    }
+  let uk = 0
+  for (const row of cities ?? []) {
+    if (places.length >= MAX_PLACES) break
+    if (!row || typeof row.city !== 'string') continue
+    const p = pointFor(row.city, row.country)
+    if (!p) continue
+    const key = `${norm(p.city)}|${norm(p.country)}`
+    if (seen.has(key) || norm(p.city) === norm(GLOBE_HUB.name)) continue
+    const isUk = p.country === 'United Kingdom'
+    if (isUk && uk >= MAX_UK) continue
+    seen.add(key)
+    if (isUk) uk++
+    places.push({ name: p.city, lon: p.lon, lat: p.lat, ...(isUk ? {} : { label: true }) })
   }
-  if (matched.length >= min) return { places: matched, example: false }
+  if (places.length >= min) return { places, example: false }
   return { places: [...EXAMPLE_PLACES], example: true }
 }
 
@@ -67,5 +97,8 @@ export function globeTitle(sel: GlobeSelection): string {
 
 /** Text alternative for the globe (the figure's caption: visible without scripts, visually hidden with them). */
 export function globeCaption(sel: GlobeSelection): string {
-  return `${sel.example ? 'Example routes' : 'Routes'} from London to ${listOf(sel.places.map((p) => p.name))}.`
+  const names = listOf(sel.places.map((p) => p.name))
+  return sel.example
+    ? `Example routes from London to ${names}.`
+    : `Routes from London to cities with upcoming in-person events on MediCon: ${names}.`
 }

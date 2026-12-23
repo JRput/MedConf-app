@@ -1,28 +1,37 @@
 // src/components/home/HowFrames.tsx
 //
-// The four still example frames of "How it works" (mockup E). They are what phones, tablets and visitors without
-// scripts see under each stop, and they are server-rendered. Every frame is labelled Example and carries example
-// data only: no real event, fee, CPD value, venue or exact date.
+// The four still frames of "How it works" (mockup E). They are what phones, tablets and visitors without
+// scripts see under each stop, and they are server-rendered. Each shows the real feature with the real wording;
+// the events are invented, so each frame with one is labelled "Illustration": no real event, fee, CPD value,
+// venue or exact date.
 
-import { Bell, Bookmark, Calendar, Check, ChevronDown, Download, Rss } from 'lucide-react'
+import { Bell, Bookmark, Calendar, Check, ChevronDown, Download } from 'lucide-react'
 import h from './how.module.css'
 
 function Ex() {
-  return <span className={h.sfEx}>Example</span>
+  return <span className={h.sfEx}>Illustration</span>
 }
 
-export function FindFrame({ eventCount }: { eventCount: number }) {
+export function FindFrame() {
   return (
-    <figure className={h.sf} aria-label="Example: a filter narrows the directory">
+    <figure className={h.sf} aria-label="Illustration: filters narrow the directory">
       <Ex />
       <div className={h.sfTop}>
         <span className={`${h.dchip} ${h.dchipOn}`}>
           <Check aria-hidden="true" />
-          Oncology · UK · Spring
+          Oncology
+        </span>
+        <span className={`${h.dchip} ${h.dchipOn}`}>
+          <Check aria-hidden="true" />
+          UK
+        </span>
+        <span className={`${h.dchip} ${h.dchipOn}`}>
+          <Check aria-hidden="true" />
+          Next 3 months
         </span>
       </div>
       <p className={h.sfCount}>
-        <b>38</b> of {eventCount.toLocaleString('en-GB')} events
+        <b>38</b> events · 9 societies
       </p>
       <ul className={h.sfRows}>
         <li>
@@ -31,7 +40,7 @@ export function FindFrame({ eventCount }: { eventCount: number }) {
           </span>
           <span>
             <b className={h.ti}>Oncology Congress</b>
-            <small>Example society · London · In person</small>
+            <small>Oncology · London · In person</small>
           </span>
           <span />
         </li>
@@ -41,7 +50,7 @@ export function FindFrame({ eventCount }: { eventCount: number }) {
           </span>
           <span>
             <b className={h.ti}>Lung Cancer Study Day</b>
-            <small>Example society · Salford · Hybrid</small>
+            <small>Oncology · Salford · Hybrid</small>
           </span>
           <span />
         </li>
@@ -52,7 +61,7 @@ export function FindFrame({ eventCount }: { eventCount: number }) {
 
 export function TrackFrame() {
   return (
-    <figure className={h.sf} aria-label="Example: a saved event added to a calendar">
+    <figure className={h.sf} aria-label="Illustration: a saved event added to a calendar">
       <Ex />
       <div className={h.sfRow}>
         <span className={h.ddate}>
@@ -75,10 +84,6 @@ export function TrackFrame() {
         <li>
           <Calendar aria-hidden="true" />
           Google Calendar
-          <span className={h.ok}>
-            <Check aria-hidden="true" />
-            Added
-          </span>
         </li>
         <li>
           <Calendar aria-hidden="true" />
@@ -88,14 +93,10 @@ export function TrackFrame() {
           <Download aria-hidden="true" />
           Download .ics
         </li>
-        <li>
-          <Rss aria-hidden="true" />
-          Subscribe to calendar feed
-        </li>
       </ul>
       <p className={h.sfNote}>
         <Bell aria-hidden="true" />
-        Reminders are set for you.
+        We&apos;ll remind you before its key dates unless you&apos;ve turned reminders off in Settings.
       </p>
     </figure>
   )
@@ -103,7 +104,7 @@ export function TrackFrame() {
 
 export function LogFrame() {
   return (
-    <figure className={h.sf} aria-label="Example: key dates and a CPD entry">
+    <figure className={h.sf} aria-label="Illustration: key dates and a CPD entry">
       <Ex />
       <ol className={h.sfDates}>
         <li>
@@ -114,18 +115,18 @@ export function LogFrame() {
         <li>
           <i className={h.iWarn} />
           <span className={h.cWarn}>Early bird ends</span>
-          <small className={h.cWarn}>in 3 weeks</small>
+          <small className={h.cWarn}>in 21 days</small>
         </li>
         <li>
           <i className={h.iBrand} />
           <span className={h.cBrand}>Starts</span>
-          <small className={h.cBrand}>in 2 months</small>
+          <small className={h.cBrand}>in 61 days</small>
         </li>
       </ol>
       <div className={h.sfLogged}>
         <span>
           <Check aria-hidden="true" />
-          Logged to your CPD record
+          In your CPD log
         </span>
         <span className={h.exp}>
           <span className={`${h.badge} ${h.bEx}`}>PDF</span>
@@ -138,13 +139,13 @@ export function LogFrame() {
 
 export function ConnectFrame() {
   return (
-    <figure className={h.sf} aria-label="Example: MediConnect, coming soon">
+    <figure className={h.sf} aria-label="Illustration: MediConnect, coming soon">
       <div className={h.dcH}>
         <b>MediConnect</b>
         <span className={`${h.badge} ${h.bHi}`}>Coming soon</span>
       </div>
       <div className={h.dcEv} style={{ marginBottom: 0 }}>
-        Oncology Congress · Example
+        Oncology Congress · Illustration
       </div>
       <div className={h.dcBtns}>
         <span className={`${h.dcBtn} ${h.dcBtnOn}`}>

@@ -577,7 +577,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-/* Example chips (not buttons: they show what the feature offers, they do nothing on this page). */
+/* Illustrative chips (not buttons: they show what the feature offers, they do nothing on this page). */
 .mini {
   display: inline-flex;
   align-items: center;
@@ -822,6 +822,17 @@
 .bell svg {
   width: 15px;
   height: 15px;
+}
+.alertText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.alertText small {
+  font-size: 12.5px;
+  line-height: 1.35;
+  opacity: 0.75;
 }
 
 /* ---------------------------------------------------------------- 5 · live now */

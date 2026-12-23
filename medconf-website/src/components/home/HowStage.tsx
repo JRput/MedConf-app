@@ -43,7 +43,7 @@ function DemoShell() {
     <div className={h.win} aria-hidden="true">
       <div className={h.winBar}>
         <span className={h.cap}>Directory</span>
-        <span className={`${h.badge} ${h.bEx}`}>Example</span>
+        <span className={`${h.badge} ${h.bEx}`}>Illustration</span>
       </div>
       <div className={h.wb} />
     </div>
@@ -68,7 +68,7 @@ function useMedia(query: string): boolean {
 
 const THRESHOLDS = Array.from({ length: 51 }, (_, q) => q / 50)
 
-export function HowStage({ stops, frames, eventCount }: { stops: readonly HowStop[]; frames: React.ReactNode[]; eventCount: number }) {
+export function HowStage({ stops, frames, eventCount, societyCount }: { stops: readonly HowStop[]; frames: React.ReactNode[]; eventCount: number; societyCount: number }) {
   const desktop = useMedia('(min-width: 1024px)')
   const reducedMotion = useMedia('(prefers-reduced-motion: reduce)')
   const mode: HowMode = howMode({ desktop, reducedMotion })
@@ -280,10 +280,10 @@ export function HowStage({ stops, frames, eventCount }: { stops: readonly HowSto
           ))}
         </ol>
         <div className={h.live} id="how-live">
-          {row ? <HowDemo step={step} still={mode === 'panel'} announce={announce} eventCount={eventCount} /> : <DemoShell />}
+          {row ? <HowDemo step={step} still={mode === 'panel'} announce={announce} eventCount={eventCount} societyCount={societyCount} /> : <DemoShell />}
           <p className={h.hint}>
             <span>{mode === 'panel' ? 'Pick a stop to see that step' : 'Scroll, or pick a stop, to play each step'}</span>
-            <span>Example data</span>
+            <span>Illustration: invented events</span>
           </p>
         </div>
       </div>

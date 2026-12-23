@@ -58,6 +58,8 @@ export interface HomePreview {
    */
   landing_specialties?: Array<{ specialty: string; count: number }>
   landing_societies?: Array<{ society: string; count: number }>
+  /** The homepage globe's cities (migration 20261223000000): live, upcoming, not-online events per city, top 40. */
+  cities?: Array<{ city: string; country: string | null; count: number }>
 }
 
 export type EventPreview = PublicEventFields

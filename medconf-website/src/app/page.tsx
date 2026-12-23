@@ -31,7 +31,7 @@ import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, fillSocieties, homeSta
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
 import type { BrowseTile } from '@/components/home/BrowseTiles'
 import { societyPageFor, specialtyPagePath, landingSpecialty, landingTileCounts } from '@/lib/landing'
-import { selectGlobePlaces } from '@/lib/home/globe'
+import { selectGlobePlaces, type LiveCity } from '@/lib/home/globe'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeMarquee } from '@/components/home/HomeMarquee'
 import { HowItWorks } from '@/components/home/HowItWorks'
@@ -74,6 +74,8 @@ interface HomeData {
   monthTotal: number
   deadlineStat: number
   sourceCount: number | null
+  /** The globe's live cities (home_preview().cities); empty on the fixture or an older database. */
+  cities: LiveCity[]
 }
 
 /** The hero's "Browse by specialty" jumps to this section. */
@@ -120,6 +122,7 @@ function fromPreview(p: HomePreview): HomeData {
     monthTotal: p.counts.this_month,
     deadlineStat: p.counts.closing_soon,
     sourceCount: p.counts.active_sources ?? null,
+    cities: Array.isArray(p.cities) ? p.cities : [],
   }
 }
 
@@ -186,6 +189,7 @@ async function fromDirectReads(supabase: ReturnType<typeof createServerClient>):
       windowDays: CLOSING_SOON_DAYS,
     }).closingSoon,
     sourceCount,
+    cities: [], // the fixture / table fallback has no city list: the globe shows its labelled example routes
   }
 }
 
@@ -243,8 +247,9 @@ export default async function HomePage() {
     closingSoon: data.deadlineStat,
   }
 
-  // home_preview carries no event city, so the globe shows its representative example routes, labelled as such.
-  const globe = selectGlobePlaces([])
+  // The globe draws routes to the cities with the most upcoming in-person events (home_preview().cities, migration
+  // 20261223000000); without that list (fixture, older database) it falls back to example routes, labelled as such.
+  const globe = selectGlobePlaces(data.cities)
 
   return (
     <GateProvider>
@@ -258,9 +263,9 @@ export default async function HomePage() {
 
       <HomeMarquee label={`What ${SITE_NAME} lists`} />
 
-      <HowItWorks eventCount={eventCount} />
+      <HowItWorks eventCount={eventCount} societyCount={societyCount} />
 
-      <FreeAccountBento />
+      <FreeAccountBento societyCounts={societyTileCounts} specialtyCounts={specialtyTileCounts} />
 
       <StatsRow stats={stats} nonClinicalCount={data.nonClinicalCount} sourceCount={data.sourceCount} />
 

@@ -8,7 +8,9 @@ describe('How it works stops', () => {
     expect(HOW_STOPS[3].lead).toBe('MediConnect.')
     expect(HOW_STOPS[3].fine).toContain('No chat yet')
     expect(HOW_STOPS[1].body).toContain('Google Calendar or Apple Calendar')
+    expect(HOW_STOPS[2].body).toContain('CPD points and reflections')
     expect(HOW_STEP_SAY).toHaveLength(4)
+    expect(HOW_STEP_SAY.join(' ')).not.toMatch(/example|Spring|calendar feed/i)
   })
 
   it('fills the live event count into the Find stop', () => {
