@@ -38,13 +38,14 @@
 // ?error=&error_code=&error_description=. With `via` set, a failure goes back
 // to the page the user started on as ?error=oauth_*&provider=<via>[&next=]
 // (fixed copy in lib/auth/oauth.ts); the description is logged as a code only.
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { safeNextPath } from '@/lib/auth/password'
 import { landingFor } from '@/lib/auth/gate'
 import { oauthErrorPath, oauthFailureCode, parseFrom, parseProvider } from '@/lib/auth/oauth'
+import { isNewUser, sendWelcomeEmail } from '@/lib/email/welcome'
 
 const OTP_TYPES: readonly EmailOtpType[] = ['signup', 'email', 'recovery', 'email_change', 'magiclink', 'invite']
 
@@ -103,7 +104,7 @@ export async function GET(request: NextRequest) {
     }
   )
 
-  const { error: authError } = code
+  const { data, error: authError } = code
     ? await supabase.auth.exchangeCodeForSession(code)
     : await supabase.auth.verifyOtp({ type: type!, token_hash: tokenHash! })
 
@@ -120,6 +121,10 @@ export async function GET(request: NextRequest) {
     }
     return failure()
   }
+
+  // One-off welcome email for a new account, sent after the redirect so it never slows or breaks the sign-in.
+  const user = data?.user
+  if (user && next !== '/auth/reset-password' && isNewUser(user, code ? null : rawType)) after(() => sendWelcomeEmail(user))
 
   // `code` exchanges carry no type, so landingFor treats them as possibly new.
   let landing = landingFor(code ? null : rawType, next)

@@ -2,6 +2,8 @@
 
 Six transactional emails, one HTML and one plain-text file each, in `supabase/templates/`. Locally they are wired through `supabase/config.toml` (`[auth.email.template.*]`). In production they are pasted into the Supabase dashboard; the repo files are the source.
 
+The welcome email is NOT one of these: the website sends it through Resend from `/auth/callback` (`medconf-website/src/lib/email/welcome.ts`), once per new account on every sign-up route. It is on when `RESEND_API_KEY` is set in Vercel (Production); `WELCOME_EMAIL=off` stops it.
+
 ## 1. Which email belongs to which journey
 
 | Template | Journey | Trigger | Subject |
