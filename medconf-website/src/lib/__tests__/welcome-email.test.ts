@@ -1,4 +1,5 @@
 // Welcome email: who gets it, what is sent, and that it can never break a sign-in.
+import { existsSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 
@@ -106,6 +107,11 @@ describe('failures never reach the sign-in and never log an address', () => {
 describe('content', () => {
   it('escapes the name and copes without one', () => {
     expect(buildWelcomeEmail('<b>x</b>').html).not.toContain('<b>')
-    expect(buildWelcomeEmail('').text.startsWith('Hi,\n')).toBe(true)
+    expect(buildWelcomeEmail('').text.startsWith('Hello,\n')).toBe(true)
+  })
+  it('the header picture and font it links to exist on the site', () => {
+    const paths = [...buildWelcomeEmail('').html.matchAll(/\/brand\/email\/[\w.-]+/g)].map((m) => m[0])
+    expect(paths).toHaveLength(2)
+    for (const path of paths) expect(existsSync(`public${path}`)).toBe(true)
   })
 })
