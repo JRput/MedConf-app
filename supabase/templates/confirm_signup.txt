@@ -1,6 +1,6 @@
 Hello,
 
-Thank you for signing up to MediCon with {{ .Email }}. Confirm it's your address and you're in.
+Thank you for signing up to MediCon. Confirm your email address and you're in.
 
 Next, we'll ask for your specialty and grade, so you see the most relevant events first.
 

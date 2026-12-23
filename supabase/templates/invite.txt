@@ -1,6 +1,6 @@
 Hello,
 
-You've been invited to join MediCon with {{ .Email }}.
+You've been invited to join MediCon.
 
 MediCon brings medical conferences, courses and CPD from many organisers into one place, so you can find the right one without trawling through society websites. You book on the organiser's own site.
 

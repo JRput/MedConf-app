@@ -1,6 +1,6 @@
 Hello,
 
-You asked to change the email on your MediCon account from {{ .Email }} to {{ .NewEmail }}. Confirm it here.
+You asked to change the email on your MediCon account to {{ .NewEmail }}. Confirm it here.
 
 Confirm the change:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email_change

@@ -30,6 +30,7 @@ def test_code_and_new_address():
     files = b.build()
     assert "{{ .Token }}" in files["reauthentication.html"] and "{{ .Token }}" in files["reauthentication.txt"]
     assert "{{ .NewEmail }}" in files["email_change.html"]
+    assert not any("{{ .Email }}" in f for f in files.values())      # owner: don't repeat the reader's own address
     assert not any("MedConf" in f or "{{{" in f for f in files.values())
 
 

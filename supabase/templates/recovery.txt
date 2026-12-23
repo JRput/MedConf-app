@@ -1,6 +1,6 @@
 Hello,
 
-Someone asked to reset the password for your MediCon account, {{ .Email }}. If that was you, choose a new one here.
+Someone asked to reset the password for your MediCon account. If that was you, choose a new one here.
 
 Choose a new password:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=%2Fauth%2Freset-password

@@ -15,7 +15,7 @@ The welcome email is NOT one of these: the website sends it through Resend from 
 | `reauthentication` | Sensitive change | Supabase asks for a code before e.g. a password change when `secure_password_change` is on (currently false). Contains `{{ .Token }}` | Your MediCon verification code |
 | `invite` | Admin invite | Dashboard "Invite user" or `auth.admin.inviteUserByEmail` | You're invited to MediCon |
 
-Variables used: `{{ .SiteURL }}`, `{{ .TokenHash }}`, `{{ .Token }}` (reauthentication only), `{{ .Email }}`, `{{ .NewEmail }}` (email change only). The site has no code-entry screen, so confirm and recovery omit the 6-digit code (decision recorded; default).
+Variables used: `{{ .SiteURL }}`, `{{ .TokenHash }}`, `{{ .Token }}` (reauthentication only), `{{ .NewEmail }}` (email change only; the reader's own address is not repeated, owner 23 Dec 2026). The site has no code-entry screen, so confirm and recovery omit the 6-digit code (decision recorded; default).
 
 ### Why token_hash links
 

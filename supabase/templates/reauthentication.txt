@@ -1,6 +1,6 @@
 Hello,
 
-Enter this code in MediCon to confirm it's you. We ask for it before a sensitive change to your account, {{ .Email }}.
+Enter this code in MediCon to confirm it's you. We ask for it before a sensitive change to your account.
 
 Your code: {{ .Token }}
 

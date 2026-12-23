@@ -27,32 +27,31 @@ def link(kind: str, extra: str = "") -> str:
 # file, subject, header, paragraphs, button (None = show the code), url, expiry, "wasn't you" line
 EMAILS = [
     ("confirm_signup", f"Confirm your {NAME} account", "confirm",
-     [f"Thank you for signing up to {NAME} with {{{{ .Email }}}}. Confirm it's your address and you're in.",
+     [f"Thank you for signing up to {NAME}. Confirm your email address and you're in.",
       "Next, we'll ask for your specialty and grade, so you see the most relevant events first."],
      "Confirm my email", link("signup"), HOUR,
      f"Didn't sign up to {NAME}? You can ignore this email and nothing will happen."),
     ("recovery", f"Reset your {NAME} password", "recovery",
-     [f"Someone asked to reset the password for your {NAME} account, {{{{ .Email }}}}. If that was you, choose a new one here."],
+     [f"Someone asked to reset the password for your {NAME} account. If that was you, choose a new one here."],
      "Choose a new password", link("recovery", "&next=%2Fauth%2Freset-password"), ONCE,
      "Didn't ask for this? You can ignore this email. Your password stays the same."),
     ("magic_link", f"Your {NAME} sign-in link", "sign-in",
-     [f"Here's your link to sign in to {NAME} as {{{{ .Email }}}}."],
+     [f"Here's your link to sign in to {NAME}."],
      "Sign in", link("magiclink"), ONCE,
      "Didn't ask to sign in? You can ignore this email, but please don't share the link with anyone."),
     ("email_change", f"Confirm your new email for {NAME}", "email-change",
-     [f"You asked to change the email on your {NAME} account from {{{{ .Email }}}} to {{{{ .NewEmail }}}}. Confirm it here."],
+     [f"You asked to change the email on your {NAME} account to {{{{ .NewEmail }}}}. Confirm it here."],
      "Confirm the change", link("email_change"), HOUR,
      "Didn't ask for this? Ignore this email and consider changing your password. Your email stays as it is until the "
      "change is confirmed."),
     ("invite", f"You're invited to {NAME}", "invite",
-     [f"You've been invited to join {NAME} with {{{{ .Email }}}}.",
+     [f"You've been invited to join {NAME}.",
       f"{NAME} brings medical conferences, courses and CPD from many organisers into one place, so you can find the "
       "right one without trawling through society websites. You book on the organiser's own site."],
      "Accept the invitation", link("invite"), HOUR,
      "Weren't expecting this? You can ignore this email."),
     ("reauthentication", f"Your {NAME} verification code", "code",
-     [f"Enter this code in {NAME} to confirm it's you. We ask for it before a sensitive change to your account, "
-      "{{ .Email }}."],
+     [f"Enter this code in {NAME} to confirm it's you. We ask for it before a sensitive change to your account."],
      None, None, "This code works for 1 hour. Please don't share it with anyone.",
      "Didn't ask for a code? Ignore this email and consider changing your password."),
 ]
