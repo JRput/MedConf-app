@@ -1,6 +1,6 @@
 # Atlas and Near me: plan (PRD area 6)
 
-Status: **PLAN, awaiting the owner's decisions (§9). Nothing built.** Written 2026-12-23.
+Status: **PLAN v2, awaiting the owner's go. Nothing built.** Written 2026-12-23; revised the same day after the owner's answers and his atlas brief (§11 supersedes earlier sections where they differ).
 
 Owner's brief (verbatim): "the feature will allow users to view what their closest events are and a globe feature where they can search and visualise conferences and events all around the world. the globe should be fluid, interactive and dynamic. users should be able to filter what they want to see, and be able to view the conference/event cards on the globe as a popup from the pins. the pins on the map/globe can be the MC logo which acts as a pin." Earlier PRD rows (2026-12-20): "events on a map, travel distance from the user's region" and "It should share ONE location engine with feature 3."
 
@@ -175,3 +175,51 @@ Every ticket follows the process used so far:
 | **A8 Final review** | Independent review of the whole feature (design, accessibility, privacy, performance), then push on your go | all | small |
 
 A1 (database) and A2 (map shell) touch different files, so they can run side by side. The rest run in order. A later phase can add the dashboard "Near you" card, pins for local-centre courses and an event-page mini map.
+
+---
+
+## 11. Revision v2 (2026-12-23): owner's answers + the atlas brief
+
+**Owner's answers to §9** (verbatim): "1. openfreemap is fine, but what about openstreetmap? 2. recommended 3. recommended 4. yes 5. yes". So: OpenFreeMap tiles; public Atlas teaser (city bubbles + counts, sign in to open cards); miles by default with a km switch; GeoNames town list approved; database changes approved (dry run + undo script each).
+
+**OpenStreetMap vs OpenFreeMap.** OpenFreeMap IS OpenStreetMap data, packaged as free vector tiles we can restyle in MediCon colours. OpenStreetMap's own tile server (tile.openstreetmap.org) serves fixed-look picture tiles under a usage policy meant for light use, not for powering a product's map, and they cannot be restyled. The map credit reads "© OpenStreetMap contributors" either way.
+
+**Brief reviewed:** `~/Downloads/conference-atlas-brief.md` (a write-up of another site's atlas; pattern only, none of its code, wording, assets or data is used). Ideas adopted, ideas improved, ideas rejected:
+
+| Brief idea | In our plan now | Note |
+|---|---|---|
+| Full-screen globe page | **YES: own page `/atlas`** (was: a view inside the directory) | The globe needs the whole screen to feel fluid. The directory's "Map" switch opens `/atlas` with the same filters (shared URL format), and `/atlas` has a "List" button back. |
+| Pin colour = abstract status (closing soon ≤ 14 days / open / none / closed) | **YES**, using our existing abstract rule (`lib/event/abstract-status.ts`) so map, cards and event page always agree | The MC pin is drawn as a recolourable icon, so it keeps the logo shape AND shows status. Status always also in words (tooltip, cards, legend): never colour alone. |
+| Legend incl. "no abstract information" | YES | |
+| Number on pin = events, merged pins add up | YES (cluster totals summed per status, not "number of cities") | |
+| Merge crowded pins (the reference doesn't) | YES (already planned) | London + western Europe readable at start zoom = acceptance check |
+| Group by city + country, never 0,0, unmatched flagged | YES (already planned) | |
+| Hover tooltip: first event, city, "+N more", status in words | YES (mouse only; tap on phones) | |
+| Click: fly in, pin lands beside the panel, chosen pin ringed, others fade | **YES, combined with the owner's "popup from the pin"**: a city with 1–3 events opens a card popup at the pin; a city with more opens a side panel (bottom sheet on phones) with the full list, camera padded so the pin stays visible beside it | |
+| Event details pop-up over the map | YES: our existing summary card (dates, place, abstract status, fee summary, Save, Add to calendar, Open full page) | No new data shape: same card as the directory's expanded row |
+| Filters: specialty (with counts), abstracts open, instant, camera stays | YES: specialty, **month**, abstracts open on the top bar; "More filters" opens the full directory set (type, format, society, price, CPD, search) | Counts already respect the other filters (directory facets) |
+| Month timeline with count bars, 12 rolling months + "All" | **YES, new** | A conference belongs to every month it touches |
+| Play the year (steps month by month, camera drifts) | YES, phase 3, off under reduced motion, camera kept between 20–35°N | |
+| Totals readout ("1,152 events · 276 cities · 40 countries") + "+595 online →" | YES | Online link opens the list filtered to online |
+| Zoom, reset, fullscreen, list buttons | YES | |
+| Shareable URL (filters, month, city, event, camera) | YES (the reference can't) | |
+| Escape closes the top-most layer; keyboard for everything | YES | |
+| Spin: time-based, pauses on drag (resumes ~5 s idle), on hover, when a city is selected, while playing, above zoom 3.2; none under reduced motion | YES (refines §3) | Speed tuned slower than 3°/s if it feels busy |
+| Map style "Positron" from OpenFreeMap, URL in one setting | YES, restyled in MediCon Linen / ink | Pin numbers must use a font the style provides (Noto Sans) |
+| Soft glow halo + edge glow (sky) | **NO**: owner rule, no glow; a hairline rim instead, like the homepage globe | |
+| Load map library only on the atlas page; loading placeholder; error screen; graphics-context-lost recovery; list fallback without WebGL | YES | |
+| Send only map fields; details on demand | YES (already planned) | |
+| Live database updates / "who is attending" | NO for now (MediConnect later) | |
+
+**Filtering answer:** yes — month (timeline + any date range), specialty, abstracts open, plus everything the directory filters today (type, format, society, price, CPD, search).
+
+**Near me on the Atlas:** a button on the Atlas (and a "Nearest" sort in the directory), as in §4.
+
+**Acceptance checks added** (from the brief's "Done when", adapted): pin numbers add up to the in-person + hybrid total on screen for every filter combination; that total equals the list view with the same filters; London and western Europe readable at start zoom; a selected pin is never behind the panel; a copied URL restores the same view; Escape closes the top-most layer; nothing spins or flies under reduced motion; the map library loads only on /atlas; works on a real phone; unmatched cities and online events are counted and visible.
+
+**Revised build order:**
+- **A0 Mockup**: clickable /atlas prototype on localhost (real engine + tiles + today's real cities, status colours, merged pins, sample popup and panel, month bar), for the owner's look-and-feel approval.
+- **Phase 1 (A1–A5)**: place data + map endpoint; /atlas page + styles + loading/fallback; MC status pins + merging + legend + tooltip; popup / side panel / phone sheet with cards; filters (specialty, month timeline, abstracts open, More filters) + totals + online link + reset/zoom/list; shareable URL; Near me.
+- **Phase 2 (A6)**: spin rules, fly-to polish, keyboard, performance on a real phone, public teaser, header "Atlas" + homepage "Explore the Atlas", legal pages.
+- **Phase 3 (A7)**: Play the year, fullscreen.
+- **A8**: final independent review against the acceptance checks; push on the owner's go.
