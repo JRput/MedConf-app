@@ -16,7 +16,9 @@ Baseline: branch `redesign/kinetic` HEAD `f471a06` (= origin/main + plan commits
 | A4 popup / side panel / phone sheet + cards | | pending | src/components/atlas/** | |
 | A5 filters, months, totals, online link, controls, Near me | | pending | src/components/atlas/**, src/lib/atlas/** | |
 | R-ATLAS blind review | opus | FAIL (1 HIGH: Near me location reached the URL) + security bot 2 MEDIUM | none | rv-atlas/ in scratch |
-| F-ATLAS fix wave 1 | opus | in progress | see ticket | |
+| F-ATLAS fix wave 1 | opus | DONE `a8d203f` + `780671a`; re-check PASS_WITH_NOTES (MEDIUM reload-once fixed) | see ticket | rcheck in scratch |
 | DB grant tidy | foreman | DONE (20261223000003 APPLIED) | | |
+
+Owner review: localhost 3005 serves `780671a` (scratch owner-site14) — awaiting the owner.
 
 ## Lessons Captured
