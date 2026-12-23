@@ -2,7 +2,7 @@
 title: Cookie Policy
 slug: /cookies
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "21 December 2026"
+last_updated: "23 December 2026"
 ---
 
 <!--
@@ -15,6 +15,8 @@ last_updated: "21 December 2026"
       Local storage: medconf-theme, medconf:recent-searches, medconf:submit-draft:<user id>, medconf:name-prompt-dismissed.
       Session storage (this tab only, cleared when it closes): medconf:filter-sections (which directory filter sections are open).
       Analytics (after consent only): _ga, _ga_M2DLMQR888 (~13 months; cookie_expires in src/lib/analytics/config.ts).
+      Atlas (/atlas, 23 Dec 2026): no cookies and no browser storage of its own (filters live in the URL; the Near me
+        location stays in page memory). Map tiles come from OpenFreeMap via Cloudflare (lib/atlas/config.ts).
   - Re-audit (document.cookie, cookies().set, localStorage, sessionStorage, <script>, <iframe>) whenever a feature is
     added; update this page if a new category, purpose or third party appears, and bump last_updated.
   - Consent banner: src/components/analytics/CookieConsent.tsx. Bump CONSENT_VERSION in src/lib/analytics/consent.ts if
@@ -24,7 +26,7 @@ last_updated: "21 December 2026"
 
 # Cookie Policy
 
-**Last updated:** 21 December 2026
+**Last updated:** 23 December 2026
 
 This page explains the cookies and similar technologies MediCon uses, and how you can control them.
 
@@ -47,9 +49,13 @@ Cookies are small text files a website saves in your browser so it can remember 
 
 **Analytics cookies (only if you accept).** Google Analytics sets two cookies that tell visits apart, so we can see which pages are popular and how people find us. We've set it up to remove personal details from page addresses and to switch off Google's advertising features. These cookies last about 13 months, and we delete them if you change your mind in Cookie settings. The information is processed by Google — you can read [how Google uses this information](https://policies.google.com/technologies/partner-sites).
 
+## The Atlas map
+
+The Atlas page shows a map. The map pictures come from OpenFreeMap, a free map service, delivered through Cloudflare. Loading them sets no cookies. The Atlas saves nothing in your browser either: your filters are kept in the page address, and if you use Near me, your location stays in the open page only.
+
 ## Other websites
 
-When you click through to an organiser's website or a map, that site may use its own cookies. We don't embed these services in our pages, so they can't set cookies through MediCon.
+When you click through to an organiser's website, that site may use its own cookies. We don't embed organisers' websites in our pages, so they can't set cookies through MediCon.
 
 ## Managing cookies
 

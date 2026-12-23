@@ -2,7 +2,7 @@
 title: Privacy Policy
 slug: /privacy
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "21 December 2026"
+last_updated: "23 December 2026"
 ---
 
 <!--
@@ -18,11 +18,14 @@ last_updated: "21 December 2026"
   - Google / LinkedIn sign-in (UX Brief E §4, 14 Dec 2026): section 2 bullet + section 5 paragraph. Supabase Auth keeps the
     provider's identity data (incl. a picture URL) in auth.users / auth.identities; the site never reads or copies it.
     No new cookie: the PKCE code-verifier cookie and mc_next are already in cookies.md. FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
+  - Atlas (23 Dec 2026): map tiles from OpenFreeMap via Cloudflare (IP + map area; OpenFreeMap access logs 7 days, error
+    logs may hold IPs); Near me uses the device location in page memory only, after a tap; place positions from GeoNames
+    (CC BY 4.0) are stored in our own database, so GeoNames receives nothing.
 -->
 
 # Privacy Policy
 
-**Last updated:** 21 December 2026
+**Last updated:** 23 December 2026
 
 This policy explains what personal information MediCon collects, how we use it, and the choices you have. We've kept it short and in plain English.
 
@@ -49,6 +52,8 @@ MediCon runs this website and is responsible for looking after your personal inf
 **Information collected automatically**
 
 - Basic technical details such as your IP address, browser type and the pages you request — these help us run the site and keep it secure
+- **If you open the Atlas**, the map pictures come from OpenFreeMap, a free map service, through Cloudflare, which delivers them on its behalf. Like any website your browser loads something from, they receive your IP address and the area of the map you're looking at. OpenFreeMap keeps its access records for 7 days, and its error records may also contain your IP address
+- **Near me** on the Atlas uses your device's location only after you tap "Use my location" and your browser asks your permission. It's used on your device to sort events by distance and is never stored or sent to MediCon. You can choose a town instead
 - **If you accept analytics cookies**, Google Analytics collects information about how you use the site — for example, which pages you visit, how you found us, your device type and your approximate location. We remove personal details such as email addresses from page addresses before anything is sent, and we never share your name or account details with Google.
 
 We don't ask for health information or any information about patients, so please don't include it.
@@ -83,6 +88,8 @@ We don't sell your personal information.
 We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
 
 For the digest and reminder emails, an email service provider receives your email address and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
+
+The Atlas map is drawn from OpenStreetMap data served by OpenFreeMap (see section 2). The positions of towns come from GeoNames, shared under the Creative Commons Attribution 4.0 licence; we keep that list in our own database, so GeoNames receives nothing about you.
 
 If you sign in with Google or LinkedIn, they know that you used your account to sign in to MediCon, and their own privacy policies cover what they do. We don't send them anything about how you use MediCon.
 

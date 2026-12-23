@@ -74,3 +74,20 @@ export function pinLayout(theme: AtlasTheme, kind: unknown, hoverKey: string | n
     'symbol-z-order': 'source',
   }
 }
+
+/** The pin's drawn scale for a total (mirrors iconSizeExpr's interpolation, without hover). */
+export function pinScale(total: number): number {
+  const stops: [number, number][] = [[1, 0.92], [5, 1], [30, 1.1], [150, 1.22], [400, 1.3]]
+  if (total <= stops[0][0]) return stops[0][1]
+  for (let i = 1; i < stops.length; i++) {
+    const [x1, y1] = stops[i]
+    const [x0, y0] = stops[i - 1]
+    if (total <= x1) return y0 + ((total - x0) / (x1 - x0)) * (y1 - y0)
+  }
+  return stops[stops.length - 1][1]
+}
+
+/** Pixels from a pin's tip to the top of its head (the image is 41 px tall, anchored at the tip). */
+export function pinHeadTop(total: number): number {
+  return Math.round(38 * pinScale(total))
+}

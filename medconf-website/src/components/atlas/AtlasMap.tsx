@@ -5,14 +5,14 @@
 // spin. Everything that changes per frame or per mouse move lives in refs and is written straight to the map or the
 // DOM: React renders this component once and again only when the data, the filters' result or the theme change.
 //
-// Seams for ATLAS-B2: `placements` (any filter's result, from lib/atlas/group.ts), `onSelect` (a city pin was
-// clicked: B2 opens the popup / panel / sheet; null = the map background was clicked) and the AtlasMapHandle passed
-// to `onReady` (zoom, reset, fly, frame places, padding for panels, selection pause).
+// The page drives it through `placements` (the filtered selection, lib/atlas/filters.ts), `onSelect` (a city pin was
+// clicked; null = the map background) and the AtlasMapHandle passed to `onReady` (camera, padding for panels, the
+// selected city's ring, Near me's ring and "You" dot, projection for the pin popup, the cities in view).
 
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './atlas.css'
 import * as React from 'react'
-import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature, MapMouseEvent, PointLike } from 'maplibre-gl'
+import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature, MapMouseEvent, Marker, PointLike } from 'maplibre-gl'
 import {
   ATLAS_STYLE_URL,
   CLUSTER_MAX_ZOOM,
@@ -35,9 +35,11 @@ import {
 } from '@/lib/atlas/config'
 import { basePadding, fitGlobeZoom, frameLonLats, projectedRadius, type Padding } from '@/lib/atlas/camera'
 import type { AtlasData } from '@/lib/atlas/data'
-import { cityFeatures, countryFeatures, type PinProps, type Placements } from '@/lib/atlas/group'
-import { PALETTE, paletteOps, type AtlasTheme } from '@/lib/atlas/palette'
-import { COUNTRY_KIND_EXPR, CITY_KIND_EXPR, iconImageExpr, iconSizeExpr, parsePinId, pinLayout } from '@/lib/atlas/pins'
+import { cityFeature, cityFeatures, countryFeatures, type NearPoint, type PinProps, type Placements } from '@/lib/atlas/group'
+import { PALETTE, PIN_COLOURS, paletteOps, type AtlasTheme } from '@/lib/atlas/palette'
+import { COUNTRY_KIND_EXPR, CITY_KIND_EXPR, iconImageExpr, iconSizeExpr, parsePinId, pinHeadTop, pinLayout } from '@/lib/atlas/pins'
+import { circlePolygon, ringZoom } from '@/lib/atlas/distance'
+import type { AtlasCamera } from '@/lib/atlas/url'
 import { bestStatus, statusSummary, type PinStatus } from '@/lib/atlas/status'
 import { drawPin } from '@/components/atlas/draw-pin'
 import { maplibreWorkerUrl } from '@/components/atlas/worker-url'
@@ -52,18 +54,51 @@ export interface AtlasSelection {
   events: number[]
 }
 
+export interface NearOnMap extends NearPoint {
+  /** miles; null = Anywhere (no ring) */
+  radiusMi: number | null
+}
+
+export interface ProjectedPoint {
+  x: number
+  y: number
+  /** false when the point is behind the globe or outside the map */
+  visible: boolean
+}
+
 export interface AtlasMapHandle {
   zoomIn(): void
   zoomOut(): void
   /** Back to the whole globe (selection is the caller's to clear). */
   resetView(): void
   flyTo(target: { lng: number; lat: number; zoom?: number }): void
-  /** Frame these city keys (e.g. a country, or search results). */
+  /** Frame these city keys (e.g. search results). */
   framePlaces(keys: string[]): void
-  /** Extra room for a panel/sheet; null = the default padding. */
+  /** Frame every placed city of these countries (country filter, search). */
+  frameCountries(names: string[]): void
+  /** Room for a panel/sheet; null = the default padding. The camera eases to it. */
   setPadding(p: Padding | null): void
-  /** A selected city pauses the spin (B2 draws the ring and fades the others). */
+  /** The chosen city: ringed (one pulse), drawn on top, every other pin faded; pauses the spin. */
   setSelected(key: string | null): void
+  /** Near me: radius ring, "You" dot, pins outside the radius faded. null = off. */
+  setNear(near: NearOnMap | null): void
+  /** Fly so the Near me ring fills the free area (about zoom 7 for 50 miles). */
+  fitNear(): void
+  /** Camera for an opened city: a popup of `popupHeight` px above the pin, or (no height) a panel beside it. */
+  focusCity(key: string, opts?: { popupHeight?: number; zoom?: number }): void
+  /** Screen position of a place inside the map container. */
+  project(lng: number, lat: number): ProjectedPoint
+  /** Called on every camera frame ('move') and once it settles ('moveend'). Returns an unsubscribe. */
+  subscribe(fn: (kind: 'move' | 'moveend') => void): () => void
+  getCamera(): AtlasCamera
+  /** City keys whose pin is on screen (not behind the globe), optionally leaving out a covered strip (a panel). */
+  citiesInView(cover?: Partial<Padding>): string[]
+  /** Hold the idle spin while a panel, popup or Near me is open. */
+  setSpinHold(hold: boolean): void
+  /** A list row is hovered: grow that city's pin (mouse only). */
+  highlight(key: string | null): void
+  /** Pixels from a pin's tip to the top of its head, for a popup anchored above it. */
+  pinHeadTop(total: number): number
 }
 
 export type AtlasFatal = 'unsupported' | 'load'
@@ -72,6 +107,8 @@ interface Props {
   data: AtlasData
   placements: Placements
   theme: AtlasTheme
+  /** Camera from a shared link; otherwise the whole globe. */
+  initialCamera?: AtlasCamera | null
   onReady: (handle: AtlasMapHandle) => void
   onFatal: (reason: AtlasFatal) => void
   onSelect?: (selection: AtlasSelection | null) => void
@@ -82,6 +119,12 @@ const CITY_LAYER = 'mc-pins'
 const COUNTRY_LAYER = 'mc-country-pins'
 const CITY_SOURCE = 'mc-cities'
 const COUNTRY_SOURCE = 'mc-countries'
+const SEL_SOURCE = 'mc-selected'
+const SEL_RING = 'mc-sel'
+const SEL_PIN = 'mc-sel-pin'
+const NEAR_SOURCE = 'mc-ring'
+const FADED = 0.3
+const EMPTY = { type: 'FeatureCollection' as const, features: [] as never[] }
 const LOAD_TIMEOUT_MS = 20_000
 
 const STATUS_DOT: Record<PinStatus, string> = {
@@ -127,15 +170,15 @@ function topFeature(fs: MapGeoJSONFeature[]): MapGeoJSONFeature | undefined {
   return best
 }
 
-export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, onContextLost }: Props) {
+export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost }: Props) {
   const containerRef = React.useRef<HTMLDivElement>(null)
   const rimRef = React.useRef<SVGCircleElement>(null)
   const tipRef = React.useRef<HTMLDivElement>(null)
 
   // Latest props for the engine's long-lived listeners (synced after render, never during it).
-  const live = React.useRef({ data, placements, theme, onReady, onFatal, onSelect, onContextLost })
+  const live = React.useRef({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost })
   React.useEffect(() => {
-    live.current = { data, placements, theme, onReady, onFatal, onSelect, onContextLost }
+    live.current = { data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost }
   })
 
   // The engine's own hooks into the data/theme effects below (set once the map is ready).
@@ -201,6 +244,11 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
       let keyboardInput = false
       let pointerType = 'mouse'
       let extraPadding: Padding | null = null
+      let near: NearOnMap | null = null
+      let hold = false
+      let youMarker: Marker | null = null
+      let pulseRaf = 0
+      const subscribers = new Set<(kind: 'move' | 'moveend') => void>()
       let monoFamily = 'monospace'
       const instant = () => reduced || keyboardInput
       const now = () => performance.now()
@@ -252,11 +300,69 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
         setPaint('mc-grat', 'line-color', PALETTE[t].grat)
         setLayout(CITY_LAYER, 'icon-image', iconImageExpr(t, CITY_KIND_EXPR))
         setLayout(COUNTRY_LAYER, 'icon-image', iconImageExpr(t, COUNTRY_KIND_EXPR))
+        setLayout(SEL_PIN, 'icon-image', iconImageExpr(t, CITY_KIND_EXPR))
+        const ring = PIN_COLOURS[t].open[0]
+        setPaint(SEL_RING, 'circle-stroke-color', ring)
+        setPaint(SEL_RING, 'circle-color', t === 'dark' ? 'rgba(103,189,178,.14)' : 'rgba(15,118,110,.12)')
+        setPaint('mc-ring-fill', 'fill-color', ring)
+        setPaint('mc-ring-line', 'line-color', ring)
       }
       const applySizes = () => {
         setLayout(CITY_LAYER, 'icon-size', iconSizeExpr(hoverKey))
         setLayout(COUNTRY_LAYER, 'icon-size', iconSizeExpr(hoverKey))
+        setLayout(SEL_PIN, 'icon-size', iconSizeExpr(hoverKey))
       }
+      /** Selected city: every other pin fades. Near me: pins outside the radius fade. Cross-fade countries ↔ cities. */
+      const applyOpacity = () => {
+        const cases: unknown[] = ['case']
+        if (selectedKey) cases.push(true, FADED)
+        if (near && near.radiusMi != null) cases.push(['>', ['get', 'dist'], near.radiusMi + 0.01], FADED)
+        const base = cases.length === 1 ? 1 : [...cases, 1]
+        const lo = COUNTRY_ZOOM - COUNTRY_FADE, hi = COUNTRY_ZOOM + COUNTRY_FADE
+        setPaint(CITY_LAYER, 'icon-opacity', ['interpolate', ['linear'], ['zoom'], lo, 0, hi, base])
+        setPaint(COUNTRY_LAYER, 'icon-opacity', ['interpolate', ['linear'], ['zoom'], lo, base, hi, 0])
+      }
+      const setPinData = (p: Placements) => {
+        ;(m.getSource(CITY_SOURCE) as GeoJSONSource | undefined)?.setData(cityFeatures(p, near) as never)
+        ;(m.getSource(COUNTRY_SOURCE) as GeoJSONSource | undefined)?.setData(countryFeatures(p, near) as never)
+        const g = selectedKey ? p.cities.get(selectedKey) : undefined
+        ;(m.getSource(SEL_SOURCE) as GeoJSONSource | undefined)?.setData(
+          (g ? { type: 'FeatureCollection', features: [cityFeature(g, near)] } : EMPTY) as never
+        )
+      }
+      const pulse = () => {
+        cancelAnimationFrame(pulseRaf)
+        if (!selectedKey || reduced) {
+          setPaint(SEL_RING, 'circle-radius', 9)
+          setPaint(SEL_RING, 'circle-stroke-opacity', 1)
+          return
+        }
+        // One ring pulse, then still (never an endless animation).
+        const t0 = performance.now(), key = selectedKey
+        const step = (t: number) => {
+          const k = Math.min(1, (t - t0) / 520)
+          const e = 1 - Math.pow(1 - k, 3)
+          setPaint(SEL_RING, 'circle-radius', 9 + 9 * (1 - e))
+          setPaint(SEL_RING, 'circle-stroke-opacity', 0.35 + 0.65 * e)
+          if (k < 1 && selectedKey === key) pulseRaf = requestAnimationFrame(step)
+        }
+        pulseRaf = requestAnimationFrame(step)
+      }
+      cleanups.push(() => cancelAnimationFrame(pulseRaf))
+      const drawNear = () => {
+        const src = m.getSource(NEAR_SOURCE) as GeoJSONSource | undefined
+        src?.setData((near && near.radiusMi != null ? { type: 'FeatureCollection', features: [circlePolygon(near.lat, near.lon, near.radiusMi)] } : EMPTY) as never)
+        youMarker?.remove()
+        youMarker = null
+        if (near) {
+          const el = document.createElement('div')
+          el.className = 'atlas-you'
+          el.setAttribute('aria-hidden', 'true')
+          el.innerHTML = '<i></i><span>You</span>'
+          youMarker = new ml.Marker({ element: el, anchor: 'top', offset: [0, -7] }).setLngLat([near.lon, near.lat]).addTo(m)
+        }
+      }
+      cleanups.push(() => youMarker?.remove())
 
       // Pins are drawn on demand, the first time a (theme, status, number, kind) is needed (MapLibre 6 resolver:
       // the `styleimagemissing` event alone is too late for the first layout).
@@ -320,14 +426,29 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
             'icon-opacity-transition': { duration: reduced ? 0 : 200 },
           },
         })
+        // Near me ring (under the pins) and the chosen city's ring + pin (over them).
+        m.addSource(NEAR_SOURCE, { type: 'geojson', data: EMPTY })
+        m.addLayer({ id: 'mc-ring-fill', type: 'fill', source: NEAR_SOURCE, paint: { 'fill-color': PIN_COLOURS[t].open[0], 'fill-opacity': 0.06 } }, COUNTRY_LAYER)
+        m.addLayer({ id: 'mc-ring-line', type: 'line', source: NEAR_SOURCE, paint: { 'line-color': PIN_COLOURS[t].open[0], 'line-width': 1.2, 'line-opacity': 0.85 } }, COUNTRY_LAYER)
+        m.addSource(SEL_SOURCE, { type: 'geojson', data: EMPTY })
+        m.addLayer({
+          id: SEL_RING, type: 'circle', source: SEL_SOURCE,
+          paint: { 'circle-radius': 9, 'circle-color': 'rgba(15,118,110,.12)', 'circle-stroke-width': 1.5, 'circle-stroke-color': PIN_COLOURS[t].open[0], 'circle-pitch-alignment': 'map' },
+        })
+        m.addLayer({
+          id: SEL_PIN, type: 'symbol', source: SEL_SOURCE,
+          layout: { ...pinLayout(t, CITY_KIND_EXPR, null), 'icon-ignore-placement': true } as never,
+        })
         applyTheme()
-        m.jumpTo({ center: HOME_CENTER, zoom: homeZoom(), padding: padding() })
+        applyOpacity()
+        const start = live.current.initialCamera
+        if (start) m.jumpTo({ center: [start.lng, start.lat], zoom: start.zoom, padding: padding() })
+        else m.jumpTo({ center: HOME_CENTER, zoom: homeZoom(), padding: padding() })
         updateRim()
         ready = true
         engine.current = {
           setPlacements(next) {
-            ;(m.getSource(CITY_SOURCE) as GeoJSONSource | undefined)?.setData(cityFeatures(next) as never)
-            ;(m.getSource(COUNTRY_SOURCE) as GeoJSONSource | undefined)?.setData(countryFeatures(next) as never)
+            setPinData(next)
           },
           setTheme() {
             applyTheme()
@@ -352,7 +473,8 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
         if (!c || !styleLoaded) return
         const z = m.getZoom()
         if (z > RIM_MAX_ZOOM) { c.setAttribute('r', '0'); return }
-        const pad = padding()
+        const mp = m.getPadding()
+        const pad = { top: mp.top ?? 0, bottom: mp.bottom ?? 0, left: mp.left ?? 0, right: mp.right ?? 0 }
         const w = container.clientWidth, h = container.clientHeight
         c.setAttribute('cx', String(pad.left + (w - pad.left - pad.right) / 2))
         c.setAttribute('cy', String(pad.top + (h - pad.top - pad.bottom) / 2))
@@ -360,11 +482,13 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
       }
       m.on('move', updateRim)
       m.on('resize', updateRim)
+      m.on('move', () => subscribers.forEach((f) => f('move')))
+      m.on('moveend', () => subscribers.forEach((f) => f('moveend')))
 
       /* ---------------------------------------------------------------- idle spin */
       for (const ev of ['mousedown', 'touchstart', 'wheel', 'dragstart'] as const) m.on(ev, () => { lastUser = now() })
       const canSpin = (t: number) =>
-        shown && !reduced && !document.hidden && !hoverKey && !selectedKey &&
+        shown && !reduced && !document.hidden && !hoverKey && !selectedKey && !hold &&
         m.getZoom() <= SPIN_MAX_ZOOM && t - lastUser > SPIN_RESUME_MS && !m.isMoving()
       const spin = (t: number) => {
         const dt = Math.min(0.1, (t - lastT) / 1000)
@@ -600,14 +724,91 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
           camera({ center: [lng, lat], zoom: zoom ?? Math.max(m.getZoom(), 4) }, FLY_MS)
         },
         framePlaces: frameKeys,
+        frameCountries(names) {
+          const set = new Set(names)
+          const keys = [...live.current.placements.countries.values()].filter((k) => set.has(k.label)).map((k) => k.key)
+          frameCountries(keys)
+        },
         setPadding(p) {
           extraPadding = p
-          m.setPadding(padding())
+          if (instant()) m.jumpTo({ padding: padding() })
+          else m.easeTo({ padding: padding(), duration: 260, easing: easeInOut, essential: true })
         },
         setSelected(key) {
           selectedKey = key
           if (key) lastUser = now()
+          setPinData(live.current.placements)
+          applyOpacity()
+          pulse()
         },
+        setNear(next) {
+          near = next
+          setPinData(live.current.placements)
+          applyOpacity()
+          drawNear()
+          if (!next) lastUser = now() - SPIN_RESUME_MS + 1600
+        },
+        fitNear() {
+          if (!near) return
+          lastUser = now()
+          const pad = padding()
+          const w = container.clientWidth - pad.left - pad.right, h = container.clientHeight - pad.top - pad.bottom
+          const zoom = ringZoom(near.lat, near.radiusMi, Math.min(w, h) / 2 - 18)
+          camera({ center: [near.lon, near.lat], zoom }, 1400)
+        },
+        focusCity(key, opts = {}) {
+          const g = live.current.placements.cities.get(key)
+          if (!g) return
+          lastUser = now()
+          const center: [number, number] = [g.place.lon, g.place.lat]
+          if (opts.popupHeight == null) {
+            camera({ center, zoom: opts.zoom ?? Math.max(m.getZoom(), 4) }, 1000)
+            return
+          }
+          // Land the pin low enough that the card above it clears the top bar.
+          const pad = padding()
+          const cy = pad.top + (container.clientHeight - pad.top - pad.bottom) / 2
+          const need = pad.top + opts.popupHeight + 18 + pinHeadTop(g.total)
+          const target = { center, zoom: opts.zoom ?? Math.max(m.getZoom(), COUNTRY_ZOOM + COUNTRY_FADE + 0.4), offset: [0, Math.max(0, need - cy)] as [number, number], padding: pad }
+          m.easeTo({ ...target, duration: instant() ? 0 : 600, easing: easeInOut, essential: true })
+        },
+        project(lng, lat) {
+          const p = m.project([lng, lat])
+          // On the globe a point on the far side still projects onto the screen; unprojecting that pixel lands on the
+          // near side, far from the point, so a round trip that misses by more than ~1.5° means "behind the globe".
+          const back = m.unproject(p)
+          const occluded = angleDeg(lat, lng, back.lat, back.lng) > 1.5
+          const visible = !occluded && p.x >= 0 && p.y >= 0 && p.x <= container.clientWidth && p.y <= container.clientHeight
+          return { x: p.x, y: p.y, visible }
+        },
+        subscribe(fn) {
+          subscribers.add(fn)
+          return () => { subscribers.delete(fn) }
+        },
+        getCamera() {
+          const c = m.getCenter()
+          return { lng: c.lng, lat: c.lat, zoom: m.getZoom() }
+        },
+        citiesInView(cover = {}) {
+          const out: string[] = []
+          const w = container.clientWidth, h = container.clientHeight
+          for (const g of live.current.placements.cities.values()) {
+            const p = handle.project(g.place.lon, g.place.lat)
+            if (!p.visible) continue
+            if (p.x < (cover.left ?? 0) || p.x > w - (cover.right ?? 0) || p.y < (cover.top ?? 0) || p.y > h - (cover.bottom ?? 0)) continue
+            out.push(g.key)
+          }
+          return out
+        },
+        setSpinHold(next) {
+          hold = next
+          if (!next) lastUser = now() - SPIN_RESUME_MS + 1600
+        },
+        highlight(key) {
+          if (!fineMQ.matches) return
+          setHover(key)
+        },
+        pinHeadTop,
       }
     }
 
@@ -643,6 +844,12 @@ export function AtlasMap({ data, placements, theme, onReady, onFatal, onSelect, 
       <div ref={tipRef} className="atlas-tip" data-state="closed" aria-hidden />
     </div>
   )
+}
+
+function angleDeg(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const r = Math.PI / 180
+  const a = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2
+  return (2 * Math.asin(Math.min(1, Math.sqrt(a)))) / r
 }
 
 /** --ease-in-out (cubic-bezier(0.77, 0, 0.175, 1)) for camera flights. */

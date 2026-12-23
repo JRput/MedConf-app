@@ -1,0 +1,76 @@
+'use client'
+
+// Right-hand controls: Near me (primary), zoom in / out, reset to the whole globe, the list of events in view, and
+// the theme. 44 px targets; zoom buttons are left to pinch on phones.
+
+import * as React from 'react'
+import { Globe2, List, LocateFixed, Minus, Moon, Plus, Sun } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+const ICON =
+  'press grid size-11 place-items-center rounded-[10px] text-fg outline-none transition-colors duration-150 ' +
+  'hover-fine:hover:bg-brand-subtle focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-brand-subtle aria-pressed:text-brand-text'
+
+export function AtlasControls({
+  nearActive,
+  listOpen,
+  dark,
+  nearMeRef,
+  onNearMe,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  onList,
+  onTheme,
+  children,
+}: {
+  nearActive: boolean
+  listOpen: boolean
+  dark: boolean
+  nearMeRef: React.RefObject<HTMLButtonElement | null>
+  onNearMe: () => void
+  onZoomIn: () => void
+  onZoomOut: () => void
+  onReset: () => void
+  onList: () => void
+  onTheme: () => void
+  /** the Near me consent card, placed beside the button */
+  children?: React.ReactNode
+}) {
+  return (
+    <div className="absolute top-[78px] right-3 z-[15] flex flex-col items-end gap-2.5 max-sm:top-auto max-sm:right-2 max-sm:bottom-[198px] max-sm:gap-2">
+      <div className="relative max-sm:order-2">
+        <button
+          ref={nearMeRef}
+          type="button"
+          aria-haspopup="dialog"
+          aria-pressed={nearActive}
+          onClick={onNearMe}
+          className="press inline-flex h-11 items-center gap-2 rounded-xl bg-brand pr-4 pl-3.5 text-sm font-semibold text-fg-onbrand shadow-[var(--atlas-shadow)] outline-none transition-colors duration-150 hover-fine:hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <LocateFixed className="size-[18px]" aria-hidden />
+          Near me
+        </button>
+        {children}
+      </div>
+      <div role="toolbar" aria-label="Map controls" aria-orientation="vertical" className="flex flex-col gap-0.5 rounded-[14px] border border-border bg-surface p-1 shadow-[var(--atlas-shadow)]">
+        <button type="button" aria-label="Zoom in" onClick={onZoomIn} className={cn(ICON, 'max-sm:hidden')}>
+          <Plus className="size-[18px]" aria-hidden />
+        </button>
+        <button type="button" aria-label="Zoom out" onClick={onZoomOut} className={cn(ICON, 'max-sm:hidden')}>
+          <Minus className="size-[18px]" aria-hidden />
+        </button>
+        <span aria-hidden className="mx-1.5 my-0.5 h-px bg-border max-sm:hidden" />
+        <button type="button" aria-label="Reset view to the whole globe" onClick={onReset} className={ICON}>
+          <Globe2 className="size-[18px]" aria-hidden />
+        </button>
+        <button type="button" aria-label="List the events in view" aria-pressed={listOpen} onClick={onList} className={ICON}>
+          <List className="size-[18px]" aria-hidden />
+        </button>
+        <button type="button" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={onTheme} className={ICON}>
+          {dark ? <Sun className="size-[18px]" aria-hidden /> : <Moon className="size-[18px]" aria-hidden />}
+        </button>
+      </div>
+    </div>
+  )
+}

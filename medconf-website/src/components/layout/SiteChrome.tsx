@@ -11,7 +11,7 @@ import { usePathname } from 'next/navigation'
  * this list (they get the redesigned chrome instead) and once the list is empty
  * this component is deleted.
  */
-const CHROMELESS = ['/design']
+const CHROMELESS = ['/design', '/atlas']
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()

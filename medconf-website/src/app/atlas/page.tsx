@@ -33,5 +33,11 @@ export default async function AtlasPage({
   logGetUserError('atlas', userError)
   if (!user) redirect(loginHrefFor('/atlas', rawParams))
 
-  return <AtlasApp />
+  // The shared-link state (filters, month, city, camera) is read on the server too, so the first render matches.
+  const query = new URLSearchParams()
+  for (const [k, v] of Object.entries(rawParams)) {
+    if (typeof v === 'string') query.set(k, v)
+    else if (Array.isArray(v) && v.length) query.set(k, v[0])
+  }
+  return <AtlasApp initialQuery={query.toString()} />
 }

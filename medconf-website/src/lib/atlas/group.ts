@@ -10,6 +10,7 @@
 
 import type { AtlasData, AtlasEvent, AtlasPlace, AtlasSession } from '@/lib/atlas/data'
 import { bestStatus, emptyCounts, type PinStatus, type StatusCounts } from '@/lib/atlas/status'
+import { haversineMi } from '@/lib/atlas/distance'
 
 export interface CityGroup extends StatusCounts {
   key: string
@@ -85,24 +86,21 @@ export function countryKeyOf(place: AtlasPlace): string {
   return place.country ? `c:${place.country}` : `x:${place.city}`
 }
 
-export function placeEvents(data: AtlasData, opts: PlaceOptions = {}): Placements {
-  const cities = new Map<string, CityGroup>()
-  let pinTotal = 0, placedEvents = 0, online = 0, unplaced = 0
+/** One event and the distinct places it is pinned at under the current filters (ATLAS-B2: filters.ts builds these). */
+export interface PlacedItem {
+  event: number
+  places: number[]
+}
 
-  for (const e of data.events) {
-    if (opts.include && !opts.include(e)) continue
-    if (isOnline(e)) {
-      online++
-      continue
-    }
-    const at = placesForEvent(data, e, opts.includeSession)
-    if (!at.length) {
-      // a course whose sessions are all filtered out is simply not on the map for this filter
-      if (!hasAnyPlace(data, e)) unplaced++
-      continue
-    }
+/** Builds the pins from an already-filtered selection. Every number on the map comes from here. */
+export function placementsOf(data: AtlasData, placed: readonly PlacedItem[], online: number, unplaced: number): Placements {
+  const cities = new Map<string, CityGroup>()
+  let pinTotal = 0, placedEvents = 0
+  for (const item of placed) {
+    if (!item.places.length) continue
+    const e = data.events[item.event]
     placedEvents++
-    for (const pi of at) {
+    for (const pi of item.places) {
       const place = data.places[pi] as AtlasPlace & { lat: number; lon: number }
       let g = cities.get(place.key)
       if (!g) {
@@ -123,6 +121,27 @@ export function placeEvents(data: AtlasData, opts: PlaceOptions = {}): Placement
   for (const g of cities.values()) g.events.sort(byStart)
 
   return { cities, countries: groupCountries(cities.values()), pinTotal, placedEvents, online, unplaced }
+}
+
+export function placeEvents(data: AtlasData, opts: PlaceOptions = {}): Placements {
+  const placed: PlacedItem[] = []
+  let online = 0, unplaced = 0
+
+  for (const e of data.events) {
+    if (opts.include && !opts.include(e)) continue
+    if (isOnline(e)) {
+      online++
+      continue
+    }
+    const at = placesForEvent(data, e, opts.includeSession)
+    if (!at.length) {
+      // a course whose sessions are all filtered out is simply not on the map for this filter
+      if (!hasAnyPlace(data, e)) unplaced++
+      continue
+    }
+    placed.push({ event: e.idx, places: at })
+  }
+  return placementsOf(data, placed, online, unplaced)
 }
 
 const RAD = Math.PI / 180
@@ -165,6 +184,14 @@ export interface PinProps extends StatusCounts {
   total: number
   /** number of cities behind the pin (country pins) */
   cities: number
+  /** miles from the Near me point (0 when Near me is off); clusters keep the minimum */
+  dist: number
+}
+
+/** The Near me point, kept in memory only (never stored, never in the URL). */
+export interface NearPoint {
+  lat: number
+  lon: number
 }
 
 export interface PinFeature {
@@ -180,25 +207,28 @@ export interface PinCollection {
 
 const counts = (c: StatusCounts): StatusCounts => ({ closing: c.closing, open: c.open, none: c.none, closed: c.closed })
 
-export function cityFeatures(p: Placements): PinCollection {
-  const features: PinFeature[] = []
-  for (const c of p.cities.values()) {
-    features.push({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [c.place.lon, c.place.lat] },
-      properties: { key: c.key, label: c.place.city, total: c.total, cities: 1, ...counts(c) },
-    })
+const distFrom = (near: NearPoint | null | undefined, lat: number, lon: number) => (near ? haversineMi(near.lat, near.lon, lat, lon) : 0)
+
+export function cityFeature(c: CityGroup, near?: NearPoint | null): PinFeature {
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [c.place.lon, c.place.lat] },
+    properties: { key: c.key, label: c.place.city, total: c.total, cities: 1, dist: distFrom(near, c.place.lat, c.place.lon), ...counts(c) },
   }
-  return { type: 'FeatureCollection', features }
 }
 
-export function countryFeatures(p: Placements): PinCollection {
+export function cityFeatures(p: Placements, near?: NearPoint | null): PinCollection {
+  return { type: 'FeatureCollection', features: [...p.cities.values()].map((c) => cityFeature(c, near)) }
+}
+
+export function countryFeatures(p: Placements, near?: NearPoint | null): PinCollection {
   const features: PinFeature[] = []
   for (const k of p.countries.values()) {
+    const dist = near ? Math.min(...k.cities.map((c) => distFrom(near, c.place.lat, c.place.lon))) : 0
     features.push({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [k.lon, k.lat] },
-      properties: { key: k.key, label: k.label, total: k.total, cities: k.cities.length, ...counts(k) },
+      properties: { key: k.key, label: k.label, total: k.total, cities: k.cities.length, dist, ...counts(k) },
     })
   }
   return { type: 'FeatureCollection', features }
