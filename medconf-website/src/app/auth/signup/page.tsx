@@ -97,7 +97,6 @@ function SignUpForm() {
   return (
     <AuthCard
       title="Create a free account"
-      label="Free account"
       intro={
         <ul className="space-y-1.5">
           {BENEFITS.map((benefit) => (

@@ -73,7 +73,6 @@ function ForgotPasswordForm() {
     return (
       <AuthCard
         title="Check your email"
-        label="Password help"
         intro={
           <>
             If an account exists for <span className="font-medium text-fg">{email.trim()}</span>, we&apos;ve sent a link
@@ -102,7 +101,6 @@ function ForgotPasswordForm() {
   return (
     <AuthCard
       title="Reset your password"
-      label="Password help"
       intro="Enter the email you signed up with and we'll send you a link to choose a new password."
       footer={
         <>
