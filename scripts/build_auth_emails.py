@@ -36,7 +36,7 @@ EMAILS = [
      "Choose a new password", link("recovery", "&next=%2Fauth%2Freset-password"), ONCE,
      "Didn't ask for this? You can ignore this email. Your password stays the same."),
     ("magic_link", f"Your {NAME} sign-in link", "sign-in",
-     [f"Here's your link to sign in to {NAME} as {{{{ .Email }}}}. You don't need a password."],
+     [f"Here's your link to sign in to {NAME} as {{{{ .Email }}}}."],
      "Sign in", link("magiclink"), ONCE,
      "Didn't ask to sign in? You can ignore this email, but please don't share the link with anyone."),
     ("email_change", f"Confirm your new email for {NAME}", "email-change",

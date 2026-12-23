@@ -1,6 +1,6 @@
 Hello,
 
-Here's your link to sign in to MediCon as {{ .Email }}. You don't need a password.
+Here's your link to sign in to MediCon as {{ .Email }}.
 
 Sign in:
 {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=magiclink
