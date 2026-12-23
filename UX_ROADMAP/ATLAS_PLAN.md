@@ -223,3 +223,9 @@ A1 (database) and A2 (map shell) touch different files, so they can run side by 
 - **Phase 2 (A6)**: spin rules, fly-to polish, keyboard, performance on a real phone, public teaser, header "Atlas" + homepage "Explore the Atlas", legal pages.
 - **Phase 3 (A7)**: Play the year, fullscreen.
 - **A8**: final independent review against the acceptance checks; push on the owner's go.
+
+## 12. Owner's follow-up (2026-12-23)
+
+- "i dont need a play the year button" → **Play the year removed** (Phase 3 is now fullscreen only).
+- Near me is **part of the Atlas**: one map, one engine. The Atlas opens as the globe; the **Near me** button flies down to the user's area, where the globe has flattened into a local map with a radius ring, and the side list sorts by distance. The directory gets only a **"Nearest" sort** (distance on each row) and a **"Map"** button that opens the Atlas with the same filters. There is no separate near-me page.
+- A clickable mockup of both states (globe and Near me) comes before any build.
