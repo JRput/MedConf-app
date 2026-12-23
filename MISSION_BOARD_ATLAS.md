@@ -1,0 +1,20 @@
+# Mission board: Atlas + Near me, Phase 1
+
+Plan: `UX_ROADMAP/ATLAS_PLAN.md` (§11–§12 binding; Play the year removed). Approved mockup (local only, real data, not in git): scratchpad `atlas-mockup/index.html` v2 (country filter, country pins zoomed out, teal-grey dark mode).
+Owner go (2026-12-23): "amazing, proceed with phase 1 and building it into the localhost for review."
+Owner decisions: OpenFreeMap tiles; public teaser (Phase 2); miles default + km; GeoNames download OK; database changes OK (dry run + undo each).
+
+Baseline: branch `redesign/kinetic` HEAD `f471a06` (= origin/main + plan commits), clean except untracked `UX_ROADMAP/brand/`.
+
+## Tickets
+
+| id | tier | status | write set | evidence |
+|---|---|---|---|---|
+| A1 place data + map data function | foreman (DB) | DONE 2026-12-23 (APPLIED) | supabase/migrations/20261223000002_atlas_places(.sql, _rollback.sql), supabase_schema.sql; loader in scratch geo-scripts/load.py | dry runs: 279/281 places, 1,157/1,159 in-person events placed; sessions 111/125 places; atlas_data 2,101 events + 1,258 sessions (1.9 MB raw JSON → compact in the endpoint); anon refused, authenticated read-only |
+| A2 /atlas page shell, styles, loading, URL | sonnet/opus | pending | medconf-website/src/app/atlas/**, src/components/atlas/** (shell), src/lib/atlas/** | |
+| A3 pins: country → city → clusters, status, tooltip | | pending | src/components/atlas/** | |
+| A4 popup / side panel / phone sheet + cards | | pending | src/components/atlas/** | |
+| A5 filters, months, totals, online link, controls, Near me | | pending | src/components/atlas/**, src/lib/atlas/** | |
+| R1 blind review | opus | pending | none | |
+
+## Lessons Captured
