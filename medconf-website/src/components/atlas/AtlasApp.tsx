@@ -8,7 +8,10 @@
 // Focus moves into a popup / panel / card when it opens and goes back to where it came from when it closes.
 //
 // The URL (lib/atlas/url.ts) is rewritten in place (replaceState): filters, month, open city, event, camera. The Near
-// me point is never part of it, and nothing here writes to any browser storage.
+// me point is never part of it, and nothing here writes to any browser storage. Entering Near me taints the camera
+// (lib/atlas/camera-guard.ts): from then on no camera, city or event is written until a flight that starts after Near
+// me closed lands on a public place (a city, a country, a search place, a cluster, home / reset), or the page reloads.
+// The person's own pans and zooms never clean it.
 
 import * as React from 'react'
 import Link from 'next/link'
@@ -33,7 +36,8 @@ import { AtlasPayloadError, decodeAtlas, type AtlasData, type AtlasPayload } fro
 import { atlasFacets, atlasView, clearedState, drawerFilterCount, rollingMonths, type AtlasFilterState } from '@/lib/atlas/filters'
 import { DEFAULT_RADIUS, type Units } from '@/lib/atlas/distance'
 import { topLayer } from '@/lib/atlas/layers'
-import { directoryHref, parseAtlasUrl, serializeAtlasUrl, urlForWrite, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
+import { directoryHref, parseAtlasUrl, serializeAtlasUrl, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
+import { CLEAN_GUARD, guardEnterNear, guardExitNear, trackMoveEnd, urlForWrite, type CameraGuard } from '@/lib/atlas/camera-guard'
 import type { NearPoint, Placements } from '@/lib/atlas/group'
 import type { Padding } from '@/lib/atlas/camera'
 import type { DirectoryFilters } from '@/lib/directory-query'
@@ -83,6 +87,20 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const theme = resolvedTheme === 'dark' ? 'dark' : 'light'
   const phone = useMediaQuery(PHONE)
   const { isSaved, toggleSave } = useSaved()
+
+  /* ------------------------------------------------------------------ location permission (per document) */
+  // Only /atlas is served with geolocation=(self) (next.config.ts). A Permissions-Policy belongs to the document, so a
+  // visitor who arrived by an in-app link still has the previous page's geolocation=() and "Use my location" would
+  // fail: load the page once more, for real, where the browser can tell (never twice in a row).
+  React.useEffect(() => {
+    type Policy = { allowsFeature(feature: string): boolean }
+    const doc = document as Document & { permissionsPolicy?: Policy; featurePolicy?: Policy }
+    const policy = doc.permissionsPolicy ?? doc.featurePolicy
+    if (!policy || policy.allowsFeature('geolocation')) return
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    if (nav?.type === 'reload') return
+    window.location.reload()
+  }, [])
 
   /* ------------------------------------------------------------------ data */
   const [attempt, setAttempt] = React.useState(0)
@@ -211,12 +229,21 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     if (focusBack) returnFocus()
   }
 
+  /**
+   * Every way out of Near me comes here (×, Escape, the list button, reset). The map is still centred on the visitor's
+   * area, so the camera stays tainted: `fly` goes home (HOME_CENTER, longitude included), whose landing cleans it;
+   * otherwise it stays tainted until a flight to a public place lands (panning around near home never cleans it).
+   */
   const exitNear = (fly = true) => {
-    // the map is still centred on the visitor's area: no camera goes into the URL until the map moves again
+    if (!near) return
+    guardRef.current = guardExitNear(guardRef.current, handle?.moveSerial() ?? 0)
     cameraRef.current = null
     setNearState(null)
     handle?.setNear(null)
     setListKey(null)
+    // a popup / flashed event opened from the near list names the visitor's area: it closes with Near me
+    setPopupKey(null)
+    setFlashEvent(null)
     if (panel?.mode === 'near') {
       setPanel(null)
       applyPadding(false)
@@ -268,6 +295,8 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     setListKey(null)
     setFlashEvent(null)
     const next: NearState = { ...loc, radius: DEFAULT_RADIUS }
+    guardRef.current = guardEnterNear(guardRef.current)
+    cameraRef.current = null
     setNearState(next)
     setPanel({ mode: 'near' })
     applyPadding(true)
@@ -289,6 +318,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     setListKey(null)
     setFlashEvent(null)
     if (near) {
+      guardRef.current = guardExitNear(guardRef.current, handle?.moveSerial() ?? 0)
       cameraRef.current = null
       setNearState(null)
       handle?.setNear(null)
@@ -399,6 +429,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
 
   /* ------------------------------------------------------------------ shareable URL (replaceState only) */
   const cameraRef = React.useRef<AtlasCamera | null>(initial.camera)
+  const guardRef = React.useRef<CameraGuard>(CLEAN_GUARD)
   const urlReady = React.useRef(false)
   const openCityKey = popupKey ?? (panel?.mode === 'city' ? panel.key : null)
   const urlCity = openCityKey && placements?.cities.get(openCityKey)?.place
@@ -411,23 +442,24 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   }
   const urlRef = React.useRef(urlState)
   const urlKey = serializeAtlasUrl(urlState).toString()
-  const nearRef = React.useRef(false)
   React.useEffect(() => {
     urlRef.current = urlState
-    nearRef.current = !!near
   })
   React.useEffect(() => {
-    if (urlReady.current) replaceUrl(urlForWrite(urlRef.current, cameraRef.current, nearRef.current))
+    if (urlReady.current) replaceUrl(urlForWrite(urlRef.current, cameraRef.current, guardRef.current))
   }, [urlKey, near])
   React.useEffect(() => {
     if (!handle) return
     let t = 0
-    const off = handle.subscribe((kind) => {
-      if (kind !== 'moveend') return
-      cameraRef.current = handle.getCamera()
+    const off = handle.subscribe((kind, end) => {
+      if (kind !== 'moveend' || !end) return
+      // While the camera is tainted by Near me it is not kept (and so never written); see lib/atlas/camera-guard.ts.
+      const next = trackMoveEnd({ guard: guardRef.current, camera: cameraRef.current }, end, handle.getCamera())
+      guardRef.current = next.guard
+      cameraRef.current = next.camera
       window.clearTimeout(t)
       t = window.setTimeout(() => {
-        if (urlReady.current) replaceUrl(urlForWrite(urlRef.current, cameraRef.current, nearRef.current))
+        if (urlReady.current) replaceUrl(urlForWrite(urlRef.current, cameraRef.current, guardRef.current))
       }, 400)
     })
     return () => {
@@ -449,7 +481,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
         if (key) openCityRef.current(key, { eventId, moveCamera: !initial.camera, p: placements })
       }
       urlReady.current = true
-      replaceUrl(urlForWrite(urlRef.current, cameraRef.current, nearRef.current))
+      replaceUrl(urlForWrite(urlRef.current, cameraRef.current, guardRef.current))
     }, 0)
     return () => window.clearTimeout(t)
   }, [handle, placements, data, initial])

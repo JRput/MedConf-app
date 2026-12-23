@@ -6,8 +6,14 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
+
+// Location is allowed (for this site only) on the Atlas, whose Near me asks for it after a tap; every other page keeps
+// it off. The two rules never both match one path: the default's pattern leaves out /atlas and anything under it.
+const permissions = (geolocation: "()" | "(self)") => ({
+  key: "Permissions-Policy",
+  value: `camera=(), microphone=(), geolocation=${geolocation}`,
+});
 
 const nextConfig: NextConfig = {
   // LinkedIn sign-in is live since 2026-12-22 (lib/auth/oauth.ts). To hide the button, set the variable to "off" in Vercel
@@ -15,8 +21,18 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_AUTH_LINKEDIN: process.env.NEXT_PUBLIC_AUTH_LINKEDIN ?? "on",
   },
+  // maplibre-gl (the Atlas map engine) would otherwise copy its whole dist folder (~5 MB) into the build: see
+  // src/components/atlas/maplibre-build-loader.cjs. Only the minified worker is emitted.
+  turbopack: {
+    rules: {
+      "maplibre-gl.mjs": { loaders: ["./src/components/atlas/maplibre-build-loader.cjs"] },
+    },
+  },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/((?!atlas(?:/|$)).*)", headers: [...securityHeaders, permissions("()")] },
+      { source: "/atlas/:path*", headers: [...securityHeaders, permissions("(self)")] },
+    ];
   },
 };
 

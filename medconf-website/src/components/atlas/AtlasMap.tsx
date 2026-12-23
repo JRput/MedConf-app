@@ -38,9 +38,11 @@ import type { AtlasData } from '@/lib/atlas/data'
 import { cityFeature, cityFeatures, countryFeatures, type NearPoint, type PinProps, type Placements } from '@/lib/atlas/group'
 import { PALETTE, PIN_COLOURS, paletteOps, type AtlasTheme } from '@/lib/atlas/palette'
 import { COUNTRY_KIND_EXPR, CITY_KIND_EXPR, iconImageExpr, iconSizeExpr, parsePinId, pinHeadTop, pinLayout } from '@/lib/atlas/pins'
-import { circlePolygon, ringZoom } from '@/lib/atlas/distance'
+import { circlePolygon, nearCameraTarget } from '@/lib/atlas/distance'
 import type { AtlasCamera } from '@/lib/atlas/url'
 import { bestStatus, statusSummary, type PinStatus } from '@/lib/atlas/status'
+import type { MoveCause, MoveEnd } from '@/lib/atlas/camera-guard'
+import { spinPlan } from '@/lib/atlas/spin'
 import { drawPin } from '@/components/atlas/draw-pin'
 import { maplibreWorkerUrl } from '@/components/atlas/worker-url'
 
@@ -69,7 +71,7 @@ export interface ProjectedPoint {
 export interface AtlasMapHandle {
   zoomIn(): void
   zoomOut(): void
-  /** Back to the whole globe (selection is the caller's to clear). */
+  /** Back to the whole globe at the home view, longitude included (selection is the caller's to clear). */
   resetView(): void
   flyTo(target: { lng: number; lat: number; zoom?: number }): void
   /** Frame these city keys (e.g. search results). */
@@ -88,8 +90,13 @@ export interface AtlasMapHandle {
   focusCity(key: string, opts?: { popupHeight?: number; zoom?: number }): void
   /** Screen position of a place inside the map container. */
   project(lng: number, lat: number): ProjectedPoint
-  /** Called on every camera frame ('move') and once it settles ('moveend'). Returns an unsubscribe. */
-  subscribe(fn: (kind: 'move' | 'moveend') => void): () => void
+  /**
+   * Called on every camera frame ('move') and once it settles ('moveend', with why it moved: Near me privacy,
+   * lib/atlas/camera-guard.ts). Returns an unsubscribe.
+   */
+  subscribe(fn: (kind: 'move' | 'moveend', end?: MoveEnd) => void): () => void
+  /** Serial number of the last camera move that started (a move that starts later has a bigger one). */
+  moveSerial(): number
   getCamera(): AtlasCamera
   /** City keys whose pin is on screen (not behind the globe), optionally leaving out a covered strip (a panel). */
   citiesInView(cover?: Partial<Padding>): string[]
@@ -248,7 +255,19 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       let hold = false
       let youMarker: Marker | null = null
       let pulseRaf = 0
-      const subscribers = new Set<(kind: 'move' | 'moveend') => void>()
+      const subscribers = new Set<(kind: 'move' | 'moveend', end?: MoveEnd) => void>()
+      // Why the camera moves (Near me privacy, lib/atlas/camera-guard.ts). Every programmed move carries
+      // { mcMove, mcCause } as MapLibre event data; a person's gesture carries originalEvent. `activeMove` is the move
+      // that should be running: a newer programmed move, or a touch / wheel on the map, makes an older move's end
+      // "interrupted". `serial` counts movestarts, so the page can tell which moves began after Near me closed.
+      let moveIds = 0
+      let activeMove = 0
+      let serial = 0
+      let currentSerial = 0
+      const tag = (cause: MoveCause | 'spin') => {
+        activeMove = ++moveIds
+        return { mcMove: activeMove, mcCause: cause }
+      }
       let monoFamily = 'monospace'
       const instant = () => reduced || keyboardInput
       const now = () => performance.now()
@@ -256,6 +275,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       const onReducedChange = () => {
         reduced = reducedMQ.matches
         if (ready) setPaint(CITY_LAYER, 'icon-opacity-transition', { duration: reduced ? 0 : 200 })
+        kickSpin()
       }
       reducedMQ.addEventListener('change', onReducedChange)
       cleanups.push(() => reducedMQ.removeEventListener('change', onReducedChange))
@@ -265,13 +285,22 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         keyboardInput = false
         pointerType = e.pointerType || 'mouse'
       }
+      // A press, touch or wheel on the map can stop a programmed flight midway: that flight no longer counts as
+      // having reached its target (captured before MapLibre's own listeners see the event).
+      const onUserInput = () => { activeMove = 0 }
       window.addEventListener('keydown', onKeyCapture, true)
       container.addEventListener('pointerdown', onPointerCapture, true)
       container.addEventListener('pointermove', onPointerCapture, true)
+      container.addEventListener('pointerdown', onUserInput, true)
+      container.addEventListener('wheel', onUserInput, { capture: true, passive: true })
+      container.addEventListener('touchstart', onUserInput, { capture: true, passive: true })
       cleanups.push(() => {
         window.removeEventListener('keydown', onKeyCapture, true)
         container.removeEventListener('pointerdown', onPointerCapture, true)
         container.removeEventListener('pointermove', onPointerCapture, true)
+        container.removeEventListener('pointerdown', onUserInput, true)
+        container.removeEventListener('wheel', onUserInput, true)
+        container.removeEventListener('touchstart', onUserInput, true)
       })
 
       const setPaint = (id: string, prop: string, value: unknown) => {
@@ -284,9 +313,9 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       const padding = (): Padding => extraPadding ?? basePadding(container.clientWidth)
       const homeZoom = () => fitGlobeZoom(container.clientWidth, container.clientHeight, padding(), HOME_CENTER[1], m.getVerticalFieldOfView())
 
-      const camera = (opts: { center: [number, number]; zoom: number }, ms = FLY_MS) => {
-        if (instant()) m.jumpTo({ ...opts, padding: padding() })
-        else m.flyTo({ ...opts, padding: padding(), duration: ms, essential: true, easing: easeInOut })
+      const camera = (opts: { center: [number, number]; zoom: number }, ms: number, cause: MoveCause) => {
+        if (instant()) m.jumpTo({ ...opts, padding: padding() }, tag(cause))
+        else m.flyTo({ ...opts, padding: padding(), duration: ms, essential: true, easing: easeInOut }, tag(cause))
       }
 
       /* ---------------------------------------------------------------- style */
@@ -461,6 +490,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           shown = true
           window.clearTimeout(timeout)
           live.current.onReady(handle)
+          kickSpin()
         }
         m.once('idle', reveal)
         const revealTimer = window.setTimeout(reveal, 5000)
@@ -482,24 +512,50 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       }
       m.on('move', updateRim)
       m.on('resize', updateRim)
+      m.on('movestart', () => { currentSerial = ++serial })
       m.on('move', () => subscribers.forEach((f) => f('move')))
-      m.on('moveend', () => subscribers.forEach((f) => f('moveend')))
+      m.on('moveend', (e) => {
+        const ev = e as typeof e & { mcMove?: number; mcCause?: MoveCause | 'spin' }
+        const cause: MoveCause = e.originalEvent ? 'user' : ev.mcCause === 'user' || ev.mcCause === 'public' ? ev.mcCause : 'other'
+        const end: MoveEnd = { cause, completed: ev.mcMove == null || ev.mcMove === activeMove, serial: currentSerial }
+        subscribers.forEach((f) => f('moveend', end))
+        kickSpin()
+      })
 
       /* ---------------------------------------------------------------- idle spin */
+      // The frame loop runs only while the globe spins (lib/atlas/spin.ts): when the spin is not allowed the loop
+      // stops, and it is restarted by whatever can allow it again (the map settling or going idle, the tab coming
+      // back, hover / selection / a panel ending, reduced motion switched off); the pause after a touch is one timer.
       for (const ev of ['mousedown', 'touchstart', 'wheel', 'dragstart'] as const) m.on(ev, () => { lastUser = now() })
-      const canSpin = (t: number) =>
-        shown && !reduced && !document.hidden && !hoverKey && !selectedKey && !hold &&
-        m.getZoom() <= SPIN_MAX_ZOOM && t - lastUser > SPIN_RESUME_MS && !m.isMoving()
-      const spin = (t: number) => {
-        const dt = Math.min(0.1, (t - lastT) / 1000)
-        lastT = t
-        if (canSpin(t)) {
-          const c = m.getCenter()
-          m.jumpTo({ center: [c.lng - SPIN_DEG_PER_S * dt, c.lat] })
-        }
-        raf = requestAnimationFrame(spin)
+      let spinTimer = 0
+      const spinBlocked = () =>
+        disposed || !shown || reduced || document.hidden || !!hoverKey || !!selectedKey || hold || m.getZoom() > SPIN_MAX_ZOOM || m.isMoving()
+      function kickSpin() {
+        if (raf || disposed) return
+        window.clearTimeout(spinTimer)
+        spinTimer = 0
+        const plan = spinPlan(spinBlocked(), now() - lastUser, SPIN_RESUME_MS)
+        if (plan.run) {
+          lastT = now()
+          raf = requestAnimationFrame(spin)
+        } else if (plan.wait != null) spinTimer = window.setTimeout(kickSpin, plan.wait)
       }
-      raf = requestAnimationFrame(spin)
+      const spin = (t: number) => {
+        raf = 0
+        if (!spinPlan(spinBlocked(), t - lastUser, SPIN_RESUME_MS).run) return kickSpin()
+        const dt = Math.min(0.1, Math.max(0, t - lastT) / 1000)
+        lastT = t
+        raf = requestAnimationFrame(spin) // before the jump: its moveend must not start a second loop
+        const c = m.getCenter()
+        m.jumpTo({ center: [c.lng - SPIN_DEG_PER_S * dt, c.lat] }, tag('spin'))
+      }
+      m.on('idle', kickSpin)
+      const onVisibility = () => kickSpin()
+      document.addEventListener('visibilitychange', onVisibility)
+      cleanups.push(() => {
+        document.removeEventListener('visibilitychange', onVisibility)
+        window.clearTimeout(spinTimer)
+      })
 
       /* ---------------------------------------------------------------- tooltip (mouse only) */
       let tipTimer = 0
@@ -553,6 +609,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         if (hoverKey === key) return
         hoverKey = key
         applySizes()
+        if (!key) kickSpin()
       }
 
       const activeLayer = () => (m.getZoom() < COUNTRY_ZOOM ? COUNTRY_LAYER : CITY_LAYER)
@@ -630,7 +687,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         const target = frameLonLats(points, container.clientWidth, container.clientHeight, padding())
         if (!target) return
         lastUser = now()
-        camera(target, FLY_MS)
+        camera(target, FLY_MS, 'public')
       }
       const frameKeys = (keys: string[]) => {
         const cities = live.current.placements.cities
@@ -664,8 +721,8 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
             const z = await src!.getClusterExpansionZoom(Number(p.cluster_id))
             const center = (hit.f.geometry as GeoJSON.Point).coordinates as [number, number]
             const target = { center, zoom: Math.min(z + 0.15, 8), padding: padding() }
-            if (instant()) m.jumpTo(target)
-            else m.easeTo({ ...target, duration: CLUSTER_ZOOM_MS, easing: easeInOut, essential: true })
+            if (instant()) m.jumpTo(target, tag('public'))
+            else m.easeTo({ ...target, duration: CLUSTER_ZOOM_MS, easing: easeInOut, essential: true }, tag('public'))
           } catch { /* cluster vanished under a data update */ }
           return
         }
@@ -683,12 +740,12 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         const step = e.shiftKey ? 300 : 100
         let handled = true
         switch (e.key) {
-          case 'ArrowLeft': m.panBy([-step, 0], { duration: 0 }); break
-          case 'ArrowRight': m.panBy([step, 0], { duration: 0 }); break
-          case 'ArrowUp': m.panBy([0, -step], { duration: 0 }); break
-          case 'ArrowDown': m.panBy([0, step], { duration: 0 }); break
-          case '+': case '=': m.jumpTo({ zoom: Math.min(MAX_ZOOM, m.getZoom() + 1) }); break
-          case '-': case '_': m.jumpTo({ zoom: Math.max(MIN_ZOOM, m.getZoom() - 1) }); break
+          case 'ArrowLeft': m.panBy([-step, 0], { duration: 0 }, tag('user')); break
+          case 'ArrowRight': m.panBy([step, 0], { duration: 0 }, tag('user')); break
+          case 'ArrowUp': m.panBy([0, -step], { duration: 0 }, tag('user')); break
+          case 'ArrowDown': m.panBy([0, step], { duration: 0 }, tag('user')); break
+          case '+': case '=': m.jumpTo({ zoom: Math.min(MAX_ZOOM, m.getZoom() + 1) }, tag('user')); break
+          case '-': case '_': m.jumpTo({ zoom: Math.max(MIN_ZOOM, m.getZoom() - 1) }, tag('user')); break
           default: handled = false
         }
         if (handled) {
@@ -707,21 +764,22 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       const handle: AtlasMapHandle = {
         zoomIn() {
           lastUser = now()
-          if (instant()) m.jumpTo({ zoom: Math.min(MAX_ZOOM, m.getZoom() + 1) })
-          else m.zoomIn({ duration: 300 })
+          if (instant()) m.jumpTo({ zoom: Math.min(MAX_ZOOM, m.getZoom() + 1) }, tag('user'))
+          else m.zoomIn({ duration: 300 }, tag('user'))
         },
         zoomOut() {
           lastUser = now()
-          if (instant()) m.jumpTo({ zoom: Math.max(MIN_ZOOM, m.getZoom() - 1) })
-          else m.zoomOut({ duration: 300 })
+          if (instant()) m.jumpTo({ zoom: Math.max(MIN_ZOOM, m.getZoom() - 1) }, tag('user'))
+          else m.zoomOut({ duration: 300 }, tag('user'))
         },
         resetView() {
           lastUser = now() - SPIN_RESUME_MS + 1600 // spin resumes soon after landing
-          camera({ center: [m.getCenter().lng, HOME_CENTER[1]], zoom: homeZoom() }, 1300)
+          // The home view's own longitude: keeping the current one would carry Near me's area into the URL.
+          camera({ center: HOME_CENTER, zoom: homeZoom() }, 1300, 'public')
         },
         flyTo({ lng, lat, zoom }) {
           lastUser = now()
-          camera({ center: [lng, lat], zoom: zoom ?? Math.max(m.getZoom(), 4) }, FLY_MS)
+          camera({ center: [lng, lat], zoom: zoom ?? Math.max(m.getZoom(), 4) }, FLY_MS, 'public')
         },
         framePlaces: frameKeys,
         frameCountries(names) {
@@ -731,8 +789,8 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         },
         setPadding(p) {
           extraPadding = p
-          if (instant()) m.jumpTo({ padding: padding() })
-          else m.easeTo({ padding: padding(), duration: 260, easing: easeInOut, essential: true })
+          if (instant()) m.jumpTo({ padding: padding() }, tag('other'))
+          else m.easeTo({ padding: padding(), duration: 260, easing: easeInOut, essential: true }, tag('other'))
         },
         setSelected(key) {
           selectedKey = key
@@ -740,6 +798,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           setPinData(live.current.placements)
           applyOpacity()
           pulse()
+          kickSpin()
         },
         setNear(next) {
           near = next
@@ -747,14 +806,16 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           applyOpacity()
           drawNear()
           if (!next) lastUser = now() - SPIN_RESUME_MS + 1600
+          kickSpin()
         },
         fitNear() {
           if (!near) return
           lastUser = now()
           const pad = padding()
           const w = container.clientWidth - pad.left - pad.right, h = container.clientHeight - pad.top - pad.bottom
-          const zoom = ringZoom(near.lat, near.radiusMi, Math.min(w, h) / 2 - 18)
-          camera({ center: [near.lon, near.lat], zoom }, 1400)
+          // Centred on the 0.25° grid point, zoom ≤ 9: the tiles loaded show the general area only (the ring and the
+          // "You" dot above still use the true point, drawn on this device).
+          camera(nearCameraTarget(near, near.radiusMi, Math.min(w, h) / 2 - 18), 1400, 'other')
         },
         focusCity(key, opts = {}) {
           const g = live.current.placements.cities.get(key)
@@ -762,7 +823,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           lastUser = now()
           const center: [number, number] = [g.place.lon, g.place.lat]
           if (opts.popupHeight == null) {
-            camera({ center, zoom: opts.zoom ?? Math.max(m.getZoom(), 4) }, 1000)
+            camera({ center, zoom: opts.zoom ?? Math.max(m.getZoom(), 4) }, 1000, 'public')
             return
           }
           // Land the pin low enough that the card above it clears the top bar.
@@ -770,7 +831,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           const cy = pad.top + (container.clientHeight - pad.top - pad.bottom) / 2
           const need = pad.top + opts.popupHeight + 18 + pinHeadTop(g.total)
           const target = { center, zoom: opts.zoom ?? Math.max(m.getZoom(), COUNTRY_ZOOM + COUNTRY_FADE + 0.4), offset: [0, Math.max(0, need - cy)] as [number, number], padding: pad }
-          m.easeTo({ ...target, duration: instant() ? 0 : 600, easing: easeInOut, essential: true })
+          m.easeTo({ ...target, duration: instant() ? 0 : 600, easing: easeInOut, essential: true }, tag('public'))
         },
         project(lng, lat) {
           const p = m.project([lng, lat])
@@ -784,6 +845,9 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         subscribe(fn) {
           subscribers.add(fn)
           return () => { subscribers.delete(fn) }
+        },
+        moveSerial() {
+          return serial
         },
         getCamera() {
           const c = m.getCenter()
@@ -803,6 +867,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         setSpinHold(next) {
           hold = next
           if (!next) lastUser = now() - SPIN_RESUME_MS + 1600
+          kickSpin()
         },
         highlight(key) {
           if (!fineMQ.matches) return
@@ -817,6 +882,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
     return () => {
       disposed = true
       cancelAnimationFrame(raf)
+      raf = 0
       cleanups.forEach((f) => f())
       engine.current = null
       map?.remove()

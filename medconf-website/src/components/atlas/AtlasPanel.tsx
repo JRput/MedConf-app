@@ -17,6 +17,7 @@ import type { AtlasData } from '@/lib/atlas/data'
 import type { NearPoint, Placements } from '@/lib/atlas/group'
 import { distanceWords, haversineMi, nearEventCount, nearGroups, radiusChip, radiusWords, RADII, type Units } from '@/lib/atlas/distance'
 import type { StatusCounts } from '@/lib/atlas/status'
+import { flingVelocity, pushSample, type DragSample } from '@/lib/atlas/fling'
 
 export type PanelState =
   | { mode: 'city'; key: string; city: string; country: string | null }
@@ -115,13 +116,14 @@ export function AtlasPanel({
   }, [open, flashEvent, p])
 
   /* ------------------------------------------------------------ phone sheet drag */
-  const drag = React.useRef<{ id: number; y0: number; t0: number; dy: number; base: number } | null>(null)
+  // The release velocity is read over the last ~100 ms of samples (lib/atlas/fling.ts), not the whole drag.
+  const drag = React.useRef<{ id: number; y0: number; dy: number; base: number; samples: DragSample[] } | null>(null)
   const onPointerDown = (e: React.PointerEvent) => {
     if (!phone || drag.current || (e.target as HTMLElement).closest('button, a, input')) return
     const el = sheetRef.current
     if (!el) return
     const base = snap === 'full' ? 0 : el.offsetHeight - window.innerHeight * 0.6
-    drag.current = { id: e.pointerId, y0: e.clientY, t0: performance.now(), dy: 0, base: Math.max(0, base) }
+    drag.current = { id: e.pointerId, y0: e.clientY, dy: 0, base: Math.max(0, base), samples: [{ t: performance.now(), y: e.clientY }] }
     el.dataset.dragging = ''
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
@@ -130,6 +132,7 @@ export function AtlasPanel({
     const el = sheetRef.current
     if (!d || !el || e.pointerId !== d.id) return
     d.dy = e.clientY - d.y0
+    d.samples = pushSample(d.samples, { t: performance.now(), y: e.clientY })
     let y = d.base + d.dy
     if (y < 0) y = y * 0.2 // friction past the top, not a wall
     el.style.transform = `translateY(${y}px)`
@@ -141,7 +144,9 @@ export function AtlasPanel({
     drag.current = null
     delete el.dataset.dragging
     el.style.transform = ''
-    const v = d.dy / Math.max(1, performance.now() - d.t0)
+    const t = performance.now()
+    // a cancelled pointer has no trustworthy position: read the samples so far
+    const v = flingVelocity(e.type === 'pointerup' ? pushSample(d.samples, { t, y: e.clientY }) : d.samples, t)
     const half = el.offsetHeight - window.innerHeight * 0.6
     const y = d.base + d.dy
     if (v > 0.11) {

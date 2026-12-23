@@ -11,7 +11,9 @@
 //   event   an event id inside that city (flashed and scrolled into view)
 //   at      "<lng>,<lat>,<zoom>" rounded to what the zoom can show
 //
-// The Near me point is NOT a parameter, on purpose: a location never leaves the page (privacy; plan §4).
+// The Near me point is NOT a parameter, on purpose: a location never leaves the page (privacy; plan §4). While Near me
+// is on, or the camera may still show the visitor's area, the camera, city and event are left out too
+// (lib/atlas/camera-guard.ts urlForWrite).
 
 import { DEFAULT_FILTERS, defaultSortFor, type DirectoryFilters } from '@/lib/directory-query'
 import { parseDirectoryUrl, serializeDirectoryFilters } from '@/lib/directory-url'
@@ -123,12 +125,4 @@ export function directoryHref(filters: DirectoryFilters, patch: Partial<Director
   f.sort = defaultSortFor(f.q)
   const qs = serializeDirectoryFilters(f).toString()
   return qs ? `/conferences?${qs}` : '/conferences'
-}
-
-/**
- * What the page writes: the view, plus the camera unless Near me is on. While Near me is on the map is centred on the
- * visitor's own position, so the camera itself would give the location away: it is left out until Near me closes.
- */
-export function urlForWrite(view: AtlasUrlState, camera: AtlasCamera | null, nearActive: boolean): AtlasUrlState {
-  return { ...view, camera: nearActive ? null : camera }
 }

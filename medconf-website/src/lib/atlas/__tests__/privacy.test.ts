@@ -1,9 +1,11 @@
 // Near me privacy guards: the location is asked for only after a tap, kept coarse, never stored, never in the URL.
-// Also: the Permissions-Policy header allows geolocation for this site only, every other directive unchanged.
+// Also: the Permissions-Policy header allows geolocation for this site only and only on /atlas (F-ATLAS finding 4).
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import nextConfig from '../../../../next.config'
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { buildCustomRoute } = require('next/dist/lib/build-custom-route') as { buildCustomRoute: (type: 'header', route: { source: string }) => { regex: string } }
 
 const SRC = join(__dirname, '..', '..', '..')
 const ATLAS_DIRS = ['app/atlas', 'components/atlas', 'lib/atlas', 'app/api/atlas']
@@ -53,14 +55,57 @@ describe('Near me never stores or sends a location', () => {
   })
 })
 
-describe('Permissions-Policy', () => {
-  it('allows geolocation for this site only; camera and microphone stay off', async () => {
+describe('Permissions-Policy (F-ATLAS finding 4)', () => {
+  // The rules as Next.js compiles them for production (the same compiler the routes manifest uses).
+  async function resolved(pathname: string) {
     const rules = await nextConfig.headers!()
-    const all = rules.flatMap((r) => r.headers)
-    const pp = all.find((h) => h.key === 'Permissions-Policy')
-    expect(pp?.value).toBe('camera=(), microphone=(), geolocation=(self)')
-    // the other security headers are untouched
-    expect(all.find((h) => h.key === 'X-Frame-Options')?.value).toBe('DENY')
-    expect(all.find((h) => h.key === 'Content-Security-Policy')?.value).toBe("frame-ancestors 'none'")
+    const matching = rules.filter((r) => new RegExp(buildCustomRoute('header', r).regex).test(pathname))
+    const headers = new Map<string, string[]>()
+    for (const r of matching) for (const h of r.headers) headers.set(h.key, [...(headers.get(h.key) ?? []), h.value])
+    return { matching: matching.length, headers }
+  }
+
+  it.each([
+    ['/', '()'],
+    ['/conferences', '()'],
+    ['/privacy', '()'],
+    ['/api/atlas', '()'],
+    ['/atlases', '()'],
+    ['/atlas', '(self)'],
+    ['/atlas/', '(self)'],
+  ])('%s → geolocation=%s, set by exactly one rule; camera and microphone off; the other security headers once', async (path, geo) => {
+    const { matching, headers } = await resolved(path)
+    expect(matching).toBe(1)
+    expect(headers.get('Permissions-Policy')).toEqual([`camera=(), microphone=(), geolocation=${geo}`])
+    expect(headers.get('X-Frame-Options')).toEqual(['DENY'])
+    expect(headers.get('Content-Security-Policy')).toEqual(["frame-ancestors 'none'"])
+    expect(headers.get('X-Content-Type-Options')).toEqual(['nosniff'])
+    expect(headers.get('Referrer-Policy')).toEqual(['strict-origin-when-cross-origin'])
+  })
+})
+
+describe('Near me camera and copy (F-ATLAS findings 1 and 3)', () => {
+  it('reset flies to the home view\'s own longitude, never the current one', () => {
+    const map = ATLAS.find((f) => f.path === 'components/atlas/AtlasMap.tsx')!.text
+    const reset = map.slice(map.indexOf('resetView() {'), map.indexOf('flyTo({ lng, lat, zoom }) {'))
+    expect(reset).toContain('center: HOME_CENTER')
+    expect(reset).not.toContain('getCenter()')
+  })
+
+  it('Near me flies to the rounded grid point, not the device position', () => {
+    const map = ATLAS.find((f) => f.path === 'components/atlas/AtlasMap.tsx')!.text
+    const fit = map.slice(map.indexOf('fitNear() {'), map.indexOf('focusCity(key, opts = {}) {'))
+    expect(fit).toContain('nearCameraTarget(near')
+    expect(fit).not.toMatch(/center: \[near\.lon, near\.lat\]/)
+  })
+
+  it('the card adds the map-service sentence after the owner\'s wording; the privacy notice says the same', () => {
+    const card = ATLAS.find((f) => f.path === 'components/atlas/AtlasNearMe.tsx')!.text
+    const sentence = 'The map service loads the general area shown, as with any online map.'
+    expect(card).toContain(`export const NEAR_ME_TILES = '${sentence}'`)
+    expect(card).toContain('{NEAR_ME_CONSENT} {NEAR_ME_TILES}')
+    const notice = readFileSync(join(SRC, '..', 'legal', 'privacy.md'), 'utf8')
+    const bullet = notice.split('\n').find((l) => l.startsWith('- **Near me**'))
+    expect(bullet).toContain(sentence)
   })
 })

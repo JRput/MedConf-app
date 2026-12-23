@@ -14,6 +14,8 @@ import type { NearPoint } from '@/lib/atlas/group'
 import { COUNT, FILTER_INPUT, Option, useListNav } from '@/components/atlas/listbox'
 
 export const NEAR_ME_CONSENT = "Use your location to sort events by distance. It's used on this device only and never stored or sent to MediCon."
+/** F-ATLAS finding 3: the map tiles for the area shown come from the map service (the camera centre is rounded to ~25 km). */
+export const NEAR_ME_TILES = 'The map service loads the general area shown, as with any online map.'
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
 
@@ -97,7 +99,7 @@ export function AtlasNearMe({
         Events near you
       </h3>
       <p id="atlas-near-text" className="mt-1.5 text-[0.84375rem] text-fg-muted">
-        {NEAR_ME_CONSENT}
+        {NEAR_ME_CONSENT} {NEAR_ME_TILES}
       </p>
       {mode === 'ask' ? (
         <div className="mt-3.5 flex flex-wrap gap-2">

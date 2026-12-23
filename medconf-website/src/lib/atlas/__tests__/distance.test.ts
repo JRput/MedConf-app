@@ -10,6 +10,9 @@ import {
   distanceWords,
   haversineMi,
   milesTo,
+  NEAR_GRID_DEG,
+  NEAR_MAX_ZOOM,
+  nearCameraTarget,
   nearEventCount,
   nearGroups,
   radiusChip,
@@ -83,5 +86,40 @@ describe('distance', () => {
 
   it('a device position is kept coarse (about 1 km)', () => {
     expect(coarse({ lat: 51.507412, lon: -0.127812 })).toEqual({ lat: 51.51, lon: -0.13 })
+  })
+
+  it('Near me camera: centred on the 0.25° grid (≈ 25 km), never deeper than zoom 9; the ring around the TRUE point still fits', () => {
+    const points = [
+      { lat: 53.4808, lon: -2.2426 }, // Manchester
+      { lat: 51.51, lon: -0.13 },
+      { lat: -33.87, lon: 151.21 },
+      { lat: 40.71, lon: -74.01 },
+      { lat: 64.15, lon: -21.94 },
+      { lat: 0.01, lon: 179.99 },
+      { lat: -0.12, lon: -0.12 },
+    ]
+    const onGrid = (v: number) => Math.abs(v / NEAR_GRID_DEG - Math.round(v / NEAR_GRID_DEG)) < 1e-9
+    for (const p of points) {
+      for (const r of [25, 50, 100, 250, null]) {
+        for (const px of [60, 140, 318, 600]) {
+          const t = nearCameraTarget(p, r, px)
+          expect(onGrid(t.center[0]) && onGrid(t.center[1])).toBe(true)
+          expect(t.center[0]).toBeGreaterThanOrEqual(-180)
+          expect(t.center[0]).toBeLessThanOrEqual(180)
+          expect(t.zoom).toBeLessThanOrEqual(NEAR_MAX_ZOOM)
+          expect(Math.abs(t.center[1] - p.lat)).toBeLessThanOrEqual(NEAR_GRID_DEG / 2 + 1e-9)
+          if (r != null) {
+            // the ring around the true point fits the ring the zoom was chosen for around the grid point
+            const offset = haversineMi(t.center[1], t.center[0], p.lat, p.lon)
+            expect(t.zoom).toBeLessThanOrEqual(Math.min(NEAR_MAX_ZOOM, ringZoom(t.center[1], r + offset, px)) + 1e-9)
+          }
+        }
+      }
+    }
+    // Manchester: never the visitor's own point
+    const m = nearCameraTarget({ lat: 53.4808, lon: -2.2426 }, 50, 318)
+    expect(m.center).toEqual([-2.25, 53.5])
+    // a tiny ring on a big screen would dive past street level: capped
+    expect(nearCameraTarget({ lat: 51.5, lon: 0 }, 25, 2000).zoom).toBe(NEAR_MAX_ZOOM)
   })
 })

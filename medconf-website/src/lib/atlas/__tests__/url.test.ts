@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FILTERS } from '@/lib/directory-query'
 import { parseDirectoryUrl } from '@/lib/directory-url'
-import { ATLAS_PARAMS, directoryHref, formatCamera, parseAtlasUrl, parseCamera, serializeAtlasUrl, urlForWrite, type AtlasUrlState } from '@/lib/atlas/url'
+import { ATLAS_PARAMS, directoryHref, formatCamera, parseAtlasUrl, parseCamera, serializeAtlasUrl, type AtlasUrlState } from '@/lib/atlas/url'
+import { CLEAN_GUARD, guardEnterNear, urlForWrite } from '@/lib/atlas/camera-guard'
 
 const full: AtlasUrlState = {
   filters: {
@@ -97,10 +98,10 @@ describe('Atlas URL', () => {
 
   it('while Near me is on the camera (centred on the visitor) is left out of the URL', () => {
     const cam = { lng: -0.13, lat: 51.51, zoom: 7.6 }
-    const on = serializeAtlasUrl(urlForWrite({ ...full, camera: null }, cam, true)).toString()
+    const on = serializeAtlasUrl(urlForWrite({ ...full, camera: null }, cam, guardEnterNear(CLEAN_GUARD))).toString()
     expect(new URLSearchParams(on).has('at')).toBe(false)
     expect(on).not.toMatch(/51\.51|-0\.13/)
-    expect(serializeAtlasUrl(urlForWrite({ ...full, camera: null }, cam, false)).get('at')).toBe('-0.13,51.51,7.6')
+    expect(serializeAtlasUrl(urlForWrite({ ...full, camera: null }, cam, CLEAN_GUARD)).get('at')).toBe('-0.13,51.51,7.6')
   })
 
   it('links back to the directory with the same filters', () => {

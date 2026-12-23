@@ -103,6 +103,33 @@ export function ringZoom(lat: number, miles: number | null, ringPx: number): num
   return Math.max(2, Math.min(9.5, Math.log2((mppAtZ0 * Math.max(60, ringPx)) / metres)))
 }
 
+/**
+ * Near me's camera never centres on the visitor's own point: the map service sees which tiles are loaded, so the
+ * camera goes to the point ROUNDED to a 0.25° grid (about 25 km) and never deeper than zoom 9 (F-ATLAS finding 3).
+ * The "You" dot, the ring and every distance still use the true point, drawn on the device only.
+ */
+export const NEAR_GRID_DEG = 0.25
+export const NEAR_MAX_ZOOM = 9
+
+export function snapToGrid(v: number, step = NEAR_GRID_DEG): number {
+  const s = Math.round(v / step) * step
+  return Object.is(s, -0) ? 0 : s
+}
+
+/**
+ * Camera for Near me: centre on the grid point, zoom so the whole ring around the TRUE point fits a ring of `ringPx`
+ * around the grid point (the radius grows by the grid offset), capped at NEAR_MAX_ZOOM.
+ */
+export function nearCameraTarget(near: NearPoint, radiusMi: number | null, ringPx: number): { center: [number, number]; zoom: number } {
+  const lat = Math.max(-85, Math.min(85, snapToGrid(near.lat)))
+  let lon = snapToGrid(near.lon)
+  if (lon > 180) lon -= 360
+  if (lon < -180) lon += 360
+  const offset = haversineMi(lat, lon, near.lat, near.lon)
+  const zoom = Math.min(NEAR_MAX_ZOOM, ringZoom(lat, radiusMi == null ? null : radiusMi + offset, ringPx))
+  return { center: [lon, lat], zoom }
+}
+
 /** A coarse copy of a device position (2 decimal places, about 1 km): the Atlas never needs more. */
 export function coarse(p: NearPoint): NearPoint {
   return { lat: Math.round(p.lat * 100) / 100, lon: Math.round(p.lon * 100) / 100 }

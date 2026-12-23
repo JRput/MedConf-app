@@ -53,7 +53,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 
 - Basic technical details such as your IP address, browser type and the pages you request — these help us run the site and keep it secure
 - **If you open the Atlas**, the map pictures come from OpenFreeMap, a free map service, through Cloudflare, which delivers them on its behalf. Like any website your browser loads something from, they receive your IP address and the area of the map you're looking at. OpenFreeMap keeps its access records for 7 days, and its error records may also contain your IP address
-- **Near me** on the Atlas uses your device's location only after you tap "Use my location" and your browser asks your permission. It's used on your device to sort events by distance and is never stored or sent to MediCon. You can choose a town instead
+- **Near me** on the Atlas uses your device's location only after you tap "Use my location" and your browser asks your permission. It's used on your device to sort events by distance and is never stored or sent to MediCon. The map service loads the general area shown, as with any online map. You can choose a town instead
 - **If you accept analytics cookies**, Google Analytics collects information about how you use the site — for example, which pages you visit, how you found us, your device type and your approximate location. We remove personal details such as email addresses from page addresses before anything is sent, and we never share your name or account details with Google.
 
 We don't ask for health information or any information about patients, so please don't include it.

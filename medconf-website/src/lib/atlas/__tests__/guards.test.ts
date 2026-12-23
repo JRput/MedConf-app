@@ -66,3 +66,23 @@ describe('sign-in gate', () => {
     expect(page).not.toMatch(/\.rpc\(|atlasData|decodeAtlas/) // no event data is read or rendered on the server
   })
 })
+
+describe('the build emits only the minified map worker (F-ATLAS finding 7)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const loader = require('../../../components/atlas/maplibre-build-loader.cjs') as ((source: string) => string) & { FROM: string; TO: string }
+  const engine = readFileSync(join(SRC, '..', 'node_modules', 'maplibre-gl', 'dist', 'maplibre-gl.mjs'), 'utf8')
+
+  it('the installed maplibre-gl still has the one default-worker lookup the loader neutralises (fails on an upgrade that changes it)', () => {
+    expect(engine.split(loader.FROM).length - 1).toBe(1)
+    const out = loader(engine)
+    expect(out).not.toContain(loader.FROM)
+    expect(out.split(loader.TO).length - 1).toBe(1)
+    expect(out.length - engine.length).toBe(loader.TO.length - loader.FROM.length)
+  })
+
+  it('next.config.ts runs the loader on maplibre-gl.mjs only', async () => {
+    const { default: config } = await import('../../../../next.config')
+    expect(config.turbopack?.rules).toEqual({ 'maplibre-gl.mjs': { loaders: ['./src/components/atlas/maplibre-build-loader.cjs'] } })
+    expect(statSync(join(SRC, 'components', 'atlas', 'maplibre-build-loader.cjs')).isFile()).toBe(true)
+  })
+})
