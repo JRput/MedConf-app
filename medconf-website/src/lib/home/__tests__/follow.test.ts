@@ -32,22 +32,20 @@ describe('follow tile illustration', () => {
     }
   })
 
-  it('words the bell alert like the real daily alert', () => {
+  it('words the bell alert like the real daily alert, invented events only under a specialty', () => {
     const a = alertFor(initialFollowing())!
-    expect(a.title).toBe('2 new events for you')
-    expect(a.lines).toEqual(['From societies you follow (RCGP, ESMO): Breast cancer update day', 'Oncology: Radiotherapy masterclass'])
-    expect(alertFor(new Set(['Oncology']))!.title).toBe('2 new Oncology events')
-    expect(alertFor(new Set(['Oncology']))!.lines).toEqual(['Oncology: Breast cancer update day, Radiotherapy masterclass'])
+    expect(a.title).toBe('2 new Oncology events')
+    expect(a.lines).toEqual(['Oncology: Breast cancer update day, Radiotherapy masterclass'])
+    expect(alertFor(new Set(['Oncology', 'Paediatrics']))!.title).toBe('3 new events for you')
     expect(alertFor(new Set(['Paediatrics']))!.title).toBe('1 new Paediatrics event')
+    for (const a2 of [a, alertFor(new Set(['Oncology', 'BTS', 'RCGP', 'ESMO']))!]) {
+      for (const line of a2.lines) expect(line).not.toMatch(/societies|RCGP|ESMO|BTS/)
+    }
   })
 
-  it('a society chip changes only the society part of the alert', () => {
-    const a = alertFor(new Set(['BTS']))!
-    expect(a.title).toBe('New events for you')
-    expect(a.lines).toEqual(['From societies you follow (BTS): none yet'])
-    const withSoc = alertFor(new Set(['Paediatrics', 'BTS']))!
-    expect(withSoc.title).toBe('1 new event for you')
-    expect(withSoc.lines).toEqual(['From societies you follow (BTS): Acute paediatrics update day'])
+  it('a society chip never adds an event or a line; no new events means no alert', () => {
+    expect(alertFor(new Set(['BTS']))).toBeNull()
+    expect(alertFor(new Set(['Paediatrics', 'BTS']))).toEqual(alertFor(new Set(['Paediatrics'])))
   })
 
   it('unfollowing everything removes the alert', () => {

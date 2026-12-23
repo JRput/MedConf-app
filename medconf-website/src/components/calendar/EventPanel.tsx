@@ -168,7 +168,7 @@ export function EventPanelBody({
             triggerClassName="flex-1 xl:h-9"
           />
           {onUnsave && (
-            <Button variant="outline" className="flex-1" onClick={() => onUnsave(event)}>
+            <Button variant="outline" className="h-11 flex-1 xl:h-9" onClick={() => onUnsave(event)}>
               <BookmarkX className="size-4" aria-hidden />
               Unsave
             </Button>

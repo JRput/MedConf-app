@@ -118,9 +118,10 @@ describe('FreeAccountBento', () => {
     expect(html.match(/<button[^>]*aria-pressed="false"/g)).toHaveLength(3)
     expect(html.match(/<li[^>]*class="[^"]*frow/g)).toHaveLength(2)
     expect(textOf(html)).toContain('For you')
-    expect(textOf(html)).toContain('2 new events for you')
-    expect(textOf(html)).toContain('From societies you follow (RCGP, ESMO): Breast cancer update day')
-    expect(textOf(html)).toContain('Oncology: Radiotherapy masterclass')
+    expect(textOf(html)).toContain('2 new Oncology events')
+    expect(textOf(html)).toContain('Oncology: Breast cancer update day, Radiotherapy masterclass')
+    // invented events are never shown under a real society's name
+    expect(textOf(html)).not.toContain('From societies you follow')
     // one Illustration label inside the follow tile (the corner badge), not two
     const tile = html.slice(html.indexOf('Follow societies, choose specialties'), html.indexOf('Your dates, in your calendar'))
     expect(tile.match(/>Illustration</g) ?? []).toHaveLength(0)

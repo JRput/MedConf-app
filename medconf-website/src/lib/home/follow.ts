@@ -62,40 +62,27 @@ export function chipCount(chip: FollowChip, counts: { societies: Record<string, 
 
 export interface FollowAlert {
   title: string
-  /** "From societies you follow (RCGP, ESMO): ..." / "<Specialty>: ..." (the real bell row wording). */
+  /** "<Specialty>: ..." lines (the real bell row wording). */
   lines: string[]
 }
 
 /**
  * The bell notification, worded like the real daily alert (fire_specialty_alerts.py): title "N new events for you",
- * or "N new {Specialty} events" for one specialty and no society; one line "From societies you follow (A, B): names"
- * and one "<Specialty>: names" per specialty. The rows are the specialty rows only. A society chip changes ONLY the
- * society part of the alert: it takes the first row's invented name (so the line reads like the real one) and never
- * adds an event. With societies followed and no specialty row, the society line says nothing has arrived yet.
+ * or "N new {Specialty} events" for one specialty, and one "<Specialty>: names" line per specialty. The events are
+ * invented, so they are only ever shown under a specialty: a society chip never puts an invented event under a real
+ * society's name (the real bell's "From societies you follow (…)" line lists that society's real events). Like the real
+ * alert, no new events means no alert (null).
  */
 export function alertFor(following: ReadonlySet<string>): FollowAlert | null {
-  const chips = FOLLOW_CHIPS.filter((c) => following.has(c.key))
-  if (chips.length === 0) return null
-  const societies = chips.filter((c) => c.kind === 'society')
-  const specialties = chips.filter((c) => c.kind === 'specialty')
+  const specialties = FOLLOW_CHIPS.filter((c) => c.kind === 'specialty' && following.has(c.key))
   const rows = feedFor(following, Infinity)
   const n = rows.length
+  if (n === 0) return null
   const noun = n === 1 ? 'event' : 'events'
-  const title =
-    n === 0 ? 'New events for you' : societies.length === 0 && specialties.length === 1 ? `${n} new ${specialties[0].label} ${noun}` : `${n} new ${noun} for you`
+  const title = specialties.length === 1 ? `${n} new ${specialties[0].label} ${noun}` : `${n} new ${noun} for you`
   const lines: string[] = []
-  let rest = rows
-  if (societies.length) {
-    const head = `From societies you follow (${societies.map((c) => c.label).join(', ')})`
-    if (rows.length) {
-      lines.push(`${head}: ${rows[0].title}`)
-      rest = rows.slice(1)
-    } else {
-      lines.push(`${head}: none yet`)
-    }
-  }
   for (const sp of specialties) {
-    const names = rest.filter((r) => r.key === sp.key).map((r) => r.title)
+    const names = rows.filter((r) => r.key === sp.key).map((r) => r.title)
     if (names.length) lines.push(`${sp.label}: ${names.join(', ')}`)
   }
   return { title, lines }

@@ -39,7 +39,9 @@ export function CalendarMenu({
         <Button
           variant="outline"
           className={cn('h-11 xl:h-9', triggerClassName)}
-          onKeyDown={() => setInstant(true)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') setInstant(true)
+          }}
           onPointerDown={() => setInstant(false)}
         >
           <Calendar className="size-4" aria-hidden />

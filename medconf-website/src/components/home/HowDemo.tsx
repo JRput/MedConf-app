@@ -414,8 +414,8 @@ export default function HowDemo({
                 <div className={h.k}>
                   <span className={`${h.badge} ${h.bConf}`}>Conference</span>
                   <span className={`${h.badge} ${h.bEx}`}>In person</span>
-                  <span className={`${h.badge} ${h.bDanger}`}>Abstracts close in 3 days</span>
                   <span className={`${h.badge} ${h.bWarn}`}>Early bird ends 6 Feb</span>
+                  <span className={`${h.badge} ${h.bDanger}`}>Abstracts close in 3 days</span>
                 </div>
                 <div className={h.dcalW}>
                   <span className={h.dcal} data-r="cal">
