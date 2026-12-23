@@ -2,7 +2,7 @@
 title: Privacy Policy
 slug: /privacy
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "21 December 2026"
+last_updated: "23 December 2026"
 ---
 
 <!--
@@ -15,6 +15,7 @@ last_updated: "21 December 2026"
   - Still owed before launch: the operator's legal name must appear somewhere on the site (with a postal address — UK
     e-commerce rules). Once it does, add "MediCon is run by <name>" to section 1.
   - Digest/reminder emails (opt-in, unsubscribe link) are covered since 5 Dec 2026 (UX Brief C).
+  - Welcome email (23 Dec 2026): one service email per new account, sent through the same provider; we keep no record of it.
   - Google / LinkedIn sign-in (UX Brief E §4, 14 Dec 2026): section 2 bullet + section 5 paragraph. Supabase Auth keeps the
     provider's identity data (incl. a picture URL) in auth.users / auth.identities; the site never reads or copies it.
     No new cookie: the PKCE code-verifier cookie and mc_next are already in cookies.md. FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
@@ -22,7 +23,7 @@ last_updated: "21 December 2026"
 
 # Privacy Policy
 
-**Last updated:** 21 December 2026
+**Last updated:** 23 December 2026
 
 This policy explains what personal information MediCon collects, how we use it, and the choices you have. We've kept it short and in plain English.
 
@@ -66,9 +67,11 @@ We don't ask for health information or any information about patients, so please
 
 We use automated tools, some powered by AI, to gather event information from organisers' websites and to check community submissions. These tools work with event details only — never your name or email address — and a person reviews every submission before it's published.
 
-- **To send you the emails you ask for** — a weekly digest of events matching your specialty, and emails for the reminders you have set *(your consent, which you give by switching emails on in Settings; you can withdraw it at any time in Settings or with the unsubscribe link in every email)*
+- **To send you the emails you ask for** — a weekly digest of events matching your specialty, and emails for the reminders you have set *(your consent, which you give by switching emails on in Settings; you can withdraw it at any time in Settings or with the unsubscribe link in every one of these emails)*
 
-Emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes.
+- **To welcome you** — one email when you create your account, explaining how to use MediCon *(to provide the service)*
+
+The weekly digest and reminder emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes.
 
 ## 4. Who can see your information
 
@@ -80,9 +83,9 @@ Your calendar feed link is a secret link. Anyone who has it can see the events i
 
 We don't sell your personal information.
 
-We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
+We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails and the welcome email, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
 
-For the digest and reminder emails, an email service provider receives your email address and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
+For the welcome, digest and reminder emails, an email service provider receives your email address and what the email says (your first name, if we have it, or event details) so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
 
 If you sign in with Google or LinkedIn, they know that you used your account to sign in to MediCon, and their own privacy policies cover what they do. We don't send them anything about how you use MediCon.
 
@@ -97,7 +100,7 @@ We use a few essential cookies to keep you signed in, and Google Analytics cooki
 - **Your account and everything in it** — including your CPD log and calendar feed link, until you delete your account, which you can do at any time in Settings. Download your CPD log first if you want to keep a copy
 - **The societies you follow and your saved searches** — until you unfollow or delete them in Settings, or delete your account (they are deleted with it)
 - **Contributions that have been published** — the event information stays on MediCon, but it's no longer linked to you once you delete your account
-- **Records of emails we send** — we keep a record of each email (the event details, not your email address) for 12 months and then delete it
+- **Records of digest and reminder emails** — we keep a record of each one (the event details, not your email address) for 12 months and then delete it
 - **Analytics data** — automatically deleted by Google after 14 months
 - **Everything else** — only for as long as we need it, and then deleted
 
@@ -111,7 +114,7 @@ Depending on where you live, you can ask us to:
 - limit or stop how we use it
 - send your information to you in a format you can reuse
 
-You can withdraw your consent to emails at any time in Settings or with the unsubscribe link in any email, and your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
+You can withdraw your consent to emails at any time in Settings or with the unsubscribe link in any digest or reminder email, and your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
 
 ## 9. Complaints
 
