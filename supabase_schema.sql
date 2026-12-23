@@ -3266,3 +3266,7 @@ RETURNS TABLE (city text, country text, events bigint) LANGUAGE sql STABLE SECUR
 $$;
 REVOKE ALL ON FUNCTION public.atlas_unplaced_cities() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.atlas_unplaced_cities() TO authenticated, service_role;
+
+-- 20261223000003_atlas_geo_grants (APPLIED 2026-12-23): geo tables keep only SELECT for authenticated, nothing for anon.
+REVOKE ALL ON public.geo_places, public.geo_countries, public.geo_place_overrides, public.geo_admin1 FROM anon, authenticated;
+GRANT SELECT ON public.geo_places, public.geo_countries, public.geo_place_overrides, public.geo_admin1 TO authenticated;

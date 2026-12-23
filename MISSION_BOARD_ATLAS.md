@@ -11,10 +11,12 @@ Baseline: branch `redesign/kinetic` HEAD `f471a06` (= origin/main + plan commits
 | id | tier | status | write set | evidence |
 |---|---|---|---|---|
 | A1 place data + map data function | foreman (DB) | DONE 2026-12-23 (APPLIED) | supabase/migrations/20261223000002_atlas_places(.sql, _rollback.sql), supabase_schema.sql; loader in scratch geo-scripts/load.py | dry runs: 279/281 places, 1,157/1,159 in-person events placed; sessions 111/125 places; atlas_data 2,101 events + 1,258 sessions (1.9 MB raw JSON → compact in the endpoint); anon refused, authenticated read-only |
-| A2 /atlas page shell, styles, loading, URL | sonnet/opus | pending | medconf-website/src/app/atlas/**, src/components/atlas/** (shell), src/lib/atlas/** | |
-| A3 pins: country → city → clusters, status, tooltip | | pending | src/components/atlas/** | |
+| A2+A3 = ATLAS-B1 | opus | DONE `45048db` | medconf-website/src/app/atlas/**, src/components/atlas/** (shell), src/lib/atlas/** | |
+| A4+A5 = ATLAS-B2 | opus | DONE `d5d51a2` | | |
 | A4 popup / side panel / phone sheet + cards | | pending | src/components/atlas/** | |
 | A5 filters, months, totals, online link, controls, Near me | | pending | src/components/atlas/**, src/lib/atlas/** | |
-| R1 blind review | opus | pending | none | |
+| R-ATLAS blind review | opus | FAIL (1 HIGH: Near me location reached the URL) + security bot 2 MEDIUM | none | rv-atlas/ in scratch |
+| F-ATLAS fix wave 1 | opus | in progress | see ticket | |
+| DB grant tidy | foreman | DONE (20261223000003 APPLIED) | | |
 
 ## Lessons Captured
