@@ -5,6 +5,7 @@
 
 export type MenuIcon =
   | 'directory'
+  | 'atlas'
   | 'societies'
   | 'calendar'
   | 'dashboard'
@@ -42,6 +43,7 @@ const EXPLORE: MenuGroup = {
   label: 'Explore',
   links: [
     { href: '/conferences', label: 'Directory', icon: 'directory' },
+    { href: '/atlas', label: 'Atlas', icon: 'atlas' },
     { href: '/societies', label: 'Societies', icon: 'societies' },
     { href: '/calendar', label: 'Calendar', icon: 'calendar' },
   ],
@@ -81,7 +83,7 @@ const SIGNED_OUT_GROUPS: MenuGroup[] = [
   {
     id: 'explore',
     label: 'Explore',
-    links: [EXPLORE.links[0], EXPLORE.links[1]],
+    links: EXPLORE.links.filter((l) => l.href === '/conferences' || l.href === '/societies'),
   },
 ]
 

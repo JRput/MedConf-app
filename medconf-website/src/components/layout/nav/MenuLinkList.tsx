@@ -11,6 +11,7 @@ import {
   Building2,
   Calendar,
   CalendarDays,
+  Earth,
   ClipboardList,
   Flag,
   LayoutDashboard,
@@ -23,6 +24,7 @@ import type { MenuGroup, MenuIcon, MenuLink } from '@/lib/nav/menu'
 
 const ICONS: Record<MenuIcon, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   directory: Calendar,
+  atlas: Earth,
   societies: Building2,
   calendar: CalendarDays,
   dashboard: LayoutDashboard,
