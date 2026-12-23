@@ -1334,3 +1334,10 @@
     transition: none;
   }
 }
+
+/* The real menu's muted caption on the Apple item (AddToCalendarMenu: ".ics file"). */
+.cmSub {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--fg-subtle);
+}

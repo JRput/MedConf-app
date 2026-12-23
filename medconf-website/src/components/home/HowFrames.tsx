@@ -95,6 +95,7 @@ export function TrackFrame() {
         <li>
           <Calendar aria-hidden="true" />
           Apple Calendar
+          <span className={h.cmSub}>.ics file</span>
         </li>
         <li>
           <Download aria-hidden="true" />

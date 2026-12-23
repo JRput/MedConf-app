@@ -431,6 +431,7 @@ export default function HowDemo({
                     <div className={h.cmI}>
                       <Calendar />
                       Apple Calendar
+                      <span className={h.cmSub}>.ics file</span>
                     </div>
                     <div className={h.cmI}>
                       <Download />
