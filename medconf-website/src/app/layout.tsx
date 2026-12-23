@@ -63,6 +63,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Runs before first paint: marks <html> as script-enabled so the stylesheet's collapsed / draw-once states apply (see lib/event/js-collapse). */}
         <script dangerouslySetInnerHTML={{ __html: JS_COLLAPSE_SCRIPT }} />
+        {/* The header logo's name is a CSS mask over this file (components/brand/Logo.tsx): fetch it with the page so
+            the name does not appear a beat after the mark on a first visit. */}
+        <link rel="preload" as="image" href="/brand/medicon-wordmark.svg" type="image/svg+xml" />
       </head>
       {/*
         W2b: flipped to the token system in the same commit that migrates the

@@ -127,5 +127,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|api).*)'],
+  // brand/ = the logo's static files (the header's name mask loads on every page): no session work for them.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|api|brand/).*)'],
 }

@@ -39,7 +39,6 @@ export default async function OpengraphImage() {
           fontFamily: 'Noto Sans',
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain img only */}
         <img src={logoSrc} alt={SITE_NAME} width={Math.round((LOGO_W / LOGO_H) * LOGO_SHOWN_H)} height={LOGO_SHOWN_H} />
         <div
           style={{
