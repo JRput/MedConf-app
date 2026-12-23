@@ -1,0 +1,36 @@
+# Ticket ATLAS-P2-T1 — public Atlas teaser + entry points
+
+TASK: Make /atlas public. Signed-in visitors get today's full Atlas unchanged. Signed-out visitors get a TEASER: the same globe, pins and clusters showing city and country bubbles with event counts only, and "sign in to see them" on click. Then add the entry points: header and menu "Atlas" for signed-out visitors, and "Explore the Atlas" on the homepage globe. Binding background: UX_ROADMAP/ATLAS_PLAN.md (§9 decision 2, §11–§12) and tickets ATLAS-B1.md, ATLAS-B2.md, F-ATLAS.md in this folder (read them first; every privacy rule there stays).
+
+THE DATA (already live, do not change the database): the Postgres function `public.atlas_preview()` (migration supabase/migrations/20261224000000_atlas_preview.sql, read it) is the ONLY Atlas data a signed-out visitor may receive. Anon can execute it. It returns jsonb: {generated, places: [{city, country, lat, lon, n}] (333 rows today, about 28 KB), placed, online, unplaced}. Its numbers equal the signed-in Atlas's default view exactly (1,192 / 595 / 92 today). `atlas_data()` and `/api/atlas` stay signed-in only and must keep refusing anon. The teaser must never request them.
+
+REQUIREMENTS
+1. Gate: remove '/atlas' from GATED_PREFIXES in src/lib/auth/gate.ts (update its tests). src/app/atlas/page.tsx: with a user, render the existing AtlasApp exactly as now. Without one, call atlas_preview() with the same cookie-aware server client and render the teaser with that payload as props (no client fetch). On an RPC error, show a calm "The map isn't available right now" state with sign-in links. Teaser metadata may be indexable (Level 2: decide + record). Add /atlas to src/app/sitemap.ts.
+2. Teaser UI (new files, e.g. src/components/atlas/AtlasTeaser*.tsx and src/lib/atlas/teaser*.ts), reusing the existing engine (AtlasMap, styles, pins, clusters, country pins zoomed out, spin, zoom/reset, theme toggle) so it looks and moves exactly like the signed-in Atlas. You may extend AtlasMap/AtlasControls/draw-pin/layers with an optional prop for teaser mode, but the signed-in behaviour must be byte-for-byte unchanged (existing tests keep passing).
+   - Pins: one brand colour, no abstract-status split, no status legend (status is signed-in information). Numbers are event counts, and merged pins add up.
+   - Clicking a city pin opens a small card anchored to the pin (same motion as the signed-in popup: 180 ms ease-out from 0.96 + fade, closes faster; instant for keyboard / reduced motion). It reads "<City>, <Country>" and "<n> upcoming events", with primary "Sign in to see them" → /auth/login?next=<the /atlas URL with city=<City>~<Country>> (use the existing loginHrefFor / safeNextPath helpers) and secondary "Create a free account" → /auth/signup?next=… . Clusters and country pins zoom in to split, as signed-in.
+   - Top bar: logo (home link), one plain line ("Every upcoming medical event on one globe" or better, Level 1), Sign in + Create account. No search, filters, month bar, Near me or list (those are signed-in features). One unobtrusive line can say what signing in unlocks.
+   - Totals readout: "1,192 events in 333 places · 52 countries" and "+595 online" (no link, or a link to sign in).
+   - Never call navigator.geolocation in the teaser. No new storage, cookies or third-party requests beyond the existing tile host.
+   - Phone layout works at 390 px with 44 px targets; light and dark both checked.
+3. Entry points: Navbar.tsx shows the "Atlas" header link to signed-out visitors too, and src/lib/nav/menu.ts puts Atlas in SIGNED_OUT_GROUPS (Directory, Atlas, Societies; update src/lib/nav/__tests__/menu.test.ts). Homepage: an "Explore the Atlas" link beside or under the home globe (find which of src/components/home/HeroGlobe.tsx / RouteGlobe.tsx renders on /, and place the link where the globe section's existing calls to action live), in the site's existing link style. No new visual language.
+4. Tests: the gate (/atlas no longer gated, /api/atlas still 401 for anon, already covered or add one), teaser data → pins (counts add up to placed, country totals), the sign-in hrefs (city carried in next, safe), signed-out menu.
+
+EXPECTED OUTCOME: cd medconf-website && npx tsc --noEmit -p . && npx vitest run && npx eslint . is green (0 errors). A production build of a SCRATCH COPY (rsync the tracked files to /private/tmp/claude-501/s/775843319550/scratchpad/p2t1-copy/, copy node_modules with cp -c -R, copy .env.local, run next build, then next start on port 3011) shows, signed out: /atlas → 200 with the teaser; the HTML and every network response contain no event names, ids, fees, dates or atlas_data fields (grep the page HTML for a known event name, e.g. one from atlas_data, and show it's absent); /api/atlas → 401. Screenshots (desktop 1440 and phone 390, light and dark) saved to that scratch folder.
+
+CONSTRAINTS: Next 16 App Router, React 19, Tailwind v4, existing tokens/components only, MapLibre 6.22.0 already installed. No new dependencies. Copy is plain English: no "seamless", no exclamation marks.
+
+MUST DO: the verify command above; the leak check; screenshots; SKILL APPLICATION lines.
+MUST NOT: never edit src/components/atlas/AtlasApp.tsx, AtlasTopBar.tsx or anything under src/components/directory/** (another ticket owns them); never change the database, the scraper or pricing code; never run next build in the repo folder; never use ports 3005/3006; never commit; never spawn subagents; no glow, gradients, glass or sparkles.
+
+DECISION AUTHORITY: Level 1: layout inside the write set, naming, copy wording within the rules, tests. Level 2 (record in report): teaser indexability, how teaser mode threads through AtlasMap, the card's exact layout. Level 3 (stop and report): anything outside the write set, any change to what anon can receive.
+
+OUTPUT FORMAT: status first (DONE / DONE_WITH_CONCERNS / NEEDS_CONTEXT / BLOCKED); files changed; Level 2 decisions; test + build output; leak-check commands and results; screenshot paths; `NOT CHECKED: <list or none>`.
+
+WRITE SET: medconf-website/src/lib/auth/gate.ts (+ its tests), medconf-website/src/app/atlas/page.tsx, medconf-website/src/app/sitemap.ts, medconf-website/src/components/atlas/** EXCEPT AtlasApp.tsx and AtlasTopBar.tsx, medconf-website/src/lib/atlas/teaser*.ts (new), medconf-website/src/lib/nav/menu.ts, medconf-website/src/components/layout/Navbar.tsx, medconf-website/src/components/home/HeroGlobe.tsx, medconf-website/src/components/home/RouteGlobe.tsx (only the one that renders on /), tests for these under medconf-website/src/**/__tests__/
+PROJECT ROOT: /Users/Sushil/Documents/Documents/IMT2/Side hustle/myTalk_conference app/.claude/worktrees/medicon-redesign-planning-eb2b6a/medconf-website
+DESIGN SCOPE: layout, components, interaction, motion, accessibility, copy-on-page
+DESIGN SKILLS: read = /Users/Sushil/.claude/skills/ui-ux-pro-max/SKILL.md, /Users/Sushil/.claude/skills/emil-design-eng/SKILL.md; review = /Users/Sushil/.claude/skills/ui-ux-pro-max/SKILL.md, /Users/Sushil/.claude/skills/emil-design-eng/SKILL.md
+
+Report one line per read skill:
+SKILL APPLICATION: source = <path>; rule = "<short exact quotation>"; decision = <what it changed>; evidence = <file:line>

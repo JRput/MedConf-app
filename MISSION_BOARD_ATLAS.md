@@ -21,4 +21,15 @@ Baseline: branch `redesign/kinetic` HEAD `f471a06` (= origin/main + plan commits
 
 Owner review: localhost 3005 serves `780671a` (scratch owner-site14) — awaiting the owner.
 
+## Phase 2 (owner go 2026-12-23: "proceed with phase 2")
+
+Baseline: `redesign/kinetic` HEAD `b8fdc5f`, clean except untracked `UX_ROADMAP/brand/`. Also shipped before Phase 2 on the owner's asks: header/menu Atlas link (`1481c85`), "Back to Atlas" on event pages (`7c9b04d`).
+Writers now: 2 Agent (T1, T2 in parallel; disjoint write sets).
+
+| id | tier | status | write set | evidence |
+|---|---|---|---|---|
+| P2-DB atlas_preview() | foreman (DB) | DONE `b8fdc5f` (APPLIED 2026-12-24) | supabase/migrations/20261224000000_atlas_preview(.sql, _rollback.sql), supabase_schema.sql | dry run as anon: placed 1,192 / online 595 / unplaced 92 / 333 places / pin total 1,453 / 52 countries = signed-in Atlas default exactly; keys city,country,lat,lon,n only; 28 KB; anon atlas_data still 42501 |
+| ATLAS-P2-T1 teaser + entry points | opus | dispatched | see ticket | |
+| ATLAS-P2-T2 directory Map + Nearest + Atlas List | opus | dispatched | see ticket | |
+
 ## Lessons Captured
