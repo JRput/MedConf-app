@@ -85,7 +85,7 @@ describe('Atlas event card actions', () => {
   it('Open goes to the event page', () => {
     const tree = walk(AtlasEventCardView({ ...ctx(), eventIdx: 0 }))
     const open = tree.find((e) => e.type === Link)!
-    expect(open.props.href).toBe(`/conferences/${conf.id}`)
+    expect(open.props.href).toBe(`/conferences/${conf.id}?from=atlas`)
   })
 
   it('renders the approved content: dates, type, abstract status in words, format, actions', () => {

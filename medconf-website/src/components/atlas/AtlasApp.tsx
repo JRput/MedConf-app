@@ -36,6 +36,7 @@ import { AtlasPayloadError, decodeAtlas, type AtlasData, type AtlasPayload } fro
 import { atlasFacets, atlasView, clearedState, drawerFilterCount, rollingMonths, type AtlasFilterState } from '@/lib/atlas/filters'
 import { DEFAULT_RADIUS, type Units } from '@/lib/atlas/distance'
 import { topLayer } from '@/lib/atlas/layers'
+import { rememberAtlasReturn } from '@/lib/atlas/return'
 import { directoryHref, parseAtlasUrl, serializeAtlasUrl, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
 import { CLEAN_GUARD, guardEnterNear, guardExitNear, trackMoveEnd, urlForWrite, type CameraGuard } from '@/lib/atlas/camera-guard'
 import type { NearPoint, Placements } from '@/lib/atlas/group'
@@ -74,6 +75,7 @@ function replaceUrl(state: AtlasUrlState) {
   const qs = serializeAtlasUrl(state).toString().replace(/%7E/gi, '~').replace(/%2C/gi, ',')
   const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname
   if (next !== window.location.pathname + window.location.search) window.history.replaceState(window.history.state, '', next)
+  rememberAtlasReturn(next)
 }
 
 function distinctEvents(p: Placements, keys: readonly string[]): number {
@@ -84,6 +86,10 @@ function distinctEvents(p: Placements, keys: readonly string[]): number {
 
 export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const initial = React.useMemo(() => parseAtlasUrl(initialQuery), [initialQuery])
+  // "Back to Atlas" on an event page returns here; the address as loaded counts until the first rewrite.
+  React.useEffect(() => {
+    rememberAtlasReturn(window.location.pathname + window.location.search)
+  }, [])
   const { resolvedTheme, setTheme } = useTheme()
   const theme = resolvedTheme === 'dark' ? 'dark' : 'light'
   const phone = useMediaQuery(PHONE)

@@ -2,6 +2,7 @@
 // The card's actions reuse the site's own helpers, which take a DirectoryEvent: toDirectoryEvent() maps the Atlas
 // event to that shape (fields the Atlas does not carry are left empty, never guessed).
 
+import { FROM_ATLAS } from './return'
 import type { DirectoryEvent } from '@/lib/directory'
 import { abstractStatus } from '@/lib/event/abstract-status'
 import { formatDateRange } from '@/lib/format'
@@ -9,7 +10,7 @@ import type { AtlasData, AtlasEvent } from '@/lib/atlas/data'
 import { STATUS_WORDS, type PinStatus } from '@/lib/atlas/status'
 
 export function eventHref(e: Pick<AtlasEvent, 'id'>): string {
-  return `/conferences/${e.id}`
+  return `/conferences/${e.id}?from=${FROM_ATLAS}`
 }
 
 export function toDirectoryEvent(e: AtlasEvent, data: AtlasData): DirectoryEvent {

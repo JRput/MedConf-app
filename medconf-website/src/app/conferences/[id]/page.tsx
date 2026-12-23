@@ -25,7 +25,7 @@ import { fetchEventPreview } from '@/lib/preview'
 import { EventTeaser } from '@/components/event/EventTeaser'
 import { specialtyPageForRaw } from '@/lib/landing'
 
-import { Breadcrumb } from '@/components/event/Breadcrumb'
+import { AtlasReturnLink, Breadcrumb } from '@/components/event/Breadcrumb'
 import { EventSidebar } from '@/components/event/EventSidebar'
 import { AbstractsBlock } from '@/components/event/AbstractsBlock'
 import { OrganiserBlock } from '@/components/event/OrganiserBlock'
@@ -221,11 +221,14 @@ export default async function ConferenceDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams?: Promise<{ region?: string | string[] }>
+  searchParams?: Promise<{ region?: string | string[]; from?: string | string[] }>
 }) {
   const { id } = await params
   // The directory's region filter, carried on the event link for course hubs (never stored anywhere).
-  const selectedRegions = parseRegionParam((await searchParams)?.region)
+  const sp = await searchParams
+  const selectedRegions = parseRegionParam(sp?.region)
+  // Opened from the Atlas: the back links return there instead of the directory.
+  const fromAtlas = sp?.from === 'atlas'
   // Cookie-aware client so the session (and RLS) is the visitor's own. The
   // page is dynamic because of this; the anonymous branch below is the
   // teaser and is built only from publicEventFields().
@@ -311,7 +314,7 @@ export default async function ConferenceDetailPage({
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
       <div className="mx-auto max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8 xl:max-w-[1360px]">
-        <Breadcrumb specialty={c.specialty} title={c.conference_name} />
+        <Breadcrumb specialty={c.specialty} title={c.conference_name} fromAtlas={fromAtlas} />
 
         {/* Mobile summary card sits above the fold, before the body content */}
         <EventSidebar conference={c} tiers={tiers} sessions={sessions} communityFields={communityFieldList} scheduleNotice={notice} locationOverride={locationOverride} className="mb-6 lg:hidden" />
@@ -424,9 +427,13 @@ export default async function ConferenceDetailPage({
         </div>
 
         <div className="mt-8 border-t border-border-subtle pt-4">
-          <Link href="/conferences" className="type-small text-fg-muted hover:text-brand-text">
-            ← Back to directory
-          </Link>
+          {fromAtlas ? (
+            <AtlasReturnLink className="type-small text-fg-muted hover:text-brand-text" />
+          ) : (
+            <Link href="/conferences" className="type-small text-fg-muted hover:text-brand-text">
+              ← Back to directory
+            </Link>
+          )}
         </div>
       </div>
 
