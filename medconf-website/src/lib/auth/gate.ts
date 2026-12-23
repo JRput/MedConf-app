@@ -9,7 +9,7 @@
 import { safeNextPath } from '@/lib/auth/password'
 
 export const PROTECTED_PATHS = ['/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/cpd', '/submit', '/admin']
-const GATED_PREFIXES = [...PROTECTED_PATHS, '/societies']
+const GATED_PREFIXES = [...PROTECTED_PATHS, '/societies', '/atlas']
 
 export function isUnder(path: string, candidates: string[]): boolean {
   return candidates.some(p => path === p || path.startsWith(p + '/'))

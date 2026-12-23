@@ -1,0 +1,118 @@
+/* Atlas-only styles (loaded with the Atlas map, never on other pages). Status colours mirror PIN_COLOURS in
+   lib/atlas/palette.ts; motion uses the site tokens (--ease-out). */
+
+.atlas-root {
+  --atlas-closing: #C2410C;
+  --atlas-open: #0F766E;
+  --atlas-none: #121110;
+  --atlas-closed: #A29C91;
+  --atlas-rim: rgb(18 17 16 / 0.28);
+  --atlas-tip-bg: #121110;
+  --atlas-tip-fg: #F6F1E7;
+}
+.dark .atlas-root {
+  --atlas-closing: #E07A45;
+  --atlas-open: #67BDB2;
+  --atlas-none: #F6F1E7;
+  --atlas-closed: #8A847A;
+  --atlas-rim: rgb(103 189 178 / 0.30);
+  --atlas-tip-bg: #F6F1E7;
+  --atlas-tip-fg: #121110;
+}
+
+.atlas-map canvas:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: -4px;
+}
+
+/* Hairline rim around the globe: no glow, no haze. */
+.atlas-rim circle {
+  fill: none;
+  stroke: var(--atlas-rim);
+  stroke-width: 1;
+}
+
+/* Map credit: small, quiet, readable in both themes. */
+.atlas-map .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--fg-muted);
+  font: 11px/1.5 var(--font-sans);
+}
+.atlas-map .maplibregl-ctrl-attrib a {
+  color: var(--fg-muted);
+}
+.dark .atlas-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+/* Pin tooltip: mouse only, 125 ms ease-out from its pin, instant once one has just been open. */
+.atlas-tip {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--atlas-tip-bg);
+  color: var(--atlas-tip-fg);
+  font: 12.5px/1.35 var(--font-sans);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+}
+.atlas-tip[data-state='closed'] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.atlas-tip[data-instant] {
+  transition-duration: 0ms;
+}
+.atlas-tip-title {
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.atlas-tip-meta {
+  margin-top: 2px;
+  font: 500 10.5px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.atlas-tip-hint {
+  margin-top: 4px;
+}
+.atlas-tip-status {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.atlas-tip-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--atlas-tip-fg);
+}
+
+/* Loading cover: fades out once the first frame with pins is drawn. */
+.atlas-cover {
+  transition: opacity 300ms ease;
+}
+.atlas-cover[data-state='done'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-tip,
+  .atlas-tip[data-state='closed'] {
+    transform: none;
+    transition-property: opacity;
+  }
+}
