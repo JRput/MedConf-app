@@ -16,7 +16,7 @@ vi.mock('@/components/ui/dropdown-menu', async () => {
   }
 })
 
-import { AddToCalendarMenu } from '@/components/event/AddToCalendarMenu'
+import { AddToCalendarMenu, CalendarMenu } from '@/components/event/AddToCalendarMenu'
 
 const conf = (over: Partial<Conference> = {}): Conference =>
   ({ id: 7, conference_name: 'Test Congress', start_date: '2027-03-10', end_date: '2027-03-11', venue_name: null, city: 'Leeds', region: null, event_format: 'in_person', event_type: 'conference', abstract_deadline: null, ...over }) as unknown as Conference
@@ -48,5 +48,30 @@ describe('AddToCalendarMenu', () => {
 
   it('renders nothing with neither a start date nor a deadline', () => {
     expect(renderToStaticMarkup(<AddToCalendarMenu conference={conf({ start_date: null as unknown as string })} />)).toBe('')
+  })
+
+  it('the Apple item says it is an .ics file', () => {
+    const html = renderToStaticMarkup(<AddToCalendarMenu conference={conf()} />)
+    expect(html).toContain('.ics file')
+  })
+})
+
+describe('CalendarMenu (shared by the event page, the directory row and the calendar panel)', () => {
+  it('shows the same three items, Google only with a link', () => {
+    const withG = renderToStaticMarkup(<CalendarMenu google="https://calendar.google.com/calendar/render?x=1" onDownload={() => {}} />)
+    for (const l of ['Add to calendar', 'Google Calendar', 'Apple Calendar', 'Download .ics']) expect(withG).toContain(l)
+    const without = renderToStaticMarkup(<CalendarMenu google={null} onDownload={() => {}} triggerClassName="flex-1" />)
+    expect(without).not.toContain('Google Calendar')
+    expect(without).toContain('flex-1')
+  })
+
+  it('is used by all three places', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const root = join(__dirname, '..')
+    for (const f of ['event/AddToCalendarMenu.tsx', 'directory/EventSummaryCard.tsx', 'calendar/EventPanel.tsx']) {
+      expect(readFileSync(join(root, f), 'utf8')).toContain('CalendarMenu')
+    }
+    expect(readFileSync(join(root, 'calendar/EventPanel.tsx'), 'utf8')).not.toContain('Export .ics')
   })
 })

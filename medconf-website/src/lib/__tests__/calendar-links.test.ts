@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { googleCalendarUrl } from '@/lib/calendar-links'
+import { googleCalendarUrl, googleCalendarUrlForEvent } from '@/lib/calendar-links'
+import { icsEventTitle } from '@/lib/ics'
+import type { DirectoryEvent } from '@/lib/directory'
 import type { Conference, CourseSession } from '@/lib/types'
 
 const conf = (over: Partial<Conference> = {}): Conference =>
@@ -64,5 +66,36 @@ describe('googleCalendarUrl', () => {
   it('carries only event facts and the page URL: no user data, no tracking params', () => {
     const u = parse(googleCalendarUrl(conf()))
     expect([...u.searchParams.keys()].sort()).toEqual(['action', 'dates', 'details', 'location', 'text'])
+  })
+})
+
+describe('googleCalendarUrlForEvent (directory / calendar rows)', () => {
+  const ev = (over: Partial<DirectoryEvent> = {}) =>
+    ({ id: 9, name: 'R&D # Café Day', href: '/conferences/9', startDate: '2027-12-30', endDate: '2027-12-31', city: 'Leeds', region: null, format: 'in_person', mayBeCancelled: false, ...over }) as unknown as DirectoryEvent
+
+  it('exclusive end across a year rollover, place and event page, no user data', () => {
+    const u = new URL(googleCalendarUrlForEvent(ev(), 'https://x.test') as string)
+    expect(u.searchParams.get('dates')).toBe('20271230/20280101')
+    expect(u.searchParams.get('text')).toBe('R&D # Café Day')
+    expect(u.searchParams.get('location')).toBe('Leeds')
+    expect(u.searchParams.get('details')).toBe('Event page: https://x.test/conferences/9')
+    expect([...u.searchParams.keys()].sort()).toEqual(['action', 'dates', 'details', 'location', 'text'])
+  })
+
+  it('single day, online and no start date', () => {
+    expect(new URL(googleCalendarUrlForEvent(ev({ endDate: null as unknown as string }), 'https://x.test') as string).searchParams.get('dates')).toBe('20271230/20271231')
+    expect(new URL(googleCalendarUrlForEvent(ev({ city: null as unknown as string, format: 'online' }), 'https://x.test') as string).searchParams.get('location')).toBe('Online')
+    expect(googleCalendarUrlForEvent(ev({ startDate: null as unknown as string }))).toBeNull()
+  })
+})
+
+describe('shared title helper', () => {
+  it('the Google link and the .ics carry the same title, with the cancel suffix', () => {
+    expect(icsEventTitle('Day', false)).toBe('Day')
+    expect(icsEventTitle('Day', true)).toBe('Day (may be cancelled)')
+    const c = conf({ cancel_notice: 'Cancelled by the organiser' } as Partial<Conference>)
+    expect(parse(googleCalendarUrl(c, undefined, 'https://x.test')).searchParams.get('text')).toBe(icsEventTitle(c.conference_name, true))
+    expect(parse(googleCalendarUrl(conf(), undefined, 'https://x.test')).searchParams.get('text')).toBe('Spring Cardiology Update')
+    expect(parse(googleCalendarUrlForEvent({ ...({} as DirectoryEvent), id: 1, name: 'Day', href: '/conferences/1', startDate: '2027-01-01', endDate: null, mayBeCancelled: true } as unknown as DirectoryEvent, 'https://x.test')).searchParams.get('text')).toBe('Day (may be cancelled)')
   })
 })

@@ -38,8 +38,8 @@ export function stopBody(stop: HowStop, events: number): string {
 /** Screen-reader line for each demo step (announced only when the visitor picks a stop). */
 export const HOW_STEP_SAY: readonly string[] = [
   'Step 1 of 4, Find: the filters Oncology, UK and Next 3 months narrow the list to 38 events. Illustration with invented events.',
-  'Step 2 of 4, Track: the Oncology Congress is saved with the message Saved, we will remind you before its key dates, and Add to calendar offers Google Calendar, Apple Calendar and Download .ics.',
-  'Step 3 of 4, Log: the key dates run from today to the start date, then I attended, add to CPD log, puts the event in your CPD log.',
+  'Step 2 of 4, Track: the Oncology Congress is saved with the toast Saved, we will remind you before its key dates, with an Undo action, and Add to calendar offers Google Calendar, Apple Calendar and Download .ics.',
+  'Step 3 of 4, Log: the key dates run from today to the start date, then I attended, add to CPD log, puts the event in your CPD log and shows the toast Added to your CPD log.',
   'Step 4 of 4, Connect, coming soon: MediConnect shows 12 colleagues going and the visitor marks Going.',
 ]
 

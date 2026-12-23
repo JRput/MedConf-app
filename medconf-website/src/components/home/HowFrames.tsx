@@ -40,7 +40,11 @@ export function FindFrame() {
           </span>
           <span>
             <b className={h.ti}>Oncology Congress</b>
-            <small>Oncology · London · In person</small>
+            <small>Oncology · London</small>
+            <span className={h.k}>
+              <span className={`${h.badge} ${h.bEx}`}>In person</span>
+              <span className={`${h.badge} ${h.bWarn}`}>Early bird ends 6 Feb</span>
+            </span>
           </span>
           <span />
         </li>
@@ -50,7 +54,10 @@ export function FindFrame() {
           </span>
           <span>
             <b className={h.ti}>Lung Cancer Study Day</b>
-            <small>Oncology · Salford · Hybrid</small>
+            <small>Oncology · Salford</small>
+            <span className={h.k}>
+              <span className={`${h.badge} ${h.bEx}`}>Hybrid</span>
+            </span>
           </span>
           <span />
         </li>

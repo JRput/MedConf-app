@@ -113,14 +113,18 @@ describe('FreeAccountBento', () => {
     expect(textOf(html)).toContain('A CPD log for appraisal')
   })
 
-  it('follow chips are toggle buttons with live counts, and the For you list shows three invented rows', () => {
+  it('follow chips are toggle buttons with live counts, and the For you list shows the specialty rows', () => {
     expect(html.match(/<button[^>]*aria-pressed="true"/g)).toHaveLength(3)
     expect(html.match(/<button[^>]*aria-pressed="false"/g)).toHaveLength(3)
-    expect(html.match(/<li[^>]*class="[^"]*frow/g)).toHaveLength(3)
+    expect(html.match(/<li[^>]*class="[^"]*frow/g)).toHaveLength(2)
     expect(textOf(html)).toContain('For you')
-    expect(textOf(html)).toContain('3 new events for you')
-    expect(textOf(html)).toContain('From societies you follow: RCGP, ESMO')
-    expect(textOf(html)).toContain('In your specialty: Oncology')
+    expect(textOf(html)).toContain('2 new events for you')
+    expect(textOf(html)).toContain('From societies you follow (RCGP, ESMO): Breast cancer update day')
+    expect(textOf(html)).toContain('Oncology: Radiotherapy masterclass')
+    // one Illustration label inside the follow tile (the corner badge), not two
+    const tile = html.slice(html.indexOf('Follow societies, choose specialties'), html.indexOf('Your dates, in your calendar'))
+    expect(tile.match(/>Illustration</g) ?? []).toHaveLength(0)
+    expect(html.slice(html.lastIndexOf('<article', html.indexOf('Follow societies, choose specialties')), html.indexOf('Your dates, in your calendar')).match(/>Illustration</g)).toHaveLength(1)
     expect(html).toMatch(/RCGP\s*<small>150<\/small>/)
     expect(html).toMatch(/Oncology\s*<small>127<\/small>/)
     expect(html).not.toMatch(/BTS\s*<small>/)

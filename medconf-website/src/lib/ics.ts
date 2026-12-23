@@ -103,6 +103,11 @@ export function nextCourseSession<S extends Pick<CourseSession, 'start_date' | '
   return upcoming.reduce((a, b) => (b.start_date < a.start_date ? b : a))
 }
 
+/** The event title as the .ics AND the Google Calendar link carry it: one helper so the two never drift. */
+export function icsEventTitle(name: string, flagged: boolean): string {
+  return flagged ? `${name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : name
+}
+
 function fromConference(c: Conference, sessions?: readonly CourseSession[]): IcsEvent {
   const next = nextCourseSession(c, sessions)
   // D4-BRK fix wave 1 (L3): the detail page's single-event export carries the same "(may be cancelled)" SUMMARY
@@ -111,7 +116,7 @@ function fromConference(c: Conference, sessions?: readonly CourseSession[]): Ics
   const flagged = hasCancelNotice(c.cancel_notice)
   return {
     id: c.id,
-    name: flagged ? `${c.conference_name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : c.conference_name,
+    name: icsEventTitle(c.conference_name, flagged),
     startDate: next ? next.start_date : c.start_date,
     endDate: next ? (next.end_date ?? next.start_date) : c.end_date,
     abstractDeadline: c.abstract_deadline,
@@ -126,7 +131,7 @@ function fromDirectoryEvent(e: DirectoryEvent, siteUrl?: string): IcsEvent {
     id: e.id,
     // D4-FEED: a flagged event carries the notice in every entry's SUMMARY (abstract / early-bird build on name)
     // and in the main entry's DESCRIPTION. Unflagged output is unchanged.
-    name: e.mayBeCancelled ? `${e.name} (${MAY_BE_CANCELLED_TAG.toLowerCase()})` : e.name,
+    name: icsEventTitle(e.name, !!e.mayBeCancelled),
     description: e.mayBeCancelled ? `${CANCEL_NOTICE_TEXT}.` : null,
     startDate: e.startDate,
     endDate: e.endDate,

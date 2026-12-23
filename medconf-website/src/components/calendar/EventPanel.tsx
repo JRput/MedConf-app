@@ -1,12 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowUpRight, BookmarkX, Download, FileClock, MapPin, X } from 'lucide-react'
+import { ArrowUpRight, BookmarkX, FileClock, MapPin, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
 import { formatDateRange, isOngoing } from '@/lib/format'
 import { deadlineCountdown, shortDateLabel, todayIso } from '@/lib/calendar'
 import { downloadIcsFeed } from '@/lib/ics'
+import { googleCalendarUrlForEvent } from '@/lib/calendar-links'
+import { CalendarMenu } from '@/components/event/AddToCalendarMenu'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import { DateBlock } from '@/components/domain/DateBlock'
 import { EventTypeBadge } from '@/components/domain/EventTypeBadge'
@@ -160,10 +162,11 @@ export function EventPanelBody({
           </Link>
         </Button>
         <div className="flex gap-2">
-          <Button variant="outline" className="flex-1" onClick={() => downloadIcsFeed([event], icsName(event))}>
-            <Download className="size-4" aria-hidden />
-            Export .ics
-          </Button>
+          <CalendarMenu
+            google={googleCalendarUrlForEvent(event)}
+            onDownload={() => downloadIcsFeed([event], icsName(event))}
+            triggerClassName="flex-1 xl:h-9"
+          />
           {onUnsave && (
             <Button variant="outline" className="flex-1" onClick={() => onUnsave(event)}>
               <BookmarkX className="size-4" aria-hidden />

@@ -21,7 +21,7 @@ import h from './how.module.css'
 
 type Act = [number, () => void]
 
-const ALL = ['f-on', 'saved', 'toast-on', 'cal-on', 'cal-done', 'panel-on', 'tl-on', 'today-moved', 'log-on', 'logged', 'connect-on', 'going']
+const ALL = ['f-on', 'saved', 'toast-on', 'cpd-toast-on', 'cal-on', 'cal-done', 'panel-on', 'tl-on', 'today-moved', 'log-on', 'logged', 'connect-on', 'going']
 
 interface Controller {
   go(step: number, opts: { still: boolean; announce: boolean }): void
@@ -157,7 +157,7 @@ function createController(win: HTMLElement, total: string, societies: string): C
       ],
     },
     {
-      d: 4300,
+      d: 5200,
       acts: [
         [60, () => off('cal-on')],
         [140, () => point(R('otitle'))],
@@ -183,9 +183,11 @@ function createController(win: HTMLElement, total: string, societies: string): C
           3820,
           () => {
             on('logged')
+            on('cpd-toast-on')
             clearUse()
           },
         ],
+        [5000, () => off('cpd-toast-on')],
       ],
     },
     {
@@ -396,8 +398,8 @@ export default function HowDemo({
         </div>
         <div className={h.dList}>
           <div className={`${h.dRows} ${h.dAll}`}>
-            <Row day="12" mon="JAN" title="Critical Care Update Day" meta="Critical care · London" badges={[[h.bCourse, 'Course'], [h.bEx, 'In person'], [h.bNew, 'New']]} />
-            <Row day="20" mon="JAN" title="GP Update Course" meta="General practice · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid']]} />
+            <Row day="22" mon="JAN" title="Critical Care Update Day" meta="Critical care · London" badges={[[h.bCourse, 'Course'], [h.bEx, 'In person'], [h.bNew, 'New']]} />
+            <Row day="29" mon="JAN" title="GP Update Course" meta="General practice · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid']]} />
             <Row day="03" mon="FEB" title="Paediatrics Annual Meeting" meta="Paediatrics · Edinburgh" badges={[[h.bConf, 'Conference'], [h.bEx, 'In person']]} />
             <Row day="11" mon="FEB" title="Cardiology Study Day" meta="Cardiology" badges={[[h.bCourse, 'Course'], [h.bEx, 'Online']]} />
           </div>
@@ -413,6 +415,7 @@ export default function HowDemo({
                   <span className={`${h.badge} ${h.bConf}`}>Conference</span>
                   <span className={`${h.badge} ${h.bEx}`}>In person</span>
                   <span className={`${h.badge} ${h.bDanger}`}>Abstracts close in 3 days</span>
+                  <span className={`${h.badge} ${h.bWarn}`}>Early bird ends 6 Feb</span>
                 </div>
                 <div className={h.dcalW}>
                   <span className={h.dcal} data-r="cal">
@@ -440,8 +443,8 @@ export default function HowDemo({
                 <Bookmark />
               </span>
             </div>
-            <Row day="09" mon="APR" title="Lung Cancer Study Day" meta="Oncology · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid'], [h.bWarn, 'Early bird ends 12 Mar']]} />
-            <Row day="14" mon="MAY" title="Radiotherapy Workshop" meta="Oncology · Edinburgh" badges={[[h.bWork, 'Workshop'], [h.bEx, 'In person']]} />
+            <Row day="02" mon="APR" title="Radiotherapy Workshop" meta="Oncology · Edinburgh" badges={[[h.bWork, 'Workshop'], [h.bEx, 'In person']]} />
+            <Row day="09" mon="APR" title="Lung Cancer Study Day" meta="Oncology · Salford" badges={[[h.bCourse, 'Course'], [h.bEx, 'Hybrid']]} />
           </div>
         </div>
         <div className={h.dToast}>
@@ -449,6 +452,13 @@ export default function HowDemo({
           <span>
             <b>Saved</b>
             <small>We&apos;ll remind you before its key dates unless you&apos;ve turned reminders off in Settings.</small>
+          </span>
+          <em className={h.dToastAct}>Undo</em>
+        </div>
+        <div className={`${h.dToast} ${h.dToast2}`}>
+          <Check />
+          <span>
+            <b>Added to your CPD log</b>
           </span>
         </div>
         <div className={h.dPanel}>

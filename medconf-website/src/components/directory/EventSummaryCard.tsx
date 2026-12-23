@@ -2,13 +2,15 @@
 
 import * as React from 'react'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, CalendarPlus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { locationLine, type DirectoryEvent } from '@/lib/directory'
 import { formatDateRange, formatMoney } from '@/lib/format'
 import { abstractStatus, informativeNote } from '@/lib/event/abstract-status'
 import { deadlineCountdown, todayIso } from '@/lib/calendar'
 import { downloadIcsFeed, icsFeedCount } from '@/lib/ics'
+import { googleCalendarUrlForEvent } from '@/lib/calendar-links'
+import { CalendarMenu } from '@/components/event/AddToCalendarMenu'
 import { isCourseLike } from '@/lib/conference-helpers'
 import { gradeShortName } from '@/lib/grade-pricing'
 import { isMultiLocation, multiLocationLine, plural, undatedLabel } from '@/lib/courses/schedule'
@@ -123,10 +125,11 @@ export function EventSummaryCard({
               </Button>
             )}
             {canExport && (
-              <Button variant="outline" className="h-11" onClick={() => downloadIcsFeed([event], icsName(event))}>
-                <CalendarPlus aria-hidden />
-                Add to calendar
-              </Button>
+              <CalendarMenu
+                google={googleCalendarUrlForEvent(event)}
+                onDownload={() => downloadIcsFeed([event], icsName(event))}
+                triggerClassName="xl:h-11"
+              />
             )}
             <SaveToggle
               saved={saved}

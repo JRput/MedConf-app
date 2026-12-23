@@ -60,12 +60,11 @@ export function FollowTile({ societyCounts, specialtyCounts }: { societyCounts: 
       <div className={s.ffeed}>
         <p className={s.flabel} id="home-feed-label">
           <span>For you</span>
-          <span>Illustration</span>
         </p>
         {rows.length > 0 ? (
           <Reveal as="ul" stagger className={s.frows} aria-labelledby="home-feed-label" aria-live="polite">
             {rows.map((r) => (
-              <li key={r.key} className={s.frow} data-leaving={leaving.includes(r) && !shown.includes(r) ? '' : undefined}>
+              <li key={r.title} className={s.frow} data-leaving={leaving.includes(r) && !shown.includes(r) ? '' : undefined}>
                 <span className={s.fcode}>{r.tag}</span>
                 <span className={s.ftitle}>{r.title}</span>
                 <span className={s.fwhen}>{r.date}</span>
