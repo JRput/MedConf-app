@@ -11,8 +11,6 @@ export interface GlobePlace {
   name: string
   lon: number
   lat: number
-  /** Draw the city name next to its pin on large globes. */
-  label?: boolean
 }
 
 export const GLOBE_HUB: GlobePlace = { name: 'London', lon: -0.13, lat: 51.51 }
@@ -23,13 +21,13 @@ export const EXAMPLE_PLACES: readonly GlobePlace[] = [
   { name: 'Edinburgh', lon: -3.19, lat: 55.95 },
   { name: 'Amsterdam', lon: 4.9, lat: 52.37 },
   { name: 'Munich', lon: 11.58, lat: 48.14 },
-  { name: 'Barcelona', lon: 2.17, lat: 41.39, label: true },
-  { name: 'Gothenburg', lon: 11.97, lat: 57.71, label: true },
-  { name: 'Bucharest', lon: 26.1, lat: 44.43, label: true },
-  { name: 'Chicago', lon: -87.63, lat: 41.88, label: true },
-  { name: 'Singapore', lon: 103.82, lat: 1.35, label: true },
-  { name: 'Hong Kong', lon: 114.17, lat: 22.32, label: true },
-  { name: 'Beijing', lon: 116.4, lat: 39.9, label: true },
+  { name: 'Barcelona', lon: 2.17, lat: 41.39 },
+  { name: 'Gothenburg', lon: 11.97, lat: 57.71 },
+  { name: 'Bucharest', lon: 26.1, lat: 44.43 },
+  { name: 'Chicago', lon: -87.63, lat: 41.88 },
+  { name: 'Singapore', lon: 103.82, lat: 1.35 },
+  { name: 'Hong Kong', lon: 114.17, lat: 22.32 },
+  { name: 'Beijing', lon: 116.4, lat: 39.9 },
 ]
 
 export interface GlobeSelection {
@@ -54,30 +52,6 @@ function pointFor(city: string, country: string | null): CityPoint | null {
   return sameName.length === 1 ? sameName[0] : null
 }
 
-/** Great-circle distance in degrees. */
-function arcDeg(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const r = Math.PI / 180
-  const c =
-    Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos((a.lon - b.lon) * r)
-  return Math.acos(Math.min(1, Math.max(-1, c))) / r
-}
-
-/** Names never overlap: in rank order, a place outside the UK gets its name only when it is at least HUB_GAP degrees
- *  from London and LABEL_GAP degrees from every place already named. Europe sits too close to the London label at
- *  globe scale, and San Diego/Chicago (25 degrees apart) collided near the globe's edge in the browser. */
-const HUB_GAP = 18
-const LABEL_GAP = 30
-
-function withLabels(places: GlobePlace[]): GlobePlace[] {
-  const named: GlobePlace[] = []
-  return places.map((p) => {
-    const uk = CITY_POINTS.some((c) => c.country === 'United Kingdom' && c.city === p.name && c.lat === p.lat)
-    if (uk || arcDeg(GLOBE_HUB, p) < HUB_GAP || named.some((n) => arcDeg(n, p) < LABEL_GAP)) return p
-    named.push(p)
-    return { ...p, label: true }
-  })
-}
-
 /** UK pins sit right next to the London hub; a few show the home routes, the rest of the globe shows the reach. */
 const MAX_PLACES = 16
 const MAX_UK = 3
@@ -86,7 +60,7 @@ const MAX_UK = 3
  * Pick the globe's places from live cities (ordered by event count, most first): London is the hub, so it is
  * skipped; a city without a map position is skipped; at most MAX_UK UK cities; up to MAX_PLACES in all. Fewer than
  * `min` matches (no data, an older database) falls back to the representative list, marked as an example.
- * Names are drawn only where they cannot overlap (withLabels).
+ * Every place on the near side of the globe gets its name; RouteGlobe places the names so none overlap.
  */
 export function selectGlobePlaces(cities: ReadonlyArray<LiveCity> | null | undefined = [], min = 4): GlobeSelection {
   const places: GlobePlace[] = []
@@ -105,7 +79,7 @@ export function selectGlobePlaces(cities: ReadonlyArray<LiveCity> | null | undef
     if (isUk) uk++
     places.push({ name: p.city, lon: p.lon, lat: p.lat })
   }
-  if (places.length >= min) return { places: withLabels(places), example: false }
+  if (places.length >= min) return { places, example: false }
   return { places: [...EXAMPLE_PLACES], example: true }
 }
 

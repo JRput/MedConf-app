@@ -24,7 +24,7 @@ const LIVE: LiveCity[] = [
 ]
 
 describe('route globe places', () => {
-  it('draws live cities: hub skipped, at most 3 UK pins, 16 in all, names only where they cannot overlap', () => {
+  it('draws live cities: hub skipped, at most 3 UK pins, 16 in all, every place is a named pin (RouteGlobe spaces the names)', () => {
     const more = [c('Honolulu', 'United States'), c('Athens', 'Greece'), c('Boston', 'United States'), c('Copenhagen', 'Denmark'), c('San Francisco', 'United States'), c('Cape Town', 'South Africa')]
     const sel = selectGlobePlaces([...LIVE, ...more])
     expect(sel.example).toBe(false)
@@ -32,8 +32,6 @@ describe('route globe places', () => {
       'Edinburgh', 'Glasgow', 'Manchester', 'San Diego', 'Lugano', 'Berlin', 'Chicago', 'Vienna',
       'Paris', 'Milan', 'Barcelona', 'Honolulu', 'Athens', 'Boston', 'Copenhagen', 'San Francisco',
     ])
-    // Europe is too close to the London label; Chicago is 25 degrees from San Diego (they collided in the browser).
-    expect(sel.places.filter((p) => p.label).map((p) => p.name)).toEqual(['San Diego', 'Honolulu', 'Athens', 'Boston'])
     expect(globeTitle(sel)).toBe('Routes from London')
     expect(globeCaption(sel)).toMatch(/^Routes from London to cities with upcoming in-person and hybrid events on MediCon: Edinburgh, .* and San Francisco\.$/)
     expect(globeCaption(sel)).not.toMatch(/example/i)

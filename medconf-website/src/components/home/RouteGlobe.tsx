@@ -272,12 +272,6 @@ export default function RouteGlobe({ hub, places, tipClassName }: { hub: GlobePl
             ctx.arc(end.x, end.y, 3 + k * 14, 0, Math.PI * 2)
             ctx.stroke()
           }
-          if (rt.p.label && r > 150) {
-            ctx.globalAlpha = 0.9
-            ctx.fillStyle = c.label
-            ctx.font = `500 11px ${c.mono}, ui-monospace, monospace`
-            ctx.fillText(rt.p.name.toUpperCase(), end.x + 22, end.y + 4)
-          }
         }
       }
       const h = proj(H, 1, f, cy_, sy, ct, stt)
@@ -293,14 +287,81 @@ export default function RouteGlobe({ hub, places, tipClassName }: { hub: GlobePl
         ctx.beginPath()
         ctx.arc(h.x, h.y, Math.max(6, r / 30), 0, Math.PI * 2)
         ctx.stroke()
-        if (r > 150) {
-          ctx.globalAlpha = 1
-          ctx.fillStyle = c.hub
-          ctx.font = `600 11px ${c.mono}, ui-monospace, monospace`
-          ctx.fillText(hub.name.toUpperCase(), h.x - 58, h.y - Math.max(6, r / 30) - 6)
+      }
+      if (r > 150) drawLabels(c, h.z > 0 ? h : null, Math.max(6, r / 30))
+      ctx.globalAlpha = 1
+    }
+
+    // Labels: every city on the near side gets its name, and no two names (or a name and London's) ever overlap.
+    // Greedy placement in rank order (the places arrive sorted by event count): each name tries the spot right of its
+    // pin, then 16 directions at growing distances; a name set away from its pin gets a hairline leader. The spot a
+    // name used last frame is tried first, so names stay put while the globe turns. A name with no free spot (only on a
+    // crowded small globe) is left out for that frame.
+    const LABEL_H = 11
+    const PAD = 3
+    const slot = new Map<string, number>()
+    const CANDS: Array<[number, number]> = (() => {
+      const out: Array<[number, number]> = [[0, 0]]
+      for (const d of [16, 30, 46, 64, 84, 106]) {
+        for (let k = 0; k < 16; k++) {
+          const a = (k / 16) * Math.PI * 2
+          out.push([Math.cos(a) * d, Math.sin(a) * d])
         }
       }
-      ctx.globalAlpha = 1
+      return out
+    })()
+    type Box = { x: number; y: number; w: number; h: number }
+    const hit = (a: Box, b: Box) =>
+      a.x < b.x + b.w + PAD && b.x < a.x + a.w + PAD && a.y < b.y + b.h + PAD && b.y < a.y + a.h + PAD
+    const drawLabels = (c: Colours, hubPt: { x: number; y: number } | null, hubRing: number) => {
+      const boxes: Box[] = []
+      ctx.font = `600 11px ${c.mono}, ui-monospace, monospace`
+      if (hubPt) {
+        const w = ctx.measureText(hub.name.toUpperCase()).width
+        const hb = { x: hubPt.x - w - hubRing - 4, y: hubPt.y - hubRing - LABEL_H - 2, w, h: LABEL_H }
+        boxes.push(hb, { x: hubPt.x - hubRing, y: hubPt.y - hubRing, w: hubRing * 2, h: hubRing * 2 })
+        ctx.globalAlpha = 1
+        ctx.fillStyle = c.hub
+        ctx.fillText(hub.name.toUpperCase(), hb.x, hb.y + LABEL_H - 1)
+      }
+      const front = pins.filter((q) => q.front)
+      // every pin dot is an obstacle for every name
+      for (const q of front) boxes.push({ x: q.x - 3, y: q.y - 3, w: 6, h: 6 })
+      ctx.font = `500 11px ${c.mono}, ui-monospace, monospace`
+      for (const q of front) {
+        const text = q.p.name.toUpperCase()
+        const w = ctx.measureText(text).width
+        const at = (i: number): Box => {
+          const [dx, dy] = CANDS[i]
+          if (i === 0) return { x: q.x + 7, y: q.y - LABEL_H / 2, w, h: LABEL_H }
+          // the box sits on the far side of the offset point, so the leader meets its nearest edge
+          const bx = dx >= 0 ? q.x + dx : q.x + dx - w
+          return { x: bx, y: q.y + dy - LABEL_H / 2, w, h: LABEL_H }
+        }
+        const fits = (b: Box) =>
+          b.x >= 2 && b.y >= 2 && b.x + b.w <= W - 2 && b.y + b.h <= Hh - 2 && !boxes.some((o) => hit(b, o))
+        const prev = slot.get(text)
+        let pick = prev !== undefined && fits(at(prev)) ? prev : -1
+        for (let i = 0; pick < 0 && i < CANDS.length; i++) if (fits(at(i))) pick = i
+        if (pick < 0) continue
+        slot.set(text, pick)
+        const b = at(pick)
+        boxes.push(b)
+        if (pick > 0) {
+          const ex = Math.max(b.x, Math.min(q.x, b.x + b.w))
+          const ey = b.y + b.h / 2
+          ctx.globalAlpha = 0.45
+          ctx.strokeStyle = c.label
+          ctx.lineWidth = 0.75
+          ctx.beginPath()
+          ctx.moveTo(q.x, q.y)
+          ctx.lineTo(ex, ey)
+          ctx.stroke()
+        }
+        ctx.globalAlpha = 0.9
+        ctx.fillStyle = c.label
+        ctx.fillText(text, b.x, b.y + LABEL_H - 1)
+      }
     }
 
     const tick = (now: number) => {
