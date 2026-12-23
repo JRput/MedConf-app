@@ -86,7 +86,7 @@ _Not started._
 _Not started._
 
 ## 6. Map, near me and the Atlas globe
-_Not started._
+_Planned 2026-12-23: `UX_ROADMAP/ATLAS_PLAN.md` (awaiting the owner's decisions in its §9; nothing built)._
 
 ## 7. CPD goal tracker and study budget planner
 _Not started._
