@@ -325,7 +325,7 @@ def build_digests(sb, settings, today: Optional[date] = None, dry_run: bool = Fa
                 prefs[p["id"]] = p
         candidates = [uid]
     # A listed tester who never opened Settings has no preferences row (hence no token):
-    # create a minimal row (DB defaults keep every switch off and generate the token).
+    # create a minimal row (DB defaults switch the emails on, as for every user, and generate the token).
     cand = []
     for u in candidates:
         if not prefs.get(u) and u in testers:

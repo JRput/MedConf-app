@@ -286,9 +286,9 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
     auto_remind_abstract BOOLEAN NOT NULL DEFAULT TRUE,
     auto_remind_early_bird BOOLEAN NOT NULL DEFAULT TRUE,
     auto_remind_start BOOLEAN NOT NULL DEFAULT TRUE,
-    -- 20261205000003 (UX Brief C): email opt-ins (default off), unsubscribe token (UNIQUE), digest watermark
-    email_digest BOOLEAN NOT NULL DEFAULT FALSE,
-    email_reminders BOOLEAN NOT NULL DEFAULT FALSE,
+    -- 20261205000003 (UX Brief C) + 20261223000002: emails, on by default since 2026-12-23; unsubscribe token (UNIQUE), digest watermark
+    email_digest BOOLEAN NOT NULL DEFAULT TRUE,
+    email_reminders BOOLEAN NOT NULL DEFAULT TRUE,
     email_token UUID NOT NULL DEFAULT gen_random_uuid() CONSTRAINT notification_preferences_email_token_key UNIQUE,
     digest_last_sent_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
