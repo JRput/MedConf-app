@@ -51,7 +51,9 @@ Baseline: HEAD after this commit; branch left main at `c2e3487`; main has since 
 
 | id | tier | status | write set | evidence |
 |---|---|---|---|---|
-| A8-A acceptance / correctness / design | opus | dispatched | report only | scratch rv-a8/A.md |
-| A8-B security / privacy | opus (hq-security-reviewer) | dispatched | report only | scratch rv-a8/B.md |
+| A8-A acceptance / correctness / design | opus | FAIL: 3 HIGH (H1 Atlas card prefetch leaks area; H2 signed-in popup/panel/consent/search animate on keyboard; H3 western Europe pins overlap at 1440 — COUNTRY_CLUSTER_MAX_ZOOM 2), 4 MEDIUM (M1 pin sum vs total 22 % gap, note hidden on phones — owner call; M2 region lost on round trip; M3 month not carried to directory links + unplaced link opens whole list; M4 reload on every in-app entry), 6 LOW. Acceptance: 3,1 not met; 2,9,10 partly; 4–8 met. Foreman spot-checked H1–H3, M1, M4 in code: confirmed | report only | scratch rv-a8/A.md |
+| A8-B security / privacy | opus (hq-security-reviewer) | FAIL: 1 HIGH (= A8-A H1), 1 MEDIUM (atlas_preview/atlas_data callable directly, uncached), 4 LOW (geo_norm grant + search_path, atlas_unplaced_cities granted to all signed-in, search_path pg_temp, fetch timeout) | report only | scratch rv-a8/B.md |
+
+Status: HIGH findings reported to the owner; fix wave F-A8 waits for the go.
 
 ## Lessons Captured
