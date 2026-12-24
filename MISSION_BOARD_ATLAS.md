@@ -29,7 +29,8 @@ Writers now: 2 Agent (T1, T2 in parallel; disjoint write sets).
 | id | tier | status | write set | evidence |
 |---|---|---|---|---|
 | P2-DB atlas_preview() | foreman (DB) | DONE `b8fdc5f` (APPLIED 2026-12-24) | supabase/migrations/20261224000000_atlas_preview(.sql, _rollback.sql), supabase_schema.sql | dry run as anon: placed 1,192 / online 595 / unplaced 92 / 333 places / pin total 1,453 / 52 countries = signed-in Atlas default exactly; keys city,country,lat,lon,n only; 28 KB; anon atlas_data still 42501 |
-| ATLAS-P2-T1 teaser + entry points | opus | dispatched | see ticket | |
-| ATLAS-P2-T2 directory Map + Nearest + Atlas List | opus | dispatched | see ticket | |
+| ATLAS-P2-T1 teaser + entry points | opus | DONE_WITH_CONCERNS (skill quotes grep-verified) | see ticket | tsc 0, vitest 2218, eslint 0 errors; leak check 0 event names in teaser HTML, /api/atlas 401; shots scratch p2t1-copy/shots |
+| ATLAS-P2-T2 directory Map + Nearest + Atlas List | opus | DONE_WITH_CONCERNS `f46ee58` (skill quotes grep-verified) | see ticket | tsc 0, vitest 2218 pass, eslint 0 errors; headers checked on scratch :3012 |
+| SEC-1 (security bot, MEDIUM) | — | queued for the P2 fix wave | NearestResults/ResultsList row links | Next Link prefetch of the Nearest rows would request /conferences/<id> of the visitor's nearest events (location inference): prefetch off for Nearest rows + guard test |
 
 ## Lessons Captured
