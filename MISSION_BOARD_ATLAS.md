@@ -61,7 +61,8 @@ Writers now: 1 Agent (F-A8) + foreman DB ticket (disjoint: supabase/** only; Lev
 |---|---|---|---|---|
 | UK towns list (for L3) | foreman | DONE | medconf-website/src/lib/atlas/uk-towns.json | read-only export from geo_places: 1,924 GB towns ≥ 5,000 people, 55 KB |
 | F-A8-DB2 UTC pin (automated security review of d7a16ad: caller time zone moved current_date → forced rebuilds / other-day copy) | foreman | DONE (APPLIED 2026-12-24) | supabase/migrations/20261224000002_atlas_cache_utc(.sql, _rollback.sql), supabase_schema.sql | dry run: before, Pacific/Kiritimati built generated=2026-12-25; after, every zone gets 2026-12-24 |
-| F-A8 frontend fixes (H1–H3, M1–M4, L1–L6, sec L4) | opus | dispatched | see ticket | |
+| F-A8 frontend fixes (H1–H3, M1–M4, L1–L6, sec L4) | opus | DONE_WITH_CONCERNS `d56f30c` (skill quotes grep-verified) | see ticket | tsc 0, vitest 2318 pass, eslint 0 errors; scratch build: /api/atlas 401, towns in own chunk; shots scratch fa8-copy/shots (1440 shows western Europe merged). Concerns: signed-in not browser-checked; 568-px-tall phones controls column vs top bar; /conferences carries the tiny towns loader via AtlasNearMe import |
+| R-F-A8 blind re-review | opus | dispatched | report only | scratch rv-a8/R2.md |
 | F-A8-DB snapshot cache + grants (sec MEDIUM, L1–L3) | foreman | DONE (APPLIED 2026-12-24) | supabase/migrations/20261224000001_atlas_hardening(.sql, _rollback.sql), supabase_schema.sql | dry run (rolled back): atlas_data as authenticated and atlas_preview as anon byte-identical before/after; cached data 1.8 s → 0.16 s, preview 0.4 s → 0.03 s; stale rebuild under lock equal; anon refused atlas_data/cache_get/live builders/atlas_cache/geo_norm; authenticated refused cache_get/data_live/atlas_cache/atlas_unplaced_cities; undo script restores both outputs exactly. Live: anon read-write + read-only (GET path) both return 1,202/603/93/334 places; cache rows data 1.9 MB, preview 28 KB |
 
 ## Lessons Captured
