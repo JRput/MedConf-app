@@ -35,4 +35,12 @@ Writers now: 2 Agent (T1, T2 in parallel; disjoint write sets).
 | R-P2 blind review | opus | PASS_WITH_NOTES (0 CRITICAL/HIGH; M1 cache, M2 teaser keyboard route, M3 course row date; L1–L9) | none | scratch rv-p2/REPORT.md |
 | F-ATLAS-P2 fix wave | opus | DONE (items 2–12) + foreman applied the worker's domain patch for SEC-1 (EventRow/EventCardCompact opt-in privateLink; write set widened by the foreman, Level 2: in scope of the SEC-1 fix, default path unchanged) | see ticket + src/components/domain/EventRow.tsx, EventCardCompact.tsx | tsc 0, vitest 2245 pass, eslint 0 errors; teaser cached (2nd request ~10 ms vs 0.5 s); keyboard Places list walked; known gaps: sold-out flag not in atlas payload (Nearest can't show Sold out), client-nav Referer floor (L9 accepted) |
 
+## Phase 3 (owner go 2026-12-24: "proceed with phase 3") — fullscreen only (Play the year removed, plan §12)
+
+Baseline: `redesign/kinetic` HEAD `754802f`, clean except untracked `UX_ROADMAP/brand/`. Writers now: 1 Agent.
+
+| id | tier | status | write set | evidence |
+|---|---|---|---|---|
+| ATLAS-P3-T1 fullscreen | sonnet | dispatched | see ticket | |
+
 ## Lessons Captured
