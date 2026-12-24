@@ -14,7 +14,9 @@ last_updated: "24 December 2026"
   - Any new data, supplier type, cookie or tracking: update this page and cookies.md in the same change and bump last_updated.
   - Still owed before launch: the operator's legal name must appear somewhere on the site (with a postal address — UK
     e-commerce rules). Once it does, add "MediCon is run by <name>" to section 1.
-  - Digest/reminder emails (opt-in, unsubscribe link) are covered since 5 Dec 2026 (UX Brief C).
+  - Digest/reminder emails: covered since 5 Dec 2026 (UX Brief C); ON by default since 23 Dec 2026 (owner decision, site in test phase). BEFORE PUBLIC
+    LAUNCH: check whether the weekly digest counts as marketing under PECR, which would need an opt-in.
+  - Welcome email (23 Dec 2026): one service email per new account, sent through the same provider; we keep no record of it.
   - Google / LinkedIn sign-in (UX Brief E §4, 14 Dec 2026): section 2 bullet + section 5 paragraph. Supabase Auth keeps the
     provider's identity data (incl. a picture URL) in auth.users / auth.identities; the site never reads or copies it.
     No new cookie: the PKCE code-verifier cookie and mc_next are already in cookies.md. FUTURE: marketing emails, sponsored listings, ads, affiliate tracking.
@@ -41,7 +43,7 @@ MediCon runs this website and is responsible for looking after your personal inf
 - **If you choose to sign in with Google or LinkedIn:** the email address, name and account ID that Google or LinkedIn hold for you, and whether they have confirmed your email address. We use the name only to fill in the name step when you set up your profile, and you can change it there or in Settings. Google and LinkedIn also send a link to your profile picture: our sign-in system keeps it with your sign-in details, but we don't show it, copy it into your profile or use it. We never receive your Google or LinkedIn password, your contacts or connections, and we can't post anything on your behalf
 - Your name, specialty and grade, which you give us when you sign up and set up your profile. We use your name to greet you, and you can change it in Settings
 - If you choose to tell us: where you are based (a UK region, or a country outside the UK) and up to three more specialties you're interested in. Both are optional, and you can change or clear them in Settings. Site admins can read your home region, as they can already read your name and specialty
-- Whether you want the weekly digest and reminder emails (both are off unless you switch them on in Settings)
+- Whether you want the weekly digest and reminder emails (both are on by default, and you can turn either off in Settings)
 - Events you save, reminders you set, and the reminders we set automatically when you save an event (you can switch these off in Settings), and your personal calendar
 - Your CPD log: the events you record as attended or add yourself, CPD points, categories, certificate notes and the reflections you write, the month your appraisal year starts, and which "Did you attend?" prompts you dismissed. Please don't include patient information in your reflections
 - A private calendar feed link, if you choose to subscribe to your saved events in a calendar app
@@ -71,9 +73,12 @@ We don't ask for health information or any information about patients, so please
 
 We use automated tools, some powered by AI, to gather event information from organisers' websites and to check community submissions. These tools work with event details only — never your name or email address — and a person reviews every submission before it's published.
 
-- **To send you the emails you ask for** — a weekly digest of events matching your specialty, and emails for the reminders you have set *(your consent, which you give by switching emails on in Settings; you can withdraw it at any time in Settings or with the unsubscribe link in every email)*
+- **To email you reminders** — before the deadlines and start dates of events you've saved or set a reminder for *(to provide the service)*
+- **To send you a weekly digest** — a Monday email with new events matching your specialty and dates coming up *(our legitimate interest in telling you about events that are relevant to you)*
 
-Emails are off unless you switch them on. We don't send marketing emails, and we'll ask first if that ever changes.
+- **To welcome you** — one email when you create your account, explaining how to use MediCon *(to provide the service)*
+
+The weekly digest and reminder emails are on by default. You can turn either off at any time in Settings, or with the unsubscribe link in every one of these emails. We don't send adverts or emails on behalf of other organisations, and we'll ask first if that ever changes.
 
 ## 4. Who can see your information
 
@@ -85,9 +90,9 @@ Your calendar feed link is a secret link. Anyone who has it can see the events i
 
 We don't sell your personal information.
 
-We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails, sending the weekly digest and reminder emails you opt into, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
+We use a small number of trusted service providers to run MediCon — for website hosting, our database and sign-in system, sending account emails and the welcome email, sending the weekly digest and reminder emails, analytics (Google Analytics, only if you accept) and AI tools that check event details. They only use your information to provide their service to us.
 
-For the digest and reminder emails, an email service provider receives your email address and the event details in the email so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
+For the welcome, digest and reminder emails, an email service provider receives your email address and what the email says (your first name, if we have it, or event details) so that it can deliver it. It acts for us under a data processing agreement and does not use your information for its own purposes.
 
 The Atlas map is drawn from OpenStreetMap data served by OpenFreeMap (see section 2). The positions of towns come from GeoNames, shared under the Creative Commons Attribution 4.0 licence; we keep that list in our own database, so GeoNames receives nothing about you.
 
@@ -104,7 +109,7 @@ We use a few essential cookies to keep you signed in, and Google Analytics cooki
 - **Your account and everything in it** — including your CPD log and calendar feed link, until you delete your account, which you can do at any time in Settings. Download your CPD log first if you want to keep a copy
 - **The societies you follow and your saved searches** — until you unfollow or delete them in Settings, or delete your account (they are deleted with it)
 - **Contributions that have been published** — the event information stays on MediCon, but it's no longer linked to you once you delete your account
-- **Records of emails we send** — we keep a record of each email (the event details, not your email address) for 12 months and then delete it
+- **Records of digest and reminder emails** — we keep a record of each one (the event details, not your email address) for 12 months and then delete it
 - **Analytics data** — automatically deleted by Google after 14 months
 - **Everything else** — only for as long as we need it, and then deleted
 
@@ -118,7 +123,7 @@ Depending on where you live, you can ask us to:
 - limit or stop how we use it
 - send your information to you in a format you can reuse
 
-You can withdraw your consent to emails at any time in Settings or with the unsubscribe link in any email, and your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
+You can stop the weekly digest and reminder emails at any time in Settings or with the unsubscribe link in any of them. You can withdraw your consent to analytics at any time using **Cookie settings**. To make a request, just email hellomedicon@gmail.com.
 
 ## 9. Complaints
 

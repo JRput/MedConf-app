@@ -224,27 +224,27 @@ otp_expiry = 3600
 
 # Customize email template
 [auth.email.template.confirmation]
-subject = "Confirm your MedConf account"
+subject = "Confirm your MediCon account"
 content_path = "./supabase/templates/confirm_signup.html"
 
 [auth.email.template.recovery]
-subject = "Reset your MedConf password"
+subject = "Reset your MediCon password"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.magic_link]
-subject = "Your MedConf sign-in link"
+subject = "Your MediCon sign-in link"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.email_change]
-subject = "Confirm your new email for MedConf"
+subject = "Confirm your new email for MediCon"
 content_path = "./supabase/templates/email_change.html"
 
 [auth.email.template.reauthentication]
-subject = "Your MedConf verification code"
+subject = "Your MediCon verification code"
 content_path = "./supabase/templates/reauthentication.html"
 
 [auth.email.template.invite]
-subject = "You're invited to MedConf"
+subject = "You're invited to MediCon"
 content_path = "./supabase/templates/invite.html"
 
 # Uncomment to customize notification email template

@@ -27,9 +27,9 @@ describe('emailSwitchState', () => {
 })
 
 describe('emailPrefsFromRow', () => {
-  it('is off for a missing row or null columns', () => {
-    expect(emailPrefsFromRow(null)).toEqual({ email_digest: false, email_reminders: false })
-    expect(emailPrefsFromRow({ email_digest: null })).toEqual({ email_digest: false, email_reminders: false })
+  it('is on unless a column is explicitly false', () => {
+    expect(emailPrefsFromRow(null)).toEqual({ email_digest: true, email_reminders: true })
+    expect(emailPrefsFromRow({ email_digest: null })).toEqual({ email_digest: true, email_reminders: true })
     expect(emailPrefsFromRow({ email_digest: true, email_reminders: false })).toEqual({ email_digest: true, email_reminders: false })
   })
 })

@@ -1,6 +1,7 @@
 """email_templates: banner/[TEST] only in test mode, footer + one-click URL, escaping, text twin, no tracking."""
 import re
 from datetime import date
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -40,7 +41,7 @@ def test_banner_and_test_prefix_only_in_test_mode(cfg):
     cfg("test")
     s, h, t = et.render_digest(dctx())
     assert s.startswith("[TEST] ")
-    assert "Test email from MedConf — sent from a Mediguide address while MedConf has no domain of its own" in h
+    assert "Test email from MediCon." in h
     assert et.TEST_BANNER in t
     s, h, t = et.render_reminder({"token": TOKEN, "title": "T", "body": "B", "conference_id": 3})
     assert s == "[TEST] T" and et.TEST_BANNER in h
@@ -55,7 +56,7 @@ def test_footer_links_and_one_click_url(cfg):
     u = et.unsubscribe_urls("https://medconf.example", TOKEN, "reminders")
     assert u["post"] == f"https://medconf.example/api/email/unsubscribe?t={TOKEN}&k=reminders"
     _, h2, t2 = et.render_reminder({"token": TOKEN, "title": "T", "body": "B", "conference_id": 3})
-    assert f"/email/unsubscribe?t={TOKEN}&amp;k=reminders" in h2 and "Manage email settings" in h2 and "k=reminders" in t2
+    assert f"/email/unsubscribe?t={TOKEN}&amp;k=reminders" in h2 and "Want to stop these emails?" in h2 and "https://medconf.example/settings" in h2 and "Want to stop these emails?" in t2 and "k=reminders" in t2
 
 
 def test_escaping_of_scraped_strings(cfg):
@@ -73,12 +74,14 @@ def test_plain_text_twin_and_event_links(cfg):
     assert "and 11 more: https://medconf.example/conferences?sort=newest&specialty=oncology" in t
     assert "Abstract deadline: 10 Dec 2026" in t and "Early-bird price ends: 12 Dec 2026" in t
     assert "<" not in re.sub(r"<b>|</b>", "", t.replace("ESMO <b>2027</b>", "ESMO"))
-    assert s == "Your MedConf digest: 12 new Oncology events, 2 deadlines, 1 starting soon"
+    assert s == "Your MediCon digest: 12 new Oncology events, 2 deadlines, 1 starting soon"
 
 
 def test_no_tracking_and_dark_mode_support(cfg):
     for h in (et.render_digest(dctx())[1], et.render_reminder({"token": TOKEN, "title": "T", "body": "", "conference_id": 1})[1]):
-        assert "<img" not in h.lower() and "background-image" not in h and "url(" not in h
+        imgs = re.findall(r'<img src="([^"]+)"', h)   # the header picture only, never a tracking pixel
+        assert len(imgs) == h.lower().count("<img") == 1 and "?" not in imgs[0] and imgs[0].startswith(et.ASSETS)
+        assert re.findall(r"url\(([^)]+)\)", h) == [et.ASSETS + "/inter-latin.woff2"]
         assert 'name="color-scheme" content="light dark"' in h and "prefers-color-scheme: dark" in h
         assert 'width="600"' in h
         hrefs = re.findall(r'href="([^"]+)"', h)
@@ -108,9 +111,33 @@ def test_more_links_and_subject_use_full_totals(cfg):
     dl = [{"id": i, "name": f"E{i}", "kind": "abstract", "date": date(2026, 12, 10)} for i in range(1, 11)]
     st = [{"id": 50 + i, "name": f"S{i}", "date": date(2026, 12, 20), "city": None} for i in range(1, 11)]
     s, h, t = et.render_digest({"token": TOKEN, "deadlines": dl, "deadlines_total": 26, "starting": st, "starting_total": 13})
-    assert s == "Your MedConf digest: 26 deadlines, 13 starting soon"
+    assert s == "Your MediCon digest: 26 deadlines, 13 starting soon"
     assert "and 16 more deadlines: https://medconf.example/conferences?sort=deadline" in t
     assert "and 3 more saved events: https://medconf.example/saved" in t
     assert "and 16 more deadlines" in h and 'sort=deadline' in h
     s2, h2, t2 = et.render_digest({"token": TOKEN, "deadlines": dl, "starting": []})
-    assert "more deadlines" not in t2 and s2 == "Your MedConf digest: 10 deadlines"
+    assert "more deadlines" not in t2 and s2 == "Your MediCon digest: 10 deadlines"
+
+
+@pytest.mark.parametrize("rtype,header", [("abstract_deadline", "abstract"), ("registration_deadline", "early-bird"),
+                                          ("conference_start", "start"), (None, "reminder")])
+def test_each_reminder_type_has_its_own_header(cfg, rtype, header):
+    _, h, t = et.render_reminder({"token": TOKEN, "title": "T", "body": "B", "conference_id": 3, "reminder_type": rtype})
+    assert f"/{header}-header.png" in h and et.HEADERS[header].split()[0] in h.replace("&#x27;", "'")
+    assert "Hello," in t and "The MediCon team" in t and "MedConf" not in h + t
+
+
+def test_every_header_picture_exists():
+    pics = Path(__file__).parent.parent / "medconf-website/public/brand/email"
+    assert all((pics / f"{n}-header.png").is_file() for n in et.HEADERS)
+
+
+def test_reminder_detail_line(cfg):
+    def r(rtype, body):
+        return et.render_reminder({"token": TOKEN, "title": "T", "body": body, "conference_id": 3,
+                                   "reminder_type": rtype, "target_date": date(2027, 1, 18)})[2]
+    assert "\n18 Jan 2027 \u00b7 from \u00a3295\n" in r("registration_deadline", "18 Jan 2027 \u2014 from 295 GBP (early-bird)")
+    assert "\n18 Jan 2027 \u00b7 from 295 CHF\n" in r("registration_deadline", "18 Jan 2027 \u2014 from 295 CHF (early-bird)")
+    assert "\n18 Jan 2027 \u00b7 London\n" in r("conference_start", "London")
+    assert "\n18 Jan 2027\n" in r("conference_start", "")
+    assert "\nLondon (date changed to 18 Jan 2027)\n" in r("conference_start", "London (date changed to 18 Jan 2027)")

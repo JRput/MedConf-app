@@ -204,7 +204,7 @@ def test_c2_c3_tester_delivers_nontester_would_send_no_address(wire, capsys):
     assert db.upserts[0][1]["subject"].startswith("[TEST] ") and db.upserts[0][1]["mode"] == "test"
     assert et.TEST_BANNER in db.upserts[0][1]["payload"]["html"]
     assert "would send: digest for user u1\u2026" in out
-    assert "Your MedConf digest" not in out and "Fresh Onc" not in out        # no subject, no event title
+    assert "Your MediCon digest" not in out and "Fresh Onc" not in out        # no subject, no event title
     assert "@" not in out and "example.com" not in out.lower()
 
 
@@ -252,7 +252,7 @@ def test_log_lines_hold_short_ids_only(wire, capsys):
     run(db, s, dry_run=True)
     out = capsys.readouterr().out
     assert "5f3c9a1e\u2026" in out and "7777-4b1a" not in out
-    assert "Fresh Onc" not in out and "Your MedConf digest" not in out
+    assert "Fresh Onc" not in out and "Your MediCon digest" not in out
 
 
 UID2 = "22222222-2222-4222-8222-222222222222"
@@ -369,6 +369,6 @@ def test_digest_email_has_more_links_and_full_subject_counts(wire):
     db = basic_db(conferences=[conf(i, f"Onc {i:02d}", created="2026-01-01T00:00:00+00:00", abstract_deadline=f"2026-12-{8 + i % 12:02d}") for i in range(1, 23)])
     run(db, s)
     row = db.upserts[0][1]
-    assert row["subject"] == "Your MedConf digest: 22 deadlines"
+    assert row["subject"] == "Your MediCon digest: 22 deadlines"
     assert "and 12 more deadlines" in row["payload"]["html"]
     assert "and 12 more deadlines: https://medconf.example/conferences?sort=deadline" in row["payload"]["text"]

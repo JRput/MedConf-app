@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
   // and push a new build.
   env: {
     NEXT_PUBLIC_AUTH_LINKEDIN: process.env.NEXT_PUBLIC_AUTH_LINKEDIN ?? "on",
+    // Reminder and digest emails are live since 2026-12-23 (lib/email/status.ts): everyone can switch them on in Settings.
+    // To lock the switches again, set the variable to "coming_soon" in Vercel and push a new build.
+    NEXT_PUBLIC_EMAIL_STATUS: process.env.NEXT_PUBLIC_EMAIL_STATUS ?? "live",
   },
   // maplibre-gl (the Atlas map engine) would otherwise copy its whole dist folder (~5 MB) into the build: see
   // src/components/atlas/maplibre-build-loader.cjs. Only the minified worker is emitted.

@@ -72,7 +72,7 @@ function OnboardingWizard() {
   const [home, setHome] = useState<HomePlace>(NO_HOME)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
-  const [wantsDigest, setWantsDigest] = useState(false)
+  const [wantsDigest, setWantsDigest] = useState(true)
   const emailsLive = emailStatus() === 'live'
   const [loadingProfile, setLoadingProfile] = useState(true)
 
@@ -183,8 +183,11 @@ function OnboardingWizard() {
         const homeResult = await saveHomePlace(supabase, user.id, home)
         if (homeResult.error !== null) console.warn('[onboarding] home region not saved')
       }
-      // Optional, unticked by default, only offered once emails are live. Best effort.
-      if (emailsLive && wantsDigest) await saveEmailPref(supabase, user.id, 'email_digest', true)
+      // Both emails are on by default in the database; a box unticked here must switch the digest off.
+      if (emailsLive && !wantsDigest) {
+        const { ok } = await saveEmailPref(supabase, user.id, 'email_digest', false)
+        if (!ok) console.warn('[onboarding] digest opt-out not saved')
+      }
 
       // Hard navigation: the client router cache may hold a /dashboard prefetch
       // from before the profile was complete, which replays the bounce back here.
@@ -295,7 +298,7 @@ function OnboardingWizard() {
                   />
                   <span>
                     Send me a weekly digest
-                    <span className="block text-fg-muted">Events matching your specialty, on Mondays. Unsubscribe any time.</span>
+                    <span className="block text-fg-muted">Events matching your specialty, on Mondays. We&apos;ll also email you reminders for events you save. You can turn either off any time in Settings.</span>
                   </span>
                 </label>
               )}

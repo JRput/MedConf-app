@@ -27,7 +27,7 @@ export function EmailToggles({
           Email
         </p>
         <p className="type-small text-fg-muted">
-          Off unless you switch it on. Every email has an unsubscribe link.
+          On by default. You can turn these off here any time, or with the unsubscribe link in every email.
         </p>
       </div>
       <ul className="space-y-2.5">

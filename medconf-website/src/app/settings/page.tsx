@@ -323,8 +323,7 @@ export default function SettingsPage() {
                 />
                 <Separator />
                 <p className="type-small text-fg-muted">
-                  In-app notifications for saved-event reminders and new-event alerts are on by default — see the bell icon. Emails are
-                  off unless you switch them on above.
+                  In-app notifications for saved-event reminders and new-event alerts are on by default — see the bell icon.
                 </p>
               </div>
             </AccountSection>

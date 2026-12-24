@@ -38,6 +38,7 @@ import httpx
 from dotenv import load_dotenv
 
 import email_config as ec
+from email_templates import CONTACT_EMAIL
 
 RESEND_URL = "https://api.resend.com/emails"
 HTTP_TIMEOUT = 20.0
@@ -157,6 +158,7 @@ def send_via_resend(client: httpx.Client, api_key: str, sender: str, to_addr: st
     body = {
         "from": sender,
         "to": [to_addr],
+        "reply_to": CONTACT_EMAIL,  # the sender address has no inbox
         "subject": row["subject"],
         "html": html,
         "text": text or "",
