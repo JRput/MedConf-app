@@ -41,6 +41,8 @@ Baseline: `redesign/kinetic` HEAD `754802f`, clean except untracked `UX_ROADMAP/
 
 | id | tier | status | write set | evidence |
 |---|---|---|---|---|
-| ATLAS-P3-T1 fullscreen | sonnet | dispatched | see ticket | |
+| ATLAS-P3-T1 fullscreen | sonnet | DONE `f17ad47` (skill quotes grep-verified) | see ticket | tsc 0, vitest 2261, eslint 0 errors; headless Chromium entered + left full screen; shots scratch p3t1-*.png |
+| R-P3 blind review | opus | PASS_WITH_NOTES (M1 pending request after unmount; L1 toolbar shift after hydration — accepted, follows rule 3; L2 label + aria-pressed; L3 teaser layer names; L4 test gaps; L5 shot folder) DESIGN REVIEW: PASS_WITH_NOTES | none | scratch rv-p3/REPORT.md |
+| F-ATLAS-P3 fixes (foreman, small) | foreman | DONE `423dd8d` (M1, L2, L3, L4) | fullscreen.ts, AtlasControls, AtlasTeaser, 3 tests | vitest 2262 pass, tsc 0, eslint 0 errors |
 
 ## Lessons Captured
