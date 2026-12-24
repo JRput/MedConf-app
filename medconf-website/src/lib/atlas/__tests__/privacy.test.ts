@@ -1,5 +1,6 @@
 // Near me privacy guards: the location is asked for only after a tap, kept coarse, never stored, never in the URL.
-// Also: the Permissions-Policy header allows geolocation for this site only and only on /atlas (F-ATLAS finding 4).
+// Also: the Permissions-Policy header allows geolocation for this site only and only on /atlas (F-ATLAS finding 4) and
+// the directory list at exactly /conferences (ATLAS-P2-T2, the Nearest sort).
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -74,7 +75,12 @@ describe('Permissions-Policy (F-ATLAS finding 4)', () => {
 
   it.each([
     ['/', '()'],
-    ['/conferences', '()'],
+    // ATLAS-P2-T2: the directory list's "Nearest" sort asks for location too, at exactly /conferences
+    ['/conferences', '(self)'],
+    ['/conferences/', '(self)'],
+    ['/conferences/123', '()'],
+    ['/conferencesx', '()'],
+    ['/saved', '()'],
     ['/privacy', '()'],
     ['/api/atlas', '()'],
     ['/atlases', '()'],

@@ -16,12 +16,15 @@
 // (private, no-store). Session-gated responses are never shared-cached:
 // signed-in payloads use `private, max-age=0, must-revalidate`. The client
 // directory's same-origin fetch() sends cookies by default.
+//
+// sort=nearest (the directory's device-only distance sort) is treated exactly like sort=date here.
 
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { logGetUserError } from '@/lib/auth/gate'
 import { parseDirectoryUrl } from '@/lib/directory-url'
+import { serverDirectoryFilters } from '@/lib/directory-query'
 import { publicDirectoryError, resolveDirectory, wantsFixture } from '@/lib/directory-source'
 import { parseDirectoryView } from '@/lib/for-you'
 import { resolveForYou } from '@/lib/for-you-query'
@@ -29,7 +32,9 @@ import { fetchUserGrade } from '@/lib/user-grade'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const filters = parseDirectoryUrl(url.searchParams)
+  // sort=nearest is sorted on the visitor's device (ATLAS-P2-T2): this endpoint answers it exactly like sort=date and
+  // never receives a location (no parameter for one exists).
+  const filters = serverDirectoryFilters(parseDirectoryUrl(url.searchParams))
   const wantFacets = url.searchParams.get('facets') === '1'
   const fixture = wantsFixture(url.searchParams)
   // "For you" (UX Brief E §1) only on an explicit view=foryou; anything else is the All directory, unchanged.

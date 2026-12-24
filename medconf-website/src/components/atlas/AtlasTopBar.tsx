@@ -5,10 +5,12 @@
 // (multi-select with search, largest first; picking frames the map), Abstracts open, More filters (the directory's
 // own filter panel) and "Search a city or event". Filters apply instantly and the camera stays where it is.
 // Phones (as the approved mockup): row 1 back · logo · search · More filters; row 2 Specialty · Country · Abstracts.
+// "List" (ATLAS-P2-T2, the partner of the directory's "Map" button) sits after the search from 640 px up and opens the
+// directory list with the same filters (no month, city, event or camera); on phones the back arrow is that link.
 
 import * as React from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Check, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, List, SlidersHorizontal } from 'lucide-react'
 import { Logo } from '@/components/brand/Logo'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
@@ -116,6 +118,10 @@ export function AtlasTopBar({
       </div>
 
       <div className="order-2 min-w-0 flex-1 sm:ml-auto sm:max-w-[330px] sm:flex-[0_1_330px]">{search}</div>
+      <Link href={directoryHref} className={cn(control, 'order-3 shrink-0 max-sm:hidden')}>
+        <List className="size-4" aria-hidden />
+        List
+      </Link>
     </header>
   )
 }

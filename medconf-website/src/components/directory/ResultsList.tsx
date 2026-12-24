@@ -61,6 +61,7 @@ export function ResultsList({
   emptyHint,
   openId = null,
   onOpenChange,
+  rowNote,
 }: {
   rows: DirectoryEvent[]
   loading: boolean
@@ -82,6 +83,11 @@ export function ResultsList({
    */
   openId?: number | null
   onOpenChange?: (id: number | null) => void
+  /**
+   * A line above each row (the Nearest sort's "About 40 miles away", ATLAS-P2-T2), in the row's own meta style and
+   * aligned with the title. Absent = the rows render exactly as before.
+   */
+  rowNote?: (event: DirectoryEvent) => React.ReactNode
 }) {
   // How the last toggle was asked for: from the keyboard (or with reduced motion on) every row moves instantly,
   // including the one that closes because another opened.
@@ -194,28 +200,49 @@ export function ResultsList({
       className={cn('@container transition-opacity duration-150 ease-out', loading ? 'opacity-50' : 'opacity-100')}
     >
       <div className="hidden overflow-hidden rounded-lg border border-border bg-surface @row-sm:block">
-        {rows.map((event) => (
-          <EventRow
-            key={event.id}
-            event={event}
-            saved={savedIds.has(event.id)}
-            societyCount={event.society ? facets?.society[event.society] : undefined}
-            onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
-            expandable={expandableFor(event)}
-          />
-        ))}
+        {rows.map((event) => {
+          const row = (
+            <EventRow
+              key={event.id}
+              event={event}
+              saved={savedIds.has(event.id)}
+              societyCount={event.society ? facets?.society[event.society] : undefined}
+              onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
+              expandable={expandableFor(event)}
+              // with a note the wrapper carries the divider, so the note and its row read as one item
+              className={rowNote ? 'border-b-0' : undefined}
+            />
+          )
+          if (!rowNote) return row
+          return (
+            <div key={event.id} className="border-b border-border-subtle last:border-b-0">
+              {/* aligned with the title: row padding (12 px) + date block (56 px) + gap (12 px) */}
+              <p className="-mb-2 pt-3 pr-3 pl-20 text-[0.8125rem] text-fg-muted">{rowNote(event)}</p>
+              {row}
+            </div>
+          )
+        })}
       </div>
       <div className="space-y-2.5 @row-sm:hidden">
-        {rows.map((event) => (
-          <EventCardCompact
-            key={event.id}
-            event={event}
-            saved={savedIds.has(event.id)}
-            societyCount={event.society ? facets?.society[event.society] : undefined}
-            onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
-            expandable={expandableFor(event)}
-          />
-        ))}
+        {rows.map((event) => {
+          const card = (
+            <EventCardCompact
+              key={event.id}
+              event={event}
+              saved={savedIds.has(event.id)}
+              societyCount={event.society ? facets?.society[event.society] : undefined}
+              onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
+              expandable={expandableFor(event)}
+            />
+          )
+          if (!rowNote) return card
+          return (
+            <div key={event.id} className="space-y-1">
+              <p className="px-1 text-[0.8125rem] text-fg-muted">{rowNote(event)}</p>
+              {card}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

@@ -8,8 +8,10 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
-// Location is allowed (for this site only) on the Atlas, whose Near me asks for it after a tap; every other page keeps
-// it off. The two rules never both match one path: the default's pattern leaves out /atlas and anything under it.
+// Location is allowed (for this site only) on the Atlas, whose Near me asks for it after a tap, and on the directory
+// list at exactly /conferences, whose "Nearest" sort asks for it the same way (ATLAS-P2-T2); every other page keeps it
+// off (event pages under /conferences/ included). The rules never overlap on one path: the default's pattern leaves out
+// /atlas (and anything under it) and the bare /conferences path, and each of those has its own rule.
 const permissions = (geolocation: "()" | "(self)") => ({
   key: "Permissions-Policy",
   value: `camera=(), microphone=(), geolocation=${geolocation}`,
@@ -30,8 +32,9 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: "/((?!atlas(?:/|$)).*)", headers: [...securityHeaders, permissions("()")] },
+      { source: "/((?!atlas(?:/|$))(?!conferences/?$).*)", headers: [...securityHeaders, permissions("()")] },
       { source: "/atlas/:path*", headers: [...securityHeaders, permissions("(self)")] },
+      { source: "/conferences", headers: [...securityHeaders, permissions("(self)")] },
     ];
   },
 };

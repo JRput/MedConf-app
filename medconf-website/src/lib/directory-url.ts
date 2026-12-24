@@ -17,7 +17,8 @@ const FORMATS: DirectoryFormat[] = ['in_person', 'online', 'hybrid']
 const TYPES: DirectoryType[] = ['conference', 'course', 'workshop', 'degree']
 const PRESETS: DatePreset[] = ['this-month', 'next-3-months', 'this-year']
 const PRICES: PriceFilter[] = ['free', 'under-100', '100-300', '300-500', 'over-500', 'any']
-const SORTS: DirectorySort[] = ['date', 'newest', 'price', 'relevance', 'deadline']
+// 'nearest' is a device-only sort (ATLAS-P2-T2): kept in the URL for the list, mapped to 'date' by every server reader.
+const SORTS: DirectorySort[] = ['date', 'newest', 'price', 'relevance', 'deadline', 'nearest']
 const SCOPES: ScopeFilter[] = ['uk', 'international', 'online']
 
 function isOneOf<T extends string>(value: string, allowed: readonly T[]): value is T {

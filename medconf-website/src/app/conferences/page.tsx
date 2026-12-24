@@ -14,6 +14,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { loginHrefFor, logGetUserError } from '@/lib/auth/gate'
 import { parseDirectoryUrl } from '@/lib/directory-url'
+import { serverDirectoryFilters } from '@/lib/directory-query'
 import { resolveDirectory, wantsFixture } from '@/lib/directory-source'
 import { parseDirectoryView } from '@/lib/for-you'
 import { resolveForYou } from '@/lib/for-you-query'
@@ -38,7 +39,10 @@ export default async function ConferencesPage({
     urlParams.set(key, Array.isArray(value) ? value.join(',') : value)
   }
 
-  const filters = parseDirectoryUrl(urlParams)
+  // The URL's own filters go to the client (sort=nearest included: the list sorts by distance on the device); every
+  // server read uses `filters`, where sort=nearest is exactly sort=date (ATLAS-P2-T2: no distance, no location here).
+  const urlFilters = parseDirectoryUrl(urlParams)
+  const filters = serverDirectoryFilters(urlFilters)
   const fixture = wantsFixture(urlParams)
 
   // Session-gated directory (middleware); request cookies are forwarded so
@@ -69,14 +73,14 @@ export default async function ConferencesPage({
     }
     return result ? (
       <DirectoryClient
-        initialFilters={filters}
+        initialFilters={urlFilters}
         initialView="foryou"
         initialData={{ rows: result.page.rows, total: result.page.total, page: result.page.page, pageSize: result.page.pageSize, facets: result.facets, forYou: result.forYou }}
         fixture={fixture || result.usedFixture}
       />
     ) : (
       <DirectoryClient
-        initialFilters={filters}
+        initialFilters={urlFilters}
         initialView="foryou"
         initialData={{ rows: [], total: 0, page: 1, pageSize: filters.pageSize, facets: null, forYou: null }}
         initialError="We couldn’t load the events picked for you."
@@ -89,7 +93,7 @@ export default async function ConferencesPage({
 
   return (
     <DirectoryClient
-      initialFilters={filters}
+      initialFilters={urlFilters}
       initialData={{ rows: page.rows, total: page.total, page: page.page, pageSize: page.pageSize, facets }}
       fixture={fixture || usedFixture}
     />

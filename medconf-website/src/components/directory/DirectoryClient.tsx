@@ -1,9 +1,15 @@
 'use client'
 
 import * as React from 'react'
+import Link from 'next/link'
+import { MapIcon } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { parseDirectoryUrl, parseOpenParam, serializeDirectoryFilters, withOpenParam } from '@/lib/directory-url'
-import { countActiveFilters, sortAfterQueryChange, type DirectoryFacets, type DirectoryFilters, type DirectoryPage, type DirectorySort } from '@/lib/directory-query'
+import { countActiveFilters, serverDirectoryFilters, sortAfterQueryChange, type DirectoryFacets, type DirectoryFilters, type DirectoryPage, type DirectorySort } from '@/lib/directory-query'
+import { shouldReloadForNearest, type NearestPlace } from '@/lib/atlas/nearest'
+import { loadedDocumentUrl, policyAllowsLocation } from '@/lib/atlas/policy'
+import type { Units } from '@/lib/atlas/distance'
+import { Button } from '@/components/ui/button'
 import { useSaved } from '@/hooks/useSaved'
 import { SearchInput } from './SearchInput'
 import { QuickFilterChips } from './QuickFilterChips'
@@ -21,6 +27,9 @@ import { parseDirectoryView, withView, type DirectoryView, type ForYouSummary } 
 import { SignInPrompt } from '@/components/auth/SignInPrompt'
 import { AnimatedNumber } from '@/components/motion/AnimatedNumber'
 import type { FilterPatch } from './FilterControls'
+import { NearestResults } from './NearestResults'
+import { atlasHrefFor } from './atlas-link'
+import { forgetPlace, rememberPlace, rememberUnits, rememberedPlace, rememberedUnits } from './nearest-memory'
 
 interface DirectoryData {
   rows: DirectoryPage['rows']
@@ -38,6 +47,10 @@ interface DirectoryData {
  * indexable); every filter/sort/page change after that goes through this
  * client component, which re-fetches via /api/directory and pushes the new
  * state into the URL so links stay shareable.
+ *
+ * Sort "Nearest" (ATLAS-P2-T2) is the one exception: the list is sorted on the device (NearestResults). The URL says
+ * sort=nearest, but the request to /api/directory is built from serverDirectoryFilters (sort=date) and the place is
+ * kept in memory only (nearest-memory.ts), never in the URL, a request, storage or analytics.
  */
 /** Thrown when /api/directory answers 401 / sign_in_required. */
 class SignedOutError extends Error {}
@@ -87,13 +100,16 @@ export function DirectoryClient({
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(initialError)
   const [signedOut, setSignedOut] = React.useState(false)
-  const lastKeyRef = React.useRef(JSON.stringify([initialFilters, initialView]))
+  // The server never sorts by distance: a fetch key (and request) uses the server's filters, so switching between Date
+  // and Nearest re-uses the page already loaded (its facets and total) instead of asking again.
+  const lastKeyRef = React.useRef(JSON.stringify([serverDirectoryFilters(initialFilters), initialView]))
   const abortRef = React.useRef<AbortController | null>(null)
   // For you "Try again": the URL does not change, so a counter forces the re-fetch.
   const [retryCount, setRetryCount] = React.useState(0)
 
   React.useEffect(() => {
-    const key = JSON.stringify([filters, view])
+    const serverFilters = serverDirectoryFilters(filters)
+    const key = JSON.stringify([serverFilters, view])
     if (key === lastKeyRef.current) return
     lastKeyRef.current = key
 
@@ -105,7 +121,7 @@ export function DirectoryClient({
     setError(null)
     setSignedOut(false)
 
-    const params = withView(serializeDirectoryFilters(filters), view)
+    const params = withView(serializeDirectoryFilters(serverFilters), view)
     params.set('facets', '1')
     if (fixture) params.set('fixture', '1')
 
@@ -163,6 +179,43 @@ export function DirectoryClient({
     navigate({ ...shownFilters, page: 1 }, next)
   }
 
+  /* ------------------------------------------------------------------ Nearest (device only) */
+  // The place and the units live here and in nearest-memory.ts (module memory: survives Back from an event page, gone
+  // on reload). Nothing else ever sees them.
+  const [place, setPlaceState] = React.useState<NearestPlace | null>(() => rememberedPlace())
+  const [units, setUnitsState] = React.useState<Units>(() => rememberedUnits())
+  const [focusNearestCard, setFocusNearestCard] = React.useState(false)
+  const nearestOn = shownView !== 'foryou' && shownFilters.sort === 'nearest'
+  const nearestInUrl = view !== 'foryou' && filters.sort === 'nearest'
+
+  const setPlace = (next: NearestPlace | null) => {
+    rememberPlace(next)
+    setPlaceState(next)
+    setFocusNearestCard(next === null)
+  }
+  const setUnits = (next: Units) => {
+    rememberUnits(next)
+    setUnitsState(next)
+  }
+  function changeSort(sort: DirectorySort) {
+    if (sort === shownFilters.sort) return
+    if (sort === 'nearest') setFocusNearestCard(true)
+    else {
+      forgetPlace()
+      setPlaceState(null)
+    }
+    patch({ sort })
+  }
+
+  // A Permissions-Policy belongs to the document: arriving at /conferences by an in-app link keeps the first page's
+  // geolocation=(). While Nearest is waiting for a place, reload once if this document was not loaded at /conferences
+  // (lib/atlas/nearest.ts shouldReloadForNearest; the reloaded one was, so it never repeats). The reload keeps the
+  // address, which holds no place.
+  React.useEffect(() => {
+    if (!nearestInUrl || place) return
+    if (shouldReloadForNearest(policyAllowsLocation(), loadedDocumentUrl())) window.location.reload()
+  }, [nearestInUrl, place])
+
   function clearAll() {
     navigate({ ...shownFilters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(shownFilters, ''), page: 1 })
   }
@@ -216,7 +269,14 @@ export function DirectoryClient({
               ) : (
                 <>
                   <SaveSearchButton filters={filters} />
-                  <SortMenu value={filters.sort} hasQuery={!!filters.q.trim()} onChange={(sort: DirectorySort) => patch({ sort })} />
+                  {/* The Atlas with the same filters (sort, page and region are list-only and dropped). */}
+                  <Button asChild variant="outline" size="sm" className="h-11 sm:h-8">
+                    <Link href={atlasHrefFor(shownFilters)}>
+                      <MapIcon aria-hidden />
+                      Map
+                    </Link>
+                  </Button>
+                  <SortMenu value={shownFilters.sort} hasQuery={!!shownFilters.q.trim()} onChange={changeSort} />
                 </>
               )}
             </div>
@@ -231,6 +291,23 @@ export function DirectoryClient({
             />
           ) : forYouEmpty ? (
             <ForYouEmpty />
+          ) : nearestOn ? (
+            <NearestResults
+              filters={shownFilters}
+              place={place}
+              units={units}
+              focusCard={focusNearestCard}
+              savedIds={savedIds}
+              facets={data.facets}
+              onToggleSave={(id) => toggleSave(id)}
+              onPlace={setPlace}
+              onUnits={setUnits}
+              onBackToDate={() => changeSort('date')}
+              onPage={(page) => patch({ page })}
+              onClearAll={clearAll}
+              onBroadenDate={() => patch({ datePreset: null, dateFrom: null, dateTo: null })}
+              onSignedOut={() => setSignedOut(true)}
+            />
           ) : (
           <ResultsList
             rows={data.rows}
@@ -255,7 +332,7 @@ export function DirectoryClient({
           />
           )}
 
-          {!forYouEmpty && (
+          {!forYouEmpty && !nearestOn && (
             <div className="mt-6">
               <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={(page) => patch({ page })} />
             </div>

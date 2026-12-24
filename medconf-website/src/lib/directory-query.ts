@@ -33,7 +33,27 @@ export type DirectoryType = 'conference' | 'course' | 'workshop' | 'degree'
 export type DatePreset = 'this-month' | 'next-3-months' | 'this-year'
 /** GBP price bands (UX Brief A section 5); see ./price-bands.ts. 'any' = no price filter. */
 export type PriceFilter = 'free' | 'under-100' | '100-300' | '300-500' | 'over-500' | 'any'
-export type DirectorySort = 'date' | 'newest' | 'price' | 'relevance' | 'deadline'
+/**
+ * 'nearest' (ATLAS-P2-T2) is sorted on the visitor's device only (components/directory/NearestResults.tsx over
+ * lib/atlas/nearest.ts): the server never sorts by distance and never receives a location. Every server reader treats
+ * it exactly like 'date' (serverDirectoryFilters below).
+ */
+export type DirectorySort = 'date' | 'newest' | 'price' | 'relevance' | 'deadline' | 'nearest'
+/** The sorts the database can do. */
+export type ServerDirectorySort = Exclude<DirectorySort, 'nearest'>
+
+/** The sort a server query uses: 'nearest' is a device-only sort, so the server answers it with the date order. */
+export function serverSortFor(sort: DirectorySort): ServerDirectorySort {
+  return sort === 'nearest' ? 'date' : sort
+}
+
+/**
+ * The filters a server reader (/api/directory, the /conferences server page, queryDirectory) works with: identical
+ * except that 'nearest' becomes 'date'. No distance, place or coordinate exists in DirectoryFilters at all.
+ */
+export function serverDirectoryFilters<T extends { sort: DirectorySort }>(f: T): T & { sort: ServerDirectorySort } {
+  return { ...f, sort: serverSortFor(f.sort) }
+}
 /** Place scope (UX Brief A section 4.6), matches directory_events.place_scope. */
 export type ScopeFilter = 'uk' | 'international' | 'online'
 
@@ -199,7 +219,8 @@ export async function queryDirectory(
   supabase: SupabaseClient,
   filters: Partial<DirectoryFilters> = {}
 ): Promise<DirectoryPage> {
-  const f: DirectoryFilters = { ...DEFAULT_FILTERS, ...filters }
+  // 'nearest' is sorted on the device only: here it is the date order (defence in depth; the callers already map it).
+  const f = serverDirectoryFilters<DirectoryFilters>({ ...DEFAULT_FILTERS, ...filters })
   const rawSpecialty = expandSpecialtyFilter(f.specialty)
 
   const pageSize = f.pageSize > 0 ? f.pageSize : DEFAULT_FILTERS.pageSize
@@ -207,7 +228,7 @@ export async function queryDirectory(
   const start = (page - 1) * pageSize
 
   // Relevance needs a search term; without one it is just the date sort.
-  const sort: DirectorySort = f.sort === 'relevance' && !f.q.trim() ? 'date' : f.sort
+  const sort: ServerDirectorySort = f.sort === 'relevance' && !f.q.trim() ? 'date' : f.sort
 
   if (sort === 'relevance') {
     const ranked = await queryRelevance(supabase, f, rawSpecialty, page, pageSize)
