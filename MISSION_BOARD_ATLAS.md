@@ -32,5 +32,7 @@ Writers now: 2 Agent (T1, T2 in parallel; disjoint write sets).
 | ATLAS-P2-T1 teaser + entry points | opus | DONE_WITH_CONCERNS (skill quotes grep-verified) | see ticket | tsc 0, vitest 2218, eslint 0 errors; leak check 0 event names in teaser HTML, /api/atlas 401; shots scratch p2t1-copy/shots |
 | ATLAS-P2-T2 directory Map + Nearest + Atlas List | opus | DONE_WITH_CONCERNS `f46ee58` (skill quotes grep-verified) | see ticket | tsc 0, vitest 2218 pass, eslint 0 errors; headers checked on scratch :3012 |
 | SEC-1 (security bot, MEDIUM) | — | queued for the P2 fix wave | NearestResults/ResultsList row links | Next Link prefetch of the Nearest rows would request /conferences/<id> of the visitor's nearest events (location inference): prefetch off for Nearest rows + guard test |
+| R-P2 blind review | opus | PASS_WITH_NOTES (0 CRITICAL/HIGH; M1 cache, M2 teaser keyboard route, M3 course row date; L1–L9) | none | scratch rv-p2/REPORT.md |
+| F-ATLAS-P2 fix wave | opus | dispatched | see ticket | |
 
 ## Lessons Captured
