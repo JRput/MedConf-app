@@ -18,6 +18,8 @@ import { AtlasTeaserCard } from '@/components/atlas/AtlasTeaserCard'
 import { AtlasTeaserPlaces } from '@/components/atlas/AtlasTeaserPlaces'
 import { AtlasTeaserTopBar, AtlasTeaserTotals, AtlasTeaserUnavailable } from '@/components/atlas/AtlasTeaserParts'
 import { teaserData, teaserPlaceList, teaserPlacements, teaserTotals, type AtlasPreview } from '@/lib/atlas/teaser'
+import { topLayer } from '@/lib/atlas/layers'
+import { useAtlasFullscreen } from '@/lib/atlas/fullscreen'
 import type { AtlasCamera, AtlasCityRef } from '@/lib/atlas/url'
 import type { Placements } from '@/lib/atlas/group'
 import type { Padding } from '@/lib/atlas/camera'
@@ -170,17 +172,23 @@ export function AtlasTeaser({
   }, [handle, placements, initialCity, initialCamera, openCity])
 
   // Escape closes the top-most layer at once (a keyboard action never animates): the card, then the Places list.
+  const fullscreen = useAtlasFullscreen()
+  const fsActive = fullscreen.active
+  const fsExit = fullscreen.exit
   React.useEffect(() => {
-    if (!cardKey && !placesOpen) return
+    if (!cardKey && !placesOpen && !fsActive) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
+      const layer = topLayer({ popup: !!cardKey, near: placesOpen, fullscreen: fsActive })
+      if (!layer) return
       e.preventDefault()
-      if (cardKey) closeCard(true)
-      else closePlaces(true)
+      if (layer === 'popup') closeCard(true)
+      else if (layer === 'near') closePlaces(true)
+      else fsExit()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [cardKey, placesOpen, closeCard, closePlaces])
+  }, [cardKey, placesOpen, fsActive, fsExit, closeCard, closePlaces])
 
   /* ------------------------------------------------------------------ controls */
   const resetView = () => {
@@ -248,6 +256,9 @@ export function AtlasTeaser({
             onZoomOut={() => handle?.zoomOut()}
             onReset={resetView}
             onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            fullscreenSupported={fullscreen.supported}
+            fullscreenActive={fsActive}
+            onFullscreen={fullscreen.toggle}
             placesOpen={placesOpen}
             placesRef={placesButton}
             placesId={placesId}

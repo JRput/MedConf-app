@@ -36,6 +36,7 @@ import { AtlasPayloadError, decodeAtlas, type AtlasData, type AtlasPayload } fro
 import { atlasFacets, atlasView, clearedState, drawerFilterCount, rollingMonths, type AtlasFilterState } from '@/lib/atlas/filters'
 import { DEFAULT_RADIUS, type Units } from '@/lib/atlas/distance'
 import { topLayer } from '@/lib/atlas/layers'
+import { useAtlasFullscreen } from '@/lib/atlas/fullscreen'
 import { rememberAtlasReturn } from '@/lib/atlas/return'
 import { directoryHref, parseAtlasUrl, serializeAtlasUrl, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
 import { CLEAN_GUARD, guardEnterNear, guardExitNear, trackMoveEnd, urlForWrite, type CameraGuard } from '@/lib/atlas/camera-guard'
@@ -488,11 +489,12 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   }, [handle, placements, data, initial])
 
   /* ------------------------------------------------------------------ Escape + outside clicks */
+  const fullscreen = useAtlasFullscreen()
   const escRef = React.useRef<(e: KeyboardEvent) => void>(() => {})
   React.useEffect(() => {
     escRef.current = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
-      const layer = topLayer({ search: searchOpen, consent: consentOpen, popup: !!popupKey, panel: !!panel, near: !!near })
+      const layer = topLayer({ search: searchOpen, consent: consentOpen, popup: !!popupKey, panel: !!panel, near: !!near, fullscreen: fullscreen.active })
       if (!layer) return
       e.preventDefault()
       if (layer === 'search') setSearchClose((n) => n + 1)
@@ -500,6 +502,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
       else if (layer === 'popup') closePopup()
       else if (layer === 'panel') closePanel()
       else if (layer === 'near') exitNear(true)
+      else if (layer === 'fullscreen') fullscreen.exit()
     }
   })
   React.useEffect(() => {
@@ -596,6 +599,9 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
             onReset={resetView}
             onList={toggleList}
             onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            fullscreenSupported={fullscreen.supported}
+            fullscreenActive={fullscreen.active}
+            onFullscreen={fullscreen.toggle}
           >
             <AtlasNearMe open={consentOpen} data={data} panelRef={consentRef} onChoose={enterNear} />
           </AtlasControls>

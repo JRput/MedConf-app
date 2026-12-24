@@ -23,4 +23,11 @@ describe('Escape layering', () => {
     }
     expect(closed).toEqual(['search', 'popup', 'panel', 'near'])
   })
+
+  it("'fullscreen' is the bottom-most layer: Escape leaves it only when nothing else is open", () => {
+    expect(LAYER_ORDER[LAYER_ORDER.length - 1]).toBe('fullscreen')
+    expect(topLayer({ fullscreen: true })).toBe('fullscreen')
+    expect(topLayer({ fullscreen: true, near: true })).toBe('near')
+    expect(topLayer({ fullscreen: true, menu: true })).toBe('menu')
+  })
 })

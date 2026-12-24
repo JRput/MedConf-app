@@ -6,7 +6,7 @@
 // places, F-ATLAS-P2 #3) and theme: Near me and the events-in-view list are signed-in features.
 
 import * as React from 'react'
-import { Globe2, List, LocateFixed, Minus, Moon, Plus, Sun } from 'lucide-react'
+import { Globe2, List, LocateFixed, Maximize2, Minimize2, Minus, Moon, Plus, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const ICON =
@@ -25,6 +25,9 @@ export function AtlasControls({
   onReset,
   onList,
   onTheme,
+  fullscreenSupported = false,
+  fullscreenActive = false,
+  onFullscreen,
   placesOpen,
   placesRef,
   placesId,
@@ -43,6 +46,10 @@ export function AtlasControls({
   onReset: () => void
   onList?: () => void
   onTheme: () => void
+  /** the browser can do full screen (decided on the client after mount; false renders no button) */
+  fullscreenSupported?: boolean
+  fullscreenActive?: boolean
+  onFullscreen?: () => void
   /** teaser only: the Places list is open */
   placesOpen?: boolean
   placesRef?: React.RefObject<HTMLButtonElement | null>
@@ -87,6 +94,17 @@ export function AtlasControls({
         <button type="button" aria-label="Reset view to the whole globe" onClick={onReset} className={ICON}>
           <Globe2 className="size-[18px]" aria-hidden />
         </button>
+        {fullscreenSupported && (
+          <button
+            type="button"
+            aria-label={fullscreenActive ? 'Exit full screen' : 'Enter full screen'}
+            aria-pressed={fullscreenActive}
+            onClick={onFullscreen}
+            className={ICON}
+          >
+            {fullscreenActive ? <Minimize2 className="size-[18px]" aria-hidden /> : <Maximize2 className="size-[18px]" aria-hidden />}
+          </button>
+        )}
         {!teaser && (
           <button type="button" aria-label="List the events in view" aria-pressed={listOpen} onClick={onList} className={ICON}>
             <List className="size-[18px]" aria-hidden />
