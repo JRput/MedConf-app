@@ -179,6 +179,8 @@ export function AtlasTeaser({
     if (!cardKey && !placesOpen && !fsActive) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
+      // The teaser reuses the Atlas layer names: the card is 'popup', the Places list sits in the 'near' slot (both are
+      // above 'fullscreen'). Keep this order if LAYER_ORDER changes (layers.test.ts pins popup before near).
       const layer = topLayer({ popup: !!cardKey, near: placesOpen, fullscreen: fsActive })
       if (!layer) return
       e.preventDefault()

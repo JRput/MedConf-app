@@ -154,3 +154,24 @@ describe('unmount cleanup', () => {
     expect(seen).toEqual([false])
   })
 })
+
+describe('toggleFullscreen after the Atlas has gone (F-ATLAS-P3 M1)', () => {
+  it('leaves full screen and never locks Escape when the request lands after unmount', async () => {
+    let resolve: () => void = () => {}
+    const exitFullscreen = vi.fn(async () => {})
+    const doc: FsDocument = {
+      documentElement: { requestFullscreen: () => new Promise<void>((r) => { resolve = r }) },
+      fullscreenEnabled: true,
+      fullscreenElement: null,
+      exitFullscreen,
+    }
+    const kb = { lock: vi.fn(async () => {}), unlock: vi.fn() }
+    let disposed = false
+    const pending = toggleFullscreen(doc, kb, () => disposed)
+    disposed = true // the cleanup ran while the browser was still switching
+    resolve()
+    await pending
+    expect(exitFullscreen).toHaveBeenCalledTimes(1)
+    expect(kb.lock).not.toHaveBeenCalled()
+  })
+})

@@ -98,7 +98,6 @@ export function AtlasControls({
           <button
             type="button"
             aria-label={fullscreenActive ? 'Exit full screen' : 'Enter full screen'}
-            aria-pressed={fullscreenActive}
             onClick={onFullscreen}
             className={ICON}
           >

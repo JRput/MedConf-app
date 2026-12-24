@@ -120,14 +120,33 @@ export function watchFullscreen(
   }
 }
 
-/** Click handler body: enter (then lock Escape where possible) or leave. Resolves when done; never throws. */
-export async function toggleFullscreen(doc: FsDocument, kb: FsKeyboard | undefined): Promise<void> {
+/**
+ * Click handler body: enter (then lock Escape where possible) or leave. Resolves when done; never throws.
+ * `isDisposed` (F-ATLAS-P3 M1): the Atlas may unmount while the browser is still switching (a link clicked during the
+ * transition). The unmount cleanup then sees "not full screen" and does nothing, so when the request lands after it,
+ * this leaves full screen again and never locks Escape: the next page is never stuck full screen.
+ */
+export async function toggleFullscreen(
+  doc: FsDocument,
+  kb: FsKeyboard | undefined,
+  isDisposed: () => boolean = () => false
+): Promise<void> {
   if (isFullscreen(doc)) {
     unlockEscape(kb)
     await leaveFullscreen(doc)
     return
   }
-  if (await enterFullscreen(doc)) await lockEscape(kb)
+  if (!(await enterFullscreen(doc))) return
+  if (isDisposed()) {
+    unlockEscape(kb)
+    await leaveFullscreen(doc)
+    return
+  }
+  await lockEscape(kb)
+  if (isDisposed()) {
+    unlockEscape(kb)
+    await leaveFullscreen(doc)
+  }
 }
 
 export interface AtlasFullscreen {
@@ -141,14 +160,20 @@ export interface AtlasFullscreen {
 export function useAtlasFullscreen(): AtlasFullscreen {
   const [supported, setSupported] = React.useState(false)
   const [active, setActive] = React.useState(false)
+  const disposed = React.useRef(false)
 
   React.useEffect(() => {
     const doc = pageDoc()
     if (!doc) return
-    return watchFullscreen(doc, pageKeyboard(), (sup, act) => {
+    disposed.current = false
+    const stop = watchFullscreen(doc, pageKeyboard(), (sup, act) => {
       setSupported(sup)
       setActive(act)
     })
+    return () => {
+      disposed.current = true
+      stop()
+    }
   }, [])
 
   const exit = React.useCallback(() => {
@@ -165,7 +190,7 @@ export function useAtlasFullscreen(): AtlasFullscreen {
       exit()
       return
     }
-    void toggleFullscreen(doc, pageKeyboard())
+    void toggleFullscreen(doc, pageKeyboard(), () => disposed.current)
   }, [exit])
 
   return { supported, active, toggle, exit }
