@@ -78,12 +78,15 @@ const ADMIN: MenuGroup = {
 
 const SETTINGS: MenuLink = { href: '/settings', label: 'Settings', icon: 'settings' }
 
-/** Signed-out visitors only get the two public links; the rest are behind the sign-in gate. */
+/**
+ * Signed-out visitors get Directory, Atlas and Societies: the Atlas is a public teaser (places and counts), and the
+ * directory and societies links lead to the sign-in gate. The rest are signed-in only.
+ */
 const SIGNED_OUT_GROUPS: MenuGroup[] = [
   {
     id: 'explore',
     label: 'Explore',
-    links: EXPLORE.links.filter((l) => l.href === '/conferences' || l.href === '/societies'),
+    links: EXPLORE.links.filter((l) => l.href === '/conferences' || l.href === '/atlas' || l.href === '/societies'),
   },
 ]
 

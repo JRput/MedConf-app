@@ -120,6 +120,11 @@ interface Props {
   onFatal: (reason: AtlasFatal) => void
   onSelect?: (selection: AtlasSelection | null) => void
   onContextLost?: (lost: boolean) => void
+  /**
+   * Public teaser (signed out, lib/atlas/teaser.ts): the data has places and counts only. Tooltips then name the
+   * place and its number of events, never an event or an abstract status. Off = the signed-in Atlas, unchanged.
+   */
+  teaser?: boolean
 }
 
 const CITY_LAYER = 'mc-pins'
@@ -177,15 +182,15 @@ function topFeature(fs: MapGeoJSONFeature[]): MapGeoJSONFeature | undefined {
   return best
 }
 
-export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost }: Props) {
+export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost, teaser = false }: Props) {
   const containerRef = React.useRef<HTMLDivElement>(null)
   const rimRef = React.useRef<SVGCircleElement>(null)
   const tipRef = React.useRef<HTMLDivElement>(null)
 
   // Latest props for the engine's long-lived listeners (synced after render, never during it).
-  const live = React.useRef({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost })
+  const live = React.useRef({ data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost, teaser })
   React.useEffect(() => {
-    live.current = { data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost }
+    live.current = { data, placements, theme, initialCamera, onReady, onFatal, onSelect, onContextLost, teaser }
   })
 
   // The engine's own hooks into the data/theme effects below (set once the map is ready).
@@ -562,7 +567,8 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       let tipHiddenAt = 0
       let tipToken = 0
       const tip = tipRef.current
-      const showTip = (lines: { title: string; meta: string; status: string; dot: PinStatus; hint?: string }, x: number, y: number) => {
+      // `status` is left out in the teaser (abstract status is signed-in information).
+      const showTip = (lines: { title: string; meta: string; status?: string; dot: PinStatus; hint?: string }, x: number, y: number) => {
         if (!tip) return
         tip.replaceChildren()
         const add = (cls: string, text: string) => {
@@ -574,11 +580,13 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         }
         add('atlas-tip-title', lines.title)
         add('atlas-tip-meta', lines.meta)
-        const st = add('atlas-tip-status', lines.status)
-        const dot = document.createElement('i')
-        dot.className = 'atlas-tip-dot'
-        dot.style.background = STATUS_DOT[lines.dot]
-        st.prepend(dot)
+        if (lines.status != null) {
+          const st = add('atlas-tip-status', lines.status)
+          const dot = document.createElement('i')
+          dot.className = 'atlas-tip-dot'
+          dot.style.background = STATUS_DOT[lines.dot]
+          st.prepend(dot)
+        }
         if (lines.hint) add('atlas-tip-meta atlas-tip-hint', lines.hint)
         const place = () => {
           const w = tip.offsetWidth, h = tip.offsetHeight
@@ -646,13 +654,18 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
         setHover(key)
         const counts = { closing: Number(p.closing), open: Number(p.open), none: Number(p.none), closed: Number(p.closed) }
         const dot = bestStatus(counts)
-        const status = statusSummary(counts)
+        const isTeaser = live.current.teaser
+        const status = isTeaser ? undefined : statusSummary(counts)
         const total = Number(p.total)
         const token = ++tipToken
         const { x, y } = e.point
         if (hit.layer === CITY_LAYER && !p.cluster) {
           const g = live.current.placements.cities.get(String(p.key))
           if (!g) return
+          if (isTeaser) {
+            showTip({ title: g.place.country ? `${g.place.city}, ${g.place.country}` : g.place.city, meta: `${plural(g.total, 'upcoming event')}`, dot, hint: 'Click for details' }, x, y)
+            return
+          }
           const evs = live.current.data.events
           const first = g.events.map((i) => evs[i]).find((ev) => ev.status === dot) ?? evs[g.events[0]]
           showTip({ title: first?.name ?? g.place.city, meta: `${g.place.city}${g.total > 1 ? ` · +${fmt(g.total - 1)} more` : ''}`, status, dot }, x, y)

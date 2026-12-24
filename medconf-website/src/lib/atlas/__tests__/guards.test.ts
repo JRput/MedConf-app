@@ -1,4 +1,5 @@
-// Atlas guards: the map engine stays on the Atlas, the tile source lives in one setting, the page is signed-in only.
+// Atlas guards: the map engine stays on the Atlas, the tile source lives in one setting, the page is a public teaser
+// signed out (atlas_preview() only) and the full Atlas signed in.
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -46,24 +47,44 @@ describe('one tile source', () => {
   })
 })
 
-describe('sign-in gate', () => {
-  it('/atlas needs a signed-in user but not a completed profile', () => {
-    expect(isGatedPath('/atlas')).toBe(true)
-    expect(isGatedPath('/atlas/')).toBe(true)
+/** Source without its line comments (the files explain what they never call; only code counts). */
+const code = (text: string) => text.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')
+
+describe('public teaser, gated data (Atlas Phase 2)', () => {
+  it('/atlas is public now; the directory list and the personal pages stay gated', () => {
+    expect(isGatedPath('/atlas')).toBe(false)
+    expect(isGatedPath('/atlas/')).toBe(false)
     expect(isProfileGatedPath('/atlas')).toBe(false)
-    expect(isGatedPath('/atlases')).toBe(false)
+    expect(isGatedPath('/conferences')).toBe(true)
+    expect(isGatedPath('/societies')).toBe(true)
+    expect(isGatedPath('/saved')).toBe(true)
   })
 
-  it('a signed-out visitor is sent to log in with ?next= kept', () => {
+  it('a login link from the Atlas keeps ?next=', () => {
     const to = loginRedirectFor(new URL('https://www.medi-con.co.uk/atlas?view=x'))
     expect(to.pathname).toBe('/auth/login')
     expect(to.searchParams.get('next')).toBe('/atlas?view=x')
   })
 
-  it('the page re-checks the session itself and renders nothing from atlas_data', () => {
-    const page = ALL.find((f) => f.path === 'app/atlas/page.tsx')!.text
-    expect(page).toMatch(/if \(!user\) redirect\(loginHrefFor\('\/atlas'/)
-    expect(page).not.toMatch(/\.rpc\(|atlasData|decodeAtlas/) // no event data is read or rendered on the server
+  it('the page renders the full Atlas only with a user, and otherwise reads atlas_preview() only (never atlas_data)', () => {
+    const page = code(ALL.find((f) => f.path === 'app/atlas/page.tsx')!.text)
+    expect(page).toMatch(/if \(user\) return <AtlasApp /)
+    const rpcs = [...page.matchAll(/\.rpc\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1])
+    expect(rpcs).toEqual(['atlas_preview'])
+    expect(page).not.toMatch(/atlas_data|atlasData|decodeAtlas|\/api\/atlas['"`]/)
+  })
+
+  it('no teaser file requests anything, asks for a location or names the full data', () => {
+    const teaser = ALL.filter((f) => /^(components\/atlas\/AtlasTeaser|lib\/atlas\/teaser)/.test(f.path))
+    expect(teaser.map((f) => f.path).sort()).toEqual([
+      'components/atlas/AtlasTeaser.tsx',
+      'components/atlas/AtlasTeaserCard.tsx',
+      'components/atlas/AtlasTeaserParts.tsx',
+      'lib/atlas/teaser.ts',
+    ])
+    for (const f of teaser) {
+      expect([f.path, /fetch\(|XMLHttpRequest|navigator\.geolocation|atlas_data|\/api\/atlas|AtlasApp|useSaved|localStorage|sessionStorage|document\.cookie|history\.(replace|push)State/.test(code(f.text))]).toEqual([f.path, false])
+    }
   })
 })
 

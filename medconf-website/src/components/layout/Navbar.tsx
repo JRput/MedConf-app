@@ -59,11 +59,11 @@ export function Navbar() {
             <Logo />
           </Link>
 
-          {/* Desktop links: Directory always; Atlas when signed in (the page is behind the sign-in gate);
-              Societies only while signed out (signed in, it lives in the menu). */}
+          {/* Desktop links: Directory always; Atlas for everyone once auth has resolved (signed out it is the public
+              teaser); Societies only while signed out (signed in, it lives in the menu). */}
           <div className="ml-4 hidden items-center gap-1 lg:flex">
             <HeaderLink href="/conferences">Directory</HeaderLink>
-            {signedIn && <HeaderLink href="/atlas">Atlas</HeaderLink>}
+            {!loading && <HeaderLink href="/atlas">Atlas</HeaderLink>}
             {!loading && !user && <HeaderLink href="/societies">Societies</HeaderLink>}
           </div>
 

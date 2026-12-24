@@ -5,11 +5,12 @@
 // (exactly /conferences) and the societies list (/societies) are gated; the
 // event detail page (/conferences/<id>) stays a public teaser, as do /,
 // /auth/*, /api/* (the API route gates itself), /design and the public landing
-// pages /specialties/<slug> and /societies/<code> (UX Brief E §5).
+// pages /specialties/<slug> and /societies/<code> (UX Brief E §5). /atlas is public too (Atlas Phase 2): signed out it
+// is a teaser fed only by atlas_preview(); /api/atlas (the full data) still refuses signed-out requests itself.
 import { safeNextPath } from '@/lib/auth/password'
 
 export const PROTECTED_PATHS = ['/saved', '/settings', '/dashboard', '/onboarding', '/calendar', '/cpd', '/submit', '/admin']
-const GATED_PREFIXES = [...PROTECTED_PATHS, '/societies', '/atlas']
+const GATED_PREFIXES = [...PROTECTED_PATHS, '/societies']
 
 export function isUnder(path: string, candidates: string[]): boolean {
   return candidates.some(p => path === p || path.startsWith(p + '/'))

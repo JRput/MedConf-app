@@ -133,6 +133,12 @@
   visibility: hidden;
   transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out), visibility 0s 120ms;
 }
+/* Teaser card closed or opened from the keyboard: no animation (emil-design-eng). */
+.atlas-pop[data-instant],
+.atlas-pop[data-instant][data-state] {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
 .atlas-pop::after {
   content: '';
   position: absolute;
