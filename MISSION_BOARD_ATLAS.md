@@ -45,4 +45,13 @@ Baseline: `redesign/kinetic` HEAD `754802f`, clean except untracked `UX_ROADMAP/
 | R-P3 blind review | opus | PASS_WITH_NOTES (M1 pending request after unmount; L1 toolbar shift after hydration — accepted, follows rule 3; L2 label + aria-pressed; L3 teaser layer names; L4 test gaps; L5 shot folder) DESIGN REVIEW: PASS_WITH_NOTES | none | scratch rv-p3/REPORT.md |
 | F-ATLAS-P3 fixes (foreman, small) | foreman | DONE `423dd8d` (M1, L2, L3, L4) | fullscreen.ts, AtlasControls, AtlasTeaser, 3 tests | vitest 2262 pass, tsc 0, eslint 0 errors |
 
+## A8 final review (owner go 2026-12-24: "run the final review and report back")
+
+Baseline: HEAD after this commit; branch left main at `c2e3487`; main has since moved to `ae7aecf` (#32–#35 emails). Trial merge: one conflict, medconf-website/legal/privacy.md (to resolve at push time).
+
+| id | tier | status | write set | evidence |
+|---|---|---|---|---|
+| A8-A acceptance / correctness / design | opus | dispatched | report only | scratch rv-a8/A.md |
+| A8-B security / privacy | opus (hq-security-reviewer) | dispatched | report only | scratch rv-a8/B.md |
+
 ## Lessons Captured
