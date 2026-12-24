@@ -4,8 +4,9 @@
 // Parameters (Level-2 decision, recorded in the B2 report):
 //   the directory's own filter parameters (lib/directory-url.ts: q, specialty, countries, scope, format, type, price,
 //   society, cpd, abstractsOpen, earlybird, nonclinical, datePreset/dateFrom/dateTo), so /conferences and /atlas read
-//   one link the same way; sort/page/pageSize are list-only and never written here; region is not carried by the
-//   Atlas and is dropped
+//   one link the same way; sort/page/pageSize are list-only and never written here; region is CARRIED untouched
+//   (F-A8 M2): the map does not use it (the Atlas payload has no regions, lib/atlas/filters.ts ignores it), but it
+//   stays in the Atlas URL and goes back to the directory with every directoryHref, so the Map round trip keeps it
 //   month   YYYY-MM (the month timeline)
 //   city    "<City>~<Country>" (or "<City>" for a place without a country): the open popup / panel
 //   event   an event id inside that city (flashed and scrolled into view)
@@ -17,6 +18,7 @@
 
 import { DEFAULT_FILTERS, defaultSortFor, type DirectoryFilters } from '@/lib/directory-query'
 import { parseDirectoryUrl, serializeDirectoryFilters } from '@/lib/directory-url'
+import { effectiveDateRange } from '@/lib/directory-filter-spec'
 
 export interface AtlasCamera {
   lng: number
@@ -46,7 +48,6 @@ export function parseAtlasUrl(params: URLSearchParams | string): AtlasUrlState {
   const p = typeof params === 'string' ? new URLSearchParams(params) : params
   const filters: DirectoryFilters = {
     ...parseDirectoryUrl(p),
-    region: [],
     sort: DEFAULT_FILTERS.sort,
     page: DEFAULT_FILTERS.page,
     pageSize: DEFAULT_FILTERS.pageSize,
@@ -105,7 +106,6 @@ export function cityParam(ref: AtlasCityRef): string {
 export function serializeAtlasUrl(s: AtlasUrlState): URLSearchParams {
   const p = serializeDirectoryFilters({
     ...s.filters,
-    region: [],
     sort: defaultSortFor(s.filters.q),
     page: DEFAULT_FILTERS.page,
     pageSize: DEFAULT_FILTERS.pageSize,
@@ -119,9 +119,56 @@ export function serializeAtlasUrl(s: AtlasUrlState): URLSearchParams {
   return p
 }
 
-/** The directory list with the same filters (for "← Directory", the online link and "without a place yet"). */
-export function directoryHref(filters: DirectoryFilters, patch: Partial<DirectoryFilters> = {}): string {
-  const f = { ...filters, ...patch, region: [], page: 1, pageSize: DEFAULT_FILTERS.pageSize }
+const MONTH_KEY = /^(\d{4})-(0[1-9]|1[0-2])$/
+
+/** "YYYY-MM" → its first and last day (ISO), or null. */
+export function monthBounds(month: string): { from: string; to: string } | null {
+  const m = MONTH_KEY.exec(month)
+  if (!m) return null
+  const last = new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` }
+}
+
+/**
+ * A shared link's month is used only when the month timeline can show it: the visitor's current month or one of the
+ * 11 after it (F-A8 L4). Anything else (a link from last year, a typo far ahead) is dropped, not applied unseen.
+ */
+export function monthInWindow(month: string | null, today: string): string | null {
+  if (!month || !MONTH_KEY.test(month)) return null
+  const index = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1
+  const d = index(month) - index(today.slice(0, 7))
+  return d >= 0 && d < 12 ? month : null
+}
+
+/**
+ * The directory's date filter for what the map shows: the Atlas month (its first and last day) intersected with the
+ * date filter already set (a preset is resolved to its dates first, as the directory itself does). No month → the
+ * filters' own dates, unchanged. An empty intersection stays empty (from after to), so the list shows none, as the
+ * map does.
+ */
+export function monthDateFilters(filters: DirectoryFilters, month: string | null, today: Date = new Date()): Pick<DirectoryFilters, 'datePreset' | 'dateFrom' | 'dateTo'> {
+  const bounds = month ? monthBounds(month) : null
+  if (!bounds) return { datePreset: filters.datePreset, dateFrom: filters.dateFrom, dateTo: filters.dateTo }
+  const set = effectiveDateRange(filters, today)
+  return {
+    datePreset: null,
+    dateFrom: set.from && set.from > bounds.from ? set.from : bounds.from,
+    dateTo: set.to && set.to < bounds.to ? set.to : bounds.to,
+  }
+}
+
+/**
+ * The directory list with the same filters (for "← Directory", the online link and the error state's way out). The
+ * Atlas month becomes the list's dates (monthDateFilters), so the list counts what the map counts (F-A8 M3); a
+ * directory region the map does not use goes back untouched (M2).
+ */
+export function directoryHref(
+  filters: DirectoryFilters,
+  patch: Partial<DirectoryFilters> = {},
+  month: string | null = null,
+  today: Date = new Date()
+): string {
+  const f = { ...filters, ...monthDateFilters(filters, month, today), ...patch, page: 1, pageSize: DEFAULT_FILTERS.pageSize }
   f.sort = defaultSortFor(f.q)
   const qs = serializeDirectoryFilters(f).toString()
   return qs ? `/conferences?${qs}` : '/conferences'

@@ -20,6 +20,7 @@ import { AtlasTeaserTopBar, AtlasTeaserTotals, AtlasTeaserUnavailable } from '@/
 import { teaserData, teaserPlaceList, teaserPlacements, teaserTotals, type AtlasPreview } from '@/lib/atlas/teaser'
 import { topLayer } from '@/lib/atlas/layers'
 import { useAtlasFullscreen } from '@/lib/atlas/fullscreen'
+import { useBottomInset } from '@/components/atlas/useBottomInset'
 import type { AtlasCamera, AtlasCityRef } from '@/lib/atlas/url'
 import type { Placements } from '@/lib/atlas/group'
 import type { Padding } from '@/lib/atlas/camera'
@@ -210,9 +211,12 @@ export function AtlasTeaser({
   }
 
   const coverDone = mapReady || !!fatal
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const barRef = React.useRef<HTMLDivElement>(null)
+  useBottomInset(rootRef, barRef, mapReady && !fatal && !placesOpen)
 
   return (
-    <div data-lenis-prevent className="atlas-root fixed inset-0 isolate overflow-hidden overscroll-none bg-bg text-fg">
+    <div ref={rootRef} data-lenis-prevent className="atlas-root fixed inset-0 isolate overflow-hidden overscroll-none bg-bg text-fg">
       {!fatal && (
         <AtlasMap
           key={attempt}
@@ -269,7 +273,7 @@ export function AtlasTeaser({
           {/* On phones the card sits above the map credit (MapLibre's compact attribution), which stays readable. While
               the Places list is open it covers this corner, so the totals step aside (the list says how many places). */}
           {!placesOpen && (
-            <div className="pointer-events-none absolute right-[72px] bottom-7 left-3 z-10 flex items-end max-sm:right-2 max-sm:bottom-11 max-sm:left-2 [&>*]:pointer-events-auto">
+            <div ref={barRef} className="pointer-events-none absolute right-[72px] bottom-7 left-3 z-10 flex items-end max-sm:right-2 max-sm:bottom-11 max-sm:left-2 [&>*]:pointer-events-auto">
               <AtlasTeaserTotals totals={totals} />
             </div>
           )}

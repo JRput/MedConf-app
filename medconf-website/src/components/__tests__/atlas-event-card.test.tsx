@@ -88,6 +88,22 @@ describe('Atlas event card actions', () => {
     expect(open.props.href).toBe(`/conferences/${conf.id}?from=atlas`)
   })
 
+  it('Open is never prefetched and sends no Referer, in every list (F-A8 H1: Near me lists the nearest events)', () => {
+    for (const miles of [null, 3]) {
+      const tree = walk(AtlasEventCardView({ ...ctx(), eventIdx: 0, miles }))
+      const links = tree.filter((e) => e.type === Link)
+      expect(links).toHaveLength(1)
+      expect(links[0].props.prefetch).toBe(false)
+      expect(links[0].props.referrerPolicy).toBe('no-referrer')
+    }
+    const html = renderToStaticMarkup(
+      <AtlasCardContext.Provider value={ctx()}>
+        <AtlasEventCard eventIdx={0} miles={3} compact />
+      </AtlasCardContext.Provider>
+    )
+    expect(html).toMatch(new RegExp(`<a [^>]*href="/conferences/${conf.id}\\?from=atlas"[^>]*referrerPolicy="no-referrer"|<a [^>]*referrerPolicy="no-referrer"[^>]*href="/conferences/${conf.id}`, 'i'))
+  })
+
   it('renders the approved content: dates, type, abstract status in words, format, actions', () => {
     const html = renderToStaticMarkup(
       <AtlasCardContext.Provider value={ctx()}>

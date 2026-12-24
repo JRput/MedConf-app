@@ -1,7 +1,8 @@
 'use client'
 
 // The card popup anchored to a city pin (desktop, 1–3 events). It scales in from the pin (180 ms ease-out, 0.96 → 1,
-// transform-origin at its tail) and leaves faster (120 ms); under reduced motion it only fades. Its position follows
+// transform-origin at its tail) and leaves faster (120 ms); under reduced motion it only fades; opened or closed from
+// the keyboard (`instant`) it appears and goes at once, as the teaser's card does. Its position follows
 // the pin on every map frame by writing the transform straight to the DOM (no React render per frame); when the pin
 // goes behind the globe or off screen the popup hides with it.
 
@@ -17,6 +18,7 @@ const fmt = (n: number) => n.toLocaleString('en-GB')
 
 export function AtlasPopup({
   cityKey,
+  instant = false,
   placements,
   handle,
   near,
@@ -26,12 +28,15 @@ export function AtlasPopup({
   onMeasured,
 }: {
   cityKey: string | null
+  /** opened / closed from the keyboard: no animation */
+  instant?: boolean
   placements: Placements
   handle: AtlasMapHandle | null
   near: NearPoint | null
   flashEvent: number | null
   titleRef: React.RefObject<HTMLDivElement | null>
-  onClose: () => void
+  /** fromKeyboard: the close button was pressed with Enter / Space */
+  onClose: (fromKeyboard: boolean) => void
   /** first paint with this city: the card's height, so the camera can land the pin below it */
   onMeasured: (key: string, height: number) => void
 }) {
@@ -67,11 +72,15 @@ export function AtlasPopup({
     return handle.subscribe(place)
   }, [handle, g, open])
 
-  // Measure once per city, then animate in on the next frame.
+  // Measure once per city, then animate in on the next frame (at once when it was opened from the keyboard).
   React.useEffect(() => {
     if (!open || !key) return
     const h = cardRef.current?.offsetHeight ?? 0
     onMeasured(key, h)
+    if (instant) {
+      const r = requestAnimationFrame(() => setEntered(key))
+      return () => cancelAnimationFrame(r)
+    }
     const r = requestAnimationFrame(() => requestAnimationFrame(() => setEntered(key)))
     return () => cancelAnimationFrame(r)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,6 +103,7 @@ export function AtlasPopup({
           tabIndex={-1}
           inert={!open}
           data-state={state}
+          data-instant={instant ? '' : undefined}
           className="atlas-pop pointer-events-auto w-[360px] max-w-[calc(100vw-24px)] rounded-[14px] border border-border bg-surface px-3.5 pt-3 pb-1 text-fg shadow-[var(--atlas-shadow-lg)] outline-none"
         >
           <div className="flex items-center justify-between gap-2 border-b border-border pb-1.5">
@@ -102,7 +112,7 @@ export function AtlasPopup({
             </p>
             <button
               type="button"
-              onClick={onClose}
+              onClick={(e) => onClose(e.detail === 0)}
               aria-label="Close"
               className="press grid size-11 place-items-center rounded-[9px] text-fg-muted outline-none hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg focus-visible:ring-2 focus-visible:ring-ring pointer-fine:size-8"
             >

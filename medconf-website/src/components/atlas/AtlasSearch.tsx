@@ -2,6 +2,8 @@
 
 // "Search a city or event": a combobox over the Atlas's own data. Countries frame the map, places open the city,
 // events open their city on that event, and the last option filters every number on the page by the words typed.
+// The list appears and goes at once when the keyboard drove it (typing, Enter, Escape) and with its short fade when a
+// pointer did (a press on the field, an option or elsewhere on the page): a keyboard action never animates.
 
 import * as React from 'react'
 import { ArrowRight, Search, X } from 'lucide-react'
@@ -32,7 +34,8 @@ export function AtlasSearch({
   placements: Placements | null
   /** the search words currently filtering the map (directory `q`) */
   activeText: string
-  onPick: (pick: Pick) => void
+  /** fromKeyboard: picked with Enter (or a click with no pointer), so what it opens appears at once */
+  onPick: (pick: Pick, fromKeyboard: boolean) => void
   onOpenChange: (open: boolean) => void
   /** bumping this closes the list (Escape handled by the page) */
   closeSignal: number
@@ -44,11 +47,21 @@ export function AtlasSearch({
     setValue(activeText)
   }
   const [open, setOpen] = React.useState(false)
+  // The page's Escape closes the list: a keyboard action, so at once.
   const [closedAt, setClosedAt] = React.useState(closeSignal)
+  const [instant, setInstant] = React.useState(false)
   if (closedAt !== closeSignal) {
     setClosedAt(closeSignal)
+    setInstant(true)
     if (open) setOpen(false)
   }
+  // Any press on the page gives the list its motion back (it may be about to close because of that press).
+  React.useEffect(() => {
+    if (!open) return
+    const onDown = () => setInstant(false)
+    document.addEventListener('pointerdown', onDown, true)
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [open])
   const index = React.useMemo(() => (data ? placeIndex(data) : []), [data])
   const results = React.useMemo(
     () => (data && placements ? searchAtlas(data, index, placements, value) : { countries: [], places: [], events: [] }),
@@ -99,17 +112,19 @@ export function AtlasSearch({
       ),
     })
 
-  const pick = (i: number) => {
+  const pick = (i: number, fromKeyboard: boolean) => {
     const o = options[i]
     if (!o) return
+    setInstant(fromKeyboard)
     setOpen(false)
     if (o.pick.kind !== 'text') setValue(activeText)
-    onPick(o.pick)
+    onPick(o.pick, fromKeyboard)
   }
   const nav = useListNav('atlas-s', options.length, pick, q)
 
   return (
-    <div className="relative">
+    // a press on the field (or the list) is a pointer action: the list keeps its fade
+    <div className="relative" onPointerDown={() => setInstant(false)}>
       <label className="flex h-9 items-center gap-2 rounded-[10px] border border-border bg-bg pr-1.5 pl-[11px] text-sm focus-within:border-brand pointer-coarse:h-11">
         <Search className="size-4 shrink-0 text-fg-muted" aria-hidden />
         <input
@@ -121,7 +136,10 @@ export function AtlasSearch({
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
-          onKeyDown={nav.onKeyDown}
+          onKeyDown={(e) => {
+            setInstant(true)
+            nav.onKeyDown(e)
+          }}
           disabled={!data}
           placeholder="Search a city or event"
           aria-label="Search a city or event"
@@ -138,11 +156,12 @@ export function AtlasSearch({
             type="button"
             aria-label="Clear search"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
+            onClick={(e) => {
               setValue('')
-              if (activeText) onPick({ kind: 'text', text: '' })
+              if (activeText) onPick({ kind: 'text', text: '' }, e.detail === 0)
             }}
-            className="press grid size-8 shrink-0 place-items-center rounded-[7px] text-fg-muted hover-fine:hover:bg-surface-hover pointer-coarse:size-9"
+            // 36 px drawn inside the 44 px field; on touch screens the press area reaches 44 px (F-A8 L1)
+            className="press relative grid size-8 shrink-0 place-items-center rounded-[7px] text-fg-muted hover-fine:hover:bg-surface-hover pointer-coarse:size-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 pointer-coarse:after:content-['']"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -150,6 +169,7 @@ export function AtlasSearch({
       </label>
       <div
         data-state={showList ? 'open' : 'closed'}
+        data-instant={instant ? '' : undefined}
         className="atlas-menu absolute top-[calc(100%+8px)] right-0 z-40 w-full min-w-[320px] rounded-xl border border-border bg-surface p-1.5 shadow-[var(--atlas-shadow-lg)] max-sm:-left-[60px] max-sm:w-auto max-sm:min-w-0"
       >
         <ul id="atlas-search-list" role="listbox" aria-label="Search results" data-lenis-prevent className="scroll-quiet max-h-[360px] overflow-y-auto overscroll-contain">
@@ -160,7 +180,7 @@ export function AtlasSearch({
                   {o.head}
                 </li>
               )}
-              <Option id={`atlas-s-${i}`} index={i} active={nav.active === i} onPick={() => pick(i)} onHover={() => nav.setActive(i)} className={cn(o.pick.kind === 'text' && 'text-brand-text')}>
+              <Option id={`atlas-s-${i}`} index={i} active={nav.active === i} onPick={(kb) => pick(i, kb)} onHover={() => nav.setActive(i)} className={cn(o.pick.kind === 'text' && 'text-brand-text')}>
                 {o.node}
                 {o.n != null && <span className={COUNT}>{fmt(o.n)}</span>}
               </Option>

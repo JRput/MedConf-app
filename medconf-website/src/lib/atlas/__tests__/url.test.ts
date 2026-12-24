@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_FILTERS } from '@/lib/directory-query'
 import { parseDirectoryUrl } from '@/lib/directory-url'
-import { ATLAS_PARAMS, directoryHref, formatCamera, parseAtlasUrl, parseCamera, serializeAtlasUrl, type AtlasUrlState } from '@/lib/atlas/url'
+import { ATLAS_PARAMS, directoryHref, formatCamera, monthDateFilters, monthInWindow, parseAtlasUrl, parseCamera, serializeAtlasUrl, type AtlasUrlState } from '@/lib/atlas/url'
+import { atlasHrefFor } from '@/components/directory/atlas-link'
 import { CLEAN_GUARD, guardEnterNear, urlForWrite } from '@/lib/atlas/camera-guard'
 
 const full: AtlasUrlState = {
@@ -51,14 +52,14 @@ describe('Atlas URL', () => {
     expect(asDirectory.q).toBe('heart failure')
   })
 
-  it('a default view is an empty query string; list-only and unsupported parameters are dropped', () => {
+  it('a default view is an empty query string; list-only parameters are dropped; a region rides along untouched (F-A8 M2)', () => {
     expect(serializeAtlasUrl({ filters: DEFAULT_FILTERS, month: null, city: null, event: null, camera: null }).toString()).toBe('')
     const p = parseAtlasUrl('page=4&pageSize=90&sort=price&region=Wales&specialty=oncology')
     expect(p.filters.page).toBe(1)
     expect(p.filters.pageSize).toBe(DEFAULT_FILTERS.pageSize)
     expect(p.filters.sort).toBe('date')
-    expect(p.filters.region).toEqual([])
-    expect(serializeAtlasUrl(p).toString()).toBe('specialty=oncology')
+    expect(p.filters.region).toEqual(['Wales'])
+    expect(serializeAtlasUrl(p).toString()).toBe('specialty=oncology&region=Wales')
   })
 
   it('rejects bad values', () => {
@@ -87,7 +88,7 @@ describe('Atlas URL', () => {
 
   it('never carries a location: only directory filters and the four Atlas parameters exist', () => {
     const keys = [...serializeAtlasUrl(full).keys()]
-    const allowed = new Set([...ATLAS_PARAMS, 'q', 'datePreset', 'dateFrom', 'dateTo', 'format', 'type', 'specialty', 'scope', 'countries', 'nonclinical', 'price', 'society', 'cpd', 'abstractsOpen', 'earlybird', 'sort'])
+    const allowed = new Set([...ATLAS_PARAMS, 'q', 'datePreset', 'dateFrom', 'dateTo', 'format', 'type', 'specialty', 'region', 'scope', 'countries', 'nonclinical', 'price', 'society', 'cpd', 'abstractsOpen', 'earlybird', 'sort'])
     for (const k of keys) expect(allowed.has(k)).toBe(true)
     // the state type has no field for a Near me point: a stray one passed in is ignored
     const withNear = { ...full, near: { lat: 51.4, lon: -0.2 }, nearLat: 51.4 } as AtlasUrlState
@@ -107,5 +108,77 @@ describe('Atlas URL', () => {
   it('links back to the directory with the same filters', () => {
     expect(directoryHref(DEFAULT_FILTERS)).toBe('/conferences')
     expect(directoryHref({ ...DEFAULT_FILTERS, specialty: ['oncology'] }, { format: ['online'] })).toBe('/conferences?format=online&specialty=oncology')
+  })
+})
+
+describe('the Map round trip keeps a directory region (F-A8 M2)', () => {
+  it('directory → Map → "← Directory": the region is carried untouched and comes back', () => {
+    const dir = { ...DEFAULT_FILTERS, region: ['London', 'Wales'], specialty: ['oncology'] }
+    const toMap = atlasHrefFor(dir)
+    expect(toMap).toBe('/atlas?specialty=oncology&region=London%2CWales')
+    const atlas = parseAtlasUrl(toMap.split('?')[1])
+    expect(atlas.filters.region).toEqual(['London', 'Wales'])
+    // the Atlas rewrites its own address with it…
+    expect(serializeAtlasUrl({ ...atlas }).get('region')).toBe('London,Wales')
+    // …and every way back to the directory carries it
+    const back = directoryHref(atlas.filters, {}, null)
+    expect(parseDirectoryUrl(back.split('?')[1]).region).toEqual(['London', 'Wales'])
+    expect(parseDirectoryUrl(directoryHref(atlas.filters, { format: ['online'] }, '2027-03').split('?')[1]).region).toEqual(['London', 'Wales'])
+  })
+})
+
+describe('directory links count what the map counts: the Atlas month becomes the list\'s dates (F-A8 M3)', () => {
+  const today = new Date('2026-12-23T12:00:00')
+  const q = (href: string) => new URLSearchParams(href.split('?')[1] ?? '')
+
+  it('a month alone → its first and last day', () => {
+    const href = directoryHref(DEFAULT_FILTERS, {}, '2027-03', today)
+    expect(q(href).get('dateFrom')).toBe('2027-03-01')
+    expect(q(href).get('dateTo')).toBe('2027-03-31')
+    expect(directoryHref(DEFAULT_FILTERS, {}, '2028-02', today)).toContain('dateTo=2028-02-29')
+  })
+
+  it('"+N online →" keeps the month too', () => {
+    const p = q(directoryHref({ ...DEFAULT_FILTERS, specialty: ['oncology'] }, { format: ['online'] }, '2027-03', today))
+    expect(p.get('format')).toBe('online')
+    expect(p.get('dateFrom')).toBe('2027-03-01')
+    expect(p.get('dateTo')).toBe('2027-03-31')
+  })
+
+  it('intersected with a date range already set (dates or a preset)', () => {
+    expect(monthDateFilters({ ...DEFAULT_FILTERS, dateFrom: '2027-03-10', dateTo: null }, '2027-03', today)).toEqual({ datePreset: null, dateFrom: '2027-03-10', dateTo: '2027-03-31' })
+    expect(monthDateFilters({ ...DEFAULT_FILTERS, dateFrom: '2027-01-01', dateTo: '2027-03-15' }, '2027-03', today)).toEqual({ datePreset: null, dateFrom: '2027-03-01', dateTo: '2027-03-15' })
+    // "this month" (from today) ∩ December 2026 = today..31 Dec, written as dates, not the preset
+    const preset = monthDateFilters({ ...DEFAULT_FILTERS, datePreset: 'this-month' }, '2026-12', today)
+    expect(preset.datePreset).toBeNull()
+    expect(preset.dateTo).toBe('2026-12-31')
+    expect(preset.dateFrom! >= '2026-12-22' && preset.dateFrom! <= '2026-12-23').toBe(true)
+    // no overlap: stays empty (from after to), as the map shows nothing
+    const none = monthDateFilters({ ...DEFAULT_FILTERS, dateFrom: '2027-05-01', dateTo: '2027-05-31' }, '2027-03', today)
+    expect(none.dateFrom! > none.dateTo!).toBe(true)
+  })
+
+  it('no month → the filters\' own dates, unchanged', () => {
+    expect(directoryHref({ ...DEFAULT_FILTERS, datePreset: 'next-3-months' }, {}, null, today)).toBe('/conferences?datePreset=next-3-months')
+    expect(directoryHref(DEFAULT_FILTERS, {}, null, today)).toBe('/conferences')
+  })
+})
+
+describe('a shared month outside the 12-month timeline is dropped (F-A8 L4)', () => {
+  it('keeps the current month and the 11 after it, nothing else', () => {
+    expect(monthInWindow('2026-12', '2026-12-23')).toBe('2026-12')
+    expect(monthInWindow('2027-11', '2026-12-23')).toBe('2027-11')
+    expect(monthInWindow('2027-12', '2026-12-23')).toBeNull()
+    expect(monthInWindow('2026-11', '2026-12-23')).toBeNull()
+    expect(monthInWindow('2026-12', '2027-01-02')).toBeNull()
+    expect(monthInWindow(null, '2026-12-23')).toBeNull()
+    expect(monthInWindow('2027-13', '2026-12-23')).toBeNull()
+  })
+
+  it('AtlasApp applies it when the link is read', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const app = readFileSync(join(__dirname, '..', '..', '..', 'components', 'atlas', 'AtlasApp.tsx'), 'utf8')
+    expect(app).toContain('month: monthInWindow(initial.month, today)')
   })
 })

@@ -8,9 +8,9 @@ import { Logo } from '@/components/brand/Logo'
 import { Button } from '@/components/ui/button'
 import { SITE_NAME } from '@/lib/site'
 import type { TeaserTotals } from '@/lib/atlas/teaser'
+import { PIN_NOTE, TotalsLines } from '@/components/atlas/AtlasTotalsLines'
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
-const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
 
 export const TEASER_LINE = 'Every upcoming medical event on one globe'
 
@@ -53,14 +53,17 @@ export function AtlasTeaserTotals({ totals }: { totals: TeaserTotals }) {
       aria-label="Totals"
       className="max-w-[340px] rounded-[14px] border border-border bg-surface px-3.5 py-3 shadow-[var(--atlas-shadow)] max-sm:max-w-none max-sm:px-3 max-sm:py-2"
     >
-      <p className="type-mono-label text-fg max-sm:text-[0.625rem]">
-        <b className="font-semibold">{plural(totals.events, 'event')}</b> in {plural(totals.places, 'place')} · {plural(totals.countries, 'country', 'countries')}
-      </p>
-      {totals.online > 0 && <p className="mt-1 text-[0.8125rem] font-medium text-fg-muted">+{fmt(totals.online)} online</p>}
+      <TotalsLines events={totals.events} listings={totals.listings} places={totals.places} countries={totals.countries} />
+      {(totals.online > 0 || totals.unplaced > 0) && (
+        <p className="mt-1 flex flex-wrap gap-x-4 text-[0.8125rem] text-fg-muted">
+          {totals.online > 0 && <span className="font-medium">+{fmt(totals.online)} online</span>}
+          {totals.unplaced > 0 && <span>{fmt(totals.unplaced)} without a place yet</span>}
+        </p>
+      )}
       <p className="mt-2 border-t border-border pt-2 text-[0.75rem] text-fg-muted">
         Sign in to open any place and see its events, dates, fees and CPD.
       </p>
-      <p className="mt-1 text-[0.6875rem] text-fg-muted max-sm:hidden">Pin numbers count events per place. Courses running in several towns appear at each.</p>
+      <p className="mt-1 text-[0.6875rem] leading-snug text-pretty text-fg-muted">{PIN_NOTE}</p>
     </section>
   )
 }

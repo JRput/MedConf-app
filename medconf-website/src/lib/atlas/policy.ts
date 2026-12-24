@@ -2,9 +2,12 @@
 // geolocation=(self) (next.config.ts); a visitor who reached the Atlas by an in-app link is still in the document of
 // the page they first loaded, whose policy says geolocation=(), so "Use my location" would fail.
 //
-// Rule: reload once when the browser says location is blocked AND the document was NOT loaded at an /atlas address.
-// The reload loads /atlas itself, so the next check sees a document loaded at /atlas and never reloads again — at most
-// one reload, with no stored marker (whatever happened before, e.g. an F5 on another page, does not matter).
+// Rule (F-A8 M4): nothing happens on entry. Only when the visitor taps "Use my location" AND the browser says location
+// is blocked AND the document was NOT loaded at an /atlas address, the page reloads itself once with a one-shot
+// `?near=ask` (it carries no position, only "reopen the Near me card"); the reloaded page removes it from the address
+// at once (history.replaceState) and reopens the card so they can tap again. The reload loads /atlas itself, so the
+// next check sees a document loaded at /atlas and never reloads again — at most one reload, with no stored marker.
+// "Choose a town" never needs a reload.
 
 type Policy = { allowsFeature(feature: string): boolean }
 
@@ -43,4 +46,35 @@ export function loadedDocumentUrl(): string | null {
   if (typeof performance === 'undefined') return null
   const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
   return nav?.name ?? null
+}
+
+/** What "Use my location" does: ask the browser, reload once into an /atlas document, or offer a town instead. */
+export type LocationAction = 'ask' | 'reload' | 'town'
+
+export function locationAction(allows: boolean | null, loadedUrl: string | null | undefined): LocationAction {
+  if (allows !== false) return 'ask'
+  return shouldReloadForLocation(allows, loadedUrl) ? 'reload' : 'town'
+}
+
+/** The one-shot flag: `near=ask` means "reopen the Near me card" (never a position). */
+export const NEAR_ASK_PARAM = 'near'
+const NEAR_ASK_VALUE = 'ask'
+
+/** The address to reload to: this one (path + query) plus the flag. */
+export function withNearAsk(pathAndQuery: string): string {
+  const i = pathAndQuery.indexOf('?')
+  const path = i < 0 ? pathAndQuery : pathAndQuery.slice(0, i)
+  const params = new URLSearchParams(i < 0 ? '' : pathAndQuery.slice(i + 1))
+  params.set(NEAR_ASK_PARAM, NEAR_ASK_VALUE)
+  return `${path}?${params.toString()}`
+}
+
+/** Reads and removes the flag: `search` is the query without it (with its leading "?" when anything is left). */
+export function takeNearAsk(search: string): { ask: boolean; search: string } {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+  if (!params.has(NEAR_ASK_PARAM)) return { ask: false, search }
+  const ask = params.get(NEAR_ASK_PARAM) === NEAR_ASK_VALUE
+  params.delete(NEAR_ASK_PARAM)
+  const rest = params.toString()
+  return { ask, search: rest ? `?${rest}` : '' }
 }

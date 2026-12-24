@@ -1,8 +1,13 @@
 'use client'
 
-// Bottom-left totals card ("N events in N places · N countries", "+N online →", "N without a place yet →", the legend
-// with the four statuses in words) and the month timeline (All + 12 rolling months, count bars, empty months
-// disabled). Every number comes from the same filtered selection as the pins.
+// Bottom-left totals card and the month timeline (All + 12 rolling months, count bars, empty months disabled). Every
+// number comes from the same filtered selection as the pins.
+//
+// The totals card shows BOTH counts (owner, F-A8 M1): the distinct events on the map, and the place listings = the sum
+// of the pin numbers (a course running in three towns is one event and three listings), then the places and
+// countries, "+N online →" (the directory with the same filters, online only), "N without a place yet" (plain text:
+// there is no list of just those yet), the legend with the four statuses in words, and the note that explains the two
+// numbers, visible at every width.
 
 import * as React from 'react'
 import Link from 'next/link'
@@ -11,6 +16,7 @@ import { cn } from '@/lib/utils'
 import type { Placements } from '@/lib/atlas/group'
 import type { AtlasMonth } from '@/lib/atlas/filters'
 import { STATUS_WORDS, type PinStatus } from '@/lib/atlas/status'
+import { PIN_NOTE, TotalsLines } from '@/components/atlas/AtlasTotalsLines'
 
 const fmt = (n: number) => n.toLocaleString('en-GB')
 const plural = (n: number, one: string, many = `${one}s`) => `${fmt(n)} ${n === 1 ? one : many}`
@@ -28,26 +34,22 @@ export function countryCount(p: Placements): number {
   return n
 }
 
-export function AtlasTotals({ placements, onlineHref, unplacedHref, hidden }: { placements: Placements; onlineHref: string; unplacedHref: string; hidden: boolean }) {
+export function AtlasTotals({ placements, onlineHref, regionSet = false, hidden }: { placements: Placements; onlineHref: string; regionSet?: boolean; hidden: boolean }) {
   return (
     <section aria-label="Totals and legend" className={cn('atlas-totals max-w-[340px] rounded-[14px] border border-border bg-surface px-3.5 py-3 shadow-[var(--atlas-shadow)] max-sm:max-w-none max-sm:px-3 max-sm:py-2', hidden && 'lg:hidden')}>
-      <p className="type-mono-label text-fg max-sm:text-[0.625rem]">
-        <b className="font-semibold">{plural(placements.placedEvents, 'event')}</b> in {plural(placements.cities.size, 'place')} · {plural(countryCount(placements), 'country', 'countries')}
-      </p>
-      <div className="mt-1 flex flex-wrap gap-x-4">
+      <TotalsLines events={placements.placedEvents} listings={placements.pinTotal} places={placements.cities.size} countries={countryCount(placements)} />
+      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+        {/* "+N online": 28 px drawn; on touch screens the press area reaches 44 px without making the card taller */}
         {placements.online > 0 && (
-          <Link href={onlineHref} className="inline-flex min-h-7 items-center gap-1.5 text-[0.8125rem] font-medium text-brand-text underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
+          <Link href={onlineHref} className="relative inline-flex min-h-7 items-center gap-1.5 text-[0.8125rem] font-medium text-brand-text underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2 pointer-coarse:after:content-['']">
             +{fmt(placements.online)} online
             <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         )}
-        {placements.unplaced > 0 && (
-          <Link href={unplacedHref} className="inline-flex min-h-7 items-center gap-1.5 text-[0.8125rem] text-fg-muted underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11">
-            {fmt(placements.unplaced)} without a place yet
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        )}
+        {placements.unplaced > 0 && <span className="inline-flex min-h-7 items-center text-[0.8125rem] text-fg-muted">{fmt(placements.unplaced)} without a place yet</span>}
       </div>
+      {/* A directory region filter rides along in the address for the way back, but the map does not use it (F-A8 M2). */}
+      {regionSet && <p className="text-[0.75rem] text-fg-muted">Region isn’t used on the map.</p>}
       <ul aria-label="Pin colours" className="mt-2 grid grid-cols-2 gap-x-3.5 gap-y-1 border-t border-border pt-2 text-[0.75rem] text-fg-muted max-xl:grid-cols-1 max-sm:flex max-sm:flex-wrap max-sm:justify-between max-sm:gap-x-2 max-sm:text-[0.71875rem]">
         {LEGEND.map((l) => (
           <li key={l.status} className="flex items-center gap-1.5 whitespace-nowrap">
@@ -59,7 +61,7 @@ export function AtlasTotals({ placements, onlineHref, unplacedHref, hidden }: { 
           </li>
         ))}
       </ul>
-      <p className="mt-1.5 text-[0.6875rem] text-fg-muted max-sm:hidden">Pin numbers count events per place. Courses running in several towns appear at each.</p>
+      <p className="mt-1.5 text-[0.6875rem] leading-snug text-pretty text-fg-muted">{PIN_NOTE}</p>
     </section>
   )
 }

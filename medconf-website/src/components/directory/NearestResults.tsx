@@ -24,6 +24,7 @@ import { LocateFixed } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { localTodayIso } from '@/lib/event/abstract-status'
 import { decodeAtlas, type AtlasData, type AtlasPayload } from '@/lib/atlas/data'
+import { timeoutSignal } from '@/lib/atlas/fetch-timeout'
 import type { Units } from '@/lib/atlas/distance'
 import {
   nearestDistanceLine,
@@ -54,15 +55,19 @@ function freshCache() {
 function loadAtlasData(): Promise<AtlasData> {
   const hit = freshCache()
   if (hit) return hit.promise
+  // Gives up after 20 s (lib/atlas/fetch-timeout.ts): the list then shows its error state with Try again.
+  const timeout = timeoutSignal()
   const entry: NonNullable<typeof cached> = {
     at: Date.now(),
     data: null,
     // No query string, no body: the request is the same for every visitor wherever they are.
-    promise: fetch('/api/atlas', { credentials: 'same-origin' }).then(async (res) => {
-      if (res.status === 401) throw new SignedOut()
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return decodeAtlas((await res.json()) as AtlasPayload)
-    }),
+    promise: fetch('/api/atlas', { credentials: 'same-origin', signal: timeout.signal })
+      .then(async (res) => {
+        if (res.status === 401) throw new SignedOut()
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return decodeAtlas((await res.json()) as AtlasPayload)
+      })
+      .finally(timeout.done),
   }
   entry.promise.then(
     (d) => {

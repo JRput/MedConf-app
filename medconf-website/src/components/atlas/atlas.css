@@ -133,7 +133,7 @@
   visibility: hidden;
   transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out), visibility 0s 120ms;
 }
-/* Teaser card closed or opened from the keyboard: no animation (emil-design-eng). */
+/* Opened or closed from the keyboard (teaser card and signed-in popup alike): no animation (emil-design-eng). */
 .atlas-pop[data-instant],
 .atlas-pop[data-instant][data-state] {
   transition-duration: 0ms;
@@ -205,7 +205,15 @@
   }
 }
 
-/* While a panel is open on wide screens the bottom bar moves beside it. */
+/* Opened or closed from the keyboard (a button pressed with Enter / Space, Enter in a list, Escape): it moves at once.
+   Declared after the phone rules so it wins there too; any press of a pointer gives the motion back (AtlasApp). */
+.atlas-panel[data-instant],
+.atlas-panel[data-instant][data-state] {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
+}
+
+/* While a panel is open on wide screens the bottom bar moves beside it (at once when the keyboard opened it). */
 @media (min-width: 641px) {
   .atlas-bottombar {
     transition: left 260ms var(--ease-drawer);
@@ -213,6 +221,9 @@
   .atlas-bottombar[data-panel] {
     left: 436px;
     justify-content: center;
+  }
+  .atlas-bottombar[data-instant] {
+    transition-duration: 0ms;
   }
 }
 @media (min-width: 641px) and (max-width: 1020px) {
@@ -280,6 +291,14 @@
   .atlas-consent {
     transform-origin: 50% 100%;
   }
+}
+/* The Near me card and the search list, opened or closed from the keyboard: at once. */
+.atlas-consent[data-instant],
+.atlas-consent[data-instant][data-state],
+.atlas-menu[data-instant],
+.atlas-menu[data-instant][data-state] {
+  transition-duration: 0ms;
+  transition-delay: 0ms;
 }
 .atlas-menu {
   transform-origin: top right;

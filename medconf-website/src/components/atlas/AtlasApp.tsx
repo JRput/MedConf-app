@@ -12,6 +12,10 @@
 // (lib/atlas/camera-guard.ts): from then on no camera, city or event is written until a flight that starts after Near
 // me closed lands on a public place (a city, a country, a search place, a cluster, home / reset), or the page reloads.
 // The person's own pans and zooms never clean it.
+//
+// Motion (F-A8 H2): a layer opened or closed from the keyboard (Enter / Space on a button = click detail 0, Enter in a
+// list, Escape) appears and goes at once — `instant` puts data-instant on the popup, the panel / sheet, the Near me card
+// and the bottom bar (atlas.css); the search list keeps its own flag. Any pointer press gives the motion back.
 
 import * as React from 'react'
 import Link from 'next/link'
@@ -32,20 +36,22 @@ import { AtlasControls } from '@/components/atlas/AtlasControls'
 import { AtlasNearMe } from '@/components/atlas/AtlasNearMe'
 import { AtlasTimeline, AtlasTotals } from '@/components/atlas/AtlasBottomBar'
 import { AtlasFiltersDrawer } from '@/components/atlas/AtlasFiltersDrawer'
+import { useBottomInset } from '@/components/atlas/useBottomInset'
 import { AtlasPayloadError, decodeAtlas, type AtlasData, type AtlasPayload } from '@/lib/atlas/data'
 import { atlasFacets, atlasView, clearedState, drawerFilterCount, rollingMonths, type AtlasFilterState } from '@/lib/atlas/filters'
 import { DEFAULT_RADIUS, type Units } from '@/lib/atlas/distance'
 import { topLayer } from '@/lib/atlas/layers'
 import { useAtlasFullscreen } from '@/lib/atlas/fullscreen'
 import { rememberAtlasReturn } from '@/lib/atlas/return'
-import { directoryHref, parseAtlasUrl, serializeAtlasUrl, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
+import { directoryHref, monthInWindow, parseAtlasUrl, serializeAtlasUrl, type AtlasCamera, type AtlasUrlState } from '@/lib/atlas/url'
 import { CLEAN_GUARD, guardEnterNear, guardExitNear, trackMoveEnd, urlForWrite, type CameraGuard } from '@/lib/atlas/camera-guard'
 import type { NearPoint, Placements } from '@/lib/atlas/group'
 import type { Padding } from '@/lib/atlas/camera'
 import type { DirectoryFilters } from '@/lib/directory-query'
 import { localTodayIso } from '@/lib/event/abstract-status'
 import { loginHrefFor } from '@/lib/auth/gate'
-import { loadedDocumentUrl, policyAllowsLocation, shouldReloadForLocation } from '@/lib/atlas/policy'
+import { takeNearAsk, withNearAsk } from '@/lib/atlas/policy'
+import { timeoutSignal } from '@/lib/atlas/fetch-timeout'
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; data: AtlasData }
 
@@ -87,6 +93,14 @@ function distinctEvents(p: Placements, keys: readonly string[]): number {
 
 export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const initial = React.useMemo(() => parseAtlasUrl(initialQuery), [initialQuery])
+  // After the one reload "Use my location" may need (lib/atlas/policy.ts, F-A8 M4) the address carries `near=ask`:
+  // it is taken out at once (never kept, never shared) and the Near me card reopens once the map is ready.
+  const [nearAsk, setNearAsk] = React.useState(false)
+  React.useEffect(() => {
+    const taken = takeNearAsk(window.location.search)
+    if (taken.search !== window.location.search) window.history.replaceState(window.history.state, '', window.location.pathname + taken.search)
+    if (taken.ask) setNearAsk(true)
+  }, [])
   // "Back to Atlas" on an event page returns here; the address as loaded counts until the first rewrite.
   React.useEffect(() => {
     rememberAtlasReturn(window.location.pathname + window.location.search)
@@ -98,11 +112,9 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
 
   /* ------------------------------------------------------------------ location permission (per document) */
   // Only /atlas is served with geolocation=(self) (next.config.ts) and a Permissions-Policy belongs to the document:
-  // arriving by an in-app link keeps the first page's geolocation=(). Reload once, only when this document was not
-  // loaded at /atlas (lib/atlas/policy.ts; the reloaded document was, so it can never happen twice).
-  React.useEffect(() => {
-    if (shouldReloadForLocation(policyAllowsLocation(), loadedDocumentUrl())) window.location.reload()
-  }, [])
+  // arriving by an in-app link keeps the first page's geolocation=(). Nothing reloads on entry (F-A8 M4): only a tap
+  // on "Use my location" while blocked reloads this address once, with the one-shot `near=ask` (no position in it).
+  const reloadForLocation = () => window.location.replace(withNearAsk(window.location.pathname + window.location.search))
 
   /* ------------------------------------------------------------------ data */
   const [attempt, setAttempt] = React.useState(0)
@@ -114,10 +126,13 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
 
   React.useEffect(() => {
     const ctrl = new AbortController()
-    fetch('/api/atlas', { credentials: 'same-origin', signal: ctrl.signal })
+    // Gives up after 20 s (then the error state below, with Try again); the unmount abort still applies.
+    const timeout = timeoutSignal(undefined, ctrl.signal)
+    fetch('/api/atlas', { credentials: 'same-origin', signal: timeout.signal })
       .then(async (res) => {
         if (res.status === 401) {
-          window.location.assign(loginHrefFor('/atlas'))
+          // Signed out meanwhile: back here after signing in, with this same view (filters, month, city, camera).
+          window.location.assign(loginHrefFor('/atlas', new URLSearchParams(window.location.search)))
           return
         }
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
@@ -126,12 +141,13 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
       })
       .catch((err: unknown) => {
         if (ctrl.signal.aborted) return
-        console.warn('[atlas] data failed', err)
+        console.warn('[atlas] data failed', err instanceof Error ? err.name : err)
         setLoad({
           state: 'error',
           message: err instanceof AtlasPayloadError ? 'The map data was not in the expected shape.' : 'The events could not be loaded.',
         })
       })
+      .finally(timeout.done)
     return () => ctrl.abort()
   }, [attempt])
 
@@ -147,9 +163,11 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const data = load.state === 'ready' ? load.data : null
   const [today] = React.useState(() => localTodayIso())
   const months = React.useMemo(() => rollingMonths(today), [today])
+  const todayDate = React.useMemo(() => new Date(`${today}T12:00:00`), [today])
 
   /* ------------------------------------------------------------------ filters → the one selection */
-  const [fs, setFs] = React.useState<AtlasFilterState>({ filters: initial.filters, month: initial.month })
+  // A shared month outside the 12-month timeline is dropped, never applied unseen (F-A8 L4).
+  const [fs, setFs] = React.useState<AtlasFilterState>(() => ({ filters: initial.filters, month: monthInWindow(initial.month, today) }))
   const view = React.useMemo(() => (data ? atlasView(data, fs, today) : null), [data, fs, today])
   const facets = React.useMemo(() => (data ? atlasFacets(data, fs, today, months) : null), [data, fs, today, months])
   const placements = view?.placements ?? null
@@ -167,6 +185,14 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const [listKey, setListKey] = React.useState<string | null>(null)
   const [inViewKeys, setInViewKeys] = React.useState<string[]>([])
   const [announce, setAnnounce] = React.useState('')
+  // The last layer change came from the keyboard: the layers show data-instant (no animation). Any pointer press on the
+  // page clears it, so mouse and touch keep the motion.
+  const [instant, setInstant] = React.useState(false)
+  React.useEffect(() => {
+    const onDown = () => setInstant(false)
+    document.addEventListener('pointerdown', onDown, true)
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [])
 
   const selectedKey = popupKey ?? (panel?.mode === 'city' ? panel.key : null) ?? listKey
   const popupTitleRef = React.useRef<HTMLDivElement>(null)
@@ -188,11 +214,12 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const applyPadding = (open: boolean) => handle?.setPadding(open ? panelPadding(phone) : null)
 
   /* ------------------------------------------------------------------ cities, popup, panel */
-  const openCity = (key: string, opts: { eventId?: number | null; moveCamera?: boolean; p?: Placements } = {}) => {
+  const openCity = (key: string, opts: { eventId?: number | null; moveCamera?: boolean; p?: Placements; fromKeyboard?: boolean } = {}) => {
     const p = opts.p ?? placements
     const g = p?.cities.get(key)
     if (!g) return
     const moveCamera = opts.moveCamera ?? true
+    setInstant(!!opts.fromKeyboard)
     rememberOpener()
     setFlashEvent(opts.eventId ?? null)
     if (near && panel?.mode === 'near' && (g.total > 3 || phone)) {
@@ -224,8 +251,9 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     popupTitleRef.current?.focus({ preventScroll: true })
   }
 
-  const closePopup = (focusBack = true) => {
+  const closePopup = (focusBack = true, fromKeyboard = false) => {
     if (!popupKey) return
+    setInstant(fromKeyboard)
     setPopupKey(null)
     setFlashEvent(null)
     if (focusBack) returnFocus()
@@ -236,8 +264,9 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
    * area, so the camera stays tainted: `fly` goes home (HOME_CENTER, longitude included), whose landing cleans it;
    * otherwise it stays tainted until a flight to a public place lands (panning around near home never cleans it).
    */
-  const exitNear = (fly = true) => {
+  const exitNear = (fly = true, fromKeyboard = false) => {
     if (!near) return
+    setInstant(fromKeyboard)
     guardRef.current = guardExitNear(guardRef.current, handle?.moveSerial() ?? 0)
     cameraRef.current = null
     setNearState(null)
@@ -253,9 +282,10 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     if (fly) handle?.resetView()
   }
 
-  const closePanel = () => {
+  const closePanel = (fromKeyboard = false) => {
     if (!panel) return
-    if (panel.mode === 'near') exitNear(true)
+    setInstant(fromKeyboard)
+    if (panel.mode === 'near') exitNear(true, fromKeyboard)
     else {
       setPanel(null)
       setListKey(null)
@@ -272,7 +302,8 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   }, [panelId])
 
   /* ------------------------------------------------------------------ Near me */
-  const openConsent = () => {
+  const openConsent = (fromKeyboard = false) => {
+    setInstant(fromKeyboard)
     if (near) {
       if (panel?.mode !== 'near') {
         setPopupKey(null)
@@ -281,16 +312,27 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
       }
       return
     }
-    if (consentOpen) return closeConsent()
+    if (consentOpen) return closeConsent(true, fromKeyboard)
     rememberOpener()
     setConsentOpen(true)
     requestAnimationFrame(() => consentRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }))
   }
-  const closeConsent = (focusBack = true) => {
+  const closeConsent = (focusBack = true, fromKeyboard = false) => {
+    setInstant(fromKeyboard)
     setConsentOpen(false)
     if (focusBack) returnFocus()
   }
-  const enterNear = (loc: NearPoint & { label: string }) => {
+  // Back from the one reload: the card reopens (focus on "Use my location") so the visitor can tap again.
+  React.useEffect(() => {
+    if (!nearAsk || !mapReady || !data) return
+    setNearAsk(false)
+    opener.current = nearMeRef.current
+    setConsentOpen(true)
+    const r = requestAnimationFrame(() => consentRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true }))
+    return () => cancelAnimationFrame(r)
+  }, [nearAsk, mapReady, data])
+  const enterNear = (loc: NearPoint & { label: string }, fromKeyboard = false) => {
+    setInstant(fromKeyboard)
     setConsentOpen(false)
     opener.current = nearMeRef.current
     setPopupKey(null)
@@ -314,7 +356,8 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   }
 
   /* ------------------------------------------------------------------ controls */
-  const resetView = () => {
+  const resetView = (fromKeyboard = false) => {
+    setInstant(fromKeyboard)
     setPopupKey(null)
     setPanel(null)
     setListKey(null)
@@ -328,10 +371,11 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     handle?.setPadding(null)
     handle?.resetView()
   }
-  const toggleList = () => {
-    if (panel?.mode === 'inview') return closePanel()
+  const toggleList = (fromKeyboard = false) => {
+    if (panel?.mode === 'inview') return closePanel(fromKeyboard)
+    setInstant(fromKeyboard)
     rememberOpener()
-    if (near) exitNear(false)
+    if (near) exitNear(false, fromKeyboard)
     setPopupKey(null)
     setListKey(null)
     setPanel({ mode: 'inview' })
@@ -357,13 +401,13 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
   const setMonth = (month: string | null) => setFilters({ ...fs, month })
   const clearFilters = () => setFilters(clearedState())
 
-  const onPick = (pick: AtlasSearchPick) => {
+  const onPick = (pick: AtlasSearchPick, fromKeyboard = false) => {
     if (!data || !placements) return
     if (pick.kind === 'text') return patchFilters({ q: pick.text })
     if (pick.kind === 'country') return handle?.frameCountries([pick.country])
-    if (pick.kind === 'event') return openCity(pick.cityKey, { eventId: data.events[pick.event].id })
+    if (pick.kind === 'event') return openCity(pick.cityKey, { eventId: data.events[pick.event].id, fromKeyboard })
     const key = findCityKey(placements, pick.city, pick.country)
-    if (key) return openCity(key)
+    if (key) return openCity(key, { fromKeyboard })
     toast(`No events in ${pick.city} match these filters.`)
     const place = data.places.find((p) => p.city === pick.city && p.country === pick.country && p.lat !== null)
     if (place && place.lat !== null && place.lon !== null) handle?.flyTo({ lng: place.lon, lat: place.lat, zoom: 5 })
@@ -497,11 +541,12 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
       const layer = topLayer({ search: searchOpen, consent: consentOpen, popup: !!popupKey, panel: !!panel, near: !!near, fullscreen: fullscreen.active })
       if (!layer) return
       e.preventDefault()
+      // Escape is a keyboard action: the layer goes at once.
       if (layer === 'search') setSearchClose((n) => n + 1)
-      else if (layer === 'consent') closeConsent()
-      else if (layer === 'popup') closePopup()
-      else if (layer === 'panel') closePanel()
-      else if (layer === 'near') exitNear(true)
+      else if (layer === 'consent') closeConsent(true, true)
+      else if (layer === 'popup') closePopup(true, true)
+      else if (layer === 'panel') closePanel(true)
+      else if (layer === 'near') exitNear(true, true)
       else if (layer === 'fullscreen') fullscreen.exit()
     }
   })
@@ -541,13 +586,17 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
     [data, today, units, isSaved, toggleSave]
   )
 
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const barRef = React.useRef<HTMLDivElement>(null)
+  useBottomInset(rootRef, barRef, mapReady && !!cardCtx)
+
   const nearPoint = near ? { lat: near.lat, lon: near.lon } : null
   const searchNode = (
     <AtlasSearch data={data} placements={placements} activeText={fs.filters.q} onPick={onPick} onOpenChange={setSearchOpen} closeSignal={searchClose} />
   )
 
   return (
-    <div data-lenis-prevent className="atlas-root fixed inset-0 isolate overflow-hidden overscroll-none bg-bg text-fg">
+    <div ref={rootRef} data-lenis-prevent className="atlas-root fixed inset-0 isolate overflow-hidden overscroll-none bg-bg text-fg">
       {data && placements && !failed && !unsupported && (
         <AtlasMap
           key={attempt}
@@ -565,7 +614,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
       <AtlasTopBar
         filters={fs.filters}
         facets={facets}
-        directoryHref={directoryHref(fs.filters)}
+        directoryHref={directoryHref(fs.filters, {}, fs.month, todayDate)}
         search={searchNode}
         onPatch={patchFilters}
         onCountriesChanged={(c) => {
@@ -579,12 +628,13 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
         <AtlasCardContext.Provider value={cardCtx}>
           <AtlasPopup
             cityKey={popupKey}
+            instant={instant}
             placements={placements}
             handle={handle}
             near={nearPoint}
             flashEvent={flashEvent}
             titleRef={popupTitleRef}
-            onClose={() => closePopup()}
+            onClose={(kb) => closePopup(true, kb)}
             onMeasured={onPopupMeasured}
           />
 
@@ -603,17 +653,19 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
             fullscreenActive={fullscreen.active}
             onFullscreen={fullscreen.toggle}
           >
-            <AtlasNearMe open={consentOpen} data={data} panelRef={consentRef} onChoose={enterNear} />
+            <AtlasNearMe open={consentOpen} instant={instant} data={data} panelRef={consentRef} onChoose={enterNear} onNeedsReload={reloadForLocation} />
           </AtlasControls>
 
           <div
+            ref={barRef}
             data-panel={panel ? '' : undefined}
+            data-instant={instant ? '' : undefined}
             className="atlas-bottombar pointer-events-none absolute right-[72px] bottom-7 left-3 z-10 flex items-end justify-between gap-3 max-sm:right-2 max-sm:bottom-2 max-sm:left-2 max-sm:flex-col max-sm:items-stretch max-sm:gap-1.5 [&>*]:pointer-events-auto"
           >
             <AtlasTotals
               placements={placements}
-              onlineHref={directoryHref(fs.filters, { format: ['online'] })}
-              unplacedHref={directoryHref(fs.filters)}
+              onlineHref={directoryHref(fs.filters, { format: ['online'] }, fs.month, todayDate)}
+              regionSet={fs.filters.region.length > 0}
               hidden={!!panel}
             />
             <AtlasTimeline months={months} counts={facets?.months ?? []} allCount={facets?.monthsAll ?? 0} month={fs.month} onMonth={setMonth} />
@@ -621,6 +673,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
 
           <AtlasPanel
             panel={panel}
+            instant={instant}
             phone={phone}
             data={cardCtx.data}
             placements={placements}
@@ -693,7 +746,7 @@ export function AtlasApp({ initialQuery = '' }: { initialQuery?: string }) {
                 </Button>
               )}
               <Button asChild variant={unsupported ? 'default' : 'outline'} className="pointer-coarse:h-11">
-                <Link href={directoryHref(fs.filters)}>Open the directory list</Link>
+                <Link href={directoryHref(fs.filters, {}, fs.month, todayDate)}>Open the directory list</Link>
               </Button>
             </div>
           </div>

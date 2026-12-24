@@ -117,8 +117,11 @@ describe('teaser pins', () => {
 })
 
 describe('teaser totals', () => {
-  it('"N events in N places · N countries" and "+N online"; places without a country are not countries', () => {
-    expect(teaserTotals(preview)).toEqual({ events: 11, places: 4, countries: 2, online: 5 })
+  it('both numbers (F-A8 M1): distinct events and place listings = the sum of the pin numbers; online and unplaced; places without a country are not countries', () => {
+    expect(teaserTotals(preview)).toEqual({ events: 11, listings: 12, places: 4, countries: 2, online: 5, unplaced: 2 })
+    // the second number is exactly what the pins add up to
+    expect(teaserTotals(preview).listings).toBe(teaserPlacements(preview).pinTotal)
+    expect(teaserTotals(preview).listings).toBe(RAW.places.reduce((a, p) => a + p.n, 0))
   })
 })
 

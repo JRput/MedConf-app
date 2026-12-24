@@ -2,12 +2,13 @@
 
 // A small listbox / combobox kit for the Atlas menus, search and town picker: the text field keeps focus, ↑/↓ move
 // the active option (aria-activedescendant), Enter picks, the mouse moves the highlight. Options are 44 px tall on
-// touch screens.
+// touch screens. A pick says whether it came from the keyboard (Enter, or a click with no pointer: detail 0), so what
+// it opens or closes can skip its animation (a keyboard action never animates).
 
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 
-export function useListNav(idPrefix: string, count: number, onPick: (index: number) => void, resetKey?: unknown) {
+export function useListNav(idPrefix: string, count: number, onPick: (index: number, fromKeyboard: boolean) => void, resetKey?: unknown) {
   const [active, setActive] = React.useState({ key: resetKey, i: 0 })
   const i = active.key === resetKey ? Math.min(active.i, Math.max(0, count - 1)) : 0
   if (active.key !== resetKey) setActive({ key: resetKey, i: 0 })
@@ -26,7 +27,7 @@ export function useListNav(idPrefix: string, count: number, onPick: (index: numb
       move(Math.max(0, i - 1))
     } else if (e.key === 'Enter') {
       e.preventDefault()
-      onPick(i)
+      onPick(i, true)
     }
   }
   return { active: i, setActive: (n: number) => setActive({ key: resetKey, i: n }), onKeyDown }
@@ -46,7 +47,8 @@ export function Option({
   index: number
   active: boolean
   selected?: boolean
-  onPick: () => void
+  /** true when the option was activated without a pointer (detail 0) */
+  onPick: (fromKeyboard: boolean) => void
   onHover: () => void
   className?: string
   children: React.ReactNode
@@ -59,7 +61,7 @@ export function Option({
       aria-selected={selected ?? active}
       onMouseMove={onHover}
       onMouseDown={(e) => e.preventDefault()}
-      onClick={onPick}
+      onClick={(e) => onPick(e.detail === 0)}
       className={cn(
         'flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm pointer-fine:min-h-9',
         active && 'bg-brand-subtle',

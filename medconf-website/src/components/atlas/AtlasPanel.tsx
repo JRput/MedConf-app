@@ -42,6 +42,7 @@ function abstractSummary(c: StatusCounts): string {
 
 export function AtlasPanel({
   panel,
+  instant = false,
   phone,
   data,
   placements,
@@ -59,6 +60,8 @@ export function AtlasPanel({
   onClearFilters,
 }: {
   panel: PanelState | null
+  /** opened / closed from the keyboard: it moves at once */
+  instant?: boolean
   phone: boolean
   data: AtlasData
   placements: Placements
@@ -69,7 +72,8 @@ export function AtlasPanel({
   /** Near me: a busy city that was clicked opens in full inside the list */
   nearFocusKey: string | null
   titleRef: React.RefObject<HTMLHeadingElement | null>
-  onClose: () => void
+  /** fromKeyboard: closed with Enter / Space on the close button (a swipe down is never) */
+  onClose: (fromKeyboard: boolean) => void
   onUnits: (u: Units) => void
   onRadius: (r: number | null) => void
   onRowActivate: (cityKey: string) => void
@@ -151,9 +155,9 @@ export function AtlasPanel({
     const y = d.base + d.dy
     if (v > 0.11) {
       if (snap === 'full' && y < half) setSnap('half')
-      else onClose()
+      else onClose(false)
     } else if (v < -0.11) setSnap('full')
-    else if (y > half + 120) onClose()
+    else if (y > half + 120) onClose(false)
     else setSnap(y < half / 2 ? 'full' : 'half')
   }
   const dragProps = phone ? { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp } : {}
@@ -296,6 +300,7 @@ export function AtlasPanel({
       aria-modal="false"
       aria-labelledby="atlas-panel-title"
       data-state={open ? 'open' : 'closed'}
+      data-instant={instant ? '' : undefined}
       data-snap={snap}
       inert={!open}
       className="atlas-panel flex flex-col overflow-hidden rounded-[14px] border border-border bg-surface shadow-[var(--atlas-shadow-lg)]"
@@ -313,7 +318,7 @@ export function AtlasPanel({
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={(e) => onClose(e.detail === 0)}
           aria-label={p?.mode === 'near' ? 'Close Near me' : 'Close'}
           className="press grid size-11 shrink-0 place-items-center rounded-[9px] text-fg-muted outline-none hover-fine:hover:bg-surface-hover hover-fine:hover:text-fg focus-visible:ring-2 focus-visible:ring-ring pointer-fine:size-9"
         >
@@ -334,7 +339,7 @@ export function AtlasPanel({
                   aria-pressed={units === u}
                   onClick={() => onUnits(u)}
                   className={cn(
-                    'h-10 rounded-[7px] px-3 text-[0.8125rem] font-medium text-fg-muted outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring pointer-fine:h-[30px]',
+                    'h-11 rounded-[7px] px-3 text-[0.8125rem] font-medium text-fg-muted outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring pointer-fine:h-[30px]',
                     units === u && 'bg-surface text-fg shadow-xs'
                   )}
                 >
@@ -392,7 +397,7 @@ function RadiusChips({ radius, units, onRadius }: { radius: number | null; units
             aria-label={r == null ? 'Anywhere' : `Within ${radiusWords(r, units)}`}
             onClick={() => onRadius(r)}
             className={cn(
-              'press h-10 rounded-full border border-border px-[9px] text-[0.78125rem] font-medium text-fg-muted outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring pointer-fine:h-8',
+              'press h-11 rounded-full border border-border px-[9px] text-[0.78125rem] font-medium text-fg-muted outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring pointer-fine:h-8',
               checked ? 'border-fg bg-fg text-bg' : 'hover-fine:hover:bg-surface-hover'
             )}
           >

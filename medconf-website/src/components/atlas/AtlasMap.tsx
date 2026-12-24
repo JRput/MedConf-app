@@ -18,8 +18,6 @@ import {
   CLUSTER_MAX_ZOOM,
   CLUSTER_RADIUS,
   CLUSTER_ZOOM_MS,
-  COUNTRY_CLUSTER_MAX_ZOOM,
-  COUNTRY_CLUSTER_RADIUS,
   COUNTRY_FADE,
   COUNTRY_ZOOM,
   FLY_MS,
@@ -33,7 +31,7 @@ import {
   SPIN_MAX_ZOOM,
   SPIN_RESUME_MS,
 } from '@/lib/atlas/config'
-import { basePadding, fitGlobeZoom, frameLonLats, projectedRadius, type Padding } from '@/lib/atlas/camera'
+import { basePadding, countryClusterOptions, fitGlobeZoom, frameLonLats, projectedRadius, type Padding } from '@/lib/atlas/camera'
 import type { AtlasData } from '@/lib/atlas/data'
 import { cityFeature, cityFeatures, countryFeatures, type NearPoint, type PinProps, type Placements } from '@/lib/atlas/group'
 import { PALETTE, PIN_COLOURS, paletteOps, type AtlasTheme } from '@/lib/atlas/palette'
@@ -298,14 +296,16 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       // having reached its target (captured before MapLibre's own listeners see the event).
       const onUserInput = () => { activeMove = 0 }
       window.addEventListener('keydown', onKeyCapture, true)
-      container.addEventListener('pointerdown', onPointerCapture, true)
+      // Any press anywhere on the page (a search result, a panel row, a button) ends "keyboard input", not only one on
+      // the map: a flight started by a mouse click animates (F-A8 L6).
+      document.addEventListener('pointerdown', onPointerCapture, true)
       container.addEventListener('pointermove', onPointerCapture, true)
       container.addEventListener('pointerdown', onUserInput, true)
       container.addEventListener('wheel', onUserInput, { capture: true, passive: true })
       container.addEventListener('touchstart', onUserInput, { capture: true, passive: true })
       cleanups.push(() => {
         window.removeEventListener('keydown', onKeyCapture, true)
-        container.removeEventListener('pointerdown', onPointerCapture, true)
+        document.removeEventListener('pointerdown', onPointerCapture, true)
         container.removeEventListener('pointermove', onPointerCapture, true)
         container.removeEventListener('pointerdown', onUserInput, true)
         container.removeEventListener('wheel', onUserInput, true)
@@ -321,6 +321,13 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
 
       const padding = (): Padding => extraPadding ?? basePadding(container.clientWidth)
       const homeZoom = () => fitGlobeZoom(container.clientWidth, container.clientHeight, padding(), HOME_CENTER[1], m.getVerticalFieldOfView())
+      // Country pins merge by what the START view shows on this screen (lib/atlas/camera.ts countryClusterOptions; the
+      // panel padding is left out so opening a panel never re-clusters).
+      const countryMerge = () => {
+        const w = container.clientWidth
+        return countryClusterOptions(w, fitGlobeZoom(w, container.clientHeight, basePadding(w), HOME_CENTER[1], m.getVerticalFieldOfView()))
+      }
+      let merge = { clusterRadius: 0, clusterMaxZoom: 0 }
 
       const camera = (opts: { center: [number, number]; zoom: number }, ms: number, cause: MoveCause) => {
         if (instant()) m.jumpTo({ ...opts, padding: padding() }, tag(cause))
@@ -439,9 +446,10 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           id: 'mc-grat', type: 'line', source: 'mc-grat',
           paint: { 'line-color': PALETTE[t].grat, 'line-width': 0.6, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 2.5, 1, 4, 0] },
         }, firstSymbol)
+        merge = countryMerge()
         m.addSource(COUNTRY_SOURCE, {
           type: 'geojson', data: countryFeatures(p), cluster: true,
-          clusterRadius: COUNTRY_CLUSTER_RADIUS, clusterMaxZoom: COUNTRY_CLUSTER_MAX_ZOOM,
+          clusterRadius: merge.clusterRadius, clusterMaxZoom: merge.clusterMaxZoom,
           clusterProperties: { total: SUM('total'), closing: SUM('closing'), open: SUM('open'), none: SUM('none'), closed: SUM('closed'), cities: SUM('cities') },
         })
         m.addSource(CITY_SOURCE, {
@@ -521,6 +529,14 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
       }
       m.on('move', updateRim)
       m.on('resize', updateRim)
+      m.on('resize', () => {
+        if (!ready) return
+        const next = countryMerge()
+        if (next.clusterRadius === merge.clusterRadius && next.clusterMaxZoom === merge.clusterMaxZoom) return
+        merge = next
+        // `cluster: true` must be passed again: setClusterOptions without it switches clustering off.
+        ;(m.getSource(COUNTRY_SOURCE) as GeoJSONSource | undefined)?.setClusterOptions({ cluster: true, ...next })
+      })
       m.on('movestart', () => { currentSerial = ++serial })
       m.on('move', () => subscribers.forEach((f) => f('move')))
       m.on('moveend', (e) => {

@@ -101,7 +101,7 @@ describe('no coordinate can ever reach a directory URL', () => {
 })
 
 describe('the Map button', () => {
-  it('opens the Atlas with the same filters, dropping sort, page, page size and region', () => {
+  it('opens the Atlas with the same filters, dropping sort, page and page size; a region rides along (F-A8 M2)', () => {
     const href = atlasHrefFor(
       f({ sort: 'nearest', page: 4, pageSize: 60, region: ['London'], specialty: ['cardiology'], countryName: ['France'], abstractsOpen: true, q: 'heart', nonClinical: true })
     )
@@ -113,7 +113,9 @@ describe('the Map button', () => {
     expect(p.get('abstractsOpen')).toBe('1')
     expect(p.get('q')).toBe('heart')
     expect(p.get('nonclinical')).toBe('1')
-    for (const k of ['sort', 'page', 'pageSize', 'region', 'month', 'city', 'event', 'at']) expect(p.has(k)).toBe(false)
+    // the map does not use the region, but carries it back to the directory untouched
+    expect(p.get('region')).toBe('London')
+    for (const k of ['sort', 'page', 'pageSize', 'month', 'city', 'event', 'at']) expect(p.has(k)).toBe(false)
   })
 
   it('no filters → plain /atlas', () => {

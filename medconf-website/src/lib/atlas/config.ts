@@ -26,9 +26,18 @@ export const MAX_ZOOM = 14
 export const CLUSTER_RADIUS = 40
 export const CLUSTER_MAX_ZOOM = 6
 
-/** Country pins: only touching neighbours merge, and only at the widest views (zoom ≤ 2). */
+/**
+ * Country pins: only touching neighbours merge, and only at the widest views (zoom ≤ 2). These are the phone values
+ * (and the floor everywhere). On wider screens the start view sits at zoom 1.9–2.6, where 22 px leaves western
+ * Europe's pins and badges on top of each other, so the merge radius follows the computed start zoom
+ * (lib/atlas/camera.ts countryClusterOptions): neighbours closer than COUNTRY_MERGE_PX on screen at the start view
+ * merge. MapLibre clusters per whole tile zoom (it rounds clusterMaxZoom), so the merge zoom stays a whole number
+ * below COUNTRY_ZOOM.
+ */
 export const COUNTRY_CLUSTER_RADIUS = 22
 export const COUNTRY_CLUSTER_MAX_ZOOM = 2
+/** Wide screens: on-screen distance (px) under which country pins merge at the start view (badge + pin width). */
+export const COUNTRY_MERGE_PX = 64
 
 /** Start view: the Atlantic, so the Americas and Europe both show (the globe is fitted to the screen). */
 export const HOME_CENTER: [number, number] = [-22, 33]

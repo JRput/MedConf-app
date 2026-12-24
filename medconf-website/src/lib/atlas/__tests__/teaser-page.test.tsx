@@ -112,10 +112,15 @@ describe('teaser card and totals (rendered)', () => {
     expect(one).toContain('Sign in to see it')
   })
 
-  it('the totals read "1,192 events in 2 places · 2 countries" and "+595 online", with no status legend', () => {
+  it('the totals show both numbers (events · place listings = the pin sum), places and countries, "+595 online", the unplaced count as plain text and the note at every width, with no status legend', () => {
     const html = renderToStaticMarkup(<AtlasTeaserTotals totals={teaserTotals(preview)} />)
-    expect(html).toContain('1,192 events</b> in 2 places · 2 countries')
+    expect(html).toContain('1,192 events</b> · 298 place listings')
+    expect(html).toContain('2 places · 2 countries')
     expect(html).toContain('+595 online')
+    expect(html).toContain('92 without a place yet')
+    expect(html).toContain('Pin numbers count events per place. Courses running in several towns appear at each.')
+    // the note is never hidden on phones (F-A8 M1)
+    expect(html).not.toMatch(/max-sm:hidden[^>]*>Pin numbers/)
     expect(html).not.toMatch(/Abstracts open|closing soon|No abstract information|<a /)
   })
 })

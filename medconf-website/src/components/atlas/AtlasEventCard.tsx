@@ -3,7 +3,8 @@
 // The compact Atlas event card (approved mockup: date block, name, dates · specialty, type, abstract status in words,
 // format), with REAL actions: Save through the site's one save hook (useSaved, called ONCE by the page and passed
 // down here through context, so a list of 267 cards does not start 267 fetches), Add to calendar through the shared
-// CalendarMenu (+ googleCalendarUrlForEvent / downloadIcsFeed, exactly as the directory card), Open = the event page.
+// CalendarMenu (+ googleCalendarUrlForEvent / downloadIcsFeed, exactly as the directory card), Open = the event page
+// (never prefetched, no Referer).
 
 import * as React from 'react'
 import Link from 'next/link'
@@ -152,7 +153,9 @@ export function AtlasEventCardView({
               triggerClassName="h-11 gap-1.5 border-transparent bg-transparent px-2 text-[0.8125rem] font-medium shadow-none pointer-fine:h-9 xl:h-9 [&_svg:last-child]:hidden"
             />
           )}
-          <Link href={eventHref(e)} className={cn(ACTION, 'ml-auto text-brand-text')}>
+          {/* Never prefetched, no Referer (F-A8 H1, as the directory's Nearest rows): the cards listed nearest-first in
+              Near me, or in view of the visitor's area, would otherwise tell the server which events are near them. */}
+          <Link href={eventHref(e)} prefetch={false} referrerPolicy="no-referrer" className={cn(ACTION, 'ml-auto text-brand-text')}>
             Open
             <ArrowRight className="size-4" aria-hidden />
             <span className="sr-only">{e.name}</span>

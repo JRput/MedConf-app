@@ -98,16 +98,27 @@ export function teaserPlacements(preview: AtlasPreview, data: AtlasData = teaser
 
 export interface TeaserTotals {
   events: number
+  /** the sum of the pin numbers (a course in three towns is one event, three listings) */
+  listings: number
   places: number
   countries: number
   online: number
+  /** in-person / hybrid events with no place yet (counted, not pinned) */
+  unplaced: number
 }
 
-/** "1,192 events in 333 places · 52 countries" and "+595 online" (places without a country are not countries). */
+/**
+ * "1,192 events · 1,453 place listings", "333 places · 52 countries", "+595 online", "N without a place yet" (places
+ * without a country are not countries). Every number comes from atlas_preview() itself: nothing new is fetched.
+ */
 export function teaserTotals(preview: AtlasPreview): TeaserTotals {
   const countries = new Set<string>()
-  for (const p of preview.places) if (p.country) countries.add(p.country)
-  return { events: preview.placed, places: preview.places.length, countries: countries.size, online: preview.online }
+  let listings = 0
+  for (const p of preview.places) {
+    if (p.country) countries.add(p.country)
+    listings += p.n
+  }
+  return { events: preview.placed, listings, places: preview.places.length, countries: countries.size, online: preview.online, unplaced: preview.unplaced }
 }
 
 /** Where a visitor lands after signing in from a place's card: the signed-in Atlas with that place open. */

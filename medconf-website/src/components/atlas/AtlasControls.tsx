@@ -40,11 +40,12 @@ export function AtlasControls({
   listOpen?: boolean
   dark: boolean
   nearMeRef?: React.RefObject<HTMLButtonElement | null>
-  onNearMe?: () => void
+  /** fromKeyboard (here and below): pressed with Enter / Space (click detail 0), so what it opens or closes is instant */
+  onNearMe?: (fromKeyboard: boolean) => void
   onZoomIn: () => void
   onZoomOut: () => void
-  onReset: () => void
-  onList?: () => void
+  onReset: (fromKeyboard: boolean) => void
+  onList?: (fromKeyboard: boolean) => void
   onTheme: () => void
   /** the browser can do full screen (decided on the client after mount; false renders no button) */
   fullscreenSupported?: boolean
@@ -64,7 +65,8 @@ export function AtlasControls({
     <div
       className={cn(
         'absolute top-[78px] right-3 z-[15] flex flex-col items-end gap-2.5 max-sm:top-auto max-sm:right-2 max-sm:gap-2',
-        teaser ? 'max-sm:bottom-[168px]' : 'max-sm:bottom-[198px]'
+        // phones: just above the bottom bar, whose measured height is --atlas-bottom (useBottomInset)
+        teaser ? 'max-sm:bottom-[calc(var(--atlas-bottom,158px)+10px)]' : 'max-sm:bottom-[calc(var(--atlas-bottom,188px)+10px)]'
       )}
     >
       {!teaser && (
@@ -74,7 +76,7 @@ export function AtlasControls({
             type="button"
             aria-haspopup="dialog"
             aria-pressed={nearActive}
-            onClick={onNearMe}
+            onClick={(e) => onNearMe?.(e.detail === 0)}
             className="press inline-flex h-11 items-center gap-2 rounded-xl bg-brand pr-4 pl-3.5 text-sm font-semibold text-fg-onbrand shadow-[var(--atlas-shadow)] outline-none transition-colors duration-150 hover-fine:hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <LocateFixed className="size-[18px]" aria-hidden />
@@ -91,7 +93,7 @@ export function AtlasControls({
           <Minus className="size-[18px]" aria-hidden />
         </button>
         <span aria-hidden className="mx-1.5 my-0.5 h-px bg-border max-sm:hidden" />
-        <button type="button" aria-label="Reset view to the whole globe" onClick={onReset} className={ICON}>
+        <button type="button" aria-label="Reset view to the whole globe" onClick={(e) => onReset(e.detail === 0)} className={ICON}>
           <Globe2 className="size-[18px]" aria-hidden />
         </button>
         {fullscreenSupported && (
@@ -105,7 +107,7 @@ export function AtlasControls({
           </button>
         )}
         {!teaser && (
-          <button type="button" aria-label="List the events in view" aria-pressed={listOpen} onClick={onList} className={ICON}>
+          <button type="button" aria-label="List the events in view" aria-pressed={listOpen} onClick={(e) => onList?.(e.detail === 0)} className={ICON}>
             <List className="size-[18px]" aria-hidden />
           </button>
         )}
