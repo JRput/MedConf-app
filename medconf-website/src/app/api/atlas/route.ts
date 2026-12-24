@@ -2,8 +2,11 @@
 // GET /api/atlas — every upcoming event's map fields for the Atlas, in the compact wire format (lib/atlas/data.ts).
 //
 // Auth: sign-in required, exactly like /api/directory. No session -> 401 { error: "sign_in_required" } with
-// `private, no-store`, and the database is never asked. The database function atlas_data() is SECURITY INVOKER
-// and not granted to anon either (migration 20261223000002), so a signed-out request is refused twice.
+// `private, no-store`, and the database is never asked. The database function atlas_data() is not granted to anon
+// either, so a signed-out request is refused twice. Since migration 20261224000001 it is SECURITY DEFINER and returns
+// a shared 10-minute copy built as the owner, so row-level security does NOT apply inside it: today every signed-in
+// account may read exactly the same rows (directory_events filters archived itself), but a future per-user rule on
+// those tables would have to be added to atlas_data_live() by hand.
 //
 // Caching: `private, max-age=300` (the browser may reuse it for five minutes; no shared cache ever stores it) and
 // `Vary: Cookie`, so a cached copy is not reused once the session cookie changes (sign-out, another account).

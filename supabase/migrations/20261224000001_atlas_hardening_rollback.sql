@@ -1,6 +1,7 @@
 -- Rollback for 20261224000001_atlas_hardening: puts atlas_data() and atlas_preview() back exactly as they were
 -- (copied verbatim from 20261223000002_atlas_places.sql and 20261224000000_atlas_preview.sql), restores the old
 -- grants and search paths, then drops the cache, its reader and the live builders. Run it as one transaction.
+-- ORDER: run 20261224000002_atlas_cache_utc_rollback.sql FIRST (it alters functions this script drops).
 BEGIN;
 
 CREATE OR REPLACE FUNCTION public.atlas_data()

@@ -10,6 +10,8 @@
 -- reachable through atlas_data() (signed-in) and atlas_preview() (anyone), with the same grants as before.
 -- atlas_data() becomes SECURITY DEFINER so it can read the cache; it already ran as the owner whenever atlas_preview()
 -- called it, and the dry run proves the definer build equals the old signed-in result byte for byte.
+-- NOTE: as a definer, atlas_data() ignores row-level security. That is right today (every signed-in account reads the
+-- same rows; directory_events filters archived itself); any future per-user rule must be added to atlas_data_live().
 --
 -- LOW: geo_norm() no longer executable by anon / PUBLIC and pinned to pg_catalog; atlas_unplaced_cities() is
 -- service-role only (it is an admin tool; the website never calls it); every Atlas function's search_path lists
