@@ -33,6 +33,6 @@ Writers now: 2 Agent (T1, T2 in parallel; disjoint write sets).
 | ATLAS-P2-T2 directory Map + Nearest + Atlas List | opus | DONE_WITH_CONCERNS `f46ee58` (skill quotes grep-verified) | see ticket | tsc 0, vitest 2218 pass, eslint 0 errors; headers checked on scratch :3012 |
 | SEC-1 (security bot, MEDIUM) | — | queued for the P2 fix wave | NearestResults/ResultsList row links | Next Link prefetch of the Nearest rows would request /conferences/<id> of the visitor's nearest events (location inference): prefetch off for Nearest rows + guard test |
 | R-P2 blind review | opus | PASS_WITH_NOTES (0 CRITICAL/HIGH; M1 cache, M2 teaser keyboard route, M3 course row date; L1–L9) | none | scratch rv-p2/REPORT.md |
-| F-ATLAS-P2 fix wave | opus | dispatched | see ticket | |
+| F-ATLAS-P2 fix wave | opus | DONE (items 2–12) + foreman applied the worker's domain patch for SEC-1 (EventRow/EventCardCompact opt-in privateLink; write set widened by the foreman, Level 2: in scope of the SEC-1 fix, default path unchanged) | see ticket + src/components/domain/EventRow.tsx, EventCardCompact.tsx | tsc 0, vitest 2245 pass, eslint 0 errors; teaser cached (2nd request ~10 ms vs 0.5 s); keyboard Places list walked; known gaps: sold-out flag not in atlas payload (Nearest can't show Sold out), client-nav Referer floor (L9 accepted) |
 
 ## Lessons Captured

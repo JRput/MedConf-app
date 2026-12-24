@@ -43,6 +43,7 @@ import type { AtlasCamera } from '@/lib/atlas/url'
 import { bestStatus, statusSummary, type PinStatus } from '@/lib/atlas/status'
 import type { MoveCause, MoveEnd } from '@/lib/atlas/camera-guard'
 import { spinPlan } from '@/lib/atlas/spin'
+import { teaserTipHint } from '@/lib/atlas/teaser'
 import { drawPin } from '@/components/atlas/draw-pin'
 import { maplibreWorkerUrl } from '@/components/atlas/worker-url'
 
@@ -86,8 +87,11 @@ export interface AtlasMapHandle {
   setNear(near: NearOnMap | null): void
   /** Fly so the Near me ring fills the free area (about zoom 7 for 50 miles). */
   fitNear(): void
-  /** Camera for an opened city: a popup of `popupHeight` px above the pin, or (no height) a panel beside it. */
-  focusCity(key: string, opts?: { popupHeight?: number; zoom?: number }): void
+  /**
+   * Camera for an opened city: a popup of `popupHeight` px above the pin, or (no height) a panel beside it. `instant`
+   * jumps (the teaser's Places list: a list pick never animates); otherwise keyboard / reduced motion jump as always.
+   */
+  focusCity(key: string, opts?: { popupHeight?: number; zoom?: number; instant?: boolean }): void
   /** Screen position of a place inside the map container. */
   project(lng: number, lat: number): ProjectedPoint
   /**
@@ -663,7 +667,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           const g = live.current.placements.cities.get(String(p.key))
           if (!g) return
           if (isTeaser) {
-            showTip({ title: g.place.country ? `${g.place.city}, ${g.place.country}` : g.place.city, meta: `${plural(g.total, 'upcoming event')}`, dot, hint: 'Click for details' }, x, y)
+            showTip({ title: g.place.country ? `${g.place.city}, ${g.place.country}` : g.place.city, meta: `${plural(g.total, 'upcoming event')}`, dot, hint: teaserTipHint(g.total) }, x, y)
             return
           }
           const evs = live.current.data.events
@@ -844,7 +848,7 @@ export function AtlasMap({ data, placements, theme, initialCamera, onReady, onFa
           const cy = pad.top + (container.clientHeight - pad.top - pad.bottom) / 2
           const need = pad.top + opts.popupHeight + 18 + pinHeadTop(g.total)
           const target = { center, zoom: opts.zoom ?? Math.max(m.getZoom(), COUNTRY_ZOOM + COUNTRY_FADE + 0.4), offset: [0, Math.max(0, need - cy)] as [number, number], padding: pad }
-          m.easeTo({ ...target, duration: instant() ? 0 : 600, easing: easeInOut, essential: true }, tag('public'))
+          m.easeTo({ ...target, duration: opts.instant || instant() ? 0 : 600, easing: easeInOut, essential: true }, tag('public'))
         },
         project(lng, lat) {
           const p = m.project([lng, lat])

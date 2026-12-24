@@ -1,8 +1,9 @@
 'use client'
 
 // Right-hand controls: Near me (primary), zoom in / out, reset to the whole globe, the list of events in view, and
-// the theme. 44 px targets; zoom buttons are left to pinch on phones. The public teaser (`teaser`) shows only zoom,
-// reset and theme: Near me and the list are signed-in features.
+// the theme. 44 px targets; zoom buttons are left to pinch on phones. The public teaser (`teaser`) shows zoom, reset,
+// "List places" (in the list button's slot: every place and its count, the keyboard / screen-reader route to the
+// places, F-ATLAS-P2 #3) and theme: Near me and the events-in-view list are signed-in features.
 
 import * as React from 'react'
 import { Globe2, List, LocateFixed, Minus, Moon, Plus, Sun } from 'lucide-react'
@@ -24,6 +25,10 @@ export function AtlasControls({
   onReset,
   onList,
   onTheme,
+  placesOpen,
+  placesRef,
+  placesId,
+  onPlaces,
   children,
 }: {
   /** public teaser: no Near me button, no list button */
@@ -38,6 +43,13 @@ export function AtlasControls({
   onReset: () => void
   onList?: () => void
   onTheme: () => void
+  /** teaser only: the Places list is open */
+  placesOpen?: boolean
+  placesRef?: React.RefObject<HTMLButtonElement | null>
+  /** teaser only: the id of the Places list (aria-controls) */
+  placesId?: string
+  /** teaser only: open / close the Places list (true when pressed from the keyboard: no animation) */
+  onPlaces?: (fromKeyboard: boolean) => void
   /** the Near me consent card, placed beside the button */
   children?: React.ReactNode
 }) {
@@ -77,6 +89,19 @@ export function AtlasControls({
         </button>
         {!teaser && (
           <button type="button" aria-label="List the events in view" aria-pressed={listOpen} onClick={onList} className={ICON}>
+            <List className="size-[18px]" aria-hidden />
+          </button>
+        )}
+        {teaser && onPlaces && (
+          <button
+            ref={placesRef}
+            type="button"
+            aria-label="List places"
+            aria-expanded={!!placesOpen}
+            aria-controls={placesId}
+            onClick={(e) => onPlaces(e.detail === 0)}
+            className={cn(ICON, 'aria-expanded:bg-brand-subtle aria-expanded:text-brand-text')}
+          >
             <List className="size-[18px]" aria-hidden />
           </button>
         )}

@@ -6,7 +6,7 @@ import { MapIcon } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { parseDirectoryUrl, parseOpenParam, serializeDirectoryFilters, withOpenParam } from '@/lib/directory-url'
 import { countActiveFilters, serverDirectoryFilters, sortAfterQueryChange, type DirectoryFacets, type DirectoryFilters, type DirectoryPage, type DirectorySort } from '@/lib/directory-query'
-import { shouldReloadForNearest, type NearestPlace } from '@/lib/atlas/nearest'
+import { directoryHeaderTotal, pageAfterPlace, shouldReloadForNearest, type NearestPlace } from '@/lib/atlas/nearest'
 import { loadedDocumentUrl, policyAllowsLocation } from '@/lib/atlas/policy'
 import type { Units } from '@/lib/atlas/distance'
 import { Button } from '@/components/ui/button'
@@ -188,10 +188,16 @@ export function DirectoryClient({
   const nearestOn = shownView !== 'foryou' && shownFilters.sort === 'nearest'
   const nearestInUrl = view !== 'foryou' && filters.sort === 'nearest'
 
+  // The events listed by distance (NearestResults reports it): while Nearest is on the header counts those (F-ATLAS-P2 #7).
+  const [nearestTotal, setNearestTotal] = React.useState<number | null>(null)
+
   const setPlace = (next: NearestPlace | null) => {
     rememberPlace(next)
     setPlaceState(next)
     setFocusNearestCard(next === null)
+    // A new place is a new order: start again from its nearest events (F-ATLAS-P2 #5).
+    const page = pageAfterPlace(next, shownFilters.page)
+    if (page !== null) patch({ page })
   }
   const setUnits = (next: Units) => {
     rememberUnits(next)
@@ -227,6 +233,7 @@ export function DirectoryClient({
   const forYouEmpty = forYou && !!forYouSummary?.empty && !loading && !isPending && !error
   // Live societies from the facets (same definition as the homepage); hidden until the facets load.
   const societyCount = data.facets?.societiesLive ?? null
+  const headerTotal = directoryHeaderTotal(nearestOn, nearestTotal, data.total)
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6">
@@ -238,7 +245,7 @@ export function DirectoryClient({
           {/* One span inside the chip: chip-bracket is a flex row, and loose text nodes would lose their spaces. */}
           <p className="chip-bracket">
             <span>
-              <AnimatedNumber value={data.total} /> event{data.total === 1 ? '' : 's'}
+              <AnimatedNumber value={headerTotal} /> event{headerTotal === 1 ? '' : 's'}
               {societyCount !== null && ` · ${societyCount.toLocaleString()} societies`}
             </span>
           </p>
@@ -307,6 +314,7 @@ export function DirectoryClient({
               onClearAll={clearAll}
               onBroadenDate={() => patch({ datePreset: null, dateFrom: null, dateTo: null })}
               onSignedOut={() => setSignedOut(true)}
+              onTotal={setNearestTotal}
             />
           ) : (
           <ResultsList

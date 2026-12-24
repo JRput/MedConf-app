@@ -69,9 +69,13 @@ describe('public teaser, gated data (Atlas Phase 2)', () => {
   it('the page renders the full Atlas only with a user, and otherwise reads atlas_preview() only (never atlas_data)', () => {
     const page = code(ALL.find((f) => f.path === 'app/atlas/page.tsx')!.text)
     expect(page).toMatch(/if \(user\) return <AtlasApp /)
-    const rpcs = [...page.matchAll(/\.rpc\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1])
-    expect(rpcs).toEqual(['atlas_preview'])
-    expect(page).not.toMatch(/atlas_data|atlasData|decodeAtlas|\/api\/atlas['"`]/)
+    // the signed-out data comes only from the shared, cookie-less atlas_preview() cache (F-ATLAS-P2 #2)
+    expect([...page.matchAll(/\.rpc\(/g)]).toHaveLength(0)
+    expect(page).toMatch(/await getAtlasPreview\(\)/)
+    expect(page.indexOf('if (user) return <AtlasApp')).toBeLessThan(page.indexOf('getAtlasPreview()'))
+    const cache = code(ALL.find((f) => f.path === 'lib/atlas-preview-cache.ts')!.text)
+    expect([...cache.matchAll(/\.rpc\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1])).toEqual(['atlas_preview'])
+    for (const text of [page, cache]) expect(text).not.toMatch(/atlas_data|atlasData|decodeAtlas|\/api\/atlas['"`]/)
   })
 
   it('no teaser file requests anything, asks for a location or names the full data', () => {
@@ -80,6 +84,7 @@ describe('public teaser, gated data (Atlas Phase 2)', () => {
       'components/atlas/AtlasTeaser.tsx',
       'components/atlas/AtlasTeaserCard.tsx',
       'components/atlas/AtlasTeaserParts.tsx',
+      'components/atlas/AtlasTeaserPlaces.tsx',
       'lib/atlas/teaser.ts',
     ])
     for (const f of teaser) {

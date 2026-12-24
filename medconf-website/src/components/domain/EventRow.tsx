@@ -87,8 +87,11 @@ export function useRowExpand(
   expandable: RowExpandable | undefined,
   href: string,
   rootRef: React.RefObject<HTMLElement | null>,
-  chevronRef: React.RefObject<HTMLButtonElement | null>
+  chevronRef: React.RefObject<HTMLButtonElement | null>,
+  /** the list's order reveals the visitor's area (Nearest): a new-tab open sends no Referer */
+  privateLink = false
 ) {
+  const features = privateLink ? 'noopener,noreferrer' : 'noopener'
   const revealPending = React.useRef<{ instant: boolean } | null>(null)
   const open = !!expandable?.open
 
@@ -116,7 +119,7 @@ export function useRowExpand(
     onSurfaceClick: (e: React.MouseEvent<HTMLElement>) => {
       if (!isRowToggleClick(e.target as Element, e.currentTarget)) return
       if (e.metaKey || e.ctrlKey) {
-        window.open(href, '_blank', 'noopener')
+        window.open(href, '_blank', features)
         return
       }
       // A drag that selected text is a copy, not a click.
@@ -125,7 +128,7 @@ export function useRowExpand(
     },
     onSurfaceAuxClick: (e: React.MouseEvent<HTMLElement>) => {
       if (e.button !== 1 || !isRowToggleClick(e.target as Element, e.currentTarget)) return
-      window.open(href, '_blank', 'noopener')
+      window.open(href, '_blank', features)
     },
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key !== 'Escape' || !open) return
@@ -299,6 +302,7 @@ export function EventRow({
   onToggleSave,
   societyCount,
   expandable,
+  privateLink = false,
   className,
 }: {
   event: DirectoryEvent
@@ -307,8 +311,14 @@ export function EventRow({
   /** Upcoming-event count for event.society, when the caller has it (see SocietyChip). */
   societyCount?: number
   expandable?: RowExpandable
+  /**
+   * The list's order reveals the visitor's area (the directory's Nearest sort, F-ATLAS-P2 #1): the link to the event
+   * page is never prefetched and carries no Referer. Absent = exactly as before.
+   */
+  privateLink?: boolean
   className?: string
 }) {
+  const linkProps = privateLink ? ({ prefetch: false, referrerPolicy: 'no-referrer' } as const) : {}
   const place = locationLine(event)
   // On-demand rows reuse start_date as an access deadline, not a real start —
   // "ongoing" only applies to genuine start/end spans.
@@ -317,7 +327,7 @@ export function EventRow({
   const hasMeta = !!(event.society || event.specialty || place)
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const chevronRef = React.useRef<HTMLButtonElement | null>(null)
-  const expand = useRowExpand(expandable, event.href, rootRef, chevronRef)
+  const expand = useRowExpand(expandable, event.href, rootRef, chevronRef, privateLink)
   const open = !!expandable?.open
   const titleId = `ev-row-title-${event.id}`
   const panelId = expandPanelIds(event.id)[0]
@@ -351,6 +361,7 @@ export function EventRow({
           {expand ? (
             <Link
               href={event.href}
+              {...linkProps}
               className="rounded-sm outline-none underline-offset-4 hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             >
               {event.name}
@@ -433,6 +444,7 @@ export function EventRow({
 
         <Link
           href={event.href}
+          {...linkProps}
           className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <span className="sr-only">{event.name}</span>

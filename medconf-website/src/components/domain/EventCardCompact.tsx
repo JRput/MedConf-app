@@ -37,6 +37,7 @@ export function EventCardCompact({
   onToggleSave,
   societyCount,
   expandable,
+  privateLink = false,
   className,
 }: {
   event: DirectoryEvent
@@ -45,15 +46,18 @@ export function EventCardCompact({
   /** Upcoming-event count for event.society, when the caller has it (see SocietyChip). */
   societyCount?: number
   expandable?: RowExpandable
+  /** As EventRow's: never prefetched, no Referer (the Nearest sort, F-ATLAS-P2 #1). Absent = exactly as before. */
+  privateLink?: boolean
   className?: string
 }) {
+  const linkProps = privateLink ? ({ prefetch: false, referrerPolicy: 'no-referrer' } as const) : {}
   const place = locationLine(event)
   const undated = undatedLabel(event.scheduleType)
   const ongoing = !undated && !event.isOnDemand && isOngoing(event.startDate, event.endDate)
   const isNew = isNewEvent(event.createdAt)
   const rootRef = React.useRef<HTMLElement | null>(null)
   const chevronRef = React.useRef<HTMLButtonElement | null>(null)
-  const expand = useRowExpand(expandable, event.href, rootRef, chevronRef)
+  const expand = useRowExpand(expandable, event.href, rootRef, chevronRef, privateLink)
   const open = !!expandable?.open
   const titleId = `ev-card-title-${event.id}`
   const panelId = expandPanelIds(event.id)[1]
@@ -120,6 +124,7 @@ export function EventCardCompact({
         {expand ? (
           <Link
             href={event.href}
+            {...linkProps}
             className="rounded-sm outline-none underline-offset-4 hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {event.name}
@@ -180,6 +185,7 @@ export function EventCardCompact({
       ) : (
         <Link
           href={event.href}
+          {...linkProps}
           className="absolute inset-0 rounded-lg outline-none"
         >
           <span className="sr-only">{event.name}</span>

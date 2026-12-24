@@ -3,9 +3,10 @@
 // The public Atlas teaser (signed out): the signed-in engine (AtlasMap, same style, pins, clusters, country pins, spin,
 // zoom / reset, theme) fed ONLY by atlas_preview() — places and counts, passed in as props by the page, never fetched
 // here. A city pin opens a small card with the place, its number of events and the way in; clusters and country pins
-// zoom in to split, as signed in. No search, filters, month bar, Near me or list (signed-in features). This component
-// makes no request of its own, never asks for the visitor's location, writes nothing to the address bar or to any
-// browser storage.
+// zoom in to split, as signed in. No search, filters, month bar, Near me or events list (signed-in features). "List
+// places" (F-ATLAS-P2 #3) opens every place with its count as buttons: the keyboard and screen-reader route to the
+// cards. This component makes no request of its own, never asks for the visitor's location, writes nothing to the
+// address bar or to any browser storage.
 
 import * as React from 'react'
 import { useTheme } from 'next-themes'
@@ -14,10 +15,18 @@ import { Button } from '@/components/ui/button'
 import { AtlasMap, type AtlasFatal, type AtlasMapHandle, type AtlasSelection } from '@/components/atlas/AtlasMap'
 import { AtlasControls } from '@/components/atlas/AtlasControls'
 import { AtlasTeaserCard } from '@/components/atlas/AtlasTeaserCard'
+import { AtlasTeaserPlaces } from '@/components/atlas/AtlasTeaserPlaces'
 import { AtlasTeaserTopBar, AtlasTeaserTotals, AtlasTeaserUnavailable } from '@/components/atlas/AtlasTeaserParts'
-import { teaserData, teaserPlacements, teaserTotals, type AtlasPreview } from '@/lib/atlas/teaser'
+import { teaserData, teaserPlaceList, teaserPlacements, teaserTotals, type AtlasPreview } from '@/lib/atlas/teaser'
 import type { AtlasCamera, AtlasCityRef } from '@/lib/atlas/url'
 import type { Placements } from '@/lib/atlas/group'
+import type { Padding } from '@/lib/atlas/camera'
+
+/** Room for the Places list beside (wide screens) or below (phones) the pins, as the signed-in panel leaves. */
+function placesPadding(): Padding {
+  if (window.matchMedia('(max-width: 640px)').matches) return { top: 70, bottom: Math.round(window.innerHeight * 0.5) + 12, left: 10, right: 10 }
+  return { top: 78, bottom: 150, left: 320 + 12 + 20, right: 72 }
+}
 
 function findCityKey(p: Placements, ref: AtlasCityRef): string | null {
   for (const g of p.cities.values()) if (g.place.city === ref.city && (g.place.country ?? null) === ref.country) return g.key
@@ -59,12 +68,14 @@ export function AtlasTeaser({
   const cardRef = React.useRef<HTMLDivElement>(null)
   const opener = React.useRef<HTMLElement | null>(null)
   const moveCamera = React.useRef(true)
+  const instantCamera = React.useRef(false)
 
-  const openCity = React.useCallback((key: string, opts: { camera?: boolean } = {}) => {
+  const openCity = React.useCallback((key: string, opts: { camera?: boolean; opener?: HTMLElement; instant?: boolean } = {}) => {
     const a = document.activeElement
-    opener.current = a instanceof HTMLElement && a !== document.body ? a : null
+    opener.current = opts.opener ?? (a instanceof HTMLElement && a !== document.body ? a : null)
     moveCamera.current = opts.camera ?? true
-    setInstant(false)
+    instantCamera.current = !!opts.instant
+    setInstant(!!opts.instant)
     setCardKey(key)
   }, [])
 
@@ -77,9 +88,54 @@ export function AtlasTeaser({
   }, [])
 
   const onMeasured = (key: string, height: number) => {
-    if (moveCamera.current) handle?.focusCity(key, { popupHeight: height })
+    if (moveCamera.current) handle?.focusCity(key, { popupHeight: height, instant: instantCamera.current })
     moveCamera.current = true
+    instantCamera.current = false
     cardRef.current?.focus({ preventScroll: true })
+  }
+
+  /* ------------------------------------------------------------------ the Places list */
+  const placeItems = React.useMemo(() => teaserPlaceList(placements), [placements])
+  const placesId = React.useId()
+  const [placesOpen, setPlacesOpen] = React.useState(false)
+  const [placesInstant, setPlacesInstant] = React.useState(false)
+  const placesButton = React.useRef<HTMLButtonElement>(null)
+  const placesTitle = React.useRef<HTMLHeadingElement>(null)
+  const focusPlacesTitle = React.useRef(false)
+
+  const openPlaces = (fromKeyboard: boolean) => {
+    setPlacesInstant(fromKeyboard)
+    setPlacesOpen(true)
+    focusPlacesTitle.current = true
+    handle?.setPadding(placesPadding())
+  }
+  const closePlaces = React.useCallback(
+    (fromKeyboard: boolean) => {
+      setPlacesInstant(fromKeyboard)
+      setPlacesOpen(false)
+      handle?.setPadding(null)
+      // A card opened from the list stays open: its way back is now the "List places" button.
+      const el = opener.current
+      if (el && document.getElementById(placesId)?.contains(el)) opener.current = placesButton.current
+      if (!cardKey) placesButton.current?.focus({ preventScroll: true })
+    },
+    [handle, placesId, cardKey]
+  )
+  // Focus moves into the list once it is shown (the title, so its name is read first).
+  React.useEffect(() => {
+    if (!placesOpen || !focusPlacesTitle.current) return
+    focusPlacesTitle.current = false
+    placesTitle.current?.focus({ preventScroll: true })
+  }, [placesOpen])
+
+  // A place picked in the list: its card opens at once (no motion) and takes focus; Escape comes back to this button.
+  const pickPlace = (key: string, button: HTMLButtonElement) => {
+    if (key === cardKey) {
+      opener.current = button
+      cardRef.current?.focus({ preventScroll: true })
+      return
+    }
+    openCity(key, { opener: button, instant: true })
   }
 
   const onSelect = React.useCallback(
@@ -97,8 +153,8 @@ export function AtlasTeaser({
 
   React.useEffect(() => {
     handle?.setSelected(cardKey)
-    handle?.setSpinHold(!!cardKey)
-  }, [handle, cardKey])
+    handle?.setSpinHold(!!cardKey || placesOpen)
+  }, [handle, cardKey, placesOpen])
 
   // A shared link: open its place once the map is ready (the camera stays where the link put it, if it said).
   const restored = React.useRef(false)
@@ -113,17 +169,18 @@ export function AtlasTeaser({
     return () => window.clearTimeout(t)
   }, [handle, placements, initialCity, initialCamera, openCity])
 
-  // Escape closes the card, at once (a keyboard action never animates).
+  // Escape closes the top-most layer at once (a keyboard action never animates): the card, then the Places list.
   React.useEffect(() => {
-    if (!cardKey) return
+    if (!cardKey && !placesOpen) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       e.preventDefault()
-      closeCard(true)
+      if (cardKey) closeCard(true)
+      else closePlaces(true)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [cardKey, closeCard])
+  }, [cardKey, placesOpen, closeCard, closePlaces])
 
   /* ------------------------------------------------------------------ controls */
   const resetView = () => {
@@ -137,6 +194,7 @@ export function AtlasTeaser({
     setHandle(null)
     setContextLost(false)
     setCardKey(null)
+    setPlacesOpen(false)
     restored.current = false
     setAttempt((a) => a + 1)
   }
@@ -173,6 +231,16 @@ export function AtlasTeaser({
             onClose={closeCard}
             onMeasured={onMeasured}
           />
+          <AtlasTeaserPlaces
+            id={placesId}
+            open={placesOpen}
+            instant={placesInstant}
+            items={placeItems}
+            activeKey={cardKey}
+            titleRef={placesTitle}
+            onPick={pickPlace}
+            onClose={closePlaces}
+          />
           <AtlasControls
             teaser
             dark={theme === 'dark'}
@@ -180,11 +248,18 @@ export function AtlasTeaser({
             onZoomOut={() => handle?.zoomOut()}
             onReset={resetView}
             onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            placesOpen={placesOpen}
+            placesRef={placesButton}
+            placesId={placesId}
+            onPlaces={(fromKeyboard) => (placesOpen ? closePlaces(fromKeyboard) : openPlaces(fromKeyboard))}
           />
-          {/* On phones the card sits above the map credit (MapLibre's compact attribution), which stays readable. */}
-          <div className="pointer-events-none absolute right-[72px] bottom-7 left-3 z-10 flex items-end max-sm:right-2 max-sm:bottom-11 max-sm:left-2 [&>*]:pointer-events-auto">
-            <AtlasTeaserTotals totals={totals} />
-          </div>
+          {/* On phones the card sits above the map credit (MapLibre's compact attribution), which stays readable. While
+              the Places list is open it covers this corner, so the totals step aside (the list says how many places). */}
+          {!placesOpen && (
+            <div className="pointer-events-none absolute right-[72px] bottom-7 left-3 z-10 flex items-end max-sm:right-2 max-sm:bottom-11 max-sm:left-2 [&>*]:pointer-events-auto">
+              <AtlasTeaserTotals totals={totals} />
+            </div>
+          )}
         </>
       )}
 

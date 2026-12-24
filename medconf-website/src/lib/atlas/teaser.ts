@@ -132,3 +132,39 @@ export function teaserSignUpHref(city: string, country: string | null): string {
 export function placeLabel(city: string, country: string | null): string {
   return country ? `${city}, ${country}` : city
 }
+
+/** One entry of the teaser's Places list (the keyboard / screen-reader route to every place, F-ATLAS-P2 #3). */
+export interface TeaserPlaceItem {
+  key: string
+  city: string
+  country: string | null
+  n: number
+  /** "London, United Kingdom, 297 upcoming events": the button's accessible name */
+  label: string
+}
+
+/** "297 upcoming events" / "1 upcoming event". */
+export function upcomingEvents(n: number): string {
+  return `${n.toLocaleString('en-GB')} upcoming ${n === 1 ? 'event' : 'events'}`
+}
+
+/** Every pinned place, largest first; equal counts by city, then country (a stable, total order). */
+export function teaserPlaceList(placements: Placements): TeaserPlaceItem[] {
+  const out: TeaserPlaceItem[] = []
+  for (const g of placements.cities.values()) {
+    const { city, country } = g.place
+    out.push({ key: g.key, city, country: country ?? null, n: g.total, label: `${placeLabel(city, country ?? null)}, ${upcomingEvents(g.total)}` })
+  }
+  return out.sort(
+    (a, b) =>
+      b.n - a.n ||
+      a.city.localeCompare(b.city, 'en-GB', { sensitivity: 'base' }) ||
+      (a.country ?? '').localeCompare(b.country ?? '', 'en-GB', { sensitivity: 'base' }) ||
+      a.key.localeCompare(b.key)
+  )
+}
+
+/** The hover hint on a teaser city pin: says what a click leads to (a sign-in card), not "details". */
+export function teaserTipHint(n: number): string {
+  return n === 1 ? 'Sign in to see it' : 'Sign in to see them'
+}

@@ -8,6 +8,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const h = vi.hoisted(() => ({ getUser: vi.fn(), rpc: vi.fn() }))
 
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [] }) }))
+// The data cache is Next's runtime; here the cached function runs every time (lib/atlas-preview-cache.ts has its own test).
+vi.mock('next/cache', () => ({ unstable_cache: <T,>(fn: T) => fn }))
 vi.mock('@supabase/ssr', () => ({
   createServerClient: () => ({ auth: { getUser: async () => h.getUser() }, rpc: h.rpc }),
 }))

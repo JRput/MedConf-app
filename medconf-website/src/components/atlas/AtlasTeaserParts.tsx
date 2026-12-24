@@ -22,7 +22,8 @@ export function AtlasTeaserTopBar({ signInHref, signUpHref }: { signInHref: stri
         href="/"
         prefetch={false}
         aria-label={`${SITE_NAME} home`}
-        className="flex min-h-9 shrink-0 items-center rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+        // Below 360 px the wordmark gives way (the MC mark stays) so both buttons fit down to 320 px (F-ATLAS-P2 #10).
+        className="flex min-h-9 shrink-0 items-center rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11 max-[359px]:[&_.logo-word]:hidden"
       >
         <Logo size="sm" />
       </Link>

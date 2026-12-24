@@ -8,6 +8,8 @@
 //    counts only — no event names, ids, dates, fees, CPD or abstract status) and passes the parsed result to the client
 //    as props, so the teaser never requests anything. atlas_data() and /api/atlas are never called for a signed-out
 //    visitor. A failed call shows a calm "The map isn't available right now" with the way in.
+//    The preview is the same for every anonymous visitor, so it is fetched with a cookie-less client and shared for ten
+//    minutes (lib/atlas-preview-cache.ts, F-ATLAS-P2 #2); errors are never cached. The signed-in branch is untouched.
 //
 // Indexing (Level-2 decision, ATLAS-P2-T1 report): indexable, canonical /atlas. A crawler is signed out, so it only ever
 // sees the teaser, which holds nothing the homepage does not already show (places and counts).
@@ -22,7 +24,7 @@ import { safeNextPath } from '@/lib/auth/password'
 import { AtlasApp } from '@/components/atlas/AtlasApp'
 import { AtlasTeaser } from '@/components/atlas/AtlasTeaser'
 import { AtlasTeaserTopBar, AtlasTeaserUnavailable } from '@/components/atlas/AtlasTeaserParts'
-import { parseAtlasPreview } from '@/lib/atlas/teaser'
+import { getAtlasPreview } from '@/lib/atlas-preview-cache'
 import { parseAtlasUrl } from '@/lib/atlas/url'
 
 const DESCRIPTION = 'Every upcoming medical conference and course on one globe: see where events are, city by city.'
@@ -65,10 +67,9 @@ export default async function AtlasPage({
   const next = safeNextPath(qs ? `/atlas?${qs}` : '/atlas', '/atlas')
   const signUp = signUpHref(next)
 
-  const { data, error } = await supabase.rpc('atlas_preview')
-  const preview = error ? null : parseAtlasPreview(data)
+  // Shared ten-minute copy from a cookie-less client (never this request's own client); null = the call failed.
+  const preview = await getAtlasPreview()
   if (!preview) {
-    if (error) console.warn('[atlas] atlas_preview failed', error.code ?? error.message)
     return (
       <div className="atlas-root fixed inset-0 isolate overflow-hidden bg-bg text-fg">
         <AtlasTeaserTopBar signInHref={signInHref} signUpHref={signUp} />

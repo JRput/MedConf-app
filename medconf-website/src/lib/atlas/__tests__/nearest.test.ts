@@ -130,6 +130,43 @@ describe('distance words and units (the Atlas\'s words)', () => {
   })
 })
 
+describe('a course row shows the date of the session it names (F-ATLAS-P2 #4)', () => {
+  // London on 5 Jan, Leeds on 12 Mar; the visitor is near Leeds.
+  const skills = ev({ name: 'Suturing Skills', at: null, type: 'course', format: 'in_person', start: '2027-01-05', end: '2027-03-12' })
+  const d = decodeAtlas(compactAtlas(raw([skills], [session(skills.id, 'london', '2027-01-05'), session(skills.id, 'leeds', '2027-03-12')])), TODAY)
+
+  it('near Leeds: the row reads 12 Mar, the Leeds session, not the London one', () => {
+    const r = nearestEvents(d, f(), NEAR_LEEDS, TODAY)
+    expect(r.items).toHaveLength(1)
+    expect(nearestDistanceLine(r.items[0], d, 'mi')).toBe('Under 5 miles away · nearest session in Leeds')
+    const row = nearestRow(r.items[0], d)
+    expect(row.startDate).toBe('2027-03-12')
+    expect(row.endDate).toBe('2027-03-12')
+  })
+
+  it('near London: the same course reads 5 Jan', () => {
+    const r = nearestEvents(d, f(), { lat: 51.5, lon: -0.12 }, TODAY)
+    expect(nearestRow(r.items[0], d).startDate).toBe('2027-01-05')
+  })
+
+  it('a lowest price of 0 is not shown as "Free" (the highest price is not in the payload); other prices stay', () => {
+    const member = ev({ name: 'Members Free Day', at: 'leeds', priceFrom: 0 })
+    const d2 = decodeAtlas(compactAtlas(raw([member, ev({ name: 'Paid Day', at: 'leeds', priceFrom: 120 })])), TODAY)
+    const r = nearestEvents(d2, f(), NEAR_LEEDS, TODAY)
+    const rowOf = (n: string) => nearestRow(r.items.find((i) => d2.events[i.event].name === n)!, d2)
+    expect(rowOf('Members Free Day').priceMin).toBeNull()
+    expect(rowOf('Paid Day').priceMin).toBe(120)
+    // no default stands in for facts the payload does not carry
+    expect(rowOf('Paid Day').abstractDeadlineNote).toBeNull()
+  })
+
+  it('an event placed by its own city keeps its own dates', () => {
+    const r = nearestEvents(data, f(), NEAR_LEEDS, TODAY)
+    const row = nearestRow(r.items.find((i) => data.events[i.event].name === 'Leeds Heart Day')!, data)
+    expect(row.startDate).toBe('2027-04-01')
+  })
+})
+
 describe('client-side pages (the directory page size)', () => {
   const items = Array.from({ length: 65 }, (_, i) => i)
   it('slices with the page size and clamps the page', () => {

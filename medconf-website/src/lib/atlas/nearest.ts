@@ -17,7 +17,7 @@ import type { AtlasData, AtlasEvent } from '@/lib/atlas/data'
 import { selectAtlas } from '@/lib/atlas/filters'
 import { distanceWords, haversineMi, type Units } from '@/lib/atlas/distance'
 import type { NearPoint } from '@/lib/atlas/group'
-import { toDirectoryEvent } from '@/lib/atlas/cards'
+import { cardDates, toDirectoryEvent } from '@/lib/atlas/cards'
 
 /** A chosen place: the device's (coarse) position or a town from the Atlas's own place list. */
 export interface NearestPlace extends NearPoint {
@@ -136,10 +136,39 @@ export function notInNearestLine(online: number, unplaced: number): string | nul
   return `Not sorted by distance: ${parts.join(' and ')}.`
 }
 
-/** The directory row for an Atlas event (the site's row component reads a DirectoryEvent); links to the plain event page. */
+/**
+ * The directory row for an Atlas event (the site's row component reads a DirectoryEvent); links to the plain event page.
+ * A course placed by its nearest session town shows THAT session's dates (the Atlas's own cardDates), so a row reading
+ * "nearest session in Leeds" never carries a London date (F-ATLAS-P2 #4).
+ *
+ * Facts the Atlas payload does not carry are left out, never defaulted (F-ATLAS-P2 #8, Level-2 decision):
+ *   - the abstract note TEXT is not in the payload: the undated "Abstracts open" badge and the summary's note line do
+ *     not show (dated readings are the same as the Date list's: they never use the note);
+ *   - only the LOWEST price travels (no highest price, no tier count): a lowest price of 0 could be a member-only free
+ *     ticket beside paid ones, so it is dropped rather than shown as "Free";
+ *   - KNOWN GAP: the sold-out flag is not in atlas_data() / the /api/atlas payload at all, so a sold-out event cannot
+ *     show "Sold out" here (needs is_sold_out in atlas_data() and a FLAG bit in lib/atlas/data.ts: a database change).
+ *     A row with a price above 0 reads "£X" where the Date list may read "from £X" (price_max / tier count missing).
+ */
 export function nearestRow(item: NearestItem, data: AtlasData): DirectoryEvent {
   const e = data.events[item.event]
-  return { ...toDirectoryEvent(e, data), href: `/conferences/${e.id}` }
+  const base = toDirectoryEvent(e, data)
+  const row: DirectoryEvent = { ...base, href: `/conferences/${e.id}`, priceMin: base.priceMin === 0 ? null : base.priceMin }
+  if (!item.viaSession) return row
+  const d = cardDates(e, data, data.places[item.place]?.key ?? null)
+  return d.sessionHere ? { ...row, startDate: d.start, endDate: d.end } : row
+}
+
+/* ------------------------------------------------------------------ directory page state (F-ATLAS-P2 #5, #7) */
+
+/** A place was chosen or changed: the page to go to (1) when the list is not on its first page, else null (stay). */
+export function pageAfterPlace(next: NearestPlace | null, page: number): 1 | null {
+  return next !== null && page !== 1 ? 1 : null
+}
+
+/** The directory header's count: while Nearest lists events, the events it lists; otherwise the server's total. */
+export function directoryHeaderTotal(nearestOn: boolean, nearestTotal: number | null, serverTotal: number): number {
+  return nearestOn && nearestTotal !== null ? nearestTotal : serverTotal
 }
 
 /* ------------------------------------------------------------------ location permission on the directory */

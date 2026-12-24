@@ -33,17 +33,28 @@ import { ExpandPanelIdContext } from '@/components/domain/EventRow'
  * Fees never take more than four short lines, whatever the event publishes: the grade price, up to three headline
  * prices, then the overall price if there is room; the rest is "See all N prices" on the full page.
  */
+/**
+ * Links to the event page from a list whose ORDER says where the visitor is (the Nearest sort, F-ATLAS-P2 #1): never
+ * prefetched (a prefetch of the nearest events' pages would tell the server the visitor's area) and opened without a
+ * Referer (a full-page open would otherwise carry ?sort=nearest).
+ */
+export const PRIVATE_EVENT_LINK = { prefetch: false, referrerPolicy: 'no-referrer' } as const
+
 export function EventSummaryCard({
   event,
   saved = false,
   onToggleSave,
+  privateLinks = false,
   className,
 }: {
   event: DirectoryEvent
   saved?: boolean
   onToggleSave?: (next: boolean) => void
+  /** the list's order reveals the visitor's area (Nearest): PRIVATE_EVENT_LINK on every event-page link */
+  privateLinks?: boolean
   className?: string
 }) {
+  const linkProps = privateLinks ? PRIVATE_EVENT_LINK : {}
   const dates = summaryKeyDates(event, todayIso())
   const where = summaryPlace(event)
   // An undated hub (local centres / no dates listed) has no real date to put in a calendar, whatever start_date holds.
@@ -73,7 +84,7 @@ export function EventSummaryCard({
             </dl>
           )}
 
-          <FeesSummary event={event} organiser={organiser} />
+          <FeesSummary event={event} organiser={organiser} linkProps={linkProps} />
         </div>
 
         <div className="min-w-0 space-y-5">
@@ -110,7 +121,7 @@ export function EventSummaryCard({
 
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild className="h-11 grow sm:grow-0">
-              <Link href={event.href}>
+              <Link href={event.href} {...linkProps}>
                 Open full page
                 <ArrowRight aria-hidden />
               </Link>
@@ -147,7 +158,15 @@ export function EventSummaryCard({
 /** The most fee lines the summary shows (grade price, headline prices, overall price) before "See all". */
 export const MAX_FEE_LINES = 4
 
-function FeesSummary({ event, organiser }: { event: DirectoryEvent; organiser: string | null }) {
+function FeesSummary({
+  event,
+  organiser,
+  linkProps,
+}: {
+  event: DirectoryEvent
+  organiser: string | null
+  linkProps: Partial<typeof PRIVATE_EVENT_LINK>
+}) {
   // The list renders a row AND a compact card per event (one hidden by a container query), so the same summary can be
   // mounted twice: ids are scoped by the panel that holds it to stay unique on the page.
   const headingId = `${React.useContext(ExpandPanelIdContext) ?? `ev-sum-${event.id}`}-fees`
@@ -193,6 +212,7 @@ function FeesSummary({ event, organiser }: { event: DirectoryEvent; organiser: s
       {seeAll && (lines.length > 0 || (n ?? 0) > 0) && (
         <Link
           href={feesHref(event)}
+          {...linkProps}
           className="mt-2 inline-flex min-h-11 items-center gap-1 rounded-sm text-[0.8125rem] font-medium text-brand-text underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {seeAll}

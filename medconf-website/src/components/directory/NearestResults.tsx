@@ -11,7 +11,13 @@
 //
 // The place lives in the parent's state and nearest-memory.ts. It is never put in the URL, storage, a cookie, a request
 // or analytics. The row expanded in place is kept in this component's state, NOT in `?open=` as on the date list: on a
-// distance-sorted page the opened event would name the visitor's area.
+// distance-sorted page the opened event would name the visitor's area. For the same reason every link to an event page
+// here is never prefetched and carries no Referer (ResultsList `privateLinks`, F-ATLAS-P2 #1): a prefetch of the
+// nearest events' pages would tell the server the visitor's area.
+//
+// After a place is chosen, focus moves to the summary line ("N events by distance from Leeds", tabIndex -1) so a
+// screen reader announces the sorted list (F-ATLAS-P2 #6). The number of events listed goes up to the page header
+// (onTotal) so the header counts what is actually shown (#7).
 
 import * as React from 'react'
 import { LocateFixed } from 'lucide-react'
@@ -129,6 +135,7 @@ export function NearestResults({
   onClearAll,
   onBroadenDate,
   onSignedOut,
+  onTotal,
 }: {
   filters: DirectoryFilters
   place: NearestPlace | null
@@ -146,6 +153,8 @@ export function NearestResults({
   onClearAll: () => void
   onBroadenDate: () => void
   onSignedOut: () => void
+  /** the number of events listed by distance (null while there is no list): the page header shows it */
+  onTotal?: (total: number | null) => void
 }) {
   const { load, retry } = useAtlasData(onSignedOut)
   const data = load.state === 'ready' ? load.data : null
@@ -157,8 +166,27 @@ export function NearestResults({
     [data, filters, place]
   )
 
+  const total = result ? result.items.length : null
+  React.useEffect(() => {
+    onTotal?.(total)
+  }, [onTotal, total])
+  React.useEffect(() => () => onTotal?.(null), [onTotal])
+
+  // A place was just chosen: focus the summary line once it is on screen (it waits for the data when still loading).
+  const summaryRef = React.useRef<HTMLParagraphElement>(null)
+  const focusSummary = React.useRef(false)
+  const choosePlace = (next: NearestPlace | null) => {
+    focusSummary.current = next !== null
+    onPlace(next)
+  }
+  React.useEffect(() => {
+    if (!focusSummary.current || !summaryRef.current) return
+    focusSummary.current = false
+    summaryRef.current.focus()
+  })
+
   if (!place) {
-    return <NearestPlaceCard data={data} dataFailed={load.state === 'error'} focusOnMount={focusCard} onChoose={onPlace} onCancel={onBackToDate} />
+    return <NearestPlaceCard data={data} dataFailed={load.state === 'error'} focusOnMount={focusCard} onChoose={choosePlace} onCancel={onBackToDate} />
   }
 
   const hasDateFilter = !!(filters.datePreset || filters.dateFrom || filters.dateTo)
@@ -197,22 +225,7 @@ export function NearestResults({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border border-border bg-surface px-3 py-2">
-        <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.8125rem] text-fg-muted" aria-live="polite">
-          <LocateFixed className="size-3.5 shrink-0 text-brand-text" aria-hidden />
-          <span>
-            {fmt(result.items.length)} {result.items.length === 1 ? 'event' : 'events'} by distance from <b className="font-semibold text-fg">{placeName}</b>
-          </span>
-          <span aria-hidden className="text-fg-subtle">
-            ·
-          </span>
-          <button
-            type="button"
-            onClick={() => onPlace(null)}
-            className="press -my-2 inline-flex h-11 items-center rounded-sm font-medium text-brand-text underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-fine:my-0 pointer-fine:h-auto"
-          >
-            Change place
-          </button>
-        </p>
+        <NearestSummaryLine ref={summaryRef} count={result.items.length} placeName={placeName} onChangePlace={() => onPlace(null)} />
         <div className="flex items-center gap-2.5">
           <span className="text-[0.75rem] text-fg-muted max-sm:hidden">Measured to each city centre</span>
           <div role="group" aria-label="Units" className="flex rounded-[9px] border border-border bg-bg p-0.5">
@@ -256,6 +269,7 @@ export function NearestResults({
         onRetry={retry}
         openId={openId}
         onOpenChange={setOpenId}
+        privateLinks
         rowNote={(event) => {
           const item = byId.get(event.id)
           return item ? nearestDistanceLine(item, data, units) : null
@@ -266,5 +280,47 @@ export function NearestResults({
         <Pagination page={page.page} pageSize={filters.pageSize} total={result.items.length} onChange={onPage} />
       </div>
     </div>
+  )
+}
+
+/**
+ * "N events by distance from Leeds · Change place". Focusable (tabIndex -1): it takes focus right after a place is
+ * chosen so a screen reader announces the sorted list (F-ATLAS-P2 #6); later changes (filters) are announced by the
+ * live region it already is.
+ */
+export function NearestSummaryLine({
+  ref,
+  count,
+  placeName,
+  onChangePlace,
+}: {
+  ref?: React.Ref<HTMLParagraphElement>
+  count: number
+  placeName: string
+  onChangePlace: () => void
+}) {
+  return (
+    <p
+      ref={ref}
+      tabIndex={-1}
+      data-nearest-summary
+      className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-sm text-[0.8125rem] text-fg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      aria-live="polite"
+    >
+      <LocateFixed className="size-3.5 shrink-0 text-brand-text" aria-hidden />
+      <span>
+        {fmt(count)} {count === 1 ? 'event' : 'events'} by distance from <b className="font-semibold text-fg">{placeName}</b>
+      </span>
+      <span aria-hidden className="text-fg-subtle">
+        ·
+      </span>
+      <button
+        type="button"
+        onClick={onChangePlace}
+        className="press -my-2 inline-flex h-11 items-center rounded-sm font-medium text-brand-text underline-offset-4 outline-none hover-fine:hover:underline focus-visible:ring-2 focus-visible:ring-ring pointer-fine:my-0 pointer-fine:h-auto"
+      >
+        Change place
+      </button>
+    </p>
   )
 }

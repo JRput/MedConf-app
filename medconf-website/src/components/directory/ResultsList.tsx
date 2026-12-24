@@ -62,6 +62,7 @@ export function ResultsList({
   openId = null,
   onOpenChange,
   rowNote,
+  privateLinks = false,
 }: {
   rows: DirectoryEvent[]
   loading: boolean
@@ -88,6 +89,11 @@ export function ResultsList({
    * aligned with the title. Absent = the rows render exactly as before.
    */
   rowNote?: (event: DirectoryEvent) => React.ReactNode
+  /**
+   * The list's order reveals the visitor's area (the Nearest sort, F-ATLAS-P2 #1): every link to an event page is
+   * never prefetched and carries no Referer. Absent = the links are exactly as before.
+   */
+  privateLinks?: boolean
 }) {
   // How the last toggle was asked for: from the keyboard (or with reduced motion on) every row moves instantly,
   // including the one that closes because another opened.
@@ -139,6 +145,7 @@ export function ResultsList({
               event={event}
               saved={savedIds.has(event.id)}
               onToggleSave={onToggleSave ? (n) => onToggleSave(event.id, n) : undefined}
+              privateLinks={privateLinks}
             />
           ),
         }
@@ -209,6 +216,7 @@ export function ResultsList({
               societyCount={event.society ? facets?.society[event.society] : undefined}
               onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
               expandable={expandableFor(event)}
+              privateLink={privateLinks}
               // with a note the wrapper carries the divider, so the note and its row read as one item
               className={rowNote ? 'border-b-0' : undefined}
             />
@@ -233,6 +241,7 @@ export function ResultsList({
               societyCount={event.society ? facets?.society[event.society] : undefined}
               onToggleSave={onToggleSave ? (next) => onToggleSave(event.id, next) : undefined}
               expandable={expandableFor(event)}
+              privateLink={privateLinks}
             />
           )
           if (!rowNote) return card
