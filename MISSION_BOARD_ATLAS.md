@@ -54,6 +54,13 @@ Baseline: HEAD after this commit; branch left main at `c2e3487`; main has since 
 | A8-A acceptance / correctness / design | opus | FAIL: 3 HIGH (H1 Atlas card prefetch leaks area; H2 signed-in popup/panel/consent/search animate on keyboard; H3 western Europe pins overlap at 1440 — COUNTRY_CLUSTER_MAX_ZOOM 2), 4 MEDIUM (M1 pin sum vs total 22 % gap, note hidden on phones — owner call; M2 region lost on round trip; M3 month not carried to directory links + unplaced link opens whole list; M4 reload on every in-app entry), 6 LOW. Acceptance: 3,1 not met; 2,9,10 partly; 4–8 met. Foreman spot-checked H1–H3, M1, M4 in code: confirmed | report only | scratch rv-a8/A.md |
 | A8-B security / privacy | opus (hq-security-reviewer) | FAIL: 1 HIGH (= A8-A H1), 1 MEDIUM (atlas_preview/atlas_data callable directly, uncached), 4 LOW (geo_norm grant + search_path, atlas_unplaced_cities granted to all signed-in, search_path pg_temp, fetch timeout) | report only | scratch rv-a8/B.md |
 
-Status: HIGH findings reported to the owner; fix wave F-A8 waits for the go.
+Status: HIGH findings reported to the owner. Owner go 2026-12-24: "proceed with fixing the issues you noticed and definitely fix any potential security issues. keep the note and show both numbers. use /hq-foreman". Planned on Opus (fix wave from an existing findings list; no planning consult).
+Writers now: 1 Agent (F-A8) + foreman DB ticket (disjoint: supabase/** only; Level-2 deviation from "foreman never implements while workers work", same pattern as P2-DB).
+
+| id | tier | status | write set | evidence |
+|---|---|---|---|---|
+| UK towns list (for L3) | foreman | DONE | medconf-website/src/lib/atlas/uk-towns.json | read-only export from geo_places: 1,924 GB towns ≥ 5,000 people, 55 KB |
+| F-A8 frontend fixes (H1–H3, M1–M4, L1–L6, sec L4) | opus | dispatched | see ticket | |
+| F-A8-DB snapshot cache + grants (sec MEDIUM, L1–L3) | foreman | pending | supabase/migrations/20261224000001_atlas_hardening(.sql, _rollback.sql), supabase_schema.sql | |
 
 ## Lessons Captured
