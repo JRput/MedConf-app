@@ -743,6 +743,34 @@ def _page_amounts(text: str) -> set:
     return out
 
 
+def _structured_amounts(html: str) -> str:
+    """Ticket amounts a page carries only in its schema.org data (27 Dec, BTS 6006: the Eventbrite ticket panel had not
+    drawn when the page was read, but its Event offers said lowPrice = highPrice = 150 GBP). Returned as text lines
+    ("offer 150.0") for the removal check, which must count them as being on the page. Read-only, never a new price."""
+    import html as _h
+    import json
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k in ("price", "lowPrice", "highPrice"):
+                v = o.get(k)
+                if isinstance(v, (int, float, str)) and str(v).strip():
+                    out.append(f"offer {str(v).strip()}")
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for raw in re.findall(r"(?is)<script[^>]*application/ld\+json[^>]*>(.*?)</script>", html or ""):
+        try:
+            walk(json.loads(_h.unescape(raw.strip())))
+        except ValueError:
+            continue
+    return "\n".join(out)
+
+
 def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) -> None:
     """Copied / wrong stored prices (test branch, 19 Dec; Rai: fix the 77 known-wrong events). Haiku looked and found no
     ticket price (none published, or only non-ticket rows). The event's own page is re-fetched (free, no Haiku call); when
@@ -783,7 +811,7 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
             hit.add(0.0)
         return hit if hit and len(hit) * 2 >= len(want) else set()
 
-    hit = found(whole)
+    hit = found(whole + "\n" + _structured_amounts(html))
     if hit:
         res.notes.append(f"stored amount(s) {sorted(hit)} are on the event page: stored prices kept")
         return
@@ -803,7 +831,7 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
         if e2 or len(page) < 300:
             res.notes.append(f"booking page {u[:120]} not readable here: stored prices kept")
             return
-        hit = found(page)
+        hit = found(page + "\n" + _structured_amounts(h2))
         if hit:
             res.notes.append(f"stored amount(s) {sorted(hit)} are on the booking page ({u[:120]}): stored prices kept")
             return
@@ -821,7 +849,7 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
             continue
         if e2:
             continue
-        hit = found("\n".join(x for x in (t2, rows_text(h2)) if x))
+        hit = found("\n".join(x for x in (t2, rows_text(h2), _structured_amounts(h2)) if x))
         if hit:
             res.notes.append(f"stored amount(s) {sorted(hit)} are on a linked page ({u[:120]}): stored prices kept")
             return
