@@ -7,7 +7,7 @@ name: Haiku pricing weekly
 # A schedule only fires on the default branch, so the Sunday line does nothing until this is merged.
 # GO-LIVE (Rai, 20 Dec 2026): on main the Sunday run SAVES only when the repository variable HAIKU_PRICING_APPLY is
 # 'rai-approved' (set from Rai's Mac after Rai's typed go; delete it to stop saving). Without it the Sunday run is a free
-# preview of its list ($0). Saving run: $4.50 safety stop (the $5 weekly cap), every write through database.py (data
+# preview of its list ($0). Saving run: $9.50 safety stop (the $10 weekly cap since 27 Dec; was $4.50 / $5), every write through database.py (data
 # contract, quarantine copies, the mass-change brake), results kept as a 90-day run download (never committed to main).
 on:
   schedule:
@@ -60,7 +60,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || secrets.CLAUDE_API_KEY }}
           KIMI_API_KEY: ${{ secrets.KIMI_API_KEY }}
-          HAIKU_PRICING_STOP_AT_USD: '4.50'
+          HAIKU_PRICING_STOP_AT_USD: '9.50'   # Rai 27 Dec: finish the whole list every week ($10 cap)
           HAIKU_PRICING_APPLY: ${{ vars.HAIKU_PRICING_APPLY }}
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           QUARANTINE_DAYS: '90'
