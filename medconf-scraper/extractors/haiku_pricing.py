@@ -84,6 +84,7 @@ _RULES = """GIVE EVERY PRICE AS ITS OWN ROW
 - a ticket that includes membership or lunch is still a ticket;
 - a "from" price or a price range: give it as printed and set "range": true;
 - prices shown in two currencies: give the one the page says you pay in;
+- a price table whose columns have no headings, when the page lists the rate periods with their dates in order (for example "Early Bird: 9 November", "Standard: 23 December", "Onsite: 17 May"): give one row per column, taking the periods in that order, and put each period's end date in early_bird_deadline for the early rate; never keep only the first column;
 - when the page shows a current price AND a later or full price for the same ticket (for example "$1,495 $2,995", or a crossed-out price), give each as its own row with its rate period ("current", "full rate").
 
 VAT
@@ -553,7 +554,14 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not answer or answer.get("status") != "prices" or not answer.get("tiers"):
         why = (answer or {}).get("status") or "no answer"
         res = GateResult("nothing", notes=[f"haiku: {why}: {redact(str((answer or {}).get('reason') or ''))[:200]}"])
-        if why == "none_published":
+        if why == "none_published" and stored:
+            # 27 Dec (BTS 6006): the free map read found £150 on the page in the same run while Haiku saw no ticket
+            # panel. When our own reader found ANY price, Haiku's "none" never removes anything.
+            if rules_read is not None and getattr(rules_read, "tiers", None):
+                res.decision = "keep_flag"
+                res.notes.append(f"the free map read found {len(rules_read.tiers)} price(s) on the page this run: "
+                                 "stored prices kept, event flagged")
+                return res
             _stored_not_on_page(ev, browser, stored, res)
         return res
     from evidence import CapturedPage
@@ -818,7 +826,7 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
     # The event's declared booking / organiser page (27 Dec, SCCM 4669: the four Seattle Children's tickets were on the
     # socio.events booking page the SCCM calendar entry links to as "Learn More", and Haiku never opened it). Each one is
     # opened before anything is removed; one that will not open, or is too thin to judge, keeps the stored prices.
-    opened = {_key(f or src), _key(src)}
+    opened, declared_text = {_key(f or src), _key(src)}, []
     for u in _declared_pages(ev):
         if _key(u) in opened:
             continue
@@ -828,6 +836,7 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
         except Exception as e:  # noqa: BLE001
             f2, h2, t2, e2 = None, "", "", f"{type(e).__name__}"
         page = "\n".join(x for x in (t2, rows_text(h2)) if x)
+        declared_text.append(page)
         if e2 or len(page) < 300:
             res.notes.append(f"booking page {u[:120]} not readable here: stored prices kept")
             return
@@ -859,9 +868,42 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
     res.corpus = [evidence_mod.EvidenceText(src, "own_page", "page", whole,
                                             evidence_mod.main_headings(html) if html else (),
                                             evidence_mod.main_text(html) if html else None)]
+    where = (f"none of the {len(stored)} stored amount(s) is on the event's own page or the "
+             f"{len(opened - {_key(f or src), _key(src)})} fee / booking page(s) it links to or declares")
+    # 27 Dec (SCCM 4669, BTS 6006): "Haiku saw no price and the stored amounts were not on the pages as read" was not
+    # enough - both times the prices were real and the ticket panel simply had not been read. A removal now also needs
+    # PROOF that the stored prices are wrong: the Sunday list found them copied from another event or holding
+    # non-ticket rows, or the event's own / booking page says in words that fees are not published yet. Without proof
+    # the stored prices stay and the event is flagged for a person.
+    proof = _removal_proof(ev, [whole, *declared_text])
+    if not proof:
+        res.decision = "keep_flag"
+        res.notes.append(where + ", but nothing proves them wrong: stored prices kept, event flagged")
+        return
     res.decision = "would_remove"
-    res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page or the "
-                     f"{len(opened - {_key(f or src), _key(src)})} fee / booking page(s) it links to or declares")
+    res.notes.append(f"{where}; proof: {proof}")
+
+
+_NOT_PUBLISHED_RX = re.compile(
+    r"(?i)\b(?:(?:registration|ticket|delegate|course|conference|meeting)?\s*(?:fees?|prices?|pricing|rates?|costs?)"
+    r"[^.\n]{0,40}?\b(?:to be (?:announced|confirmed|published)|tba|tbc|coming soon|will be (?:announced|published|"
+    r"available|released|confirmed)|(?:are |is )?not yet (?:available|published|announced|confirmed))"
+    r"|(?:registration|booking|bookings|tickets?)\s+(?:is |are |will )?(?:not (?:yet )?open|opens? (?:soon|in|on|later))"
+    r"|(?:registration|booking|bookings)\s+(?:is |are |has |have )?(?:now )?closed)")
+
+
+def _removal_proof(ev: dict, texts: List[str]) -> str:
+    """Why the stored prices are known to be wrong, or '' when nothing proves it (then they are kept)."""
+    reasons = set(ev.get("reasons") or ())
+    if "copied" in reasons:
+        return "the same price set is stored on another event (copied)"
+    if "non_ticket" in reasons:
+        return "the stored set holds non-ticket rows"
+    for t in texts:
+        m = _NOT_PUBLISHED_RX.search(t or "")
+        if m:
+            return f"page says '{m.group(0).strip()[:80]}'"
+    return ""
 
 
 def _declared_pages(ev: dict) -> List[str]:

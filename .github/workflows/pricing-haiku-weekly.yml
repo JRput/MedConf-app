@@ -19,6 +19,10 @@ on:
         default: list
         type: choice
         options: [list, weekly]
+      ids:
+        description: 'optional: comma-separated event ids to read now (weekly mode only; saves like the Sunday run)'
+        default: ''
+        type: string
   push:
     branches: [claude/haiku-in-pricing]
     paths:
@@ -65,6 +69,7 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
           QUARANTINE_DAYS: '90'
           QUARANTINE_RUN_ID: haiku-pricing-${{ github.run_id }}
+          IDS_IN: ${{ github.event_name == 'workflow_dispatch' && inputs.ids || '' }}
           # earlier test answers with nothing to save (same / nothing / held) count as already checked on the first run
           REUSE: reports/haiku_pricing/2026-12-20_regate_run50560390208/results.jsonl,reports/haiku_pricing/2026-12-20_regate_run50614897936/results.jsonl
         run: |
@@ -73,7 +78,13 @@ jobs:
           mkdir -p $OUT
           if [ "$WHAT" = "weekly" ] && [ "$HAIKU_PRICING_APPLY" = "rai-approved" ]; then
             echo "SAVING run, safety stop \$${HAIKU_PRICING_STOP_AT_USD}"
-            timeout 340m python -m tools.haiku_pricing_run --out $OUT --apply --memo-from "$REUSE" 2>&1 | tee $OUT/log.txt
+            IDS="$(printf '%s' "$IDS_IN" | tr -dc '0-9,')"
+            if [ -n "$IDS" ]; then
+              echo "hand-picked events: $IDS"
+              timeout 340m python -m tools.haiku_pricing_run --out $OUT --apply --ids "$IDS" 2>&1 | tee $OUT/log.txt
+            else
+              timeout 340m python -m tools.haiku_pricing_run --out $OUT --apply --memo-from "$REUSE" 2>&1 | tee $OUT/log.txt
+            fi
           else
             echo "free preview of the Sunday list (saving is not switched on, or list mode)"
             python -m tools.haiku_pricing_run --out $OUT --list-only --memo-from "$REUSE" 2>&1 | tee $OUT/log.txt

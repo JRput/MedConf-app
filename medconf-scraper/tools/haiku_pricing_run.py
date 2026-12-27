@@ -157,6 +157,11 @@ def run_event(client, ev, budget, browser, titles) -> dict:
                              "reason": hp.redact(str((s2["answer"] or {}).get("reason") or ""))[:200]})
     cited = {hp._key(str(r.get("page") or "")) for r in g.rows}
     rec["_seen"] = {k: hp.redact(v)[:40000] for k, v in (rec.get("_seen") or {}).items() if k in cited and v}
+    if g.decision == "would_remove":
+        # 27 Dec: keep the page text the removal was judged on, so every removal can be checked afterwards
+        for c in getattr(g, "corpus", None) or []:
+            if getattr(c, "text", ""):
+                rec["_seen"]["removal:" + str(c.url)] = hp.redact(c.text)[:40000]
     rec["_gate"] = g
     rec["decision"] = g.decision
     rec["notes"] = g.notes
