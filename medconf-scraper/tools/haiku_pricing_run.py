@@ -1,7 +1,7 @@
 """Weekly Haiku pricing run (extractors/haiku_pricing.py). TEST BRANCH: DRY RUN ONLY - reads the database, asks Claude
 Haiku 5.5, re-checks every price, and writes a results file. Nothing is saved to MedConf and no switch changes.
 
-  python -m tools.haiku_pricing_run --out reports/haiku_pricing/dryrun                  # every candidate, $4.50 stop
+  python -m tools.haiku_pricing_run --out reports/haiku_pricing/dryrun                  # every candidate, $9.50 stop
   python -m tools.haiku_pricing_run --per-reason 30 --per-source 4 --out ...             # a spread sample
   python -m tools.haiku_pricing_run --ids 3020,4181 --out ...                            # given events only
 
@@ -55,9 +55,10 @@ def _write_list(cands, skipped, out) -> int:
     by_reason = Counter(c["reasons"][0] for c in cands)
     by_source = Counter(f"{c['source_id']} {c.get('society') or ''}".strip() for c in cands)
     usd = sum(PROJECTED_USD[c["mode"]] for c in cands)
+    from extractors import haiku_pricing as hp
     lines = [f"# Sunday list preview ({time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}), nothing read, $0", "",
-             f"- would read: {len(cands)} events (projected ${usd:.2f}; weekly cap $5, so about "
-             f"{max(1, -(-usd // 4.5)):.0f} Sunday(s) to clear)",
+             f"- would read: {len(cands)} events (projected ${usd:.2f}; weekly cap ${hp.WEEKLY_CAP_USD:.0f}, so about "
+             f"{max(1, -(-usd // hp.STOP_AT_USD)):.0f} Sunday(s) to clear)",
              f"- left out, already checked and page unchanged: {len(skipped)}", "",
              "| first reason | events |", "|---|---|", *[f"| {k} | {v} |" for k, v in by_reason.most_common()], "",
              "| source | events |", "|---|---|", *[f"| {k} | {v} |" for k, v in by_source.most_common()]]

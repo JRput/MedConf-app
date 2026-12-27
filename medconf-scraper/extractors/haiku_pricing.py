@@ -25,7 +25,7 @@ the events the free scrape could not price properly and asks Claude Haiku 5.5 to
      and the event is flagged for a person; otherwise the Haiku set would be saved (through database.py at go-live).
 
 Cost: every reply's own usage is added up (Haiku 5.5 token prices, $0.01 per web search, web fetch has no extra charge)
-and checked before every new request; the run stops at STOP_AT_USD (default $4.50 of the $5 weekly cap).
+and checked before every new request; the run stops at STOP_AT_USD (default $9.50 of the $10 weekly cap; one event can run a few pence past the stop).
 """
 from __future__ import annotations
 
@@ -45,8 +45,8 @@ IN_USD, OUT_USD = 0.10 / 1e6, 0.50 / 1e6
 IN_LONG_USD, OUT_LONG_USD = 0.50 / 1e6, 2.50 / 1e6
 CACHE_READ_FACTOR, CACHE_WRITE_FACTOR = 0.1, 1.25
 SEARCH_USD = 0.01
-WEEKLY_CAP_USD = 5.00
-STOP_AT_USD = float(os.environ.get("HAIKU_PRICING_STOP_AT_USD", "4.50"))
+WEEKLY_CAP_USD = 10.00             # Rai 27 Dec 2026: the weekly run should finish its whole list (was $5)
+STOP_AT_USD = float(os.environ.get("HAIKU_PRICING_STOP_AT_USD", "9.50"))
 MAX_PAGES, MAX_SEARCHES, PAGE_TOKENS, MAX_ROUNDS = 8, 3, 20_000, 12
 MAPPED_TEXT_CHARS = 80_000          # step 3: the mapped pages' text Haiku is given (about 20K tokens)
 BROWSER_TEXT_CHARS = 60_000
