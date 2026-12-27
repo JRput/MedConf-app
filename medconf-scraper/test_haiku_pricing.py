@@ -697,3 +697,40 @@ def test_stored_amount_only_in_the_booking_pages_structured_data_is_kept():
     b = FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT), BOOK: (BOOK, f"<html>{ld}<p>{page}</p></html>", page)})
     g = hp.gate(ev, answer(status="none_published"), b, COPIED)
     assert g.decision == "nothing" and "booking page" in g.notes[-1], g.notes
+
+
+# 27 Dec: a removal needs proof, not only "Haiku saw no price" (SCCM 4669, BTS 6006 were real prices)
+PLAIN_HTML = ("<html><body><main><h1>Test Congress 2027</h1><p>10-11 March 2027, London. Join us for two days of "
+              "talks.</p>" + "<p>About the congress.</p>" * 40 + "</main></body></html>")
+PLAIN_TEXT = "Test Congress 2027\n10-11 March 2027, London. Join us for two days of talks."
+
+
+def test_no_proof_keeps_stored_prices_and_flags():
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, PLAIN_HTML, PLAIN_TEXT)}), COPIED)
+    assert g.decision == "keep_flag" and "nothing proves them wrong" in g.notes[-1], g.notes
+
+
+def test_copied_set_is_proof_for_a_removal():
+    ev = dict(EV, reasons=["copied"])
+    g = hp.gate(ev, answer(status="none_published"), FakeBrowser({URL: (URL, PLAIN_HTML, PLAIN_TEXT)}), COPIED)
+    assert g.decision == "would_remove" and "copied" in g.notes[-1], g.notes
+
+
+def test_fees_to_be_announced_wording_is_proof_for_a_removal():
+    html = PLAIN_HTML.replace("Join us", "Registration Fees To Be Announced. Join us")
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, html, PLAIN_TEXT)}), COPIED)
+    assert g.decision == "would_remove" and "To Be Announced" in g.notes[-1], g.notes
+
+
+def test_one_sold_out_rate_is_not_proof():
+    html = PLAIN_HTML.replace("Join us", "Early rate: sold out. Join us")
+    g = hp.gate(EV, answer(status="none_published"), FakeBrowser({URL: (URL, html, PLAIN_TEXT)}), COPIED)
+    assert g.decision == "keep_flag", g.notes
+
+
+def test_free_read_with_prices_blocks_a_removal():
+    # 27 Dec (BTS 6006): the free read found £150 in the same run; Haiku's "none published" must not remove it
+    ev = dict(EV, reasons=["copied"])
+    free = NS(tiers=[{"tier_label": "Standard", "price_gbp": 150.0, "currency": "GBP"}], complete=True)
+    g = hp.gate(ev, answer(status="none_published"), FakeBrowser({URL: (URL, PLAIN_HTML, PLAIN_TEXT)}), COPIED, free)
+    assert g.decision == "keep_flag" and "free map read" in g.notes[-1], g.notes
