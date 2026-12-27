@@ -686,3 +686,14 @@ def test_readable_booking_page_without_the_stored_amounts_still_removes():
     b = FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT), BOOK: (BOOK, f"<p>{page}</p>", page)})
     g = hp.gate(ev, answer(status="none_published"), b, COPIED)
     assert g.decision == "would_remove", g.notes
+
+
+def test_stored_amount_only_in_the_booking_pages_structured_data_is_kept():
+    # 27 Dec (BTS 6006): Eventbrite's ticket panel had not drawn; its schema.org offers still said £150
+    ev = dict(EV, booking_url=BOOK)
+    page = "Test Congress 2027 on Eventbrite. About this event. " * 20
+    ld = ('<script type="application/ld+json">{"@type": "Event", "name": "Test Congress 2027", "offers": '
+          '{"@type": "AggregateOffer", "lowPrice": 715.0, "highPrice": 220.0, "priceCurrency": "EUR"}}</script>')
+    b = FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT), BOOK: (BOOK, f"<html>{ld}<p>{page}</p></html>", page)})
+    g = hp.gate(ev, answer(status="none_published"), b, COPIED)
+    assert g.decision == "nothing" and "booking page" in g.notes[-1], g.notes
