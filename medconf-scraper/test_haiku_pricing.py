@@ -659,3 +659,30 @@ def test_every_restricted_source_is_kept_from_haiku():
                       "restricted-sources.ts")
     listed = {int(n) for n in re.findall(r"sourceId: (\d+)", open(ts, encoding="utf-8").read())}
     assert listed and listed <= hp.HAIKU_SKIP_SOURCES
+
+
+# 27 Dec (SCCM 4669): the stored tickets were on the event's declared booking page, which Haiku never opened
+BOOK = "https://registration.example-tickets.com/e/test-congress-2027"
+
+
+def test_stored_amounts_on_the_declared_booking_page_are_kept():
+    ev = dict(EV, booking_url=BOOK)
+    page = "Test Congress 2027 tickets\n" + "Onsite member €715 Onsite trainee €220\n" * 20
+    b = FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT), BOOK: (BOOK, f"<p>{page}</p>", page)})
+    g = hp.gate(ev, answer(status="none_published"), b, COPIED)
+    assert g.decision == "nothing" and "booking page" in g.notes[-1], g.notes
+    assert BOOK in b.opened
+
+
+def test_unreadable_declared_booking_page_never_removes():
+    ev = dict(EV, booking_url=BOOK)
+    g = hp.gate(ev, answer(status="none_published"), FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT)}), COPIED)
+    assert g.decision == "nothing" and "not readable" in g.notes[-1], g.notes
+
+
+def test_readable_booking_page_without_the_stored_amounts_still_removes():
+    ev = dict(EV, booking_url=BOOK)
+    page = "Test Congress 2027 registration opens in spring. " * 20
+    b = FakeBrowser({URL: (URL, NOFEE_HTML, NOFEE_TEXT), BOOK: (BOOK, f"<p>{page}</p>", page)})
+    g = hp.gate(ev, answer(status="none_published"), b, COPIED)
+    assert g.decision == "would_remove", g.notes
