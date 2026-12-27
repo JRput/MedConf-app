@@ -787,9 +787,29 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
     if hit:
         res.notes.append(f"stored amount(s) {sorted(hit)} are on the event page: stored prices kept")
         return
+    # The event's declared booking / organiser page (27 Dec, SCCM 4669: the four Seattle Children's tickets were on the
+    # socio.events booking page the SCCM calendar entry links to as "Learn More", and Haiku never opened it). Each one is
+    # opened before anything is removed; one that will not open, or is too thin to judge, keeps the stored prices.
+    opened = {_key(f or src), _key(src)}
+    for u in _declared_pages(ev):
+        if _key(u) in opened:
+            continue
+        opened.add(_key(u))
+        try:
+            f2, h2, t2, e2 = browser.open(u)
+        except Exception as e:  # noqa: BLE001
+            f2, h2, t2, e2 = None, "", "", f"{type(e).__name__}"
+        page = "\n".join(x for x in (t2, rows_text(h2)) if x)
+        if e2 or len(page) < 300:
+            res.notes.append(f"booking page {u[:120]} not readable here: stored prices kept")
+            return
+        hit = found(page)
+        if hit:
+            res.notes.append(f"stored amount(s) {sorted(hit)} are on the booking page ({u[:120]}): stored prices kept")
+            return
     # the stored prices may sit on a fee / booking page the event page links to (RCOG 'fees-and-how-to-book'): open
     # those (two hops, at most 15 pages, free) before calling the stored prices wrong
-    queue, opened = [(u, 1) for u in _fee_links(html, f or src)], {_key(f or src)}
+    queue = [(u, 1) for u in _fee_links(html, f or src)]
     while queue and len(opened) < 16:
         u, depth = queue.pop(0)
         if _key(u) in opened:
@@ -813,7 +833,17 @@ def _stored_not_on_page(ev: dict, browser, stored: List[dict], res: GateResult) 
                                             evidence_mod.main_text(html) if html else None)]
     res.decision = "would_remove"
     res.notes.append(f"none of the {len(stored)} stored amount(s) is on the event's own page or the "
-                     f"{len(opened) - 1} fee / booking page(s) it links to")
+                     f"{len(opened - {_key(f or src), _key(src)})} fee / booking page(s) it links to or declares")
+
+
+def _declared_pages(ev: dict) -> List[str]:
+    """The event's own booking / organiser addresses (http(s) only), booking first."""
+    out = []
+    for u in (ev.get("booking_url"), ev.get("organiser_url")):
+        u = (u or "").strip()
+        if u.startswith(("http://", "https://")) and u not in out:
+            out.append(u)
+    return out
 
 
 _FEE_WORDS = re.compile(r"regist|book|fee|ticket|pric|rates?\b|cost|enrol|attend|sign[ -]?up|basket|checkout", re.I)
