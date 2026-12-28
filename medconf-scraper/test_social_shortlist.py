@@ -40,3 +40,8 @@ def test_notices_keep_every_line_whole():
     blocks = notices(lines)
     assert "\n".join(blocks).split("\n") == lines
     assert all(len(b.encode()) <= CHUNK for b in blocks)
+
+
+def test_every_specialty_gets_events_before_any_gets_a_second():
+    rows = [row(id=i, specialty="A") for i in range(1, 10)] + [row(id=50, specialty="B", place_scope="international")]
+    assert ids(rows, "events") == [1, 50, 2, 3, 4, 5, 6]

@@ -12,13 +12,15 @@ The shortlist is only a starting point. Every date is checked on the organiser's
 import json
 import os
 import sys
+from collections import Counter
 from datetime import date, timedelta
 
 import httpx
 
 DEADLINE_FROM_DAYS, DEADLINE_TO_DAYS = 5, 45
-EVENT_FROM_DAYS, EVENT_TO_DAYS = 10, 120
-MAX_DEADLINES, MAX_EVENTS = 80, 110
+EVENT_FROM_DAYS, EVENT_TO_DAYS = 42, 150  # six weeks' notice, so study leave can still be booked
+PER_SPECIALTY = 6
+MAX_DEADLINES, MAX_EVENTS = 80, 130
 PAGE = 1000
 CHUNK, MAX_NOTICES = 3500, 10  # GitHub keeps 10 notices per step
 
@@ -57,13 +59,20 @@ def build(rows: list[dict], today: date) -> dict:
         and r.get("schedule_type") in (None, "sessions")
     ]
     deadlines.sort(key=lambda r: (r["abstract_deadline"], r["id"]))
-    # Conferences first, then UK and online, then by date, so the cap drops the least useful rows.
-    events.sort(key=lambda r: (r.get("event_type") != "conference", r.get("place_scope") == "international", r["start_date"], r["id"]))
+    # Within a specialty: conferences first, then UK, then by date. Every specialty gets a few before the cap applies.
+    events.sort(key=lambda r: (r.get("event_type") != "conference", r.get("place_scope") != "uk", r["start_date"], r["id"]))
+    taken: Counter = Counter()
+    ranked = []
+    for r in events:
+        taken[r.get("specialty")] += 1
+        if taken[r.get("specialty")] <= PER_SPECIALTY:
+            ranked.append((taken[r.get("specialty")], r))
+    ranked.sort(key=lambda pair: pair[0])  # stable: first choice of every specialty, then second choices, and so on
     return {
         "made_on": today.isoformat(),
         "counts": {"live": len(rows), "eligible": len(ok), "deadlines": len(deadlines), "events": len(events)},
         "deadlines": deadlines[:MAX_DEADLINES],
-        "events": events[:MAX_EVENTS],
+        "events": [r for _, r in ranked[:MAX_EVENTS]],
     }
 
 
