@@ -37,7 +37,7 @@ h2{font:700 100px/.95 Barlow;text-transform:uppercase;letter-spacing:-1px}
 b{color:#0c5e58;font-weight:inherit}p{font-size:40px;line-height:1.4;color:#46423a;position:relative}
 .sp{flex:1}.half{flex:.4}
 .r{display:flex;gap:38px;padding:27px 0;border-top:2px solid #E0D8C8;align-items:center}
-.d{font:700 84px/.85 Barlow;width:116px;flex:none;text-align:center;color:#0c5e58}.d small{display:block;font:400 25px Mono;color:#5f5a50;margin-top:14px;letter-spacing:2px}
+.d{font:700 84px/.85 Barlow;width:116px;flex:none;text-align:center;color:#0c5e58}.d small{display:block;font:400 25px Mono;color:#5f5a50;margin-top:14px;letter-spacing:2px;text-transform:uppercase}
 .n{font-size:37px;font-weight:600;line-height:1.2}.w{font-size:30px;line-height:1.35;color:#5f5a50;margin-top:8px}
 .ink{background:#121110;color:#efece5}.ink p,.ink .m{color:#a8a294}.ink b{color:#67bdb2}
 .btn{background:#0F766E;color:#fff;border-radius:99px;font-size:46px;font-weight:600;padding:32px 56px;align-self:flex-start}
