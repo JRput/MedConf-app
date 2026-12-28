@@ -254,6 +254,93 @@
    "closing": "Appraisal coming up? Save this post.",
    "instagram": "Been to a course this month? Log it while you still remember it.\n\nOn MediCon you can save the events you’re going to, add your points, write a short reflection and export the lot for your appraisal. It’s free. Link in our profile.\n\n#CPD #Appraisal #ResidentDoctor #GP #MedEd",
    "linkedin": "The hardest part of appraisal is often remembering what you went to.\n\nMediCon’s free CPD log keeps your points and reflections together, totals them for your appraisal year and exports them as a PDF or a spreadsheet file.\n\nStart with the last event you attended: https://www.medi-con.co.uk"
+  },
+  {
+   "id": "2027-01-13-gastro-march",
+   "tag": "Gastroenterology",
+   "hook": "3 gastro meetings **this March.**",
+   "sub": "Gut microbiota, iron and bile duct stones.",
+   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "events": [
+    {
+     "organiser": "British Society of Gastroenterology",
+     "date": "1–2 Mar",
+     "name": "The Gut Microbiota: Mechanisms & Medicine",
+     "facts": [
+      [
+       "Covers",
+       "Faecal transplant, diet in Crohn’s disease, and the microbiome’s role in cancer and mental health"
+      ],
+      [
+       "For",
+       "Clinicians, GPs, researchers and students"
+      ],
+      [
+       "Where",
+       "Birmingham Conference & Events Centre. In person only"
+      ],
+      [
+       "Cost",
+       "£50 BSG members, £100 others"
+      ]
+     ]
+    },
+    {
+     "organiser": "BSG and BSH",
+     "date": "16 Mar",
+     "name": "Disorders of Iron Metabolism",
+     "facts": [
+      [
+       "Covers",
+       "Diagnosing and treating haemochromatosis, MRI for iron overload, and when to treat iron deficiency"
+      ],
+      [
+       "Where",
+       "The Studio, Birmingham. In person only"
+      ],
+      [
+       "Cost",
+       "£50 BSG or BSH members, £100 others"
+      ]
+     ]
+    },
+    {
+     "organiser": "RCPSG",
+     "date": "19 Mar",
+     "name": "Scottish Bile Duct Stone MDT Summit",
+     "facts": [
+      [
+       "Covers",
+       "ERCP, surgical and percutaneous routes, and who suits single-stage treatment"
+      ],
+      [
+       "For",
+       "Surgeons, gastroenterologists, radiologists, anaesthetists and trainees"
+      ],
+      [
+       "Where",
+       "Glasgow. In person"
+      ],
+      [
+       "Cost",
+       "£50 to £70. Trainees £55"
+      ],
+      [
+       "CPD",
+       "6 points"
+      ],
+      [
+       "Abstracts",
+       "Close 31 January"
+      ]
+     ]
+    }
+   ],
+   "ctaHook": "Going? **Save it on MediCon.**",
+   "ctaSub": "Find more gastroenterology conferences and courses in one free directory.",
+   "closing": "Send this to your registrar.",
+   "instagram": "Three gastro meetings this March, and what you’d get from each.\n\n1 to 2 Mar, Birmingham: The Gut Microbiota (BSG). Faecal transplant, diet in Crohn’s disease and more.\n\n16 Mar, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Haemochromatosis and iron deficiency in one day.\n\n19 Mar, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). Abstracts close 31 January.\n\nWhich would you pick? Save them on MediCon. Link in our profile.\n\nDates and prices checked on 28 December. Please confirm with the organiser before you book.\n\n#Gastroenterology #Hepatology #ResidentDoctor #CPD #MedicalConference",
+   "linkedin": "Three gastroenterology meetings this March, all in person and all £100 or less.\n\n1 to 2 March, Birmingham: The Gut Microbiota: Mechanisms & Medicine (BSG). Covers faecal transplant, diet in Crohn’s disease, and the microbiome’s role in cancer and mental health.\n\n16 March, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Covers haemochromatosis, MRI for iron overload and when to treat iron deficiency.\n\n19 March, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). For the whole team, with 6 CPD points. Abstracts close on 31 January.\n\nIf your team is planning study leave, please share this with them.\n\nMore gastroenterology events: https://www.medi-con.co.uk/specialties/gastroenterology\n\nDates and prices checked on 28 December. Please confirm with the organiser before you book."
   }
  ]
 }
