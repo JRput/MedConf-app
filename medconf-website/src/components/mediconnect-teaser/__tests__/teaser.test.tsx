@@ -20,7 +20,7 @@ import { HOW_STOPS } from '@/lib/home/how'
 import { isGatedPath } from '@/lib/auth/gate'
 import { signUpHref } from '@/lib/auth/urls'
 import { SITE_NAME } from '@/lib/site'
-import { COLLEAGUES, PEOPLE, SEATS, faceOffsets } from '../seating'
+import { COLLEAGUES, DRIFT_MAX, PEOPLE, SEATS, driftOf, faceOffsets } from '../seating'
 
 const html = renderToStaticMarkup(<MediConnectPage />)
 const text = html
@@ -36,7 +36,7 @@ describe('what the page says', () => {
     'Filter the list by specialty and grade',
     'one connect request, with a short note',
     'LinkedIn, Instagram or Facebook links only once you’ve both connected',
-    'Your profile starts private and stays private until you choose',
+    'your profile will start private and stay private until you choose',
     'never shown to signed-out visitors or search engines',
     'Totals show only from 3 people',
     'Hide yourself from any one event',
@@ -46,7 +46,11 @@ describe('what the page says', () => {
     'Features may change before launch',
     '12 colleagues going',
     'Sam accepted',
-    'You’ll need a free account. Already a member? You’re all set.',
+    'You’ll need a free account. Already a member? There’s nothing to do until it opens.',
+    'you’ll need a visible profile and at least one of those links',
+    'People you’ve already connected with can still see you',
+    'Visible members can still appear by name',
+    '13 going',
   ])('%s', (fact) => expect(text).toContain(fact))
 
   it('has one h1, then headings without a skipped level', () => {
@@ -69,8 +73,9 @@ describe('what the page says', () => {
 })
 
 describe('what the page must not hold', () => {
-  it('has no form, field, button, image, frame or outside address', () => {
-    expect(html).not.toMatch(/<(form|input|select|textarea|button|img|iframe|script|video)\b/i)
+  it('has no form, field, image, frame or outside address, and only the one button that stops the movement', () => {
+    expect(html).not.toMatch(/<(form|input|select|textarea|img|iframe|script|video)\b/i)
+    expect(html.match(/<button\b/g)).toHaveLength(1)
     expect(html).not.toMatch(/https?:\/\/(?!www\.w3\.org)/)
     expect(html).not.toMatch(/role="button"|tabindex/i)
   })
@@ -133,7 +138,22 @@ describe('the hall', () => {
   })
   it('no two seats overlap at the largest seat size, and only two people leave their seats to meet', () => {
     for (const a of SEATS) for (const b of SEATS) if (a !== b) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(10.8)
-    const movers = PEOPLE.filter((p, i) => faceOffsets(p, i).meetX !== 0)
+    const movers = PEOPLE.filter((p) => faceOffsets(p).meetX !== 0)
     expect(movers.map((p) => p.initials)).toEqual(['You', 'SO'])
+  })
+  it('the hero moves each person a little, never far enough to touch a neighbour, and no two in step', () => {
+    const moves = PEOPLE.map((_, i) => driftOf(i))
+    for (const m of moves) {
+      expect(Math.abs(m.x)).toBeGreaterThan(0.5)
+      expect(Math.max(Math.abs(m.x), Math.abs(m.y))).toBeLessThanOrEqual(DRIFT_MAX)
+      expect(m.startSeconds).toBeLessThanOrEqual(0)
+    }
+    expect(new Set(moves.map((m) => `${m.xSeconds}/${m.ySeconds}/${m.startSeconds}`)).size).toBe(PEOPLE.length)
+  })
+  it('the hero picture stays whole: no fade, nothing tied to scrolling, and a way to stop it', () => {
+    const css = readFileSync(join(process.cwd(), 'src/components/mediconnect-teaser/teaser.module.css'), 'utf8')
+    expect(css).not.toMatch(/animation-timeline|view-timeline|headOut|fadeOut/)
+    expect(css).toMatch(/\[data-paused\] \.face[\s\S]{0,80}animation-play-state: paused/)
+    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Pause motion<\/button>/)
   })
 })

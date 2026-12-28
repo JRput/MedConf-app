@@ -1,8 +1,8 @@
 // src/components/mediconnect-teaser/MediConnectTeaser.tsx
 //
 // The body of the public "MediConnect, coming soon" page. Static: no database, no session, no storage, no form. The
-// people and the event in the pictures are invented (labelled "Illustration"). Server component; GatherMotion is the
-// only island.
+// people and the event in the pictures are invented (labelled "Illustration"). Server component; GatherMotion and
+// HeroHall are the only islands.
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -13,6 +13,7 @@ import s from '@/components/home/home.module.css'
 import { CONTROL_FACTS, ILLUSTRATION_TEXT, TEASER_STEPS } from './copy'
 import { GatherMotion } from './GatherMotion'
 import { Hall, Rows } from './Hall'
+import { HeroHall } from './HeroHall'
 import t from './teaser.module.css'
 
 function Ctas() {
@@ -45,16 +46,16 @@ function Hero() {
             See which colleagues are going to the same conference, and say hello before the first session. We&rsquo;re building it now.
           </p>
           <Ctas />
-          <p className={t.under}>You&rsquo;ll need a free account. Already a member? You&rsquo;re all set.</p>
+          <p className={t.under}>You&rsquo;ll need a free account. Already a member? There&rsquo;s nothing to do until it opens.</p>
         </div>
-        <div className={t.heroHall} aria-hidden="true">
-          <Rows />
+        <HeroHall>
+          <Rows drift />
           <p className={t.podium}>
             <span>Oncology Congress</span>
-            <b>12 going</b>
+            <b>13 going</b>
             <span>Illustration</span>
           </p>
-        </div>
+        </HeroHall>
       </div>
     </section>
   )
@@ -102,7 +103,7 @@ function Control() {
         <Reveal as="h2" id="mc-control" className={`${s.poster} ${s.h2}`}>
           You decide <span className={t.acc}>who sees you</span>
         </Reveal>
-        <p className={s.lede}>Your profile starts private and stays private until you choose. You can switch back at any time.</p>
+        <p className={s.lede}>When MediConnect opens, your profile will start private and stay private until you choose. You can switch back at any time.</p>
         <div className={t.controlGrid}>
           <Reveal stagger className={t.badges}>
             <article className={t.badge}>
@@ -114,7 +115,7 @@ function Control() {
                 <li />
                 <li />
               </ul>
-              <p>You don&rsquo;t appear in search or on any list. If you mark Going, you still count in the total, without your name.</p>
+              <p>You don&rsquo;t appear in search or on any event&rsquo;s list. If you mark Going, you still count in the total, without your name. People you&rsquo;ve already connected with can still see you.</p>
             </article>
             <article className={`${t.badge} ${t.badgeOn}`}>
               <span className={t.badgeFace} aria-hidden="true">

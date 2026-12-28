@@ -31,7 +31,7 @@ export const TEASER_STEPS: readonly TeaserStep[] = [
     num: '04',
     title: 'Say hello first',
     body: 'Send someone at the same event one connect request, with a short note. They can accept or decline.',
-    fine: 'You see each other’s LinkedIn, Instagram or Facebook links only once you’ve both connected.',
+    fine: 'You see each other’s LinkedIn, Instagram or Facebook links only once you’ve both connected. To connect, you’ll need a visible profile and at least one of those links.',
   },
 ]
 
@@ -48,7 +48,7 @@ export interface ControlFact {
 
 export const CONTROL_FACTS: readonly ControlFact[] = [
   { term: 'Members only', detail: 'Profiles and lists are never shown to signed-out visitors or search engines.' },
-  { term: 'Totals from 3 people', detail: 'Below that, an event shows no number at all.' },
+  { term: 'Totals from 3 people', detail: 'Going and Interested each show a number only once 3 people have chosen it. Visible members can still appear by name.' },
   { term: 'Skip an event', detail: 'Hide yourself from any one event and stay visible at the others.' },
   { term: 'Block or report anyone', detail: 'You can do either from their profile.' },
   { term: 'Kept to yourself', detail: 'Your email address, CPD log and saved events are never shown to other members.' },

@@ -56,7 +56,7 @@ export function GatherMotion({ className, children }: { className?: string; chil
             seen?.unobserve(el)
           }
         },
-        { threshold: 0.5 }
+        { rootMargin: '0px 0px -35% 0px' } // not a share of the still: a tall one never fits a small window
       )
       for (const el of stills) {
         if (el.getBoundingClientRect().top < window.innerHeight) continue

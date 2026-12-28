@@ -8,21 +8,24 @@
 
 import type { CSSProperties } from 'react'
 import { Check } from 'lucide-react'
-import { PEOPLE, SEATS, faceOffsets } from './seating'
+import { PEOPLE, SEATS, driftOf, faceOffsets } from './seating'
 import t from './teaser.module.css'
 
 const TINT = { 1: t.t1, 2: t.t2, 3: t.t3, 4: t.t4 } as const
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>
 
-export function Rows() {
+/** Seats and faces. `drift` (the hero) leaves out the seats people sit in: their faces move a little, and a fixed ring
+ * underneath would show as a double edge. */
+export function Rows({ drift = false }: { drift?: boolean }) {
+  const seats = drift ? SEATS.filter((s) => !PEOPLE.some((p) => p.key === s.key)) : SEATS
   return (
     <div className={t.rows}>
-      {SEATS.map((s) => (
+      {seats.map((s) => (
         <i key={s.key} className={t.seat} style={{ '--x': s.x, '--y': s.y } as Vars} />
       ))}
       {PEOPLE.map((p, i) => {
-        const o = faceOffsets(p, i)
+        const o = faceOffsets(p)
         const style: Vars = {
           '--x': p.x,
           '--y': p.y,
@@ -31,8 +34,14 @@ export function Rows() {
           '--oy': o.outY,
           '--mx': o.meetX,
           '--my': o.meetY,
-          '--fx': o.fallX,
-          '--fy': o.fallY,
+        }
+        if (drift) {
+          const d = driftOf(i)
+          style['--dx'] = d.x
+          style['--dy'] = d.y
+          style['--tx'] = `${d.xSeconds}s`
+          style['--ty'] = `${d.ySeconds}s`
+          style['--at'] = `${d.startSeconds}s`
         }
         return (
           <span key={p.initials} className={`${t.face} ${p.role === 'you' ? t.you : TINT[p.tint]}`} data-role={p.role} data-match={p.match ? '' : undefined} style={style}>
@@ -62,7 +71,7 @@ const PANELS = [
     Going or Interested also saves the event with reminders.
   </p>,
   <p key="1" className={t.quiet}>
-    Saved, with reminders on. Members can see you on this list. Tap again to clear it.
+    Saved, with reminders on. Tap again to clear it.
   </p>,
   <div key="2">
     <div className={t.panelRow}>
@@ -100,6 +109,7 @@ const PANELS = [
       Coffee after the first session?
     </p>
     <div className={t.accepted}>
+      <span className={t.sent}>Request sent</span>
       <span className={t.ok}>
         <Check />
         Sam accepted

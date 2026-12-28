@@ -28,7 +28,7 @@ export const HOW_STOPS: readonly HowStop[] = [
     title: 'Connect',
     lead: 'MediConnect.',
     body: 'Mark Going or Interested, see who else is going and send a connect request with a note.',
-    fine: 'Counts show from 3 people. Members only. No chat yet.',
+    fine: 'Members only. No chat.',
     link: { href: '/mediconnect', label: 'See what’s coming' },
     soon: true,
   },

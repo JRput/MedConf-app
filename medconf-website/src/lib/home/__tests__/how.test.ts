@@ -6,7 +6,7 @@ describe('How it works stops', () => {
     expect(HOW_STOPS.map((s) => s.title)).toEqual(['Find', 'Track', 'Log', 'Connect'])
     expect(HOW_STOPS.filter((s) => s.soon).map((s) => s.title)).toEqual(['Connect'])
     expect(HOW_STOPS[3].lead).toBe('MediConnect.')
-    expect(HOW_STOPS[3].fine).toContain('No chat yet')
+    expect(HOW_STOPS[3].fine).toBe('Members only. No chat.')
     expect(HOW_STOPS.filter((s) => s.link).map((s) => s.link)).toEqual([{ href: '/mediconnect', label: 'See what’s coming' }])
     expect(HOW_STOPS[1].body).toContain('Google Calendar or Apple Calendar')
     expect(HOW_STOPS[2].body).toContain('CPD points and reflections')

@@ -60,7 +60,7 @@ export function PendingBadge({ count }: { count: number | null }) {
 function SoonTag({ children }: { children: string }) {
   return (
     <span className="ml-auto inline-flex h-5 items-center rounded-full border border-current px-2 type-mono-label text-clay-text">
-      <span className="sr-only">, coming </span>
+      <span className="sr-only"> coming </span>
       {children}
     </span>
   )

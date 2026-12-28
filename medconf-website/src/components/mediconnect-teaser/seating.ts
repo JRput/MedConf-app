@@ -80,8 +80,8 @@ export const PEOPLE: readonly HallPerson[] = [YOU, ...COLLEAGUES]
 /** Where the two people meet in the last step: in front of the inner row, just above the event card. */
 const MEET: Record<'you' | 'met', { x: number; y: number }> = { you: { x: 39.5, y: 50.5 }, met: { x: 60.5, y: 50.5 } }
 
-/** Offsets each face moves by (cqw): out of the hall, to the meeting point, and down towards the next section (hero). */
-export function faceOffsets(p: HallPerson, i: number) {
+/** Offsets each face moves by (cqw): out of the hall, and to the meeting point. */
+export function faceOffsets(p: HallPerson) {
   const dx = p.x - HALL_CENTRE.x
   const dy = p.y - HALL_CENTRE.y
   const len = Math.hypot(dx, dy) || 1
@@ -91,7 +91,23 @@ export function faceOffsets(p: HallPerson, i: number) {
     outY: round((dy / len) * 14),
     meetX: round(meet.x - p.x),
     meetY: round(meet.y - p.y),
-    fallX: round(-dx * 0.35),
-    fallY: 20 + (i % 4) * 5,
+  }
+}
+
+/** Furthest a face drifts from its seat in the hero, either way on each axis (cqw). */
+export const DRIFT_MAX = 1.3
+
+/**
+ * The hero's idle movement: each face shifts a little about its own seat, side to side and up and down at two different
+ * speeds, so the path never looks like a loop and no two people move together. Fixed numbers, not random: the server
+ * and the browser must agree. A negative start puts everyone mid-movement from the first frame.
+ */
+export function driftOf(i: number) {
+  return {
+    x: round((i % 2 ? 1 : -1) * (0.7 + ((i * 5) % 4) * 0.12)),
+    y: round((i % 3 ? 1 : -1) * (0.85 + ((i * 7) % 4) * 0.15)),
+    xSeconds: round(4.6 + ((i * 3) % 7) * 0.45),
+    ySeconds: round(3.7 + ((i * 5) % 6) * 0.4),
+    startSeconds: round(-((i * 1.9) % 7)),
   }
 }

@@ -4,7 +4,8 @@
  * (the page's one motion idea: people taking their seats round an event) and the layout.
  *
  * The hall is a size container: seats and faces are placed in cqw, so it scales as one drawing. `data-beat` (0 to 4) is
- * the state; every state is complete as served. Motion: transform and opacity only, tokens for curves, no loops.
+ * the state; every state is complete as served. Motion: transform and opacity only, tokens for curves. One loop, in the
+ * hero: people shift slightly in their seats, with a pause control.
  *   >= 1024 px, scripts on, motion allowed: one hall pinned beside the steps.
  *   otherwise: each step is followed by its own still.
  */
@@ -258,6 +259,13 @@
   grid-area: 1 / 1;
   align-self: center;
 }
+/* a still's words arrive with its tick, never before it */
+.hall[data-solo='1'] .panel {
+  transition: opacity 220ms ease 100ms;
+}
+.hall[data-solo='1'][data-beat='0'] .panel {
+  opacity: 0;
+}
 .hall:not([data-solo]) .panel {
   opacity: 0;
   transform: translateY(6px);
@@ -354,6 +362,7 @@
   color: var(--fg-muted);
 }
 .accepted {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -371,7 +380,18 @@
   border-color: var(--brand-border);
   color: var(--brand-text);
 }
-/* the answer comes once they have met; the link only after the answer */
+/* until the answer comes, the row says the request is on its way */
+.sent {
+  position: absolute;
+  left: 0;
+  color: var(--fg-muted);
+  transition: opacity 120ms ease;
+}
+.hall[data-beat='4'] .sent {
+  opacity: 0;
+  transition-delay: 460ms;
+}
+/* the answer comes as they meet; the link only after the answer */
 .hall:not([data-beat='4']) .ok,
 .hall:not([data-beat='4']) .link {
   opacity: 0;
@@ -380,11 +400,11 @@
 .hall[data-beat='4'] .ok,
 .hall[data-beat='4'] .link {
   transition:
-    opacity 220ms ease 760ms,
-    transform 260ms var(--ease-out) 760ms;
+    opacity 220ms ease 560ms,
+    transform 260ms var(--ease-out) 560ms;
 }
 .hall[data-beat='4'] .link {
-  transition-delay: 1060ms;
+  transition-delay: 780ms;
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -440,6 +460,10 @@
   max-width: 560px;
   margin-inline: auto;
 }
+.pause {
+  justify-self: center;
+  margin-top: -20px;
+}
 .podium {
   position: absolute;
   inset: auto 0 1cqw;
@@ -469,37 +493,35 @@
   }
 }
 
-/* Scroll-linked, where the browser can: as the hero leaves, people get up and head for the next section, where they
-   gather again. The browser drives it from the hall's own place on the screen; elsewhere the full hall simply stays. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .heroHall {
-      view-timeline: --hall block;
-    }
-    .heroHall .face {
-      animation: headOut linear both;
-      animation-timeline: --hall;
-      animation-range: contain calc(22% + var(--i) * 1.4%) exit calc(20% + var(--i) * 1.4%);
-    }
-    .podium {
-      animation: fadeOut linear both;
-      animation-timeline: --hall;
-      animation-range: contain 18% contain 50%;
-    }
+/* People shift about a little in their seats, all the time: two slow, unrelated movements per face (side to side on
+   `transform`, up and down on `translate`), so nobody moves in step. Nothing fades and nothing follows the scroll.
+   HeroHall stops it off screen, in a hidden tab and with "Pause motion"; reduced motion never starts it. */
+@media (prefers-reduced-motion: no-preference) {
+  .heroHall .face {
+    --drift: cubic-bezier(0.37, 0, 0.63, 1); /* easeInOutSine: no snap at either end */
+    animation:
+      driftX var(--tx) var(--drift) var(--at) infinite alternate,
+      driftY var(--ty) var(--drift) var(--at) infinite alternate;
+  }
+  .heroHall[data-paused] .face,
+  .heroHall[data-off] .face {
+    animation-play-state: paused;
   }
 }
-@keyframes fadeOut {
+@keyframes driftX {
+  from {
+    transform: translate(calc(-50% - var(--dx) * 1cqw), -50%);
+  }
   to {
-    opacity: 0;
+    transform: translate(calc(-50% + var(--dx) * 1cqw), -50%);
   }
 }
-@keyframes headOut {
-  60% {
-    opacity: 1;
+@keyframes driftY {
+  from {
+    translate: 0 calc(var(--dy) * -1cqw);
   }
   to {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--fx) * 1cqw), calc(-50% + var(--fy) * 1cqw));
+    translate: 0 calc(var(--dy) * 1cqw);
   }
 }
 
@@ -558,7 +580,8 @@
     align-items: center;
   }
 }
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+/* windows too short for the pinned card use the stills */
+@media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   :global(html.js-collapse) .stage {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -783,6 +806,17 @@
     width: min(60vw, 840px);
     max-width: none;
     margin-right: -90px;
+  }
+  .heroHall,
+  .pause {
+    grid-area: 1 / 2;
+  }
+  /* the empty corner above the back row, in line with the page's right-hand margin */
+  .pause {
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    margin: 0;
   }
 }
 

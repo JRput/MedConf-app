@@ -83,7 +83,7 @@ describe('HowItWorks', () => {
     expect(textOf(html)).toContain('Search 1,859 events by specialty, place, date and price.')
     expect(textOf(html)).toContain('Coming soon')
     expect(textOf(html)).toContain('MediConnect. Mark Going or Interested')
-    expect(textOf(html)).toContain('Counts show from 3 people. Members only. No chat yet.')
+    expect(textOf(html)).toContain('Members only. No chat.')
   })
 
   it('each stop has a still frame, labelled Illustration, with the real calendar options and CPD wording', () => {
