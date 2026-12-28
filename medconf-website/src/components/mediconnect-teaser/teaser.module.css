@@ -562,13 +562,6 @@
   line-height: 1.55;
   color: var(--fg-muted);
 }
-.stepText .fine {
-  margin-top: 10px;
-  padding-left: 14px;
-  border-left: 2px solid var(--brand);
-  font-size: 15px;
-  color: var(--fg);
-}
 .live {
   display: none;
 }

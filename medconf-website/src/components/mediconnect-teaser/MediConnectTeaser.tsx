@@ -79,7 +79,6 @@ function Story() {
                   </span>
                   <h3 className={t.stepH}>{step.title}</h3>
                   <p>{step.body}</p>
-                  {step.fine && <p className={t.fine}>{step.fine}</p>}
                 </div>
                 <div className={t.still} data-still="" aria-hidden="true">
                   <Hall beat={(i + 1) as 1 | 2 | 3 | 4} solo />

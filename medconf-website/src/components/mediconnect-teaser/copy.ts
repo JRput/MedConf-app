@@ -7,7 +7,6 @@ export interface TeaserStep {
   num: string
   title: string
   body: string
-  fine?: string
 }
 
 export const TEASER_STEPS: readonly TeaserStep[] = [
@@ -20,7 +19,6 @@ export const TEASER_STEPS: readonly TeaserStep[] = [
     num: '02',
     title: 'See who else is',
     body: 'The event page shows a total and the faces of members who have chosen to be visible.',
-    fine: 'Totals show only from 3 people.',
   },
   {
     num: '03',
@@ -31,7 +29,6 @@ export const TEASER_STEPS: readonly TeaserStep[] = [
     num: '04',
     title: 'Say hello first',
     body: 'Send someone at the same event one connect request, with a short note. They can accept or decline.',
-    fine: 'You see each other’s LinkedIn, Instagram or Facebook links only once you’ve both connected. To connect, you’ll need a visible profile and at least one of those links.',
   },
 ]
 
