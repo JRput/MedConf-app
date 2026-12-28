@@ -15,6 +15,7 @@ class Q:
     def insert(self, row): self.op = "insert"; self.row = row; return self
     def eq(self, k, v): self.filters[k] = v; return self
     def in_(self, k, v): self.filters[k + "__in"] = v; return self
+    def like(self, k, v): self.filters[k + "__like"] = v; return self
     def is_(self, k, v): self.filters[k + "__is"] = v; return self
 
     def execute(self):
@@ -73,6 +74,18 @@ def test_three_pending_two_admins(capsys):
         assert r["title"] == "3 contribution(s) awaiting review"
         assert r["conference_id"] is None
     assert all(f["type"] == "moderation" and f["read_at__is"] == "null" for _, f in db.deletes)
+
+
+def test_only_its_own_notice_is_replaced(capsys):
+    db = FakeDB(rows(3), ["a1"])
+    d.run(db)
+    (_, f), (_, new) = db.deletes[0], db.inserts[0]
+    pattern = f["title__like"]
+    assert pattern.startswith("% ") and "%" not in pattern[1:] and "_" not in pattern
+    own = lambda title: title.endswith(pattern[1:])
+    assert own(new["title"]) and own("12 contribution(s) awaiting review")
+    for other in ("Urgent: a member was reported for child abuse", "People reports waiting", "An account reached a viewing limit"):
+        assert not own(other)
 
 
 def test_dry_run_writes_nothing(capsys):

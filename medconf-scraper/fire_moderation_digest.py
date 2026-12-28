@@ -4,8 +4,9 @@ fire_moderation_digest.py
 Runs daily (09:00 UTC) via GitHub Actions. For community contributions:
   1. expires pending items whose event has passed (expire_stale_contributions RPC)
   2. counts items awaiting review (pending / needs_info)
-  3. gives every admin exactly one unread 'moderation' notification
-     (any older unread one is replaced, so notices never stack)
+  3. gives every admin exactly one unread notification of its own
+     (its older unread one is replaced, so notices never stack; other
+     'moderation' alerts, such as an urgent member report, are never touched)
   4. logs the email that would go to the moderators
 
 Idempotent per day: re-running replaces the unread notice instead of adding one.
@@ -21,6 +22,8 @@ from dotenv import load_dotenv
 
 DEFAULT_EMAIL = "moderation@medconf.example"
 PENDING_STATUSES = ["pending", "needs_info"]
+# The end of this script's own title. Only notices with it may be replaced.
+TITLE_END = "contribution(s) awaiting review"
 
 
 def _supabase():
@@ -39,7 +42,7 @@ def notify_moderators(pending: int, breakdown: str) -> None:
     with the same subject and the breakdown as the body.
     """
     addr = os.environ.get("MODERATION_NOTIFY_EMAIL") or DEFAULT_EMAIL
-    subject = f"{pending} contribution(s) awaiting review"
+    subject = f"{pending} {TITLE_END}"
     print(f"EMAIL (not sent — no provider configured) to {addr}: {subject}")
 
 
@@ -52,6 +55,19 @@ def _count(sb, **filters) -> int:
     if getattr(resp, "count", None) is not None:
         return resp.count
     return len(resp.data or [])
+
+
+def clear_old_notice(sb, uid: str) -> None:
+    """Remove this script's own unread notice for one admin, and nothing else."""
+    (
+        sb.table("notifications")
+        .delete()
+        .eq("user_id", uid)
+        .eq("type", "moderation")
+        .like("title", f"% {TITLE_END}")
+        .is_("read_at", "null")
+        .execute()
+    )
 
 
 def build_breakdown(sb) -> tuple[int, str]:
@@ -81,21 +97,14 @@ def run(sb, dry_run: bool = False) -> dict:
 
     notified = 0
     if pending > 0:
-        title = f"{pending} contribution(s) awaiting review"
+        title = f"{pending} {TITLE_END}"
         admins = sb.table("user_profiles").select("id").eq("is_admin", True).execute().data or []
         for admin in admins:
             uid = admin["id"]
             if dry_run:
                 print(f"DRY RUN: would replace unread moderation notice for admin {uid}: {title}")
                 continue
-            (
-                sb.table("notifications")
-                .delete()
-                .eq("user_id", uid)
-                .eq("type", "moderation")
-                .is_("read_at", "null")
-                .execute()
-            )
+            clear_old_notice(sb, uid)
             sb.table("notifications").insert(
                 {
                     "user_id": uid,
