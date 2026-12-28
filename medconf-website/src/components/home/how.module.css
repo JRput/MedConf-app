@@ -197,6 +197,44 @@
   max-width: 36ch;
 }
 
+/* "See what's coming" under Connect: a 44 px target that gives its extra height back to the sticky stage. */
+.stopLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--brand-text);
+}
+.stopLink svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 200ms var(--ease-out);
+}
+.stopLink:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stopLink:hover {
+    text-decoration: underline;
+  }
+  .stopLink:hover svg {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stopLink svg {
+    transition: none;
+  }
+  .stopLink:hover svg {
+    transform: none;
+  }
+}
+
 /* ---------------------------------------------------------------- still frames (stacked mode) */
 .sf {
   position: relative;
@@ -710,6 +748,9 @@
   }
   :global(html.js-collapse) .stop > p {
     margin-top: 6px;
+  }
+  :global(html.js-collapse) .stopLink {
+    margin-block: -8px -14px;
   }
 }
 /* Tablets: text left, frame right. */

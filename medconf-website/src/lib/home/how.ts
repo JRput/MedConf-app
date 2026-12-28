@@ -13,6 +13,8 @@ export interface HowStop {
   fine?: string
   /** Lead-in shown in bold before the body (MediConnect). */
   lead?: string
+  /** A page that says more about this stop (MediConnect). */
+  link?: { href: string; label: string }
   /** Not built yet: dashed segment + "Coming soon". */
   soon?: boolean
 }
@@ -27,6 +29,7 @@ export const HOW_STOPS: readonly HowStop[] = [
     lead: 'MediConnect.',
     body: 'Mark Going or Interested, see who else is going and send a connect request with a note.',
     fine: 'Counts show from 3 people. Members only. No chat yet.',
+    link: { href: '/mediconnect', label: 'See what’s coming' },
     soon: true,
   },
 ]

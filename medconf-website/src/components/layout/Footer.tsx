@@ -34,6 +34,7 @@ export function Footer() {
             <ul className="lg:space-y-2.5">
               <FooterLink href="/conferences">Directory</FooterLink>
               <FooterLink href="/societies">Societies</FooterLink>
+              <FooterLink href="/mediconnect">MediConnect</FooterLink>
               <FooterLink href="/submit">Submit an event</FooterLink>
               <FooterLink href="/saved">Saved events</FooterLink>
               <FooterLink href="/cpd" prefetch={false}>CPD log</FooterLink>

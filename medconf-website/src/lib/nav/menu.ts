@@ -8,6 +8,7 @@ export type MenuIcon =
   | 'atlas'
   | 'societies'
   | 'calendar'
+  | 'mediconnect'
   | 'dashboard'
   | 'saved'
   | 'cpd'
@@ -24,6 +25,8 @@ export interface MenuLink {
   icon: MenuIcon
   /** Marks the admin Moderation link so the view can attach the pending-review badge. */
   badge?: 'pending'
+  /** Small outlined word after the label, for a page about something not open yet. */
+  tag?: 'Soon'
 }
 
 export interface MenuGroup {
@@ -46,6 +49,7 @@ const EXPLORE: MenuGroup = {
     { href: '/atlas', label: 'Atlas', icon: 'atlas' },
     { href: '/societies', label: 'Societies', icon: 'societies' },
     { href: '/calendar', label: 'Calendar', icon: 'calendar' },
+    { href: '/mediconnect', label: 'MediConnect', icon: 'mediconnect', tag: 'Soon' },
   ],
 }
 
@@ -79,14 +83,16 @@ const ADMIN: MenuGroup = {
 const SETTINGS: MenuLink = { href: '/settings', label: 'Settings', icon: 'settings' }
 
 /**
- * Signed-out visitors get Directory, Atlas and Societies: the Atlas is a public teaser (places and counts), and the
- * directory and societies links lead to the sign-in gate. The rest are signed-in only.
+ * Signed-out visitors get Directory, Atlas, Societies and MediConnect: the Atlas is a public teaser (places and
+ * counts), MediConnect is a public "coming soon" page, and the directory and societies links lead to the sign-in gate.
+ * The rest are signed-in only.
  */
+const SIGNED_OUT_HREFS = ['/conferences', '/atlas', '/societies', '/mediconnect']
 const SIGNED_OUT_GROUPS: MenuGroup[] = [
   {
     id: 'explore',
     label: 'Explore',
-    links: EXPLORE.links.filter((l) => l.href === '/conferences' || l.href === '/atlas' || l.href === '/societies'),
+    links: EXPLORE.links.filter((l) => SIGNED_OUT_HREFS.includes(l.href)),
   },
 ]
 

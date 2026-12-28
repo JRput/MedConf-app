@@ -29,6 +29,12 @@ describe('menu groups view', () => {
     expect(html).toContain('href="/admin/flags"')
     expect(html).toContain('pending review')
   })
+  it('MediConnect says it is coming soon', () => {
+    const html = render(false, null)
+    const link = html.match(/<a href="\/mediconnect">.*?<\/a>/)?.[0] ?? ''
+    expect(link.replace(/<[^>]+>/g, '')).toBe('MediConnect, coming Soon')
+    expect(html.match(/>Soon</g)).toHaveLength(1)
+  })
   it('hides the badge at zero', () => {
     expect(render(true, 0)).not.toContain('pending review')
   })

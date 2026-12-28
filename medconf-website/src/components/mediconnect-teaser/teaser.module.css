@@ -1,0 +1,815 @@
+/* src/components/mediconnect-teaser/teaser.module.css
+ *
+ * "MediConnect, coming soon". Type, buttons and column come from the homepage's stylesheet; this file holds the hall
+ * (the page's one motion idea: people taking their seats round an event) and the layout.
+ *
+ * The hall is a size container: seats and faces are placed in cqw, so it scales as one drawing. `data-beat` (0 to 4) is
+ * the state; every state is complete as served. Motion: transform and opacity only, tokens for curves, no loops.
+ *   >= 1024 px, scripts on, motion allowed: one hall pinned beside the steps.
+ *   otherwise: each step is followed by its own still.
+ */
+
+/* ---------------------------------------------------------------- hall: seats and faces */
+.rows {
+  position: relative;
+  height: 60cqw;
+}
+.seat,
+.face {
+  --size: clamp(31px, 9.4cqw, var(--seat-max, 52px));
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.seat {
+  border: 1.5px solid var(--border-strong);
+}
+.face {
+  display: grid;
+  place-items: center;
+  /* the tint sits on the page colour, so an empty seat never shows through the dark theme's translucent tints */
+  background: linear-gradient(var(--tint), var(--tint)) var(--bg);
+  color: var(--ink-on-tint);
+  font: 600 clamp(11px, 2.7cqw, 20px) / 1 var(--font-sans);
+  transition:
+    transform 520ms var(--ease-in-out),
+    opacity 240ms ease;
+}
+.t0 {
+  --tint: var(--surface-sunken);
+  --ink-on-tint: var(--fg);
+}
+.t1 {
+  --tint: var(--brand-subtle);
+  --ink-on-tint: var(--brand-text);
+}
+.t2 {
+  --tint: var(--clay-subtle);
+  --ink-on-tint: var(--clay-text);
+}
+.t3 {
+  --tint: var(--type-conference-subtle);
+  --ink-on-tint: var(--type-conference-text);
+}
+.t4 {
+  --tint: var(--warn-subtle);
+  --ink-on-tint: var(--warn-text);
+}
+.you {
+  --tint: var(--brand);
+  --ink-on-tint: var(--fg-onbrand);
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------------- hall: the beats */
+.hall {
+  container-type: inline-size;
+  width: 100%;
+}
+/* before it starts: nobody is in; you come up from the event card, colleagues from beyond the back row */
+.hall[data-beat='0'] .face,
+.hall[data-beat='1'] .face:not(.you) {
+  opacity: 0;
+  transform: translate(calc(-50% + var(--ox) * 1cqw), calc(-50% + var(--oy) * 1cqw)) scale(0.92);
+}
+.hall[data-beat='0'] .you {
+  transform: translate(-50%, calc(-50% + 14cqw)) scale(0.92);
+}
+/* 2: they gather, one after another */
+.hall[data-beat='2'] .face {
+  transition:
+    transform 760ms var(--ease-out),
+    opacity 260ms ease;
+  transition-delay: calc(var(--i) * 45ms);
+}
+/* 3: the filters keep three, the rest step back */
+.hall[data-beat='3'] .face:not([data-match], .you),
+.hall[data-beat='4'] .face {
+  opacity: 0.3;
+}
+.hall[data-beat='3'] .face:not([data-match], .you) {
+  transform: translate(-50%, -50%) scale(0.86);
+}
+.hall[data-beat='3'] .face[data-match] {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.face::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--brand);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.hall[data-beat='3'] .face[data-match]::after {
+  opacity: 1;
+}
+/* 4: two people leave their seats and meet in front of the card */
+.hall[data-beat='4'] .you,
+.hall[data-beat='4'] .face[data-role='met'] {
+  opacity: 1;
+  z-index: 2;
+  transform: translate(calc(-50% + var(--mx) * 1cqw), calc(-50% + var(--my) * 1cqw)) scale(1.1);
+  transition-duration: 720ms, 240ms;
+}
+.rows::after {
+  content: '';
+  position: absolute;
+  left: 45.5cqw;
+  top: calc(50.5cqw - 1px);
+  width: 9cqw;
+  height: 2px;
+  background: var(--brand-text);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 120ms ease;
+}
+.hall[data-beat='4'] .rows::after {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 260ms var(--ease-out) 640ms,
+    opacity 160ms ease 640ms;
+}
+
+/* ---------------------------------------------------------------- the event card */
+.card {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 440px);
+  margin-inline: auto;
+  padding: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--sh-md);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cardHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+.date {
+  text-align: center;
+  font: 600 18px/1.05 var(--font-mono);
+  color: var(--fg-strong);
+}
+.date small {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--fg-muted);
+}
+.cardTitle b {
+  display: block;
+  font: 600 15px/1.3 var(--font-sans);
+  color: var(--fg-strong);
+}
+.cardTitle small {
+  display: block;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.label {
+  padding-top: 4px;
+  font: 500 11px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cardHead + .pills {
+  margin-top: 14px;
+}
+.pill,
+.filter,
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  font: 500 13.5px/1 var(--font-sans);
+  color: var(--fg);
+  white-space: nowrap;
+}
+.pill > *,
+.filter > * {
+  position: relative;
+}
+.pill svg,
+.filter svg,
+.ok svg {
+  width: 14px;
+  height: 14px;
+}
+.going {
+  transition: color 200ms ease;
+}
+.going::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: var(--brand);
+  transition: opacity 200ms ease;
+}
+.hall:not([data-beat='0']) .going {
+  border-color: var(--brand);
+  color: var(--fg-onbrand);
+}
+.hall[data-beat='0'] .going::before {
+  opacity: 0;
+}
+.hall[data-beat='0'] .going svg {
+  display: none;
+}
+.filter {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--fg-onbrand);
+}
+
+/* the card's lower half: beats share one place on the live hall; a still holds only its own */
+.panels {
+  display: grid;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.panel {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.hall:not([data-solo]) .panel {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms var(--ease-out);
+}
+.hall[data-beat='0']:not([data-solo]) .panel[data-k='0'],
+.hall[data-beat='1']:not([data-solo]) .panel[data-k='1'],
+.hall[data-beat='2']:not([data-solo]) .panel[data-k='2'],
+.hall[data-beat='3']:not([data-solo]) .panel[data-k='3'],
+.hall[data-beat='4']:not([data-solo]) .panel[data-k='4'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms ease 100ms,
+    transform 260ms var(--ease-out) 100ms;
+}
+.quiet {
+  color: var(--fg-muted);
+}
+.panelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.stack {
+  display: flex;
+}
+.stack i,
+.mini {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: linear-gradient(var(--tint), var(--tint)) var(--surface);
+  color: var(--ink-on-tint);
+  font: 600 11px/1 var(--font-sans);
+}
+.stack i + i {
+  margin-left: -8px;
+}
+.count {
+  font-weight: 600;
+  color: var(--fg-strong);
+}
+.filters {
+  align-items: center;
+}
+.result {
+  flex-basis: 100%;
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.result b {
+  font-size: 17px;
+  color: var(--fg-strong);
+}
+@container (min-width: 440px) {
+  .result {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+}
+.finePrint {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.note {
+  padding: 9px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--surface-muted);
+  color: var(--fg);
+}
+.note small {
+  display: block;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.accepted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+.link {
+  border-color: var(--brand-border);
+  color: var(--brand-text);
+}
+/* the answer comes once they have met; the link only after the answer */
+.hall:not([data-beat='4']) .ok,
+.hall:not([data-beat='4']) .link {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.hall[data-beat='4'] .ok,
+.hall[data-beat='4'] .link {
+  transition:
+    opacity 220ms ease 760ms,
+    transform 260ms var(--ease-out) 760ms;
+}
+.hall[data-beat='4'] .link {
+  transition-delay: 1060ms;
+}
+
+/* ---------------------------------------------------------------- hero */
+.acc {
+  color: var(--brand-text);
+}
+.hero {
+  position: relative;
+  /* faces may drift past the edges while they move; clip keeps the page from scrolling sideways */
+  overflow-x: clip;
+  background: var(--bg);
+}
+.heroIn {
+  display: grid;
+  gap: 36px;
+  padding-block: 32px 0;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--clay-text);
+}
+.h1 {
+  margin-top: 20px;
+  font-size: calc(clamp(54px, 8.1vw, 132px) * 0.86);
+}
+.under {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+.pretty {
+  text-wrap: balance;
+}
+.heroHall {
+  --seat-max: 78px;
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.podium {
+  position: absolute;
+  inset: auto 0 1cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.podium span:first-child {
+  max-width: 34cqw;
+  text-align: center;
+}
+.podium b {
+  font: 700 clamp(28px, 7.4cqw, 52px) / 0.9 var(--font-poster);
+  letter-spacing: -0.008em;
+  color: var(--fg-strong);
+}
+
+/* On a phone the space in front of the inner row only holds the number. */
+@container (max-width: 480px) {
+  .podium span:first-child {
+    display: none;
+  }
+}
+
+/* Scroll-linked, where the browser can: as the hero leaves, people get up and head for the next section, where they
+   gather again. The browser drives it from the hall's own place on the screen; elsewhere the full hall simply stays. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroHall {
+      view-timeline: --hall block;
+    }
+    .heroHall .face {
+      animation: headOut linear both;
+      animation-timeline: --hall;
+      animation-range: contain calc(22% + var(--i) * 1.4%) exit calc(20% + var(--i) * 1.4%);
+    }
+    .podium {
+      animation: fadeOut linear both;
+      animation-timeline: --hall;
+      animation-range: contain 18% contain 50%;
+    }
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes headOut {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--fx) * 1cqw), calc(-50% + var(--fy) * 1cqw));
+  }
+}
+
+/* ---------------------------------------------------------------- the story */
+.story {
+  overflow-x: clip;
+  padding-block: clamp(72px, 9vw, 128px);
+}
+.stage {
+  margin-top: clamp(36px, 5vw, 64px);
+}
+.steps {
+  display: grid;
+  gap: 72px;
+}
+.step {
+  display: grid;
+  gap: 28px;
+}
+.stepText {
+  max-width: 44ch;
+}
+.num {
+  font: 600 13px/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--brand-text);
+}
+.stepH {
+  margin-top: 10px;
+  font: 700 calc(clamp(40px, 4.4vw, 66px) * 0.86) / 0.92 var(--font-poster);
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--fg-strong);
+}
+.stepText p {
+  margin-top: 14px;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.stepText .fine {
+  margin-top: 10px;
+  padding-left: 14px;
+  border-left: 2px solid var(--brand);
+  font-size: 15px;
+  color: var(--fg);
+}
+.live {
+  display: none;
+}
+@media (min-width: 768px) {
+  .step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 40px;
+    align-items: center;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  :global(html.js-collapse) .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 88px);
+    margin-top: 0;
+  }
+  :global(html.js-collapse) .steps {
+    display: block;
+    /* first and last step meet the middle line exactly when the hall is pinned */
+    padding-block: calc((100svh - 65px - 78svh) / 2);
+  }
+  :global(html.js-collapse) .step {
+    display: flex;
+    align-items: center;
+    min-height: 78svh;
+  }
+  :global(html.js-collapse) .still {
+    display: none;
+  }
+  /* only the large title dims (still above 3:1); the text keeps full contrast */
+  :global(html.js-collapse) .stepH {
+    transition: opacity 250ms ease;
+  }
+  :global(html.js-collapse) .step:not([data-on]) .stepH {
+    opacity: 0.6;
+  }
+  :global(html.js-collapse) .live {
+    position: sticky;
+    top: 65px;
+    display: grid;
+    place-items: center;
+    height: calc(100svh - 65px);
+  }
+  /* as wide as the column, but never taller than the space under the header */
+  :global(html.js-collapse) .live .hall {
+    width: min(100%, 640px, calc((100svh - 65px - 290px) / 0.6));
+  }
+}
+
+/* ---------------------------------------------------------------- who sees you (ink band) */
+.control {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+.controlGrid {
+  display: grid;
+  gap: 48px;
+  margin-top: clamp(36px, 4.5vw, 60px);
+}
+.badges {
+  display: grid;
+  gap: 16px;
+}
+/* Two conference badges: a slot for the lanyard, then who can see what. */
+.badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 22px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.badge::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 52px;
+  height: 10px;
+  margin-left: -26px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.badgeOn {
+  border-color: var(--brand-text);
+}
+.badgeFace {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--fg-onbrand);
+  font: 600 15px/1 var(--font-sans);
+}
+.badgeEmpty {
+  border: 1.5px dashed var(--fg-muted);
+  background: transparent;
+}
+.badge h3 {
+  margin-top: 16px;
+  font: 700 38px/0.92 var(--font-poster);
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  color: var(--fg-strong);
+}
+.badge p {
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+.badge .badgeTag {
+  margin-top: 8px;
+  font: 500 12px/1.3 var(--font-mono);
+  color: var(--brand-text);
+}
+/* What the badge shows: ruled lines, blank on the private one. */
+.badgeLines {
+  margin-top: 22px;
+}
+.badgeLines li {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--fg);
+}
+.badgeLines li:empty::before {
+  content: '';
+  width: 44%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+.badgeLines li:nth-child(2):empty::before {
+  width: 68%;
+}
+.facts > div,
+.limits > div {
+  padding-block: 18px;
+  border-top: 1px solid var(--border);
+}
+.facts > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.facts dt,
+.limits dt {
+  font: 600 17px/1.35 var(--font-sans);
+  color: var(--fg-strong);
+}
+.facts dd,
+.limits dd {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+@media (min-width: 560px) {
+  .badges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .controlGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(40px, 6vw, 96px);
+  }
+  .badge {
+    padding: 56px 28px 30px;
+  }
+  .badgeFace {
+    width: 84px;
+    height: 84px;
+    font-size: 22px;
+  }
+  /* portrait, like the badge you are handed at the door: name at the top, the rules at the foot */
+  .badge > p:last-child {
+    margin-top: auto;
+    padding-top: 28px;
+  }
+}
+
+/* ---------------------------------------------------------------- close */
+.close {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+.closeIn {
+  display: grid;
+  gap: 48px;
+}
+.limits > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 1024px) {
+  .closeIn {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(40px, 6vw, 96px);
+    align-items: end;
+  }
+}
+
+/* ---------------------------------------------------------------- hero, wide */
+@media (min-width: 768px) {
+  .heroIn {
+    padding-top: 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .heroIn {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    gap: 24px;
+    min-height: min(calc(100svh - 65px), 860px);
+    padding-top: clamp(28px, 6vh, 72px);
+  }
+  .heroCopy {
+    align-self: center;
+    padding-bottom: clamp(48px, 9vh, 96px);
+  }
+  .heroCopy {
+    position: relative;
+    z-index: 1;
+  }
+  /* larger than its column: the hall runs off the right-hand edge of the page */
+  .heroHall {
+    align-self: end;
+    justify-self: end;
+    width: min(60vw, 840px);
+    max-width: none;
+    margin-right: -90px;
+  }
+}
+
+/* Reduced motion: beats change by fading only. */
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .panel,
+  .rows::after {
+    transition-property: opacity !important;
+  }
+}
+/* High contrast drops the fills: keep faces and pills outlined. */
+@media (forced-colors: active) {
+  .face,
+  .stack i,
+  .badgeFace {
+    border: 1px solid CanvasText;
+  }
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

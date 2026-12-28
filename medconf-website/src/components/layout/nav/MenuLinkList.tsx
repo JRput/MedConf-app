@@ -12,6 +12,7 @@ import {
   Calendar,
   CalendarDays,
   Earth,
+  Handshake,
   ClipboardList,
   Flag,
   LayoutDashboard,
@@ -27,6 +28,7 @@ const ICONS: Record<MenuIcon, ComponentType<{ className?: string; 'aria-hidden'?
   atlas: Earth,
   societies: Building2,
   calendar: CalendarDays,
+  mediconnect: Handshake,
   dashboard: LayoutDashboard,
   saved: Bookmark,
   cpd: ClipboardList,
@@ -54,6 +56,16 @@ export function PendingBadge({ count }: { count: number | null }) {
   )
 }
 
+/** "Soon", outlined like the site's other "Coming soon" labels. */
+function SoonTag({ children }: { children: string }) {
+  return (
+    <span className="ml-auto inline-flex h-5 items-center rounded-full border border-current px-2 type-mono-label text-clay-text">
+      <span className="sr-only">, coming </span>
+      {children}
+    </span>
+  )
+}
+
 /** Mono group label, in the same style as the site's other section labels. */
 export function GroupLabel({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
@@ -68,6 +80,7 @@ export function linkContent(link: MenuLink, pendingCount: number | null) {
     <>
       <MenuIconGlyph name={link.icon} />
       <span>{link.label}</span>
+      {link.tag && <SoonTag>{link.tag}</SoonTag>}
       {link.badge === 'pending' && <PendingBadge count={pendingCount} />}
     </>
   )

@@ -19,6 +19,8 @@
 
 import * as React from 'react'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { stopSmoothScroll } from '@/components/motion/SmoothScroll'
 import {
   fillsForStep,
@@ -275,6 +277,12 @@ export function HowStage({ stops, frames, eventCount, societyCount }: { stops: r
                 {stopBody(stop, eventCount)}
               </p>
               {stop.fine && <p className={h.fine}>{stop.fine}</p>}
+              {stop.link && (
+                <Link href={stop.link.href} className={h.stopLink}>
+                  {stop.link.label}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              )}
               {frames[k]}
             </li>
           ))}
