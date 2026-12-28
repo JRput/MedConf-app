@@ -60,7 +60,7 @@ describe('what the page says', () => {
 
   it('is titled MediConnect, with Coming soon beside it and the invitation underneath', () => {
     expect(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '')).toBe('MediConnect')
-    const [title, soon, line] = ['<h1', 'Coming soon', 'meet before you get there'].map((x) => html.indexOf(x))
+    const [title, soon, line] = ['<h1', 'Coming soon', 'before you get there</span>'].map((x) => html.indexOf(x))
     expect(title).toBeGreaterThan(-1)
     expect(soon).toBeGreaterThan(title)
     expect(line).toBeGreaterThan(soon)

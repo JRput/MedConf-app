@@ -41,7 +41,9 @@ function Hero() {
             </h1>
             <p className={t.soon}>Coming soon</p>
           </div>
-          <p className={`${s.poster} ${t.tagline}`}>Know who you&rsquo;ll meet before you get there</p>
+          <p className={`${s.poster} ${t.tagline}`}>
+            Know who you&rsquo;ll meet <span className={t.acc}>before you get there</span>
+          </p>
           <p className={`${s.sub} ${t.pretty}`}>
             See which colleagues are going to the same conference, and say hello before the first session. We&rsquo;re building it now.
           </p>
