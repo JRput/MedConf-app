@@ -1,6 +1,6 @@
 from datetime import date
 
-from social_shortlist import build
+from social_shortlist import CHUNK, build, notices
 
 TODAY = date(2027, 1, 7)
 
@@ -33,3 +33,10 @@ def test_excluded_rows():
 
 def test_centre_run_courses_and_degrees_are_not_events():
     assert ids([row(schedule_type="local_centres"), row(event_type="degree")], "events") == []
+
+
+def test_notices_keep_every_line_whole():
+    lines = [f"{i}\t" + "é" * 200 for i in range(60)]
+    blocks = notices(lines)
+    assert "\n".join(blocks).split("\n") == lines
+    assert all(len(b.encode()) <= CHUNK for b in blocks)

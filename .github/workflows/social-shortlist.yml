@@ -1,8 +1,8 @@
 name: Social posts shortlist
 
 # Read-only: lists upcoming abstract deadlines and events for the weekly social posts. Nothing is saved to the
-# database and nothing is posted. This repository is public, so the file holds event facts only, is capped, and is
-# kept for one day.
+# database and nothing is posted. This repository is public, so the list holds event facts only and is capped. It is
+# printed as notices on the run.
 on:
   workflow_dispatch:
   push:
@@ -24,14 +24,13 @@ jobs:
       - run: pip install httpx pytest
       - run: python -m pytest -q test_social_shortlist.py
         working-directory: medconf-scraper
-      - name: Build the shortlist
+      - name: List deadlines
         working-directory: medconf-scraper
-        env:
+        env: &db
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-        run: python social_shortlist.py social_shortlist.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: social-shortlist
-          path: medconf-scraper/social_shortlist.json
-          retention-days: 1
+        run: python social_shortlist.py deadlines
+      - name: List events
+        working-directory: medconf-scraper
+        env: *db
+        run: python social_shortlist.py events

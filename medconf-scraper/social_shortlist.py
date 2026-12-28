@@ -1,8 +1,11 @@
 """Read-only shortlist of events for the weekly social posts.
 
-Reads the `directory_events` view and writes one small JSON file: abstract calls that close soon and events that
-start soon. It never writes to the database. The repository is public, so the file holds event facts only, is capped
-(MAX_DEADLINES / MAX_EVENTS) and is kept for one day by the workflow.
+Reads the `directory_events` view and lists abstract calls that close soon and events that start soon. It never writes
+to the database. The list is printed as GitHub Actions notices, because the weekly Claude session can read those through
+api.github.com but cannot reach GitHub's file storage. The repository is public, so the list holds event facts only and
+is capped (MAX_DEADLINES / MAX_EVENTS).
+
+    python social_shortlist.py deadlines|events
 
 The shortlist is only a starting point. Every date is checked on the organiser's own page before it is posted.
 """
@@ -10,14 +13,14 @@ import json
 import os
 import sys
 from datetime import date, timedelta
-from pathlib import Path
 
 import httpx
 
 DEADLINE_FROM_DAYS, DEADLINE_TO_DAYS = 5, 45
 EVENT_FROM_DAYS, EVENT_TO_DAYS = 10, 120
-MAX_DEADLINES, MAX_EVENTS = 80, 250
+MAX_DEADLINES, MAX_EVENTS = 80, 110
 PAGE = 1000
+CHUNK, MAX_NOTICES = 3500, 10  # GitHub keeps 10 notices per step
 
 # Sources whose sites (or part of them) do not allow automated readers: src/lib/admin/restricted-sources.ts.
 RESTRICTED = {60, 90, 105, 140, 141, 142, 150, 157, 162, 165, 169}
@@ -80,11 +83,36 @@ def fetch_rows() -> list[dict]:
                 return rows
 
 
+def line(row: dict) -> str:
+    """One event per line, tab-separated."""
+    cells = (
+        row["id"], row.get("abstract_deadline"), row["conference_name"], row.get("society"), row.get("specialty"),
+        row.get("event_type"), row.get("event_format"), row.get("city"), row.get("country"), row["start_date"],
+        row.get("end_date"), (row.get("organiser_url") or row.get("source_url") or "").split("?")[0],
+    )
+    return "\t".join(" ".join(str(c or "").split())[:120] for c in cells)
+
+
+def notices(lines: list[str]) -> list[str]:
+    """Pack lines into notice-sized blocks, whole lines only."""
+    blocks: list[str] = []
+    for text in lines:
+        if blocks and len(blocks[-1].encode()) + len(text.encode()) + 1 <= CHUNK:
+            blocks[-1] += "\n" + text
+        else:
+            blocks.append(text)
+    return blocks
+
+
 def main() -> int:
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "social_shortlist.json")
+    kind = sys.argv[1]
     result = build(fetch_rows(), date.today())
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("social shortlist:", result["counts"])
+    blocks = notices([json.dumps(result["counts"])] + [line(r) for r in result[kind]])
+    for i, block in enumerate(blocks[:MAX_NOTICES], 1):
+        body = block.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+        print(f"::notice title={kind} {i}/{len(blocks)}::{body}")
+    if len(blocks) > MAX_NOTICES:
+        print(f"{len(blocks) - MAX_NOTICES} blocks left out", file=sys.stderr)
     return 0
 
 
