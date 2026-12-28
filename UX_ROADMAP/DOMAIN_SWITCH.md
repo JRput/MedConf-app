@@ -1,6 +1,6 @@
 # Domain switch — future plan (run once MedConf has its own domain)
 
-Status: **IN PROGRESS since 2026-12-21** — domain `medi-con.co.uk` (Hostinger DNS). Main address `https://www.medi-con.co.uk` (apex 308 → www); `medconf.vercel.app` is KEPT for testing (owner's wish, never redirect it). Code defaults switched in PR 21. Resend sending domain `mail.medi-con.co.uk` verified (EU); `EMAIL_FROM` = `MedConf test <test@mail.medi-con.co.uk>`, `EMAIL_MODE` still `test`. Supabase Auth SMTP stays on Gmail for now (owner's choice). Open: contact inbox, GA/Search Console, Supabase SMTP → Resend, go-live of email. (Originally on hold, noted 2026-12-04.) Decide the final site name first (UI says "MedConf", legal pages say "MediCon"; both render from `SITE_NAME` in `medconf-website/src/lib/site.ts`) so everything switches once.
+Status: **IN PROGRESS since 2026-12-21** — domain `medi-con.co.uk` (Hostinger DNS). Main address `https://www.medi-con.co.uk` (apex 308 → www); `medconf.vercel.app` is KEPT for testing (owner's wish, never redirect it). Code defaults switched in PR 21. Resend sending domain `mail.medi-con.co.uk` verified (EU); `EMAIL_FROM` = `MediCon <updates@mail.medi-con.co.uk>`, `EMAIL_MODE` = `live` since 2026-12-23. Supabase Auth SMTP moved to Resend 2026-12-28 (`EMAIL_TEMPLATES.md` §3). Open: contact inbox, GA/Search Console. (Originally on hold, noted 2026-12-04.) Decide the final site name first (UI says "MedConf", legal pages say "MediCon"; both render from `SITE_NAME` in `medconf-website/src/lib/site.ts`) so everything switches once.
 
 When ready, paste into Claude Code:
 ```
@@ -15,7 +15,7 @@ Read UX_ROADMAP/DOMAIN_SWITCH.md and run the domain switch as an HQ mission. The
 | Email mode `test` | GitHub Actions variable `EMAIL_MODE` | `live` |
 | Website email switches "Coming soon" | Vercel env `NEXT_PUBLIC_EMAIL_STATUS` | `live` |
 | Resend API key "MediCon email" (all domains) | GitHub secret `RESEND_API_KEY` | Optional: new key restricted to the MedConf domain, then delete the old one |
-| Supabase Auth emails sent through Gmail SMTP (`hellomedicon@gmail.com`) | Supabase Auth SMTP settings | Resend SMTP on the MedConf domain (`scripts/supabase_auth_setup.py`) |
+| ~~Supabase Auth emails sent through Gmail SMTP~~ DONE 2026-12-28 | Supabase Auth SMTP settings | Resend SMTP, `updates@mail.medi-con.co.uk` |
 | Contact email `hellomedicon@gmail.com` | `site.ts` `CONTACT_EMAIL`, `legal/terms.md`, `privacy.md`, `cookies.md`, footer, `lib/__tests__/legal.test.ts`, `EMAIL_TEMPLATES.md`, `legal/CLAUDE_CODE_BRIEF.md`, `CLAUDE.md` | e.g. `hello@<domain>` (needs a real inbox) |
 | Site address `https://medconf.vercel.app` | Vercel env `NEXT_PUBLIC_SITE_URL` (read by `site.ts` `SITE_URL`); hard-coded defaults in `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/layout.tsx`, `lib/__tests__/analytics.test.ts`, `tests/e2e/e2e_signin_live.py`, `EMAIL_TEMPLATES.md` | `https://<domain>` |
 
@@ -33,7 +33,7 @@ Read UX_ROADMAP/DOMAIN_SWITCH.md and run the domain switch as an HQ mission. The
 ## Claude Code steps
 1. Replace every `hellomedicon@gmail.com` and `medconf.vercel.app` reference listed above (grep the repo excluding node_modules/.git/reports to catch new ones); update tests.
 2. Apply the final site name in `SITE_NAME` and the legal drafts if the owner has chosen one; add the operator's legal name and postal address to the legal pages if provided (still owed under UK e-commerce rules — CLAUDE.md §5a).
-3. Switch Supabase Auth SMTP from Gmail to Resend with `scripts/supabase_auth_setup.py` (Management API token scoped to this project, revoked after use; secrets from the macOS Keychain); re-upload the six auth templates; update `EMAIL_TEMPLATES.md`.
+3. DONE 2026-12-28 (Resend's Supabase integration): Switch Supabase Auth SMTP from Gmail to Resend with `scripts/supabase_auth_setup.py` (Management API token scoped to this project, revoked after use; secrets from the macOS Keychain); re-upload the six auth templates; update `EMAIL_TEMPLATES.md`.
 4. `privacy.md` / `cookies.md`: new domain, contact address, Resend for auth emails (Gmail removed); bump `last_updated`.
 5. Redeploy with a Git push (a plain `vercel redeploy` reused the cached build before).
 6. Verify live: homepage, sign-up confirmation email, password reset email, sign-in redirect, `robots.txt`, `sitemap.xml`, one digest sent with `only_user_email` from the new sender, medconf.vercel.app redirects.
