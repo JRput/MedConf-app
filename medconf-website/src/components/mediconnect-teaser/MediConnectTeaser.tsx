@@ -35,13 +35,13 @@ function Hero() {
     <section className={t.hero} aria-labelledby="mc-h">
       <div className={`${s.wrap} ${t.heroIn}`}>
         <div className={t.heroCopy}>
-          <p className={t.status}>
-            <span className="chip-bracket">MediConnect</span>
-            <span className={t.soon}>Coming soon</span>
-          </p>
-          <h1 id="mc-h" className={`${s.poster} ${t.h1}`}>
-            Know who you&rsquo;ll meet <span className={t.acc}>before you get there</span>
-          </h1>
+          <div className={t.title}>
+            <h1 id="mc-h" className={`${s.poster} ${t.h1}`}>
+              Medi<span className={t.acc}>Connect</span>
+            </h1>
+            <p className={t.soon}>Coming soon</p>
+          </div>
+          <p className={`${s.poster} ${t.tagline}`}>Know who you&rsquo;ll meet before you get there</p>
           <p className={`${s.sub} ${t.pretty}`}>
             See which colleagues are going to the same conference, and say hello before the first session. We&rsquo;re building it now.
           </p>

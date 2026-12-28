@@ -426,29 +426,38 @@
   gap: 36px;
   padding-block: 32px 0;
 }
-.status {
+/* The name with its label always beside it. On wide screens the pair may run past its column, into the empty corner
+   above the hall. */
+.title {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: clamp(10px, 1.4vw, 20px);
 }
 .soon {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  min-height: 24px;
-  padding: 0 9px;
+  min-height: 26px;
+  padding: 0 10px;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px currentColor;
-  font: 600 11px/1 var(--font-mono);
+  font: 600 clamp(11px, 1vw, 14px) / 1 var(--font-mono);
+  white-space: nowrap;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--clay-text);
 }
 .h1 {
-  margin-top: 20px;
-  font-size: calc(clamp(54px, 8.1vw, 132px) * 0.86);
+  /* the name is 4.95em wide: on a phone it takes what the label (100px), the gap and the margins leave */
+  font-size: clamp(34px, calc((100vw - 144px) / 4.95), 76px);
+}
+.tagline {
+  margin-top: 14px;
+  font-size: clamp(30px, 8.2vw, 44px);
+  text-wrap: balance;
 }
 .under {
+  text-wrap: balance;
   margin-top: 16px;
   font-size: 14px;
   color: var(--fg-muted);
@@ -790,6 +799,13 @@
   .heroCopy {
     position: relative;
     z-index: 1;
+  }
+  .h1 {
+    font-size: clamp(92px, 8.6vw, 132px);
+  }
+  .tagline {
+    margin-top: 18px;
+    font-size: clamp(42px, 3.9vw, 60px);
   }
   /* larger than its column: the hall runs off the right-hand edge of the page */
   .heroHall {

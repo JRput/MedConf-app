@@ -58,6 +58,15 @@ describe('what the page says', () => {
     levels.slice(1).forEach((l, i) => expect(l - levels[i]).toBeLessThanOrEqual(1))
   })
 
+  it('is titled MediConnect, with Coming soon beside it and the invitation underneath', () => {
+    expect(html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '')).toBe('MediConnect')
+    const [title, soon, line] = ['<h1', 'Coming soon', 'meet before you get there'].map((x) => html.indexOf(x))
+    expect(title).toBeGreaterThan(-1)
+    expect(soon).toBeGreaterThan(title)
+    expect(line).toBeGreaterThan(soon)
+    expect(html).not.toContain('chip-bracket')
+  })
+
   it('links to sign up and the Atlas', () => {
     expect(html).toContain(`href="${signUpHref()}"`)
     expect(html).toContain('href="/atlas"')
