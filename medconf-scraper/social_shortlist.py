@@ -1,0 +1,92 @@
+"""Read-only shortlist of events for the weekly social posts.
+
+Reads the `directory_events` view and writes one small JSON file: abstract calls that close soon and events that
+start soon. It never writes to the database. The repository is public, so the file holds event facts only, is capped
+(MAX_DEADLINES / MAX_EVENTS) and is kept for one day by the workflow.
+
+The shortlist is only a starting point. Every date is checked on the organiser's own page before it is posted.
+"""
+import json
+import os
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import httpx
+
+DEADLINE_FROM_DAYS, DEADLINE_TO_DAYS = 5, 45
+EVENT_FROM_DAYS, EVENT_TO_DAYS = 10, 120
+MAX_DEADLINES, MAX_EVENTS = 80, 250
+PAGE = 1000
+
+# Sources whose sites (or part of them) do not allow automated readers: src/lib/admin/restricted-sources.ts.
+RESTRICTED = {60, 90, 105, 140, 141, 142, 150, 157, 162, 165, 169}
+COMMUNITY = 1000
+
+FIELDS = (
+    "id,conference_name,specialty,event_type,start_date,end_date,city,country,place_scope,event_format,"
+    "abstract_open,abstract_deadline,organiser_url,booking_url,source_url,source_id,society,is_flagship,"
+    "is_on_demand,is_sold_out,is_non_clinical,schedule_type,may_be_cancelled"
+)
+
+
+def eligible(row: dict) -> bool:
+    return (
+        row.get("source_id") not in RESTRICTED | {COMMUNITY}
+        and not row.get("may_be_cancelled")
+        and not row.get("is_non_clinical")
+        and not row.get("is_on_demand")
+        and not row.get("is_sold_out")
+        and bool(row.get("start_date"))
+    )
+
+
+def build(rows: list[dict], today: date) -> dict:
+    def within(value, lo, hi):
+        return value and today + timedelta(lo) <= date.fromisoformat(value) <= today + timedelta(hi)
+
+    ok = [r for r in rows if eligible(r)]
+    deadlines = [
+        r for r in ok if r.get("abstract_open") and within(r.get("abstract_deadline"), DEADLINE_FROM_DAYS, DEADLINE_TO_DAYS)
+    ]
+    events = [
+        r for r in ok if within(r["start_date"], EVENT_FROM_DAYS, EVENT_TO_DAYS) and r.get("event_type") != "degree"
+        and r.get("schedule_type") in (None, "sessions")
+    ]
+    deadlines.sort(key=lambda r: (r["abstract_deadline"], r["id"]))
+    # Conferences first, then UK and online, then by date, so the cap drops the least useful rows.
+    events.sort(key=lambda r: (r.get("event_type") != "conference", r.get("place_scope") == "international", r["start_date"], r["id"]))
+    return {
+        "made_on": today.isoformat(),
+        "counts": {"live": len(rows), "eligible": len(ok), "deadlines": len(deadlines), "events": len(events)},
+        "deadlines": deadlines[:MAX_DEADLINES],
+        "events": events[:MAX_EVENTS],
+    }
+
+
+def fetch_rows() -> list[dict]:
+    url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_KEY"]
+    rows: list[dict] = []
+    with httpx.Client(timeout=60, headers={"apikey": key, "Authorization": f"Bearer {key}"}) as client:
+        while True:
+            resp = client.get(
+                f"{url}/rest/v1/directory_events",
+                params={"select": FIELDS, "order": "id", "limit": PAGE, "offset": len(rows)},
+            )
+            resp.raise_for_status()
+            batch = resp.json()
+            rows += batch
+            if len(batch) < PAGE:
+                return rows
+
+
+def main() -> int:
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "social_shortlist.json")
+    result = build(fetch_rows(), date.today())
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("social shortlist:", result["counts"])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
