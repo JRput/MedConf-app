@@ -73,9 +73,9 @@ describe('what the page says', () => {
 })
 
 describe('what the page must not hold', () => {
-  it('has no form, field, image, frame or outside address, and only the one button that stops the movement', () => {
+  it('has no form, field, button, image, frame or outside address', () => {
     expect(html).not.toMatch(/<(form|input|select|textarea|img|iframe|script|video)\b/i)
-    expect(html.match(/<button\b/g)).toHaveLength(1)
+    expect(html).not.toMatch(/<button\b/)
     expect(html).not.toMatch(/https?:\/\/(?!www\.w3\.org)/)
     expect(html).not.toMatch(/role="button"|tabindex/i)
   })
@@ -150,10 +150,10 @@ describe('the hall', () => {
     }
     expect(new Set(moves.map((m) => `${m.xSeconds}/${m.ySeconds}/${m.startSeconds}`)).size).toBe(PEOPLE.length)
   })
-  it('the hero picture stays whole: no fade, nothing tied to scrolling, and a way to stop it', () => {
+  it('the hero picture stays whole: no fade, nothing tied to scrolling, still off screen and for reduced motion', () => {
     const css = readFileSync(join(process.cwd(), 'src/components/mediconnect-teaser/teaser.module.css'), 'utf8')
     expect(css).not.toMatch(/animation-timeline|view-timeline|headOut|fadeOut/)
-    expect(css).toMatch(/\[data-paused\] \.face[\s\S]{0,80}animation-play-state: paused/)
-    expect(html).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Pause motion<\/button>/)
+    expect(css).toMatch(/\[data-off\] \.face \{\s*animation-play-state: paused/)
+    expect(css).toMatch(/prefers-reduced-motion: no-preference\) \{\s*\.heroHall \.face \{/)
   })
 })

@@ -5,7 +5,7 @@
  *
  * The hall is a size container: seats and faces are placed in cqw, so it scales as one drawing. `data-beat` (0 to 4) is
  * the state; every state is complete as served. Motion: transform and opacity only, tokens for curves. One loop, in the
- * hero: people shift slightly in their seats, with a pause control.
+ * hero: people shift slightly in their seats.
  *   >= 1024 px, scripts on, motion allowed: one hall pinned beside the steps.
  *   otherwise: each step is followed by its own still.
  */
@@ -14,6 +14,10 @@
 .rows {
   position: relative;
   height: 60cqw;
+}
+/* the inner row's end seats reach a few px below the rows: this keeps clear air between them and the card */
+.rows + .card {
+  margin-top: 28px;
 }
 .seat,
 .face {
@@ -460,10 +464,6 @@
   max-width: 560px;
   margin-inline: auto;
 }
-.pause {
-  justify-self: center;
-  margin-top: -20px;
-}
 .podium {
   position: absolute;
   inset: auto 0 1cqw;
@@ -495,7 +495,7 @@
 
 /* People shift about a little in their seats, all the time: two slow, unrelated movements per face (side to side on
    `transform`, up and down on `translate`), so nobody moves in step. Nothing fades and nothing follows the scroll.
-   HeroHall stops it off screen, in a hidden tab and with "Pause motion"; reduced motion never starts it. */
+   HeroHall stops it off screen and in a hidden tab; reduced motion never starts it. */
 @media (prefers-reduced-motion: no-preference) {
   .heroHall .face {
     --drift: cubic-bezier(0.37, 0, 0.63, 1); /* easeInOutSine: no snap at either end */
@@ -503,7 +503,6 @@
       driftX var(--tx) var(--drift) var(--at) infinite alternate,
       driftY var(--ty) var(--drift) var(--at) infinite alternate;
   }
-  .heroHall[data-paused] .face,
   .heroHall[data-off] .face {
     animation-play-state: paused;
   }
@@ -617,7 +616,7 @@
   }
   /* as wide as the column, but never taller than the space under the header */
   :global(html.js-collapse) .live .hall {
-    width: min(100%, 640px, calc((100svh - 65px - 290px) / 0.6));
+    width: min(100%, 640px, calc((100svh - 65px - 318px) / 0.6));
   }
 }
 
@@ -806,17 +805,6 @@
     width: min(60vw, 840px);
     max-width: none;
     margin-right: -90px;
-  }
-  .heroHall,
-  .pause {
-    grid-area: 1 / 2;
-  }
-  /* the empty corner above the back row, in line with the page's right-hand margin */
-  .pause {
-    z-index: 1;
-    align-self: start;
-    justify-self: end;
-    margin: 0;
   }
 }
 

@@ -2,17 +2,14 @@
 
 // src/components/mediconnect-teaser/HeroHall.tsx
 //
-// Holds the hero's picture and its "Pause motion" control (WCAG 2.2.2: the faces never stop moving on their own). The
-// movement itself is CSS (teaser.module.css, driftX / driftY); this only sets two flags on the box: paused by the
-// visitor, or off because the picture is off screen or the tab is hidden. Nothing is stored.
+// Holds the hero's picture. The movement is CSS (teaser.module.css, driftX / driftY) and never starts for visitors who
+// ask for reduced motion; this only stops it while the picture is off screen or the tab is hidden. Nothing is stored.
 
 import * as React from 'react'
-import s from '@/components/home/home.module.css'
 import t from './teaser.module.css'
 
 export function HeroHall({ children }: { children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null)
-  const [paused, setPaused] = React.useState(false)
 
   React.useEffect(() => {
     const el = ref.current
@@ -32,13 +29,8 @@ export function HeroHall({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <>
-      <div ref={ref} className={t.heroHall} data-paused={paused ? '' : undefined} aria-hidden="true">
-        {children}
-      </div>
-      <button type="button" className={`${s.pp} ${t.pause}`} aria-pressed={paused} onClick={() => setPaused((v) => !v)}>
-        Pause motion
-      </button>
-    </>
+    <div ref={ref} className={t.heroHall} aria-hidden="true">
+      {children}
+    </div>
   )
 }
