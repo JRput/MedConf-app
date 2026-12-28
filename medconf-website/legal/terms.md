@@ -98,6 +98,8 @@ When using MediCon, you must not:
 
 We don't allow illegal content on MediCon, including terrorist or child sexual abuse material, threats, harassment, hate or fraud. We check community submissions before they appear, remove illegal content quickly once we know about it, and may close the account involved. To report something, or to ask us to look again at a decision, email hellomedicon@gmail.com. We'll tell you what we decided.
 
+If you think we've removed your content, or closed or suspended your account, unfairly, please tell us and we'll take another look. If we got it wrong under these terms, you also have the right to bring a claim for breach of contract.
+
 ## 11. Our content
 
 MediCon's design, software and branding, and the way we organise listings, belong to us. Event details themselves come from the organisers. You're welcome to use MediCon to find events for your own learning and professional development.
