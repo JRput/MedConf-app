@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.medi-con.co.uk'),
   applicationName: SITE_NAME,
   title: `${SITE_NAME} — Medical Conference Directory`,
-  description: 'Find and book medical conferences and CPD opportunities across the UK. Filter by specialty, location, and price.',
+  description: 'Find medical conferences, courses and CPD events in the UK and abroad. Search by specialty, place, date and price, then book with the organiser.',
   keywords: ['medical conferences', 'CPD', 'healthcare', 'UK', 'professional development'],
 }
 
