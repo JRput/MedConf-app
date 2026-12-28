@@ -50,9 +50,7 @@ Paste the whole file including `<!DOCTYPE html>`. Save each tab separately. Leav
 
 Supabase's built-in sender only delivers to addresses that belong to the project's team members, and it is rate-limited to a few emails per hour. Real sign-ups from the public will not receive confirmation or reset emails until custom SMTP is configured.
 
-The owner has no domain yet. Resend needs a verified domain, so for now use one of the options in 3a, which verify a single sender address instead.
-
-**Production setting since 2026-10-26:** Gmail with App Password (3a, Gmail column) — host `smtp.gmail.com`, port 587, username and sender `hellomedicon@gmail.com`, sender name MediCon, Supabase email rate limit 20/hour. Pushed with the script in 3c together with the six templates; verified by read-back and a live send to a non-team address. Replies to auth emails land in that Gmail inbox.
+**Production setting since 2026-12-28:** Resend, connected with Resend's own Supabase integration (it created the key "Supabase Integration" in the Resend account): host `smtp.resend.com`, port 465, sender `MediCon <updates@mail.medi-con.co.uk>`. Password reset verified: delivered, MediCon design intact. Supabase limits: 20 emails/hour, 60 seconds between emails to one user. The integration resets these to 25 and 1, so set them back if it is ever run again. Resend's free plan is 100 emails/day, shared with the digest, reminders, the welcome email and Mediguide; `EMAIL_DAILY_CAP` (default 60) keeps room for these. Replies to auth emails do not reach the Gmail inbox. Before that, from 2026-10-26: Gmail with App Password (3a, Gmail column).
 
 ### 3a. No domain yet: options that verify a single sender address
 
