@@ -246,3 +246,24 @@ def test_volunteering_as_a_moderator_is_not_the_abstract_call():
     html = "<title>Abstracts</title><h1>Abstracts</h1><h3>Volunteer for ARVO 2027 - Session Moderator</h3><p>Share your expertise.</p><a>Submit by Jan. 8, 2027</a>"
     r = R.read_abstracts({"conference_name": "ARVO Annual Meeting 2027", "start_date": "2027-05-02"}, [R.Page("https://arvo.org/abstracts", html)], TODAY)
     assert r.deadline is None
+
+
+def _kinds(html, day):
+    ev = {"conference_name": "Interdisciplinary ENT and Support", "start_date": "2027-03-05", "end_date": "2027-03-05"}
+    page = R.Page("https://www.rsm.ac.uk/events/otology/2026-27/otv04/", f"<html><body><main><h1>{ev['conference_name']}</h1>{html}</main></body></html>")
+    return {m.kind for m in R.read_abstracts(ev, [page], date(2026, 12, 28)).mentions if m.day.isoformat() == day}
+
+
+def test_a_prize_that_asks_for_no_abstract_is_not_the_abstract_deadline():
+    prize = ("<p>Norman Gamble research prize</p><p>For the best original otology work published in the last four years.</p>"
+             "<p>Entries must include copies of the published papers.</p><p><b>Prize:</b> £100</p><p><b>Deadline:</b> Friday 22 January 2027</p>")
+    assert _kinds(prize, "2027-01-22") == {R.SIDE}
+    # a prize that IS an abstract competition keeps its date (RSM 1589)
+    papers = ("<p>Innovation prize 2027</p><p>We invite 300-word abstract submissions from students.</p>"
+              "<p><b>Deadline:</b> Friday 22 January 2027</p>")
+    assert R.DEADLINE in _kinds(papers, "2027-01-22")
+
+
+def test_an_application_deadline_is_a_place_on_a_course():
+    assert _kinds("<p>Masterclass fee</p><p>Application deadline : 15 February 2027</p>", "2027-02-15") == {R.SIDE}
+    assert R.DEADLINE in _kinds("<p>Abstract application deadline: 15 February 2027</p>", "2027-02-15")
