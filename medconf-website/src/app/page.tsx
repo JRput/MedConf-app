@@ -26,6 +26,7 @@ import { teaserRowMeta } from '@/lib/courses/schedule'
 import type { TeaserRow } from '@/components/home/TeaserRows'
 import { InkBand, type InkRow } from '@/components/home/InkBand'
 import { SITE_NAME } from '@/lib/site'
+import { SiteNameJsonLd } from '@/components/home/SiteNameJsonLd'
 import { GateProvider } from '@/components/auth/GateProvider'
 import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, fillSocieties, homeStats, relativeDaysLeft, relativeDeadline, splitTeaser, sumByParent } from '@/lib/home-teaser'
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
@@ -42,6 +43,8 @@ import { BrowseSection, FinalCta, MonthTeaser } from '@/components/home/HomeSect
 export const revalidate = 3600
 
 export const metadata = {
+  alternates: { canonical: '/' },
+  openGraph: { siteName: SITE_NAME, type: 'website', url: '/' },
   title: `${SITE_NAME}: medical conferences, courses and CPD in one directory`,
   description:
     'Search medical conferences, courses and CPD events from royal colleges, faculties and international societies. Create a free account to search the full directory by specialty, date, format, price and society.',
@@ -253,6 +256,7 @@ export default async function HomePage() {
 
   return (
     <GateProvider>
+      <SiteNameJsonLd />
       {usedFixture && (
         <p className="type-mono-label mx-auto max-w-[1320px] px-4 pt-4 sm:px-6 text-warn-text">
           Showing sample data: live counts will appear once the database is reachable.
