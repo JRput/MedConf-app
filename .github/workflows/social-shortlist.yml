@@ -6,8 +6,11 @@ name: Social posts shortlist
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-wn6u75']
-    paths: ['medconf-scraper/social_shortlist.py', '.github/workflows/social-shortlist.yml']
+    branches: ['claude/**']
+    paths:
+      - 'social-posts/shortlist-request.txt'   # put today's date in it to ask for a fresh list
+      - 'medconf-scraper/social_shortlist.py'
+      - '.github/workflows/social-shortlist.yml'
 
 permissions:
   contents: read

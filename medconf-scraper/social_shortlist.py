@@ -99,7 +99,7 @@ def line(row: dict) -> str:
         row.get("event_type"), row.get("event_format"), row.get("city"), row.get("country"), row["start_date"],
         row.get("end_date"), (row.get("organiser_url") or row.get("source_url") or "").split("?")[0],
     )
-    return "\t".join(" ".join(str(c or "").split())[:120] for c in cells)
+    return "\t".join(" ".join(str(c or "").split())[:300] for c in cells)
 
 
 def notices(lines: list[str]) -> list[str]:
