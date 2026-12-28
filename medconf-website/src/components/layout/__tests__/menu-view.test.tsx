@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MenuGroupsView } from '@/components/layout/nav/MenuLinkList'
@@ -37,5 +39,9 @@ describe('menu groups view', () => {
   })
   it('hides the badge at zero', () => {
     expect(render(true, 0)).not.toContain('pending review')
+  })
+  it('the desktop header lists MediConnect straight after the Atlas, for visitors and members', () => {
+    const src = readFileSync(join(process.cwd(), 'src/components/layout/Navbar.tsx'), 'utf8')
+    expect(src).toMatch(/\{!loading && <HeaderLink href="\/atlas">Atlas<\/HeaderLink>\}\s*\{!loading && <HeaderLink href="\/mediconnect">MediConnect<\/HeaderLink>\}/)
   })
 })
