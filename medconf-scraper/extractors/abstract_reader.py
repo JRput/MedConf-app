@@ -418,6 +418,23 @@ def _belongs(pages: Sequence[Page], event: Dict[str, Any], start: Optional[date]
     return out
 
 
+def _prize_only(lines: Sequence[str], heads: Dict[str, int], i: int) -> bool:
+    """The "Deadline:" line sits in the block of a prize or essay whose title is plain text, not a heading ("Norman Gamble
+    research prize / ... / Deadline: 22 January"), and the text
+    between them asks for no abstract, poster or case."""
+    told = False
+    for j in range(i - 1, max(-1, i - 16), -1):
+        ln = lines[j]
+        if re.search(r"\babstracts?\b|\bposters?\b|\bcase\s+(?:reports?|presentations?|studies)\b|\bcalls?\s+for\s+papers\b", ln, re.I):
+            return False
+        if len(ln) <= 80 and ":" not in ln and not ln.rstrip().endswith((".", ",", ";")) and re.search(r"\b(?:prizes?|awards?|essay|bursar(?:y|ies))\b", ln, re.I):
+            return told
+        if ln in heads:
+            return False
+        told = told or len(ln) >= 40
+    return False
+
+
 def _headed_dates(lines: Sequence[str], heads: Dict[str, int], i: int) -> Optional[bool]:
     """A run of bare dates whose labels are headings: True = each date stands above its label, False = below it, None = not
     such a run. The first date of the run tells: what stands right above it?"""
@@ -576,6 +593,8 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                         kind = over
                     elif re.search(r"\bapplications?\b", section, re.I) and not re.search(r"\babstract|\bposter|\bpaper", section, re.I):
                         kind = SIDE                                  # "Application submission: closes 1 February": a place on a course
+                    elif re.search(r"\bapplication\s+(?:deadline|clos)", near, re.I) or _prize_only(lines, heads, i):
+                        kind = SIDE                                  # a place on a course; a prize that asks for no abstract
                 elif kind == DEADLINE and _LATE.search(section) and not _LATE.search(near):
                     kind = LATE
                 subject = bool(_SUBJECT.search(near) or _SUBJECT.search(topic) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
