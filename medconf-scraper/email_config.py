@@ -5,7 +5,7 @@ Single source of truth for the email switches (UX Brief C, section 1).
 
   EMAIL_MODE             off | test | live      (default off)
   EMAIL_FROM             sender, e.g. "MedConf <updates@mail.example.com>"
-  EMAIL_DAILY_CAP        integer, default 100   (Resend free plan, shared account)
+  EMAIL_DAILY_CAP        integer, default 60   (Resend free plan is 100 a day for the whole account; 40 stay free for sign-up, reset and welcome emails)
   EMAIL_TEST_RECIPIENTS  comma list of tester addresses (secret; test mode only)
   SITE_URL               base URL for links, default https://www.medi-con.co.uk
 
@@ -21,7 +21,7 @@ from typing import Dict, List, Optional, Tuple
 TEST_ONLY_DOMAINS = ("resend.dev", "mediguide.co.uk", "medi-guide.co.uk")  # medi-guide.co.uk = the verified Resend domain used for test sends (2026-12-05)
 
 MODES = ("off", "test", "live")
-DEFAULT_CAP = 100
+DEFAULT_CAP = 60
 DEFAULT_BASE_URL = "https://www.medi-con.co.uk"
 _PAGE = 200
 
