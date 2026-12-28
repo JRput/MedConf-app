@@ -2,22 +2,23 @@
 title: Terms of Use
 slug: /terms
 status: Plain-English rewrite, 31 Oct 2026 — not yet reviewed by a solicitor
-last_updated: "31 October 2026"
+last_updated: "28 December 2026"
 ---
 
 <!--
   NOTES FOR CLAUDE CODE (not rendered)
   - "MediCon" and hellomedicon@gmail.com are swapped for SITE_NAME / CONTACT_EMAIL (src/lib/site.ts) at render time.
-  - Sections 5, 6 and 9 are kept word-for-word at the owner's request — don't reword them.
+  - Sections 5, 6 and 9 are kept word-for-word at the owner's request — don't reword them. The
+    owner approved one longer line in section 9 and the new section 10 (illegal content) on 28 Dec 2026.
   - Owner decisions (31 Oct 2026): no liability cap, no inactive-account deletion, contact = footer email box for now.
   - Still owed before launch: the operator's legal name and a postal address must be shown somewhere on the site
     (UK e-commerce rules) — a Contact page or the footer, not necessarily these terms. See legal/CLAUDE_CODE_BRIEF.md.
-  - FUTURE: organiser self-service accounts, sponsored listings, ads and affiliates — see section 11 and the brief.
+  - FUTURE: organiser self-service accounts, sponsored listings, ads and affiliates — see section 12 and the brief.
 -->
 
 # Terms of Use
 
-**Last updated:** 31 October 2026
+**Last updated:** 28 December 2026
 
 Welcome to MediCon. These terms cover your use of our website and its features (the **Platform**). By creating an account or using MediCon, you agree to them, so please give them a read. They work alongside our [Privacy Policy](/privacy) and [Cookie Policy](/cookies).
 
@@ -90,35 +91,39 @@ When using MediCon, you must not:
 - probe, scan or test the vulnerability of the Platform without our written permission (if you find a security issue, please tell us at hellomedicon@gmail.com);
 - create accounts using automated means or false identities, or create multiple accounts to get around a restriction;
 - introduce viruses or other harmful code, or overload or disrupt the Platform;
-- submit content that is unlawful, misleading, defamatory, hateful, harassing, sexually explicit, or that infringes anyone's rights;
+- submit content that is unlawful, misleading, defamatory, hateful, harassing, abusive, threatening, sexually explicit, spam, or that shares someone's private information or infringes anyone's rights;
 - impersonate any person or organisation, or misrepresent your connection with them.
 
-## 10. Our content
+## 10. Illegal content
+
+We don't allow illegal content on MediCon, including terrorist or child sexual abuse material, threats, harassment, hate or fraud. We check community submissions before they appear, remove illegal content quickly once we know about it, and may close the account involved. To report something, or to ask us to look again at a decision, email hellomedicon@gmail.com. We'll tell you what we decided.
+
+## 11. Our content
 
 MediCon's design, software and branding, and the way we organise listings, belong to us. Event details themselves come from the organisers. You're welcome to use MediCon to find events for your own learning and professional development.
 
-## 11. Sponsored content, advertising and affiliate links
+## 12. Sponsored content, advertising and affiliate links
 
 MediCon is free to use. In future we may show sponsored or featured events, adverts, or affiliate links (where we earn a small commission if you book through a link). If we do, they'll always be clearly labelled, and a sponsored listing isn't an endorsement from us.
 
-## 12. Changes to MediCon and your account
+## 13. Changes to MediCon and your account
 
 MediCon is free and still growing, so we may add, change or remove features from time to time. We may suspend or close an account if it's used in a way that breaks these terms or puts other users or the Platform at risk. You can stop using MediCon whenever you like, and delete your account in **Settings**.
 
-## 13. Our responsibility to you
+## 14. Our responsibility to you
 
 MediCon is provided free of charge on an "as is" and "as available" basis. We do our best to keep it running smoothly and accurately, but we can't promise it will always be available or error-free, and we're not responsible for the events themselves, the organisers, or other websites we link to.
 
 To the fullest extent permitted by law, MediCon is not liable for indirect, incidental or consequential damages arising from your use of the Platform. Nothing in these terms limits any liability that can't legally be limited, or affects your legal rights as a consumer.
 
-## 14. Changes to these terms
+## 15. Changes to these terms
 
 We may update these terms from time to time. The date at the top shows the latest version, and we'll let you know about any significant changes. If you keep using MediCon after an update, the new terms apply.
 
-## 15. Governing law
+## 16. Governing law
 
 These terms are governed by the laws of England and Wales, unless the law where you live gives you other rights.
 
-## 16. Contact us
+## 17. Contact us
 
 Questions about these terms? Email us at hellomedicon@gmail.com.
