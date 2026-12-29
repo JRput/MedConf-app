@@ -97,6 +97,7 @@ class SocietyReader(BaseExtractor):
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
+    ABOUT_ON_PAGE = True                          # False: the page lists events and says nothing about one, so no line of it describes one
     unread: List[str] = []                        # self-check: a place the map names that gave nothing this time
     left_out: List[Tuple[str, str]] = []          # self-check: the days of list rows left out on purpose
 
@@ -175,7 +176,7 @@ class SocietyReader(BaseExtractor):
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
         if fees.tiers:
             event_site.set_tiers(out, fees.tiers, fees.url or url, "own_page" if (fees.url or url) == url else "strong")
-        if not out.get("description"):
+        if not out.get("description") and self.ABOUT_ON_PAGE:
             lines = [ln for ln in page_lines(re.sub(r"(?is)<(header|footer|nav)\b.*?</\1\s*>", " ", html)) if not _NOT_ABOUT_RE.search(ln)]
             desc = pick_description(lines, shell.get("title") or "")
             if desc:

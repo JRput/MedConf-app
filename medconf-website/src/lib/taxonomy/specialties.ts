@@ -87,6 +87,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Oncology': 'oncology',
   'Clinical Oncology': 'oncology',
   'Surgical Oncology': 'oncology',
+  'Medical Oncology': 'oncology',
   'Gynaecological Oncology': 'oncology',
   'Cardio-Oncology': 'oncology',
   'Biomarker Research': 'oncology',
@@ -203,6 +204,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Otolaryngology': 'ent-otolaryngology',
   'Otolaryngology (ENT)': 'ent-otolaryngology',
   'ENT Surgery': 'ent-otolaryngology',
+  'Head and Neck Surgery': 'ent-otolaryngology',
 
   // Dermatology
   'Dermatology': 'dermatology',
@@ -227,6 +229,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   // Infectious Disease & Immunology
   'Microbiology': 'infectious-disease-immunology',
   'Infectious Disease': 'infectious-disease-immunology',
+  'Genitourinary Medicine': 'infectious-disease-immunology',
   'HIV Medicine': 'infectious-disease-immunology',
   'HIV Prevention Research': 'infectious-disease-immunology',
   'Immunology': 'infectious-disease-immunology',

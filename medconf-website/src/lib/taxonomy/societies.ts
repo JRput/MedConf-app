@@ -237,6 +237,18 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ASCPT: { short: 'ASCPT', name: 'American Society for Clinical Pharmacology and Therapeutics', kind: 'international', country: 'US' },
   IPNA: { short: 'IPNA', name: 'International Pediatric Nephrology Association', kind: 'international', country: 'International' },
   SSH: { short: 'SSH', name: 'Society for Simulation in Healthcare', kind: 'international', country: 'US' },
+  BASO: { short: 'BASO', name: 'BASO ~ The Association for Cancer Surgery', kind: 'specialist', country: 'UK' },
+  BASHH: { short: 'BASHH', name: 'British Association for Sexual Health and HIV', kind: 'specialist', country: 'UK' },
+  BAHNO: { short: 'BAHNO', name: 'British Association of Head and Neck Oncologists', kind: 'specialist', country: 'UK' },
+  BAOMS: { short: 'BAOMS', name: 'British Association of Oral and Maxillofacial Surgeons', kind: 'specialist', country: 'UK' },
+  PCCS: { short: 'PCCS', name: 'Primary Care Cardiovascular Society', kind: 'specialist', country: 'UK' },
+  BCCA: { short: 'BCCA', name: 'British Congenital Cardiac Association', kind: 'specialist', country: 'UK' },
+  BMUS: { short: 'BMUS', name: 'British Medical Ultrasound Society', kind: 'specialist', country: 'UK' },
+  'BSH Heart Failure': { short: 'BSH Heart Failure', name: 'British Society for Heart Failure', kind: 'specialist', country: 'UK' },
+  BSP: { short: 'BSP', name: 'British Society of Periodontology and Implant Dentistry', kind: 'specialist', country: 'UK' },
+  ICO: { short: 'ICO', name: 'Irish College of Ophthalmologists', kind: 'specialist', country: 'Ireland' },
+  PCDS: { short: 'PCDS', name: 'Primary Care Dermatology Society', kind: 'specialist', country: 'UK' },
+  UKSMO: { short: 'UKSMO', name: 'UK Society for Medical Oncology', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows

@@ -879,3 +879,79 @@ def test_editions_too_far_ahead_wait():
 def test_baos_town_without_a_hall_is_final(site):
     import inspect
     assert '_location_authoritative"] = True' in inspect.getsource(m1.BAOSExtractor.read)
+
+
+# ---- main_list_3 ---------------------------------------------------------------------------------------------------
+import extractors.main_list_3 as m3  # noqa: E402
+
+
+def test_lightmedia_dates_and_places():
+    assert m3.days("16 Mar 9:30AM \u2013 17 Mar 4:30PM 2027") == ("2027-03-16", "2027-03-17")
+    assert m3.days("05.02.2027 - 06.02.2027") == ("2027-02-05", "2027-02-06")
+    assert m3.days("Wednesday 3 & Thursday 4 February 2027") == ("2027-02-03", "2027-02-04")
+    assert m3.days("Wednesday 29th & Thursday 30th September 2027") == ("2027-09-29", "2027-09-30")
+    assert m3.spot("Leggett Building, University of Surrey, Guildford, GU2 7WG") == ("Leggett Building", "Leggett Building, University of Surrey, Guildford, GU2 7WG", "Guildford")
+    assert m3.spot("Cardiff") == ("", "", "Cardiff")
+
+
+def _row(when, link, title, at):
+    return f'<div class="date_row"><div class="col-sm-4">{when}</div><div class="col-sm-4"><a href="{link}">{title}</a></div><div class="col-sm-4">{at}</div></div>'
+
+
+def test_lightmedia_calendar_and_ticket_table(site):
+    r = m3.BASHHExtractor({"id": 226})
+    site[r.ROOT + r.CALENDAR.format(2026)] = "<h2>Events in 2026</h2>"
+    site[r.ROOT + r.CALENDAR.format(2027)] = ("<h2>Events in 2027</h2>" + _row("27 Feb 2027", "/e/1/x", "National Training Day Feb 27", "Zoom") + _row("1 Mar 2027", "/e/2/x", "March Scientific Meeting", "Online")
+                                              + _row("2 Mar 2027", "/e/3/x", "Joint BASHH & CoSRH Conference", "Leeds"))
+    r.left_out, r.unread = [], []
+    got = r.list_events("", date(2026, 12, 29))
+    assert [e["title"] for e in got] == ["National Training Day Feb 2027"] and len(r.left_out) == 2 and not r.unread
+    prices = ('<div id="prices"><p>Earlybird booking is available for this event until 1 February 2027.</p><table><tr><th>Ticket</th><th>Earlybird Booking</th><th>Price</th></tr>'
+              "<tr><td>BASHH Member</td><td>\u00a350.00</td><td>\u00a375.00</td></tr></table></div>")
+    assert rows(r.tickets(prices, "2027-02-27")) == [("BASHH Member \u00b7 Early Bird", 50.0, "GBP", "2027-02-01"), ("BASHH Member", 75.0, "GBP", None)]
+    assert r.tickets(prices.replace("\u00a375.00", "TBC"), "2027-02-27") == []                 # half a table is no table
+    assert rows(r.tickets('<div id="prices">This event is free for all delegates</div>', "2027-02-27")) == [("All delegates", 0.0, "GBP", None)]
+    assert r.ticket("Non-Member Other HCPNon-Member Resident Dr") == "Non-Member Other HCP"
+
+
+def test_pccs_event_with_two_dates_waits(site):
+    r = m3.PCCSExtractor({"id": 229})
+    site[r.ROOT + r.CALENDAR.format(2026)] = "<h2>Events in 2026</h2>"
+    site[r.ROOT + r.CALENDAR.format(2027)] = "<h2>Events in 2027</h2>" + _row("28 Sep \u2013 29 Sep 2027", "/events/9/x", "Autumn Conference", "") + _row("22 Apr 2027", "/events/8/x", "Wales Conference", "")
+    site[r.ROOT + "/events/9/x"] = "<p>28 Sep - 29 Sep 2027</p><p>When | Wednesday 29th & Thursday 30th September 2027 | Where</p>"
+    site[r.ROOT + "/events/8/x"] = "<p>22 Apr 2027</p><p>When</p><p>Thursday 22nd April 2027</p>"
+    r.left_out, r.unread = [], []
+    assert [e["title"] for e in r.list_events("", date(2026, 12, 29))] == ["Wales Conference (2027)"]
+    assert any("two dates" in x for x in r.unread)
+
+
+def test_own_meetings_named_on_the_home_page_only(site):
+    for cls, home, title, day in ((m3.BASOExtractor, "<p>2027 BASO Annual Scientific Conference</p><p>Theme: Learning</p><p>4th-5th October 2027 | LONDON</p>", "BASO Annual Scientific Conference 2027", ("2027-10-04", "2027-10-05")),
+                                  (m3.BAHNOExtractor, "<p>BAHNO Annual Scientific Meeting 2026</p><p>14 May 2027</p><p>Business Design Centre, Islington, London</p>", "BAHNO Annual Scientific Meeting 2027", ("2027-05-14", "2027-05-14"))):
+        r = cls({"id": 225})
+        r.left_out, r.unread = [], []
+        for y in (2026, 2027):
+            site[r.ROOT + r.CALENDAR.format(y)] = f"<h2>{r.HEADING} {y}</h2>"
+        site[r.ROOT + "/"] = home
+        got = r.list_events("", date(2026, 12, 29))
+        assert [(e["title"], (e["start_date"], e["end_date"])) for e in got] == [(title, day)]
+        out = {}
+        assert r.read(got[0], "", got[0]["booking_url"], out) is None and out["city"] == "London" and out["region"] == "United Kingdom"
+
+
+def test_uksmo_table(site):
+    r = m3.UKSMOExtractor({"id": 236})
+    r.unread = []
+    html = ('<h2>Events Calendar 2027</h2><table><tr><td>Date</td><td>Event</td></tr><tr><td>22-24 April</td><td>UKSMO (ACP) Conference 2027, Liverpool</td></tr></table>')
+    got = r.list_events(html, date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"], e["town"]) for e in got] == [("UKSMO (ACP) Conference 2027", "2027-04-22", "2027-04-24", "Liverpool")]
+
+
+def test_pcds_books_on_a_site_that_is_never_opened(site):
+    r = m3.PCDSExtractor({"id": 235})
+    r.unread = []
+    html = ('<div class="event-block" id="event-1"><h2>Advanced Dermoscopy</h2><p class="detail">10 June 2027<br>London</p><div class="buttons"><a href="https://app.glueup.com/event/x-1/">Book</a></div></div>')
+    shell = r.list_events(html, date(2026, 12, 29))[0]
+    assert shell["source_url"].endswith("#event-1") and shell["start_date"] == "2027-06-10"
+    out = {}
+    assert r.read(shell, html, r.LISTING_URL, out) is None and out["city"] == "London" and out["organiser_url"] == "https://app.glueup.com/event/x-1/"

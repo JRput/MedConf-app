@@ -30,6 +30,8 @@ from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
 from .main_list_1 import BAOSExtractor, BASHExtractor, BritSpineExtractor, BSGARExtractor, EPAExtractor, RCSIExtractor, SCTSExtractor
 from .main_list_2 import AAAAIExtractor, AAHPMExtractor, ACPExtractor, ASCPTExtractor, IPNAExtractor, SSHExtractor
+from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOExtractor, BCCAExtractor, BMUSExtractor, BSHHeartFailureExtractor, BSPExtractor,
+                          ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
 from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
                                 ISSHPExtractor, UENPSExtractor, UGSAExtractor)
 from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
@@ -417,6 +419,18 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     222: ASCPTExtractor,                   # 222: American clinical pharmacology society (ascpt.org)
     223: IPNAExtractor,                    # 223: International Pediatric Nephrology Association congress (ipna2027.org)
     224: SSHExtractor,                     # 224: Society for Simulation in Healthcare, IMSH (imsh<year>.org)
+    225: BASOExtractor,                   # 225: The Association for Cancer Surgery (baso.org.uk)
+    226: BASHHExtractor,                  # 226: British Association for Sexual Health and HIV (bashh.org)
+    227: BAHNOExtractor,                  # 227: British Association of Head and Neck Oncologists (bahno.org.uk)
+    228: BAOMSExtractor,                  # 228: British Association of Oral and Maxillofacial Surgeons (baoms.org.uk)
+    229: PCCSExtractor,                   # 229: Primary Care Cardiovascular Society (pccsuk.org)
+    230: BCCAExtractor,                   # 230: British Congenital Cardiac Association (bcca-uk.org)
+    231: BMUSExtractor,                   # 231: British Medical Ultrasound Society (bmus.org)
+    232: BSHHeartFailureExtractor,        # 232: British Society for Heart Failure (members.bsh.org.uk)
+    233: BSPExtractor,                    # 233: British Society of Periodontology (bsperio.org.uk)
+    234: ICOExtractor,                    # 234: Irish College of Ophthalmologists (eyedoctors.ie)
+    235: PCDSExtractor,                   # 235: Primary Care Dermatology Society (pcds.org.uk)
+    236: UKSMOExtractor,                  # 236: UK Society for Medical Oncology (theacp.org.uk)
 }
 
 
