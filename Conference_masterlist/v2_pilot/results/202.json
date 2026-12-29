@@ -1,0 +1,18 @@
+{
+ "202": {
+  "society": "ESNR",
+  "status": "success",
+  "error": "listing verified empty: the listing page was read and shows no upcoming event",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 41.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
