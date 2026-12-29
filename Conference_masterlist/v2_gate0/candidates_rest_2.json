@@ -1,0 +1,1397 @@
+[
+{
+"id": "MC2-0010",
+"listing": "https://www.baap.org.uk/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0022",
+"listing": "https://www.bsecho.org/iCore/Events/Events_List.aspx",
+"sample": [
+"https://bsecho.org/iCore/Events/Event_display.aspx?EventKey=CXG010"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0037",
+"listing": "https://www.gbihpba.org.uk/conferences/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0051",
+"listing": "https://www.apem.org.uk/training",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0057",
+"listing": "https://bprs.co.uk/events/",
+"sample": [
+"https://bprs.co.uk/event/national-prm-training-day-2/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0070",
+"listing": "https://britspag.org/events/",
+"sample": [
+"https://britspag.org/britspag-annual-update-conference-2027-abstract-submission-is-open/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0080",
+"listing": "https://www.bsti.org.uk/meetings/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0092",
+"listing": "https://fflm.ac.uk/product-category/events/",
+"sample": [
+"https://fflm.ac.uk/annual-conference-2027/"
+],
+"fees": [
+"https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/"
+],
+"abstract": [],
+"start": "2027-05-07",
+"city": "Edinburgh"
+},
+{
+"id": "MC2-0104",
+"listing": "https://www.bcs.org/events-calendar/",
+"sample": [
+"https://www.bcs.org/events-calendar/2027/january/electronic-health-and-care-records-specialist-group-bi-monthly-webinar/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0120",
+"listing": "https://www.medicalwomensfederation.org.uk/news-events/conference",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0209",
+"listing": "http://www.a-c-d-c.org/forthcoming-acdc-meetings/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0215",
+"listing": "https://biposa.org/",
+"sample": [
+"https://biposa.org/liverpool-2026/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-10-06",
+"city": "Manchester"
+},
+{
+"id": "MC2-0222",
+"listing": "https://bagis.co.uk/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0232",
+"listing": "https://bscmr.org/events/",
+"sample": [
+"https://bscmr.org/webinars/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0242",
+"listing": "https://www.ukinets.org/uki-nets-2025-annual-conference-general-information/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0252",
+"listing": "https://www.bcig.org.uk/events",
+"sample": [
+"https://www.bcig.org.uk/news/277/bcig_2027"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-03-23",
+"city": "Oxford"
+},
+{
+"id": "MC2-0258",
+"listing": "https://www.bncs.org.uk/new-events",
+"sample": [
+"https://www.millbrook-events.co.uk/event/BNCS2026/summary"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0264",
+"listing": "https://www.bpos.org/events/past-conferences/",
+"sample": [
+"https://www.bpos.org/2025/10/17/2026-conference/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0270",
+"listing": "https://www.bsmd.org.uk/events-courses",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0276",
+"listing": "https://bshni.org.uk/meetings/",
+"sample": [
+"https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006c8qkWYAQ"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-02-12",
+"city": "Cardiff"
+},
+{
+"id": "MC2-0283",
+"listing": "https://www.cxsymposium.com/",
+"sample": [],
+"fees": [
+"https://www.cxsymposium.com/register/"
+],
+"abstract": [
+"https://www.cxsymposium.com/abstracts/"
+],
+"start": "2027-04-06",
+"city": "London"
+},
+{
+"id": "MC2-0289",
+"listing": "https://idsociety.ie/meetings/2026-meeting",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-05-13",
+"city": "Cork"
+},
+{
+"id": "MC2-0295",
+"listing": "https://mededleaders.co.uk/events-and-training/",
+"sample": [
+"https://mededleaders.co.uk/event/foundation-programme-sharing-event-wednesday-17-march-2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0302",
+"listing": "https://www.reasonmeeting.co.uk/",
+"sample": [],
+"fees": [
+"https://cfsevents.eventsair.com/740---reason-neonatal-meeting-2027/register/Site/Register"
+],
+"abstract": [],
+"start": "2027-06-21",
+"city": "Kenilworth"
+},
+{
+"id": "MC2-0308",
+"listing": "https://www.sobauk.co.uk/conferences-1",
+"sample": [
+"https://www.sobauk.co.uk/winter-scientific-meeting"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0314",
+"listing": "https://uk-as.org/index.php/meetings/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0320",
+"listing": "https://hivcns.co.uk/",
+"sample": [],
+"fees": [
+"https://hivcns.co.uk/registrations"
+],
+"abstract": [],
+"start": "2027-04-16",
+"city": "London"
+},
+{
+"id": "MC2-0326",
+"listing": "https://gwssa.co.uk/",
+"sample": [
+"https://gwssa.co.uk/spring-meeting-2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0332",
+"listing": "https://www.ntam.org.uk/",
+"sample": [],
+"fees": [
+"https://www.ntam.org.uk/book/book.asp"
+],
+"abstract": [],
+"start": "2027-01-24",
+"city": "Tignes"
+},
+{
+"id": "MC2-0338",
+"listing": "https://www.sdsevents.org/",
+"sample": [
+"https://sdsevents.org/scottish-skin-cancer-meeting"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-03-11",
+"city": "Edinburgh"
+},
+{
+"id": "MC2-0344",
+"listing": "https://www.ssa.scot/events",
+"sample": [
+"https://www.ssa.scot/ssa-spring-meeting-programme"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0350",
+"listing": "https://setsa-online.org.uk/next-meeting",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0356",
+"listing": "https://www.welshorthopaedics.org.uk/annual-meeting-2027/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0362",
+"listing": "https://www.csos.org.uk/csos-2027",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0368",
+"listing": "https://www.stchristophers.org.uk/education/all-education-events",
+"sample": [
+"https://www.stchristophers.org.uk/course/frailty-conference"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0374",
+"listing": "https://www.periopx.com/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-02-25",
+"city": "Isleworth"
+},
+{
+"id": "MC2-0380",
+"listing": "https://ukiphs.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-04-19",
+"city": "Glasgow"
+},
+{
+"id": "MC2-0391",
+"listing": "https://eabip.org/workshops/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0403",
+"listing": "https://www.edf-meeting.com/en/",
+"sample": [],
+"fees": [
+"https://www.edf-meeting.com/en/registration"
+],
+"abstract": [],
+"start": "2027-01-21",
+"city": "Montreux"
+},
+{
+"id": "MC2-0412",
+"listing": "https://www.essr.org/congress/",
+"sample": [],
+"fees": [
+"https://www.bergen2027.essr.org/registration"
+],
+"abstract": [
+"https://www.bergen2027.essr.org/abstracts"
+],
+"start": "2027-06-24",
+"city": "Bergen"
+},
+{
+"id": "MC2-0420",
+"listing": "https://www.eortc.org/events/",
+"sample": [
+"https://www.eortc.org/event/eortc-summit-on-clinical-cancer-research/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-03-23",
+"city": "Brussels"
+},
+{
+"id": "MC2-0432",
+"listing": "https://www.biostroke.de/biostroke",
+"sample": [],
+"fees": [
+"https://www.biostroke.de/registration/0fca77e80eb40618"
+],
+"abstract": [
+"https://www.biostroke.de/abstracts/fd67abdde5abbf38"
+],
+"start": "2027-03-15",
+"city": "Hohenkammer (Hohenkammer Castle, near Munich)"
+},
+{
+"id": "MC2-0439",
+"listing": "https://escv.eu/calendar-events/",
+"sample": [
+"https://escv.eu/escv-enngs-workshop-sfm-viruses-and-transplants-meeting-paris-2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-09-15",
+"city": "Vienna"
+},
+{
+"id": "MC2-0458",
+"listing": "https://www.esur.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-16",
+"city": "Valencia"
+},
+{
+"id": "MC2-0465",
+"listing": "https://www.europeanpancreaticclub.org/mediacentre/events/",
+"sample": [
+"https://www.europeanpancreaticclub.org/annual-meeting/"
+],
+"fees": [
+"https://epc2027.eu/registration/"
+],
+"abstract": [
+"https://epc2027.eu/abstract/"
+],
+"start": "2027-06-30",
+"city": "Stockholm"
+},
+{
+"id": "MC2-0471",
+"listing": "https://attd.kenes.com/conferences/",
+"sample": [
+"https://attd2027.kenes.com/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-03-03",
+"city": "Paris"
+},
+{
+"id": "MC2-0477",
+"listing": "https://www.entis-org.eu/annual-conference",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-06-11",
+"city": "Vancouver"
+},
+{
+"id": "MC2-0484",
+"listing": "https://www.eso.net/catalogue/",
+"sample": [
+"https://www.eso.net/catalogue/detail/?id=A121938"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0490",
+"listing": "https://www.ehtg-meeting.org/",
+"sample": [],
+"fees": [
+"https://www.ehtg-meeting.org/registration.php"
+],
+"abstract": [
+"https://www.ehtg-meeting.org/abstract.php"
+],
+"start": "2027-10-22",
+"city": "Edinburgh"
+},
+{
+"id": "MC2-0498",
+"listing": "https://www.european-association-for-haematopathology.org/news-events/events",
+"sample": [
+"https://www.european-association-for-haematopathology.org/product/euroclonality-workshop-clonality-assessment-in-pathology-3-5-march-2027-nijmegen-the-netherlands"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0504",
+"listing": "https://www.eusobi.org/congress/",
+"sample": [
+"https://www.eusobi.org/eyc-in-paris/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-09-23",
+"city": "Prague"
+},
+{
+"id": "MC2-0510",
+"listing": "https://www.esoi-society.org/events/",
+"sample": [
+"https://www.esoi-society.org/events/esoi-eortc-workshop/"
+],
+"fees": [
+"https://www.esoi-society.org/events/esoi-eortc-workshop/"
+],
+"abstract": [],
+"start": "2027-04-22",
+"city": "Warsaw"
+},
+{
+"id": "MC2-0524",
+"listing": "https://www.euroburn.org/event/",
+"sample": [
+"https://www.euroburn.org/event/22nd-eba-congress/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-09-15",
+"city": "Antwerp"
+},
+{
+"id": "MC2-0530",
+"listing": "https://www.europeansurgicalassociation.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-05-06",
+"city": "Alicante"
+},
+{
+"id": "MC2-0537",
+"listing": "https://www.esoprs.eu/events/",
+"sample": [
+"https://www.esoprs.eu/news/45th-esoprs-meeting-2027-in-copenhagen/"
+],
+"fees": [],
+"abstract": [
+"https://www.esoprs.eu/meeting/abstracts/"
+],
+"start": "2027-09-09",
+"city": "Copenhagen"
+},
+{
+"id": "MC2-0543",
+"listing": "https://www.erc.edu/events/",
+"sample": [
+"https://www.erc.edu/events/congress/2026-resuscitation-milan/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0549",
+"listing": "https://www.esmac.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-20",
+"city": "Vienna"
+},
+{
+"id": "MC2-0555",
+"listing": "https://www.eubs.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-08",
+"city": "Copenhagen"
+},
+{
+"id": "MC2-0563",
+"listing": "https://www.esspd.eu/workshops/",
+"sample": [
+"https://www.esspd.eu/summer-school/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Würzburg"
+},
+{
+"id": "MC2-0572",
+"listing": "https://eapaediatrics.eu/events/",
+"sample": [
+"https://eapaediatrics.eu/eap-2027-10th-congress-mastercourse-from-nose-to-lungs-20-23-may-2027-barcelona-spain/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-05-20",
+"city": "Barcelona"
+},
+{
+"id": "MC2-0578",
+"listing": "https://won-neurosonology.org/",
+"sample": [
+"https://won-neurosonology.org/itc-ljubljana-2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-06-02",
+"city": "Ljubljana"
+},
+{
+"id": "MC2-0586",
+"listing": "https://www.ehfg.org/projects-events/events-webinars",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0592",
+"listing": "https://ehrs.org/events/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-06-10",
+"city": "Dublin"
+},
+{
+"id": "MC2-0599",
+"listing": "https://amse-med.eu/conferences/",
+"sample": [
+"https://amse-med.eu/conferences/amse-conference-2027-maribor-slovenia/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Maribor"
+},
+{
+"id": "MC2-0605",
+"listing": "https://euronetmrph.org/meetings/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0616",
+"listing": "https://www.osteology.org/en/events",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0622",
+"listing": "https://www.hrsonline.org/events/",
+"sample": [
+"https://www.hrsonline.org/events/"
+],
+"fees": [
+"https://heartrhythm.com/attend/registration"
+],
+"abstract": [],
+"start": "2027-05-13",
+"city": "San Francisco"
+},
+{
+"id": "MC2-0628",
+"listing": "https://www.asecho.org/education-events/events-courses-calendar/",
+"sample": [
+"https://www.asecho.org/event/echo-hawaii-2027/"
+],
+"fees": [
+"https://www.asecho.org/education-events/scientific-sessions/"
+],
+"abstract": [
+"https://www.asecho.org/education-events/scientific-sessions/call-for-science/"
+],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0634",
+"listing": "https://www.pascar.org/events",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0640",
+"listing": "https://thoracic.org.au/education-events/",
+"sample": [
+"https://thoracic.org.au/event/tsanzsrs-asm2026/"
+],
+"fees": [
+"https://tsanzsrsasm.com/registration/registration"
+],
+"abstract": [
+"https://tsanzsrsasm.com/abstracts"
+],
+"start": "2027-04-02",
+"city": "Gold Coast"
+},
+{
+"id": "MC2-0646",
+"listing": "https://www.aabronchology.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-08-19",
+"city": "New York"
+},
+{
+"id": "MC2-0653",
+"listing": "https://congresoslanh.org/",
+"sample": [],
+"fees": [
+"https://congresoslanh.org/inscripciones/"
+],
+"abstract": [
+"https://congresoslanh.org/trabajos-libres/"
+],
+"start": "",
+"city": "Panama City"
+},
+{
+"id": "MC2-0659",
+"listing": "https://www.gesa.org.au/Web/Education/Education.aspx",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0665",
+"listing": "https://www.isendo.org/our-events/",
+"sample": [
+"https://www.isendo.org/event/the-19th-asia-oceania-congress-of-endocrinology-aoce-2026/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0671",
+"listing": "https://www.endocrinesociety.org.au/events-calendar.asp",
+"sample": [
+"https://www.esaclinicalweekend.org.au/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0679",
+"listing": "https://www.cst-transplant.ca/Future_Events.html",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-13",
+"city": "Calgary"
+},
+{
+"id": "MC2-0685",
+"listing": "https://nzraasm.eenz.com/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-16",
+"city": "Paihia"
+},
+{
+"id": "MC2-0692",
+"listing": "https://www.apaaaci.org",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0701",
+"listing": "https://csim.ca/education/conferences/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-10-13",
+"city": "Winnipeg"
+},
+{
+"id": "MC2-0708",
+"listing": "https://isoponline.org/",
+"sample": [
+"https://isoponline.org/annual-meetings/isop-2026/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-09-14",
+"city": "Bordeaux"
+},
+{
+"id": "MC2-0714",
+"listing": "https://asm.org/events",
+"sample": [
+"https://asm.org/events/asm-microbe"
+],
+"fees": [],
+"abstract": [
+"https://asm.org/events/asm-microbe/present"
+],
+"start": "2027-06-22",
+"city": "Chicago"
+},
+{
+"id": "MC2-0722",
+"listing": "https://www.worldsexualhealth.net/events",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Cape Town"
+},
+{
+"id": "MC2-0728",
+"listing": "https://www.moga.org.au/all-events",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0734",
+"listing": "https://www.caro-acro.ca/events",
+"sample": [
+"https://www.caro-acro.ca/2027-asm"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0740",
+"listing": "https://www.myelomasociety.org/events/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-09-29",
+"city": "New Delhi"
+},
+{
+"id": "MC2-0747",
+"listing": "https://igcs.org/education-resources/global-meeting/",
+"sample": [],
+"fees": [],
+"abstract": [
+"https://igcsmeeting.com/abstract-submission-2/"
+],
+"start": "2027-11-04",
+"city": "Tokyo"
+},
+{
+"id": "MC2-0754",
+"listing": "https://digitalpathologyassociation.org/pathvisions27-save-the-date",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-12-12",
+"city": "Phoenix"
+},
+{
+"id": "MC2-0760",
+"listing": "https://www.aacb.asn.au/AACB/Events/Events_List.aspx",
+"sample": [
+"https://www.aacb.asn.au/AACB/Events/Event_Display.aspx?EventKey=CPC2027"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0769",
+"listing": "https://www.hgsa.org.au/Web/Events/Events_List.aspx",
+"sample": [],
+"fees": [
+"https://aacb-hgsa-50th-asm.eventsairsite.com/registration"
+],
+"abstract": [
+"https://aacb-hgsa-50th-asm.eventsairsite.com/call-for-abstracts"
+],
+"start": "2027-08-07",
+"city": "Adelaide"
+},
+{
+"id": "MC2-0775",
+"listing": "https://www.spr.org/events",
+"sample": [
+"https://www.spr.org/events/sprchest2027"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0782",
+"listing": "https://wfnmb.org/events",
+"sample": [
+"https://wfnmb.org/events/calendar/stmn-congress-2027"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Rio de Janeiro"
+},
+{
+"id": "MC2-0788",
+"listing": "https://www.soap.org/2027-annual-meeting",
+"sample": [
+"https://www.soap.org/2027-soap-fundamentals"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-05-20",
+"city": "Palm Springs"
+},
+{
+"id": "MC2-0795",
+"listing": "https://www.worldinstituteofpain.org/wip-world-congresses-past-future/",
+"sample": [
+"https://event.kipps.or.kr/index.html"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0801",
+"listing": "https://painsa.org.za/events/",
+"sample": [
+"https://velocityvision.eventsair.com/2027-painsa-congress/call-for-speaker"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0807",
+"listing": "https://www.ifem.cc/events",
+"sample": [
+"https://www.ifem.cc/ifem2027"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-06-10",
+"city": "Kuala Lumpur"
+},
+{
+"id": "MC2-0813",
+"listing": "https://naemsp.org/2027-annual-meeting/",
+"sample": [],
+"fees": [
+"https://naemsp.org/2027-annual-meeting/"
+],
+"abstract": [
+"https://naemsp.org/annual-meeting/call-for-abstracts/"
+],
+"start": "2027-01-11",
+"city": "Austin"
+},
+{
+"id": "MC2-0820",
+"listing": "https://www.acsep.org.au/page/events/",
+"sample": [],
+"fees": [
+"https://acsepconference.com/registration"
+],
+"abstract": [
+"https://acsepconference.com/abstracts"
+],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0826",
+"listing": "https://www.sages.org/meetings/",
+"sample": [],
+"fees": [],
+"abstract": [
+"https://www.sages.org/meetings/abstracts/"
+],
+"start": "2027-04-06",
+"city": "Las Vegas"
+},
+{
+"id": "MC2-0832",
+"listing": "https://www.endocrinesurgery.org/future-meetings",
+"sample": [
+"https://www.endocrinesurgery.org/2027-annual-meeting"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-05-22",
+"city": "Sacramento"
+},
+{
+"id": "MC2-0839",
+"listing": "https://www.igca.info/news/index.html",
+"sample": [
+"https://www.igca.info/news/jun2026_03.html"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Santiago"
+},
+{
+"id": "MC2-0848",
+"listing": "https://ascvts.org/annual-meeting.html",
+"sample": [],
+"fees": [],
+"abstract": [
+"https://site2.convention.co.jp/ascvts2027/cfa/index.html"
+],
+"start": "2027-05-19",
+"city": "Yokohama"
+},
+{
+"id": "MC2-0855",
+"listing": "https://www.apssonline.org/upcoming-events.php",
+"sample": [
+"https://www.apssonline.org/apss-cervical-spine-summit-2026.php"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Kyoto"
+},
+{
+"id": "MC2-0861",
+"listing": "https://coa-aco.org/education-and-practice/event-calendar/",
+"sample": [
+"https://coa-aco.org/annual-meeting/"
+],
+"fees": [],
+"abstract": [
+"https://coa-aco.org/annual-meeting/call-for-abstracts/"
+],
+"start": "2027-06-02",
+"city": "Calgary"
+},
+{
+"id": "MC2-0869",
+"listing": "https://caunet.org/prog-congresos/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Montevideo"
+},
+{
+"id": "MC2-0877",
+"listing": "https://surgonc.org/events/",
+"sample": [],
+"fees": [
+"https://sso2027.eventscribe.net/aaStatic.asp?SFP=UlNVQUdWU1pAMjc4MjlAUmVnaXN0cmF0aW9u"
+],
+"abstract": [],
+"start": "2027-03-18",
+"city": "Washington, D.C."
+},
+{
+"id": "MC2-0884",
+"listing": "https://wga.one/events/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-04-20",
+"city": "Kyoto"
+},
+{
+"id": "MC2-0890",
+"listing": "https://apaophth.org/congress/calendar/",
+"sample": [],
+"fees": [
+"https://2027.apaophth.org/registration/"
+],
+"abstract": [
+"https://2027.apaophth.org/abstract-submission/"
+],
+"start": "2027-03-18",
+"city": "Singapore"
+},
+{
+"id": "MC2-0897",
+"listing": "https://www.ahns.info/meetings/",
+"sample": [],
+"fees": [],
+"abstract": [
+"https://www.ahns.info/meetings/abstracts/"
+],
+"start": "2027-04-07",
+"city": "Seattle"
+},
+{
+"id": "MC2-0904",
+"listing": "https://ihs-headache.org/en/resources/",
+"sample": [],
+"fees": [
+"https://ihc2027.org/registration-2/"
+],
+"abstract": [
+"https://ihc2027.org/abstract-submission/"
+],
+"start": "2027-09-08",
+"city": "Athens"
+},
+{
+"id": "MC2-0910",
+"listing": "https://www.anzan.org.au/standalonepages/conferences.asp",
+"sample": [
+"https://www.ivvy.com.au/event/EEG2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0923",
+"listing": "https://www.ranzcp.org/events",
+"sample": [
+"https://www.ranzcp.org/events-learning/ranzcp-2027-congress"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-05-16",
+"city": "Christchurch"
+},
+{
+"id": "MC2-0929",
+"listing": "https://iassidd.org/congresses/",
+"sample": [],
+"fees": [
+"https://inconference.eventsair.com/iassidd-2027/iassidd27-main-registration"
+],
+"abstract": [
+"https://iassidd.org/iassidd-2027-abstract-submission/"
+],
+"start": "2027-08-17",
+"city": "Dublin"
+},
+{
+"id": "MC2-0935",
+"listing": "https://www.anzappl.org/public/pages/annual-congress",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-12-08",
+"city": "Wellington"
+},
+{
+"id": "MC2-0945",
+"listing": "https://www.worldendosociety.org/world-congress",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-06-02",
+"city": "Istanbul"
+},
+{
+"id": "MC2-0951",
+"listing": "https://www.somanz.org/meetings/annual-scientific-meetings/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0959",
+"listing": "https://www.icnapedia.org/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2028-05-15",
+"city": "Mérida"
+},
+{
+"id": "MC2-0968",
+"listing": "https://www.oceaniaacademy.org/events/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2028-03-15",
+"city": "Christchurch"
+},
+{
+"id": "MC2-0976",
+"listing": "https://stfm.org/conferences/stfm-conferences/",
+"sample": [
+"https://stfm.org/conferences/annual/overview/"
+],
+"fees": [
+"https://stfm.org/conferences/annual/registration/"
+],
+"abstract": [
+"https://stfm.org/conferences/annual/call-for-presentations/"
+],
+"start": "2027-05-01",
+"city": "Chicago"
+},
+{
+"id": "MC2-0982",
+"listing": "https://www.wfpha.org/world-congress-on-public-health/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": "Auckland"
+},
+{
+"id": "MC2-0989",
+"listing": "https://healthsystemsglobal.org/events/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-0997",
+"listing": "https://www.dermcoll.edu.au/events/",
+"sample": [],
+"fees": [
+"https://acdasm.com.au/registration/"
+],
+"abstract": [
+"https://acdasm.com.au/call-for-abstracts/"
+],
+"start": "2027-05-13",
+"city": "Adelaide"
+},
+{
+"id": "MC2-1003",
+"listing": "https://cosmeticsurgery.org/asm2027/",
+"sample": [],
+"fees": [
+"https://cosmeticsurgery.org/asm2027/reg/"
+],
+"abstract": [],
+"start": "2027-01-28",
+"city": "San Antonio"
+},
+{
+"id": "MC2-1009",
+"listing": "https://hub.actscience.org/upcoming-events",
+"sample": [
+"https://www.actscience.org/Translational-Science"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-04-20",
+"city": "Washington, DC"
+},
+{
+"id": "MC2-1016",
+"listing": "https://anzahpe.org/page-1075631",
+"sample": [],
+"fees": [
+"https://www.anzahpeconference.com.au/register-here"
+],
+"abstract": [
+"https://www.anzahpeconference.com.au/call-for-abstracts"
+],
+"start": "2027-07-05",
+"city": "Sydney"
+},
+{
+"id": "MC2-1023",
+"listing": "https://racma.edu.au/about-us/conference/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-1029",
+"listing": "https://ce.mayo.edu/courses/published?field_course_live_value%5B%5D=1",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+},
+{
+"id": "MC2-1035",
+"listing": "https://ada.org.au/events",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "2027-05-19",
+"city": "Adelaide"
+},
+{
+"id": "MC2-1041",
+"listing": "https://www.aaom.com/other-events",
+"sample": [
+"https://eaom.eu/meetings/?v=0b3b97fa6688"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-09-21",
+"city": "Rhodes"
+},
+{
+"id": "MC2-1047",
+"listing": "https://anzspd.org.au/events/",
+"sample": [
+"https://anzspd.org.au/anzspd-10th-rk-hall-meeting-2027/"
+],
+"fees": [],
+"abstract": [],
+"start": "2027-02-25",
+"city": ""
+},
+{
+"id": "MC2-1053",
+"listing": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/",
+"sample": [],
+"fees": [
+"https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/congress-fee/"
+],
+"abstract": [],
+"start": "2027-09-07",
+"city": "Rotterdam"
+},
+{
+"id": "MC2-1060",
+"listing": "https://iccn.ifcn.info/",
+"sample": [],
+"fees": [],
+"abstract": [],
+"start": "",
+"city": ""
+}
+]
