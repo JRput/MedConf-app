@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 28.1,
+  "seconds": 37.0,
   "refused": null,
   "events": [
    {
@@ -60,20 +60,46 @@
      ]
     ],
     "abstract": {
-     "what": "kept_unread",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-03-31",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
+     "status": "open",
+     "line": "Abstract submission Closing: 31 March 2027",
+     "line_url": "https://www.mcascientificevents.eu/jens/abstract-submission/",
      "held": "",
-     "not_read": "page did not load",
-     "mentions": [],
-     "pages": [],
-     "seconds": 0.9
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-09-25",
+       "other",
+       true,
+       "on or after the event's start",
+       "8:00 am - 18:00 pm | 21 – 25 September 2027"
+      ],
+      [
+       "2026-07-21",
+       "opens",
+       true,
+       "too long before the event (another edition?)",
+       "Abstract submission opening: 21 July 2026"
+      ],
+      [
+       "2027-03-31",
+       "deadline",
+       true,
+       "",
+       "Abstract submission Closing: 31 March 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.mcascientificevents.eu/jens/welcome/",
+      "https://www.mcascientificevents.eu/jens/abstract-submission/",
+      "https://www.mcascientificevents.eu/jens/registration-info/"
+     ],
+     "seconds": 13.5
     }
    }
   ],
