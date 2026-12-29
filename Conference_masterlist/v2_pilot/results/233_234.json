@@ -1,0 +1,763 @@
+{
+ "233": {
+  "society": "BSP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 9,
+   "conferences_inserted": 9,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 93.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSP S3 Dentine Hypersensitivity: Recession associated with Dentine Hypersensitivity (Part 2 of 4) (2027)",
+    "start_date": "2027-01-19",
+    "end_date": "2027-01-19",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Periodontology and Implant Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-ii-recession-associated-with-dentine-hypersensitivity",
+    "booking_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-ii-recession-associated-with-dentine-hypersensitivity",
+    "organiser_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-ii-recession-associated-with-dentine-hypersensitivity",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Members and non-members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-ii-recession-associated-with-dentine-hypersensitivity",
+      "https://www.optimadesign.co.uk",
+      "https://portal.bsperio.org.uk/events/348/booking"
+     ],
+     "seconds": 15.5
+    }
+   },
+   {
+    "conference_name": "BSP S3 Dentine Hypersensitivity: Self Performed and Professional Management of Dentine Hypersensitivity (Part 3 of 4) (2027)",
+    "start_date": "2027-03-02",
+    "end_date": "2027-03-02",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Periodontology and Implant Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-s3-dentine-hypersensitivity-self-performed-and-professional-management-of-dentine-hypersensitivity-part-3-of-4",
+    "booking_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-s3-dentine-hypersensitivity-self-performed-and-professional-management-of-dentine-hypersensitivity-part-3-of-4",
+    "organiser_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-s3-dentine-hypersensitivity-self-performed-and-professional-management-of-dentine-hypersensitivity-part-3-of-4",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Members and non-members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-s3-dentine-hypersensitivity-self-performed-and-professional-management-of-dentine-hypersensitivity-part-3-of-4",
+      "https://www.optimadesign.co.uk",
+      "https://portal.bsperio.org.uk/events/351/booking"
+     ],
+     "seconds": 12.8
+    }
+   },
+   {
+    "conference_name": "BSP S3 Dentine Hypersensitivity: Quality of life and Lived experience (Part 4 of 4) (2027)",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-08",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Periodontology and Implant Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-iv-quality-of-life-and-lived-experience",
+    "booking_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-iv-quality-of-life-and-lived-experience",
+    "organiser_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-iv-quality-of-life-and-lived-experience",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Members and non-members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/bsp-event-calendar/webinar-dentine-hypersensitivity-iv-quality-of-life-and-lived-experience",
+      "https://www.optimadesign.co.uk",
+      "https://portal.bsperio.org.uk/events/349/booking"
+     ],
+     "seconds": 12.9
+    }
+   },
+   {
+    "conference_name": "BSP Conference 2027",
+    "start_date": "2027-10-06",
+    "end_date": "2027-10-08",
+    "venue_name": "Radisson Blu",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Periodontology and Implant Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-conference-2027",
+    "booking_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-conference-2027",
+    "organiser_url": "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-conference-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      435.0,
+      "Full Meeting · Dentist · Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      625.0,
+      "Full Meeting · Dentist · Non-Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      310.0,
+      "One Day · Dentist · Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      405.0,
+      "One Day · Dentist · Non-Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      295.0,
+      "Full Meeting · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      425.0,
+      "Full Meeting · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Non-Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      225.0,
+      "One Day · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      290.0,
+      "One Day · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Non-Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "GBP",
+      515.0,
+      "Full Meeting · Dentist · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      725.0,
+      "Full Meeting · Dentist · Non-Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "One Day · Dentist · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      510.0,
+      "One Day · Dentist · Non-Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      350.0,
+      "Full Meeting · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      500.0,
+      "Full Meeting · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Non-Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      280.0,
+      "One Day · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      370.0,
+      "One Day · SpR; FY2; Postgraduate student 3+ days/week; Hygienist/Therapist; Retired · Non-Member · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/bsp-event-calendar/bsp-conference-2027",
+      "https://www.optimadesign.co.uk",
+      "https://portal.bsperio.org.uk/events/347/booking"
+     ],
+     "seconds": 19.0
+    }
+   },
+   {
+    "conference_name": "Bone Management with PRF & Sticky Bone (2027)",
+    "start_date": "2027-02-05",
+    "end_date": "2027-02-06",
+    "venue_name": "The Rembrandt Hotel",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2",
+    "booking_url": "https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2",
+    "organiser_url": "https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2",
+      "https://www.optimadesign.co.uk"
+     ],
+     "seconds": 5.6
+    }
+   },
+   {
+    "conference_name": "Functional & Aesthetic Crown Lengthening Course (2027)",
+    "start_date": "2027-03-13",
+    "end_date": "2027-03-13",
+    "venue_name": "The Private Dental Centre",
+    "city": "Northampton",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "cpd_points": 7,
+    "source_url": "https://www.bsperio.org.uk/events/courses-meetings/functional-aesthetic-crown-lengthening-course",
+    "booking_url": "https://www.bsperio.org.uk/events/courses-meetings/functional-aesthetic-crown-lengthening-course",
+    "organiser_url": "https://www.bsperio.org.uk/events/courses-meetings/functional-aesthetic-crown-lengthening-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      725.0,
+      "Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Managing Complications around Dental Implants (2027)",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "The Vineyard Hotel",
+    "city": "Newbury",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants",
+    "booking_url": "https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants",
+    "organiser_url": "https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1800.0,
+      "Course fee · incl. 20% VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants",
+      "https://education.theimplanthub.com/courses/managing-complications-around-dental-implants-april27/",
+      "https://www.optimadesign.co.uk"
+     ],
+     "seconds": 12.5
+    }
+   },
+   {
+    "conference_name": "British Dental Conference & Dentistry Show 2027",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-15",
+    "venue_name": "NEC Birmingham",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham",
+    "booking_url": "https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham",
+    "organiser_url": "https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Dental professionals",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham",
+      "https://www.optimadesign.co.uk"
+     ],
+     "seconds": 6.2
+    }
+   },
+   {
+    "conference_name": "Sinus Lift & Block Grafting Cadaver Course (2027)",
+    "start_date": "2027-07-08",
+    "end_date": "2027-07-10",
+    "city": "Coventry",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "source_url": "https://www.bsperio.org.uk/events/courses-meetings/sinus-lift-block-grafting-cadaver-course-5",
+    "booking_url": "https://www.bsperio.org.uk/events/courses-meetings/sinus-lift-block-grafting-cadaver-course-5",
+    "organiser_url": "https://www.bsperio.org.uk/events/courses-meetings/sinus-lift-block-grafting-cadaver-course-5",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "234": {
+  "society": "ICO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 108.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "RVEEH Post Graduate Teaching Programme 2027",
+    "start_date": "2027-01-07",
+    "end_date": "2027-01-07",
+    "venue_name": "Education and Conference Centre, Royal Victoria Eye and Ear Hospital",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/7-Jan-27/RVEEH-Post-Graduate-Teaching-Programme-2027/761.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/7-Jan-27/RVEEH-Post-Graduate-Teaching-Programme-2027/761.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/7-Jan-27/RVEEH-Post-Graduate-Teaching-Programme-2027/761.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/7-Jan-27/RVEEH-Post-Graduate-Teaching-Programme-2027/761.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 19.2
+    }
+   },
+   {
+    "conference_name": "UK Paediatric Glaucoma Society Annual Meeting 2027",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-29",
+    "venue_name": "Cavendish Conference Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/29-Jan-27/Early-Bird-Registration-&-Call-for-Abstracts:-UKPGS-2027/733.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/29-Jan-27/Early-Bird-Registration-&-Call-for-Abstracts:-UKPGS-2027/733.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/29-Jan-27/Early-Bird-Registration-&-Call-for-Abstracts:-UKPGS-2027/733.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-10-12",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Call for Abstracts: | Deadline 12 October 2026",
+     "line_url": "https://www.eyedoctors.ie/latest-news/29-Jan-27/Early-Bird-Registration-&-Call-for-Abstracts:-UKPGS-2027/733.html",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-10-12",
+       "deadline",
+       true,
+       "",
+       "Call for Abstracts: | Deadline 12 October 2026"
+      ],
+      [
+       "2027-01-29",
+       "deadline",
+       true,
+       "on or after the event's start",
+       "We invited delegates to submit abstracts for inclusion in the programme for the 2027 UKPGS meeting on 29 January 2027."
+      ]
+     ],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/29-Jan-27/Early-Bird-Registration-&-Call-for-Abstracts:-UKPGS-2027/733.html",
+      "https://www.ukpgs.org.uk/abstract-submission"
+     ],
+     "seconds": 17.4
+    }
+   },
+   {
+    "conference_name": "IOES Conference 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-27",
+    "venue_name": "Killashee Hotel",
+    "city": "Kildare",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/26-Feb-27/Save-the-Date:-IOES-Conference-2027/749.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/26-Feb-27/Save-the-Date:-IOES-Conference-2027/749.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/26-Feb-27/Save-the-Date:-IOES-Conference-2027/749.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/26-Feb-27/Save-the-Date:-IOES-Conference-2027/749.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 13.1
+    }
+   },
+   {
+    "conference_name": "RAMI Ophthalmology Spring Meeting 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-05",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/5-Mar-27/Save-the-Date:-RAMI-Ophthalmology-Spring-Meeting-2027/765.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/5-Mar-27/Save-the-Date:-RAMI-Ophthalmology-Spring-Meeting-2027/765.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/5-Mar-27/Save-the-Date:-RAMI-Ophthalmology-Spring-Meeting-2027/765.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/5-Mar-27/Save-the-Date:-RAMI-Ophthalmology-Spring-Meeting-2027/765.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 13.3
+    }
+   },
+   {
+    "conference_name": "Diabetic RetinaScreen Conference 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-09",
+    "venue_name": "Clayton Hotel, Cardiff Lane",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/8-Apr-27/Diabetic-RetinaScreen-Conference-2027/743.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/8-Apr-27/Diabetic-RetinaScreen-Conference-2027/743.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/8-Apr-27/Diabetic-RetinaScreen-Conference-2027/743.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-19",
+       "other",
+       true,
+       "",
+       "Email your abstract to DRSConference@ screeningservice.ie on or before Friday the 19 th of February 2027."
+      ]
+     ],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/8-Apr-27/Diabetic-RetinaScreen-Conference-2027/743.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 13.3
+    }
+   },
+   {
+    "conference_name": "UKISCRS Cornea & Cataract Day 2027",
+    "start_date": "2027-04-12",
+    "end_date": "2027-04-12",
+    "city": "Bristol",
+    "region": "South West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 13.2
+    }
+   },
+   {
+    "conference_name": "ICO Annual Conference 2027",
+    "start_date": "2027-05-12",
+    "end_date": "2027-05-14",
+    "venue_name": "Great Southern",
+    "city": "Killarney",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Irish College of Ophthalmologists",
+    "source_url": "https://www.eyedoctors.ie/latest-news/12-May-27/Save-the-Date-ICO-Annual-Conference-2027/757.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/12-May-27/Save-the-Date-ICO-Annual-Conference-2027/757.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/12-May-27/Save-the-Date-ICO-Annual-Conference-2027/757.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/12-May-27/Save-the-Date-ICO-Annual-Conference-2027/757.html",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 13.4
+    }
+   },
+   {
+    "conference_name": "Retina 2027",
+    "start_date": "2027-10-22",
+    "end_date": "2027-10-23",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.eyedoctors.ie/latest-news/22-Oct-27/Save-the-Date:-Retina-2027/755.html",
+    "booking_url": "https://www.eyedoctors.ie/latest-news/22-Oct-27/Save-the-Date:-Retina-2027/755.html",
+    "organiser_url": "https://www.eyedoctors.ie/latest-news/22-Oct-27/Save-the-Date:-Retina-2027/755.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eyedoctors.ie/latest-news/22-Oct-27/Save-the-Date:-Retina-2027/755.html",
+      "https://www.eyedoctors.ie/members/Retina-Screen.asp",
+      "https://cdn.prod.website-files.com/6a60d7ba9642c77ea9576924/6a86c900a7487087043bea3f_2026.07.30%20LO_UK%20Privacy%20Policy%20EN.docx.pdf",
+      "https://ozoneproject.com/website-privacy-cookie"
+     ],
+     "seconds": 15.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
