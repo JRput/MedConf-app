@@ -6121,6 +6121,39 @@ false
 ],
 "status": 200
 },
+"https://sites.google.com/view/aepccpetcourse/fees": {
+"at": "2026-12-29T23:20:06Z",
+"file": "9e4f84b94a60",
+"final": "https://sites.google.com/view/aepccpetcourse/fees",
+"plain": [
+404,
+100858,
+false
+],
+"status": 404
+},
+"https://sites.google.com/view/aepccpetcourse/p%C3%A1gina-inicial?authuser=0": {
+"at": "2026-12-29T23:19:56Z",
+"file": "e0a6aa905e40",
+"final": "https://sites.google.com/view/aepccpetcourse/p%C3%A1gina-inicial?authuser=0",
+"plain": [
+200,
+127130,
+false
+],
+"status": 200
+},
+"https://sites.google.com/view/aepccpetcourse/registration": {
+"at": "2026-12-29T23:20:01Z",
+"file": "00a1ca0c9279",
+"final": "https://sites.google.com/view/aepccpetcourse/registration",
+"plain": [
+404,
+100853,
+false
+],
+"status": 404
+},
 "https://skillsacademy.newcastle-hospitals.nhs.uk/course/paediatric-congenital-heart-disease-echocardiography-february-2027/": {
 "at": "2026-12-29T22:14:15Z",
 "file": "94ded626057f",
@@ -10510,6 +10543,16 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/registration\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/registration"
+},
+"https://www.eahpbacongress.org/scientific-program": {
+"file": "54288bfb4c9f",
+"plain": [
+200,
+234041,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/scientific-program\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/scient"
 },
 "https://www.eahpbacongress.org/venue-and-destination": {
 "file": "ff7027549bac",
