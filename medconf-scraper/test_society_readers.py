@@ -544,3 +544,40 @@ def test_a_table_row_that_is_never_closed_is_still_read():
     head = "<table><tbody><tr><th>Category</th><th>Early until 14 Dec 2026</th></tr><tr><td>Member</td><td>\u20ac845</td></tr>"
     html = head + "<tr><td>Student</td><td>Free</td></tbody></table>"
     assert [r[0] for r in event_site._grid(tables(html)[0])] == ["Category", "Member", "Student"]
+
+
+def test_evrs_reads_the_full_calendar_with_its_webinars_and_not_the_picture_competition(site):
+    row = '<article class="tribe-events-calendar-list__event post-1 {c}"><h4><a href="{u}" title="x" class="tribe-events-calendar-list__event-title-link">{t}</a></h4>' \
+          '<time class="tribe-events-calendar-list__event-datetime" datetime="x"><span>{d}</span></time></article>'
+    site[EVRSExtractor.LISTING_URL] = "".join(row.format(c=c, u=u, t=t, d=d) for c, u, t, d in (
+        ("tribe_events_cat-homepage", "https://evrsglobal.com/evrs-bank/", "Bridge of Light Awards 2027", "December 6, 2026 - February 20, 2027"),
+        ("tribe_events_cat-webinar", "https://evrsglobal.com/event/giant/", "Giant Retinal Tear Detachments", "March 20, 2027"),
+        ("tribe_events_cat-homepage", "https://meeting.evrsglobal.com/", "24th EVRS Meeting", "September 2, 2027 @ 8:00 am - September 4, 2027 @ 6:00 pm")))
+    got = EVRSExtractor({"id": 198}).list_shells_override()
+    assert [(s["title"], s["start_date"], s["end_date"]) for s in got] == [
+        ("Giant Retinal Tear Detachments", "2027-03-20", "2027-03-20"), ("24th EVRS Meeting", "2027-09-02", "2027-09-04")]
+    assert got[1]["booking_url"] == "https://meeting.evrsglobal.com/#2027"
+
+
+def test_fmf_reads_the_lectures_below_the_congress_cards(site):
+    from extractors.world_societies import FMFExtractor
+    site[FMFExtractor.LISTING_URL] = """<h2 class="carousel-title">24th World Congress in Fetal Medicine 2027</h2><span class="value">12 - 15 June 2027</span>
+        <span class="value">Palma Convention Centre</span><h2>Upcoming courses</h2><div class="upcoming-card webinar-card"><div class="webinar-content">
+        <p><span>Lecture Series - H<span>ypertensive disorders of pregnancy</span></span></p><p><strong>Lecturer:</strong> Prof A Person</p>
+        <p><span>Date</span> <span>Rescheduled</span> - Friday 15 January&nbsp; 2027 @ 13:30</p>
+        <p><a href="https://us02web.zoom.us/webinar/register/WN_1">Register here</a></p></div></div>"""
+    r = FMFExtractor({"id": 192})
+    talk = next(s for s in r.list_shells_override() if "Lecture" in s["title"])
+    assert (talk["title"], talk["start_date"]) == ("FMF Lecture Series: Hypertensive disorders of pregnancy", "2027-01-15")
+    out = r.extract_detail(_Page(""), talk, None)
+    assert out["event_format"] == "online" and out["organiser_url"].endswith("WN_1") and out["event_type"] == "workshop"
+
+
+def test_an_event_known_by_a_mark_on_the_list_is_read_on_its_own_page(site):
+    from extractors.world_societies import ISICEMExtractor
+    url = "https://www2.isicem.org/2/main.asp"
+    site[url] = "<h1>Course</h1><p>18 - 19 May 2027</p><p>LOCATION</p><p>AUSTRIA TREND PARKHOTEL SCH\u00d6NBRUNN WIEN</p><p>Hietzinger Hauptstra\u00dfe 10-14,</p><p>1130 Vienna</p>"
+    shell = {"title": "Course", "city": "Vienna", "country": "Austria", "about": "", "start_date": "2027-05-18", "end_date": "2027-05-19",
+             "booking_url": "https://www.isicem.org/events#course-2027", "page_url": url}
+    out = ISICEMExtractor({"id": 189}).extract_detail(_Page("<h1>the list of events</h1>"), shell, None)
+    assert out["venue_name"] == "Austria Trend Parkhotel Sch\u00f6nbrunn Wien" and out["venue_address"].endswith("1130 Vienna")

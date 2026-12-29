@@ -189,6 +189,14 @@ and are left out of the remediator. Rules and lessons from the pilot:
   and, when another source could miss it the same way, the shared step; if the line is rightly left out, name it in the class's `KNOWN`.
 - `COURSE_ABSTRACTS = True` lets the nightly abstract reader read a society's courses too; `abstract_page()` hands it one page's dates
   in a form it reads.
+- **Read the FULL calendar, not the home page's selection** (EVRS showed 2 of its 6 webinars and meetings on the home page), and look under
+  every heading of the page the reader opens (the Fetal Medicine Foundation's lectures stood below its congress cards).
+- **Try a reader on the plain page** (what `event_site.get` receives), not on a browser copy: ISICEM, ICRE and the ESBS congress site
+  are empty without scripts. Those pages go through `world_societies.DrawnReader`; its selector must name the CONTENT that is read (a
+  card, the price), never a heading that is there before it.
+- An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
+- `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
+- A rejected-list site that answers with a human check is left out (WFH, EUGA).
 
 ---
 

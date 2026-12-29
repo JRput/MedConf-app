@@ -592,7 +592,8 @@ class EVRSExtractor(SocietyReader):
         out = []
         for kind, c in rows:
             head = re.search(r'(?is)<a\s+href="([^"]+)"[^>]*class="[^"]*event-title-link[^"]*"[^>]*>(.*?)</a>', c)
-            start, end = span(plain((re.search(r'(?is)<time\b[^>]*event-datetime"[^>]*>(.*?)</time>', c) or ["", ""])[1]))
+            when = plain((re.search(r'(?is)<time\b[^>]*event-datetime"[^>]*>(.*?)</time>', c) or ["", ""])[1])
+            start, end = span(re.sub(r"(?i) ?@ ?\d{1,2}:\d\d [ap]m| - \d{1,2}:\d\d [ap]m", "", when))
             if not head or not start:
                 continue
             title, link = plain(head[2]), head[1]
