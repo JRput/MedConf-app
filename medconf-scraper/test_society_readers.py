@@ -1158,3 +1158,12 @@ def test_liver_surgeons_world_congresses():
     got = ints.IHPBAExtractor({"id": 276}).list_events("".join(f"<p>{x}</p>" for x in (
         "18th World Congress - Vancouver, Canada", "5 - 8 April 2028", "19th World Congress - The Netherlands (Location: RAI Amsterdam)", "3 - 6 July 2030", "17th IHPBA World Congress Singapore")), date(2026, 12, 29))
     assert [(e["start_date"], e["venue"], e["city"], e["country"]) for e in got] == [("2028-04-05", "", "Vancouver", "Canada"), ("2030-07-03", "RAI Amsterdam", "Amsterdam", "Netherlands")]
+
+
+def test_pages_whose_words_are_not_read_still_lead_to_the_abstracts_page():
+    front = '<p>Abstracts close 1 February 2027</p><a href="/ehs2027/abstracts/">Abstracts</a><a href="/x">Hotel</a>'
+    ev = {"conference_name": "EHS 2027 Annual International Congress", "start_date": "2027-06-02"}
+    assert es.EHSExtractor.abstract_page(ev, "https://europeanherniasociety.eu/ehs2027/", front) == '<a href="/ehs2027/abstracts/">Abstracts</a>'
+    page = "<p>Abstract submission deadline (edits close midnight CET) (see point 16)</p><p>31 October 2026</p><p>Deadline for authors to register</p><p>1 March 2027</p>"
+    got = es.EAPCExtractor.abstract_page({"start_date": "2027-05-05"}, "https://eapcnet.eu/congress/2027/abstract-submission-2027/", page)
+    assert "Abstract submission deadline: 31 October 2026" in got and "1 March 2027" not in got

@@ -29,7 +29,9 @@ class MeetingsAhead(SocietyReader):
         out = []
         for r in self.rows(page_lines(html)):
             start, end = days(r["days"])
-            if start and start[:4] == r.get("year", start[:4]):
+            if start and int(start[:4]) > today.year + 4:         # the save step refuses a date that far off
+                self.left_out.append((start, end))
+            elif start and start[:4] == r.get("year", start[:4]):
                 out.append({"title": self.NAME.format(year=start[:4], nth=r.get("nth", "")), "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}",
                             "start_date": start, "end_date": end, "venue": r.get("venue", ""), "city": r.get("city", ""), "country": r.get("country") or self.COUNTRY})
         ahead = [s for s in out if s["end_date"] >= today.isoformat()]

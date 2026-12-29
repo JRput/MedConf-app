@@ -20,6 +20,11 @@ def _town(at: str) -> Tuple[str, str]:
     return city, {"Czech republic": "Czech Republic"}.get(country, country)
 
 
+def abstract_links(html: str) -> str:
+    """Only the links to a site's abstract pages: for a page whose own words must not be read, so that those pages are still found."""
+    return "".join(a for a in re.findall(r"(?is)<a\b[^>]*>.*?</a>", html) if "abstract" in a.lower())
+
+
 # ---- EAACI -------------------------------------------------------------------------------------------------------------------
 class EAACIExtractor(CongressReader):
     """The Events page shows its meetings as cards; each has pages of its own for tickets, hall and abstracts. The winter school
@@ -103,7 +108,9 @@ class EHSExtractor(CongressReader):
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """Only the congress takes abstracts; its front page still carries an old closing day beside the right one, the abstracts page does not."""
-        return html if "Congress" in str(event.get("conference_name")) and f"/ehs{str(event.get('start_date'))[:4]}/abstracts" in url else ""
+        if "Congress" not in str(event.get("conference_name")) or f"/ehs{str(event.get('start_date'))[:4]}" not in url:
+            return ""
+        return html if "/abstracts" in url else abstract_links(html)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)
@@ -333,9 +340,13 @@ class EAPCExtractor(CongressReader):
             return ""
         lines, out = page_lines(html), []
         for i, ln in enumerate(lines):
-            if not re.search(r"(?i)\bregister|presenter|presenting|congress in \w+, \d", ln) and not (i and "authors to register" in lines[i - 1]):
+            before = lines[i - 1] if i else ""
+            if before.startswith("Abstract submission deadline (") and days(ln)[0]:                  # its remarks part the name from the day
+                out.append(f"<p>Abstract submission deadline: {escape(ln)}</p>")
+            elif not re.search(r"(?i)\bregister|presenter|presenting|congress in \w+, \d|^abstract submission deadline \(|can edit their submission", ln) and "authors to register" not in before:
                 out.append(f"<p>{escape(ln)}</p>")
-        return "\n".join(out)
+        # the address says whose page it is; its title ("Abstract Submission 2027 - EAPC") doesn't say it the way the reader asks
+        return f"<title>{escape(str(event.get('conference_name') or ''))}</title>" + "\n".join(out) + abstract_links(html)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []

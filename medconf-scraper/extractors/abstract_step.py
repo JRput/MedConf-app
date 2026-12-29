@@ -69,7 +69,10 @@ def _links(html: str, base: str) -> List[Tuple[str, str]]:
         clean = raw.strip("\"'“”″‘’")
         if clean != raw and not re.match(r"(?i)\w+:|/", clean):
             clean = "/" + clean                                      # an editor's stray quotes around the address (ors.org)
-        url = _TRACKING.sub("", urljoin(base, clean)).replace("?&", "?").rstrip("?&")
+        try:
+            url = _TRACKING.sub("", urljoin(base, clean)).replace("?&", "?").rstrip("?&")
+        except ValueError:                                           # an unfilled template ("https://[SERVER_NAME]/...", asrm.org)
+            continue
         key = url.split("#")[0].rstrip("/")
         if key in seen or not url.lower().startswith("http") or _NEVER.search(href.strip()) or _NEVER.search(url):
             continue
