@@ -1,17 +1,82 @@
 {
  "208": {
   "society": "UENPS",
-  "status": "failed",
-  "error": "No event cards extracted from listing",
+  "status": "success",
+  "error": null,
   "summary": {
-   "conferences_found": 0,
-   "conferences_inserted": 0,
+   "conferences_found": 1,
+   "conferences_inserted": 1,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 13.0,
+  "seconds": 28.1,
   "refused": null,
-  "events": [],
+  "events": [
+   {
+    "conference_name": "7th jENS - Congress of joint European Neonatal Societies (2027)",
+    "start_date": "2027-09-21",
+    "end_date": "2027-09-25",
+    "venue_name": "Palacio Euskalduna",
+    "city": "Bilbao",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neonatology",
+    "organiser_name": "Union of European Neonatal and Perinatal Societies",
+    "source_url": "https://www.mcascientificevents.eu/jens/welcome/#2027",
+    "booking_url": "https://www.mcascientificevents.eu/jens/welcome/#2027",
+    "organiser_url": "https://www.mcascientificevents.eu/jens/registration-info/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      847.0,
+      "Full Registration · Regular",
+      null
+     ],
+     [
+      "EUR",
+      303.0,
+      "AHP/Nurse/Student/Early Career Investigator · Regular",
+      null
+     ],
+     [
+      "EUR",
+      363.0,
+      "Low and Lower Middle Income Countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      472.0,
+      "Upper Middle Income Countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      242.0,
+      "Parents Association Representatives · Regular",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "kept_unread",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "page did not load",
+     "mentions": [],
+     "pages": [],
+     "seconds": 0.9
+    }
+   }
+  ],
   "removed_or_refused": [],
   "self_check": []
  }
