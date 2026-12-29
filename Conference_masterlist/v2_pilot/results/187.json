@@ -1,0 +1,1273 @@
+{
+ "187": {
+  "society": "AoA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 19,
+   "conferences_inserted": 19,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 119.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Winter Scientific Meeting 2027",
+    "start_date": "2027-01-14",
+    "end_date": "2027-01-15",
+    "venue_name": "The ICC Olympia",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1071",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1071",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Winter-Scientific-Meeting/How-to-book",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      510.0,
+      "1 day in person · Consultant, SAS Specialist/Associate Specialist member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      375.0,
+      "1 day in person · Resident Doctor member - stage 1 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      425.0,
+      "1 day in person · Resident Doctor member - stage 2&3 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      460.0,
+      "1 day in person · SAS early career speciality doctor/LED, SAS speciality/LED member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      380.0,
+      "1 day in person · Retired member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      825.0,
+      "1 day in person · Non-member",
+      null
+     ],
+     [
+      "GBP",
+      715.0,
+      "2 days in person · Consultant, SAS Specialist/Associate Specialist member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      480.0,
+      "2 days in person · Resident Doctor member - stage 1 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      570.0,
+      "2 days in person · Resident Doctor member - stage 2&3 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      645.0,
+      "2 days in person · SAS early career speciality doctor/LED, SAS speciality/LED member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      535.0,
+      "2 days in person · Retired member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      1025.0,
+      "2 days in person · Non-member",
+      null
+     ],
+     [
+      "GBP",
+      460.0,
+      "1 day online · Consultant, SAS Specialist/Associate Specialist member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      320.0,
+      "1 day online · Resident Doctor member - stage 1 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      370.0,
+      "1 day online · Resident Doctor member - stage 2&3 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      410.0,
+      "1 day online · SAS early career speciality doctor/LED, SAS speciality/LED member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      345.0,
+      "1 day online · Retired member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      750.0,
+      "1 day online · Non-member",
+      null
+     ],
+     [
+      "GBP",
+      645.0,
+      "2 days online · Consultant, SAS Specialist/Associate Specialist member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      415.0,
+      "2 days online · Resident Doctor member - stage 1 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      505.0,
+      "2 days online · Resident Doctor member - stage 2&3 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      580.0,
+      "2 days online · SAS early career speciality doctor/LED, SAS speciality/LED member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      485.0,
+      "2 days online · Retired member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      925.0,
+      "2 days online · Non-member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-09-02",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "The deadline for submission was 23:59 on Wednesday 2 September 2026.",
+     "line_url": "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/Submit-your-abstracts-to-Winter-Scientific-Meeting-2027",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-09-02",
+       "deadline",
+       true,
+       "",
+       "The deadline for submission was 23:59 on Wednesday 2 September 2026."
+      ]
+     ],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1071",
+      "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/Submit-your-abstracts-to-Winter-Scientific-Meeting-2027",
+      "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/How-to-book"
+     ],
+     "seconds": 10.2
+    }
+   },
+   {
+    "conference_name": "Global Anaesthesia and Critical Care: Global Citizenship for Today",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Resident Doctor Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Full Members",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 12.5
+    }
+   },
+   {
+    "conference_name": "ST4 interview course February 2027",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-24",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      45.0,
+      "Resident Doctor Members",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Full Members",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 5.6
+    }
+   },
+   {
+    "conference_name": "Neurological disease and anaesthesia",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-25",
+    "venue_name": "The Association Of Anaesthetists",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      230.0,
+      "Members",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Members",
+      null
+     ],
+     [
+      "GBP",
+      475.0,
+      "Non-members",
+      null
+     ],
+     [
+      "GBP",
+      172.5,
+      "Retired Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/b83ab13b-36ad-49e4-8b65-b77bc8b799f0.pdf"
+     ],
+     "seconds": 7.5
+    }
+   },
+   {
+    "conference_name": "Hybrid Core Topics Exeter 2027",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-25",
+    "venue_name": "Sandy Park Conference Centre",
+    "city": "Exeter",
+    "region": "South West",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1080",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1080",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1080",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      275.0,
+      "In-person · Members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "In-person · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "In-person · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      206.25,
+      "In-person · Retired members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "Online · Members",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Online · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Online · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      161.25,
+      "Online · Retired members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1080",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/5376da51-da6a-474a-b535-b7f5304c928f.pdf"
+     ],
+     "seconds": 7.4
+    }
+   },
+   {
+    "conference_name": "Iron deficiency and intravenous iron infusion - does the ITACS trial change anything?",
+    "start_date": "2027-03-02",
+    "end_date": "2027-03-02",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      45.0,
+      "Resident Doctor Members",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Full Members",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 5.7
+    }
+   },
+   {
+    "conference_name": "Hybrid Core Topics Belfast 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-05",
+    "venue_name": "Europa Belfast",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1086",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1086",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1086",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      275.0,
+      "In-person · Members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "In-person · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "In-person · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      206.25,
+      "In-person · Retired members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "Online · Members",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Online · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Online · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      161.25,
+      "Online · Retired members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1086",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/9a6aa100-d919-48c1-b523-cd459bbfddc0.pdf"
+     ],
+     "seconds": 7.3
+    }
+   },
+   {
+    "conference_name": "SAFE Paediatrics - Lincoln",
+    "start_date": "2027-03-09",
+    "end_date": "2027-03-10",
+    "venue_name": "Education Centre - Lincoln",
+    "city": "Lincoln",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1093",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1093",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1093",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      445.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      755.0,
+      "Non member",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Resident member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Processed EEG (pEEG) for anaesthetists",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-17",
+    "venue_name": "The Association Of Anaesthetists",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1097",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1097",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1097",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      280.0,
+      "Members",
+      null
+     ],
+     [
+      "GBP",
+      235.0,
+      "Resident Members",
+      null
+     ],
+     [
+      "GBP",
+      525.0,
+      "Non-members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1097",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/fce938ca-124b-445a-9767-001a53ee1ab6.pdf"
+     ],
+     "seconds": 7.3
+    }
+   },
+   {
+    "conference_name": "Gender in the anaesthesia workforce - why it matters to you",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-17",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      45.0,
+      "Resident Doctor Members",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Full Members",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 6.5
+    }
+   },
+   {
+    "conference_name": "Hybrid Core Topics Midlands 2027",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-18",
+    "venue_name": "Trent Bridge (Nottinghamshire County Cricket Club)",
+    "city": "Nottingham",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      275.0,
+      "In-person · Members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "In-person · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "In-person · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      206.25,
+      "In-person · Retired members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "Online · Members",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Online · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Online · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      161.25,
+      "Online · Retired members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 5.9
+    }
+   },
+   {
+    "conference_name": "Online seminar: Preparing for your consultant interview",
+    "start_date": "2027-04-07",
+    "end_date": "2027-04-07",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1096",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1096",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1096",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      185.0,
+      "Full member",
+      null
+     ],
+     [
+      "GBP",
+      140.0,
+      "Resident Member",
+      null
+     ],
+     [
+      "GBP",
+      425.0,
+      "Non-member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1096",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/8baa1a92-f1fb-4996-abfa-13154f0aa320.PDF"
+     ],
+     "seconds": 6.9
+    }
+   },
+   {
+    "conference_name": "Anaesthesia for cancer surgery",
+    "start_date": "2027-05-04",
+    "end_date": "2027-05-04",
+    "venue_name": "The Association Of Anaesthetists",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1098",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1098",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1098",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      230.0,
+      "Members",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Members",
+      null
+     ],
+     [
+      "GBP",
+      475.0,
+      "Non-members",
+      null
+     ],
+     [
+      "GBP",
+      172.5,
+      "Retired Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1098",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/92a2f58a-bfa5-4f4e-8d61-95203d8abe91.PDF"
+     ],
+     "seconds": 6.8
+    }
+   },
+   {
+    "conference_name": "Hybrid Core Topics Edinburgh",
+    "start_date": "2027-06-04",
+    "end_date": "2027-06-04",
+    "venue_name": "The Place",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      275.0,
+      "In-person · Members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "In-person · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "In-person · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      206.25,
+      "In-person · Retired members",
+      null
+     ],
+     [
+      "GBP",
+      215.0,
+      "Online · Members",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Online · Resident Doctors",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Online · Non-members",
+      null
+     ],
+     [
+      "GBP",
+      161.25,
+      "Online · Retired members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 5.7
+    }
+   },
+   {
+    "conference_name": "Obstetric anaesthesia: From acute crisis to long term outcomes",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "venue_name": "The Association Of Anaesthetists",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      230.0,
+      "Members",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Members",
+      null
+     ],
+     [
+      "GBP",
+      475.0,
+      "Non-members",
+      null
+     ],
+     [
+      "GBP",
+      172.5,
+      "Retired Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
+     ],
+     "seconds": 5.8
+    }
+   },
+   {
+    "conference_name": "Total intravenous anaesthesia",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-10",
+    "venue_name": "The Association Of Anaesthetists",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1095",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1095",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1095",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      230.0,
+      "Members",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Members",
+      null
+     ],
+     [
+      "GBP",
+      475.0,
+      "Non-members",
+      null
+     ],
+     [
+      "GBP",
+      172.5,
+      "Retired Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1095",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://events.anaesthetists.org/uploads/files/267b3e95-0bd0-4673-81f4-6cda9fafd82c.pdf"
+     ],
+     "seconds": 7.0
+    }
+   },
+   {
+    "conference_name": "SAFE Paediatrics - North East and North Cumbria 2027",
+    "start_date": "2027-06-14",
+    "end_date": "2027-06-15",
+    "venue_name": "DASH (Dinwoodie Assessment and Simulation Hub)",
+    "city": "Ashington",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1089",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1089",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1089",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      475.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      785.0,
+      "Non member",
+      null
+     ],
+     [
+      "GBP",
+      370.0,
+      "Resident member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "SAFE Paediatrics - Truro",
+    "start_date": "2027-07-06",
+    "end_date": "2027-07-07",
+    "venue_name": "Cornwall Postgraduate Education Centre",
+    "city": "Truro",
+    "region": "South West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1102",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1102",
+    "organiser_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1102",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      445.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      755.0,
+      "Non member",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Resident member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "GasFest 2027",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-24",
+    "venue_name": "The ICC, Birmingham",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association of Anaesthetists",
+    "source_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1076",
+    "booking_url": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1076",
+    "organiser_url": "https://www.gasfest.org/event/GasFest2027/registration",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1076",
+      "https://www.gasfest.org/event/GasFest2027/registration",
+      "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
+      "https://www.gasfest.org/event/b777a797-d714-4a96-8204-0140b514bfc6",
+      "https://www.gasfest.org/event/b777a797-d714-4a96-8204-0140b514bfc6/summary?previewToken=64930be874af1d78f6a42c7f20163ff7a83049d55b4fd3bda9da977729abb648fab982c32669ecd0ed149a44b5b30cbe4d3554fabf0ad4275e53cee474ca81e9"
+     ],
+     "seconds": 12.4
+    }
+   }
+  ],
+  "removed_or_refused": []
+ }
+}
