@@ -155,3 +155,13 @@ class RAUKExtractor(SocietyReader):
                 who = re.sub(r"(?i)\s+online$", "", m[1])
                 tiers.append(tier([who, name], _gbp(m[2]), "GBP", early, last))
         return whole(tiers, url)
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The meeting has a small site of its own under `/asm/` whose pages do not repeat its name: the nightly abstract reader
+        gets them headed with it. Dates that do not fit this year's meeting are still refused there."""
+        if not (url.startswith(ROOT + "/asm/") and str(event.get("source_url")).startswith(ROOT + "/asm")):
+            return html
+        name = event.get("conference_name")
+        body = re.sub(r"(?is)<title\b.*?</title>|<h1\b.*?</h1>", "", html)
+        return f"<title>{name}</title><h1>{name}</h1>{body}"
