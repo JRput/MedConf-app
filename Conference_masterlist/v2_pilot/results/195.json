@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 42.3,
+  "seconds": 43.2,
   "refused": null,
   "events": [
    {
@@ -61,7 +61,7 @@
       "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 17.2
+     "seconds": 17.8
     }
    },
    {
@@ -113,7 +113,7 @@
       "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 5.7
+     "seconds": 5.2
     }
    },
    {
@@ -165,7 +165,7 @@
       "https://events.sma.org.au/PelvicFloorHealth",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 5.6
+     "seconds": 5.0
     }
    },
    {
@@ -217,7 +217,7 @@
       "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 5.9
+     "seconds": 5.2
     }
    },
    {
@@ -269,7 +269,7 @@
       "https://events.sma.org.au/Howtobecomeaneditor",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 5.7
+     "seconds": 5.0
     }
    },
    {
@@ -321,7 +321,7 @@
       "https://events.sma.org.au/Concussion",
       "https://sma.org.au/events/cpd-eligibility/"
      ],
-     "seconds": 5.6
+     "seconds": 5.0
     }
    }
   ],
