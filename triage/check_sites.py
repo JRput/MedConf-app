@@ -23,6 +23,8 @@ BAN = re.compile(r"[^.]{0,120}\b(scrap(e|ing)|spiders?|robots?|crawlers?|automat
 M = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
 DATE = re.compile(rf"\b(?:\d{{1,2}}(?:st|nd|rd|th)?[\s,\-–to]*)?(?:\d{{1,2}}(?:st|nd|rd|th)?\s*(?:of\s+)?)?{M}\.?\s*(?:\d{{1,2}}(?:st|nd|rd|th)?)?[^\w]{{0,4}}(?:\d{{1,2}}(?:st|nd|rd|th)?)?,?\s*20(?:27|28)\b|\b\d{{1,2}}[./]\d{{1,2}}[./]20(?:27|28)\b|\b20(?:27|28)-\d\d-\d\d\b", re.I)
 
+RSEM = asyncio.Semaphore(8)
+
 class Stop(Exception):
     pass
 
@@ -74,7 +76,8 @@ class Site:
             raise Stop("http_error", str(r.status_code))
         html, rendered = r.text, False
         if len(text(html)) < 400 and "<script" in html.lower():
-            html, rendered = await self.render(url) or html, True
+            async with RSEM:
+                html, rendered = await self.render(url) or html, True
             if CHAL.search(html[:20000]) and len(text(html)) < 1500:
                 raise Stop("blocked", "challenge page")
         return url, html, rendered
@@ -162,7 +165,7 @@ async def check(c, client, browser):
 
 async def run(inp, outp):
     from playwright.async_api import async_playwright
-    C = json.load(open(inp)); res = []; sem = asyncio.Semaphore(12)
+    C = json.load(open(inp)); res = []; sem = asyncio.Semaphore(30)
     async with async_playwright() as p, httpx.AsyncClient(timeout=20, headers={"User-Agent": UA, "Accept": "text/html,*/*;q=0.8", "Accept-Language": "en-GB,en;q=0.9"}) as cl:
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         async def one(c):
