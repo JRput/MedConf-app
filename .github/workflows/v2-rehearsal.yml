@@ -35,6 +35,9 @@ jobs:
       - name: Abstract dates (printed only)
         env: {SUPABASE_URL: 'https://none.invalid', SUPABASE_KEY: none, KIMI_API_KEY: none}
         run: cd medconf-scraper && python ../Conference_masterlist/v2_pilot/rehearse.py ${{ matrix.ids }} /tmp/r.json abstracts
+      - name: Terms that are a PDF
+        if: startsWith(matrix.ids, '177')
+        run: python Conference_masterlist/v2_pilot/pdf_terms.py https://bihs.org.uk/_userfiles/pages/files/website_terms_and_conditions.pdf || true
       - name: Keep the result on the branch
         if: always()
         run: |

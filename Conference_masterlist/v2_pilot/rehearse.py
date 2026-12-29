@@ -60,7 +60,7 @@ def abstracts(found, ids):
                 for n, e in enumerate(found[i]["events"]) if e.get("event_type") in ("conference", "workshop")]      # as the nightly reader
         try:
             for r in an.run_source(i, rows, time.time() + 420)[1]:
-                found[i]["events"][-int(r["id"]) - 1]["abstract"] = {k: r.get(k) for k in ("what", "new", "status", "line", "line_url", "held", "not_read", "mentions")}
+                found[i]["events"][-int(r["id"]) - 1]["abstract"] = {k: r.get(k) for k in ("what", "new", "status", "line", "line_url", "held", "not_read", "mentions", "pages", "seconds")}
         except Exception as e:  # noqa: BLE001
             found[i]["abstract_error"] = f"{type(e).__name__}: {e}"[:300]
         print(f"[{SOURCES[i][0]}] abstracts done", flush=True)
