@@ -22,7 +22,12 @@ To onboard a new source:
 from typing import Dict, Any, Optional
 
 from .base import BaseExtractor
+from .annual_meetings import ACNSExtractor, AGSMeetingExtractor, BIHSExtractor
+from .bgs import BGSExtractor
+from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
+from .ra_uk import RAUKExtractor
+from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
 from .rsm import RSMExtractor
 from .rcseng import RCSEngExtractor
 from .rcgp import RCGPExtractor
@@ -353,6 +358,17 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     169: DiabetesUkExtractor,              # 169: Diabetes UK (www.diabetes.org.uk diary): own host ONLY — dukpc.diabetes.org.uk is Haymarket-terms-barred (scraping/AI ban), never fetched/stored; fees absent by design (wave 4)
     171: EntUkExtractor,                   # 171: ENT UK events calendar (entuk.org/events, month walk 15 months, Third Party relevance gate; GBP ticket tables per membership grade) (wave 4)
     172: BritishHipSocietyExtractor,       # 172: British Hip Society (britishhipsociety.com/meetings/events, DotNetNuke): fees via declared registrar link (rsm.ac.uk page / bhsmeeting.com ticket PDF), strong provenance (wave 4)
+    # masterlist v2 pilot: small readers on society_reader.SocietyReader (own fixed pages, no AI, no follow-up searches)
+    173: BGSExtractor,                     # 173: British Geriatrics Society (bgs.org.uk/events)
+    174: RAUKExtractor,                    # 174: Regional Anaesthesia UK (ra-uk.org): courses table + annual meeting page
+    175: UKKidneyExtractor,                # 175: UK Kidney Association (ukkidney.org): Tribe events calendar
+    176: AnaesthesiaIrelandExtractor,      # 176: College of Anaesthesiologists of Ireland (anaesthesia.ie): Tribe events calendar, no exams
+    177: BIHSExtractor,                    # 177: British and Irish Hypertension Society (bihs.org.uk): own events on the year calendar
+    178: EPNSExtractor,                    # 178: European Paediatric Neurology Society (epns.info/meetings + epns-congress.com)
+    179: EFICExtractor,                    # 179: European Pain Federation congress (europeanpainfederation.eu/efic<year>)
+    180: EBMTExtractor,                    # 180: EBMT annual meeting and educational meetings (ebmt.org/events)
+    181: ACNSExtractor,                    # 181: American Clinical Neurophysiology Society annual meeting (acns.org)
+    182: AGSMeetingExtractor,              # 182: American Geriatrics Society annual meeting (meeting.americangeriatrics.org)
 }
 
 
