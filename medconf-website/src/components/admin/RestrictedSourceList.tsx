@@ -22,6 +22,7 @@ export function RestrictedSourceList({ rows }: { rows: SourceHealthRow[] }) {
       </p>
       {SCOPE_ORDER.map((scope) => {
         const entries = RESTRICTED_SOURCES.filter((e) => e.scope === scope)
+        if (entries.length === 0) return null
         return (
           <section key={scope} aria-labelledby={`restricted-${scope}`} className="space-y-3">
             <div>

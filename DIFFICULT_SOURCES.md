@@ -169,3 +169,51 @@ Found during masterlist v2 research (`Conference_masterlist/masterlist_v2.csv`, 
 | MC2-R275 | American College of Surgeons — Clinical Congress (owner 13 Dec: keep excluded) | facs.org | Site footer "RESTRICTED USE" notice bars using ACS content in third-party tools incl. AI / machine learning without written authorisation — same class as AAN, AAD, CNS, AAO-HNSF | Footer read by subagent and re-checked by reviewer | 2026-12-13 | Owner decision; default = do not build |
 | R (T3-INTL sweep) | Lapsed or hijacked domains seen in the international sweep | alad (Latin American diabetes), iagg.info, fpconference.org (ICFP), slacip.org, iffs-reproduction.org (now casino; real: iffsreproduction.org), eapsa.org, apeg.org.au, cipp-meeting.org, wcpccs.org, paps.net, am.csaci.ca (stale + casino spam) | Domains now serve unrelated, gambling or spam content | Homepage fetch | 2026-12-13 | Never follow links from these; find the current official domain before building |
 | R (T3-INTL sweep, deferred ×68) | Browser-check list incl. ACTRIMS, CNSF, Canadian Stroke Congress, Triological, Neurocritical Care Society, NCCN, WFH, ISAKOS, USANZ, ACR (radiology) events page, ACOEM, Stroke Society of Australasia | see `Conference_masterlist/rejected_triage_v2/rejected_v2.csv` (reason deferred, region International) | robots.txt unreadable to Claude tools, empty shells, stale stored copies only, guessed domains | One fetch each, no retry | 2026-12-13 | Runner probe / browser read; promote those with dated flagships |
+
+## 8. Explicit bans confirmed 2026-12-29
+
+Owner rule (2026-12-29): a site goes on this list only when it explicitly says no AI crawlers or no scrapers. Each site's own robots.txt or terms was read on 2026-12-29. Same entries as `medconf-website/src/lib/admin/restricted-sources.ts`, which stays the list to keep up to date.
+
+Cleared on the same day: BAOMS (events pages) and the British Endodontic Society (events page) allow ordinary readers and name no AI crawler; their per-page rules still have to be followed. This supersedes their rows in section 7.
+
+| Source | Site | What it says |
+|---|---|---|
+| IAS (International AIDS Society) (source 43) | iasociety.org | The terms say you will not open the site by automated means, whether through a bot, a script or otherwise. |
+| ACOG Annual Meeting (source 96) | acog.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| ARVO Annual Meeting (source 42) | arvo.org | The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed. |
+| AAO (American Academy of Ophthalmology) (source 106) | aao.org | The terms bar web crawlers and bots, and bar putting the content into AI tools without permission. |
+| ABCD (Association of British Clinical Diabetologists) | abcd.care | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| British Transplantation Society | bts.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| APAGBI (Association of Paediatric Anaesthetists) | apagbi.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| Obstetric Anaesthetists' Association | oaa-anaes.ac.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| Society of Occupational Medicine | som.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| ASME (Association for the Study of Medical Education) | asme.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| Irish Association for Emergency Medicine | iaem.ie | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| Scottish Perioperative Medicine Society | spoms.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| MedTribe | medtribe.com | The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed. |
+| British Nuclear Medicine Society | bnms.org.uk | The robots file tells every automated reader to stay off the whole site. |
+| Academy of Medical Educators | medicaleducators.org | The robots file tells every automated reader to stay off the whole site. |
+| BAPIO (British Association of Physicians of Indian Origin) | bapio.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| British Association for Psychopharmacology | bap.org.uk | The robots file tells every automated reader to stay off the site. |
+| Trauma Care | traumacare.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| UK Hospital at Home Society | hospitalathome.org.uk | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| American Congress of Rehabilitation Medicine | acrm.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| American Gastroenterological Association | gastro.org | The robots file tells every automated reader to stay off the site. |
+| Asia Oceania Federation of Nuclear Medicine and Biology | aofnmb.org | The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed. |
+| Canadian Ophthalmological Society | cos-sco.ca | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| CardioVascular Research Foundation (Korea) - TCTAP | cvrf.org | The robots file tells every automated reader to stay off the site. |
+| Centre for Arab Genomic Studies (Pan Arab Human Genetics Conference) | cags.org.ae | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| Confederacion Latinoamericana de Sociedades de Anestesiologia (CLASA) | anestesiaclasa.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| European Association of Oral Medicine (EAOM) | eaom.eu | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| European Bifurcation Club (EBC) | bifurc.eu | The terms say users must not crawl or scrape the service. |
+| European Congenital Heart Surgeons Association | echsa.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| European Laryngological Society (ELS) | elsoc.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| Federation of Infectious Diseases Societies of Southern Africa (FIDSSA) | fidssa.co.za | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| International Congress on Autoimmunity (Kenes) | autoimmunity.kenes.com | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| International Federation of Human Genetics Societies (ICHG) | ifhgs.org | The robots file tells every automated reader to stay off the site. |
+| International Menopause Society | imsociety.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| International Parkinson and Movement Disorder Society | movementdisorders.org | The terms say users must not use any robot or other automated tool to open the site. |
+| Latin American Society for Pediatric Gastroenterology, Hepatology and Nutrition | laspghan.org | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| Paediatric Research in Emergency Departments International Collaborative (PREDICT) | predict.org.au | The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed. |
+| Society for Inherited Metabolic Disorders | simd.org | The robots file tells every automated reader to stay off the site. |
+

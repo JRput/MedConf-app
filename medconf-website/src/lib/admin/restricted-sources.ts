@@ -74,6 +74,26 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     action: 'Left out since 23 October 2026.', checkedOn: '2026-10-22',
   },
   {
+    sourceId: 43, name: 'IAS (International AIDS Society)', site: 'iasociety.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms say you will not open the site by automated means, whether through a bot, a script or otherwise.',
+    action: 'Still read by the ordinary scraper, never by Haiku. Waiting for a decision on pausing it.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: 96, name: 'ACOG Annual Meeting', site: 'acog.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.",
+    action: 'Still read by the ordinary scraper, never by Haiku. Waiting for a decision on pausing it.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: 42, name: 'ARVO Annual Meeting', site: 'arvo.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed.",
+    action: 'Still read by the ordinary scraper, never by Haiku. Waiting for a decision on pausing it.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: 106, name: 'AAO (American Academy of Ophthalmology)', site: 'aao.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms bar web crawlers and bots, and bar putting the content into AI tools without permission.',
+    action: 'Switched off. It has never been read.', checkedOn: '2026-12-29',
+  },
+  {
     sourceId: null, name: 'AAO-HNSF (American Academy of Otolaryngology)', site: 'entnet.org', scope: 'whole', rule: 'both',
     reason: 'The terms do not allow content to be passed to software, bots or AI tools. The robots file also shuts out AI crawlers.',
     action: 'Never added.', checkedOn: '2026-12-02',
@@ -115,32 +135,140 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     action: 'The meeting is listed without prices or venue.', marks: 'all', checkedOn: '2026-11-09',
   },
   {
-    sourceId: null, name: 'ABCD (Association of British Clinical Diabetologists)', site: 'abcd.care', scope: 'check', rule: 'robots',
-    reason: 'Events pages are open to general readers, but AI crawlers are shut out.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'ABCD (Association of British Clinical Diabetologists)', site: 'abcd.care', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'British Transplantation Society', site: 'bts.org.uk', scope: 'check', rule: 'robots',
-    reason: 'Events pages are open to general readers, but AI crawlers are shut out.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'British Transplantation Society', site: 'bts.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'MedTribe', site: 'medtribe.com', scope: 'check', rule: 'robots',
-    reason: 'AI crawlers are shut out of the whole site.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'APAGBI (Association of Paediatric Anaesthetists)', site: 'apagbi.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'BAOMS (oral and maxillofacial surgeons)', site: 'baoms.org.uk', scope: 'check', rule: 'robots',
-    reason: 'The robots file seems to shut out everyone, but only part of it could be read.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: "Obstetric Anaesthetists' Association", site: 'oaa-anaes.ac.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'British Nuclear Medicine Society', site: 'bnms.org.uk', scope: 'check', rule: 'robots',
-    reason: 'The events page was refused to Claude. It is not clear whether that covers all automated readers.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'Society of Occupational Medicine', site: 'som.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'Academy of Medical Educators', site: 'medicaleducators.org', scope: 'check', rule: 'robots',
-    reason: 'The site was refused to Claude. It is not clear whether that covers all automated readers.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'ASME (Association for the Study of Medical Education)', site: 'asme.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'Scottish Perioperative Medicine Society', site: 'spoms.org.uk', scope: 'check', rule: 'robots',
-    reason: 'The site was refused to Claude. It is not clear whether that covers all automated readers.', action: 'Not added.', checkedOn: '2026-12-11',
+    sourceId: null, name: 'Irish Association for Emergency Medicine', site: 'iaem.ie', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Scottish Perioperative Medicine Society', site: 'spoms.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'MedTribe', site: 'medtribe.com', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the whole site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'British Nuclear Medicine Society', site: 'bnms.org.uk', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the whole site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Academy of Medical Educators', site: 'medicaleducators.org', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the whole site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'BAPIO (British Association of Physicians of Indian Origin)', site: 'bapio.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'British Association for Psychopharmacology', site: 'bap.org.uk', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Trauma Care', site: 'traumacare.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'UK Hospital at Home Society', site: 'hospitalathome.org.uk', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'American Congress of Rehabilitation Medicine', site: 'acrm.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'American Gastroenterological Association', site: 'gastro.org', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Asia Oceania Federation of Nuclear Medicine and Biology', site: 'aofnmb.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Canadian Ophthalmological Society', site: 'cos-sco.ca', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'CardioVascular Research Foundation (Korea) - TCTAP', site: 'cvrf.org', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Centre for Arab Genomic Studies (Pan Arab Human Genetics Conference)', site: 'cags.org.ae', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Confederacion Latinoamericana de Sociedades de Anestesiologia (CLASA)', site: 'anestesiaclasa.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Association of Oral Medicine (EAOM)', site: 'eaom.eu', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Bifurcation Club (EBC)', site: 'bifurc.eu', scope: 'whole', rule: 'terms',
+    reason: 'The terms say users must not crawl or scrape the service.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Congenital Heart Surgeons Association', site: 'echsa.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Laryngological Society (ELS)', site: 'elsoc.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Federation of Infectious Diseases Societies of Southern Africa (FIDSSA)', site: 'fidssa.co.za', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'International Congress on Autoimmunity (Kenes)', site: 'autoimmunity.kenes.com', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'International Federation of Human Genetics Societies (ICHG)', site: 'ifhgs.org', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'International Menopause Society', site: 'imsociety.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'International Parkinson and Movement Disorder Society', site: 'movementdisorders.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms say users must not use any robot or other automated tool to open the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Latin American Society for Pediatric Gastroenterology, Hepatology and Nutrition', site: 'laspghan.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Paediatric Research in Emergency Departments International Collaborative (PREDICT)', site: 'predict.org.au', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Society for Inherited Metabolic Disorders', site: 'simd.org', scope: 'whole', rule: 'robots',
+    reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
   },
 ]
 
