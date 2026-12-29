@@ -1,0 +1,209 @@
+"""Base for the masterlist v2 readers: one small reader per society that reads its events, dates, venue and ticket prices
+from fixed places on the society's own pages. No AI, no guessing.
+
+A subclass gives `list_events()` (the upcoming events as shells) and `read(shell, html, url, out)` (fills `out` for one event
+and returns its FeeRead, or None when the organiser has not published fees). Everything it does not read stays empty: the
+shared follow-up steps that would search other pages for a price or a venue are off, because on these sites they find last
+year's fees, dinners and hotel rates. Abstract dates belong to the nightly abstract reader and are never set here.
+
+A society's calendar also lists other bodies' events. Kept: the society's own events, and events in the UK or Ireland.
+Left out: events overseas that somebody else runs, exams, and events of a society that is a source of its own.
+"""
+import re
+from datetime import date
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from logger import logger
+
+from . import event_site
+from .base import BaseExtractor
+from .event_site import FeeRead, page_lines, plain, tier
+from .tribe_events import pick_description
+from .wordpress_generic import find_dates
+
+_MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+_DAY_RE = re.compile(r"(?i)\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+                     r"|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?(?:\s+(20\d\d))?")
+
+# a line about fees, sponsors or the running order does not describe the event
+_NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this meeting|^format:|^mission\b"
+                           r"|^(?-i:(?:[A-Z][\w.\u2019'-]*(?: [\w.\u2019'-]+){1,3}, ){3,})")                      # a list of speakers
+
+
+_POINTS_RE = re.compile(r"(?i)\b(?:accredited|approved|awarded) (?:for|with) (\d{1,3})(?![\d.]) (?:[\w-]+ )?(?:CPD|CME)\b(?: (?:points?|credits?|hours?))?")
+_FULL_RE = re.compile(r"(?i)\b(?:(?:is|are|now) (?:now )?(?:fully booked|sold out)|^(?:fully booked|sold out))\b")
+_MAYBE_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|workshops?|dinner|hotel|rooms?|early bird)\b")
+
+
+def points(lines: List[str]) -> Optional[Tuple[int, str]]:
+    """The whole number of CPD or CME points an event HAS been given, with its line. "Applied for" is not given, 9.5 does not
+    fit the column, and two different numbers on one page are not this event's."""
+    found = {int(m[1]): ln for ln in lines for m in [_POINTS_RE.search(ln)] if m}
+    return next(iter(found.items())) if len(found) == 1 else None
+
+
+def fully_booked(lines: List[str]) -> str:
+    """The line that says the whole event is full, else ""."""
+    return next((ln for ln in lines if _FULL_RE.search(ln) and not _MAYBE_RE.search(ln)), "")
+
+
+def day_in(text: str, start: date) -> Optional[date]:
+    """The last day a price heading names; a day without a year is the latest one not after the event starts."""
+    found = _DAY_RE.findall(text or "")
+    if not found:
+        return None
+    d1, m1, m2, d2, year = found[-1]
+    day, month = int(d1 or d2), _MONTHS[(m1 or m2).lower()]
+    try:
+        if year:
+            return date(int(year), month, day)
+        return date(start.year, month, day) if date(start.year, month, day) <= start else date(start.year - 1, month, day)
+    except ValueError:
+        return None
+
+
+def span(text: str) -> Tuple[Optional[str], Optional[str]]:
+    """The one date or date range a line states ("6 - 10 April 2027") as ISO (start, end); (None, None) if none or several."""
+    found = {(d["start"], d.get("end") or d["start"]) for d in find_dates(text or "", date(2000, 1, 1))}
+    return found.pop() if len(found) == 1 else (None, None)
+
+
+def phase(cell: str, start: date) -> Tuple[str, bool, Optional[str]]:
+    """A price heading -> (name, early bird?, its last day): "Early until 14 Dec 2026" -> ("Early", True, "2026-12-14")."""
+    text = plain(cell)
+    cut = re.search(r"(?i)\s*(?:[(:]|\b(?:until|on or before|before|from|register|deadline|ends)\b)", text)
+    name = re.sub(r"(?i)\s+(?:registration|rates?|fees?)$", "", text[:cut.start()] if cut else text).strip(" *-\u2013")
+    if name.isupper():
+        name = name.capitalize()
+    early = bool(re.search(r"(?i)\bearly\b|\badvance\b", name))
+    last = day_in(text[cut.start():], start) if cut and early else None
+    return name, early, last.isoformat() if last else None
+
+
+class SocietyReader(BaseExtractor):
+    SOURCE_TYPE = "listing"
+    SOCIETY = ""
+    SPECIALTY = ""
+    CURRENCY = "GBP"
+    ORGANISER = ""                       # the society's full name, for events it runs itself
+    LISTING_URL = ""
+
+    DISCOVERY_ENABLED = False
+    PRICING_READER_ONLY = True
+    page: Any = None
+    OWN_ABSTRACT_VERDICT = True
+
+    # ---- hooks -----------------------------------------------------------------------------------------------------
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        """Upcoming events from the listing page; None when the page is not laid out as expected (the run then fails loudly)."""
+        raise NotImplementedError
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        raise NotImplementedError
+
+    # ---- shared ----------------------------------------------------------------------------------------------------
+    def get(self, url: str) -> str:
+        """A page's HTML, robots.txt first; "" when it cannot be read."""
+        return event_site.get(url, getattr(self, "browser", None)) or ""
+
+    def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
+        today = date.today()
+        html = self.get(self.LISTING_URL)
+        found = self.list_events(html, today) if html else None
+        if found is None:
+            logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL})")
+            return []
+        shells: Dict[str, Dict[str, Any]] = {}
+        for s in found:
+            if not s.get("start_date") or (s.get("end_date") or s["start_date"]) < today.isoformat():
+                continue
+            # an event is known by its booking_url: two events on one page, or a site reused every year, need a #mark of their own
+            s["page_url"] = s["booking_url"]
+            s["booking_url"] = s.pop("source_url", None) or s["page_url"]
+            shells.setdefault(s["booking_url"], s)
+        if not shells:
+            self.verified_empty = "the listing page was read and shows no upcoming event"
+        return list(shells.values())
+
+    def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
+        url = shell.get("page_url") or shell.get("booking_url") or ""
+        try:
+            html = page.content() if page is not None else ""
+        except Exception:  # noqa: BLE001
+            html = ""
+        out: Dict[str, Any] = {"society": self.SOCIETY, "specialty": self.SPECIALTY, "_specialty_authoritative": True,
+                               "event_type": self.event_type(shell.get("title") or ""), "_evidence": ["event_type"]}
+        for k in ("start_date", "end_date", "start_time"):
+            if shell.get(k):
+                out[k] = shell[k]
+        self.page = page                                                        # for a booking page that is drawn by scripts
+        fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
+        if fees.tiers:
+            event_site.set_tiers(out, fees.tiers, fees.url or url, "own_page" if (fees.url or url) == url else "strong")
+        if not out.get("description"):
+            lines = [ln for ln in page_lines(re.sub(r"(?is)<(header|footer|nav)\b.*?</\1\s*>", " ", html)) if not _NOT_ABOUT_RE.search(ln)]
+            desc = pick_description(lines, shell.get("title") or "")
+            if desc:
+                out["description"] = desc
+        if not out.get("cpd_points"):
+            given = points(page_lines(shell.get("text") or "") or page_lines(html))
+            if given:
+                out["cpd_points"], out["cpd_accredited"] = given[0], True
+                event_site.give_evidence(out, url, "own_page", given[1])
+        if re.search(r"(?i)\.pdf(?:$|\?)", out.get("organiser_url") or ""):
+            out.pop("organiser_url")                                            # a leaflet is not a booking page
+        if out.get("city") and re.fullmatch(r"[A-Z]{2,4}", out.get("venue_name") or ""):
+            out["venue_name"] += " " + out["city"]                              # "ICC" says little without "Belfast"
+        place = ", ".join(x for x in (out.get("venue_name"), out.get("city"), out.get("region")) if x)
+        if out.get("venue_name"):
+            out["_location_authoritative"] = True                               # read from its fixed place: no second reader
+        if place:
+            event_site.give_evidence(out, url, "own_page", "Venue: " + place)
+        return {k: v for k, v in out.items() if v not in (None, "", [])}
+
+    @staticmethod
+    def event_type(title: str) -> str:
+        if re.search(r"(?i)\b(?:course|masterclass|training)\b", title) and not re.search(r"(?i)\b(?:congress|annual meeting)\b", title):
+            return "course"
+        return "workshop" if re.search(r"(?i)\b(?:webinar|workshop|teaching day|study day)\b", title) else "conference"
+
+
+def fee_grid(table: str, start: date, currency: str, who: Callable[[str], str] = event_site.label) -> List[Dict[str, Any]]:
+    """A ticket table whose first column is the category and every other column a price: all of it, or nothing. Headings may
+    be set over several rows ("Advance" over "Full registration" / "Day pass")."""
+    rows = [r for r in event_site._grid(table) if any(plain(c) for c in r)]
+    first = next((i for i, r in enumerate(rows) if any(event_site._price(c, currency) for c in r[1:])), None)
+    if not first:
+        return []
+    width = len(rows[first])
+    heads = []
+    for j in range(1, width):
+        cells = list(dict.fromkeys(plain(r[j]) for r in rows[:first] if len(r) == width and plain(r[j])))
+        read = [phase(c, start) for c in cells]
+        name = " \u00b7 ".join(n for n, _e, _d in read if n)
+        early = any(e for _n, e, _d in read)
+        heads.append((name, early, next((d for _n, e, d in read if e and d), None)))
+    if len({h[0].lower() for h in heads}) != len(heads):
+        return []
+    out = []
+    for r in rows[first:]:
+        if len(r) != width or not who(r[0]):
+            return []
+        for cell, (name, early, last) in zip(r[1:], heads):
+            price = event_site._price(cell, currency)
+            if price is None and re.fullmatch(r"(?i)free", plain(cell)):
+                price = (0.0, currency)
+            if price is None:
+                if event_site._NO_PRICE_RE.match(plain(cell)):
+                    continue
+                return []
+            out.append(tier([who(r[0]), name], price[0], price[1], early, last))
+    return out
+
+
+def tables(html: str) -> List[str]:
+    return [m.group(1) for m in event_site._TABLE_RE.finditer(html or "")]
+
+
+def whole(tiers: List[Dict[str, Any]], url: str = "") -> FeeRead:
+    return event_site._whole(tiers)._replace(url=url)

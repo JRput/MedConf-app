@@ -59,7 +59,10 @@ def _get(table, params):
 
 def load_events():
     active = {s["id"]: s for s in _get("scraper_sources", {"select": "id,society,active", "active": "eq.true", "order": "id"})}
-    rows = _get("conferences", {"select": COLS, "archived": "eq.false", "event_type": "in.(conference,workshop)", "order": "id"})
+    from extractors import EXTRACTOR_REGISTRY
+    courses = [str(i) for i, x in EXTRACTOR_REGISTRY.items() if getattr(x, "COURSE_ABSTRACTS", False)]   # societies whose courses take posters
+    rows = _get("conferences", {"select": COLS, "archived": "eq.false", "order": "id",
+                                "or": f"(event_type.in.(conference,workshop),and(event_type.eq.course,source_id.in.({','.join(courses) or 0})))"})
     by = defaultdict(list)
     for r in rows:
         if r["source_id"] in active and r["source_id"] not in SKIP_SOURCES:
@@ -87,6 +90,7 @@ def run_source(sid, rows, stop_at):
     import robots_gate
     from extractors import EXTRACTOR_REGISTRY, abstract_reader as R, abstract_step, discovery, http_fetch
     forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
+    own_part = getattr(EXTRACTOR_REGISTRY.get(sid), "abstract_page", None)              # one page of dates for every meeting of a society
     out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -161,7 +165,9 @@ def run_source(sid, rows, stop_at):
                         if time.time() - t0 > SECONDS_PER_EVENT:
                             return None
                         g = load(u)
-                        return None if not g or g[0] == "refused" else g
+                        if not g or g[0] == "refused":
+                            return None
+                        return (g[0], own_part(ev, g[0], g[1]), *g[2:]) if own_part and g[1] else g
                     res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch)
                 whole = not why and words(own[1]) >= 30
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)

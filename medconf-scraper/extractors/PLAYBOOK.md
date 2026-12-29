@@ -161,6 +161,26 @@ Registration touches four places. Step 4 was missed on waves 2a–2d, so the new
 
 ---
 
+## Masterlist v2 readers (2026-12-29)
+
+Sources 173 onwards are small subclasses of `society_reader.SocietyReader`: every field comes from a fixed place on the society's own
+pages, nothing searches other pages, a listing that no longer looks as expected fails instead of reading as empty. They are CI group T
+and are left out of the remediator. Rules and lessons from the pilot:
+
+- **Which events:** the society's own, plus UK and Irish events on its calendar. Not: overseas events of other bodies, exams, add-on
+  sessions, events of a society that has its own source. 173 BGS and 174 RA-UK have readers but are NOT registered: their site rules
+  (links only to the home page; no database built from the site) need the owner's decision.
+- **Check before go-live, without the readers:** open every event, fee, abstract and booking page in a browser and compare each stored
+  value with the page. The pilot's prices, dates and venues were all right; what was missing sat OUTSIDE the event page: a conference
+  only in the site's menu (CAI), a course full on its booking page (UKKA), a town on another page (EPNS), UK events on a calendar
+  thought to hold only foreign ones (EFIC), an abstract table read across its rows (ACNS), a poster call on a course (UKKA).
+- **First scrape:** the line in `new_sources.txt` reaching main runs `scrape-new-sources.yml` once; then compare the stored rows again.
+- `points()` stores CPD/CME only when already given (not "applied for") and whole; `fully_booked()` needs a line about the whole event.
+- `COURSE_ABSTRACTS = True` lets the nightly abstract reader read a society's courses too; `abstract_page()` hands it one page's dates
+  in a form it reads.
+
+---
+
 ## Patterns we keep needing — copy these
 
 ### UK postcode regex (catches almost all of them)

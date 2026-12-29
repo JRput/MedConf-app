@@ -185,6 +185,15 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   'Diabetes UK': { short: 'Diabetes UK', name: 'Diabetes UK', kind: 'specialist', country: 'UK' },
   'ENT UK': { short: 'ENT UK', name: 'ENT UK – British Association of Otorhinolaryngology', kind: 'specialist', country: 'UK' },
   BHS: { short: 'BHS', name: 'British Hip Society', kind: 'specialist', country: 'UK' },
+  // Masterlist v2 pilot (2026-12-29)
+  UKKA: { short: 'UKKA', name: 'UK Kidney Association', kind: 'specialist', country: 'UK' },
+  CAI: { short: 'CAI', name: 'College of Anaesthesiologists of Ireland', kind: 'specialist', country: 'Ireland' },
+  BIHS: { short: 'BIHS', name: 'British and Irish Hypertension Society', kind: 'specialist', country: 'UK' },
+  EPNS: { short: 'EPNS', name: 'European Paediatric Neurology Society', kind: 'international', country: 'EU' },
+  EFIC: { short: 'EFIC', name: 'European Pain Federation EFIC', kind: 'international', country: 'EU' },
+  EBMT: { short: 'EBMT', name: 'European Society for Blood and Marrow Transplantation', kind: 'international', country: 'EU' },
+  ACNS: { short: 'ACNS', name: 'American Clinical Neurophysiology Society', kind: 'international', country: 'US' },
+  AGS: { short: 'AGS', name: 'American Geriatrics Society', kind: 'international', country: 'US' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows
