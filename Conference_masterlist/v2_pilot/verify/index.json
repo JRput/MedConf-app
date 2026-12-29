@@ -2003,6 +2003,17 @@ false
 "final": "https://www.asge.org/",
 "status": 200
 },
+"https://www.asge.org/home/education-meetings": {
+"at": "2026-12-29T21:24:22Z",
+"file": "586266ce0243",
+"final": "https://www.asge.org/home/education-meetings/education#lightbox1",
+"plain": [
+200,
+149866,
+false
+],
+"status": 200
+},
 "https://www.asge.org/home/education-meetings/clinical-courses": {
 "at": "2026-12-29T21:04:47Z",
 "file": "f44f82680be6",
@@ -2146,6 +2157,27 @@ false
 ],
 "status": 200
 },
+"https://www.asge.org/home/education-meetings/event-search||Accept": {
+"file": "7c94001b10eb",
+"plain": [
+404,
+130511,
+false
+],
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Accept\").first\n    - locator resolved to <div data-termly-part=\"banner-message\" c"
+},
+"https://www.asge.org/home/education/advanced-education-training/asge-endorsed-activities": {
+"at": "2026-12-29T21:24:28Z",
+"file": "f4150a0dc8a4",
+"final": "https://www.asge.org/home/education/advanced-education-training/asge-endorsed-activities",
+"plain": [
+200,
+138187,
+false
+],
+"status": 200
+},
 "https://www.asge.org/home/education/advanced-education-training/course-calendar-update": {
 "at": "2026-12-29T21:04:40Z",
 "file": "062e0b46dd96",
@@ -2199,6 +2231,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.asge.org/sitemap.xml": {
+"at": "2026-12-29T21:23:59Z",
+"file": "60918b433ddb",
+"final": "https://www.asge.org/sitemap.xml",
+"plain": [
+404,
+130466,
+false
+],
+"status": 404
 },
 "https://www.assh.org/": {
 "at": "2026-12-29T20:58:07Z",
