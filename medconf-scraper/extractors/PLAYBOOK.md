@@ -206,6 +206,12 @@ and are left out of the remediator. Rules and lessons from the pilot:
 - **One fee table for several events** (BritSpine, IPNA): every row belongs to one event; the others' amounts go to `sibling_prices`.
 - **Prices printed without VAT** are stored with the VAT the page names, labelled "incl. N% VAT" (`ESNR`, `EPA`); the self-check knows both.
 - **A leaflet** (a .pdf address) can be read with `self.get(url)`: one line of the PDF, one line of the page.
+- **One website system, several societies** (`main_list_3.LightMediaReader`: BASO, BASHH, BAHNO, BAOMS, PCCS): a new society on it needs its
+  address, its calendar path and the words above its calendar, then its own exceptions. Look for the same page shape before writing a reader.
+- **The society's own annual meeting is often NOT in its calendar** (BASO, BAHNO: home page only). Compare the home page with the list each time.
+- **Two dates on one page** (PCCS autumn meeting: heading 28-29, text 29-30 September): the event waits, with a flag, until the page agrees.
+- **`ABOUT_ON_PAGE = False`** when the rest of the page is menus, cookies or notices: no description is better than a wrong one.
+- **Last year's notice used again** keeps last year's year in its title; the dated row decides the year, never the title.
 
 ---
 
