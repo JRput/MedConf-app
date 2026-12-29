@@ -663,6 +663,15 @@ class OOCExtractor(SocietyReader):
     WHO = (("CONSULTANTS&SASDOCTORS", "Consultants and SAS doctors"), ("TRAINEE,MEDICALSTUDENT,EARLYCAREERRESEARCHER", "Trainees, medical students and early career researchers"),
            ("TRAINEE,MED.STUDENT,ECR", "Trainees, medical students and early career researchers"), ("ALLIEDHEALTHPROFESSIONALS", "Allied health professionals"), ("RETIREDCONSULTANTS", "Retired consultants"))
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The page says "Abstract submission closed - 14 February 2027" months before that day: it means the last day. One congress only."""
+        last = re.search(r"(?i)abstract submission closed? - (\d{1,2} [a-z]+ (20\d\d))", plain(html))
+        year = str(event.get("start_date"))[:4]
+        if last:
+            return f"<p>Abstract submission deadline: {last[1]}</p>" if last[2] == year else ""
+        return html if year in plain(html) else ""
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)
         at = next((i for i, ln in enumerate(lines) if days(ln)[0]), 0)
