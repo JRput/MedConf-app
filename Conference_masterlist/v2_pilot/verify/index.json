@@ -1344,7 +1344,7 @@ false
 "status": 200
 },
 "https://bomss.org/event/asm-2027/": {
-"at": "2026-12-29T22:38:57Z",
+"at": "2026-12-29T22:46:29Z",
 "file": "87fb3e100ac0",
 "final": "https://bomss.org/event/asm-2027/",
 "plain": [
@@ -1388,7 +1388,7 @@ false
 "status": 404
 },
 "https://bsaciconference.org/": {
-"at": "2026-12-29T22:38:36Z",
+"at": "2026-12-29T22:46:28Z",
 "file": "9599e8814a22",
 "final": "https://bsaciconference.org/",
 "plain": [
@@ -1562,6 +1562,28 @@ false
 false
 ],
 "status": 404
+},
+"https://cardiacctacademy.com/": {
+"at": "2026-12-29T22:46:28Z",
+"file": "7a473e1566da",
+"final": "https://cardiacctacademy.com/",
+"plain": [
+200,
+94673,
+false
+],
+"status": 200
+},
+"https://cardiacctacademy.com/robots.txt": {
+"at": "2026-12-29T22:46:33Z",
+"file": "80c4c9f0dd9e",
+"final": "https://cardiacctacademy.com/robots.txt",
+"plain": [
+200,
+448,
+false
+],
+"status": 200
 },
 "https://cfas.ca/": {
 "at": "2026-12-29T20:35:07Z",
@@ -1923,6 +1945,17 @@ false
 ],
 "status": 200
 },
+"https://cgdent.uk/events/page/2/": {
+"at": "2026-12-29T22:46:31Z",
+"file": "0d1254a5010a",
+"final": "https://cgdent.uk/events/page/2/",
+"plain": [
+200,
+117947,
+false
+],
+"status": 200
+},
 "https://cgdent.uk/robots.txt": {
 "at": "2026-12-29T22:35:05Z",
 "file": "e2961fd63378",
@@ -1994,6 +2027,17 @@ false
 false
 ],
 "status": 200
+},
+"https://dentist.ie/book-cpd/": {
+"at": "2026-12-29T22:46:30Z",
+"file": "38bab0479e2c",
+"final": "https://dentist.ie/book-cpd/",
+"plain": [
+404,
+71756,
+false
+],
+"status": 404
 },
 "https://dentist.ie/events/": {
 "at": "2026-12-29T22:35:21Z",
@@ -3023,6 +3067,17 @@ false
 ],
 "status": 200
 },
+"https://irishdermatologists.ie/events/page/2/": {
+"at": "2026-12-29T22:46:30Z",
+"file": "a8c8d068cd4c",
+"final": "https://irishdermatologists.ie/events/page/2/",
+"plain": [
+200,
+128263,
+false
+],
+"status": 200
+},
 "https://irishdermatologists.ie/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "bb40e06eb681",
@@ -3144,6 +3199,17 @@ false
 ],
 "status": 200
 },
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/college-committee-meetings/": {
+"at": "2026-12-29T22:46:59Z",
+"file": "76fd099a36f7",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/college-committee-meetings/",
+"plain": [
+404,
+134370,
+false
+],
+"status": 404
+},
 "https://irishpsychiatry.ie/courses-events/college-cpd-events/faculty-meetings/": {
 "at": "2026-12-29T22:39:37Z",
 "file": "d655516326b2",
@@ -3188,6 +3254,28 @@ false
 ],
 "status": 200
 },
+"https://irishpsychiatry.ie/event-category/college-events/": {
+"at": "2026-12-29T22:46:46Z",
+"file": "a3f592b3496c",
+"final": "https://irishpsychiatry.ie/event-category/college-events/",
+"plain": [
+200,
+188123,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event-category/cpd-event-college/": {
+"at": "2026-12-29T22:46:52Z",
+"file": "8ae1f284f945",
+"final": "https://irishpsychiatry.ie/event-category/cpd-event-college/",
+"plain": [
+200,
+186652,
+false
+],
+"status": 200
+},
 "https://irishpsychiatry.ie/event/autism-special-interest-group-2-2/": {
 "at": "2026-12-29T22:40:09Z",
 "file": "e93779167f0e",
@@ -3210,6 +3298,17 @@ false
 ],
 "status": 200
 },
+"https://irishpsychiatry.ie/event/faculty-of-old-age-psychiatry-residential-meeting-2022/": {
+"at": "2026-12-29T22:46:39Z",
+"file": "7beb69d061c2",
+"final": "https://irishpsychiatry.ie/event/faculty-of-old-age-psychiatry-residential-meeting-2022/",
+"plain": [
+200,
+181140,
+false
+],
+"status": 200
+},
 "https://irishpsychiatry.ie/event/faculty-of-social-rehabilitation-psychiatry-5/": {
 "at": "2026-12-29T22:40:03Z",
 "file": "abbc09576dce",
@@ -3228,6 +3327,17 @@ false
 "plain": [
 200,
 183596,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/nchd-conference-2027/": {
+"at": "2026-12-29T22:46:32Z",
+"file": "42531ba9faf8",
+"final": "https://irishpsychiatry.ie/event/nchd-conference-2027/",
+"plain": [
+200,
+178610,
 false
 ],
 "status": 200
@@ -3883,6 +3993,17 @@ false
 ],
 "status": 200
 },
+"https://scct.org/robots.txt": {
+"at": "2026-12-29T22:46:28Z",
+"file": "83d6c51e83a3",
+"final": "https://scct.org/robots.txt",
+"plain": [
+403,
+5346,
+true
+],
+"status": 403
+},
 "https://scts.org/": {
 "at": "2026-12-29T21:35:12Z",
 "file": "8050fae7896c",
@@ -4280,6 +4401,28 @@ false
 false
 ],
 "status": 404
+},
+"https://surgicalresearch.org.uk/2027-annual-meeting/": {
+"at": "2026-12-29T22:46:30Z",
+"file": "24df0fcd5b6e",
+"final": "https://surgicalresearch.org.uk/2027-annual-meeting/",
+"plain": [
+403,
+0,
+false
+],
+"status": 401
+},
+"https://surgicalresearch.org.uk/robots.txt": {
+"at": "2026-12-29T22:46:35Z",
+"file": "cddab2ca7c5c",
+"final": "https://surgicalresearch.org.uk/robots.txt",
+"plain": [
+403,
+0,
+false
+],
+"status": 401
 },
 "https://theipna.org/": {
 "at": "2026-12-29T21:35:05Z",
@@ -4797,6 +4940,17 @@ false
 ],
 "status": 200
 },
+"https://www.acamh.org/event/child-and-adolescent-depression/": {
+"at": "2026-12-29T22:47:00Z",
+"file": "edbb58487c64",
+"final": "https://www.acamh.org/event/child-and-adolescent-depression/",
+"plain": [
+200,
+137036,
+false
+],
+"status": 200
+},
 "https://www.acamh.org/event/cognitive-disengagement-syndrome/": {
 "at": "2026-12-29T22:39:48Z",
 "file": "ca817be7adcb",
@@ -4863,6 +5017,17 @@ false
 ],
 "status": 200
 },
+"https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/": {
+"at": "2026-12-29T22:46:45Z",
+"file": "d736d8d1cfad",
+"final": "https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/",
+"plain": [
+200,
+110623,
+false
+],
+"status": 200
+},
 "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/": {
 "at": "2026-12-29T22:39:28Z",
 "file": "5541f7b17f05",
@@ -4892,6 +5057,17 @@ false
 "plain": [
 200,
 111744,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/": {
+"at": "2026-12-29T22:46:52Z",
+"file": "d4986f5b67d9",
+"final": "https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/",
+"plain": [
+200,
+104161,
 false
 ],
 "status": 200
@@ -4980,6 +5156,28 @@ false
 "plain": [
 200,
 125625,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/events/page/3/": {
+"at": "2026-12-29T22:46:30Z",
+"file": "99f85a9e9bbd",
+"final": "https://www.acamh.org/events/page/3/",
+"plain": [
+200,
+118179,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/events/page/4/": {
+"at": "2026-12-29T22:46:38Z",
+"file": "4f13fe6035d0",
+"final": "https://www.acamh.org/events/page/4/",
+"plain": [
+200,
+109645,
 false
 ],
 "status": 200
@@ -6771,7 +6969,7 @@ false
 "status": 200
 },
 "https://www.bgcs.org.uk/event/asm-2027/": {
-"at": "2026-12-29T22:40:04Z",
+"at": "2026-12-29T22:46:32Z",
 "file": "7b9dd119e741",
 "final": "https://www.bgcs.org.uk/event/asm-2027/",
 "plain": [
@@ -7608,6 +7806,28 @@ false
 "plain": [
 404,
 70126,
+false
+],
+"status": 404
+},
+"https://www.bscn.org.uk/event-details.aspx?Group=events&id=103": {
+"at": "2026-12-29T22:46:29Z",
+"file": "689af2c30262",
+"final": "https://www.bscn.org.uk/event-details.aspx?Group=events&id=103",
+"plain": [
+200,
+53692,
+false
+],
+"status": 200
+},
+"https://www.bscn.org.uk/robots.txt": {
+"at": "2026-12-29T22:46:35Z",
+"file": "11929d84b818",
+"final": "https://www.bscn.org.uk/robots.txt",
+"plain": [
+404,
+1245,
 false
 ],
 "status": 404
@@ -8572,6 +8792,50 @@ false
 ],
 "status": 200
 },
+"https://www.eventbrite.co.uk/e/10-february-paediatric-grand-round-tickets-2006402356459": {
+"at": "2026-12-29T22:47:02Z",
+"file": "fa3cb563e81f",
+"final": "https://www.eventbrite.co.uk/e/10-february-paediatric-grand-round-tickets-2006402356459",
+"plain": [
+200,
+185042,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.co.uk/e/12th-paediatric-surgery-viva-course-tickets-1986970729941": {
+"at": "2026-12-29T22:46:30Z",
+"file": "9c6676e87f41",
+"final": "https://www.eventbrite.co.uk/e/12th-paediatric-surgery-viva-course-tickets-1986970729941",
+"plain": [
+200,
+210131,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.co.uk/e/2005861319202": {
+"at": "2026-12-29T22:46:56Z",
+"file": "e78e19a54c03",
+"final": "https://www.eventbrite.co.uk/e/bsaci-february-2027-lunch-and-learn-tickets-2005861319202",
+"plain": [
+200,
+186780,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.co.uk/e/2006123296784": {
+"at": "2026-12-29T22:46:49Z",
+"file": "2a0c62972a54",
+"final": "https://www.eventbrite.co.uk/e/developing-and-deploying-ai-into-clinical-pathways-successes-and-failures-tickets-2006123296784",
+"plain": [
+200,
+186905,
+false
+],
+"status": 200
+},
 "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595": {
 "at": "2026-12-29T21:45:23Z",
 "file": "70a548468aed",
@@ -8598,6 +8862,28 @@ false
 ],
 "status": "TimeoutError",
 "why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Get\").first\n    - locator resolved to <span aria-label=\"Get Started\">Get Started<"
+},
+"https://www.eventbrite.co.uk/e/4th-international-anorectal-manometry-endosonography-course-and-workshop-tickets-2003814238328": {
+"at": "2026-12-29T22:46:36Z",
+"file": "7085c5b24eb7",
+"final": "https://www.eventbrite.co.uk/e/4th-international-anorectal-manometry-endosonography-course-and-workshop-tickets-2003814238328",
+"plain": [
+200,
+217870,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.co.uk/e/evelina-paediatric-urodynamics-course-2027-tickets-2003282864976": {
+"at": "2026-12-29T22:46:42Z",
+"file": "cee4103cfd4e",
+"final": "https://www.eventbrite.co.uk/e/evelina-paediatric-urodynamics-course-2027-tickets-2003282864976",
+"plain": [
+200,
+215796,
+false
+],
+"status": 200
 },
 "https://www.eventsforce.net/robots.txt": {
 "status": "robots_disallowed"
@@ -10401,6 +10687,28 @@ false
 "plain": [
 200,
 12816,
+false
+],
+"status": 200
+},
+"https://www.yorkshireradiologycourses.co.uk/registration-bradford-cardiac-ct/": {
+"at": "2026-12-29T22:46:32Z",
+"file": "c58cb0422f72",
+"final": "https://www.yorkshireradiologycourses.co.uk/registration-bradford-cardiac-ct/",
+"plain": [
+200,
+25334,
+false
+],
+"status": 200
+},
+"https://www.yorkshireradiologycourses.co.uk/robots.txt": {
+"at": "2026-12-29T22:46:38Z",
+"file": "66c415ea39b4",
+"final": "https://www.yorkshireradiologycourses.co.uk/robots.txt",
+"plain": [
+200,
+324,
 false
 ],
 "status": 200
