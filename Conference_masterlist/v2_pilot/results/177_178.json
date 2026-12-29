@@ -1,0 +1,46 @@
+{
+ "177": {
+  "society": "BIHS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 18.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 event(s) on the site were not read: World Hypertension Congress 2027 (https://bihs.org.uk/); World Hypertension Congress 2027 | 13th May 2027 (https://bihs.org.uk/)"
+   }
+  ]
+ },
+ "178": {
+  "society": "EPNS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 46.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "9 event(s) on the site were not read: ORGANISER | 6-8 January 2027 (https://www.epns.info/meetings/); CLICK HERE | 26-27 February 2027 (https://www.epns.info/meetings/); CLICK HERE | 25-28 March 2027 (https://www.epns.info/meetings/); CLICK HERE | 3-8 May 2027 (https://www.epns.info/meetings/); Kazakhstan | 20-23 May 2027 (https://www.epns.info/meetings/); CLICK HERE | 9-12 June 2027 (https://www.epns.info/meetings/); CLICK HERE | 24-27 June 2027 (https://www.epns.info/meetings/); EPNS biennial "
+   }
+  ]
+ }
+}
