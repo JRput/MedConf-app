@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.0,
+  "seconds": 18.7,
   "refused": null,
   "events": [
    {
@@ -59,7 +59,7 @@
      "pages": [
       "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027"
      ],
-     "seconds": 5.3
+     "seconds": 5.1
     }
    },
    {
@@ -91,7 +91,7 @@
      "pages": [
       "http://fetalmedicine.org/website/"
      ],
-     "seconds": 4.9
+     "seconds": 4.5
     }
    }
   ],
@@ -108,7 +108,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 13.0,
+  "seconds": 10.4,
   "refused": null,
   "events": [
    {
@@ -144,7 +144,7 @@
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/schedule/"
      ],
-     "seconds": 11.9
+     "seconds": 7.9
     }
    },
    {
@@ -257,7 +257,7 @@
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/%7B%7B%20data.permalink"
      ],
-     "seconds": 16.3
+     "seconds": 15.5
     }
    }
   ],
