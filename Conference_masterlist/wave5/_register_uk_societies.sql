@@ -1,0 +1,8 @@
+-- Masterlist v2, five UK societies (2026-12-29): 183-187, all active. Idempotent.
+INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_event_type, pagination_type, pagination_template, max_pages_hint, detail_is_multipage, active, extraction_instructions) VALUES
+  (183, 'BOSTAA Meetings', 'BOSTAA', 'https://www.bostaa.ac.uk/Upcoming', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'The "Upcoming" list. An event''s own page is complete but sent with error code 500, so it is opened in the browser.'),
+  (184, 'PMHA Winter Conference', 'PMHA', 'https://www.pmha-uk.org/annual-conference', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One conference on one page. Its ticket site (letsreg.com) is behind a human check: linked, not read, so no prices.'),
+  (185, 'PROS Congress', 'PROS', 'https://intpros.org/news-calendar/events/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The society calendar names the congress, whose own site (pros<year>.org) has the fees. Congress and education day are two events.'),
+  (186, 'PEdSIG Meetings', 'PEdSIG', 'https://www.pedsig.co.uk/pages/32-events', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'A short list of meetings; ticket table on the event page.'),
+  (187, 'Association of Anaesthetists Events', 'AoA', 'https://anaesthetists.org/CPD-and-events/Book-an-event', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Dated events of the "Book an event" list; place and fees from the Key details panel. Recordings and practical assessments are left out; SAFE Limerick is listed by CAI.')
+ON CONFLICT (id) DO NOTHING;

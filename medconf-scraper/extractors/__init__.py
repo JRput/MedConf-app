@@ -28,7 +28,7 @@ from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
 from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
-from .uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor
+from .uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor
 from .rsm import RSMExtractor
 from .rcseng import RCSEngExtractor
 from .rcgp import RCGPExtractor
@@ -374,6 +374,7 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     184: PMHAExtractor,                    # 184: Paediatric Mental Health Association winter conference (pmha-uk.org); its ticket site is linked, not read
     185: PROSExtractor,                    # 185: Paediatric Radiation Oncology Society congress + education day (intpros.org -> pros<year>.org)
     186: PEdSIGExtractor,                  # 186: Paediatric Educators SIG (pedsig.co.uk): a short list of meetings
+    187: AssociationOfAnaesthetistsExtractor,  # 187: Association of Anaesthetists (anaesthetists.org): conferences, seminars, core topics, webinars
 }
 
 
