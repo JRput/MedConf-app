@@ -213,6 +213,17 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ANZSPED: { short: 'ANZSPED', name: 'Australia and New Zealand Society for Paediatric Endocrinology and Diabetes', kind: 'international', country: 'International' },
   EVRS: { short: 'EVRS', name: 'European VitreoRetinal Society', kind: 'international', country: 'EU' },
   ICRE: { short: 'ICRE', name: 'International Conference on Residency Education', kind: 'international', country: 'International' },
+  ASSH: { short: 'ASSH', name: 'American Society for Surgery of the Hand', kind: 'international', country: 'US' },
+  ASVS: { short: 'ASVS', name: 'Asian Society for Vascular Surgery', kind: 'international', country: 'International' },
+  ESNR: { short: 'ESNR', name: 'European Society of Neuroradiology', kind: 'international', country: 'EU' },
+  Eurotransplant: { short: 'Eurotransplant', name: 'Eurotransplant', kind: 'international', country: 'EU' },
+  IAPD: { short: 'IAPD', name: 'International Association of Paediatric Dentistry', kind: 'international', country: 'International' },
+  ISSHP: { short: 'ISSHP', name: 'International Society for the Study of Hypertension in Pregnancy', kind: 'international', country: 'International' },
+  ACOEM: { short: 'ACOEM', name: 'American College of Occupational and Environmental Medicine', kind: 'international', country: 'US' },
+  UGSA: { short: 'UGSA', name: 'Urogynaecological Society of Australasia', kind: 'international', country: 'International' },
+  UENPS: { short: 'UENPS', name: 'Union of European Neonatal and Perinatal Societies', kind: 'international', country: 'EU' },
+  EKS: { short: 'EKS', name: 'European Knee Society', kind: 'international', country: 'EU' },
+  ASGE: { short: 'ASGE', name: 'American Society for Gastrointestinal Endoscopy', kind: 'international', country: 'US' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows

@@ -154,6 +154,12 @@ class ESNRExtractor(DrawnReader):
         out["description"] = next((ln for ln in page_lines(page) if len(ln) > 120 and "cookies" not in ln), "")
         return self.fees(page, date.fromisoformat(shell["start_date"]), url)
 
+    def check(self, out: Dict[str, Any], own: str) -> Any:
+        """Prices stored with a VAT the page prints them without: the page's own figures are known, not missed."""
+        rates = [(float(t["price_gbp"]), re.search(r"incl\. (\d+)% VAT", t["tier_label"])) for t in out.get("pricing_tiers") or []]
+        self.sibling_prices = [round(p / (1 + int(m[1]) / 100), 2) for p, m in rates if m]
+        return super().check(out, own)
+
     def fees(self, page: str, start: date, url: str) -> Optional[FeeRead]:
         """Fee tables lying on their side: the categories are the columns, "Early Fee" and "Regular Fee" the rows. A price struck
         through is the old one; a second table (with the hands-on day) has its own heading; some prices come without the VAT."""
@@ -182,7 +188,7 @@ class ESNRExtractor(DrawnReader):
                         return None
                     who, early = re.sub(r"\s*/\s*", "/", who.replace("&", "and")), m[1] == "Early"
                     amount = round(amount * (1 + int(vat[1]) / 100), 2) if vat else amount
-                    tiers.append(tier([what, who, m[1]], amount, "EUR", early, until.isoformat() if early else None))
+                    tiers.append(tier([what, who, m[1], f"incl. {vat[1]}% VAT" if vat else ""], amount, "EUR", early, until.isoformat() if early else None))
         student = re.search(r"Medical students can register for a special fee of (\d+ ?\u20ac)", text)
         if student:
             tiers.append(tier(["Medical students"], money_of(student[1], "EUR"), "EUR"))
@@ -192,7 +198,7 @@ class ESNRExtractor(DrawnReader):
 class EurotransplantExtractor(SocietyReader):
     """One annual meeting; the site is reused, and keeps the last meeting's programme until the next one is out."""
     SOURCE_TYPE = "single_congress"
-    SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "Eurotransplant", "Transplant Surgery", "Eurotransplant", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "Eurotransplant", "Transplantation", "Eurotransplant", "EUR"
     ROOT = "https://annualmeeting.eurotransplant.org"
     LISTING_URL = ROOT + "/"
 
@@ -303,7 +309,7 @@ class ISSHPExtractor(SocietyReader):
 class ACOEMExtractor(SocietyReader):
     """The annual conference (AOHC), this and later years, and the live webinars. The conference's own site (eventscribe.net)
     refuses automated readers: linked, not read."""
-    SOCIETY, SPECIALTY, CURRENCY = "ACOEM", "Occupational Health", "USD"
+    SOCIETY, SPECIALTY, CURRENCY = "ACOEM", "Occupational Medicine", "USD"
     ORGANISER = "American College of Occupational and Environmental Medicine"
     ROOT = "https://acoem.org"
     LISTING_URL = ROOT + "/American-Occupational-Health-Conference-(AOHC)/Future-Conferences"
@@ -448,7 +454,7 @@ class UENPSExtractor(DrawnReader):
         lines = page_lines(self.get(fees_url))
         year = shell["start_date"][:4]
         at, stop = after(lines, "Category"), after(lines, "Add-ons")
-        if not at or not stop or not any(year in ln for ln in lines[:3]) or not [re.sub(r"\W+", " ", x).strip().lower() for x in lines[at:at + 2]] == ["regular fee vat incl", "regular fee vat excl"]:
+        if not at or not stop or not any(year in ln for ln in lines[:at]) or not [re.sub(r"\W+", " ", x).strip().lower() for x in lines[at:at + 2]] == ["regular fee vat incl", "regular fee vat excl"]:
             return None
         tiers, rest = [], lines[at + 2:stop - 1]
         for i in range(0, len(rest), 3):                         # category / with VAT / without

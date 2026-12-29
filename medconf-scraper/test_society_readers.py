@@ -654,3 +654,84 @@ def test_isicem_header_read_in_parts_is_reported_not_dropped(site):
     r.unread = []
     site["https://www.isicem.org/"] = head
     assert [e["start_date"] for e in r.list_events(card, TODAY)] == ["2027-05-25", "2027-03-09"] and not r.unread
+
+
+# ---- world_societies_2.py ----------------------------------------------------------------------------------------------
+from extractors import world_societies_2 as w2  # noqa: E402
+
+
+def _esnr_table(cells, before="Registration Rates:"):
+    head = "<tr><td></td><td>Full/Associate</td><td>Non-members</td></tr>"
+    return f"<p>{before}</p><table>{head}<tr><td>Early Fee</td>{cells[0]}</tr><tr><td>Regular Fee</td>{cells[1]}</tr></table>"
+
+
+def test_esnr_struck_out_prices_are_the_old_ones():
+    page = _esnr_table(["<td><p><s>800 \u20ac</s></p><p>600 \u20ac</p></td><td><s>900 \u20ac</s> 700\u20ac</td>", "<td><s>900 \u20ac</s> 700 \u20ac</td><td><s>1000 \u20ac</s> 800 \u20ac</td>"]) + \
+        "<p>*Modular Exam Fee: 100 \u20ac (mandatory)</p><p>Early Fee: before and on 31<sup>st</sup>&nbsp;December 2026</p>"
+    got = w2.ESNRExtractor({"id": 202}).fees(page, date(2027, 2, 25), "u")
+    assert rows(got.tiers) == [("Full/Associate \u00b7 Early", 600.0, "EUR", "2026-12-31"), ("Non-members \u00b7 Early", 700.0, "EUR", "2026-12-31"),
+                               ("Full/Associate \u00b7 Regular", 700.0, "EUR", None), ("Non-members \u00b7 Regular", 800.0, "EUR", None)]
+
+
+def test_esnr_two_tables_and_vat_on_top():
+    cells = ["<td>700 \u20ac</td><td>900 \u20ac</td>", "<td>800 \u20ac</td><td>1000 \u20ac</td>"]
+    end = "<p>* Registration rates above do not include VAT (currently 22% in Italy)</p><p>Early Bird Rate: before and on 15th January 2027</p>"
+    both = _esnr_table(cells, "Registration Rates Course Only:") + _esnr_table(cells, "Registration Rates Course+ Hands-on") + end
+    reader = w2.ESNRExtractor({"id": 202})
+    got = rows(reader.fees(both, date(2027, 3, 17), "u").tiers)
+    assert len(got) == 8 and got[0] == ("Course Only \u00b7 Full/Associate \u00b7 Early \u00b7 incl. 22% VAT", 854.0, "EUR", "2027-01-15")
+    assert got[4][0].startswith("Course and hands-on day")
+    assert reader.fees(_esnr_table(cells) + _esnr_table(cells) + end, date(2027, 3, 17), "u") is None          # two tables, no telling which is which
+
+
+def test_esnr_lists_every_card_but_recordings(site):
+    card = '<div class="course-slide" data-event-id="{0}"><h3><a data-action="info" data-event-id="{0}">{1}</a></h3></div>'
+    site[w2.ESNRExtractor.LISTING_URL] = card.format(1, "Spine Course") + card.format(2, "AI Workshop-Recordings") + card.format(3, "Lost Course")
+    site["https://www.esnr.org/all_events/1"] = "<h1>Spine Course</h1><p>17 Mar 2027 \u2013 20 Mar 2027</p><p>Naples , Italy</p>"
+    r = w2.ESNRExtractor({"id": 202})
+    r.unread = []
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in r.list_events(site[r.LISTING_URL], TODAY)] == [("Spine Course", "2027-03-17", "2027-03-20")]
+    assert len(r.unread) == 1 and "Lost Course" in r.unread[0]
+
+
+def test_asge_last_years_meeting_on_the_page_gives_no_price():
+    old = "<p>Location:</p><p>Washington, DC</p><p>Sign Up To Receive Notifications</p><p>September 19, 2026 8:30 AM</p><h3>Registration Fees</h3><table><tr><td></td><td>Member</td></tr><tr><td>MD</td><td>$250</td></tr></table>"
+    r, out = w2.ASGEExtractor({"id": 210}), {}
+    assert r.read({"title": "Summit", "start_date": "2027-09-10"}, old, "u", out) is None and r.sibling_prices == [250.0]
+    assert (out["city"], out["event_format"]) == ("Washington", "in_person")
+
+
+def test_asge_a_price_for_a_whole_team_is_not_a_ticket():
+    page = ("<p>Location:</p><p>Virtual</p><h3>Registration Fees</h3><table><tr><td></td><td>Member</td><td>Non-Member</td></tr>"
+            "<tr><td>Physician</td><td>$225</td><td>$325</td></tr><tr><td>Team*</td><td>$500</td><td>$700</td></tr></table>")
+    r, out = w2.ASGEExtractor({"id": 210}), {}
+    got = r.read({"title": "Masterclass", "start_date": "2027-02-06"}, page, "u", out)
+    assert rows(got.tiers) == [("Physician \u00b7 Member", 225.0, "USD", None), ("Physician \u00b7 Non-Member", 325.0, "USD", None)] and out["event_format"] == "online"
+
+
+def test_isshp_price_lines_with_their_headings_in_the_same_line():
+    html = """<p>Two Oceans Aquarium, Dock Rd, Cape Town, South Africa 8002</p><p>ISSHP 2027 is priced as follows:</p><p>AVAILABLE UNTIL JANUARY 31ST. Early Bird: General: $560 AUD</p>
+        <p>Early Bird: Residents/Fellows: $350 AUD</p><p>AFTER FEBRUARY 1ST General: $630 AUD</p><p>Residents/Fellows: $390</p><p>Conference Dinner: $90</p>"""
+    shell = {"title": "ISSHP", "start_date": "2027-09-15", "city": "Cape Town", "country": "South Africa"}
+    out = {}
+    got = w2.ISSHPExtractor({"id": 205}).read(shell, html, "u", out)
+    assert rows(got.tiers) == [("General \u00b7 Early Bird", 560.0, "AUD", "2027-01-31"), ("Residents/Fellows \u00b7 Early Bird", 350.0, "AUD", "2027-01-31"),
+                               ("General \u00b7 Standard", 630.0, "AUD", None), ("Residents/Fellows \u00b7 Standard", 390.0, "AUD", None)]
+    assert out["venue_name"] == "Two Oceans Aquarium"
+
+
+def test_jens_keeps_the_price_with_vat_and_stops_at_the_add_ons(site):
+    r = w2.UENPSExtractor({"id": 208})
+    site[r.CONGRESS + "registration-info/"] = "<p>21 - 25 September 2027</p>" + "".join(f"<p>{x}</p>" for x in (
+        "Category", "Regular Fee (vat Incl.)", "Regular Fee (vat excl.)", "Full Registration", "\u20ac 847,00", "\u20ac 700,00", "Add-ons", "Networking Dinner", "\u20ac 90,00"))
+    shell = {"title": "jENS", "start_date": "2027-09-21", "city": "Bilbao", "country": "Spain"}
+    assert rows(r.read(shell, "", r.CONGRESS + "welcome/", {}).tiers) == [("Full Registration \u00b7 Regular", 847.0, "EUR", None)]
+
+
+def test_acoem_webinar_member_and_non_member(site):
+    r = w2.ACOEMExtractor({"id": 206})
+    site[r.WEBINARS] = ('<p>Upcoming Webinars</p><p><a href="https://c.org/e?id=1"><strong>Basics</strong></a></p><p>Live Webinar Date: Thursday, January 21, 2027<br>'
+                        "This is a free webinar for ACOEM members. Non-members can participate for a $25 fee.</p><p>Webinar Recordings</p>")
+    got = r.list_events("<p>AOHC 2028</p><p>May 21 - 24, 2028</p><p>Arizona Grand Resort , Phoenix, AZ</p>", TODAY)
+    assert [(e["title"], e["start_date"]) for e in got] == [("American Occupational Health Conference (AOHC) 2028", "2028-05-21"), ("Basics", "2027-01-21")]
+    assert rows(r.read(got[1], "", r.WEBINARS, {}).tiers) == [("ACOEM member", 0.0, "USD", None), ("Non-member", 25.0, "USD", None)] and got[1]["register"] == "https://c.org/e?id=1"

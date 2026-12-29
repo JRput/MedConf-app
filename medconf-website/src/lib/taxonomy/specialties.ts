@@ -159,6 +159,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Trauma & Orthopaedics': 'msk-trauma-orthopaedics',
   'Orthopaedic Surgery': 'msk-trauma-orthopaedics',
   'Sports & Exercise Medicine': 'msk-trauma-orthopaedics',
+  Transplantation: 'surgery-general',
 
   // Haematology
   'Haematology': 'haematology',

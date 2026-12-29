@@ -183,6 +183,9 @@ jobs:
           - group: U
             source_ids: "188,189,190,191,192,193,194,195,196,197,198,199"
             source_names: "ESBS ISICEM ACTRIMS GRAPPA FMF APSA CFAS SMA GA2LEN ANZSPED EVRS ICRE"
+          - group: V
+            source_ids: "200,201,202,203,204,205,206,207,208,209,210"
+            source_names: "ASSH ASVS ESNR Eurotransplant IAPD ISSHP ACOEM UGSA UENPS EKS ASGE"
 
     steps:
       - name: Check out repository
