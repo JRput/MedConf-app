@@ -720,6 +720,17 @@ false
 ],
 "status": 200
 },
+"https://icre.royalcollege.ca/content/icre/ca/en/location": {
+"at": "2026-12-29T20:39:11Z",
+"file": "b9a8f8899fd4",
+"final": "https://icre.royalcollege.ca/en/location",
+"plain": [
+200,
+10819,
+false
+],
+"status": 200
+},
 "https://icre.royalcollege.ca/content/icre/ca/en/pa-conference": {
 "at": "2026-12-29T20:35:33Z",
 "file": "8894fc839ad2",
@@ -775,6 +786,17 @@ false
 "file": "edae5926a8e1",
 "final": "https://icre.royalcollege.ca/en/abstracts",
 "status": 404
+},
+"https://icre.royalcollege.ca/en/location": {
+"at": "2026-12-29T20:39:05Z",
+"file": "5e09698740f7",
+"final": "https://icre.royalcollege.ca/en/location",
+"plain": [
+200,
+10819,
+false
+],
+"status": 200
 },
 "https://icre.royalcollege.ca/en/registration": {
 "at": "2026-12-29T20:35:27Z",
@@ -883,6 +905,17 @@ false
 "at": "2026-12-29T19:56:43Z",
 "file": "b378d6598171",
 "final": "https://memberportal.eapm.eu.com/events",
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/": {
+"at": "2026-12-29T20:39:05Z",
+"file": "4cdddf2a3b95",
+"final": "https://queensquareskullbasemasterclass.com/",
+"plain": [
+200,
+12725,
+false
+],
 "status": 200
 },
 "https://registratie.radboudumc.nl/175284/home": {
@@ -1035,6 +1068,11 @@ false
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-2027-anzsped-fellows-school.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganis"
 },
 "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/": {
+"plain": [
+200,
+208814,
+" HOME .brz .brz-css-d-d4vxpd{height:50px;}.brz .brz-css-d-17i3iqz.brz-hover-animation__container{max-width: 100%;}.brz .brz-css-d-19jehtk > .brz-menu__ul{font-family:var(--brz-buttonfontfamily, initial);display: flex; flex-wrap: wrap; justify-content: inherit; align-items: center;max-width: none;margin: 0px -5px 0px -5px;}.brz .brz-css-d-19jehtk > .brz-menu__ul{color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a{flex-flow: row nowrap;padding:0px 5px 0px 5px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a{color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--opened > .brz-a{color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--opened{color:rgba(0, 0, 0, 1);background-color: transparent;border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current:not(.brz-menu__item.brz-menu__item--current:active){color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current > .brz-a:not(.brz-a:active){color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a > .brz-icon-svg{margin:0; margin-inline-end:15px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current > .brz-a:not(.brz-a:active) > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current:not(.brz-menu__item.brz-menu__item--current:active) > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item{border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item{color:rgba(0, 0, 0, 1);background-color: transparent;border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > a{border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu{font-family:var(--brz-buttonfontfamily, initial);border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu{color:rgba(255, 255, 255, 1);background-color:rgba(51, 51, 51, 1);box-shadow:none;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz-menu__item > .brz-a{flex-flow: row nowrap;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz-a:hover{color:rgba(255, 255, 255, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz"
+],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/\nCall log:\n  - navigating to \"ht"
 },
