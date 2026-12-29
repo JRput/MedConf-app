@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 39.0,
+  "seconds": 32.5,
   "refused": null,
   "events": [
    {
@@ -77,7 +77,13 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day",
+      "https://scopeanaesthesia.uk/events/regional-teaching",
+      "https://scopeanaesthesia.uk/events/regional-teaching/register"
+     ],
+     "seconds": 7.3
     }
    },
    {
@@ -167,7 +173,11 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027"
+     ],
+     "seconds": 4.5
     }
    },
    {
@@ -261,7 +271,13 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://ra-uk.org/asm/overview",
+      "https://ra-uk.org/asm/abstracts",
+      "https://ra-uk.org/asm/register"
+     ],
+     "seconds": 5.2
     }
    }
   ],
@@ -277,14 +293,14 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 64.6,
+  "seconds": 55.4,
   "refused": null,
   "events": [
    {
     "conference_name": "Advanced Nephrology Course 2027",
     "start_date": "2027-01-05",
     "end_date": "2027-01-09",
-    "venue_name": "Corpus Christi College, Oxford",
+    "venue_name": "Corpus Christi College",
     "city": "Oxford",
     "region": "South East",
     "country": "United Kingdom",
@@ -349,14 +365,19 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/renal-specialty-trainees-webinar-renal-supportive-and-palliative-care/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 6.6
     }
    },
    {
     "conference_name": "12th Preston Renal Biopsy Course",
     "start_date": "2027-01-21",
     "end_date": "2027-01-22",
-    "venue_name": "Health Academy &#8211; Royal Preston Hospital",
+    "venue_name": "Health Academy – Royal Preston Hospital",
     "city": "Preston",
     "region": "North West",
     "country": "United Kingdom",
@@ -402,7 +423,7 @@
     "conference_name": "UK Paediatric Kidney Conference 2027",
     "start_date": "2027-01-28",
     "end_date": "2027-01-29",
-    "venue_name": "Voco St. John’s, Solihull",
+    "venue_name": "Voco St. John’s",
     "city": "Solihull",
     "region": "West Midlands",
     "country": "United Kingdom",
@@ -435,7 +456,12 @@
        "",
        "Abstract submission deadline: 22 November 2026"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.ukkidney.org/event/uk-paediatric-kidney-conference-2027/",
+      "https://ukka.eventsair.com/uk-paeds-kidney-conf-27/bapnpnng/Site/Register"
+     ],
+     "seconds": 6.8
     }
    },
    {
@@ -483,14 +509,19 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/transform-akc-advanced-kidney-care-making-data-count/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 5.3
     }
    },
    {
     "conference_name": "10th Applied Clinical Nephrology Course",
     "start_date": "2027-03-20",
     "end_date": "2027-03-21",
-    "venue_name": "Health Academy &#8211; Royal Preston Hospital",
+    "venue_name": "Health Academy – Royal Preston Hospital",
     "city": "Preston",
     "region": "North West",
     "country": "United Kingdom",
@@ -515,7 +546,7 @@
     "start_date": "2027-04-27",
     "end_date": "2027-04-27",
     "start_time": "09:00",
-    "venue_name": "The Village, South Leeds",
+    "venue_name": "The Village",
     "city": "Leeds",
     "region": "Yorkshire and the Humber",
     "country": "United Kingdom",
@@ -540,7 +571,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/kqip-yorkshire-humber-missme/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 5.4
     }
    },
    {
@@ -548,7 +584,7 @@
     "start_date": "2027-05-04",
     "end_date": "2027-05-04",
     "start_time": "09:30",
-    "venue_name": "Engine Rooms, Warrington",
+    "venue_name": "Engine Rooms",
     "city": "Warrington",
     "region": "North West",
     "country": "United Kingdom",
@@ -573,7 +609,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/kqip-northwest-qi-event/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 5.4
     }
    },
    {
@@ -655,7 +696,16 @@
        "",
        "Abstract submissions open at midday on 31 August 2026 and close at midday on 4 January 2027."
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.ukkidney.org/event/uk-kidney-week-2027/",
+      "https://www.ukkw.org/",
+      "https://www.ukkw.org/abstracts/",
+      "https://www.ukkw.org/abstracts/submit-an-abstract/",
+      "https://www.ukkw.org/abstracts/abstract-guidelines/",
+      "https://www.ukkw.org/abstracts/uploading-your-abstract/"
+     ],
+     "seconds": 15.8
     }
    }
   ],
@@ -671,7 +721,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.3,
+  "seconds": 8.9,
   "refused": null,
   "events": [
    {
