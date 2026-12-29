@@ -1,8 +1,62 @@
 {
+"https://anaesthetists.org/CPD-and-events": {
+"at": "2026-12-29T19:04:24Z",
+"file": "a3d93c2bf184",
+"final": "https://anaesthetists.org/CPD-and-events",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Book-an-event": {
+"at": "2026-12-29T19:04:32Z",
+"file": "56dc90e17d72",
+"final": "https://anaesthetists.org/CPD-and-events/Book-an-event",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Book-an-event/About-our-events": {
+"at": "2026-12-29T19:05:10Z",
+"file": "2e751e1c7a7f",
+"final": "https://anaesthetists.org/CPD-and-events/Book-an-event/About-our-events",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Conferences": {
+"at": "2026-12-29T19:04:37Z",
+"file": "20bc61592b50",
+"final": "https://anaesthetists.org/CPD-and-events/Conferences",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Educational-events": {
+"at": "2026-12-29T19:04:43Z",
+"file": "e5b99550438b",
+"final": "https://anaesthetists.org/CPD-and-events/Educational-events",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Educational-events/Future-leaders-in-anaesthesia": {
+"at": "2026-12-29T19:05:00Z",
+"file": "bf31a53cea68",
+"final": "https://anaesthetists.org/CPD-and-events/Educational-events/Future-leaders-in-anaesthesia",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Educational-events/Guidelines-Educational-Series": {
+"at": "2026-12-29T19:05:05Z",
+"file": "68840e80dcc9",
+"final": "https://anaesthetists.org/CPD-and-events/Educational-events/Guidelines-Educational-Series",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Educational-events/Webinars": {
+"at": "2026-12-29T19:04:48Z",
+"file": "241f660e0e8b",
+"final": "https://anaesthetists.org/CPD-and-events/Educational-events/Webinars",
+"status": 200
+},
 "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065": {
 "at": "2026-12-29T19:01:58Z",
 "file": "8683dee195e5",
 "final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+"status": 200
+},
+"https://anaesthetists.org/Home/Education-events/Seminars-Core-Topics": {
+"at": "2026-12-29T19:04:54Z",
+"file": "fcb2c47a3533",
+"final": "https://anaesthetists.org/Home/Education-events/Seminars-Core-Topics",
 "status": 200
 },
 "https://anaesthetists.org/Home/Terms-and-conditions": {
