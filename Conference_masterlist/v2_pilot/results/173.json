@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 97.8,
+  "seconds": 85.0,
   "refused": null,
   "events": [
    {
@@ -80,7 +80,7 @@
       "https://www.bgs.org.uk/confirm-career-stage?event_id=544",
       "https://www.drupology.co.uk"
      ],
-     "seconds": 9.9
+     "seconds": 9.3
     }
    },
    {
@@ -133,7 +133,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=542"
      ],
-     "seconds": 9.9
+     "seconds": 9.4
     }
    },
    {
@@ -313,7 +313,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=539"
      ],
-     "seconds": 9.2
+     "seconds": 8.6
     }
    },
    {
@@ -493,7 +493,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=530"
      ],
-     "seconds": 8.4
+     "seconds": 8.8
     }
    },
    {
@@ -583,7 +583,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=540"
      ],
-     "seconds": 8.8
+     "seconds": 8.6
     }
    },
    {
@@ -673,7 +673,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=545"
      ],
-     "seconds": 9.0
+     "seconds": 8.4
     }
    },
    {
@@ -763,7 +763,7 @@
       "https://www.bgs.org.uk/abstracts",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=538"
      ],
-     "seconds": 8.7
+     "seconds": 9.3
     }
    },
    {
@@ -845,7 +845,7 @@
       "https://www.bgs.org.uk/27Falls",
       "https://www.bgs.org.uk/abstracts"
      ],
-     "seconds": 4.5
+     "seconds": 3.7
     }
    },
    {
@@ -972,7 +972,7 @@
       "https://www.bgs.org.uk/27Autumn",
       "https://www.bgs.org.uk/confirm-career-stage?event_id=541"
      ],
-     "seconds": 9.3
+     "seconds": 8.4
     }
    }
   ],
