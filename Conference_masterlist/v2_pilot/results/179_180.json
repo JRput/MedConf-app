@@ -9,38 +9,61 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 227.5,
+  "seconds": 196.4,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "5 event(s) on the site were not read: Your place at the largest international scientific congress on pain in 2027 (https://europeanpainfederation.eu/efic2027/); Accommodation | 7 April 2027 | Hotel booking through the Glasgow Convention Bureau closes (https://europeanpainfederation.eu/efic2027/); Pre-congress | 20 April 2027 | British Pain Society 60th anniversary one-day meeting, Crowne Plaza, Glasgow (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the largest "
-   }
-  ]
+  "self_check": []
  },
  "180": {
   "society": "EBMT",
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 8,
-   "conferences_inserted": 0,
+   "conferences_found": 9,
+   "conferences_inserted": 1,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 52.5,
+  "seconds": 49.9,
   "refused": null,
-  "events": [],
-  "removed_or_refused": [],
-  "self_check": [
+  "events": [
    {
-    "event": null,
-    "field": null,
-    "detail": "2 event(s) on the site were not read: 54th Annual Meeting of the EBMT | Date: 9-12 April 2028 | City: to be announced (https://www.ebmt.org/annual-meeting-educational-events); Gothenburg, Sweden | 12–15 June 2027 (https://www.ebmt.org/events/related-events)"
+    "conference_name": "54th Annual Meeting of the EBMT",
+    "start_date": "2028-04-09",
+    "end_date": "2028-04-12",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/annual-meeting-educational-events#2028",
+    "booking_url": "https://www.ebmt.org/annual-meeting-educational-events#2028",
+    "organiser_url": "https://www.ebmt.org/annual-meeting-educational-events#2028",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ebmt.org/annual-meeting-educational-events",
+      "https://www.ebmt.org/registry/ebmt-data-submission",
+      "https://www.ebmt.org/annual-meeting-2027"
+     ],
+     "seconds": 6.4
+    }
    }
-  ]
+  ],
+  "removed_or_refused": [],
+  "self_check": []
  }
 }
