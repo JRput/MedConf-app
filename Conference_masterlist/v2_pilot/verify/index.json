@@ -1148,6 +1148,17 @@ false
 ],
 "status": 404
 },
+"https://bahno.org.uk/news_and_events/events/date/2027/": {
+"at": "2026-12-29T22:18:04Z",
+"file": "a53ec88afacd",
+"final": "https://bahno.org.uk/news_and_events/events/date/2027/",
+"plain": [
+200,
+86095,
+false
+],
+"status": 200
+},
 "https://bahno.org.uk/robots.txt": {
 "at": "2026-12-29T22:06:48Z",
 "file": "e5046a74efea",
@@ -2647,6 +2658,17 @@ false
 "plain": [
 200,
 126800,
+false
+],
+"status": 200
+},
+"https://pccsuk.org/events/1051/nhse_heart_failure_coding_getting_it_right": {
+"at": "2026-12-29T22:18:03Z",
+"file": "663f07606fa5",
+"final": "https://pccsuk.org/events/1051/nhse_heart_failure_coding_getting_it_right",
+"plain": [
+200,
+150771,
 false
 ],
 "status": 200
@@ -4501,6 +4523,17 @@ false
 ],
 "status": 404
 },
+"https://www.baoms.org.uk/education/events_and_courses/date/2027/": {
+"at": "2026-12-29T22:18:03Z",
+"file": "a34ddc532ea1",
+"final": "https://www.baoms.org.uk/education/events_and_courses/date/2027/",
+"plain": [
+200,
+122970,
+false
+],
+"status": 200
+},
 "https://www.baoms.org.uk/robots.txt": {
 "at": "2026-12-29T22:06:47Z",
 "file": "dd9bfb04302a",
@@ -4633,6 +4666,17 @@ false
 ],
 "status": 200
 },
+"https://www.bashh.org/professionals/bashh_annual_conference.aspx": {
+"at": "2026-12-29T22:18:10Z",
+"file": "93525fc78692",
+"final": "https://www.bashh.org/professionals/bashh_annual_conference.aspx",
+"plain": [
+404,
+65431,
+false
+],
+"status": 404
+},
 "https://www.bashh.org/professionals/events/": {
 "at": "2026-12-29T22:06:41Z",
 "file": "a47eec579dc2",
@@ -4644,6 +4688,215 @@ false
 ],
 "status": 200
 },
+"https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027": {
+"at": "2026-12-29T22:18:16Z",
+"file": "fea3c9905afa",
+"final": "https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027",
+"plain": [
+200,
+91085,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27": {
+"at": "2026-12-29T22:18:23Z",
+"file": "0d593e679116",
+"final": "https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27",
+"plain": [
+200,
+76190,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency": {
+"at": "2026-12-29T22:18:29Z",
+"file": "04f05aaf3973",
+"final": "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency",
+"plain": [
+200,
+87312,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27": {
+"at": "2026-12-29T22:18:35Z",
+"file": "e3666ea6cce6",
+"final": "https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27",
+"plain": [
+200,
+76190,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/269/two_day_safeguarding_supervision_course_march_2027": {
+"at": "2026-12-29T22:18:41Z",
+"file": "a4f1575d810a",
+"final": "https://www.bashh.org/professionals/events/269/two_day_safeguarding_supervision_course_march_2027",
+"plain": [
+200,
+88061,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/271/dermatology_plus_course_2027": {
+"at": "2026-12-29T22:18:47Z",
+"file": "bb9bad296342",
+"final": "https://www.bashh.org/professionals/events/271/dermatology_plus_course_2027",
+"plain": [
+200,
+82912,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/273/bashh_scientific_meeting_and_agm_january_2027": {
+"at": "2026-12-29T22:18:53Z",
+"file": "a1d6828803ef",
+"final": "https://www.bashh.org/professionals/events/273/bashh_scientific_meeting_and_agm_january_2027",
+"plain": [
+200,
+83454,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027": {
+"at": "2026-12-29T22:18:59Z",
+"file": "e86f04d1df5b",
+"final": "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027",
+"plain": [
+200,
+80522,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians": {
+"at": "2026-12-29T22:19:05Z",
+"file": "51c1935b9a52",
+"final": "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians",
+"plain": [
+200,
+85840,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/277/dip_hiv_revision_course": {
+"at": "2026-12-29T22:19:12Z",
+"file": "a8a9c8bce011",
+"final": "https://www.bashh.org/professionals/events/277/dip_hiv_revision_course",
+"plain": [
+200,
+81101,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/279/sti_foundation_competencies_trainer_training_may_2027": {
+"at": "2026-12-29T22:19:18Z",
+"file": "a6006faf7094",
+"final": "https://www.bashh.org/professionals/events/279/sti_foundation_competencies_trainer_training_may_2027",
+"plain": [
+200,
+77431,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/280/sti_foundation_competencies_trainer_training_november_2027": {
+"at": "2026-12-29T22:19:24Z",
+"file": "17b8e8dd22ac",
+"final": "https://www.bashh.org/professionals/events/280/sti_foundation_competencies_trainer_training_november_2027",
+"plain": [
+200,
+77540,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/289/sti_foundation_competencies_trainer_training_february_2027": {
+"at": "2026-12-29T22:19:30Z",
+"file": "4ea5e0d767d3",
+"final": "https://www.bashh.org/professionals/events/289/sti_foundation_competencies_trainer_training_february_2027",
+"plain": [
+200,
+77539,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/291/bashh_dip_gum_dip_hiv_theory_course_modules_3_4_5": {
+"at": "2026-12-29T22:19:36Z",
+"file": "afa152fa2489",
+"final": "https://www.bashh.org/professionals/events/291/bashh_dip_gum_dip_hiv_theory_course_modules_3_4_5",
+"plain": [
+200,
+94802,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/292/bashh_dip_gum_osce_course_brighton": {
+"at": "2026-12-29T22:19:42Z",
+"file": "8e81b280c198",
+"final": "https://www.bashh.org/professionals/events/292/bashh_dip_gum_osce_course_brighton",
+"plain": [
+200,
+86188,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/293/bashh_dip_gum_osce_course_glasgow": {
+"at": "2026-12-29T22:19:48Z",
+"file": "ce944d466633",
+"final": "https://www.bashh.org/professionals/events/293/bashh_dip_gum_osce_course_glasgow",
+"plain": [
+200,
+86220,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/294/bashh_dip_gum_dip_hiv_theory_course_modules_1_2": {
+"at": "2026-12-29T22:19:55Z",
+"file": "fe9d7931414f",
+"final": "https://www.bashh.org/professionals/events/294/bashh_dip_gum_dip_hiv_theory_course_modules_1_2",
+"plain": [
+200,
+91268,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/295/joint_bashh_cosrh_conference_2027": {
+"at": "2026-12-29T22:20:01Z",
+"file": "59ff25dbca20",
+"final": "https://www.bashh.org/professionals/events/295/joint_bashh_cosrh_conference_2027",
+"plain": [
+200,
+77131,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow": {
+"at": "2026-12-29T22:20:07Z",
+"file": "504b45c6ddb0",
+"final": "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+"plain": [
+200,
+79618,
+false
+],
+"status": 200
+},
 "https://www.bashh.org/professionals/events/calendar/date/2027/": {
 "at": "2026-12-29T22:14:14Z",
 "file": "14e210d2f08b",
@@ -4651,6 +4904,17 @@ false
 "plain": [
 200,
 109256,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/calendar/date/2028/": {
+"at": "2026-12-29T22:18:04Z",
+"file": "3997e0ee77cd",
+"final": "https://www.bashh.org/professionals/events/calendar/date/2028/",
+"plain": [
+200,
+86424,
 false
 ],
 "status": 200
@@ -4706,6 +4970,28 @@ false
 "plain": [
 200,
 75695,
+false
+],
+"status": 200
+},
+"https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec": {
+"at": "2026-12-29T22:18:04Z",
+"file": "58bf659350c5",
+"final": "https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec",
+"plain": [
+200,
+68844,
+false
+],
+"status": 200
+},
+"https://www.baso.org.uk/events/29/asit_annual_conference_2027": {
+"at": "2026-12-29T22:18:10Z",
+"file": "a275fc6cb45e",
+"final": "https://www.baso.org.uk/events/29/asit_annual_conference_2027",
+"plain": [
+200,
+67152,
 false
 ],
 "status": 200
