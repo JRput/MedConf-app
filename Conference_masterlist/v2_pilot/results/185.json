@@ -1,0 +1,203 @@
+{
+ "185": {
+  "society": "PROS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PROS 2027 Education Day",
+    "start_date": "2027-06-16",
+    "end_date": "2027-06-16",
+    "venue_name": "The Christie Institute for Cancer Education",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Clinical Oncology",
+    "organiser_name": "Paediatric Radiation Oncology Society",
+    "source_url": "https://www.pros2027.org/#education-day",
+    "booking_url": "https://www.pros2027.org/#education-day",
+    "organiser_url": "https://www.pros2027.org/blank-1",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "PROS member",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non-Member · Delegate (Clinician)",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Non-Member · Nurses, Allied Health and other Professionals, Resident, Trainee, Student",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "PROS 2027 Congress",
+    "start_date": "2027-06-17",
+    "end_date": "2027-06-19",
+    "venue_name": "Bridgewater Hall",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Oncology",
+    "organiser_name": "Paediatric Radiation Oncology Society",
+    "source_url": "https://www.pros2027.org/#congress",
+    "booking_url": "https://www.pros2027.org/#congress",
+    "organiser_url": "https://www.pros2027.org/blank-1",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      800.0,
+      "Member · High Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      700.0,
+      "Member · Upper Middle Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Member · Low/Middle Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      1050.0,
+      "Non-Member · Delegate (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      525.0,
+      "Non-Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      350.0,
+      "Patients/Foundations · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      600.0,
+      "Member · High Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      550.0,
+      "Member · Upper Middle Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      300.0,
+      "Member · Low/Middle Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      300.0,
+      "Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      900.0,
+      "Non-Member · Delegate (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      450.0,
+      "Non-Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Patients/Foundations · Early bird",
+      "2027-02-15"
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-15",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Submission deadline: 15 January 2027 (23:59 GMT)",
+     "line_url": "https://www.pros2027.org/blank-5",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-12-01",
+       "opens",
+       true,
+       "",
+       "We welcome abstract submissions. Details of the submission process will be available in December 2026. | Submission opens: 1 December 2026"
+      ],
+      [
+       "2027-01-15",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: 15 January 2027 (23:59 GMT)"
+      ],
+      [
+       "2027-02-26",
+       "registration",
+       true,
+       "",
+       "First authors of accepted abstracts must register by 26 February 2027 and be available to present during the congress."
+      ]
+     ],
+     "pages": [
+      "https://www.pros2027.org/",
+      "https://www.pros2027.org/blank-5",
+      "https://app.oxfordabstracts.com/auth/?redirect=%2Fstages%2F83200%2Fsubmitter",
+      "https://app.oxfordabstracts.com/auth/sign-up",
+      "https://www.pros2027.org/blank-1"
+     ],
+     "seconds": 30.5
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
