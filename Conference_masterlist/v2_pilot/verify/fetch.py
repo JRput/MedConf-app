@@ -30,9 +30,17 @@ async def site(b, urls):
             await asyncio.to_thread(robots_gate.pace, u)
             c = await b.new_context(viewport={"width": 1300, "height": 1000}); p = await c.new_page()
             r = await p.goto(u.split("||")[0], timeout=40000, wait_until="domcontentloaded"); await p.wait_for_timeout(4500)
-            for t in u.split("||")[1:]: await p.get_by_text(t.replace("+", " ")).first.click(timeout=9000); await p.wait_for_timeout(4500)   # "address||View+Details"
+            marks = [t for t in u.split("||")[1:] if t.startswith("@")]          # @scroll: to the bottom, embedded frames kept; @raw: scripts kept
+            if "@scroll" in marks:
+                for _ in range(14): await p.mouse.wheel(0, 700); await p.wait_for_timeout(500)
+                await p.wait_for_timeout(3000)
+            for t in [t for t in u.split("||")[1:] if not t.startswith("@")]: await p.get_by_text(t.replace("+", " ")).first.click(timeout=9000); await p.wait_for_timeout(4500)   # "address||View+Details"
             n = hashlib.md5(u.encode()).hexdigest()[:12]
-            with gzip.GzipFile(os.path.join(out, n + ".gz"), "wb", mtime=0) as f: f.write(slim(await p.content()).encode())
+            with gzip.GzipFile(os.path.join(out, n + ".gz"), "wb", mtime=0) as f: 
+                h = await p.content()
+                if "@scroll" in marks:
+                    for fr in p.frames[1:]: h += f"\n<!--FRAME {fr.url}-->\n" + await fr.content()
+                f.write((h if "@raw" in marks else slim(h)).encode())
             with gzip.GzipFile(os.path.join(out, n + ".txt.gz"), "wb", mtime=0) as f: f.write((await p.inner_text("body")).encode())
             index[u] = {"status": r.status if r else None, "final": p.url, "file": n, "at": time.strftime("%FT%TZ", time.gmtime())}; await c.close()
             if "||" not in u:                                    # what the scraper's ordinary request gets: no scripts run
