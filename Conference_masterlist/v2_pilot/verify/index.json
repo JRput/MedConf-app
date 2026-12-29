@@ -1,4 +1,22 @@
 {
+"https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065": {
+"at": "2026-12-29T19:01:58Z",
+"file": "8683dee195e5",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+"status": 200
+},
+"https://anaesthetists.org/Home/Terms-and-conditions": {
+"at": "2026-12-29T19:02:03Z",
+"file": "8e57854e0cfa",
+"final": "https://anaesthetists.org/Membership/Membership-information/Categories-and-rates/Terms-and-conditions",
+"status": 200
+},
+"https://anaesthetists.org/robots.txt": {
+"at": "2026-12-29T19:01:51Z",
+"file": "53103c0e5e2c",
+"final": "https://anaesthetists.org/robots.txt",
+"status": 200
+},
 "https://idslondonbooking.co.uk/bostaa-event-registration/": {
 "at": "2026-12-29T18:53:17Z",
 "file": "dbdd9107faf1",
@@ -34,6 +52,17 @@ false
 ],
 "status": 403
 },
+"https://naccs.org.uk/event/": {
+"at": "2026-12-29T19:01:51Z",
+"file": "3d8b18a37960",
+"final": "https://naccs.org.uk/event/",
+"plain": [
+403,
+5366,
+true
+],
+"status": 403
+},
 "https://naccs.org.uk/event/naccs-annual-scientific-meeting-2027/": {
 "at": "2026-12-29T18:59:25Z",
 "file": "e7758c75ea6d",
@@ -53,6 +82,39 @@ false
 200,
 131710,
 false
+],
+"status": 403
+},
+"https://naccs.org.uk/privacy-policy/": {
+"at": "2026-12-29T19:02:01Z",
+"file": "31d870a13c0d",
+"final": "https://naccs.org.uk/privacy-policy/",
+"plain": [
+403,
+5406,
+true
+],
+"status": 403
+},
+"https://naccs.org.uk/robots.txt": {
+"at": "2026-12-29T19:01:56Z",
+"file": "121ed87c8aa9",
+"final": "https://naccs.org.uk/robots.txt",
+"plain": [
+403,
+5379,
+true
+],
+"status": 403
+},
+"https://naccs.org.uk/terms-and-conditions/": {
+"at": "2026-12-29T19:02:06Z",
+"file": "bb3c3f752f4e",
+"final": "https://naccs.org.uk/terms-and-conditions/",
+"plain": [
+403,
+5431,
+true
 ],
 "status": 403
 },
@@ -103,6 +165,17 @@ false
 ],
 "status": 403
 },
+"https://www.pedsig.co.uk/events/pedsig-winter-meeting-2027": {
+"at": "2026-12-29T19:01:56Z",
+"file": "7df267fa9202",
+"final": "https://www.pedsig.co.uk/events/pedsig-winter-meeting-2027",
+"plain": [
+200,
+15190,
+false
+],
+"status": 403
+},
 "https://www.pedsig.co.uk/pages/32-events": {
 "at": "2026-12-29T18:59:26Z",
 "file": "97215e986fce",
@@ -113,6 +186,12 @@ false
 false
 ],
 "status": 403
+},
+"https://www.pedsig.co.uk/robots.txt": {
+"at": "2026-12-29T19:01:51Z",
+"file": "c8893655066d",
+"final": "https://www.pedsig.co.uk/robots.txt",
+"status": 200
 },
 "https://www.pmha-uk.org/_files/ugd/6b319e_90a140a23cc04d14871cf818a5a325f2.pdf": {
 "status": "Error",
