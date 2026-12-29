@@ -140,6 +140,8 @@ class LightMediaReader(SocietyReader):
         if self.ONLINE.search(shell["at"]):
             out["event_format"] = "online"
             return
+        if not shell["at"]:
+            return                                               # a meeting two years ahead: the place is not said yet
         name, address, town = spot(shell["at"])
         place(out, name, town, _UK)
         out["venue_address"] = address
