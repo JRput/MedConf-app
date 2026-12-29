@@ -2591,6 +2591,39 @@ false
 ],
 "status": 200
 },
+"https://www.esnr.org/all_events/7048": {
+"at": "2026-12-29T21:16:54Z",
+"file": "1d6c2aafcbef",
+"final": "https://www.esnr.org/all_events/7048#European_Course_in_Pediatric_Neuroradiology,_13th_Cycle_Module_2&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7055": {
+"at": "2026-12-29T21:16:59Z",
+"file": "494cd7c25faf",
+"final": "https://www.esnr.org/all_events/7055#European_Course_in_Spine_Radiology_4th_Cycle_Module_1&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7059": {
+"at": "2026-12-29T21:17:04Z",
+"file": "739dbcfa1eba",
+"final": "https://www.esnr.org/all_events/7059#European_Course_in_Interventional_Neuroradiology,_4th_Cycle_Module_3_on_Cerebral_and_Head_&_Neck_Vascular_Anatomy_and_Embryology&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
 "https://www.esnr.org/all_events/7062": {
 "at": "2026-12-29T21:08:12Z",
 "file": "9961c7b12305",
@@ -2617,6 +2650,39 @@ false
 "at": "2026-12-29T21:04:44Z",
 "file": "4eea9a5cc1b3",
 "final": "https://www.esnr.org/all_events/7073#50th_ESNR_Annual_Meeting_&_SENR_LV_Reunion&",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7076": {
+"at": "2026-12-29T21:17:09Z",
+"file": "3ecd791f1809",
+"final": "https://www.esnr.org/all_events/7076#European_Course_in_Neuroradiology,_Diagnostic_and_Interventional,_19th_Cycle,_Module_2:_Tumors&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7079": {
+"at": "2026-12-29T21:17:15Z",
+"file": "a99e7514944a",
+"final": "https://www.esnr.org/all_events/7079#European_Course_in_Head_&_Neck_Neuroradiology,_5th_Cycle_Module_1_&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7081": {
+"at": "2026-12-29T21:17:20Z",
+"file": "8b2a0116d5ca",
+"final": "https://www.esnr.org/all_events/7081#3rd_ESNR_Basic_Neuroradiology_Course&Registration",
 "plain": [
 200,
 200507,
