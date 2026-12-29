@@ -6,7 +6,7 @@ H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(
 for k, v in {"SUPABASE_URL": "https://probe.invalid", "SUPABASE_KEY": "x", "KIMI_API_KEY": "x"}.items(): os.environ.setdefault(k, v)
 import robots_gate
 from playwright.async_api import async_playwright
-index, out = {}, os.path.join(H, "pages"); os.makedirs(out, exist_ok=True)
+index, out = json.load(open(os.path.join(H, "index.json"))) if os.path.exists(os.path.join(H, "index.json")) else {}, os.path.join(H, "pages"); os.makedirs(out, exist_ok=True)
 
 def slim(h): return re.sub(r"(?is)<script\b(?![^>]*json)[^>]*>.*?</script>|<style\b.*?</style>|<svg\b.*?</svg>|data:image/[^\"')]{400,}", "", h)
 
