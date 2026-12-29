@@ -1,14 +1,12 @@
-https://www.britspine.com/registration||@scroll
-https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595||@raw||@scroll
-https://www.tickettailor.com/events/britishheadachesociety/2269576||@raw||@scroll
-https://scts.org/events/487/cardiothoracic_skills_course_cats_2027
-https://scts.org/events/486/nahp_advanced_cardiac_and_thoracic_course
-https://scts.org/events/496/scts_congenital_cardiac_surgery_course
-https://scts.org/events?year=2027||2027
-https://annualmeeting.amssm.org/attend-registration-info.php
-https://annualmeeting.amssm.org/abstracts-case.php
-https://aagponline.org/wp-content/uploads/2026/11/AAGP-Terms-of-Use-2026.docx
-https://www.ssih.org/events
-https://www.rcsi.com/dublin/news-and-events/events/event/2027/charter-meeting
-https://aagponline.org/wp-content/uploads/2026/11/AAGP-Terms-of-Use-2026.docx
-https://bash.org.uk/wp-content/uploads/2026/10/BASH-Feb-Programme-Final-13.10.26-V3.docx
+https://scts.org/events/calendar/date/2027/?year=2027
+https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium
+https://scts.org/events/489/edinburgh_aortic_summit_2027
+https://scts.org/events/497/scts_intuitive_training_pathway
+https://scts.org/events/448/scts_annual_meeting_2027
+https://www.tickettailor.com/events/britishheadachesociety/2269576
+https://www-britspine-com.filesusr.com/html/dd7c8a_472d2240d7bb6eea85623021a950e6a0.html
+https://www.britspine.com/masterclasses
+https://aahpm.org/events/category/course
+https://ipna2027.org/16th_iwdn/
+https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595||Get tickets||@scroll
+https://www-britspine-com.filesusr.com/robots.txt
