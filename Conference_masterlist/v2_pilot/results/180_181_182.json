@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 49.7,
+  "seconds": 43.9,
   "refused": null,
   "events": [
    {
@@ -55,7 +55,13 @@
        "",
        "Abstract submissions have closed on 5 October 2026."
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-myeloid-malignancies-meeting",
+      "https://eu.eventscloud.com/ereg/inactive.php?eventid=200302011",
+      "https://eu.eventscloud.com/ereg/index.php?eventid=200302756&"
+     ],
+     "seconds": 27.9
     }
    },
    {
@@ -302,7 +308,14 @@
        "",
        "Applicants will be notified of their travel grant status by 1 December 2026 together with the abstract notification letter."
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.ebmt.org/events/eha-ebmt-9th-european-car-t-cell-meeting",
+      "https://myeha.ehaweb.org/en-US/login?ec=302&startURL=%2Fevent-registration%2F%3FeventId%3DEV-2d9baa6c8de0499f9fc254eb84a8c872",
+      "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1",
+      "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1&Form_Id=&Language_Code="
+     ],
+     "seconds": 37.3
     }
    },
    {
@@ -744,7 +757,17 @@
        "",
        "Abstracts Collection 10 Jul 2026"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.ebmt.org/annual-meeting-2027",
+      "https://www.ebmt.org/annual-meeting/abstracts",
+      "https://www.ebmt.org/annual-meeting/abstract-submissions",
+      "https://www.nature.com/collections/fbecijehee",
+      "https://www.ebmt.org/annual-meeting/register",
+      "https://www.ebmt.org/annual-meeting/abstract-topics",
+      "https://www.ebmt.org/annual-meeting/abstract-awards"
+     ],
+     "seconds": 11.4
     }
    },
    {
@@ -806,7 +829,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
+      "https://www.ebmt.org/registry/ebmt-data-submission"
+     ],
+     "seconds": 5.0
     }
    },
    {
@@ -836,7 +864,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
+      "https://www.ebmt.org/registry/ebmt-data-submission"
+     ],
+     "seconds": 4.7
     }
    },
    {
@@ -866,7 +899,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
+      "https://www.ebmt.org/registry/ebmt-data-submission"
+     ],
+     "seconds": 4.7
     }
    }
   ],
@@ -882,7 +920,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.6,
+  "seconds": 6.8,
   "refused": null,
   "events": [
    {
@@ -1106,7 +1144,18 @@
        "",
        "The deadline for applications is November 15, 2026, and must occur at the time of Poster Abstract submission."
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses",
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/call-for-poster-abstracts",
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/registration",
+      "https://www.acns.org/forms/featured-case.php",
+      "https://ams.acns.org/event-information?id=a0lPW00000IItwXYAT",
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/program",
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/housing-information",
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/travel-awards--scholarships"
+     ],
+     "seconds": 11.6
     }
    }
   ],
@@ -1122,7 +1171,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.2,
+  "seconds": 6.3,
   "refused": null,
   "events": [
    {
@@ -1385,7 +1434,18 @@
        "",
        "The 2027 Call for Abstract Submissions and Award nominations is now closed (the deadline to submit an abstract or award nomination was December 2, 2026). We do "
       ]
-     ]
+     ],
+     "pages": [
+      "https://meeting.americangeriatrics.org/",
+      "https://meeting.americangeriatrics.org/registration",
+      "https://meeting.americangeriatrics.org/submissions",
+      "https://meeting.americangeriatrics.org/submissions/agsadgap-outstanding-geriatric-medicine-education-coordinator-year-award",
+      "https://meeting.americangeriatrics.org/submissions/arti-hurria-memorial-award-emerging-investigators-internal-medicine-are-focused-care",
+      "https://meeting.americangeriatrics.org/submissions/clinical-student-research-award",
+      "https://meeting.americangeriatrics.org/submissions/clinician-year-award",
+      "https://meeting.americangeriatrics.org/submissions/dennis-w-jahnigen-memorial-award"
+     ],
+     "seconds": 8.6
     }
    }
   ],
