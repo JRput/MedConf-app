@@ -326,6 +326,7 @@ class APSAExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "APSA", "Paediatric Surgery", "American Pediatric Surgical Association", "USD"
     ROOT = "https://apsapedsurg.org"
     LISTING_URL = ROOT + "/continuing-education/events/annual-meeting/"
+    LATER_URL = ROOT + "/continuing-education/events/future-meetings/"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)
@@ -333,15 +334,36 @@ class APSAExtractor(SocietyReader):
             start, end = span(lines[i + 1])
             if ln == "APSA Annual Meeting" and start:
                 city = re.search(r"Join us in (?:sunny )?([A-Z][\w. ]+?)[!.]", lines[i + 2])
-                return [{"title": f"APSA Annual Meeting {start[:4]}", "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}",
+                return self.later(start[:4]) + [{"title": f"APSA Annual Meeting {start[:4]}", "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}",
                          "start_date": start, "end_date": end, "city": city[1] if city else "", "venue": lines[i + 3] if city and city[1] in lines[i + 3] else ""}]
         return None
+
+    def later(self, this_year: str) -> List[Dict[str, Any]]:
+        """The meetings after the next one: name and year / days / hotel / town, on a page of their own."""
+        lines, out = page_lines(self.get(self.LATER_URL)), []
+        for i, ln in enumerate(lines[:-3]):
+            m = re.fullmatch(r"APSA (20\d\d) Annual Meeting", ln)
+            start, end = span(f"{lines[i + 1]}, {m[1]}") if m else (None, None)
+            town = re.fullmatch(r"([A-Z][\w. ]+?), [\w. ]+ USA", lines[i + 3])
+            if start and town and m[1] > this_year:
+                out.append({"title": f"APSA Annual Meeting {m[1]}", "booking_url": self.LATER_URL, "source_url": f"{self.LISTING_URL}#{m[1]}",
+                            "start_date": start, "end_date": end, "city": town[1], "venue": lines[i + 2]})
+        return out
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The meeting page and its abstract pages speak of the next meeting only."""
+        year, shown = str(event.get("start_date"))[:4], re.search(r"(20\d\d) (?:APSA )?(?:Annual Meeting|Abstract)|Annual Meeting[^.]{0,60}(20\d\d)", plain(html))
+        return "" if shown and year not in shown.groups() else html
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         year = shell["start_date"][:4]
         out["organiser_name"] = self.ORGANISER
         place(out, shell["venue"], shell["city"], "United States")
         out["description"] = f"The {year} annual meeting of the {self.ORGANISER}" + (f", at the {shell['venue']}." if shell["venue"] else ".")
+        if url == self.LATER_URL:
+            out["organiser_url"] = url
+            return None
         fees_url = self.ROOT + "/registration/"
         out["organiser_url"] = fees_url
         page = self.get(fees_url)
@@ -570,7 +592,7 @@ class ANZSPEDExtractor(SocietyReader):
                 out["venue_name"] = venue[1]
             if re.search(r"(?i)\bhybrid\b", shell["about"]):
                 out["event_format"] = "hybrid"
-        site = re.search(r'(?is)<a\b[^>]*href="(https?://(?!anzsped)[^"]+)"[^>]*>\s*CLICK HERE\s*</a>\s*to go to conference website', html)
+        site = re.search(r'(?is)<a\b[^>]*href="(https?://(?!anzsped)[^"]+)"[^>]*>\s*CLICK HERE\s*(?:</a>\s*)?to go to conference (?:web)?site\b', html)
         if site:
             out["organiser_url"] = site[1]
         if len(shell["about"]) > 60 and not shell["about"].startswith("TOPIC"):
@@ -608,7 +630,7 @@ class EVRSExtractor(SocietyReader):
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER
         if not shell["meeting"]:
-            out["event_format"] = "online"
+            out["event_format"], out["event_type"] = "online", "workshop"           # the calendar's Webinar category
             return None
         info = page_lines(self.get(self.MEETING + "/information/"))
         at = info.index("Meeting venue") if "Meeting venue" in info else None

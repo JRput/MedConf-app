@@ -33,7 +33,7 @@ async def site(b, urls):
                 index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
                 if code == 200 and not index[u]["plain"][2]:
                     with gzip.GzipFile(os.path.join(out, n + ".plain.gz"), "wb", mtime=0) as f: f.write(slim(body).encode())
-        except Exception as e: index[u] = {"status": type(e).__name__, "why": str(e)[:160]}
+        except Exception as e: index[u] = {"status": type(e).__name__, "why": str(e)[:160]}; code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u.split("||")[0], dict(http_fetch.DEFAULT_HEADERS), 30); index[u]["plain"] = [code, len(body or ""), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body or ""))[:3000]]
         print(index[u].get("status"), u, flush=True)
 
 async def main():

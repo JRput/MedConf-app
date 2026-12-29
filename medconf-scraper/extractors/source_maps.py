@@ -71,7 +71,7 @@ MAPS = {
     192: dict(events="home page cards", outside_list="online lectures: same page, 'Upcoming courses'", dates="card",
               venue="card and congress page", prices="congress page, 'Registration fee is'; none for courses: behind the log-in", abstracts="congress page, Abstract Submission",
               full="congress page", cpd="congress page (no number given)"),
-    193: dict(events="/annual-meeting", outside_list="none: one meeting a year", dates="meeting page", venue="meeting page", prices="/registration, table headed with the year",
+    193: dict(events="/annual-meeting", outside_list="/events/future-meetings: the years after the next meeting", dates="meeting page", venue="meeting page", prices="/registration, table headed with the year",
               abstracts="/annual-meeting/abstract-submission", full="/registration", cpd="annual meeting CME page (last year's until spring)"),
     194: dict(events="events page rows labelled CFAS Events, plus UK and Irish rows", outside_list="webinars: members only, left out", dates="row", venue="event page, Event Location",
               prices="none: registration opens in May", abstracts="event page", full="event page", cpd="event page"),
@@ -84,6 +84,6 @@ MAPS = {
     198: dict(events="full calendar, /events/list/ (the home page shows only some)", outside_list="annual meeting: a site of its own; picture competition left out", dates="calendar row", venue="meeting site, /information",
               prices="meeting site, /registration, once 'fees will be published soon' is gone", abstracts="meeting site, /abstracts", full="meeting site, /registration",
               cpd="meeting site, /information (applied for)"),
-    199: dict(events="conference home page", outside_list="none: one conference a year", dates="home page line", venue="none: town only until May", prices="/registration, from May 2027",
+    199: dict(events="conference home page", outside_list="Program Administrators Conference the day before: for office staff, left out", dates="home page line", venue="none: town only until May", prices="/registration, from May 2027",
               abstracts="/program/call-for-abstracts", full="/registration", cpd="/registration"),
 }
