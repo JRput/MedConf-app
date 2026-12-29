@@ -63,6 +63,17 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://2027.aagponline.org/\nCall log:\n  - navigating to \"https://2027.aagponline.org/\", waiting until \"domcontentloade"
 },
+"https://aagp.societyconference.com/v2/": {
+"at": "2026-12-29T21:39:09Z",
+"file": "f8ec4d3d78dd",
+"final": "https://aagp.societyconference.com/v2/",
+"plain": [
+200,
+877,
+false
+],
+"status": 200
+},
 "https://aagponline.org/": {
 "at": "2026-12-29T21:35:12Z",
 "file": "397013e7f861",
@@ -70,6 +81,17 @@ false
 "plain": [
 200,
 117909,
+false
+],
+"status": 200
+},
+"https://aagponline.org/education-events/": {
+"at": "2026-12-29T21:39:23Z",
+"file": "0b146332a8d6",
+"final": "https://aagponline.org/education-events/",
+"plain": [
+200,
+392656,
 false
 ],
 "status": 200
@@ -96,6 +118,16 @@ false
 ],
 "status": 200
 },
+"https://aagponline.org/wp-content/uploads/2026/11/AAGP-Terms-of-Use-2026.docx": {
+"file": "a19689be8690",
+"plain": [
+200,
+41078,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aagponline.org/wp-content/uploads/2026/11/AAGP-Terms-of-Use-2026.docx\", waiting until \"domc"
+},
 "https://aahpm.org/": {
 "at": "2026-12-29T21:35:04Z",
 "file": "641c372c574f",
@@ -103,6 +135,17 @@ false
 "plain": [
 200,
 268922,
+false
+],
+"status": 200
+},
+"https://aahpm.org/about-aahpm/terms-of-use/": {
+"at": "2026-12-29T21:39:09Z",
+"file": "fb22b1b84445",
+"final": "https://aahpm.org/about-aahpm/terms-of-use/",
+"plain": [
+200,
+217829,
 false
 ],
 "status": 200
@@ -118,6 +161,17 @@ false
 ],
 "status": 404
 },
+"https://aahpm.org/calendar": {
+"at": "2026-12-29T21:39:37Z",
+"file": "3a6c4bb7610e",
+"final": "https://aahpm.org/calendar/",
+"plain": [
+200,
+331035,
+false
+],
+"status": 200
+},
 "https://aahpm.org/education-events-calendar/2026-annual-assembly-of-hospice-and-palliative-medicine/": {
 "at": "2026-12-29T21:35:15Z",
 "file": "4dd585cd300d",
@@ -125,6 +179,50 @@ false
 "plain": [
 200,
 264593,
+false
+],
+"status": 200
+},
+"https://aahpm.org/education-events/annual-assembly/about-assembly/": {
+"at": "2026-12-29T21:39:24Z",
+"file": "8b19d9e1913f",
+"final": "https://aahpm.org/education-events/annual-assembly/about-assembly/",
+"plain": [
+200,
+226754,
+false
+],
+"status": 200
+},
+"https://aahpm.org/education-events/annual-assembly/reg-info/": {
+"at": "2026-12-29T21:39:17Z",
+"file": "704e9da4f8be",
+"final": "https://aahpm.org/education-events/annual-assembly/reg-info/",
+"plain": [
+200,
+288442,
+false
+],
+"status": 200
+},
+"https://aahpm.org/education-events/live-events/": {
+"at": "2026-12-29T21:39:31Z",
+"file": "ff5ac30de55a",
+"final": "https://aahpm.org/education-events/live-events/",
+"plain": [
+200,
+239654,
+false
+],
+"status": 200
+},
+"https://aahpm.org/education-events/live-events/state-of-the-science-meeting/": {
+"at": "2026-12-29T21:39:42Z",
+"file": "904de3636423",
+"final": "https://aahpm.org/education-events/live-events/state-of-the-science-meeting/",
+"plain": [
+200,
+242146,
 false
 ],
 "status": 200
@@ -221,6 +319,50 @@ false
 ],
 "status": 200
 },
+"https://annualmeeting.aaaai.org/attendee/discovery-program": {
+"at": "2026-12-29T21:39:32Z",
+"file": "69f910f6db05",
+"final": "https://annualmeeting.aaaai.org/attendee/discovery-program",
+"plain": [
+200,
+25593,
+false
+],
+"status": 200
+},
+"https://annualmeeting.aaaai.org/attendee/future-dates-locations": {
+"at": "2026-12-29T21:39:18Z",
+"file": "95c89888794b",
+"final": "https://annualmeeting.aaaai.org/attendee/future-dates-locations",
+"plain": [
+200,
+20920,
+false
+],
+"status": 200
+},
+"https://annualmeeting.aaaai.org/attendee/general-information": {
+"at": "2026-12-29T21:39:26Z",
+"file": "7f2b9e7dc646",
+"final": "https://annualmeeting.aaaai.org/attendee/general-information",
+"plain": [
+200,
+28005,
+false
+],
+"status": 200
+},
+"https://annualmeeting.aaaai.org/attendee/registration-information": {
+"at": "2026-12-29T21:39:10Z",
+"file": "83576ab09ae9",
+"final": "https://annualmeeting.aaaai.org/attendee/registration-information",
+"plain": [
+200,
+38014,
+false
+],
+"status": 200
+},
 "https://annualmeeting.aaaai.org/registration": {
 "at": "2026-12-29T21:35:14Z",
 "file": "624a2a18a0bb",
@@ -239,6 +381,17 @@ false
 "plain": [
 200,
 33,
+false
+],
+"status": 200
+},
+"https://annualmeeting.acponline.org/": {
+"at": "2026-12-29T21:39:09Z",
+"file": "2d83946a8f0c",
+"final": "https://annualmeeting.acponline.org/",
+"plain": [
+200,
+56034,
 false
 ],
 "status": 200
@@ -742,6 +895,17 @@ false
 ],
 "status": 200
 },
+"https://bash.org.uk/webinars/": {
+"at": "2026-12-29T21:39:16Z",
+"file": "bdae58afa3c0",
+"final": "https://bash.org.uk/webinars/",
+"plain": [
+200,
+474952,
+false
+],
+"status": 200
+},
 "https://bit.ly/BSGAR2027_Registration": {
 "at": "2026-12-29T21:34:59Z",
 "file": "8b6cd2293580",
@@ -961,6 +1125,50 @@ false
 "plain": [
 200,
 1597,
+false
+],
+"status": 200
+},
+"https://epa-congress.org/": {
+"at": "2026-12-29T21:39:25Z",
+"file": "f44fac729cd7",
+"final": "https://epa-congress.org/",
+"plain": [
+200,
+209235,
+false
+],
+"status": 200
+},
+"https://epa-congress.org/abstracts/": {
+"at": "2026-12-29T21:39:43Z",
+"file": "26ec5d3ca549",
+"final": "https://epa-congress.org/abstracts/",
+"plain": [
+404,
+130520,
+false
+],
+"status": 404
+},
+"https://epa-congress.org/registration/": {
+"at": "2026-12-29T21:39:35Z",
+"file": "0d378b226c31",
+"final": "https://epa-congress.org/registration/",
+"plain": [
+200,
+201522,
+false
+],
+"status": 200
+},
+"https://epa-congress.org/robots.txt": {
+"at": "2026-12-29T21:39:09Z",
+"file": "582cb7721457",
+"final": "https://epa-congress.org/robots.txt",
+"plain": [
+200,
+30,
 false
 ],
 "status": 200
@@ -1454,6 +1662,72 @@ false
 "final": "https://icre.royalcollege.ca/robots.txt",
 "status": 404
 },
+"https://imsh2027.org/": {
+"at": "2026-12-29T21:39:09Z",
+"file": "e1cc12ddf021",
+"final": "https://imsh2027.org/",
+"plain": [
+200,
+11358,
+false
+],
+"status": 200
+},
+"https://imsh2027.org/robots.txt": {
+"at": "2026-12-29T21:39:16Z",
+"file": "2eeb9b3cdd83",
+"final": "https://imsh2027.org/robots.txt",
+"plain": [
+200,
+2141,
+false
+],
+"status": 200
+},
+"https://ipna2027.org/": {
+"at": "2026-12-29T21:39:22Z",
+"file": "b2cf2a1658af",
+"final": "https://ipna2027.org/",
+"plain": [
+200,
+187642,
+false
+],
+"status": 200
+},
+"https://ipna2027.org/abstracts/": {
+"at": "2026-12-29T21:39:43Z",
+"file": "581a4ffdcf74",
+"final": "https://ipna2027.org/abstracts/",
+"plain": [
+404,
+154123,
+false
+],
+"status": 404
+},
+"https://ipna2027.org/registration/": {
+"at": "2026-12-29T21:39:33Z",
+"file": "2360378c2d87",
+"final": "https://ipna2027.org/registration-guidelines/",
+"plain": [
+200,
+225365,
+false
+],
+"status": 200
+},
+"https://ipna2027.org/robots.txt": {
+"at": "2026-12-29T21:39:11Z",
+"file": "f25684d520bc",
+"final": "https://ipna2027.org/robots.txt",
+"plain": [
+200,
+1248,
+false
+],
+"status": 200
+},
 "https://isshp.org/": {
 "at": "2026-12-29T20:58:09Z",
 "file": "7b08085f5acb",
@@ -1797,6 +2071,17 @@ false
 ],
 "status": 500
 },
+"https://scts.org/disclaimer.aspx": {
+"at": "2026-12-29T21:39:29Z",
+"file": "e150b2522a78",
+"final": "https://scts.org/disclaimer.aspx",
+"plain": [
+200,
+242635,
+false
+],
+"status": 200
+},
 "https://scts.org/events": {
 "at": "2026-12-29T21:35:24Z",
 "file": "bec4959e2d84",
@@ -1808,6 +2093,28 @@ false
 ],
 "status": 200
 },
+"https://scts.org/events?year=2027": {
+"at": "2026-12-29T21:39:56Z",
+"file": "968739e42091",
+"final": "https://scts.org/events?year=2027",
+"plain": [
+200,
+319305,
+false
+],
+"status": 200
+},
+"https://scts.org/professionals/education/career_groups/ntn_trainees/courses.aspx": {
+"at": "2026-12-29T21:40:05Z",
+"file": "80ea6be89baf",
+"final": "https://scts.org/professionals/education/career_groups/ntn_trainees/courses.aspx",
+"plain": [
+200,
+310750,
+false
+],
+"status": 200
+},
 "https://scts.org/robots.txt": {
 "at": "2026-12-29T21:34:58Z",
 "file": "60aa267a513a",
@@ -1815,6 +2122,42 @@ false
 "plain": [
 200,
 303727,
+false
+],
+"status": 200
+},
+"https://scts.org/scts_annual_meeting.aspx": {
+"status": "robots_disallowed"
+},
+"https://scts.org/scts_annual_meeting/annual_meeting_faqs.aspx": {
+"at": "2026-12-29T21:39:47Z",
+"file": "2d78ea5b8ca2",
+"final": "https://scts.org/scts_annual_meeting/annual_meeting_faqs.aspx",
+"plain": [
+200,
+282150,
+false
+],
+"status": 200
+},
+"https://scts.org/terms.aspx": {
+"at": "2026-12-29T21:39:17Z",
+"file": "844585625b82",
+"final": "https://scts.org/terms.aspx",
+"plain": [
+200,
+242332,
+false
+],
+"status": 200
+},
+"https://scts.org/upcoming_meeting_and_scts_university/default.aspx": {
+"at": "2026-12-29T21:39:38Z",
+"file": "8f1f4f62d825",
+"final": "https://scts.org/upcoming_meeting_and_scts_university/default.aspx",
+"plain": [
+200,
+283535,
 false
 ],
 "status": 200
@@ -1897,6 +2240,39 @@ false
 ],
 "status": 200
 },
+"https://spinesurgeons.ac.uk/Privacy-Policy": {
+"at": "2026-12-29T21:39:12Z",
+"file": "38491ba519b5",
+"final": "https://spinesurgeons.ac.uk/Privacy-Policy",
+"plain": [
+200,
+51855,
+false
+],
+"status": 200
+},
+"https://spinesurgeons.ac.uk/Upcoming-Conferences": {
+"at": "2026-12-29T21:39:32Z",
+"file": "a7c274ff6bee",
+"final": "https://spinesurgeons.ac.uk/Upcoming-Conferences",
+"plain": [
+200,
+81844,
+false
+],
+"status": 200
+},
+"https://spinesurgeons.ac.uk/event-6934571": {
+"at": "2026-12-29T21:39:24Z",
+"file": "c94593cd890e",
+"final": "https://spinesurgeons.ac.uk/event-6934571",
+"plain": [
+200,
+47263,
+false
+],
+"status": 200
+},
 "https://spinesurgeons.ac.uk/robots.txt": {
 "at": "2026-12-29T21:34:57Z",
 "file": "7f3c3120633a",
@@ -1904,6 +2280,28 @@ false
 "plain": [
 200,
 707,
+false
+],
+"status": 200
+},
+"https://ssh.mpxapi.com/robots.txt": {
+"at": "2026-12-29T21:39:09Z",
+"file": "88639d9355a2",
+"final": "https://ssh.mpxapi.com/robots.txt",
+"plain": [
+200,
+27,
+false
+],
+"status": 200
+},
+"https://ssh.mpxapi.com/ssh-event-calendar": {
+"at": "2026-12-29T21:39:19Z",
+"file": "2b2438a8a470",
+"final": "https://ssh.mpxapi.com/ssh-event-calendar?reload=timezone",
+"plain": [
+200,
+192456,
 false
 ],
 "status": 200
@@ -1959,6 +2357,28 @@ false
 "plain": [
 200,
 156,
+false
+],
+"status": 200
+},
+"https://theipna.org/terms/": {
+"at": "2026-12-29T21:39:26Z",
+"file": "5a62cafb82d5",
+"final": "https://theipna.org/terms/",
+"plain": [
+404,
+91589,
+false
+],
+"status": 404
+},
+"https://theipna.org/upcoming-events/": {
+"at": "2026-12-29T21:39:15Z",
+"file": "930919a77801",
+"final": "https://theipna.org/upcoming-events/",
+"plain": [
+200,
+162950,
 false
 ],
 "status": 200
@@ -2226,6 +2646,39 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-anzsped2027.ev"
 },
+"https://www.aaaai.org/global/disclaimer.aspx": {
+"at": "2026-12-29T21:39:26Z",
+"file": "0d157f2f9e05",
+"final": "https://www.aaaai.org/global/site-map",
+"plain": [
+200,
+83943,
+false
+],
+"status": 200
+},
+"https://www.aaaai.org/global/legal-and-privacy-notices": {
+"at": "2026-12-29T21:39:17Z",
+"file": "5e1c0d753826",
+"final": "https://www.aaaai.org/global/legal-and-privacy-notices",
+"plain": [
+200,
+108187,
+false
+],
+"status": 200
+},
+"https://www.aaaai.org/robots.txt": {
+"at": "2026-12-29T21:39:09Z",
+"file": "875908b5e7c0",
+"final": "https://www.aaaai.org/robots.txt",
+"plain": [
+200,
+120,
+false
+],
+"status": 200
+},
 "https://www.acponline.org/": {
 "at": "2026-12-29T21:35:06Z",
 "file": "492e26598bef",
@@ -2237,6 +2690,17 @@ false
 ],
 "status": 200
 },
+"https://www.acponline.org/acp-website-terms-of-use": {
+"at": "2026-12-29T21:39:18Z",
+"file": "f18635e7503f",
+"final": "https://www.acponline.org/acp-website-terms-of-use",
+"plain": [
+404,
+85048,
+false
+],
+"status": 404
+},
 "https://www.acponline.org/meetings-courses": {
 "at": "2026-12-29T21:35:16Z",
 "file": "ab18978f4635",
@@ -2244,6 +2708,28 @@ false
 "plain": [
 200,
 99616,
+false
+],
+"status": 200
+},
+"https://www.acponline.org/meetings-courses/acp-chapter-meetings/domestic-and-international": {
+"at": "2026-12-29T21:39:26Z",
+"file": "d9581cc65157",
+"final": "https://www.acponline.org/meetings-courses/acp-chapter-meetings/domestic-and-international",
+"plain": [
+200,
+103569,
+false
+],
+"status": 200
+},
+"https://www.acponline.org/meetings-courses/webinars": {
+"at": "2026-12-29T21:39:34Z",
+"file": "8de208efc8b0",
+"final": "https://www.acponline.org/meetings-courses/webinars",
+"plain": [
+200,
+120244,
 false
 ],
 "status": 200
@@ -2258,6 +2744,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.acponline.org/terms-of-use": {
+"at": "2026-12-29T21:39:10Z",
+"file": "eba586a77bd6",
+"final": "https://www.acponline.org/terms-of-use",
+"plain": [
+404,
+84988,
+false
+],
+"status": 404
 },
 "https://www.acr.org/": {
 "at": "2026-12-29T20:58:04Z",
@@ -2357,6 +2854,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.amssm.org/terms-of-use.php": {
+"at": "2026-12-29T21:39:10Z",
+"file": "bbfdf383001a",
+"final": "https://www.amssm.org/terms-of-use.php",
+"plain": [
+404,
+16,
+false
+],
+"status": 403
 },
 "https://www.anaesthesia.ie/": {
 "at": "2026-12-29T20:44:38Z",
@@ -2468,6 +2976,17 @@ false
 ],
 "status": 200
 },
+"https://www.ascpt.org/Meetings/Annual-Meeting/Annual-Meeting-Registration": {
+"at": "2026-12-29T21:39:30Z",
+"file": "af9213c97193",
+"final": "https://www.ascpt.org/Meetings/Annual-Meeting/Registration",
+"plain": [
+200,
+131339,
+false
+],
+"status": 200
+},
 "https://www.ascpt.org/Meetings/Annual-Meeting/Call-for-Submissions": {
 "at": "2026-12-29T21:35:36Z",
 "file": "52250532f61f",
@@ -2479,6 +2998,17 @@ false
 ],
 "status": 200
 },
+"https://www.ascpt.org/Meetings/Annual-Meeting/Hotel-Information": {
+"at": "2026-12-29T21:39:43Z",
+"file": "2fd81cba1842",
+"final": "https://www.ascpt.org/Meetings/Annual-Meeting/Hotel-Information",
+"plain": [
+200,
+126789,
+false
+],
+"status": 200
+},
 "https://www.ascpt.org/Meetings/Annual-Meeting/Registration": {
 "at": "2026-12-29T21:35:31Z",
 "file": "c50cfd8abb48",
@@ -2486,6 +3016,28 @@ false
 "plain": [
 200,
 131339,
+false
+],
+"status": 200
+},
+"https://www.ascpt.org/Meetings/Past-Annual-Meetings": {
+"at": "2026-12-29T21:39:37Z",
+"file": "47d6c87c71e2",
+"final": "https://www.ascpt.org/Meetings/Past-Annual-Meetings",
+"plain": [
+200,
+124541,
+false
+],
+"status": 200
+},
+"https://www.ascpt.org/Terms": {
+"at": "2026-12-29T21:39:14Z",
+"file": "4ea4f24d93e6",
+"final": "https://www.ascpt.org/Terms",
+"plain": [
+200,
+122672,
 false
 ],
 "status": 200
@@ -2868,6 +3420,50 @@ false
 ],
 "status": 200
 },
+"https://www.baos.org.uk/2027-baos-annual-scientific-conference/": {
+"at": "2026-12-29T21:39:26Z",
+"file": "fdd46072ff80",
+"final": "https://www.baos.org.uk/2027-baos-annual-scientific-conference/",
+"plain": [
+200,
+245704,
+false
+],
+"status": 200
+},
+"https://www.baos.org.uk/2027-baos-annual-scientific-conference/open-paper-and-poster-competition-x/": {
+"at": "2026-12-29T21:39:36Z",
+"file": "5c6d2172b2bc",
+"final": "https://www.baos.org.uk/2027-baos-annual-scientific-conference/open-paper-and-poster-competition-x/",
+"plain": [
+200,
+240867,
+false
+],
+"status": 200
+},
+"https://www.baos.org.uk/events/baos-teaching-and-learning-course-26/": {
+"at": "2026-12-29T21:40:28Z",
+"file": "d121d0b48b5e",
+"final": "https://www.baos.org.uk/events/baos-teaching-and-learning-course-26/",
+"plain": [
+200,
+237427,
+false
+],
+"status": 200
+},
+"https://www.baos.org.uk/events/sedate-operate-innovate/": {
+"at": "2026-12-29T21:40:05Z",
+"file": "16b5fe42ed43",
+"final": "https://www.baos.org.uk/events/sedate-operate-innovate/",
+"plain": [
+200,
+230814,
+false
+],
+"status": 200
+},
 "https://www.baos.org.uk/other-events/": {
 "at": "2026-12-29T21:35:23Z",
 "file": "d8661ea5bede",
@@ -2890,6 +3486,28 @@ false
 ],
 "status": 200
 },
+"https://www.baos.org.uk/teaching-and-learning-course/": {
+"at": "2026-12-29T21:39:51Z",
+"file": "6c9b723a1e2d",
+"final": "https://www.baos.org.uk/teaching-and-learning-course/",
+"plain": [
+200,
+271961,
+false
+],
+"status": 200
+},
+"https://www.baos.org.uk/website-terms-conditions/": {
+"at": "2026-12-29T21:39:15Z",
+"file": "af9636ce1322",
+"final": "https://www.baos.org.uk/website-terms-conditions/",
+"plain": [
+200,
+174104,
+false
+],
+"status": 200
+},
 "https://www.breastsurgeons.org/": {
 "at": "2026-12-29T21:35:07Z",
 "file": "bce789af4311",
@@ -2897,6 +3515,39 @@ false
 "plain": [
 200,
 42626,
+false
+],
+"status": 200
+},
+"https://www.breastsurgeons.org/about/terms": {
+"at": "2026-12-29T21:39:11Z",
+"file": "8d8b16fc45ec",
+"final": "https://www.breastsurgeons.org/about/terms",
+"plain": [
+200,
+32714,
+false
+],
+"status": 200
+},
+"https://www.breastsurgeons.org/education/fellows/2027/skills_course/": {
+"at": "2026-12-29T21:39:34Z",
+"file": "92d0d3320cb3",
+"final": "https://www.breastsurgeons.org/education/fellows/2027/skills_course/",
+"plain": [
+200,
+41925,
+false
+],
+"status": 200
+},
+"https://www.breastsurgeons.org/education/webinars/": {
+"at": "2026-12-29T21:39:40Z",
+"file": "ef9ba020623d",
+"final": "https://www.breastsurgeons.org/education/webinars/",
+"plain": [
+200,
+78832,
 false
 ],
 "status": 200
@@ -2912,6 +3563,17 @@ false
 ],
 "status": 200
 },
+"https://www.breastsurgeons.org/meeting/2027/": {
+"at": "2026-12-29T21:39:19Z",
+"file": "4221a4a5e1b3",
+"final": "https://www.breastsurgeons.org/meeting/2027/",
+"plain": [
+200,
+43643,
+false
+],
+"status": 200
+},
 "https://www.breastsurgeons.org/meeting/2027/abstracts": {
 "at": "2026-12-29T21:35:23Z",
 "file": "76272d781381",
@@ -2919,6 +3581,17 @@ false
 "plain": [
 200,
 46439,
+false
+],
+"status": 200
+},
+"https://www.breastsurgeons.org/meeting/2027/fees": {
+"at": "2026-12-29T21:39:27Z",
+"file": "084ddf075f74",
+"final": "https://www.breastsurgeons.org/meeting/2027/fees",
+"plain": [
+200,
+46120,
 false
 ],
 "status": 200
@@ -2945,6 +3618,61 @@ false
 ],
 "status": 200
 },
+"https://www.britspine.com/abstracts": {
+"at": "2026-12-29T21:39:25Z",
+"file": "a226b3dd6ae4",
+"final": "https://www.britspine.com/abstracts",
+"plain": [
+200,
+496905,
+false
+],
+"status": 200
+},
+"https://www.britspine.com/nsn2027": {
+"at": "2026-12-29T21:39:38Z",
+"file": "4947982f7881",
+"final": "https://www.britspine.com/nsn2027",
+"plain": [
+200,
+485624,
+false
+],
+"status": 200
+},
+"https://www.britspine.com/registration": {
+"at": "2026-12-29T21:39:17Z",
+"file": "88ed58eb9f08",
+"final": "https://www.britspine.com/registration",
+"plain": [
+200,
+497714,
+false
+],
+"status": 200
+},
+"https://www.britspine.com/robots.txt": {
+"at": "2026-12-29T21:39:09Z",
+"file": "6d96ea6aa8c7",
+"final": "https://www.britspine.com/robots.txt",
+"plain": [
+200,
+654,
+false
+],
+"status": 200
+},
+"https://www.britspine.com/venue": {
+"at": "2026-12-29T21:39:32Z",
+"file": "3647b6c68666",
+"final": "https://www.britspine.com/venue",
+"plain": [
+200,
+487773,
+false
+],
+"status": 200
+},
 "https://www.bsgar.org/": {
 "at": "2026-12-29T21:35:09Z",
 "file": "86cd789217f1",
@@ -2967,6 +3695,50 @@ false
 ],
 "status": 200
 },
+"https://www.bsgar.org/annual-meeting/interesting-case-and-abstract-submission/": {
+"at": "2026-12-29T21:39:45Z",
+"file": "138c94651642",
+"final": "https://www.bsgar.org/education/interesting-case-and-abstract-submission-1/",
+"plain": [
+200,
+99886,
+false
+],
+"status": 200
+},
+"https://www.bsgar.org/education/bsgar-courses/": {
+"at": "2026-12-29T21:39:31Z",
+"file": "b6514cdb9ea6",
+"final": "https://www.bsgar.org/education/bsgar-courses/",
+"plain": [
+200,
+93333,
+false
+],
+"status": 200
+},
+"https://www.bsgar.org/education/bsgar-courses/bsgar-bowel-us-workshop-2027/": {
+"at": "2026-12-29T21:39:23Z",
+"file": "42a0fee03ce3",
+"final": "https://www.bsgar.org/education/bsgar-courses/bsgar-bowel-us-workshop-2027/",
+"plain": [
+200,
+93866,
+false
+],
+"status": 200
+},
+"https://www.bsgar.org/education/courses/": {
+"at": "2026-12-29T21:39:38Z",
+"file": "584cfd988ffc",
+"final": "https://www.bsgar.org/education/courses/",
+"plain": [
+200,
+100819,
+false
+],
+"status": 200
+},
 "https://www.bsgar.org/robots.txt": {
 "at": "2026-12-29T21:34:57Z",
 "file": "c646ca695985",
@@ -2974,6 +3746,17 @@ false
 "plain": [
 200,
 32,
+false
+],
+"status": 200
+},
+"https://www.bsgar.org/terms-conditions/": {
+"at": "2026-12-29T21:39:13Z",
+"file": "2e10112574ea",
+"final": "https://www.bsgar.org/terms-conditions/",
+"plain": [
+200,
+70444,
 false
 ],
 "status": 200
@@ -3520,6 +4303,28 @@ false
 ],
 "status": 200
 },
+"https://www.europsy.net/2027-webinar-series/": {
+"at": "2026-12-29T21:39:25Z",
+"file": "1d8d4010bffb",
+"final": "https://www.europsy.net/2027-webinar-series/",
+"plain": [
+200,
+74602,
+false
+],
+"status": 200
+},
+"https://www.europsy.net/advocacy-events/summit-2027/": {
+"at": "2026-12-29T21:39:41Z",
+"file": "c637df8a8a54",
+"final": "https://www.europsy.net/advocacy-events/summit-2027/",
+"plain": [
+200,
+71052,
+false
+],
+"status": 200
+},
 "https://www.europsy.net/epa-2027/": {
 "at": "2026-12-29T21:35:21Z",
 "file": "10baefa2e610",
@@ -3527,6 +4332,17 @@ false
 "plain": [
 200,
 67671,
+false
+],
+"status": 200
+},
+"https://www.europsy.net/past-future-congresses/": {
+"at": "2026-12-29T21:39:33Z",
+"file": "6284ecaaab71",
+"final": "https://www.europsy.net/past-future-congresses/",
+"plain": [
+200,
+94242,
 false
 ],
 "status": 200
@@ -3541,6 +4357,20 @@ false
 false
 ],
 "status": 200
+},
+"https://www.europsy.net/terms-and-conditions/": {
+"at": "2026-12-29T21:39:12Z",
+"file": "a019c7ebdc1d",
+"final": "https://www.europsy.net/terms-and-conditions/",
+"plain": [
+200,
+70600,
+false
+],
+"status": 200
+},
+"https://www.eventsforce.net/robots.txt": {
+"status": "robots_disallowed"
 },
 "https://www.forum.actrims.org/": {
 "at": "2026-12-29T20:35:07Z",
@@ -4036,6 +4866,17 @@ false
 ],
 "status": 200
 },
+"https://www.rcsi.com/dublin/about/governance/website-terms-of-use": {
+"at": "2026-12-29T21:39:40Z",
+"file": "9e65bd897426",
+"final": "https://www.rcsi.com/dublin/about/governance/website-terms-of-use",
+"plain": [
+404,
+64092,
+false
+],
+"status": 404
+},
 "https://www.rcsi.com/dublin/news-and-events/events/": {
 "at": "2026-12-29T21:35:16Z",
 "file": "22a3438bd6ea",
@@ -4043,6 +4884,39 @@ false
 "plain": [
 200,
 75749,
+false
+],
+"status": 200
+},
+"https://www.rcsi.com/dublin/news-and-events/events/event/2027/artificial-intelligence-and-machine-learning-webinar": {
+"at": "2026-12-29T21:39:27Z",
+"file": "369c06121476",
+"final": "https://www.rcsi.com/dublin/news-and-events/events/event/2027/artificial-intelligence-and-machine-learning-webinar",
+"plain": [
+200,
+71251,
+false
+],
+"status": 200
+},
+"https://www.rcsi.com/dublin/news-and-events/events/event/2027/charter-meeting": {
+"at": "2026-12-29T21:39:10Z",
+"file": "9361b9f172a8",
+"final": "https://www.rcsi.com/dublin/news-and-events/events/event/2027/charter-meeting",
+"plain": [
+200,
+70746,
+false
+],
+"status": 200
+},
+"https://www.rcsi.com/dublin/news-and-events/events?page=1": {
+"at": "2026-12-29T21:39:19Z",
+"file": "0ef0ca5e2694",
+"final": "https://www.rcsi.com/dublin/news-and-events/events?page=1",
+"plain": [
+200,
+74161,
 false
 ],
 "status": 200
@@ -4057,6 +4931,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.rcsi.com/terms-and-conditions": {
+"at": "2026-12-29T21:39:34Z",
+"file": "70585e2fbfda",
+"final": "https://www.rcsi.com/terms-and-conditions",
+"plain": [
+404,
+58630,
+false
+],
+"status": 404
 },
 "https://www.sirmeeting.org/": {
 "at": "2026-12-29T21:34:57Z",
@@ -4091,6 +4976,28 @@ false
 ],
 "status": 200
 },
+"https://www.sirweb.org/about-sir/governance-and-leadership/sir-policies/links-and-copyright-information/": {
+"at": "2026-12-29T21:39:20Z",
+"file": "c2b6733034d7",
+"final": "https://www.sirweb.org/about-sir/governance-and-leadership/sir-policies/links-and-copyright-information/",
+"plain": [
+200,
+109406,
+false
+],
+"status": 200
+},
+"https://www.sirweb.org/about-sir/governance-and-leadership/sir-policies/terms-of-use/": {
+"at": "2026-12-29T21:39:12Z",
+"file": "2b2e6d5cccac",
+"final": "https://www.sirweb.org/about-sir/governance-and-leadership/sir-policies/terms-of-use/",
+"plain": [
+200,
+112497,
+false
+],
+"status": 200
+},
 "https://www.sirweb.org/education/events/": {
 "at": "2026-12-29T21:35:15Z",
 "file": "5d00edf9ae46",
@@ -4098,6 +5005,50 @@ false
 "plain": [
 200,
 145261,
+false
+],
+"status": 200
+},
+"https://www.sirweb.org/education/events/2027-coding-update/": {
+"at": "2026-12-29T21:39:35Z",
+"file": "ac80d55e47ce",
+"final": "https://www.sirweb.org/education/events/2027-coding-update/",
+"plain": [
+200,
+106890,
+false
+],
+"status": 200
+},
+"https://www.sirweb.org/education/events/business-of-ir-2027/": {
+"at": "2026-12-29T21:39:28Z",
+"file": "e988ce2a3e54",
+"final": "https://www.sirweb.org/education/events/business-of-ir-2027/",
+"plain": [
+200,
+185872,
+false
+],
+"status": 200
+},
+"https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/": {
+"at": "2026-12-29T21:39:41Z",
+"file": "66b8e0e1173d",
+"final": "https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/",
+"plain": [
+200,
+109161,
+false
+],
+"status": 200
+},
+"https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/": {
+"at": "2026-12-29T21:39:46Z",
+"file": "a9939b605897",
+"final": "https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/",
+"plain": [
+200,
+74372,
 false
 ],
 "status": 200
@@ -4142,6 +5093,17 @@ false
 "plain": [
 200,
 2141,
+false
+],
+"status": 200
+},
+"https://www.ssih.org/terms-use": {
+"at": "2026-12-29T21:39:10Z",
+"file": "82dcea5fb643",
+"final": "https://www.ssih.org/terms-use",
+"plain": [
+200,
+101729,
 false
 ],
 "status": 200
@@ -4196,6 +5158,17 @@ false
 ],
 "status": 403
 },
+"https://www.theisn.org/wcn/program/abstracts/": {
+"at": "2026-12-29T21:39:17Z",
+"file": "b81cc545a5ee",
+"final": "https://www.theisn.org/wcn/program/abstracts/",
+"plain": [
+200,
+123691,
+false
+],
+"status": 403
+},
 "https://www.theisn.org/wcn/registration/individual-registration/": {
 "at": "2026-12-29T21:35:21Z",
 "file": "5f5ed062bbf8",
@@ -4206,6 +5179,39 @@ false
 false
 ],
 "status": 403
+},
+"https://www.theisn.org/website-terms-of-use/": {
+"at": "2026-12-29T21:39:09Z",
+"file": "f17f37b80dd2",
+"final": "https://www.theisn.org/website-terms-of-use/",
+"plain": [
+200,
+128716,
+false
+],
+"status": 403
+},
+"https://www.tickettailor.com/events/britishheadachesociety/2269576": {
+"at": "2026-12-29T21:39:16Z",
+"file": "a6995a1fab14",
+"final": "https://www.tickettailor.com/events/britishheadachesociety/2269576",
+"plain": [
+200,
+48298,
+false
+],
+"status": 403
+},
+"https://www.tickettailor.com/robots.txt": {
+"at": "2026-12-29T21:39:09Z",
+"file": "fc7c031110a9",
+"final": "https://www.tickettailor.com/robots.txt",
+"plain": [
+200,
+427,
+false
+],
+"status": 200
 },
 "https://www.uenps.eu/": {
 "at": "2026-12-29T19:56:59Z",
