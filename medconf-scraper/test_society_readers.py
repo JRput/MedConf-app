@@ -745,3 +745,12 @@ def test_esnr_venue_tab():
     text = "The meeting takes place in a former hospital, " * 4
     assert hall([text, "Address:", "Sant Pau Recinte Modernista", "Sant Antoni Maria Claret, 167. 08025 Barcelona"])["venue_name"] == "Sant Pau Recinte Modernista"
     assert hall([]) == {} and hall(["To be announced"]) == {}
+
+
+def test_events_that_do_not_open_are_a_failure_not_an_empty_calendar(monkeypatch):
+    """The list names an event whose page stayed on its frame ("Back to ..."): never "no upcoming events"."""
+    home = '<h3 class="t"><a data-event-id="7048">European Course in Neuroradiology</a></h3>'
+    monkeypatch.setattr(w2.ESNRExtractor, "get", lambda self, u: home if u.endswith("esnr.org/") else "<span>Back to Courses</span>")
+    reader = w2.ESNRExtractor({"id": 202})
+    assert reader.list_shells_override() == [] and not reader.verified_empty
+    assert "no dates read" in reader.events_missed[0]

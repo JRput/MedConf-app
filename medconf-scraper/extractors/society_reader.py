@@ -148,7 +148,7 @@ class SocietyReader(BaseExtractor):
             s["page_url"] = s["booking_url"]
             s["booking_url"] = s.pop("source_url", None) or s["page_url"]
             shells.setdefault(s["booking_url"], s)
-        if not shells:
+        if not shells and not self.unread:                      # events that would not open are not "no events": a failed read
             self.verified_empty = "the listing page was read and shows no upcoming event"
         self.events_missed = self.unread + self.off_the_list(html, list(shells.values()), today)
         for m in self.events_missed:

@@ -117,7 +117,9 @@ class ESNRExtractor(DrawnReader):
     ROOT = "https://www.esnr.org"
     LISTING_URL = ROOT + "/"
     SELECTORS = (("&Venue", 'h4.course-tab-title:text-is("Venue") ~ * .display_container'), ("esnr.org/", "div.course-slide[data-event-id]"))
-    SELECTOR = "text=/Back to /"
+    # the frame ("Back to ...") is there before the event: wait for its dates and, where it has tabs, for the open tab's text
+    _DATED = '.course-detail:has(.course-info-box:nth-child(2):has-text("20"))'
+    SELECTOR = f"{_DATED}:not(:has(.course-subnav-item)), {_DATED}:has(.course-subcontent .display_container)"
     KNOWN_EVENTS = re.compile(r"(?i)recordings")                 # recordings of a past event, sold until spring
     KNOWN = re.compile(r"(?i)recording|modular exam fee|lowered by")      # the diploma's exam is another body's
 
