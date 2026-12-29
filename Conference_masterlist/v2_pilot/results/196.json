@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 28.0,
+  "seconds": 23.1,
   "refused": null,
   "events": [
    {
@@ -58,7 +58,7 @@
       "https://global-allergy.network/conference-2027-antalya/",
       "https://www.akrahotels.com/en/hotels/akra-antalya/"
      ],
-     "seconds": 7.5
+     "seconds": 7.3
     }
    },
    {
@@ -94,7 +94,7 @@
       "https://chronic-angioedema-registry.com/",
       "https://urticaria-registry.com/"
      ],
-     "seconds": 12.5
+     "seconds": 13.7
     }
    },
    {
@@ -200,7 +200,7 @@
       "https://chronic-angioedema-registry.com/",
       "https://urticaria-registry.com/"
      ],
-     "seconds": 8.9
+     "seconds": 8.7
     }
    }
   ],
