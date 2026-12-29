@@ -153,3 +153,11 @@ def test_bgs_abstract_table_gives_each_meeting_its_own_row():
     assert "26 February 2027" in page("2027-05-17") and "8 January" not in page("2027-05-17")
     assert "22 June 2027" in page("2027-09-14") and page("2027-11-18") == ""
     assert BGSExtractor.abstract_page({}, "https://www.bgs.org.uk/27CV", "<p>x</p>") == "<p>x</p>"
+
+
+def test_rauk_meeting_pages_carry_the_meetings_name():
+    event = {"conference_name": "RA-UK Annual Scientific Meeting 2027", "source_url": "https://ra-uk.org/asm#2027"}
+    html = "<title>Abstracts</title><h1>Abstract Submission</h1><p>closes 26th February 2027</p>"
+    got = RAUKExtractor.abstract_page(event, "https://ra-uk.org/asm/abstracts", html)
+    assert "<h1>RA-UK Annual Scientific Meeting 2027</h1>" in got and "26th February 2027" in got
+    assert RAUKExtractor.abstract_page({"source_url": "https://ra-uk.org/courses/2027/x"}, "https://ra-uk.org/asm/abstracts", html) == html
