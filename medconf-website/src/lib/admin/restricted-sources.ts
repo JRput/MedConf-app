@@ -84,11 +84,6 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     action: 'Still read by the ordinary scraper, never by Haiku. Waiting for a decision on pausing it.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: 42, name: 'ARVO Annual Meeting', site: 'arvo.org', scope: 'whole', rule: 'robots',
-    reason: "The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed.",
-    action: 'Still read by the ordinary scraper, never by Haiku. Waiting for a decision on pausing it.', checkedOn: '2026-12-29',
-  },
-  {
     sourceId: 106, name: 'AAO (American Academy of Ophthalmology)', site: 'aao.org', scope: 'whole', rule: 'terms',
     reason: 'The terms bar web crawlers and bots, and bar putting the content into AI tools without permission.',
     action: 'Switched off. It has never been read.', checkedOn: '2026-12-29',
@@ -203,7 +198,7 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
-    sourceId: null, name: 'Asia Oceania Federation of Nuclear Medicine and Biology', site: 'aofnmb.org', scope: 'whole', rule: 'robots',
+    sourceId: null, name: 'Asia Oceania Federation of Nuclear Medicine and Biology', site: 'aofnmb.org', scope: 'check', rule: 'robots',
     reason: "The robots file names OpenAI's crawler (GPTBot) and tells it to stay out. Ordinary readers are allowed.", action: 'Never added.', checkedOn: '2026-12-29',
   },
   {
@@ -269,6 +264,50 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
   {
     sourceId: null, name: 'Society for Inherited Metabolic Disorders', site: 'simd.org', scope: 'whole', rule: 'robots',
     reason: 'The robots file tells every automated reader to stay off the site.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'AMEE (medical education)', site: 'amee.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Cystic Fibrosis Society', site: 'ecfs.eu', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'WONCA Europe', site: 'woncaeurope.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'EASD (European Association for the Study of Diabetes)', site: 'easd.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'EACTS (European Association for Cardio-Thoracic Surgery)', site: 'eacts.org', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: "European Paediatric Surgeons' Association", site: 'eupsa.eu', scope: 'whole', rule: 'robots',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Society of Gynecologic Oncology', site: 'sgo.org', scope: 'whole', rule: 'both',
+    reason: "The robots file names AI crawlers, including Claude's, and tells them to stay off the site. The terms also ban automated readers.", action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'Paediatric Critical Care Society', site: 'pccsociety.uk', scope: 'whole', rule: 'terms',
+    reason: 'The terms ban automated readers.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'European Society of Coloproctology', site: 'escp.eu.com', scope: 'whole', rule: 'terms',
+    reason: 'The terms ban automated readers.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'EUROSPINE', site: 'eurospine.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms ban automated readers.', action: 'Never added.', checkedOn: '2026-12-29',
+  },
+  {
+    sourceId: null, name: 'American Society of Plastic Surgeons', site: 'plasticsurgery.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms ban automated readers.', action: 'Never added.', checkedOn: '2026-12-29',
   },
 ]
 
