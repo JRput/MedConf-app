@@ -1,0 +1,296 @@
+{
+ "194": {
+  "society": "CFAS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 45.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BFS Fertility 2027",
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-15",
+    "venue_name": "ICC Belfast",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "source_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
+    "booking_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/bfs-fertility",
+      "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home"
+     ],
+     "seconds": 11.6
+    }
+   },
+   {
+    "conference_name": "CFAS Embryology Summit",
+    "start_date": "2027-03-13",
+    "end_date": "2027-03-13",
+    "venue_name": "DoubleTree by Hilton Hotel Toronto Airport West",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/embryology-summit",
+    "booking_url": "https://cfas.ca/en-CA/education/events/embryology-summit",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/embryology-summit",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/embryology-summit"
+     ],
+     "seconds": 4.2
+    }
+   },
+   {
+    "conference_name": "CFAS Gatekeepers' Dilemma",
+    "start_date": "2027-04-16",
+    "end_date": "2027-04-16",
+    "venue_name": "DoubleTree by Hilton Hotel Toronto Downtown",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027"
+     ],
+     "seconds": 4.3
+    }
+   },
+   {
+    "conference_name": "CFAS Western Canada Regional Conference",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-14",
+    "venue_name": "Pinnacle Hotel Harbourfront",
+    "city": "Vancouver",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027"
+     ],
+     "seconds": 4.1
+    }
+   },
+   {
+    "conference_name": "CFAS/ASRM Business of Medicine: A Leadership and Management Summit",
+    "start_date": "2027-06-17",
+    "end_date": "2027-06-19",
+    "venue_name": "Sheraton Centre Toronto Hotel",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027"
+     ],
+     "seconds": 4.9
+    }
+   },
+   {
+    "conference_name": "CFAS 73rd Annual Meeting - Preconference",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-22",
+    "venue_name": "Metro Toronto Convention Centre",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027"
+     ],
+     "seconds": 4.4
+    }
+   },
+   {
+    "conference_name": "CFAS The Launchpad: Leveling Up Your REI Game",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-22",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/launchpad-rei-2027"
+     ],
+     "seconds": 4.3
+    }
+   },
+   {
+    "conference_name": "CFAS 73rd Annual Meeting - Precision with Purpose: Where Multiomics, AI and Human Values Converge",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "venue_name": "Metro Toronto Convention Centre",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Reproductive Medicine",
+    "organiser_name": "Canadian Fertility and Andrology Society",
+    "source_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
+    "booking_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
+    "organiser_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027"
+     ],
+     "seconds": 4.3
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
