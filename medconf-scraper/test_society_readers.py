@@ -15,7 +15,7 @@ from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtr
 from extractors.ra_uk import RAUKExtractor
 from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
 from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
-from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, days
+from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, days
 
 TODAY = date(2026, 12, 29)
 START = date(2027, 4, 21)
@@ -318,3 +318,15 @@ def test_a_congress_site_named_after_the_event_gives_its_deadline_to_the_congres
         return reader.read_abstracts(event, pages, TODAY).deadline
     assert str(deadline("PROS 2027 Congress", "2027-06-17")) == "2027-01-15"
     assert deadline("PROS 2027 Education Day", "2027-06-16") is None and deadline("PROS 2028 Congress", "2028-06-16") is None
+
+
+def test_pedsig_ticket_table(site):
+    site[PEdSIGExtractor.LISTING_URL] = """<h2>Upcoming Events</h2><h2 class="title"><a href="/events/winter-2027">Winter Meeting 2027</a></h2>
+        <div class="tags"><div class="mdi mdi-calendar">23 Feb 2027 2:00pm</div></div>"""
+    reader = PEdSIGExtractor({"id": 186})
+    shell = reader.list_events(site[PEdSIGExtractor.LISTING_URL], TODAY)[0]
+    assert (shell["start_date"], shell["end_date"], shell["booking_url"]) == ("2027-02-23", "2027-02-23", "https://www.pedsig.co.uk/events/winter-2027")
+    row = '<table class="tickets"><tr><th>Ticket</th><th>Cost</th><th>Quantity</th></tr><tr><td>Ticket</td><td>%s</td><td>%s</td></tr></table>'
+    got = reader.read(shell, row % ("Free", "Members only"), "", {}).tiers
+    assert [(t["tier_label"], t["price_gbp"]) for t in got] == [("Members only", 0.0)]
+    assert [(t["tier_label"], t["price_gbp"]) for t in reader.read(shell, row % ("\u00a325.00", "1"), "", {}).tiers] == [("Ticket", 25.0)]
