@@ -1113,3 +1113,48 @@ def test_esvs_workshop_prices_and_partner_meetings(site):
     fees = r.read(got[0], site[url], url, out)
     assert rows(fees.tiers) == [("ESVS member", 1500.0, "EUR", None), ("Non-member", 1750.0, "EUR", None)]
     assert (out["city"], out["venue_name"], out["description"][:12]) == ("Copenhagen", "Copenhagen Academy for Medical Education and Simulation", "ENHANCE Open")
+
+
+# ---- international_societies ------------------------------------------------------------------------------------------
+import extractors.international_societies as ints  # noqa: E402
+
+
+def test_neuropathologists_fees_belong_to_the_next_meeting(monkeypatch):
+    html = "".join(f"<p>{x}</p>" for x in (
+        "2027 103 rd Meeting \u2013 June 10-13, 2027: Hyatt Regency Lake Washington, Renton, WA", "Early-Bird Registration ends March 1, 2027; registration fees will subsequently increase.",
+        "Member of AANP: $ 795 .00", "Senior Member of AANP: $7 2 5.00", "Hyatt Regency Lake Washington", "1053 Lake Washington Blvd N", "Renton, WA 98056",
+        "Future Meetings - Save the Date!", "2028 (104 th ) Meeting - June 7-11, 2028; Hyatt Regency Lost Pines Resort and Spa, Lost Pines, TX"))
+    r = ints.AANPExtractor({"id": 271})
+    now, later = r.list_events(html, date(2026, 12, 29))
+    assert (now["title"], now["start_date"], now["end_date"], now["city"]) == ("AANP 103rd Annual Meeting (2027)", "2027-06-10", "2027-06-13", "Renton")
+    out = {}
+    assert rows(r.read(now, html, r.LISTING_URL, out).tiers) == [("Member of AANP \u00b7 Early bird", 795.0, "USD", "2027-03-01"), ("Senior Member of AANP \u00b7 Early bird", 725.0, "USD", "2027-03-01")]
+    assert out["venue_address"] == "1053 Lake Washington Blvd N, Renton, WA 98056"
+    assert ints.AANPExtractor({"id": 271}).read(later, html, r.LISTING_URL, {}) is None
+
+
+def test_tropical_medicine_fees_wait_for_the_right_year(monkeypatch):
+    r = ints.ASTMHExtractor({"id": 273})
+    table = "<table><tr><th>Category</th><th>Early Rate Through September 29</th><th>Standard Rate Beginning September 30</th></tr><tr><td>Regular Member</td><td>$715</td><td>$870</td></tr></table>"
+    shell = r.list_events("".join(f"<p>{x}</p>" for x in ("2027 Annual Meeting", "November 7-11, 2027 (Sunday through Thursday)", "Gaylord Rockies", "Denver, Colorado, USA", "x")), date(2026, 12, 29))[0]
+    r._opened = {}
+    monkeypatch.setattr(r, "get", lambda u: "<h1>ASTMH 2026 Registration Information</h1>" + table)
+    assert r.read(shell, "", r.LISTING_URL, {}) is None
+    monkeypatch.setattr(r, "get", lambda u: "<h1>ASTMH 2027 Registration Information</h1>" + table)
+    got = r.read(shell, "", r.LISTING_URL, {}).tiers
+    assert [t["price_gbp"] for t in got] == [715.0, 870.0] and got[0]["early_bird_deadline"] == "2027-09-29" and got[1]["early_bird_deadline"] is None
+
+
+def test_hand_surgery_course_and_congress(monkeypatch):
+    r = ints.IFSSHExtractor({"id": 275})
+    monkeypatch.setattr(r, "get", lambda u: "<p>2 nd</p><p>4 - 8 April, 2027</p><p>2027 Mid-term Course</p><p>Venice, Italy</p><p>www.ifsshvenice2027.com</p><p>January 31 - February 3, 2024</p><p>a</p><p>b</p>")
+    got = r.list_events("<p>17 th</p><p>October 23 - 27, 2028</p><p>Singapore</p><p>www.ifssh-ifsht2028.org</p><p>2031 (dates TBC)</p><p>x</p>", date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"], e["city"], e["country"], e["site"]) for e in got] == [
+        ("IFSSH Triennial Congress 2028", "2028-10-23", "2028-10-27", "Singapore", "Singapore", "https://www.ifssh-ifsht2028.org/"),
+        ("IFSSH Mid-Term Course in Hand Surgery 2027", "2027-04-04", "2027-04-08", "Venice", "Italy", "https://www.ifsshvenice2027.com/")]
+
+
+def test_liver_surgeons_world_congresses():
+    got = ints.IHPBAExtractor({"id": 276}).list_events("".join(f"<p>{x}</p>" for x in (
+        "18th World Congress - Vancouver, Canada", "5 - 8 April 2028", "19th World Congress - The Netherlands (Location: RAI Amsterdam)", "3 - 6 July 2030", "17th IHPBA World Congress Singapore")), date(2026, 12, 29))
+    assert [(e["start_date"], e["venue"], e["city"], e["country"]) for e in got] == [("2028-04-05", "", "Vancouver", "Canada"), ("2030-07-03", "RAI Amsterdam", "Amsterdam", "Netherlands")]

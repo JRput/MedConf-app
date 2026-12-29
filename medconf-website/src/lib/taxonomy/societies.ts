@@ -281,6 +281,15 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ESVS: { short: 'ESVS', name: 'European Society for Vascular Surgery', kind: 'specialist', country: 'EU' },
   ESH: { short: 'ESH', name: 'European Society of Hypertension', kind: 'specialist', country: 'EU' },
   FESTMIH: { short: 'FESTMIH', name: 'Federation of European Societies for Tropical Medicine and International Health', kind: 'specialist', country: 'EU' },
+  AACPDM: { short: 'AACPDM', name: 'American Academy for Cerebral Palsy and Developmental Medicine', kind: 'international', country: 'US' },
+  AACAP: { short: 'AACAP', name: 'American Academy of Child and Adolescent Psychiatry', kind: 'international', country: 'US' },
+  AANP: { short: 'AANP', name: 'American Association of Neuropathologists', kind: 'international', country: 'US' },
+  ASRM: { short: 'ASRM', name: 'American Society for Reproductive Medicine', kind: 'international', country: 'US' },
+  ASTMH: { short: 'ASTMH', name: 'American Society of Tropical Medicine and Hygiene', kind: 'international', country: 'US' },
+  IAOMS: { short: 'IAOMS', name: 'International Association of Oral and Maxillofacial Surgeons', kind: 'international', country: 'International' },
+  IFSSH: { short: 'IFSSH', name: 'International Federation of Societies for Surgery of the Hand', kind: 'international', country: 'International' },
+  IHPBA: { short: 'IHPBA', name: 'International Hepato-Pancreato-Biliary Association', kind: 'international', country: 'International' },
+  NAME: { short: 'NAME', name: 'National Association of Medical Examiners', kind: 'international', country: 'US' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows
