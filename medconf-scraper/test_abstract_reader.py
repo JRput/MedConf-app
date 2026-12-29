@@ -267,3 +267,22 @@ def test_a_prize_that_asks_for_no_abstract_is_not_the_abstract_deadline():
 def test_an_application_deadline_is_a_place_on_a_course():
     assert _kinds("<p>Masterclass fee</p><p>Application deadline : 15 February 2027</p>", "2027-02-15") == {R.SIDE}
     assert R.DEADLINE in _kinds("<p>Abstract application deadline: 15 February 2027</p>", "2027-02-15")
+
+
+def test_an_hour_after_the_date_is_not_a_second_day():
+    """"October 5, 11:59 pm" was read as 5 and 11 October (APSA, 2026-12-29)."""
+    from extractors.abstract_reader import _scan
+    assert [h[:3] for h in _scan("open through October 5, 11:59 pm Eastern Time")] == [(None, 10, 5)]
+    assert [h[:3] for h in _scan("closes February 1, 5 pm")] == [(None, 2, 1)]
+    assert {h[2] for h in _scan("1, 2 March 2027")} >= {2}
+
+
+def test_a_journal_manuscript_window_is_not_the_abstract_deadline():
+    from extractors.abstract_reader import Page, read_abstracts
+    ev = {"conference_name": "APSA Annual Meeting 2027", "start_date": "2027-05-12", "end_date": "2027-05-15", "source_url": "https://a.org/annual-meeting/"}
+    html = "<h1>APSA Annual Meeting 2027</h1><p>Authors of all eligible abstracts are notified by February 15. Manuscript submissions will be accepted February 15 \u2013 March 15, 2027.</p>"
+    got = read_abstracts(ev, [Page("https://a.org/annual-meeting/", html)], date(2026, 12, 29))
+    assert got.deadline is None
+    html = "<h1>APSA Annual Meeting 2027</h1><p>Abstract submission is open through October 5, 11:59 pm Eastern Time USA.</p>"
+    got = read_abstracts(ev, [Page("https://a.org/annual-meeting/", html)], date(2026, 12, 29))
+    assert (got.status, got.deadline) == ("closed", date(2026, 10, 5))
