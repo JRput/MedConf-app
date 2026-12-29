@@ -41,7 +41,7 @@ class Site:
             try:
                 r = await self.cl.get(o + "/robots.txt", follow_redirects=True)
             except Exception as e:
-                raise Stop("unreachable", type(e).__name__)
+                raise Stop("unreachable", f"{type(e).__name__}: {str(e)[:90]}")
             t = r.text[:500_000]
             if r.status_code in (401, 403, 429, 202) or (r.status_code == 200 and CHAL.search(t[:20000]) and "user-agent" not in t.lower()):
                 raise Stop("blocked", f"robots.txt {r.status_code}")
@@ -70,7 +70,7 @@ class Site:
             await pg.wait_for_timeout(4000)
             html, final, code = await pg.content(), pg.url, r.status if r else 0
         except Exception as e:
-            raise Stop("unreachable", type(e).__name__)
+            raise Stop("unreachable", f"{type(e).__name__}: {str(e)[:90]}")
         finally:
             await ctx.close()
         await asyncio.sleep(self.delay)
@@ -88,7 +88,7 @@ class Site:
             try:
                 r = await self.cl.get(url)
             except Exception as e:
-                raise Stop("unreachable", type(e).__name__)
+                raise Stop("unreachable", f"{type(e).__name__}: {str(e)[:90]}")
             await asyncio.sleep(self.delay)
             if r.is_redirect:
                 url = urljoin(url, r.headers.get("location", "")); continue
@@ -188,6 +188,22 @@ async def check(c, client, browser):
         o["status"], o["reason"] = "check_error", type(e).__name__
     return o
 
+def variants(u):
+    """The same address with and without www, then plain http: ordinary spelling differences, not a disguise."""
+    p = urlparse(u); h = p.netloc
+    alt = h[4:] if h.startswith("www.") else "www." + h
+    return [f"https://{alt}/", f"http://{h}/", f"http://{alt}/"]
+
+async def check_all(c, cl, b):
+    r = await check(c, cl, b)
+    tried = []
+    if r["status"] == "unreachable" and os.environ.get("CHECK_VARIANTS"):
+        for v in variants(c["url"]):
+            tried.append([v, r["reason"]])
+            r = {**await check({**c, "url": v}, cl, b), "tried": tried}
+            if r["status"] != "unreachable": break
+    return r
+
 async def run(inp, outp):
     from playwright.async_api import async_playwright
     C = json.load(open(inp)); res = []; sem = asyncio.Semaphore(30)
@@ -195,7 +211,7 @@ async def run(inp, outp):
         b = await p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
         async def one(c):
             async with sem:
-                try: r = await asyncio.wait_for(check(c, cl, b), 240)
+                try: r = await asyncio.wait_for(check_all(c, cl, b), 240)
                 except asyncio.TimeoutError: r = {**c, "status": "check_error", "reason": "time limit"}
                 res.append(r); print("RESULT " + json.dumps(r, ensure_ascii=False), flush=True)
         await asyncio.gather(*map(one, C))

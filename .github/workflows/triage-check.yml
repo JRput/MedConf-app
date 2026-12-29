@@ -17,19 +17,12 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r medconf-scraper/requirements.txt beautifulsoup4 && python -m playwright install --with-deps chromium
-      - run: python triage/check_sites.py triage/candidates.json triage_results.json
+      - env:
+          CHECK_VARIANTS: '1'
+        run: python triage/check_sites.py triage/candidates_retry.json triage_results.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: triage-results
           path: triage_results.json
           retention-days: 14
-  rules:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install httpx && python triage/read_rules.py
