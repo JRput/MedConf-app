@@ -199,7 +199,13 @@ and are left out of the remediator. Rules and lessons from the pilot:
 - **Events on the list whose pages do not open** go into `self.unread`; with nothing read at all the run is a failure, never "verified empty".
 - An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
 - `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
-- A rejected-list site that answers with a human check is left out (WFH, EUGA).
+- A site that answers with a human check is left out (WFH, EUGA, AMSSM), also when only the browser gets the check and a plain request
+  does not: switching route to avoid it is a way around it. A ticket shop that does so (Ticket Tailor) is linked, not read.
+- **Several years on one page** (`main_list_2.EditionsReader`): the next meeting gets its pages; later ones get days, town and hall only,
+  never the next one's fees, abstract dates or notes. `MEETING` is how the pages name an edition.
+- **One fee table for several events** (BritSpine, IPNA): every row belongs to one event; the others' amounts go to `sibling_prices`.
+- **Prices printed without VAT** are stored with the VAT the page names, labelled "incl. N% VAT" (`ESNR`, `EPA`); the self-check knows both.
+- **A leaflet** (a .pdf address) can be read with `self.get(url)`: one line of the PDF, one line of the page.
 
 ---
 
