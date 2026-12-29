@@ -341,7 +341,16 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
         if shell["town"] == "Online":
             out["event_format"] = "online"
         else:
-            out["venue_name"], out["city"] = where[0] if where else None, shell["town"]
+            # "Education Centre - Lincoln" is in Pilgrim Hospital, Boston: the town is the list's, the hospital comes from the address
+            name, _dash, area = (where[0] if where else "").partition(" - ")
+            site = re.search(r"((?:(?!Group\b)[A-Z][a-z]+ )+Hospital)\b", " ".join(where[1:])) if area and area != shell["town"] else None
+            out["venue_name"], out["city"] = (f"{name}, {site[1]}" if site else where[0] if where else None), shell["town"]
+            if len(where) > 1:
+                address = ", ".join(x.strip(" ,").removeprefix(where[0]).strip() for x in where[1:])
+                county = re.search(rf"{re.escape(shell['town'])} ([A-Z][a-z]+)(?:,|$)", address)
+                out["region"] = location.evidence_region(shell["town"], address) or (county[1] if county else None)
+                if not site:
+                    out["venue_address"] = address
             out["event_format"] = "hybrid" if "hybrid" in kind + shell["title"].lower() else "in_person"
             event_site.give_evidence(out, url, "own_page", "Location: " + ", ".join([*where, shell["town"]]))
         out["event_type"] = {"course": "course", "webinar": "workshop", "seminar": "workshop"}.get(kind, "conference")

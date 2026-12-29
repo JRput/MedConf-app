@@ -372,3 +372,19 @@ def test_winter_meeting_leaves_closed_columns_out():
     assert late == [("1 day in person \u00b7 Consultant member \u00b7 Standard", 510.0), ("1 day in person \u00b7 Retired member \u00b7 Standard", 380.0),
                     ("1 day in person \u00b7 Non-member", 825.0)]
     assert [t["early_bird_deadline"] for t in AoA.meeting_fees(page, date(2027, 1, 14))] == ["2026-12-03", "2026-12-03", None, None, None]
+
+
+def test_association_event_panel():
+    panel = ('<div class="events-info-date panel-item"><h6>Date</h6><p>Tuesday 9 and Wednesday 10 March 2027</p></div><div class="events-info-location panel-item">'
+             '<h6>Location</h6><p>%s<br>%s<br>%s</p></div><div class="events-info-fees panel-item"><h6>Fees</h6><p>Member - \u00a3445</p></div>'
+             '<div class="events-info-download panel-item"></div><div class="event-body"><h2>What is it</h2>The same on every page, whatever the event is about, so never used.'
+             '<br style="x">About this seminar<br>This two-day course covers the essentials of anaesthesia for children.<br>Intended audience</div>')
+    shell = {"title": "SAFE", "start_date": "2027-03-09", "end_date": "2027-03-10", "kind": "Course", "town": "Boston"}
+    out = {}
+    fees = AoA({"id": 187}).read(shell, panel % ("Education Centre - Lincoln", "NHS Group Pilgrim Hospital Boston, Sibsey Road Boston", "PE21 9QS"), "https://u.test", out)
+    assert (out["venue_name"], out["city"], out["region"], out["event_type"]) == ("Education Centre, Pilgrim Hospital", "Boston", "East Midlands", "course")
+    assert out["description"].startswith("This two-day course") and [t["price_gbp"] for t in fees.tiers] == [445.0]
+    out = {}
+    AoA({"id": 187}).read({**shell, "town": "Ashington"}, panel % ("DASH", "Woodhorn Lane Ashington Northumberland", "NE63 9JJ"), "https://u.test", out)
+    assert (out["venue_name"], out["region"], out["venue_address"]) == ("DASH", "Northumberland", "Woodhorn Lane Ashington Northumberland, NE63 9JJ")
+    assert AoA({"id": 187}).read({**shell, "start_date": "2028-03-09"}, panel % ("a", "b", "c"), "https://u.test", {}) is None
