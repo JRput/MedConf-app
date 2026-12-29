@@ -1,6 +1,7 @@
 """International societies brought over from the rejected list, first set: the European Skull Base Society (London 2027), ISICEM and
 its smaller meetings, the ACTRIMS Forum, GRAPPA, the Fetal Medicine Foundation, the American Pediatric Surgical Association, the
 Canadian Fertility and Andrology Society, Sports Medicine Australia, GA2LEN, ANZSPED and EVRS."""
+import logging
 import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
@@ -11,6 +12,8 @@ import location
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .society_reader import SocietyReader, day_in, span, tables, whole
+
+logger = logging.getLogger(__name__)
 
 
 def mark(title: str, start: str) -> str:
@@ -153,7 +156,8 @@ class ISICEMExtractor(DrawnReader):
     DRAWN = re.compile(r"https://www\.isicem\.org/")
     SELECTORS = (("/events", '[data-ga-event="event_click"]'), ("/practical-info", 'h2:has-text("Where")'))
     DAY = r"<strong>(\d\d)/(\d\d)/(20\d\d)</strong>"
-    HEADER = re.compile(r"(?is)>Register</span>\s*<span[^>]*>(\d\d)/(\d\d)/(20\d\d) - (\d\d)/(\d\d)/(20\d\d)</span>\s*<span[^>]*>([\w ]+), ([\w ]+)</span>")
+    HEADER = re.compile(r'(?is)<a\b[^>]*data-ga-label="header-nav-register"[^>]*>.*?</a>')
+    HEADER_RE = re.compile(r"(\d\d)/(\d\d)/(20\d\d) - (\d\d)/(\d\d)/(20\d\d)\s*([^\W\d][\w -]+?) ?, ([^\W\d][\w -]+?)\s*$")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         cards = re.findall(r'(?is)<a\b[^>]*data-ga-event="event_click"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html)
@@ -169,10 +173,11 @@ class ISICEMExtractor(DrawnReader):
                         "about": " ".join(page_lines(re.sub(r"(?is)^.*?</h3>|<span.*$", " ", c))), "source_url": f"{self.LISTING_URL}#{mark(title, start)}"})
         when, no = self.header(html)
         if cards and not (when and no):                                  # the header is drawn after the cards, its parts one after the other
-            when, no = self.header(self.drawn(self.ROOT + "/", 'a[data-ga-label="header-nav-register"][data-ga-value*="ISICEM"]'
+            when, no = self.header(home := self.drawn(self.ROOT + "/", 'a[data-ga-label="header-nav-register"][data-ga-value*="ISICEM"]'
                                                                ':has(span:has-text("/20")):has(span:text-matches("^[^,/]+, [^,/]+$"))'))
         if cards and not (when and no):
             self.unread.append(f"the main symposium, in the page header ({self.ROOT}/)")
+            logger.warning(f"ISICEM: header not understood in {len(home)} characters: {(self.HEADER.findall(home) or ['no such link'])[0][:900]}")
         if when and no:
             out.append({"title": f"{no[1]}th International Symposium on Intensive Care and Emergency Medicine (ISICEM {when[3]})", "booking_url": self.ROOT + "/",
                         "source_url": f"{self.ROOT}/#{when[3]}", "start_date": f"{when[3]}-{when[2]}-{when[1]}", "end_date": f"{when[6]}-{when[5]}-{when[4]}",
@@ -181,7 +186,9 @@ class ISICEMExtractor(DrawnReader):
 
     def header(self, html: str) -> Tuple[Optional[re.Match], Optional[re.Match]]:
         """The symposium's dates and town, and its number."""
-        return self.HEADER.search(html), re.search(r"(?is)(\d\d)<sup>(?:th|st|nd|rd)</sup>\s*ISICEM", re.sub(r"&lt;(/?sup)&gt;", r"<\1>", html))
+        link = next((a for a in self.HEADER.findall(html) if "/20" in a), "")
+        text = " ".join(plain(re.sub(r"</span>", " ", link)).split())
+        return self.HEADER_RE.search(text), re.search(r"(?is)(\d\d)<sup>(?:th|st|nd|rd)</sup>\s*ISICEM", re.sub(r"&lt;(/?sup)&gt;", r"<\1>", html))
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER
