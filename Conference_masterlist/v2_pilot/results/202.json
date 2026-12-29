@@ -2,16 +2,579 @@
  "202": {
   "society": "ESNR",
   "status": "success",
-  "error": "listing verified empty: the listing page was read and shows no upcoming event",
+  "error": null,
   "summary": {
-   "conferences_found": 0,
-   "conferences_inserted": 0,
+   "conferences_found": 8,
+   "conferences_inserted": 8,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 41.8,
+  "seconds": 106.2,
   "refused": null,
-  "events": [],
+  "events": [
+   {
+    "conference_name": "European Course in Pediatric Neuroradiology, 13th Cycle Module 2",
+    "start_date": "2027-02-13",
+    "end_date": "2027-02-17",
+    "venue_name": "Le Méridien Lav, Split",
+    "city": "Split",
+    "country": "Croatia",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7048",
+    "booking_url": "https://www.esnr.org/all_events/7048",
+    "organiser_url": "https://www.esnr.org/all_events/7048",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1000.0,
+      "ESNR/ESPR Full and Associate Members · Early",
+      "2026-12-18"
+     ],
+     [
+      "EUR",
+      900.0,
+      "ESNR Junior Members ESPR Resident Members · Early",
+      "2026-12-18"
+     ],
+     [
+      "EUR",
+      1190.0,
+      "ESNR Institutional Members · Early",
+      "2026-12-18"
+     ],
+     [
+      "EUR",
+      1200.0,
+      "Non-members · Early",
+      "2026-12-18"
+     ],
+     [
+      "EUR",
+      1100.0,
+      "ESNR/ESPR Full and Associate Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1000.0,
+      "ESNR Junior Members ESPR Resident Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1290.0,
+      "ESNR Institutional Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Non-members · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "European Course in Interventional Neuroradiology, 4th Cycle Module 3 on Cerebral and Head & Neck Vascular Anatomy and Embryology",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-28",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7059",
+    "booking_url": "https://www.esnr.org/all_events/7059",
+    "organiser_url": "https://www.esnr.org/all_events/7059",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      600.0,
+      "Full/Associate · Early",
+      "2026-12-31"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Junior · Early",
+      "2026-12-31"
+     ],
+     [
+      "EUR",
+      690.0,
+      "Institutional · Early",
+      "2026-12-31"
+     ],
+     [
+      "EUR",
+      700.0,
+      "Non-members · Early",
+      "2026-12-31"
+     ],
+     [
+      "EUR",
+      700.0,
+      "Full/Associate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      600.0,
+      "Junior · Regular",
+      null
+     ],
+     [
+      "EUR",
+      790.0,
+      "Institutional · Regular",
+      null
+     ],
+     [
+      "EUR",
+      800.0,
+      "Non-members · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "European Course in Spine Radiology 4th Cycle Module 1",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-20",
+    "venue_name": "Royal Continental Hotel",
+    "city": "Naples",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7055",
+    "booking_url": "https://www.esnr.org/all_events/7055",
+    "organiser_url": "https://www.esnr.org/all_events/7055",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      854.0,
+      "Course Only · ESNR/ESSR Full Members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      732.0,
+      "Course Only · ESNR/ESSR Junior Members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1085.8,
+      "Course Only · Institutional · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1098.0,
+      "Course Only · Non-members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      976.0,
+      "Course Only · ESNR/ESSR Full Members · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      854.0,
+      "Course Only · ESNR/ESSR Junior Members · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1207.8,
+      "Course Only · Institutional · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1220.0,
+      "Course Only · Non-members · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1159.0,
+      "Course and hands-on day · ESNR/ESSR Full Members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1037.0,
+      "Course and hands-on day · ESNR/ESSR Junior Members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1390.8,
+      "Course and hands-on day · Institutional · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1403.0,
+      "Course and hands-on day · Non-members · Early · incl. 22% VAT",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1403.0,
+      "Course and hands-on day · ESNR/ESSR Full Members · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1281.0,
+      "Course and hands-on day · ESNR/ESSR Junior Members · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1634.8,
+      "Course and hands-on day · Institutional · Regular · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1647.0,
+      "Course and hands-on day · Non-members · Regular · incl. 22% VAT",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ESNRise NextGen Conference",
+    "start_date": "2027-04-16",
+    "end_date": "2027-04-17",
+    "venue_name": "Sant Pau Recinte Modernista",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7062",
+    "booking_url": "https://www.esnr.org/all_events/7062",
+    "organiser_url": "https://www.esnr.org/all_events/7062",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      295.0,
+      "Full and Associate Members · Early",
+      "2027-01-31"
+     ],
+     [
+      "EUR",
+      195.0,
+      "Junior Members · Early",
+      "2027-01-31"
+     ],
+     [
+      "EUR",
+      385.0,
+      "Institutional Members · Early",
+      "2027-01-31"
+     ],
+     [
+      "EUR",
+      395.0,
+      "Non-members · Early",
+      "2027-01-31"
+     ],
+     [
+      "EUR",
+      395.0,
+      "Full and Associate Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      295.0,
+      "Junior Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      485.0,
+      "Institutional Members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      495.0,
+      "Non-members · Regular",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.esnr.org/all_events/7062#ESNRise_NextGen_Conference&Registration"
+     ],
+     "seconds": 3.7
+    }
+   },
+   {
+    "conference_name": "European Course in Neuroradiology, Diagnostic and Interventional, 19th Cycle, Module 2: Tumors",
+    "start_date": "2027-05-03",
+    "end_date": "2027-05-07",
+    "venue_name": "GR – Ljubljana Exhibition and Convention Centre",
+    "city": "Ljubljana",
+    "country": "Slovenia",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7076",
+    "booking_url": "https://www.esnr.org/all_events/7076",
+    "organiser_url": "https://www.esnr.org/all_events/7076",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1100.0,
+      "Full/Associate · Early",
+      "2027-02-16"
+     ],
+     [
+      "EUR",
+      1000.0,
+      "Junior · Early",
+      "2027-02-16"
+     ],
+     [
+      "EUR",
+      1290.0,
+      "Institutional · Early",
+      "2027-02-16"
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Non-members · Early",
+      "2027-02-16"
+     ],
+     [
+      "EUR",
+      1200.0,
+      "Full/Associate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1100.0,
+      "Junior · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1390.0,
+      "Institutional · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1400.0,
+      "Non-members · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "3rd ESNR Basic Neuroradiology Course",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-16",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7081",
+    "booking_url": "https://www.esnr.org/all_events/7081",
+    "organiser_url": "https://www.esnr.org/all_events/7081",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      245.0,
+      "Full/Associate · Early",
+      "2027-02-19"
+     ],
+     [
+      "EUR",
+      145.0,
+      "Junior · Early",
+      "2027-02-19"
+     ],
+     [
+      "EUR",
+      390.0,
+      "Institutional · Early",
+      "2027-02-19"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Non-members · Early",
+      "2027-02-19"
+     ],
+     [
+      "EUR",
+      345.0,
+      "Full/Associate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      245.0,
+      "Junior · Regular",
+      null
+     ],
+     [
+      "EUR",
+      490.0,
+      "Institutional · Regular",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Non-members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      95.0,
+      "Medical students",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "European Course in Head & Neck Neuroradiology, 5th Cycle Module 1",
+    "start_date": "2027-06-03",
+    "end_date": "2027-06-05",
+    "venue_name": "Radisson Blu Hotel, Antwerp City Centre",
+    "city": "Antwerp",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7079",
+    "booking_url": "https://www.esnr.org/all_events/7079",
+    "organiser_url": "https://www.esnr.org/all_events/7079",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      850.0,
+      "Full/Associate · Early",
+      "2027-03-17"
+     ],
+     [
+      "EUR",
+      750.0,
+      "Junior · Early",
+      "2027-03-17"
+     ],
+     [
+      "EUR",
+      940.0,
+      "Institutional · Early",
+      "2027-03-17"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Non-members · Early",
+      "2027-03-17"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Full/Associate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "Junior · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1040.0,
+      "Institutional · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Non-members · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "50th ESNR Annual Meeting & SENR LV Reunion",
+    "start_date": "2027-09-29",
+    "end_date": "2027-10-03",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Neuroradiology",
+    "source_url": "https://www.esnr.org/all_events/7073",
+    "booking_url": "https://www.esnr.org/all_events/7073",
+    "organiser_url": "https://www.esnr.org/all_events/7073",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.esnr.org/all_events/7073#50th_ESNR_Annual_Meeting_&_SENR_LV_Reunion&"
+     ],
+     "seconds": 3.6
+    }
+   }
+  ],
   "removed_or_refused": [],
   "self_check": []
  }
