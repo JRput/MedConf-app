@@ -198,6 +198,18 @@ def test_cai_conferences_outside_its_calendar(site):
     assert [(s["title"], s["start_date"], s["end_date"]) for s in got] == [("Emerging & Established Leaders Conference 2027", "2027-02-25", "2027-02-26")]
 
 
+def test_cai_congress_with_its_save_the_date(site):
+    page = "https://www.anaesthesia.ie/college/annual-congress-2027/"
+    site["https://www.anaesthesia.ie/"] = f'<a href="{page}">Annual Congress 2027</a>'
+    site[page] = ("<h1>Annual Congress 2027 \u2013 Save the Date</h1><p>Mark your calendars for 26\u201328 May 2027 as Annual Congress returns to University College "
+                  "Dublin (UCD) for three days of learning.</p>")
+    reader, out = AnaesthesiaIrelandExtractor({"id": 176}), {}
+    got = reader.list_events('{"events": [], "total_pages": 1}', TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"]) for s in got] == [("CAI Annual Congress 2027", "2027-05-26", "2027-05-28")]
+    assert reader.read(got[0], site[page], page, out) is None
+    assert (out["venue_name"], out["city"], out["region"]) == ("University College Dublin", "Dublin", "Ireland")
+
+
 def test_epns_town_and_format_from_its_own_pages(site):
     site["https://www.epns.info/educational-events/"] = "<p>Next Course: Tashkent, Uzbekistan, 25-27 October 2027</p>"
     html = "<p>* denotes EPNS event</p><table><tr><td>25-27 October 2027</td><td>EPNS Central Eurasia Workshop: Epilepsy</td><td>Uzbekistan</td><td></td></tr></table>"
@@ -504,6 +516,22 @@ def test_esbs_leaves_the_dinner_out(site):
     r._opened = {}
     got = r.read({"start_date": "2027-05-05", "city": "London", "country": "United Kingdom", "pages": {"Registration": "https://e/fees"}}, "", "https://e", out)
     assert rows(got.tiers) == [("Full congress \u00b7 ESBS members \u00b7 Early fee", 850.0, "EUR", "2027-03-01"), ("Full congress \u00b7 ESBS members \u00b7 Late fee", 950.0, "EUR", None)]
+
+
+def test_london_skull_base_course_from_its_own_site(site):
+    own, when = "https://queensquareskullbasemasterclass.com/", "<p>22\u201324 September 2027 \u00b7 London, England</p>"
+    site[own + "venues"] = when + ("<p>Day One \u00b7 Operative Technique</p><p>Science Museum</p><p>Exhibition Rd, London SW7 2DD</p>"
+                                   "<p>Day Two \u00b7 Anatomy in Focus</p><p>National Hospital</p><p>Queen Square, London WC1N 3BG</p>"
+                                   "<p>Black tie dinner, Thursday</p><p>The Savoy Hotel</p><p>The Strand, London WC2R 0EZ</p>")
+    ticket = "<p>Early Bird Ticket</p><p>Three-day course \u00b7 early bird price until April 2027 (\u00a31,500 thereafter)</p><p>\u00a31,300</p><p>Dinner</p><p>\u00a3100</p>"
+    site[own + "register"] = when + ticket
+    shell = {"start_date": "2027-09-22", "end_date": "2027-09-24", "city": "London", "country": "United Kingdom", "own": own, "about": "x"}
+    r, out = ESBSExtractor({"id": 188}), {}
+    r._opened = {}
+    assert rows(r.read(shell, "", "u", out).tiers) == [("Three-day course \u00b7 Early bird", 1300.0, "GBP", None), ("Three-day course \u00b7 Standard", 1500.0, "GBP", None)]
+    assert out["venue_name"] == "Science Museum and National Hospital"
+    site[own + "register"] = when.replace("2027", "2028") + ticket                      # the next edition's price
+    assert r.read(shell, "", "u", {}) is None
 
 
 def test_actrims_reads_the_table_only_for_its_own_year(site):

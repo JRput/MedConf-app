@@ -56,8 +56,10 @@ class ESBSExtractor(DrawnReader):
     whose pages have meaningless addresses ("new-page-3"), so they are found by their menu names."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ESBS", "Neurosurgery", "European Skull Base Society", "EUR"
     LISTING_URL = "https://www.esbs.eu/new-page-7"
-    DRAWN, SELECTOR = re.compile(r"https://www\.esbs20\d\d\.eu/"), 'a[href$="/registration"]'        # the congress site's menu
+    DRAWN, SELECTOR = re.compile(r"https://(?:www\.esbs20\d\d\.eu|queensquareskullbasemasterclass\.com)/"), 'a[href$="/registration"]'   # the congress site's menu
+    SELECTORS = ((".com/register", 'text="Select your tickets"'), (".com/venues", 'text="Open in Google Maps"'))                         # the London course's site
     ABSTRACT_LINKS = re.compile(r"Registration")                               # its "Important dates" stand on that page
+    KNOWN = re.compile(r"Black Tie Dinner|^£100$")                              # an extra of the London course
     HEAD_RE = re.compile(r"^(.{8,120}?),? (\d{1,2})(?:ST|ND|RD|TH)?\s*-\s*(\d{1,2})(?:ST|ND|RD|TH)? ([A-Z]{3,9}) (20\d\d), (LONDON)\b.*$", re.I)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -92,7 +94,7 @@ class ESBSExtractor(DrawnReader):
         place(out, city=shell["city"], country=shell["country"])
         if "pages" not in shell:
             out["organiser_url"], out["description"] = shell["own"], shell["about"]
-            return None
+            return self.masterclass(shell, out) if "queensquareskullbasemasterclass.com" in shell["own"] else None
         out["organiser_name"] = self.ORGANISER
         pages = shell["pages"]
         found = page_lines(self.get(pages["Venue"])) if "Venue" in pages else []
@@ -120,6 +122,25 @@ class ESBSExtractor(DrawnReader):
             last = day_in(m[3], start) if early and m[3] else early_day if early else None
             tiers.append(tier([group, m[1], f"{m[2].capitalize()} fee" if m[2] else ""], amount, "EUR", early, last.isoformat() if last else None))
         return whole(tiers, fees_url)
+
+    def masterclass(self, shell: Dict[str, Any], out: Dict[str, Any]) -> Optional[FeeRead]:
+        """The London course's own site: a line per day with its place, and the ticket with the price that follows it."""
+        days = lambda lines: any(span(ln.partition(" · ")[0].replace("\u2013", "-")) == (shell["start_date"], shell["end_date"]) for ln in lines)     # noqa: E731
+        url = shell["own"] + "venues"
+        lines = page_lines(self.get(url))
+        at = [lines[i + 1:i + 3] for i, ln in enumerate(lines[:-2]) if re.match(r"Day (?:One|Two|Three) · ", ln)]
+        if days(lines) and at and all("London" in a[1] for a in at):
+            out["venue_name"] = " and ".join(a[0] for a in at)
+            out["venue_address"] = "; ".join(a[1] for a in at)
+            event_site.give_evidence(out, url, "strong", f"Venue: {out['venue_name']}\nAddress: {out['venue_address']}")
+        url = shell["own"] + "register"
+        lines = page_lines(self.get(url))
+        i = next((i for i, ln in enumerate(lines) if ln == "Early Bird Ticket"), None)
+        then = re.search(r"early bird price until \w+ 20\d\d \((£[\d,]+) thereafter\)", lines[i + 1]) if i is not None and i + 2 < len(lines) else None
+        early, late = (money_of(lines[i + 2], "GBP"), money_of(then[1], "GBP")) if then else (None, None)
+        if not days(lines) or early is None or late is None or not early < late:
+            return None
+        return whole([tier(["Three-day course", "Early bird"], early, "GBP", True), tier(["Three-day course", "Standard"], late, "GBP")], url)
 
 
 class ISICEMExtractor(DrawnReader):
@@ -546,7 +567,7 @@ class GA2LENExtractor(SocietyReader):
 
 class ANZSPEDExtractor(SocietyReader):
     """The calendar lists the society's meetings beside other bodies' congresses: its own meetings, online sessions and anything
-    in the UK or Ireland are taken. Fees are on the meetings' own sites, not published yet."""
+    in the UK or Ireland are taken. Fees stand behind the booking form of the meetings' own sites; the site itself names the venue."""
     SOCIETY, SPECIALTY, CURRENCY = "ANZSPED", "Paediatric Endocrinology", "AUD"
     ORGANISER = "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes"
     LISTING_URL = "https://anzsped.org/Web/Events/Events_Calendar.aspx"
@@ -595,6 +616,12 @@ class ANZSPEDExtractor(SocietyReader):
         site = re.search(r'(?is)<a\b[^>]*href="(https?://(?!anzsped)[^"]+)"[^>]*>\s*CLICK HERE\s*(?:</a>\s*)?to go to conference (?:web)?site\b', html)
         if site:
             out["organiser_url"] = site[1]
+            lines = page_lines(self.get(site[1])) if shell["own"] and out.get("city") and not out.get("venue_name") else []
+            at = next((i for i, ln in enumerate(lines[:-2]) if ln == "CONFERENCE VENUE"), None)
+            name = " ".join(lines[at + 1].split()) if at is not None else ""
+            if 5 < len(name) < 80 and out["city"] in " ".join(lines[at + 1:at + 3]) and shell["title"][:4] in " ".join(lines[:at]):
+                out["venue_name"] = name
+                event_site.give_evidence(out, site[1], "strong", name)
         if len(shell["about"]) > 60 and not shell["about"].startswith("TOPIC"):
             out["description"] = shell["about"]
         return None

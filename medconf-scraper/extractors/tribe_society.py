@@ -137,6 +137,10 @@ class UKKidneyExtractor(_TribeSociety):
         return re.sub(r"(?i)(poster presentation) and prize(?= opportunities)", r"\1", html)
 
 
+# "Mark your calendars for 26-28 May 2027 as Annual Congress returns to University College Dublin (UCD) for three days of ..."
+_CONGRESS_RE = re.compile(r"(?i)Mark your calendars? for (.{4,40}? 20\d\d) as (?:the |our )?(?:CAI )?(.{4,60}?) (?:returns to|takes place (?:at|in)|comes to) (?:the )?([^(.,]{4,80}?)(?: \([A-Z]+\))?(?: for\b|[.,]|$)")
+
+
 class AnaesthesiaIrelandExtractor(_TribeSociety):
     """The calendar holds exam dates, courses and the congress. The SAFE course is sold by the Association of Anaesthetists: the
     course page links that booking page, which carries the venue and the three fees (in pounds)."""
@@ -152,6 +156,12 @@ class AnaesthesiaIrelandExtractor(_TribeSociety):
             return None
         for link in sorted(set(re.findall(r'href="(https://www\.anaesthesia\.ie/college/[\w-]*(?:conference|congress|symposium)[\w-]*/)"', home))):
             for ln in page_lines(self.get(link)):
+                c = _CONGRESS_RE.match(ln)
+                days = span(c[1].replace("\u2013", "-")) if c else (None, None)
+                if days[0]:
+                    out.append({"title": f"CAI {c[2]} {days[0][:4]}", "booking_url": link, "start_date": days[0], "end_date": days[1], "own_page": True,
+                                "venue": c[3], "city": next((t for t in ("Dublin", "Cork", "Galway", "Limerick") if t in c[3]), "")})
+                    break
                 m = re.match(r"(?i)Join us (?:at|for) the (?:CAI )?(.+? 20\d\d) on (?:the )?(.+? 20\d\d)\b", ln)
                 days = span(re.sub(r"(?<=\d)(?:st|nd|rd|th)\b| of\b", "", m[2])) if m else (None, None)
                 if days[0]:
@@ -165,6 +175,9 @@ class AnaesthesiaIrelandExtractor(_TribeSociety):
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         if shell.get("own_page"):
             out["organiser_name"] = "College of Anaesthesiologists of Ireland"
+            if shell.get("venue"):
+                out["venue_name"], out["event_format"], out["region"] = shell["venue"], "in_person", "Ireland"
+                out.update({"city": shell["city"]} if shell["city"] else {})
             book = re.search(r'(?is)href="(https://[^"]+)"[^>]*>(?:\s|<[^>]+>)*Register here', html)
             if book:
                 out["organiser_url"] = book[1]
