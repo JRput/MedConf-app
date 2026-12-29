@@ -1,6 +1,6 @@
 {
  "196": {
-  "society": "GA²LEN",
+  "society": "GA2LEN",
   "status": "success",
   "error": null,
   "summary": {
@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.2,
+  "seconds": 28.0,
   "refused": null,
   "events": [
    {
@@ -58,7 +58,7 @@
       "https://global-allergy.network/conference-2027-antalya/",
       "https://www.akrahotels.com/en/hotels/akra-antalya/"
      ],
-     "seconds": 8.3
+     "seconds": 7.5
     }
    },
    {
@@ -94,7 +94,7 @@
       "https://chronic-angioedema-registry.com/",
       "https://urticaria-registry.com/"
      ],
-     "seconds": 12.9
+     "seconds": 12.5
     }
    },
    {
@@ -200,7 +200,7 @@
       "https://chronic-angioedema-registry.com/",
       "https://urticaria-registry.com/"
      ],
-     "seconds": 9.6
+     "seconds": 8.9
     }
    }
   ],
