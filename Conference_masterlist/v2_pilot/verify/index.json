@@ -33,6 +33,12 @@
 "final": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
 "status": 200
 },
+"http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027": {
+"at": "2026-12-29T20:11:38Z",
+"file": "a79fc0910b83",
+"final": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
+"status": 200
+},
 "https://acoem.org/": {
 "at": "2026-12-29T19:56:44Z",
 "file": "154973b533e8",
@@ -65,6 +71,12 @@
 "at": "2026-12-29T20:09:00Z",
 "file": "1ca5fb114bf8",
 "final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM27&t=1&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=FELLSCH27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:11:41Z",
+"file": "bab1d10ad88c",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=FELLSCH27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
 "status": 200
 },
 "https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
@@ -283,6 +295,18 @@
 "final": "https://evrsglobal.com/",
 "status": 200
 },
+"https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/": {
+"at": "2026-12-29T20:11:51Z",
+"file": "86645c6d0ad6",
+"final": "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/",
+"status": 200
+},
+"https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/": {
+"at": "2026-12-29T20:11:42Z",
+"file": "c664c3998e64",
+"final": "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+"status": 200
+},
 "https://evrsglobal.com/events/": {
 "at": "2026-12-29T20:04:10Z",
 "file": "65504e3c4c40",
@@ -332,10 +356,10 @@
 "status": 200
 },
 "https://global-allergy.network/event/global-airwayscare-forum-2027/": {
-"at": "2026-12-29T20:06:43Z",
+"at": "2026-12-29T20:11:40Z",
 "file": "099e3d8e318b",
 "final": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
-"status": 500
+"status": 200
 },
 "https://global-allergy.network/events/": {
 "at": "2026-12-29T20:09:05Z",
@@ -367,6 +391,18 @@
 "final": "https://icre.royalcollege.ca/en",
 "status": 200
 },
+"https://icre.royalcollege.ca/content/icre/ca/en/program/call-for-abstracts": {
+"at": "2026-12-29T20:11:45Z",
+"file": "601e3fa51188",
+"final": "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+"status": 200
+},
+"https://icre.royalcollege.ca/content/icre/ca/en/registration": {
+"at": "2026-12-29T20:11:39Z",
+"file": "1d69ed27f16f",
+"final": "https://icre.royalcollege.ca/en/registration",
+"status": 200
+},
 "https://icre.royalcollege.ca/en": {
 "at": "2026-12-29T20:04:03Z",
 "file": "319d8d6fa26e",
@@ -392,9 +428,15 @@
 "status": 404
 },
 "https://isshp.org/": {
-"at": "2026-12-29T19:56:53Z",
+"at": "2026-12-29T20:11:41Z",
 "file": "7b08085f5acb",
 "final": "https://isshp.org/",
+"status": 200
+},
+"https://isshp.org/robots.txt": {
+"at": "2026-12-29T20:11:47Z",
+"file": "992301751479",
+"final": "https://isshp.org/robots.txt",
 "status": 200
 },
 "https://knee-society.com/": {
@@ -439,6 +481,12 @@
 "final": "https://meeting.evrsglobal.com/robots.txt",
 "status": 200
 },
+"https://meeting.evrsglobal.com/venue/": {
+"at": "2026-12-29T20:11:39Z",
+"file": "0f05f7c06469",
+"final": "https://meeting.evrsglobal.com/venue/",
+"status": 200
+},
 "https://memberportal.eapm.eu.com/": {
 "at": "2026-12-29T19:56:54Z",
 "file": "7735cbd7a763",
@@ -476,9 +524,15 @@
 "status": 200
 },
 "https://suonet.org/": {
-"at": "2026-12-29T19:56:44Z",
+"at": "2026-12-29T20:11:38Z",
 "file": "d5399161779c",
 "final": "https://suonet.org/",
+"status": 200
+},
+"https://suonet.org/robots.txt": {
+"at": "2026-12-29T20:11:48Z",
+"file": "c918afa74e47",
+"final": "https://suonet.org/robots.txt",
 "status": 200
 },
 "https://ugsa.com.au/": {
@@ -604,9 +658,15 @@ false
 "status": 200
 },
 "https://www.asge.org/home/education-meetings/education": {
-"at": "2026-12-29T19:56:47Z",
+"at": "2026-12-29T20:11:38Z",
 "file": "a43c49591ba8",
 "final": "https://www.asge.org/home/education-meetings/education#lightbox1",
+"status": 200
+},
+"https://www.asge.org/robots.txt": {
+"at": "2026-12-29T20:11:42Z",
+"file": "0f603f4cab38",
+"final": "https://www.asge.org/robots.txt",
 "status": 200
 },
 "https://www.assh.org/": {
@@ -622,9 +682,15 @@ false
 "status": 200
 },
 "https://www.cast2027.com/": {
-"at": "2026-12-29T19:56:52Z",
+"at": "2026-12-29T20:11:39Z",
 "file": "237f9c8b02f7",
 "final": "https://www.cast2027.com/",
+"status": 200
+},
+"https://www.cast2027.com/robots.txt": {
+"at": "2026-12-29T20:11:44Z",
+"file": "098abd285549",
+"final": "https://www.cast2027.com/robots.txt",
 "status": 200
 },
 "https://www.eama.eu/": {
@@ -747,6 +813,12 @@ false
 "final": "https://www.eugaoffice.org/robots.txt",
 "status": 200
 },
+"https://www.euroneuro.eu/Registration.asp?step=1&event=1079190703&freeRegistrationCode=PACKIBIZA": {
+"at": "2026-12-29T20:11:37Z",
+"file": "f3da7b0fae6d",
+"final": "https://www.euroneuro.eu/Registration.asp?step=1&event=1079190703&freeRegistrationCode=PACKIBIZA",
+"status": 200
+},
 "https://www.euroneuro.eu/indexibiza.asp": {
 "at": "2026-12-29T20:09:03Z",
 "file": "eb47ab59e5b5",
@@ -849,6 +921,24 @@ false
 "final": "https://www.grappanetwork.org/robots.txt",
 "status": 200
 },
+"https://www.isicare.org/12/Abstract.asp": {
+"at": "2026-12-29T20:11:43Z",
+"file": "4572370d6825",
+"final": "https://www.isicare.org/12/Abstract.asp",
+"status": 500
+},
+"https://www.isicare.org/12/Programme_new.asp": {
+"at": "2026-12-29T20:11:49Z",
+"file": "be59240dedf2",
+"final": "https://www.isicare.org/12/Programme_new.asp",
+"status": 200
+},
+"https://www.isicare.org/12/Registration.asp?step=1": {
+"at": "2026-12-29T20:11:38Z",
+"file": "eaa35868f0a0",
+"final": "https://www.isicare.org/12/Registration.asp?step=1",
+"status": 200
+},
 "https://www.isicare.org/12/home.asp?EventId=1079190708": {
 "at": "2026-12-29T20:09:03Z",
 "file": "aaf78d26948f",
@@ -903,6 +993,24 @@ false
 "final": "https://www.isicem.org/other-meetings",
 "status": 404
 },
+"https://www.isicem.org/practical-info": {
+"at": "2026-12-29T20:11:50Z",
+"file": "478c8b792216",
+"final": "https://www.isicem.org/practical-info",
+"status": 200
+},
+"https://www.isicem.org/practical-info/registration": {
+"at": "2026-12-29T20:12:00Z",
+"file": "66f6986f8cd8",
+"final": "https://www.isicem.org/practical-info/registration",
+"status": 404
+},
+"https://www.isicem.org/practical-info/venue": {
+"at": "2026-12-29T20:11:55Z",
+"file": "baafe4fb2846",
+"final": "https://www.isicem.org/practical-info/venue",
+"status": 404
+},
 "https://www.isicem.org/program": {
 "at": "2026-12-29T20:00:12Z",
 "file": "d8f342bfa3eb",
@@ -927,6 +1035,10 @@ false
 "final": "https://www.isicem.org/robots.txt",
 "status": 200
 },
+"https://www.isicem.org/||Practical+info": {
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Practical info\").first\n    - locator resolved to <span>See all our practical info"
+},
 "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027": {
 "at": "2026-12-29T20:00:08Z",
 "file": "f58a4630101a",
@@ -944,6 +1056,12 @@ false
 "file": "22a3c4a759fe",
 "final": "https://www.nccn.org/robots.txt",
 "status": 200
+},
+"https://www.suonet.org/meetings/default.aspx": {
+"at": "2026-12-29T20:11:43Z",
+"file": "c39a9e69c5dd",
+"final": "https://suonet.org/meetings/default.aspx",
+"status": 404
 },
 "https://www.uenps.eu/": {
 "at": "2026-12-29T19:56:59Z",
@@ -963,11 +1081,21 @@ false
 "final": "https://www2.isicem.org/1/scheduleSpeakOnlineModal.asp?EventID=1079190702",
 "status": 200
 },
+"https://www2.isicem.org/13/m2I1_1.asp?L1=2&L2=1&L3=1&ety=13": {
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www2.isicem.org/13/m2I1_1.asp?L1=2&L2=1&L3=1&ety=13\", waiting until \"domcontentloaded\"\n"
+},
 "https://www2.isicem.org/13/main.asp?ety=7&eventid=1079190705": {
 "at": "2026-12-29T20:08:58Z",
 "file": "33e06967a360",
 "final": "https://www2.isicem.org/13/main.asp?ety=7&eventid=1079190705",
 "status": 200
+},
+"https://www2.isicem.org/13/registration.asp?step=1&eventid=1079190705": {
+"at": "2026-12-29T20:11:37Z",
+"file": "b2d28c3ab7c8",
+"final": "https://www2.isicem.org/13/registration.asp?step=1&eventid=1079190705",
+"status": 404
 },
 "https://www2.isicem.org/robots.txt": {
 "at": "2026-12-29T20:06:39Z",
