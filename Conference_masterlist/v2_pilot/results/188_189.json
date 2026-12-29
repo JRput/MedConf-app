@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.2,
+  "seconds": 26.5,
   "refused": null,
   "events": [
    {
@@ -170,7 +170,7 @@
       "https://www.esbs2027.eu/abstract-handling/support",
       "https://www.esbs2027.eu/registration"
      ],
-     "seconds": 37.4
+     "seconds": 37.3
     }
    },
    {
@@ -217,7 +217,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 31.6,
+  "seconds": 29.7,
   "refused": null,
   "events": [
    {
@@ -257,7 +257,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 27.4
+     "seconds": 27.6
     }
    },
    {
@@ -297,7 +297,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 5.1
+     "seconds": 3.4
     }
    },
    {
@@ -337,7 +337,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 2.4
+     "seconds": 1.6
     }
    },
    {
@@ -378,7 +378,7 @@
       "https://www.euroneuro.eu/indexibiza.asp",
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696"
      ],
-     "seconds": 12.6
+     "seconds": 12.5
     }
    }
   ],
