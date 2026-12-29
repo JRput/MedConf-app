@@ -2981,6 +2981,11 @@ def save_self_checks(ctx, source_id: Any, checks: Dict[str, list], events_missed
                 n += bool(record_contract_flag(ctx, row["id"], f, SELF_CHECK_FLAG, by[f], None, source_id))
             elif found is not None or f == "check:events":
                 clear_contract_flag(row["id"], f, source_id)
+    have = {r.get("source_url") for r in rows}
+    for url, found in checks.items():                      # not stored (a rehearsal, a refused insert): the log still says it
+        if url not in have:
+            for f, says in found or []:
+                logger.warning(f"SELF-CHECK source {source_id} {url} {f[6:]}: {says[:200]}")
     return n
 
 
