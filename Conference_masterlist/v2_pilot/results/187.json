@@ -9,16 +9,10 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 107.2,
+  "seconds": 107.5,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "3 event(s) on the site were not read: Course | Thursday 21 January 2027 10:00 - 16:00 (https://anaesthetists.org/CPD-and-events/Book-an-event); Course | Monday 22 and Tuesday 23 February 2027 (https://anaesthetists.org/CPD-and-events/Book-an-event); Webinar | Tuesday 13 April 2027 | 12:30-17:00 (https://anaesthetists.org/CPD-and-events/Book-an-event)"
-   }
-  ]
+  "self_check": []
  }
 }
