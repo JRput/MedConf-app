@@ -212,6 +212,12 @@ and are left out of the remediator. Rules and lessons from the pilot:
 - **Two dates on one page** (PCCS autumn meeting: heading 28-29, text 29-30 September): the event waits, with a flag, until the page agrees.
 - **`ABOUT_ON_PAGE = False`** when the rest of the page is menus, cookies or notices: no description is better than a wrong one.
 - **Last year's notice used again** keeps last year's year in its title; the dated row decides the year, never the title.
+- **The big annual meeting is often missing from the events list** (IDA, BASO, BAHNO, CAI): always look on the home page and in the news for it.
+- **Two dates for one meeting on one site** (BSCI's home page kept an old "save the date"): the programme decides. With no programme the event
+  waits (PCCS). The older line goes into `KNOWN_EVENTS`.
+- **Shortened days** ("30 - 2 July", BGCS): the last day's month is not the first day's. Read the event's own page; add the wrong reading to `left_out`.
+- **A page's description** starts after its own heading; text before it is the site's menu (IDA, BGCS).
+- **Hands-on courses of the day before, golf, dinners, hotel rooms and donation buttons** on a ticket page are not tickets: name them in `KNOWN`.
 
 ---
 
