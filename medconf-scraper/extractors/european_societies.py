@@ -193,11 +193,26 @@ class EBMTExtractor(SocietyReader):
                 place = re.search(r"(?is)</time>\s*/\s*([^<]+)<", c)
                 out.append({"title": plain(title[1]), "booking_url": self.ROOT + link[1], "start_date": days[0], "end_date": days[-1],
                             "place": plain(place[1]) if place else ""})
-        return out or None
+        have = {s["start_date"][:4] for s in out if re.search(r"(?i)annual meeting", s["title"])}
+        return (out + [s for s in self.later() if s["start_date"][:4] not in have]) if out else None
+
+    def later(self) -> List[Dict[str, Any]]:
+        """Annual meetings of the years after next: no card yet, only a name, a "Date:" and a "City:" line on an overview page."""
+        url = self.ROOT + "/annual-meeting-educational-events"
+        lines, out = page_lines(self.get(url)), []
+        for name, when, city in zip(lines, lines[1:], lines[2:]):
+            start, end = span(when[5:].strip().replace("\u2013", "-")) if re.fullmatch(r"\d+(?:st|nd|rd|th) Annual Meeting of the EBMT", name) and when.startswith("Date:") else (None, None)
+            if start:
+                out.append({"title": name, "booking_url": url, "source_url": f"{url}#{start[:4]}", "start_date": start, "end_date": end, "later": True,
+                            "place": city[5:].strip() if city.startswith("City:") and "announced" not in city else ""})
+        return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         start = date.fromisoformat(shell["start_date"])
         out["organiser_name"], out["event_format"] = self.ORGANISER, "in_person"
+        if shell.get("later"):
+            out["city"], _, out["region"] = shell["place"].partition(", ")
+            return None                                                        # the overview page describes the meetings of every year
         lines = page_lines(html)
         fact = {a.rstrip(":"): b for a, b in zip(lines, lines[1:]) if a in ("City:", "Country:")}
         where = [p.strip() for p in shell["place"].split(",")] if shell["place"] else []

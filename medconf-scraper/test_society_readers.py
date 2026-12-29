@@ -96,7 +96,7 @@ def test_efic_leaves_the_other_societys_table_out(site):
     assert (out["venue_name"], out["city"], out["conference_name"]) == ("Scottish Event Campus (SEC)", "Glasgow", "EFIC Congress 2027 - Pain in Europe XV")
 
 
-def test_ebmt_uses_the_printed_day_and_reads_fee_blocks():
+def test_ebmt_uses_the_printed_day_and_reads_fee_blocks(site):
     card = ('<article class="node__event"><h3>53rd Annual Meeting</h3><a href="/events/53rd">x</a><time datetime="2027-04-11T05:30:00Z">Apr 11, 2027</time>'
             '<time datetime="2027-04-13T22:00:00Z">Apr 14, 2027</time> / Rotterdam, Netherlands</article>')
     got = EBMTExtractor({"id": 180}).list_events(card, TODAY)[0]
@@ -200,7 +200,9 @@ def test_cai_conferences_outside_its_calendar(site):
 
 def test_cai_congress_with_its_save_the_date(site):
     page = "https://www.anaesthesia.ie/college/annual-congress-2027/"
-    site["https://www.anaesthesia.ie/"] = f'<a href="{page}">Annual Congress 2027</a>'
+    years = "https://www.anaesthesia.ie/patient-information/annual-congress/"                # the menu knows only this page; it links the new one
+    site["https://www.anaesthesia.ie/"] = f'<a href="{years}">Annual Congress</a>'
+    site[years] = f'<a href="{page.replace("2027", "2025")}">Annual Congress 2025</a><a href="{page}">Annual Congress 2027</a>'
     site[page] = ("<h1>Annual Congress 2027 \u2013 Save the Date</h1><p>Mark your calendars for 26\u201328 May 2027 as Annual Congress returns to University College "
                   "Dublin (UCD) for three days of learning.</p>")
     reader, out = AnaesthesiaIrelandExtractor({"id": 176}), {}
@@ -221,6 +223,15 @@ def test_epns_town_and_format_from_its_own_pages(site):
     out = {}
     reader.read({"start_date": "2029-09-11", "place": "Stockholm, Sweden"}, page, "https://www.epns.info/epns-congresses/", out)
     assert out["event_format"] == "hybrid"
+
+
+def test_ebmt_meetings_of_later_years(site):
+    site["https://www.ebmt.org/annual-meeting-educational-events"] = (
+        "<h3>53rd Annual Meeting of the EBMT</h3><p>Date: 11-14 April 2027</p><p>City: Rotterdam, Netherlands</p>"
+        "<h3>54th Annual Meeting of the EBMT</h3><p>Date: 9-12 April 2028</p><p>City: to be announced</p>")
+    card = '<article><h3>EBMT 2027 Annual Meeting</h3><a href="/events/ebmt-2027">x</a><time>11 April 2027</time> - <time>14 April 2027</time> / Rotterdam, Netherlands<</article>'
+    got = EBMTExtractor({"id": 180}).list_events(card, TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"], s["place"]) for s in got][1:] == [("54th Annual Meeting of the EBMT", "2028-04-09", "2028-04-12", "")]
 
 
 def test_efic_calendar_gives_uk_meetings_only(site):
@@ -621,3 +632,25 @@ def test_the_list_check_opens_the_sites_other_calendars_and_finds_what_was_not_r
         <p>Updated 3 January 2027</p><h3>Old course</h3><p>3 March 2026</p><p>SOC 2028 Annual Meeting</p><p>May 4 - 7</p>"""
     got = self_check.other_dates(page, "u", have, date(2026, 12, 29))
     assert got == ["Retina webinar | 20 March 2027 | Abstract deadline: 1 February 2027 (u)", "SOC 2028 Annual Meeting (u)"]
+
+
+def test_the_list_check_leaves_an_events_own_slogans_and_milestones_alone():
+    html = ("<p>Join us at the largest congress on pain in 2027</p><p>Accommodation</p><p>7 April 2027</p>"
+            "<p>Next congress</p><p>EFIC Congress, 5-8 September 2029</p>")
+    event = {"title": "EFIC 2027", "start_date": "2027-04-21", "end_date": "2027-04-24", "page_url": "https://x.org/efic2027/"}
+    got = self_check.other_dates(html, "https://x.org/efic2027/", [event], TODAY)
+    assert len(got) == 1 and "2029" in got[0]
+
+
+def test_isicem_header_read_in_parts_is_reported_not_dropped(site):
+    from extractors.world_societies import ISICEMExtractor
+    card = ('<a data-ga-event="event_click" href="https://e/"><h3>Brain on the beach</h3>Ibiza, Spain from <strong>25/05/2027</strong> to <strong>27/05/2027</strong></a>')
+    head = ('<a data-ga-label="header-nav-register" data-ga-value="46&lt;sup&gt;th&lt;/sup&gt; ISICEM"><span>Register</span>'
+            '<span>09/03/2027 - 12/03/2027</span><span>Brussels, Belgium</span></a>')
+    r = ISICEMExtractor({"id": 189})
+    r.unread = []
+    site["https://www.isicem.org/"] = head.replace("Brussels, Belgium", "")
+    assert len(r.list_events(card, TODAY)) == 1 and len(r.unread) == 1
+    r.unread = []
+    site["https://www.isicem.org/"] = head
+    assert [e["start_date"] for e in r.list_events(card, TODAY)] == ["2027-05-25", "2027-03-09"] and not r.unread

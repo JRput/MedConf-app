@@ -137,6 +137,7 @@ class UKKidneyExtractor(_TribeSociety):
         return re.sub(r"(?i)(poster presentation) and prize(?= opportunities)", r"\1", html)
 
 
+_MEETING_LINK_RE = re.compile(r'href="(https://www\.anaesthesia\.ie/[\w-]+/[\w-]*(?:conference|congress|symposium)[\w-]*/)"')
 # "Mark your calendars for 26-28 May 2027 as Annual Congress returns to University College Dublin (UCD) for three days of ..."
 _CONGRESS_RE = re.compile(r"(?i)Mark your calendars? for (.{4,40}? 20\d\d) as (?:the |our )?(?:CAI )?(.{4,60}?) (?:returns to|takes place (?:at|in)|comes to) (?:the )?([^(.,]{4,80}?)(?: \([A-Z]+\))?(?: for\b|[.,]|$)")
 
@@ -154,8 +155,12 @@ class AnaesthesiaIrelandExtractor(_TribeSociety):
         home = self.get(self.ROOT)
         if out is None or not home:
             return None
-        for link in sorted(set(re.findall(r'href="(https://www\.anaesthesia\.ie/college/[\w-]*(?:conference|congress|symposium)[\w-]*/)"', home))):
-            for ln in page_lines(self.get(link)):
+        links = lambda page: [u for u in sorted(set(_MEETING_LINK_RE.findall(page))) if min(map(int, re.findall(r"20\d\d", u)), default=9999) >= today.year]     # noqa: E731
+        todo = links(home)
+        for link in todo:                                                      # the congress has a page of all years, which alone links the new one
+            page = self.get(link)
+            todo += [u for u in links(page) if u not in todo] if len(todo) < 12 else []
+            for ln in page_lines(page):
                 c = _CONGRESS_RE.match(ln)
                 days = span(c[1].replace("\u2013", "-")) if c else (None, None)
                 if days[0]:
