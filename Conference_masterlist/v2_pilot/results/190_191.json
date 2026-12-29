@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.4,
+  "seconds": 11.0,
   "refused": null,
   "events": [
    {
@@ -247,16 +247,11 @@
       "https://www.forum.actrims.org/submit",
       "https://www.forum.actrims.org/register"
      ],
-     "seconds": 4.9
+     "seconds": 4.7
     }
    }
   ],
-  "removed_or_refused": [
-   {
-    "field": "venue_address",
-    "table_name": "conferences"
-   }
-  ],
+  "removed_or_refused": [],
   "self_check": []
  },
  "191": {
@@ -269,7 +264,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 20.5,
+  "seconds": 20.1,
   "refused": null,
   "events": [
    {
@@ -306,7 +301,7 @@
       "https://www.grappanetwork.org/pilot-research-grant-submission/",
       "https://www.medicines.org.uk/emc/company/69"
      ],
-     "seconds": 14.8
+     "seconds": 16.4
     }
    },
    {
@@ -344,7 +339,7 @@
       "https://www.grappanetwork.org/pilot-research-grant-submission/",
       "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
      ],
-     "seconds": 0.9
+     "seconds": 0.8
     }
    },
    {
@@ -381,7 +376,7 @@
       "https://www.grappanetwork.org/pilot-research-grant-submission/",
       "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
      ],
-     "seconds": 0.9
+     "seconds": 0.8
     }
    },
    {
@@ -419,7 +414,7 @@
       "https://www.grappanetwork.org/pilot-research-grant-submission/",
       "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
      ],
-     "seconds": 0.9
+     "seconds": 0.8
     }
    }
   ],
