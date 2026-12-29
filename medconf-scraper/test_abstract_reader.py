@@ -286,3 +286,22 @@ def test_a_journal_manuscript_window_is_not_the_abstract_deadline():
     html = "<h1>APSA Annual Meeting 2027</h1><p>Abstract submission is open through October 5, 11:59 pm Eastern Time USA.</p>"
     got = read_abstracts(ev, [Page("https://a.org/annual-meeting/", html)], date(2026, 12, 29))
     assert (got.status, got.deadline) == ("closed", date(2026, 10, 5))
+
+
+def test_an_acronym_in_the_event_name_need_not_be_repeated_by_its_own_site():
+    ev = {"conference_name": "17th Congress of the European Skull Base Society (ESBS 2027)", "start_date": "2027-05-05"}
+    start = date(2027, 5, 5)
+    assert R._names_event("17th Congress of the European Skull Base Society, 5 - 8 May 2027 - Home", ev, start)
+    assert not R._names_event("16th Congress of the European Skull Base Society 2025", ev, start)
+    course = {"conference_name": "Dermoscopy Course (Leeds)", "start_date": "2027-05-05"}       # a town in brackets still counts
+    assert R._names_event("Dermoscopy Course Leeds", course, start)
+
+
+def test_a_reader_may_name_the_menu_word_its_dates_are_kept_under():
+    import re
+    home = '<html><head><title>Skull Base Congress 2027</title></head><body><h1>Skull Base Congress 2027</h1><a href="/new-page-3">Registration</a></body></html>'
+    page = '<html><head><title>Skull Base Congress 2027</title></head><body><h1>Registration</h1><p>Abstract submission deadline: 1 February 2027</p></body></html>'
+    ev = {"conference_name": "Skull Base Congress 2027", "start_date": "2027-05-05", "end_date": "2027-05-08"}
+    fetch = lambda u: (u, page) if u.endswith("/new-page-3") else None
+    res, _ = S.find_and_read(ev, home, "https://www.sbc2027.eu/", fetch, TODAY, mapped=re.compile("Registration"))
+    assert str(res.deadline) == "2027-02-01"

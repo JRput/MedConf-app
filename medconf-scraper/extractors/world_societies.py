@@ -33,9 +33,11 @@ def money_of(cell: str, currency: str) -> Optional[float]:
 
 class DrawnReader(SocietyReader):
     """A site whose pages are filled in by scripts (the plain page holds the menus' data at most): addresses that match `DRAWN`
-    are opened in the browser and read once `SELECTOR` is there."""
+    are opened in the browser and read once the content itself is there, not only the page's frame: `SELECTORS` names it for
+    each kind of page, `SELECTOR` for the rest."""
     DRAWN = re.compile(r".")
     SELECTOR = "h1"
+    SELECTORS: Tuple[Tuple[str, str], ...] = ()
 
     def drawn(self, url: str, selector: str) -> str:
         page = self.page or getattr(getattr(self, "browser", None), "page", None)
@@ -44,7 +46,9 @@ class DrawnReader(SocietyReader):
         return html
 
     def get(self, url: str) -> str:
-        return self.drawn(url, self.SELECTOR) if self.DRAWN.match(url) else super().get(url)
+        if not self.DRAWN.match(url):
+            return super().get(url)
+        return self.drawn(url, next((sel for part, sel in self.SELECTORS if url.endswith(part)), self.SELECTOR))
 
 
 class ESBSExtractor(DrawnReader):
@@ -53,6 +57,7 @@ class ESBSExtractor(DrawnReader):
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ESBS", "Neurosurgery", "European Skull Base Society", "EUR"
     LISTING_URL = "https://www.esbs.eu/new-page-7"
     DRAWN, SELECTOR = re.compile(r"https://www\.esbs20\d\d\.eu/"), 'a[href$="/registration"]'        # the congress site's menu
+    ABSTRACT_LINKS = re.compile(r"Registration")                               # its "Important dates" stand on that page
     HEAD_RE = re.compile(r"^(.{8,120}?),? (\d{1,2})(?:ST|ND|RD|TH)?\s*-\s*(\d{1,2})(?:ST|ND|RD|TH)? ([A-Z]{3,9}) (20\d\d), (LONDON)\b.*$", re.I)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -106,7 +111,7 @@ class ESBSExtractor(DrawnReader):
         for row in event_site._grid(grid[0]):
             name, amount = plain(row[0]), money_of(row[-1], "EUR")
             if amount is None:
-                group = {"Full congress badges": "Full congress", "Other": "Full congress", "Day badges": "Day badge"}.get(name, "")
+                group = {"Full congress badges": "Full congress", "Other": "Full congress", "Day badges": "Day ticket"}.get(name, "")
                 continue
             if not group:
                 continue                                                 # the dinner, under its own heading
@@ -125,6 +130,7 @@ class ISICEMExtractor(DrawnReader):
     ROOT = "https://www.isicem.org"
     LISTING_URL = ROOT + "/events"
     DRAWN = re.compile(r"https://www\.isicem\.org/")
+    SELECTORS = (("/events", '[data-ga-event="event_click"]'), ("/practical-info", 'h2:has-text("Where")'))
     DAY = r"<strong>(\d\d)/(\d\d)/(20\d\d)</strong>"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -284,7 +290,7 @@ class FMFExtractor(DrawnReader):
         where = location.split_venue(shell["address"], kind="address")
         place(out, shell["venue"], where.city or "", where.country or "")
         out["venue_address"] = shell["address"]
-        page = self.drawn(url, ".registration-info") if "congress?" in url else ""
+        page = self.drawn(url, '.registration-info:has-text("\u00a3")') if "congress?" in url else ""
         text = " ".join(page_lines(page))
         if shell["title"] not in text:
             return None
@@ -608,6 +614,7 @@ class ICREExtractor(DrawnReader):
     ORGANISER = "Royal College of Physicians and Surgeons of Canada"
     LISTING_URL = "https://icre.royalcollege.ca/en"
     KNOWN_EVENTS = re.compile(r"(?i)\bcall for\b")
+    SELECTORS = (("/en", 'h2:has-text("20")'),)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)

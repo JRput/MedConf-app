@@ -209,7 +209,7 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   APSA: { short: 'APSA', name: 'American Pediatric Surgical Association', kind: 'international', country: 'US' },
   CFAS: { short: 'CFAS', name: 'Canadian Fertility and Andrology Society', kind: 'international', country: 'International' },
   SMA: { short: 'SMA', name: 'Sports Medicine Australia', kind: 'international', country: 'International' },
-  GA2LEN: { short: 'GA²LEN', name: 'Global Allergy and Asthma Excellence Network', kind: 'international', country: 'International' },
+  GA2LEN: { short: 'GA2LEN', name: 'Global Allergy and Asthma Excellence Network', kind: 'international', country: 'International' },
   ANZSPED: { short: 'ANZSPED', name: 'Australia and New Zealand Society for Paediatric Endocrinology and Diabetes', kind: 'international', country: 'International' },
   EVRS: { short: 'EVRS', name: 'European VitreoRetinal Society', kind: 'international', country: 'EU' },
   ICRE: { short: 'ICRE', name: 'International Conference on Residency Education', kind: 'international', country: 'International' },

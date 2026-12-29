@@ -111,7 +111,9 @@ def _score(url: str, text: str, event: Dict[str, Any], start: Optional[date], ba
 
 
 def find_and_read(event: Dict[str, Any], html: str, url: str, fetch: Callable[[str], Optional[Tuple[str, ...]]],
-                  today: Optional[date] = None, max_fetches: int = MAX_FETCHES) -> Tuple[R.AbstractRead, List[R.Page]]:
+                  today: Optional[date] = None, max_fetches: int = MAX_FETCHES,
+                  mapped: Optional[re.Pattern] = None) -> Tuple[R.AbstractRead, List[R.Page]]:
+    """`mapped` = the words of a link under which this source is known to keep its abstract dates (its reader's ABSTRACT_LINKS)."""
     start = R._ev._as_date(event.get("start_date"))
     pages = [R.Page(url, own_section(html, str(event.get("source_url") or "")))]
     queue: List[Tuple[int, int, int, str, str]] = []                 # (-score, order, depth, url, link text)
@@ -121,7 +123,7 @@ def find_and_read(event: Dict[str, Any], html: str, url: str, fetch: Callable[[s
     def add(page: R.Page, depth: int) -> None:
         for u, t in _links(page.html, page.url):
             key = u.rstrip("/")
-            score = _score(u, t, event, start, page.url)
+            score = 90 if mapped and mapped.fullmatch(t.strip(" \u200b")) and R._host(u) == R._host(page.url) else _score(u, t, event, start, page.url)
             if key not in seen and score:
                 seen.add(key)
                 queue.append((-score, len(seen), depth, u, t))

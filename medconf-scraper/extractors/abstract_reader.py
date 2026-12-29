@@ -100,7 +100,7 @@ _REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmus
                            r"\bregistered\s+(?:by|before)\b|\b(?:early|registration)\b[^.]{0,30}\brates?\b", re.I)
 _EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b|\bwill\s+be\s+complete\b|"
                    r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
-_NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced)|"
+_NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced|provided|published|released)|"
                      r"\b(?:accepted|successful)\s+(?:abstracts?|authors?|posters?|presenters?)\b|\bwithdraw|\bupload(?![^.]{0,40}\babstracts?\b)|\bslides?\b|"
                      r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis", re.I)
 _REG = re.compile(r"\bregist(?:er|ration)\b|\bearly[\s-]*bird\b|\bbook(?:ing)?s?\b|\bhotels?\b|\bhousing\b|\baccommodation\b|"
@@ -295,8 +295,10 @@ def _name_words(name: str) -> set:
 def _names_event(text: str, event: Dict[str, Any], start: Optional[date]) -> bool:
     """`text` carries (nearly) all the telling words of the event's name, and no other edition's year."""
     name = str(event.get("conference_name") or "")
-    want, have = _name_words(name), {w.lower() for w in re.findall(r"[^\W\d_]{3,}", text)}
-    full = {w.lower() for w in re.findall(r"[^\W\d_]{3,}", name)} - {"and", "the", "for", "with"}
+    long = re.sub(r"\s*\([A-Z][A-Z0-9]{2,}(?: 20\d\d)?\)", "", name)                    # "European Skull Base Society (ESBS 2027)": the site need not repeat ESBS
+    long = long if len(_name_words(long)) > 1 else name
+    want, have = _name_words(long), {w.lower() for w in re.findall(r"[^\W\d_]{3,}", text)}
+    full = {w.lower() for w in re.findall(r"[^\W\d_]{3,}", long)} - {"and", "the", "for", "with"}
 
     def enough(words: set) -> bool:
         return bool(words) and len(words & have) >= math.ceil(0.75 * len(words))

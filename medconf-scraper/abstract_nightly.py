@@ -91,6 +91,7 @@ def run_source(sid, rows, stop_at):
     from extractors import EXTRACTOR_REGISTRY, abstract_reader as R, abstract_step, discovery, http_fetch
     forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
     own_part = getattr(EXTRACTOR_REGISTRY.get(sid), "abstract_page", None)              # one page of dates for every meeting of a society
+    mapped = getattr(EXTRACTOR_REGISTRY.get(sid), "ABSTRACT_LINKS", None)               # the menu word its dates are kept under
     out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -168,7 +169,7 @@ def run_source(sid, rows, stop_at):
                         if not g or g[0] == "refused":
                             return None
                         return (g[0], own_part(ev, g[0], g[1]), *g[2:]) if own_part and g[1] else g
-                    res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch)
+                    res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch, **({"mapped": mapped} if mapped else {}))
                 whole = not why and words(own[1]) >= 30
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
                 rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,

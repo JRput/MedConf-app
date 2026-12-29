@@ -758,10 +758,17 @@ def test_title_marker_never_overrides_a_stated_venue_or_in_person_format():
 
 
 # ---------------------------------------------------------------- FV4: "City, ST" / "City, Province"
-@pytest.mark.parametrize("text", ["Manchester, NH", "London, ON", "Halifax, Nova Scotia", "Sydney, Nova Scotia"])
+@pytest.mark.parametrize("text", ["Manchester, NH", "London, ON", "Sydney, Nova Scotia"])
 def test_city_with_foreign_state_or_province_is_not_read_as_the_uk_or_australian_city(text):
     r = n(text)
     assert r.city == text and r.region is None and r.country is None
+
+
+def test_halifax_is_the_canadian_city_only_when_the_text_says_so():
+    for r in (n("Halifax, Nova Scotia"), n("Halifax", region="Canada")):
+        assert (r.city, r.region, r.country) == ("Halifax", None, "Canada")
+    for r in (n("Halifax"), n("Halifax", venue="Calderdale Royal Hospital"), n("Halifax", region="Yorkshire and the Humber")):
+        assert (r.region, r.country) == ("Yorkshire and the Humber", UK)
 
 
 @pytest.mark.parametrize("text,city,state", [("Durham, NC", "Durham", "North Carolina"), ("Birmingham, AL", "Birmingham", "Alabama")])

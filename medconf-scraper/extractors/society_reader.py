@@ -187,6 +187,8 @@ class SocietyReader(BaseExtractor):
             out["_location_authoritative"] = True                               # read from its fixed place: no second reader
         if place:
             event_site.give_evidence(out, url, "own_page", "Venue: " + place)
+        if out.get("venue_name") and out.get("venue_address"):
+            event_site.give_evidence(out, url, "own_page", "Address: " + out["venue_address"])
         out["_self_check"] = self.check(out, html)
         return {k: v for k, v in out.items() if v not in (None, "", []) or k == "_self_check"}
 
