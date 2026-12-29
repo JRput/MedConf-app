@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 11.3,
+  "seconds": 12.1,
   "refused": null,
   "events": [
    {
@@ -40,7 +40,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://bihs.org.uk/events/70/bihs_46th_annual_scientific_meeting_2027",
+      "https://www.nice.org.uk/indicators/ind255-hypertension-register"
+     ],
+     "seconds": 37.3
     }
    }
   ],
@@ -56,7 +61,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 44.0,
+  "seconds": 43.7,
   "refused": null,
   "events": [
    {
@@ -366,7 +371,14 @@
        "on or after the event's start",
        " The Outstanding Abstract Award will be presented during the Opening Ceremony | on Tuesday, 6 April 2027. The Best e-Poster and Best Oral Presentation Awards w"
       ]
-     ]
+     ],
+     "pages": [
+      "https://epns-congress.com/",
+      "http://epns-congress.com/programme/",
+      "https://epns-congress.com/wp-content/uploads/2026/05/EPNS27_Guidelines_for_submitting_an_abstract.pdf",
+      "https://epns-congress.com/registration/"
+     ],
+     "seconds": 10.0
     }
    },
    {
@@ -427,7 +439,12 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.epns.info/epns-central-eurasia-workshop-2027/",
+      "https://epns-congress.com/"
+     ],
+     "seconds": 6.2
     }
    },
    {
@@ -473,7 +490,13 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.epns.info/epns-research-meeting/",
+      "https://www.epns.info/epns-research-meeting-2028/",
+      "https://epns-congress.com/"
+     ],
+     "seconds": 6.5
     }
    },
    {
@@ -503,7 +526,14 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.epns.info/epns-congresses/",
+      "https://www.epns.info/epns-congress-2029-stockholm/",
+      "https://www.epns.info/epns-congress-awards/",
+      "https://www.epns.info/epns-awards/outstanding-abstract-best-poster-and-best-oral-presentations-awards/"
+     ],
+     "seconds": 8.4
     }
    }
   ],
@@ -519,7 +549,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 32.6,
+  "seconds": 31.9,
   "refused": null,
   "events": [
    {
@@ -759,7 +789,14 @@
        "",
        "20 January 2027, 23:59 CET Late-breaking abstract submission closes ( submit an abstract )"
       ]
-     ]
+     ],
+     "pages": [
+      "https://europeanpainfederation.eu/efic2027/",
+      "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/",
+      "https://kit-react.de/portal/react/profile/start;jsessionid=VwJ4hv0HEJ3BVs_MdNdynRDJRR9Sb4eElJ-1O69f.prod01?cid=1",
+      "https://europeanpainfederation.eu/efic2027/registration/"
+     ],
+     "seconds": 21.9
     }
    }
   ],
