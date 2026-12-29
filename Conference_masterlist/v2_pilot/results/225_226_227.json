@@ -1,0 +1,1318 @@
+{
+ "225": {
+  "society": "BASO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASiT Annual Conference 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-07",
+    "venue_name": "The DoubleTree by Hilton Brighton Metropole",
+    "city": "Brighton",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Surgical Oncology",
+    "source_url": "https://www.baso.org.uk/events/29/asit_annual_conference_2027",
+    "booking_url": "https://www.baso.org.uk/events/29/asit_annual_conference_2027",
+    "organiser_url": "https://asit.org/conference/overview",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-12-06",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstract submission deadline: EXTENDED TO 23:59 GMT Sunday 6th December 2026",
+     "line_url": "https://asit.org/conference/abstract-submission-and-registration",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-11-29",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: 23:59 GMT Sunday 29th November 2026 CLICK HERE TO SUBMIT ABSTRACT"
+      ],
+      [
+       "2026-12-06",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: EXTENDED TO 23:59 GMT Sunday 6th December 2026"
+      ],
+      [
+       "2027-01-04",
+       "notification",
+       true,
+       "",
+       "Acceptance notifications issued: Week beginning 4th January 2027"
+      ],
+      [
+       "2027-03-07",
+       "other",
+       true,
+       "on or after the event's start",
+       "Conference dates: 5th - 7th March 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.baso.org.uk/events/29/asit_annual_conference_2027",
+      "https://www.baso.org.uk/abstract_submissions.aspx",
+      "https://asit.org/conference/abstract-submission-and-registration",
+      "https://asit.org/conference/overview"
+     ],
+     "seconds": 13.2
+    }
+   },
+   {
+    "conference_name": "Peritoneal Surgery and Hyperthermic Intraperitoneal Chemotherapy (HIPEC) (2027)",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-20",
+    "venue_name": "Manchester Surgical Skills and Simulation Centre",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Surgical Oncology",
+    "source_url": "https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec",
+    "booking_url": "https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec",
+    "organiser_url": "https://www.christie.nhs.uk/christie-institute-for-cancer-education/learn-with-us/study-days-and-conferences/the-christie-cadaveric-surgery-courses/peritoneal-surgery-and-hyperthermic-intraperitoneal-chemotherapy-hipec",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      980.0,
+      "Course fee",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec",
+      "https://www.baso.org.uk/abstract_submissions.aspx",
+      "https://www.baso.org.uk/conference/speaker_presentations.aspx",
+      "https://www.eventbrite.co.uk/e/cadaveric-surgical-skills-course-tickets-2002539903759?aff=ciceperipage",
+      "https://www.baso.org.uk/events/27/peritoneal_surgery_and_hyperthermic_intraperitoneal_chemotherapy_hipec/add"
+     ],
+     "seconds": 20.3
+    }
+   },
+   {
+    "conference_name": "BASO Annual Scientific Conference 2027",
+    "start_date": "2027-10-04",
+    "end_date": "2027-10-05",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "BASO ~ The Association for Cancer Surgery",
+    "source_url": "https://www.baso.org.uk/conference/2027_conference.aspx",
+    "booking_url": "https://www.baso.org.uk/conference/2027_conference.aspx",
+    "organiser_url": "https://www.baso.org.uk/conference/2027_conference.aspx",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.baso.org.uk/conference/2027_conference.aspx",
+      "https://www.baso.org.uk/abstract_submissions.aspx",
+      "https://www.baso.org.uk/conference/speaker_presentations.aspx",
+      "https://www.baso.org.uk/events/21/baso_2026_annual_scientific_conference"
+     ],
+     "seconds": 7.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "226": {
+  "society": "BASHH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 17,
+   "conferences_inserted": 17,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 91.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "STI Foundation Competencies Trainer Training - February 2027",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-03",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/289/sti_foundation_competencies_trainer_training_february_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/289/sti_foundation_competencies_trainer_training_february_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/289/sti_foundation_competencies_trainer_training_february_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Racial Equity in Sexual Health: Developing Structural Competency (2027)",
+    "start_date": "2027-02-05",
+    "end_date": "2027-02-05",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency",
+    "booking_url": "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency",
+    "organiser_url": "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      93.0,
+      "BASHH Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      62.0,
+      "BASHH Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      72.0,
+      "BASHH Member Resident Dr",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "BASHH Member Undergrad",
+      null
+     ],
+     [
+      "GBP",
+      113.0,
+      "Non-Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency",
+      "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency/book"
+     ],
+     "seconds": 8.2
+    }
+   },
+   {
+    "conference_name": "GUM Specialist Trainees National Training Day Feb 2027",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-24",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27",
+    "booking_url": "https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27",
+    "organiser_url": "https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Dermatology Plus Course 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/271/dermatology_plus_course_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/271/dermatology_plus_course_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/271/dermatology_plus_course_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      124.0,
+      "Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      77.0,
+      "Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      88.0,
+      "Member Resident Dr",
+      null
+     ],
+     [
+      "GBP",
+      26.0,
+      "Member Undergrad",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Resident Dr",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Dip HIV Revision Course (2027)",
+    "start_date": "2027-03-03",
+    "end_date": "2027-03-03",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/277/dip_hiv_revision_course",
+    "booking_url": "https://www.bashh.org/professionals/events/277/dip_hiv_revision_course",
+    "organiser_url": "https://www.bashh.org/professionals/events/277/dip_hiv_revision_course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      124.0,
+      "Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      77.0,
+      "Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      88.0,
+      "Member Resident Dr",
+      null
+     ],
+     [
+      "GBP",
+      26.0,
+      "Member Undergrad",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Consultant/SAS/UK",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Resident Dr",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Two Day Safeguarding Supervision Course - March 2027",
+    "start_date": "2027-03-16",
+    "end_date": "2027-03-17",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/269/two_day_safeguarding_supervision_course_march_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/269/two_day_safeguarding_supervision_course_march_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/269/two_day_safeguarding_supervision_course_march_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      170.0,
+      "BASHH Member: Consultant/SAS",
+      null
+     ],
+     [
+      "GBP",
+      120.0,
+      "BASHH Member: Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      130.0,
+      "BASHH Member: Resident Dr",
+      null
+     ],
+     [
+      "GBP",
+      220.0,
+      "Non-Member Consultant/SAS",
+      null
+     ],
+     [
+      "GBP",
+      165.0,
+      "Non-Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "Non-Member Resident Dr",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BASHH Scientific Meeting - March 2027",
+    "start_date": "2027-03-19",
+    "end_date": "2027-03-19",
+    "venue_name": "Kings College London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "BASHH Members Only",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027",
+      "https://www.bashh.org/professionals/events/275/bashh_scientific_meeting_march_2027/book"
+     ],
+     "seconds": 11.5
+    }
+   },
+   {
+    "conference_name": "Fundamentals of Dermoscopy for Sexual Health Clinicians (2027)",
+    "start_date": "2027-04-23",
+    "end_date": "2027-04-23",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians",
+    "booking_url": "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians",
+    "organiser_url": "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      124.0,
+      "Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      77.0,
+      "Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      88.0,
+      "Member Resident Dr",
+      null
+     ],
+     [
+      "GBP",
+      26.0,
+      "Member Undergrad",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Consultant/SAS/GP",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Other HCP",
+      null
+     ],
+     [
+      "GBP",
+      144.0,
+      "Non-Member Resident Dr",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians",
+      "https://www.bashh.org/professionals/events/276/fundamentals_of_dermoscopy_for_sexual_health_clinicians/book"
+     ],
+     "seconds": 6.8
+    }
+   },
+   {
+    "conference_name": "STI Foundation Competencies Trainer Training - May 2027",
+    "start_date": "2027-05-15",
+    "end_date": "2027-05-15",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/279/sti_foundation_competencies_trainer_training_may_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/279/sti_foundation_competencies_trainer_training_may_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/279/sti_foundation_competencies_trainer_training_may_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "GUM Specialist Trainees National Training Day May 2027",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-19",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27",
+    "booking_url": "https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27",
+    "organiser_url": "https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BASHH Annual Conference 2027",
+    "start_date": "2027-06-07",
+    "end_date": "2027-06-09",
+    "venue_name": "Winter Gardens",
+    "city": "Blackpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2027-03-19",
+      "abstract_deadline_note": "Abstract submission opens 22 January 2027"
+     },
+     "status": "not_open_yet",
+     "line": "Abstract Submission Deadline: 19th March 2027",
+     "line_url": "https://www.bashh.org/_userfiles/pages/files/events/conf27/bashh_conference_2027_abstract_guidelines.pdf",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-22",
+       "opens",
+       true,
+       "",
+       "Abstract submission for the BASHH Conference will open on the 22nd January 2027 . BASHH members will be emailed directly when abstracts open. To view the abstra"
+      ],
+      [
+       "2027-01-22",
+       "opens",
+       true,
+       "",
+       "Abstracts Open: 22nd January 2027"
+      ],
+      [
+       "2027-03-19",
+       "deadline",
+       true,
+       "",
+       "Abstract Submission Deadline: 19th March 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.bashh.org/professionals/events/246/bashh_annual_conference_2027",
+      "https://www.bashh.org/_userfiles/pages/files/events/conf27/bashh_conference_2027_abstract_guidelines.pdf"
+     ],
+     "seconds": 7.2
+    }
+   },
+   {
+    "conference_name": "BASHH Dip GUM - Dip HIV Theory Course Modules 1 & 2 (2027)",
+    "start_date": "2027-06-14",
+    "end_date": "2027-06-18",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/294/bashh_dip_gum_dip_hiv_theory_course_modules_1_2",
+    "booking_url": "https://www.bashh.org/professionals/events/294/bashh_dip_gum_dip_hiv_theory_course_modules_1_2",
+    "organiser_url": "https://www.bashh.org/professionals/events/294/bashh_dip_gum_dip_hiv_theory_course_modules_1_2",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      464.0,
+      "Member Consultant/SAS/GP - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      370.0,
+      "Member Consultant/SAS/GP - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      124.0,
+      "Member Consultant/SAS/GP - Module 2 Only",
+      null
+     ],
+     [
+      "GBP",
+      422.0,
+      "Member Other HCP - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      339.0,
+      "Member Other HCP - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      103.0,
+      "Member Other HCP - Module 2 Only",
+      null
+     ],
+     [
+      "GBP",
+      443.0,
+      "Member Resident Dr - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      355.0,
+      "Member Resident Dr - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      113.0,
+      "Member Resident Dr - Module 2 Only",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Consultant/SAS/GP - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      639.0,
+      "Non-Member Consultant/SAS/GP - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Consultant/SAS/GP - Module 2 Only",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Other HCP - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Resident Dr - Both Modules",
+      null
+     ],
+     [
+      "GBP",
+      639.0,
+      "Non-Member Other HCP - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Other HCP - Module 2 Only",
+      null
+     ],
+     [
+      "GBP",
+      639.0,
+      "Non-Member Resident Dr - Module 1 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Resident Dr - Module 2 Only",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "STASHH Conference 2027 - GUM: Today and Tomorrow",
+    "start_date": "2027-06-30",
+    "end_date": "2027-06-30",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+    "booking_url": "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+    "organiser_url": "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "FY1 and Medical Students",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "FY2 and above",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2027-02-24",
+      "abstract_deadline_note": "Abstract submission opens 4 January 2027"
+     },
+     "status": "not_open_yet",
+     "line": "The abstract submission deadline is 23:59 on 24th February 2027.",
+     "line_url": "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-04",
+       "opens",
+       true,
+       "",
+       "Registration for the conference and abstract submissions will both open on 4th January 2027."
+      ],
+      [
+       "2027-02-24",
+       "deadline",
+       true,
+       "",
+       "The abstract submission deadline is 23:59 on 24th February 2027."
+      ],
+      [
+       "2027-01-04",
+       "opens",
+       true,
+       "",
+       "The registration link and the Abstract Submission page will both be available here from 4th January 2027."
+      ]
+     ],
+     "pages": [
+      "https://www.bashh.org/professionals/events/296/stashh_conference_2027_gum_today_and_tomorrow",
+      "https://www.bashh.org/_userfiles/pages//files/Events/STASHH_Conf27//stashh_conference_abstract_guidelines.pdf",
+      "https://www.bashh.org/_userfiles/pages//files/Events/STASHH_Conf27//stashh_conference_2027_abstract_submissions_guide.pdf"
+     ],
+     "seconds": 7.4
+    }
+   },
+   {
+    "conference_name": "BASHH Dip GUM - Dip HIV Theory Course Modules 3, 4 & 5 (2027)",
+    "start_date": "2027-07-12",
+    "end_date": "2027-07-16",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/291/bashh_dip_gum_dip_hiv_theory_course_modules_3_4_5",
+    "booking_url": "https://www.bashh.org/professionals/events/291/bashh_dip_gum_dip_hiv_theory_course_modules_3_4_5",
+    "organiser_url": "https://www.bashh.org/professionals/events/291/bashh_dip_gum_dip_hiv_theory_course_modules_3_4_5",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      464.0,
+      "Member Consultant/SAS/GP - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      216.0,
+      "Member Consultant/SAS/GP - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      124.0,
+      "Member Consultant/SAS/GP - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      216.0,
+      "Member Consultant/SAS/GP - Module 5 Only",
+      null
+     ],
+     [
+      "GBP",
+      422.0,
+      "Member Other HCP - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      196.0,
+      "Member Other HCP - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      103.0,
+      "Member Other HCP - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      196.0,
+      "Member Other HCP - Module 5 Only",
+      null
+     ],
+     [
+      "GBP",
+      443.0,
+      "Member Resident Dr - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      206.0,
+      "Member Resident Dr - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      113.0,
+      "Member Resident Dr - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      206.0,
+      "Member Resident Dr - Module 5 Only",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Consultant/SAS/GP - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Consultant/SAS/GP - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Consultant/SAS/GP - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Consultant/SAS/GP - Module 5 Only",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Other HCP - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Other HCP - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Other HCP - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Other HCP - Module 5 Only",
+      null
+     ],
+     [
+      "GBP",
+      798.0,
+      "Non-Member Resident Dr - All 3 Modules",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Resident Dr - Module 3 Only",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Resident Dr - Module 4 Only",
+      null
+     ],
+     [
+      "GBP",
+      319.0,
+      "Non-Member Resident Dr - Module 5 Only",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BASHH Dip GUM OSCE Course - Brighton (2027)",
+    "start_date": "2027-09-11",
+    "end_date": "2027-09-11",
+    "venue_name": "Royal Sussex County Hospital",
+    "city": "Brighton",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/292/bashh_dip_gum_osce_course_brighton",
+    "booking_url": "https://www.bashh.org/professionals/events/292/bashh_dip_gum_osce_course_brighton",
+    "organiser_url": "https://www.bashh.org/professionals/events/292/bashh_dip_gum_osce_course_brighton",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      155.0,
+      "Member Consultant/SAS/GP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      175.0,
+      "Member Consultant/SAS/GP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      103.0,
+      "Member Other HCP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      124.0,
+      "Member Other HCP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      113.0,
+      "Member Resident Dr · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      134.0,
+      "Member Resident Dr · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Consultant/SAS/GP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Consultant/SAS/GP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Other HCP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Other HCP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Resident Dr · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Resident Dr · Advance",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BASHH Dip GUM OSCE Course - Glasgow (2027)",
+    "start_date": "2027-09-11",
+    "end_date": "2027-09-11",
+    "venue_name": "Sandyford Sexual Health Services",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "organiser_name": "British Association for Sexual Health and HIV",
+    "source_url": "https://www.bashh.org/professionals/events/293/bashh_dip_gum_osce_course_glasgow",
+    "booking_url": "https://www.bashh.org/professionals/events/293/bashh_dip_gum_osce_course_glasgow",
+    "organiser_url": "https://www.bashh.org/professionals/events/293/bashh_dip_gum_osce_course_glasgow",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      155.0,
+      "Member Consultant/SAS/GP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      175.0,
+      "Member Consultant/SAS/GP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      103.0,
+      "Member Other HCP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      124.0,
+      "Member Other HCP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      113.0,
+      "Member Resident Dr · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      134.0,
+      "Member Resident Dr · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Consultant/SAS/GP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Consultant/SAS/GP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Other HCP · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Other HCP · Advance",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Non-Member Resident Dr · Early Bird",
+      "2027-07-30"
+     ],
+     [
+      "GBP",
+      206.0,
+      "Non-Member Resident Dr · Advance",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "STI Foundation Competencies Trainer Training - November 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-17",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Genitourinary Medicine",
+    "source_url": "https://www.bashh.org/professionals/events/280/sti_foundation_competencies_trainer_training_november_2027",
+    "booking_url": "https://www.bashh.org/professionals/events/280/sti_foundation_competencies_trainer_training_november_2027",
+    "organiser_url": "https://www.bashh.org/professionals/events/280/sti_foundation_competencies_trainer_training_november_2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "227": {
+  "society": "BAHNO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "An Update on Head, Neck & Thyroid Oncology Study Day (2027)",
+    "start_date": "2027-02-23",
+    "end_date": "2027-02-23",
+    "venue_name": "National Heart & Lung Institute Guy Scadding Building",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Head and Neck Surgery",
+    "source_url": "https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day",
+    "booking_url": "https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day",
+    "organiser_url": "https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day",
+      "https://bahno.org.uk/submit_a_surveyquestionnaire.aspx"
+     ],
+     "seconds": 8.0
+    }
+   },
+   {
+    "conference_name": "BAHNO Annual Scientific Meeting 2027",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-14",
+    "venue_name": "Business Design Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Head and Neck Surgery",
+    "organiser_name": "British Association of Head and Neck Oncologists",
+    "source_url": "https://bahno.org.uk/#annual-scientific-meeting-2027",
+    "booking_url": "https://bahno.org.uk/#annual-scientific-meeting-2027",
+    "organiser_url": "https://tinyurl.com/bahno2027asm-interest",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-15",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "UK. The contribution of presenters is critical and we value your input greatly. Abstracts can be submitted in only a few easy steps and the deadline is Friday, 15th January 2027 (23:59 BST).",
+     "line_url": "https://inconference.eventsair.com/PresentationPortal/Account/Login?ReturnUrl=%2FPresentationPortal%2Fbahno-2027-asm%2Fabstract-submission",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-05-14",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Thank you for your interest in presenting at the BAHNO 2027 ASM, which will take place on the 14th May, at the Business Design Centre, London, UK. The contribut"
+      ],
+      [
+       "2027-01-15",
+       "deadline",
+       true,
+       "",
+       "UK. The contribution of presenters is critical and we value your input greatly. Abstracts can be submitted in only a few easy steps and the deadline is Friday, "
+      ]
+     ],
+     "pages": [
+      "https://bahno.org.uk/",
+      "https://inconference.eventsair.com/bahno-2027-asm/register-your-interest/Site/Register",
+      "https://inconference.eventsair.com/PresentationPortal/Account/Login?ReturnUrl=%2FPresentationPortal%2Fbahno-2027-asm%2Fabstract-submission"
+     ],
+     "seconds": 15.5
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
