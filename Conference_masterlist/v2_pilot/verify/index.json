@@ -965,6 +965,28 @@ false
 ],
 "status": 200
 },
+"https://iapd2027.org/general_information/": {
+"at": "2026-12-29T21:11:17Z",
+"file": "7fb3e7358842",
+"final": "https://iapd2027.org/general_information/",
+"plain": [
+200,
+42795,
+false
+],
+"status": 200
+},
+"https://iapd2027.org/news/": {
+"at": "2026-12-29T21:11:23Z",
+"file": "5465adf8d2e0",
+"final": "https://iapd2027.org/news/",
+"plain": [
+200,
+36320,
+false
+],
+"status": 200
+},
 "https://iapd2027.org/registration": {
 "at": "2026-12-29T21:08:24Z",
 "file": "cffbc3552d6c",
@@ -1027,6 +1049,17 @@ false
 "plain": [
 200,
 199378,
+false
+],
+"status": 200
+},
+"https://iapdworld.org/education/teach-the-teachers-educational-program-ttew/": {
+"at": "2026-12-29T21:11:19Z",
+"file": "399ec88f3ae3",
+"final": "https://iapdworld.org/education/teach-the-teachers-educational-program-ttew/",
+"plain": [
+200,
+187699,
 false
 ],
 "status": 200
@@ -1454,6 +1487,28 @@ false
 "plain": [
 200,
 19462,
+false
+],
+"status": 200
+},
+"https://shonishika.jp/iapd2027en/abstract-submission/": {
+"at": "2026-12-29T21:11:24Z",
+"file": "07a57df1b011",
+"final": "https://shonishika.jp/iapd2027en/abstract-submission/",
+"plain": [
+200,
+53426,
+false
+],
+"status": 200
+},
+"https://shonishika.jp/robots.txt": {
+"at": "2026-12-29T21:11:17Z",
+"file": "d778ccd25ca1",
+"final": "https://shonishika.jp/robots.txt",
+"plain": [
+200,
+67,
 false
 ],
 "status": 200
@@ -2746,6 +2801,39 @@ false
 "at": "2026-12-29T21:04:42Z",
 "file": "624344b752d5",
 "final": "https://www.mcascientificevents.eu/jens/",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
+"https://www.mcascientificevents.eu/jens/abstract-submission/": {
+"at": "2026-12-29T21:11:27Z",
+"file": "b1b3d6297e57",
+"final": "https://www.mcascientificevents.eu/jens/abstract-submission/",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
+"https://www.mcascientificevents.eu/jens/registration-info/": {
+"at": "2026-12-29T21:11:22Z",
+"file": "775f93f98e02",
+"final": "https://www.mcascientificevents.eu/jens/registration-info/",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
+"https://www.mcascientificevents.eu/jens/venue/": {
+"at": "2026-12-29T21:11:17Z",
+"file": "87bc8b25f6ff",
+"final": "https://www.mcascientificevents.eu/jens/venue/",
 "plain": [
 null,
 0,
