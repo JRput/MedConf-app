@@ -6362,6 +6362,39 @@ false
 ],
 "status": 200
 },
+"https://ra-uk.org/": {
+"at": "2026-12-29T23:53:26Z",
+"file": "df1cd5a3f36f",
+"final": "https://ra-uk.org/",
+"plain": [
+200,
+61999,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/": {
+"at": "2026-12-29T23:53:32Z",
+"file": "da98dd46fb64",
+"final": "https://ra-uk.org/courses",
+"plain": [
+200,
+41912,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/robots.txt": {
+"at": "2026-12-29T23:53:38Z",
+"file": "4e327a7a5a14",
+"final": "https://ra-uk.org/robots.txt",
+"plain": [
+200,
+176,
+false
+],
+"status": 200
+},
 "https://rcsi.eventsair.com/charter-meeting-2027/reg-form": {
 "at": "2026-12-29T21:35:01Z",
 "file": "061b153ab3e0",
@@ -10419,6 +10452,28 @@ false
 "plain": [
 200,
 75401,
+false
+],
+"status": 200
+},
+"https://www.bgs.org.uk/events": {
+"at": "2026-12-29T23:53:26Z",
+"file": "2edf4068e12e",
+"final": "https://www.bgs.org.uk/events",
+"plain": [
+200,
+128505,
+false
+],
+"status": 403
+},
+"https://www.bgs.org.uk/robots.txt": {
+"at": "2026-12-29T23:53:31Z",
+"file": "311f4813b5cd",
+"final": "https://www.bgs.org.uk/robots.txt",
+"plain": [
+200,
+2459,
 false
 ],
 "status": 200
@@ -14886,6 +14941,28 @@ false
 "plain": [
 200,
 16540,
+false
+],
+"status": 200
+},
+"https://www.phlf.cc/conference": {
+"at": "2026-12-29T23:53:26Z",
+"file": "1647ab3a5fab",
+"final": "https://www.phlf.cc/conference",
+"plain": [
+404,
+14960,
+false
+],
+"status": 404
+},
+"https://www.phlf.cc/program": {
+"at": "2026-12-29T23:53:32Z",
+"file": "5e55e2073b9b",
+"final": "https://www.phlf.cc/program",
+"plain": [
+200,
+23036,
 false
 ],
 "status": 200
