@@ -23,7 +23,12 @@ async def site(b, urls):
             with gzip.GzipFile(os.path.join(out, n + ".gz"), "wb", mtime=0) as f: f.write(slim(await p.content()).encode())
             with gzip.GzipFile(os.path.join(out, n + ".txt.gz"), "wb", mtime=0) as f: f.write((await p.inner_text("body")).encode())
             index[u] = {"status": r.status if r else None, "final": p.url, "file": n, "at": time.strftime("%FT%TZ", time.gmtime())}; await c.close()
-            if r and r.status in (403, 503):                     # does the scraper's ordinary page request get an answer?
+            if "||" not in u:                                    # what the scraper's ordinary request gets: no scripts run
+                code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
+                index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
+                if body:
+                    with gzip.GzipFile(os.path.join(out, n + ".plain.gz"), "wb", mtime=0) as f: f.write(slim(body).encode())
+            elif r and r.status in (403, 503):                     # does the scraper's ordinary page request get an answer?
                 code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
                 index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
                 if code == 200 and not index[u]["plain"][2]:
