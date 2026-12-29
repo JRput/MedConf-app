@@ -424,8 +424,8 @@ class UENPSExtractor(DrawnReader):
     ORGANISER = "Union of European Neonatal and Perinatal Societies"
     LISTING_URL = "https://www.uenps.eu/events/"
     CONGRESS = "https://www.mcascientificevents.eu/jens/"
-    DRAWN, SELECTOR = re.compile(re.escape(CONGRESS)), "text=/21|20\\d\\d/"
-    SELECTORS = (("/venue/", 'text="Congress Venue"'), ("/registration-info/", 'text="Category"'))
+    SELECTOR = "text=/21|20\\d\\d/"                              # both sites give a plain request less than they give a browser
+    SELECTORS = (("uenps.eu/events/", "p.post-role-uenps"), ("/venue/", 'text="Congress Venue"'), ("/registration-info/", 'text="Category"'))
     KNOWN = re.compile(r"(?i)5% off|pre-congress course|networking dinner|parents association")
     KNOWN_EVENTS = re.compile(r"(?i)^\W*supported by")
 
@@ -572,7 +572,7 @@ class ASGEExtractor(SocietyReader):
 
     @staticmethod
     def event_type(title: str) -> str:
-        return "workshop" if re.search(r"(?i)hangout|coding update|toolkit", title) else "conference" if "Summit" in title else SocietyReader.event_type(title)
+        return "workshop" if re.search(r"(?i)hangout|toolkit", title) else "course" if "Coding Update" in title else "conference" if "Summit" in title else SocietyReader.event_type(title)
 
     @classmethod
     def this_year(cls, html: str, start: date) -> List[str]:
