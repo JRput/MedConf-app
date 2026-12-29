@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 17.3,
+  "seconds": 17.6,
   "refused": null,
   "events": [
    {
@@ -27,31 +27,32 @@
     "booking_url": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
     "organiser_url": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
     "is_sold_out": false,
-    "tiers": [
-     [
-      "GBP",
-      400.0,
-      "Attendee registration · coffee and lunches included",
-      null
-     ]
-    ],
+    "tiers": [],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-03-31",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
+     "status": "open",
+     "line": "Submit your work Deadline 31 March 2027",
+     "line_url": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
      "held": "",
      "not_read": "",
-     "mentions": [],
+     "mentions": [
+      [
+       "2027-03-31",
+       "deadline",
+       true,
+       "",
+       "Submit your work Deadline 31 March 2027"
+      ]
+     ],
      "pages": [
       "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027"
      ],
-     "seconds": 5.6
+     "seconds": 6.1
     }
    }
   ],
@@ -68,7 +69,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.6,
+  "seconds": 8.7,
   "refused": null,
   "events": [
    {
@@ -77,6 +78,8 @@
     "end_date": "2027-05-15",
     "venue_name": "Manchester Grand Hyatt San Diego",
     "city": "San Diego",
+    "region": "California",
+    "country": "United States",
     "event_format": "in_person",
     "event_type": "conference",
     "specialty": "Paediatric Surgery",
@@ -87,21 +90,21 @@
     "is_sold_out": false,
     "tiers": [],
     "abstract": {
-     "what": "added",
+     "what": "same",
      "new": {
-      "abstract_open": true,
-      "abstract_deadline": "2027-03-15",
+      "abstract_open": false,
+      "abstract_deadline": null,
       "abstract_deadline_note": null
      },
-     "status": "open",
-     "line": "the Journal of Pediatric Surgery via the regular APSA channels. Authors of all eligible abstracts are | notified by February 15. Manuscript submissions will be accepted February 15 – March 15,",
-     "line_url": "https://apsapedsurg.org/wp-content/uploads/2026/08/01-APSA-Abstract-Submission-Guide_2027.pdf",
-     "held": "",
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "several different deadlines: 2026-10-05, 2027-02-15",
      "not_read": "",
      "mentions": [
       [
-       "2026-10-11",
-       "opens",
+       "2026-10-05",
+       "deadline",
        true,
        "",
        "Abstract submission is open through October 5, 11:59 pm Eastern Time USA."
@@ -129,14 +132,14 @@
       ],
       [
        "2027-02-15",
-       "opens",
+       "side_call",
        true,
        "",
        "the Journal of Pediatric Surgery via the regular APSA channels. Authors of all eligible abstracts are | notified by February 15. Manuscript submissions will be "
       ],
       [
        "2027-03-15",
-       "deadline",
+       "other",
        true,
        "",
        "the Journal of Pediatric Surgery via the regular APSA channels. Authors of all eligible abstracts are | notified by February 15. Manuscript submissions will be "
@@ -157,7 +160,7 @@
       ],
       [
        "2027-03-20",
-       "deadline",
+       "side_call",
        true,
        "",
        "Submission is open February 20 – March 20."
@@ -180,7 +183,7 @@
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/%7B%7B%20data.permalink"
      ],
-     "seconds": 23.0
+     "seconds": 19.9
     }
    }
   ],
