@@ -129,6 +129,8 @@ class SocietyReader(BaseExtractor):
         if out.get("city") and re.fullmatch(r"[A-Z]{2,4}", out.get("venue_name") or ""):
             out["venue_name"] += " " + out["city"]                              # "ICC" says little without "Belfast"
         place = ", ".join(x for x in (out.get("venue_name"), out.get("city"), out.get("region")) if x)
+        if out.get("venue_name"):
+            out["_location_authoritative"] = True                               # read from its fixed place: no second reader
         if place:
             event_site.give_evidence(out, url, "own_page", "Venue: " + place)
         return {k: v for k, v in out.items() if v not in (None, "", [])}

@@ -75,3 +75,18 @@ class BGSExtractor(SocietyReader):
         for t in tiers:
             t["tier_label"] = re.sub(r"\s+Fee per day$", "" if out["event_format"] == "online" else " \u00b7 Per day", t["tier_label"])
         return whole(tiers, url)
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """`/abstracts` is one table of closing dates for every BGS meeting: the nightly abstract reader gets this meeting's row
+        only, found by the meeting's day, or nothing. Other pages pass through."""
+        if not url.rstrip("/").endswith("bgs.org.uk/abstracts"):
+            return html
+        for t in tables(html):
+            for r in event_site._grid(t):
+                cells = [plain(c) for c in r]
+                day = str(event.get("start_date"))[:10]                        # the table may leave the meeting's year out
+                if len(cells) == 6 and span(cells[4] if re.search(r"20\d\d", cells[4]) else f"{cells[4]} {day[:4]}")[0] == day:
+                    name = event.get("conference_name")
+                    return f"<title>{name}</title><h1>{name}</h1><p>Abstract closing date: {re.sub(r'(?i)^closes:', '', cells[2]).strip()}</p>"
+        return ""

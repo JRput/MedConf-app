@@ -142,3 +142,14 @@ def test_fees_sponsors_and_speaker_lists_are_not_a_description():
 
 def test_nothing_searches_other_pages_for_prices():
     assert SocietyReader.DISCOVERY_ENABLED is False and SocietyReader.PRICING_READER_ONLY is True
+
+
+def test_bgs_abstract_table_gives_each_meeting_its_own_row():
+    row = "<tr><td>{}</td><td>1 November 2026</td><td>{}</td><td>Week commencing 8 February 2027</td><td>{}</td><td>Submit</td></tr>"
+    html = "<table>" + row.format("2027 Wales Spring Meeting", "Closes: 5pm 8 January 2027", "5 March 2027") + \
+        row.format("2027 Spring Meeting", "Closes: 5pm GMT 26 February 2027", "17-18 May 2027") + \
+        row.format("Falls", "Closes: 5pm GMT 22 June 2027", "14 September") + "</table>"
+    page = lambda day: BGSExtractor.abstract_page({"start_date": day, "conference_name": "M"}, "https://www.bgs.org.uk/abstracts", html)   # noqa: E731
+    assert "26 February 2027" in page("2027-05-17") and "8 January" not in page("2027-05-17")
+    assert "22 June 2027" in page("2027-09-14") and page("2027-11-18") == ""
+    assert BGSExtractor.abstract_page({}, "https://www.bgs.org.uk/27CV", "<p>x</p>") == "<p>x</p>"
