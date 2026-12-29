@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 26.0,
+  "seconds": 21.7,
   "refused": null,
   "events": [
    {
@@ -193,7 +193,7 @@
       "https://app.oxfordabstracts.com/auth/sign-up",
       "https://www.pros2027.org/blank-1"
      ],
-     "seconds": 30.5
+     "seconds": 29.7
     }
    }
   ],
