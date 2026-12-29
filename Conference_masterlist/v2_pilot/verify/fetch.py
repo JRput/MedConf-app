@@ -13,6 +13,10 @@ def slim(h): return re.sub(r"(?is)<script\b(?![^>]*json)[^>]*>.*?</script>|<styl
 
 async def plain_only(u):                                          # the browser is refused: what the ordinary request gets
     code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
+    if u.endswith(".pdf"):                                        # a PDF: its text
+        import io, urllib.request, pypdf
+        raw = await asyncio.to_thread(lambda: urllib.request.urlopen(urllib.request.Request(u, headers=dict(http_fetch.DEFAULT_HEADERS, **{"Accept-Encoding": "identity"})), timeout=30).read())
+        body = "".join(f"<p>{ln}</p>\n" for pg in pypdf.PdfReader(io.BytesIO(raw)).pages for ln in (pg.extract_text() or "").split("\n"))
     if u.endswith(".docx"):                                       # a Word file: its text
         import io, urllib.request, zipfile
         raw = await asyncio.to_thread(lambda: urllib.request.urlopen(urllib.request.Request(u, headers=dict(http_fetch.DEFAULT_HEADERS, **{"Accept-Encoding": "identity"})), timeout=30).read())
