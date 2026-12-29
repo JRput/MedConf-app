@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 43.9,
+  "seconds": 47.3,
   "refused": null,
   "events": [
    {
@@ -61,7 +61,7 @@
       "https://eu.eventscloud.com/ereg/inactive.php?eventid=200302011",
       "https://eu.eventscloud.com/ereg/index.php?eventid=200302756&"
      ],
-     "seconds": 27.9
+     "seconds": 29.4
     }
    },
    {
@@ -315,7 +315,7 @@
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1",
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1&Form_Id=&Language_Code="
      ],
-     "seconds": 37.3
+     "seconds": 40.2
     }
    },
    {
@@ -767,7 +767,7 @@
       "https://www.ebmt.org/annual-meeting/abstract-topics",
       "https://www.ebmt.org/annual-meeting/abstract-awards"
      ],
-     "seconds": 11.4
+     "seconds": 10.5
     }
    },
    {
@@ -834,7 +834,7 @@
       "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 5.0
+     "seconds": 5.5
     }
    },
    {
@@ -869,7 +869,7 @@
       "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 4.7
+     "seconds": 5.0
     }
    },
    {
@@ -904,7 +904,7 @@
       "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 4.7
+     "seconds": 5.0
     }
    }
   ],
@@ -920,7 +920,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.8,
+  "seconds": 7.4,
   "refused": null,
   "events": [
    {
@@ -1155,7 +1155,7 @@
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/housing-information",
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/travel-awards--scholarships"
      ],
-     "seconds": 11.6
+     "seconds": 13.0
     }
    }
   ],
@@ -1171,7 +1171,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.3,
+  "seconds": 6.1,
   "refused": null,
   "events": [
    {
@@ -1445,7 +1445,7 @@
       "https://meeting.americangeriatrics.org/submissions/clinician-year-award",
       "https://meeting.americangeriatrics.org/submissions/dennis-w-jahnigen-memorial-award"
      ],
-     "seconds": 8.6
+     "seconds": 8.7
     }
    }
   ],
