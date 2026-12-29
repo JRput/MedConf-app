@@ -29,7 +29,7 @@ def rows(tiers):
 def site(monkeypatch):
     pages = {}
     monkeypatch.setattr(event_site, "get", lambda url, browser=None: pages.get(url))
-    monkeypatch.setattr(event_site, "shown", lambda url, page, selector: pages.get(url) or "")
+    monkeypatch.setattr(event_site, "shown", lambda url, page, selector, **agent: pages.get(url) or "")
     return pages
 
 
