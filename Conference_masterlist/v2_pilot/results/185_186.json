@@ -1,25 +1,19 @@
 {
  "185": {
   "society": "PROS",
-  "status": "success",
-  "error": null,
+  "status": "unreachable",
+  "error": "source unreachable, no HTTP response or a server error (https://intpros.org/news-calendar/events/); No event cards extracted from listing",
   "summary": {
-   "conferences_found": 2,
+   "conferences_found": 0,
    "conferences_inserted": 0,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 33.7,
+  "seconds": 66.7,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "2 event(s) on the site were not read: PROS 2027 Conference (https://intpros.org/news-calendar/events/); PROS 2027 Conference (https://intpros.org/)"
-   }
-  ]
+  "self_check": []
  },
  "186": {
   "society": "PEdSIG",
@@ -31,7 +25,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.6,
+  "seconds": 25.4,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
