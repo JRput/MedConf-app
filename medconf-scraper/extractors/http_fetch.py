@@ -343,7 +343,7 @@ def _fetch_via_own_page(url: str, page: Any, wait_s: float = 20.0, expect_select
 
 
 def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selector: Optional[str] = None,
-                       user_agent: Optional[str] = DEFAULT_USER_AGENT) -> Optional[str]:
+                       user_agent: Optional[str] = DEFAULT_USER_AGENT, scroll: bool = False) -> Optional[str]:
     """Fetch `url` in a brand-new context+page on `page`'s Browser, waiting
     briefly for a challenge interstitial to auto-resolve. Never touches
     `page` itself.
@@ -361,6 +361,10 @@ def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selecto
         new_page = new_context.new_page()
         new_page.set_default_timeout(30000)
         new_page.goto(url, wait_until="load", timeout=30000)
+        if scroll:                                                       # parts of the page that load only when they come into view
+            for _ in range(14):
+                new_page.mouse.wheel(0, 700)
+                new_page.wait_for_timeout(500)
         return _poll_stable_body(new_page, url, wait_s, expect_selector)
     except Exception as e:
         _attempt["nav_error"] = True

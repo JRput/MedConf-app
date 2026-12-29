@@ -854,3 +854,28 @@ def test_ipna_one_table_for_three_events(site):
 
 def test_self_check_reads_thousands_set_with_a_space():
     assert list(self_check.ticket_amounts(["1 150 USD"])) == [1150.0]
+
+
+def test_ipna_next_congress_and_its_abstract_dates(site):
+    r = m2.IPNAExtractor({"id": 223})
+    home = "<p>9 - 13 March 2027, Kyoto, Japan</p>"
+    site.update({r.WORKSHOP: "<p>x</p>", r.NURSING: "<p>x</p>",
+                 r.NEXT: "<h3>Joint IPNA-ESPN Meeting \u2013 WORLD CONGRESS OF PEDIATRIC NEPHROLOGY</h3><p>When: 10-15 September 2029</p><p>Where: Dublin, Ireland</p>"})
+    got = r.list_events(home, date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got[1:]] == [("World Congress of Pediatric Nephrology 2029: Joint IPNA-ESPN Meeting", "2029-09-10", "2029-09-15")]
+    out = {}
+    assert r.read(got[-1], "", r.NEXT, out) is None and (out["city"], out["region"], out["_location_authoritative"]) == ("Dublin", "Ireland", True)
+    dates = "<p>6 August 2026</p><p>Final abstract submission deadline (IPNA) \u2013 closed</p><p>17 September 2026</p><p>Acceptance notifications to authors (IPNA)</p>"
+    main, workshop = {"conference_name": "IPNA 2027: 21st Congress"}, {"conference_name": "16th International Workshop"}
+    assert r.abstract_page(main, r.ROOT + "important-dates/", dates) == "<p>Final abstract submission deadline: 6 August 2026</p>"
+    assert r.abstract_page(main, r.ROOT + "abstract-submission-guidelines/", "x") == "" and r.abstract_page(workshop, r.WORKSHOP, "x") == "x"
+
+
+def test_editions_too_far_ahead_wait():
+    rows = [{"title": str(y), "start_date": f"{y}-01-20", "end_date": f"{y}-01-24", "city": "X"} for y in (2026, 2027, 2029, 2031)]
+    assert [s["title"] for s in m2.SSHExtractor({"id": 224}).shells(rows, "u", date(2026, 12, 29))] == ["2027", "2029"]
+
+
+def test_baos_town_without_a_hall_is_final(site):
+    import inspect
+    assert '_location_authoritative"] = True' in inspect.getsource(m1.BAOSExtractor.read)

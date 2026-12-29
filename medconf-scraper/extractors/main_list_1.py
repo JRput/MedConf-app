@@ -97,9 +97,8 @@ class BASHExtractor(SocietyReader):
         out["organiser_name"] = f"{who[1]} and {who[2]}" if who else None
         out["description"] = (re.search(r"The meeting attracts.*?(The Hull meeting is the biggest headache educational event in the UK\.)", text) or ["", ""])[1]
         points = re.search(r"attracts (\d+) External CME credits by the RCP", text)
-        if points:
-            out["cpd_points"], out["cpd_accredited"] = int(points[1]), True
-            event_site.give_evidence(out, url, "strong", points[0])
+        if points:                                               # the CPD field takes the event's own page only: said in words
+            out["description"] += f" It {points[0]}."
         return whole([tier(["Delegate"], 0.0, "GBP")], url) if "The meeting is free to attend" in text else None
 
 
@@ -137,9 +136,8 @@ class BAOSExtractor(SocietyReader):
                 place(out, sold["location"].get("name"), address["addressLocality"], _UK)
                 out["venue_address"] = ", ".join(dict.fromkeys(x for x in (*(address.get("streetAddress") or "").split(", "), address["addressLocality"]) if x))
             whole_meeting = next((ln for ln in page_lines(page) if re.match(r"CPD awarded for 3 days: \d+ points", ln)), "")
-            if whole_meeting:
-                out["cpd_points"], out["cpd_accredited"] = int(re.search(r": (\d+)", whole_meeting)[1]), True
-                event_site.give_evidence(out, booking, "strong", whole_meeting)
+            if whole_meeting:                                    # the CPD field takes the event's own page only: said in words
+                out["description"] += f" {re.match(r'[^:]+: [0-9]+ points', whole_meeting)[0]}."
             return None                                          # Eventbrite shows the lowest and highest price only, social events included
         at = after(lines, "Location")
         if at:
@@ -147,6 +145,7 @@ class BAOSExtractor(SocietyReader):
             town = re.search(rf"{re.escape(lines[at])} in ([A-Z]\w+)", " ".join(lines))
             if soon:
                 place(out, city=soon[1], country=_UK)
+                out["_location_authoritative"] = True            # no hall yet: the college in the text is not it
             elif town:
                 place(out, lines[at], town[1], _UK)
                 out["venue_address"] = f"{lines[at + 1]}, {town[1]}" if re.search(r"(?i) (st|street|road)$", lines[at + 1]) else ""
@@ -161,7 +160,7 @@ class BritSpineExtractor(DrawnReader):
     SOCIETY, SPECIALTY, ORGANISER = "BritSpine", "Orthopaedics", "UK Spine Societies Board"
     ROOT = "https://www.britspine.com"
     LISTING_URL = ROOT + "/"
-    DRAWN, SELECTOR = re.compile(re.escape(ROOT) + "/registration$"), 'iframe[src*="filesusr.com/html/"]'
+    DRAWN, SELECTOR, SCROLL = re.compile(re.escape(ROOT) + "/registration$"), 'iframe[src*="filesusr.com/html/"]', True
     NSN = "https://www.nationalspinenetwork.co.uk/NSN"
     KNOWN = re.compile(r"(?i)conference dinner|^\u00a3(?:90|75)\.00")
     VENUE = ("ICC Wales", "Newport", _UK)

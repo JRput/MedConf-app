@@ -38,8 +38,9 @@ class EditionsReader(SocietyReader):
         return "" if "" < cls.edition(html) < str(event.get("start_date"))[:4] else html
 
     def shells(self, rows: List[Dict[str, Any]], url: str, today: date) -> List[Dict[str, Any]]:
-        """Rows of {title, start_date, end_date, hall, city}: the next one has its pages, the others are known by a #year."""
-        rows = [r for r in sorted(rows, key=lambda r: r["start_date"]) if (r["end_date"] or r["start_date"]) >= today.isoformat()]
+        """Rows of {title, start_date, end_date, hall, city}: the next one has its pages, the others are known by a #year. Those
+        more than about three years ahead wait: the data contract takes no date over four years away."""
+        rows = [r for r in sorted(rows, key=lambda r: r["start_date"]) if today.isoformat() <= (r["end_date"] or r["start_date"]) and int(r["start_date"][:4]) <= today.year + 3]
         return [{**r, "booking_url": url, "source_url": f"{url}#{r['start_date'][:4]}", "next": i == 0} for i, r in enumerate(rows)]
 
     def basics(self, shell: Dict[str, Any], url: str, out: Dict[str, Any], about: str) -> str:
@@ -312,14 +313,24 @@ class IPNAExtractor(SocietyReader):
     ROOT = "https://ipna2027.org/"
     LISTING_URL = ROOT
     WORKSHOP, NURSING, FEES = ROOT + "16th_iwdn/", ROOT + "nursing-symposium/", ROOT + "registration-guidelines/"
+    NEXT = ROOT + "partner-associations-events/"                                # names the 2029 congress
     KNOWN = re.compile(r"(?i)discount")
     KNOWN_EVENTS = re.compile(r"(?i)pre-congress courses|president welcome")    # the courses are additions to the congress ticket
     KYOTO = ("ICC Kyoto (International Conference Center Kyoto)", "Kyoto", "Japan")
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The congress's call closed on the date in "Important dates", which stands above its label; the guidelines page now
+        carries the later dates of the late-breaking call."""
+        if not str(event.get("conference_name")).startswith("IPNA 20") or "/important-dates" not in url and "abstract" not in url:
+            return html
+        lines = page_lines(html) if "/important-dates" in url else []
+        return "".join(f"<p>{b.split(' (IPNA)')[0]}: {a}</p>" for a, b in zip(lines, lines[1:]) if b.startswith("Final abstract submission deadline"))
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)
         at = next((i for i, ln in enumerate(lines) if re.fullmatch(r"\d.{3,25}20\d\d, Kyoto, Japan", ln)), None)
-        start, end = span(lines[at].split(", Kyoto")[0]) if at else (None, None)
+        start, end = span(lines[at].split(", Kyoto")[0]) if at is not None else (None, None)
         if not start:
             return None
         year = start[:4]
@@ -333,10 +344,20 @@ class IPNAExtractor(SocietyReader):
                 out.append({"title": title, "booking_url": url, "start_date": day1, "end_date": last})
             else:
                 self.unread.append(f"{title}: days not read")
+        m = re.search(r"Joint IPNA-ESPN Meeting \W{0,3}WORLD CONGRESS OF PEDIATRIC NEPHROLOGY\W+When: (\d[\d\s\u2013-]+ \w+ (20\d\d))\W+Where: ([A-Z]\w+), ([A-Z]\w+)", " ".join(page_lines(self.get(self.NEXT))))
+        day1, last = span(m[1]) if m else (None, None)
+        if day1:
+            out.append({"title": f"World Congress of Pediatric Nephrology {m[2]}: Joint IPNA-ESPN Meeting", "booking_url": self.NEXT, "source_url": f"{self.NEXT}#{m[2]}",
+                        "start_date": day1, "end_date": last, "where": (m[3], m[4])})
         return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"], out["organiser_url"], lines = self.ORGANISER, self.FEES, page_lines(html)
+        if url == self.NEXT:
+            place(out, "", *shell["where"])
+            out["organiser_url"], out["_location_authoritative"] = url, True
+            out["description"] = f"The next world congress, held jointly by the {self.ORGANISER} and the European Society for Paediatric Nephrology, in {shell['where'][0]}."
+            return None
         place(out, *self.KYOTO)
         if url == self.WORKSHOP:
             out["venue_name"], own = "Shirankaikan, Kyoto University", lambda n: n.startswith("IWDN - ") and "ACCOMPANYING" not in n

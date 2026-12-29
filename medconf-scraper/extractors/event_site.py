@@ -413,7 +413,7 @@ def _pdf(url: str) -> Optional[str]:
 
 def shown(url: str, page: Any, selector: str, **agent: Any) -> str:
     """A page that fills itself in with scripts, once `selector` is there; "" when it cannot be read. `user_agent=None`: the
-    browser gives its own name."""
+    browser gives its own name; `scroll=True`: the part comes only when it is scrolled into view."""
     if page is None or not robots_gate.allowed(url):
         return ""
     return _fetch_via_browser(url, page, expect_selector=selector, **agent) or ""

@@ -33,6 +33,7 @@ def read(*lines, event=EVENT, html=""):
     (["Symposium proposals deadline: 20 January 2027"], "none", None),
     (["Registration deadline: 20 January 2027"], "none", None),
     (["Submitted abstracts can be edited until 10 January 2027"], "none", None),
+    (["Deadline to confirm oral presentation in the dedicated Abstracts Session: 25 January 2027"], "none", None),
     (["Abstract submission will open in due course."], "not_open_yet", None),
     (["Abstract submission opens 10 January 2027"], "not_open_yet", None),
     (["Abstract submission is now closed."], "closed", None),

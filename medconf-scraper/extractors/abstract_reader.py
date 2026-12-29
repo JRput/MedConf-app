@@ -102,7 +102,7 @@ _EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct
                    r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
 _NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced|provided|published|released)|"
                      r"\b(?:accepted|successful)\s+(?:abstracts?|authors?|posters?|presenters?)\b|\bwithdraw|\bupload(?![^.]{0,40}\babstracts?\b)|\bslides?\b|"
-                     r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis", re.I)
+                     r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis|\bconfirm\s+(?:\w+\s+){0,3}(?:presentations?|attendance|participation)\b", re.I)
 _REG = re.compile(r"\bregist(?:er|ration)\b|\bearly[\s-]*bird\b|\bbook(?:ing)?s?\b|\bhotels?\b|\bhousing\b|\baccommodation\b|"
                   r"\btickets?\b|\bfees?\b|\brates?\b|\bcancel", re.I)
 _CLOSE = re.compile(r"\bopen\s+(?:through|thru)\b|\bdeadlines?\b|\bclos(?:e|es|ed|ing)\b|\bdue\b|\buntil\b|\btill\b|\bno\s+later\s+than\b|\blast\s+day\b|"

@@ -170,7 +170,8 @@ def run_source(sid, rows, stop_at):
                         if not g or g[0] == "refused":
                             return None
                         return (g[0], own_part(ev, g[0], g[1]), *g[2:]) if own_part and g[1] else g
-                    res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch, **({"mapped": mapped} if mapped else {}))
+                    mine = own_part(ev, own[0], own[1]) if own_part else own[1]      # several years on one page: only what is about this meeting
+                    res, pages = abstract_step.find_and_read(ev, mine, own[0], fetch, **({"mapped": mapped} if mapped else {}))
                 whole = not why and words(own[1]) >= 30
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
                 rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,
