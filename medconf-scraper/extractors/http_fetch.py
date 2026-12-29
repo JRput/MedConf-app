@@ -312,6 +312,11 @@ def _poll_stable_body(page: Any, url: str, wait_s: float, expect_selector: Optio
         except Exception:
             body = None
         if body and not looks_like_challenge(body) and _has_expected_content(page, body, expect_selector):
+            if expect_selector:                                          # it may have been drawn after `body` was taken
+                try:
+                    body = page.content() or body
+                except Exception:  # noqa: BLE001
+                    pass
             _landed(page)
             return body
         if time.time() >= deadline:
