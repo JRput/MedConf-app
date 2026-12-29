@@ -1,4 +1,7 @@
-https://www.phlf.cc/
-https://www.phlf.cc/robots.txt
-https://www.phlf.cc/register
-https://www.phlf.cc/registration
+https://www.phlf.cc/conference
+https://www.phlf.cc/program
+https://www.bgs.org.uk/events
+https://ra-uk.org/
+https://ra-uk.org/courses/
+https://ra-uk.org/robots.txt
+https://www.bgs.org.uk/robots.txt
