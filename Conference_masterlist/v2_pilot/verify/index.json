@@ -11,6 +11,18 @@
 "final": "http://fetalmedicine.org/website/#/",
 "status": 200
 },
+"http://fetalmedicine.org/website/#/congress": {
+"at": "2026-12-29T20:06:39Z",
+"file": "c80a8859ba26",
+"final": "http://fetalmedicine.org/website/#/congress",
+"status": 200
+},
+"http://fetalmedicine.org/website/#/courses-congress": {
+"at": "2026-12-29T20:06:33Z",
+"file": "8fc3fc61f714",
+"final": "http://fetalmedicine.org/website/#/courses-congress",
+"status": 200
+},
 "https://acoem.org/": {
 "at": "2026-12-29T19:56:44Z",
 "file": "154973b533e8",
@@ -33,6 +45,18 @@
 "final": "https://anzsped.org/",
 "status": 200
 },
+"https://anzsped.org/Event.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:06:36Z",
+"file": "7f208758f5d8",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:06:45Z",
+"file": "db81c8d791c6",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"status": 200
+},
 "https://anzsped.org/Web/Events/Events_Calendar.aspx": {
 "at": "2026-12-29T20:04:03Z",
 "file": "f6d880c21f18",
@@ -51,16 +75,52 @@
 "final": "https://apsapedsurg.org/",
 "status": 200
 },
+"https://apsapedsurg.org/continuing-education/continuing-medical-education/annual-meeting-cme/": {
+"at": "2026-12-29T20:06:55Z",
+"file": "6e4219b6f541",
+"final": "https://apsapedsurg.org/continuing-education/continuing-medical-education/annual-meeting-cme/",
+"status": 200
+},
 "https://apsapedsurg.org/continuing-education/events/annual-meeting/": {
 "at": "2026-12-29T20:04:00Z",
 "file": "1c8a6d8cf200",
 "final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
 "status": 200
 },
+"https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/": {
+"at": "2026-12-29T20:06:43Z",
+"file": "da6d9a083afb",
+"final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/",
+"status": 200
+},
+"https://apsapedsurg.org/continuing-education/events/hotel-travel-page/": {
+"at": "2026-12-29T20:06:48Z",
+"file": "9657aacba2ba",
+"final": "https://apsapedsurg.org/continuing-education/events/hotel-travel-page/",
+"status": 200
+},
+"https://apsapedsurg.org/registration/": {
+"at": "2026-12-29T20:06:38Z",
+"file": "a0567e4d4927",
+"final": "https://apsapedsurg.org/registration/",
+"status": 200
+},
 "https://apsapedsurg.org/robots.txt": {
 "at": "2026-12-29T20:03:55Z",
 "file": "b709ef00b354",
 "final": "https://apsapedsurg.org/robots.txt",
+"status": 200
+},
+"https://apsapedsurg.org/terms/": {
+"at": "2026-12-29T20:06:33Z",
+"file": "28f711e23b65",
+"final": "https://apsapedsurg.org/terms/",
+"status": 200
+},
+"https://archive.fetalmedicine.org/": {
+"at": "2026-12-29T20:06:45Z",
+"file": "37c1752d78be",
+"final": "https://archive.fetalmedicine.org/",
 "status": 200
 },
 "https://asvs2027.pages.dev/": {
@@ -81,10 +141,34 @@
 "final": "https://cfas.ca/en-CA",
 "status": 200
 },
+"https://cfas.ca/en-CA/events": {
+"at": "2026-12-29T20:06:34Z",
+"file": "aaa83ae5bb37",
+"final": "https://cfas.ca/en-CA/education/events",
+"status": 200
+},
+"https://cfas.ca/en-CA/privacy-policy": {
+"at": "2026-12-29T20:06:44Z",
+"file": "ee89b2d098d2",
+"final": "https://cfas.ca/en-CA/privacy-policy",
+"status": 404
+},
+"https://cfas.ca/en-CA/terms-of-use": {
+"at": "2026-12-29T20:06:39Z",
+"file": "5b2e80c062f6",
+"final": "https://cfas.ca/en-CA/terms-of-use",
+"status": 404
+},
 "https://cfas.ca/robots.txt": {
 "at": "2026-12-29T20:03:56Z",
 "file": "79bfb3677eab",
 "final": "https://cfas.ca/robots.txt",
+"status": 200
+},
+"https://courses.fetalmedicine.com/fmf/show/861": {
+"at": "2026-12-29T20:06:34Z",
+"file": "e5d1321e68ee",
+"final": "https://courses.fetalmedicine.com/login/login?locale=en",
 "status": 200
 },
 "https://evrsglobal.com/": {
@@ -97,6 +181,18 @@
 "at": "2026-12-29T20:04:10Z",
 "file": "65504e3c4c40",
 "final": "https://evrsglobal.com/events/",
+"status": 200
+},
+"https://evrsglobal.com/events/list/": {
+"at": "2026-12-29T20:06:46Z",
+"file": "600c315145da",
+"final": "https://evrsglobal.com/events/list/",
+"status": 200
+},
+"https://evrsglobal.com/legal-notice/": {
+"at": "2026-12-29T20:06:37Z",
+"file": "bb6298158386",
+"final": "https://evrsglobal.com/legal-notice/",
 "status": 200
 },
 "https://evrsglobal.com/robots.txt": {
@@ -116,6 +212,30 @@
 "file": "c2d8d86b5b6e",
 "final": "https://global-allergy.network/",
 "status": 200
+},
+"https://global-allergy.network/event/adcare-conference-2027-antalya/": {
+"at": "2026-12-29T20:06:38Z",
+"file": "42972aaa1b5c",
+"final": "https://global-allergy.network/event/adcare-conference-2027-antalya/",
+"status": 500
+},
+"https://global-allergy.network/event/event-gafa-2027/": {
+"at": "2026-12-29T20:06:50Z",
+"file": "36b44b6a3778",
+"final": "https://global-allergy.network/event/event-gafa-2027/",
+"status": 200
+},
+"https://global-allergy.network/event/global-airwayscare-forum-2027/": {
+"at": "2026-12-29T20:06:43Z",
+"file": "099e3d8e318b",
+"final": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+"status": 500
+},
+"https://global-allergy.network/events/": {
+"at": "2026-12-29T20:06:33Z",
+"file": "11a8aa115ad2",
+"final": "https://global-allergy.network/events/",
+"status": 500
 },
 "https://global-allergy.network/robots.txt": {
 "at": "2026-12-29T20:03:56Z",
@@ -169,6 +289,18 @@
 "at": "2026-12-29T19:56:49Z",
 "file": "0c635638b256",
 "final": "https://knee-society.com/meetings/",
+"status": 200
+},
+"https://meeting.evrsglobal.com/": {
+"at": "2026-12-29T20:06:35Z",
+"file": "8220ffe8f23c",
+"final": "https://meeting.evrsglobal.com/",
+"status": 200
+},
+"https://meeting.evrsglobal.com/robots.txt": {
+"at": "2026-12-29T20:06:41Z",
+"file": "151cf3c7b726",
+"final": "https://meeting.evrsglobal.com/robots.txt",
 "status": 200
 },
 "https://memberportal.eapm.eu.com/": {
@@ -389,6 +521,12 @@ false
 "final": "https://www.esbs.eu/new-page-7",
 "status": 200
 },
+"https://www.esbs2027.eu/": {
+"at": "2026-12-29T20:06:35Z",
+"file": "a2432086b6c8",
+"final": "https://www.esbs2027.eu/home",
+"status": 200
+},
 "https://www.esbs2027.eu/about-us": {
 "at": "2026-12-29T20:03:58Z",
 "file": "cad15346fa56",
@@ -522,13 +660,13 @@ false
 "status": 200
 },
 "https://www.grappanetwork.org/": {
-"at": "2026-12-29T19:56:58Z",
+"at": "2026-12-29T20:06:45Z",
 "file": "d2413b5c0718",
 "final": "https://www.grappanetwork.org/",
 "status": 200
 },
 "https://www.grappanetwork.org/abstract-submission/": {
-"at": "2026-12-29T20:00:15Z",
+"at": "2026-12-29T20:06:32Z",
 "file": "796bc16d0348",
 "final": "https://www.grappanetwork.org/abstract-submission/",
 "status": 200
@@ -543,6 +681,12 @@ false
 "at": "2026-12-29T20:00:10Z",
 "file": "09577cd238dd",
 "final": "https://www.grappanetwork.org/meetings/",
+"status": 200
+},
+"https://www.grappanetwork.org/meetings/2026-annual-meeting-and-trainee-symposium/": {
+"at": "2026-12-29T20:06:40Z",
+"file": "b6157f5e21d7",
+"final": "https://www.grappanetwork.org/meetings/2026-annual-meeting-and-trainee-symposium/",
 "status": 200
 },
 "https://www.grappanetwork.org/robots.txt": {
@@ -563,6 +707,12 @@ false
 "final": "https://www.isicem.org/about-us",
 "status": 200
 },
+"https://www.isicem.org/events": {
+"at": "2026-12-29T20:06:32Z",
+"file": "7ac088308b54",
+"final": "https://www.isicem.org/events",
+"status": 200
+},
 "https://www.isicem.org/legal/general-terms-and-conditions": {
 "at": "2026-12-29T20:00:17Z",
 "file": "75f0b494b727",
@@ -579,6 +729,12 @@ false
 "at": "2026-12-29T20:03:56Z",
 "file": "ce53bf9cef7d",
 "final": "https://www.isicem.org/other-events",
+"status": 404
+},
+"https://www.isicem.org/other-meetings": {
+"at": "2026-12-29T20:06:37Z",
+"file": "3fab26852c41",
+"final": "https://www.isicem.org/other-meetings",
 "status": 404
 },
 "https://www.isicem.org/program": {
@@ -628,5 +784,17 @@ false
 "file": "e67ff5e1a588",
 "final": "https://www.uenps.eu/events/",
 "status": 200
+},
+"https://www2.isicem.org/1/scheduleSpeakOnlineModal.asp?EventID=1079190702": {
+"at": "2026-12-29T20:06:34Z",
+"file": "dc106a608221",
+"final": "https://www2.isicem.org/1/scheduleSpeakOnlineModal.asp?EventID=1079190702",
+"status": 200
+},
+"https://www2.isicem.org/robots.txt": {
+"at": "2026-12-29T20:06:39Z",
+"file": "a6c618282de0",
+"final": "https://www2.isicem.org/robots.txt",
+"status": 404
 }
 }
