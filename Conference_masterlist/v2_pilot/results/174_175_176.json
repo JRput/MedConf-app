@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 32.5,
+  "seconds": 36.7,
   "refused": null,
   "events": [
    {
@@ -177,7 +177,7 @@
      "pages": [
       "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027"
      ],
-     "seconds": 4.5
+     "seconds": 5.0
     }
    },
    {
@@ -260,24 +260,55 @@
      ]
     ],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-02-26",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
+     "status": "open",
+     "line": "Abstract submission deadline 23:59 on the 26th February 2027.",
+     "line_url": "https://ra-uk.org/asm/abstracts",
      "held": "",
      "not_read": "",
-     "mentions": [],
+     "mentions": [
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline 23:59 on the 26th February 2027."
+      ],
+      [
+       "2026-12-11",
+       "other",
+       true,
+       "",
+       "Abstract submission - 11th December 2026"
+      ],
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission closes - 26th February 2027, 23:59"
+      ],
+      [
+       "2027-03-19",
+       "notification",
+       true,
+       "",
+       "Confirmation of abstract acceptance - 19th March, 2027"
+      ]
+     ],
      "pages": [
       "https://ra-uk.org/asm/overview",
       "https://ra-uk.org/asm/abstracts",
+      "https://emdevents.eventsair.com/AbstractManagementPortal/ra-uk-2027/abstractsubmissions/login",
+      "https://ra-uk.org/asm/overview",
       "https://ra-uk.org/asm/register"
      ],
-     "seconds": 5.2
+     "seconds": 12.2
     }
    }
   ],
@@ -293,7 +324,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 55.4,
+  "seconds": 58.0,
   "refused": null,
   "events": [
    {
@@ -370,7 +401,7 @@
       "https://www.ukkidney.org/event/renal-specialty-trainees-webinar-renal-supportive-and-palliative-care/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 6.6
+     "seconds": 7.7
     }
    },
    {
@@ -461,7 +492,7 @@
       "https://www.ukkidney.org/event/uk-paediatric-kidney-conference-2027/",
       "https://ukka.eventsair.com/uk-paeds-kidney-conf-27/bapnpnng/Site/Register"
      ],
-     "seconds": 6.8
+     "seconds": 7.8
     }
    },
    {
@@ -514,7 +545,7 @@
       "https://www.ukkidney.org/event/transform-akc-advanced-kidney-care-making-data-count/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 5.3
+     "seconds": 6.0
     }
    },
    {
@@ -576,7 +607,7 @@
       "https://www.ukkidney.org/event/kqip-yorkshire-humber-missme/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 5.4
+     "seconds": 6.1
     }
    },
    {
@@ -705,7 +736,7 @@
       "https://www.ukkw.org/abstracts/abstract-guidelines/",
       "https://www.ukkw.org/abstracts/uploading-your-abstract/"
      ],
-     "seconds": 15.8
+     "seconds": 15.9
     }
    }
   ],
@@ -721,7 +752,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.9,
+  "seconds": 10.7,
   "refused": null,
   "events": [
    {
