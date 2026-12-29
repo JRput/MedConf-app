@@ -24,7 +24,7 @@ import money
 import robots_gate
 from logger import logger
 
-from .http_fetch import DEFAULT_USER_AGENT, fetch_html
+from .http_fetch import DEFAULT_USER_AGENT, _fetch_via_browser, fetch_html
 from .pricing_map import PricingMap
 from .tribe_events import html_to_lines
 from .wordpress_generic import find_dates
@@ -396,6 +396,13 @@ def get(url: str, browser: Any = None) -> Optional[str]:
         return None
     body = fetch_html(url, browser=browser)
     return body if body and len(body) > 200 else None
+
+
+def shown(url: str, page: Any, selector: str) -> str:
+    """A page that fills itself in with scripts, once `selector` is there; "" when it cannot be read."""
+    if page is None or not robots_gate.allowed(url):
+        return ""
+    return _fetch_via_browser(url, page, expect_selector=selector) or ""
 
 
 def picture_png(url: str, page_url: str, page: Any) -> Optional[bytes]:

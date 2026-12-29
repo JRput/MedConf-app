@@ -90,6 +90,7 @@ class SocietyReader(BaseExtractor):
 
     DISCOVERY_ENABLED = False
     PRICING_READER_ONLY = True
+    page: Any = None
     OWN_ABSTRACT_VERDICT = True
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
@@ -135,6 +136,7 @@ class SocietyReader(BaseExtractor):
         for k in ("start_date", "end_date", "start_time"):
             if shell.get(k):
                 out[k] = shell[k]
+        self.page = page                                                        # for a booking page that is drawn by scripts
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
         if fees.tiers:
             event_site.set_tiers(out, fees.tiers, fees.url or url, "own_page" if (fees.url or url) == url else "strong")

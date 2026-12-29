@@ -108,7 +108,7 @@ class _TribeSociety(SocietyReader):
             out["organiser_url"] = shell["website"]
         full = fully_booked(lines)
         if not full and urlparse(shell["website"]).netloc in self.REGISTRARS:   # places run out on the booking page first
-            page = page_lines(self.get(shell["website"]))
+            page = page_lines(event_site.shown(shell["website"], self.page, "h2"))
             if any(shell["title"].rsplit(" ", 1)[0].lower() in ln.lower() for ln in page[:40]):
                 full = fully_booked(page)
                 event_site.give_evidence(out, shell["website"], "strong", full)
