@@ -194,6 +194,12 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   EBMT: { short: 'EBMT', name: 'European Society for Blood and Marrow Transplantation', kind: 'international', country: 'EU' },
   ACNS: { short: 'ACNS', name: 'American Clinical Neurophysiology Society', kind: 'international', country: 'US' },
   AGS: { short: 'AGS', name: 'American Geriatrics Society', kind: 'international', country: 'US' },
+  // Masterlist v2, five UK societies (2026-12-29)
+  BOSTAA: { short: 'BOSTAA', name: 'British Orthopaedic Sports Trauma and Arthroscopy Association', kind: 'specialist', country: 'UK' },
+  PMHA: { short: 'PMHA', name: 'Paediatric Mental Health Association', kind: 'specialist', country: 'UK' },
+  PROS: { short: 'PROS', name: 'Paediatric Radiation Oncology Society', kind: 'international', country: 'International' },
+  PEdSIG: { short: 'PEdSIG', name: 'Paediatric Educators Special Interest Group', kind: 'specialist', country: 'UK' },
+  AoA: { short: 'AoA', name: 'Association of Anaesthetists', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows
