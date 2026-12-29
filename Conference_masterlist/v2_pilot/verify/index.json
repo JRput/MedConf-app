@@ -17,11 +17,62 @@
 "final": "https://intpros.org/congress/pros-2027/",
 "status": 200
 },
+"https://intpros.org/data-protection/": {
+"at": "2026-12-29T18:59:22Z",
+"file": "bac2ff097cfb",
+"final": "https://intpros.org/data-protection/",
+"status": 404
+},
+"https://naccs.org.uk/": {
+"at": "2026-12-29T18:59:21Z",
+"file": "0faef732ab09",
+"final": "https://naccs.org.uk/",
+"plain": [
+200,
+162126,
+false
+],
+"status": 403
+},
+"https://naccs.org.uk/event/naccs-annual-scientific-meeting-2027/": {
+"at": "2026-12-29T18:59:25Z",
+"file": "e7758c75ea6d",
+"final": "https://naccs.org.uk/event/naccs-annual-scientific-meeting-2027/",
+"plain": [
+200,
+127826,
+false
+],
+"status": 403
+},
+"https://naccs.org.uk/event/neurological-disease-and-anaesthesia-2027/": {
+"at": "2026-12-29T18:59:30Z",
+"file": "8d98ec91df31",
+"final": "https://naccs.org.uk/event/neurological-disease-and-anaesthesia-2027/",
+"plain": [
+200,
+131710,
+false
+],
+"status": 403
+},
 "https://www.bostaa.ac.uk/Advanced-Knee-Arthroscopy-Cadaveric-Masterclass-2026": {
 "at": "2026-12-29T18:51:47Z",
 "file": "8007efaf0cc2",
 "final": "https://www.bostaa.ac.uk/Advanced-Knee-Arthroscopy-Cadaveric-Masterclass-2026",
 "status": 500
+},
+"https://www.bostaa.ac.uk/Exam-course": {
+"at": "2026-12-29T18:59:24Z",
+"file": "10b09733ebfc",
+"final": "https://www.bostaa.ac.uk/Exam-course",
+"status": 500
+},
+"https://www.bostaa.ac.uk/Meetings": {
+"at": "2026-12-29T18:59:32Z",
+"file": "f356ff75aacf",
+"final": "https://www.bostaa.ac.uk/Meetings",
+"status": 200
 },
 "https://www.letsreg.com/robots.txt": {
 "at": "2026-12-29T18:51:50Z",
@@ -41,11 +92,49 @@
 "final": "https://www.letsreg.com/uk/terms",
 "status": 403
 },
+"https://www.pedsig.co.uk/": {
+"at": "2026-12-29T18:59:21Z",
+"file": "274e3cb5b8c0",
+"final": "https://www.pedsig.co.uk/",
+"plain": [
+200,
+18703,
+false
+],
+"status": 403
+},
+"https://www.pedsig.co.uk/pages/32-events": {
+"at": "2026-12-29T18:59:26Z",
+"file": "97215e986fce",
+"final": "https://www.pedsig.co.uk/pages/32-events",
+"plain": [
+200,
+11727,
+false
+],
+"status": 403
+},
+"https://www.pmha-uk.org/_files/ugd/6b319e_90a140a23cc04d14871cf818a5a325f2.pdf": {
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.pmha-uk.org/_files/ugd/6b319e_90a140a23cc04d14871cf818a5a325f2.pdf\", waiting until \"dom"
+},
 "https://www.pmha-uk.org/dataprotection": {
 "at": "2026-12-29T18:53:15Z",
 "file": "6c3632c20e9e",
 "final": "https://www.pmha-uk.org/dataprotection",
 "status": 404
+},
+"https://www.pmha-uk.org/post/call-for-abstracts-annual-conference": {
+"at": "2026-12-29T18:59:27Z",
+"file": "e505bd00073f",
+"final": "https://www.pmha-uk.org/post/call-for-abstracts-annual-conference",
+"status": 200
+},
+"https://www.pmha-uk.org/webinars": {
+"at": "2026-12-29T18:59:21Z",
+"file": "02a860df0236",
+"final": "https://www.pmha-uk.org/webinars",
+"status": 200
 },
 "https://www.pros2027.org/": {
 "at": "2026-12-29T18:51:46Z",
