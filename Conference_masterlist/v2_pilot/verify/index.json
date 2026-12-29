@@ -2602,10 +2602,32 @@ false
 ],
 "status": 200
 },
+"https://www.esnr.org/all_events/7048#European_Course_in_Pediatric_Neuroradiology,_13th_Cycle_Module_2&Venue": {
+"at": "2026-12-29T21:20:28Z",
+"file": "70f2fc290c86",
+"final": "https://www.esnr.org/all_events/7048#European_Course_in_Pediatric_Neuroradiology,_13th_Cycle_Module_2&Venue",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
 "https://www.esnr.org/all_events/7055": {
 "at": "2026-12-29T21:16:59Z",
 "file": "494cd7c25faf",
 "final": "https://www.esnr.org/all_events/7055#European_Course_in_Spine_Radiology_4th_Cycle_Module_1&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7055#European_Course_in_Spine_Radiology_4th_Cycle_Module_1&Venue": {
+"at": "2026-12-29T21:20:33Z",
+"file": "ecb8028e3087",
+"final": "https://www.esnr.org/all_events/7055#European_Course_in_Spine_Radiology_4th_Cycle_Module_1&Venue",
 "plain": [
 200,
 200507,
@@ -2668,10 +2690,43 @@ false
 ],
 "status": 200
 },
+"https://www.esnr.org/all_events/7076#European_Course_in_Neuroradiology,_Diagnostic_and_Interventional,_19th_Cycle,_Module_2:_Tumors&Venue": {
+"at": "2026-12-29T21:20:39Z",
+"file": "962c628eb739",
+"final": "https://www.esnr.org/all_events/7076#European_Course_in_Neuroradiology,_Diagnostic_and_Interventional,_19th_Cycle,_Module_2:_Tumors&Venue",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
 "https://www.esnr.org/all_events/7079": {
 "at": "2026-12-29T21:17:15Z",
 "file": "a99e7514944a",
 "final": "https://www.esnr.org/all_events/7079#European_Course_in_Head_&_Neck_Neuroradiology,_5th_Cycle_Module_1_&Registration",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7079#European_Course_in_Head_&_Neck_Neuroradiology,_5th_Cycle_Module_1&Venue": {
+"at": "2026-12-29T21:20:44Z",
+"file": "bbfce51469cb",
+"final": "https://www.esnr.org/all_events/7079#European_Course_in_Head_&_Neck_Neuroradiology,_5th_Cycle_Module_1&Venue",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/all_events/7079#x&Venue": {
+"at": "2026-12-29T21:20:49Z",
+"file": "64cd6f7a18fd",
+"final": "https://www.esnr.org/all_events/7079#x&Venue",
 "plain": [
 200,
 200507,
