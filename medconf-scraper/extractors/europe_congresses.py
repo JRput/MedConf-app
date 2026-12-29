@@ -29,7 +29,7 @@ def amount(cell: str, currency: str) -> Optional[float]:
 
 def period(cell: str, start: date, first: bool) -> Tuple[str, bool, Optional[str]]:
     """A price column: "Early (until 19 May*)", "Late Registration from 22 April"; or days alone: "Until 5 May 2027" (the first is the early price)."""
-    text = re.sub(r"\b(\d\d)\.(\d\d)\.(20\d\d)\b", lambda m: date(int(m[3]), int(m[2]), int(m[1])).strftime("%-d %B %Y"), plain(cell).replace("*", "").strip())
+    text = re.sub(r"\b(\d\d)\.(\d\d)\.(20\d\d)\b", lambda m: date(int(m[3]), int(m[2]), int(m[1])).strftime("%-d %B %Y"), re.sub(r"(?<=\d(?:st|nd|rd|th)) of (?=[A-Z])", " ", plain(cell).replace("*", "").strip()))
     if _WHEN.match(text) or re.match(r"\d", text):
         last = day_in(text, start) if first else None
         return text[:1].upper() + text[1:], first, last.isoformat() if last else None
@@ -41,7 +41,7 @@ def rate_table(table: str, start: date, currency: str = "EUR", vat: int = 0, gro
     """Every row of a table whose columns are booking periods, or nothing at all when one cell cannot be read. `vat`: the page
     prints its prices without it, and they are stored with it. `skip`: rows that are no ticket to this meeting."""
     rows = [r for r in event_site._grid(table) if any(plain(c) for c in r)]
-    if rows and len(rows[0]) < len(rows[-1]):
+    if rows and (len(rows[0]) < len(rows[-1]) or len(rows[0]) > 2 and len({plain(c) for c in rows[0]} - {""}) == 1):
         rows = rows[1:]                                          # a title row above the headings ("REGISTRATION FEE")
     width = max((len(r) for r in rows), default=0)
     keep = [j for j in range(width) if j == 0 or any(plain(r[j]) for r in rows if len(r) == width)]
@@ -379,7 +379,7 @@ class ESPENExtractor(CongressReader):
 class ESOExtractor(CongressReader):
     """The conference has its own part of the society's site and says its days only in a list that still names last year ("19-21 May
     2026: ESOC 2027"); the day the abstracts may be published (its first) confirms them. The society's calendar gives the rest."""
-    SOCIETY, SPECIALTY, ORGANISER = "ESO", "Stroke Medicine", "European Stroke Organisation"
+    SOCIETY, SPECIALTY, ORGANISER = "ESO", "Neurology", "European Stroke Organisation"
     ROOT = "https://eso-stroke.org"
     LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
@@ -455,6 +455,8 @@ class ESOExtractor(CongressReader):
         out["description"] = about(lines)
         if "webinar" in shell["title"].lower():
             out["event_format"], out["event_type"] = "online", "workshop"
+        elif "Edinburgh Stroke Research Workshop" in shell["title"]:
+            out["city"], out["region"] = "Edinburgh", "Scotland"
         return None
 
 
@@ -496,7 +498,7 @@ class EAHPBAExtractor(CongressReader):
 
 class ECCNExtractor(CongressReader):
     """The congress of the neurophysiology federation's European chapter, on a part of the federation's site."""
-    SOCIETY, SPECIALTY, ORGANISER = "ECCN", "Clinical Neurophysiology", "Europe, Middle East and Africa Chapter of the International Federation of Clinical Neurophysiology"
+    SOCIETY, SPECIALTY, ORGANISER = "ECCN", "Neurology", "Europe, Middle East and Africa Chapter of the International Federation of Clinical Neurophysiology"
     LISTING_URL = "https://eccn.ifcn.info/"
     TITLE, FEES = "European Congress of Clinical Neurophysiology (ECCN) {year}", LISTING_URL + "registration/register-for-eccn"
     KNOWN = re.compile(r"(?i)sponsor|exhibitor|gala|teaching course|workshop|cancel|refund|administrat")
@@ -519,6 +521,9 @@ class PReSExtractor(CongressReader):
     LISTING_URL = ROOT + "/pres2027/"
     TITLE, FEES, VENUE = "PReS Congress {year}", LISTING_URL + "registration.html", LISTING_URL + "congress-information.html"
     KNOWN = re.compile(r"(?i)dinner|cancel|refund|administrat|name change|group")
+
+    def words(self, lines: List[str]) -> str:
+        return ""                                                # its pages say nothing about the congress but the day and the hall
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = re.search(r"PReS 20\d\d Congress (\d+ \w+) - (\d+ \w+ 20\d\d)", plain(html))
@@ -569,10 +574,14 @@ class EFCSExtractor(CongressReader):
 
 class ECTMIHExtractor(CongressReader):
     """The federation's own site opens no events page of its own; its congress has this site."""
-    SOCIETY, SPECIALTY, ORGANISER = "FESTMIH", "Tropical Medicine", "Federation of European Societies for Tropical Medicine and International Health"
+    SOCIETY, SPECIALTY, ORGANISER = "FESTMIH", "Infectious Disease", "Federation of European Societies for Tropical Medicine and International Health"
     LISTING_URL = "https://ectmih2027.eu/"
     TITLE, FEES, VENUE = "European Congress on Tropical Medicine and International Health (ECTMIH) {year}", LISTING_URL + "registration/", LISTING_URL + "general-information/"
     KNOWN = re.compile(r"(?i)academy|travel grant|dinner|cancel|refund")
+    KNOWN_EVENTS = re.compile(r"(?i)EDCTP|ESCMID|academy")         # other bodies' meetings it recommends
+
+    def words(self, lines: List[str]) -> str:
+        return next((ln for ln in lines if ln.startswith("The European Congress on Tropical Medicine")), "")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = next((m for ln in page_lines(html) for m in [re.fullmatch(r"(\w+), (\w+) \| (\d+-\d+ \w+ 20\d\d)", ln)] if m), None)
@@ -626,11 +635,11 @@ class ESSOExtractor(CongressReader):
             start, end = f"{row[5]}-{row[2] or row[4]}-{row[1]}", f"{row[5]}-{row[4]}-{row[3]}"
             if end < today.isoformat():
                 continue
-            if state in ("Full", "Closed") or "Application is now closed." in lines:
+            if state in ("Full", "Closed", "Waiting list") or "Application is now closed." in lines:
                 self.left_out.append((start, end))
                 continue
             title = lines[0].split(" | ")[0]
-            city, _, country = lines[at + 1].partition(", ")
+            city, _, country = lines[at + 1 + (lines[at + 1] == "Where")].partition(", ")
             out.append({"title": f"{title} ({row[5]})", "booking_url": url, "source_url": f"{url}#{start[:7]}", "start_date": start, "end_date": end,
                         "city": city, "country": re.sub(r"^The ", "", country)})
         home = page_lines(self.get(self.CONGRESS))
