@@ -1,14 +1,24 @@
 {
 "http://fetalmedicine.org/": {
-"at": "2026-12-29T20:04:02Z",
+"at": "2026-12-29T20:20:00Z",
 "file": "ca16a37f86a8",
 "final": "http://fetalmedicine.org/website/#/",
+"plain": [
+200,
+4189,
+false
+],
 "status": 200
 },
 "http://fetalmedicine.org/website/#/": {
-"at": "2026-12-29T19:56:42Z",
+"at": "2026-12-29T20:20:07Z",
 "file": "9bcde39ca310",
 "final": "http://fetalmedicine.org/website/#/",
+"plain": [
+200,
+4189,
+false
+],
 "status": 200
 },
 "http://fetalmedicine.org/website/#/congress": {
@@ -34,9 +44,14 @@
 "status": 200
 },
 "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027": {
-"at": "2026-12-29T20:11:38Z",
+"at": "2026-12-29T20:20:13Z",
 "file": "a79fc0910b83",
 "final": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
+"plain": [
+200,
+4189,
+false
+],
 "status": 200
 },
 "https://acoem.org/": {
@@ -56,15 +71,69 @@
 "status": 200
 },
 "https://anzsped.org/": {
-"at": "2026-12-29T19:56:57Z",
+"at": "2026-12-29T20:20:03Z",
 "file": "8fa630277567",
 "final": "https://anzsped.org/",
+"plain": [
+200,
+118072,
+false
+],
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:20:12Z",
+"file": "e111bcafe14b",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+123739,
+false
+],
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:20:21Z",
+"file": "91dc9e442a9e",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+132560,
+false
+],
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:20:30Z",
+"file": "a40b2b6d371b",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+128887,
+false
+],
+"status": 200
+},
+"https://anzsped.org/Event.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:20:38Z",
+"file": "a8c30834764e",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+129689,
+false
+],
 "status": 200
 },
 "https://anzsped.org/Event.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
-"at": "2026-12-29T20:06:36Z",
+"at": "2026-12-29T20:20:46Z",
 "file": "7f208758f5d8",
 "final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+124447,
+false
+],
 "status": 200
 },
 "https://anzsped.org/Event.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516&t=1": {
@@ -73,22 +142,54 @@
 "final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM27&t=1&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
 "status": 200
 },
+"https://anzsped.org/Event.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:20:53Z",
+"file": "341c786f2209",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+124254,
+false
+],
+"status": 200
+},
 "https://anzsped.org/Event.aspx?EventKey=FELLSCH27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
 "at": "2026-12-29T20:11:41Z",
 "file": "bab1d10ad88c",
 "final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=FELLSCH27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
 "status": 200
 },
+"https://anzsped.org/Event.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
+"at": "2026-12-29T20:21:00Z",
+"file": "48bf5cc3724c",
+"final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+128893,
+false
+],
+"status": 200
+},
 "https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516": {
-"at": "2026-12-29T20:06:45Z",
+"at": "2026-12-29T20:21:08Z",
 "file": "db81c8d791c6",
 "final": "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+129440,
+false
+],
 "status": 200
 },
 "https://anzsped.org/Web/Events/Events_Calendar.aspx": {
-"at": "2026-12-29T20:04:03Z",
+"at": "2026-12-29T20:21:15Z",
 "file": "f6d880c21f18",
 "final": "https://anzsped.org/Web/Events/Events_Calendar.aspx",
+"plain": [
+200,
+170400,
+false
+],
 "status": 200
 },
 "https://anzsped.org/robots.txt": {
@@ -98,9 +199,14 @@
 "status": 200
 },
 "https://apsapedsurg.org/": {
-"at": "2026-12-29T19:56:53Z",
+"at": "2026-12-29T20:20:00Z",
 "file": "d4301d3ea75e",
 "final": "https://apsapedsurg.org/",
+"plain": [
+200,
+265554,
+false
+],
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/continuing-medical-education/annual-meeting-cme/": {
@@ -110,15 +216,25 @@
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/annual-meeting/": {
-"at": "2026-12-29T20:04:00Z",
+"at": "2026-12-29T20:20:06Z",
 "file": "1c8a6d8cf200",
 "final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
+"plain": [
+200,
+251477,
+false
+],
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/": {
-"at": "2026-12-29T20:06:43Z",
+"at": "2026-12-29T20:20:11Z",
 "file": "da6d9a083afb",
 "final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/",
+"plain": [
+200,
+230013,
+false
+],
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/hotel-travel-page/": {
@@ -128,9 +244,14 @@
 "status": 200
 },
 "https://apsapedsurg.org/registration/": {
-"at": "2026-12-29T20:06:38Z",
+"at": "2026-12-29T20:20:17Z",
 "file": "a0567e4d4927",
 "final": "https://apsapedsurg.org/registration/",
+"plain": [
+200,
+255718,
+false
+],
 "status": 200
 },
 "https://apsapedsurg.org/robots.txt": {
@@ -158,9 +279,14 @@
 "status": 200
 },
 "https://cfas.ca/": {
-"at": "2026-12-29T19:56:54Z",
+"at": "2026-12-29T20:20:01Z",
 "file": "00ddc9e14263",
 "final": "https://cfas.ca/en-CA",
+"plain": [
+200,
+636118,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA": {
@@ -169,46 +295,103 @@
 "final": "https://cfas.ca/en-CA",
 "status": 200
 },
+"https://cfas.ca/en-CA/education/events": {
+"at": "2026-12-29T20:20:08Z",
+"file": "5669569f865d",
+"final": "https://cfas.ca/en-CA/education/events",
+"plain": [
+200,
+650229,
+false
+],
+"status": 200
+},
 "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027": {
-"at": "2026-12-29T20:09:24Z",
+"at": "2026-12-29T20:20:14Z",
 "file": "10b63d77dc93",
 "final": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
+"plain": [
+200,
+442700,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027": {
-"at": "2026-12-29T20:09:19Z",
+"at": "2026-12-29T20:20:20Z",
 "file": "6c4516751be1",
 "final": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
+"plain": [
+200,
+441275,
+false
+],
+"status": 200
+},
+"https://cfas.ca/en-CA/education/events/bfs-fertility": {
+"at": "2026-12-29T20:20:25Z",
+"file": "a1509e2306fd",
+"final": "https://cfas.ca/en-CA/education/events/bfs-fertility",
+"plain": [
+200,
+439421,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027": {
-"at": "2026-12-29T20:09:13Z",
+"at": "2026-12-29T20:20:32Z",
 "file": "c7ac801f528e",
 "final": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
+"plain": [
+200,
+440306,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/embryology-summit": {
-"at": "2026-12-29T20:08:58Z",
+"at": "2026-12-29T20:20:37Z",
 "file": "51aea9f31873",
 "final": "https://cfas.ca/en-CA/education/events/embryology-summit",
+"plain": [
+200,
+438707,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027": {
-"at": "2026-12-29T20:09:03Z",
+"at": "2026-12-29T20:20:43Z",
 "file": "279f73c3dda0",
 "final": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
+"plain": [
+200,
+439336,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/launchpad-rei-2027": {
-"at": "2026-12-29T20:09:30Z",
+"at": "2026-12-29T20:20:48Z",
 "file": "ad31bd5592fb",
 "final": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
+"plain": [
+200,
+440943,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027": {
-"at": "2026-12-29T20:09:08Z",
+"at": "2026-12-29T20:20:54Z",
 "file": "313fc9ec3495",
 "final": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
+"plain": [
+200,
+439063,
+false
+],
 "status": 200
 },
 "https://cfas.ca/en-CA/education/webinars": {
@@ -248,39 +431,69 @@
 "status": 200
 },
 "https://events.sma.org.au/Concussion": {
-"at": "2026-12-29T20:09:36Z",
+"at": "2026-12-29T20:20:04Z",
 "file": "8240db2840e4",
 "final": "https://events.sma.org.au/Concussion",
+"plain": [
+200,
+77278,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp": {
-"at": "2026-12-29T20:09:04Z",
+"at": "2026-12-29T20:20:12Z",
 "file": "e77e5f8cffa0",
 "final": "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
+"plain": [
+200,
+79126,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/Howtobecomeaneditor": {
-"at": "2026-12-29T20:09:31Z",
+"at": "2026-12-29T20:20:19Z",
 "file": "ef5d037b9f0c",
 "final": "https://events.sma.org.au/Howtobecomeaneditor",
+"plain": [
+200,
+78891,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/PelvicFloorHealth": {
-"at": "2026-12-29T20:09:17Z",
+"at": "2026-12-29T20:20:25Z",
 "file": "c112429c619b",
 "final": "https://events.sma.org.au/PelvicFloorHealth",
+"plain": [
+200,
+78790,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine": {
-"at": "2026-12-29T20:09:11Z",
+"at": "2026-12-29T20:20:33Z",
 "file": "032933b9b123",
 "final": "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
+"plain": [
+200,
+78896,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/Whatsnewinhippaininyoungadults": {
-"at": "2026-12-29T20:09:24Z",
+"at": "2026-12-29T20:20:40Z",
 "file": "0dc666374136",
 "final": "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
+"plain": [
+200,
+79154,
+false
+],
 "status": 200
 },
 "https://events.sma.org.au/robots.txt": {
@@ -290,9 +503,14 @@
 "status": 200
 },
 "https://evrsglobal.com/": {
-"at": "2026-12-29T20:04:01Z",
+"at": "2026-12-29T20:20:04Z",
 "file": "38d716e9c933",
 "final": "https://evrsglobal.com/",
+"plain": [
+200,
+213421,
+false
+],
 "status": 200
 },
 "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/": {
@@ -302,9 +520,14 @@
 "status": 200
 },
 "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/": {
-"at": "2026-12-29T20:11:42Z",
+"at": "2026-12-29T20:20:16Z",
 "file": "c664c3998e64",
 "final": "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+"plain": [
+200,
+175955,
+false
+],
 "status": 200
 },
 "https://evrsglobal.com/events/": {
@@ -338,27 +561,47 @@
 "status": 404
 },
 "https://global-allergy.network/": {
-"at": "2026-12-29T20:04:04Z",
+"at": "2026-12-29T20:20:02Z",
 "file": "c2d8d86b5b6e",
 "final": "https://global-allergy.network/",
+"plain": [
+200,
+313390,
+false
+],
 "status": 200
 },
 "https://global-allergy.network/event/adcare-conference-2027-antalya/": {
-"at": "2026-12-29T20:08:58Z",
+"at": "2026-12-29T20:20:09Z",
 "file": "42972aaa1b5c",
 "final": "https://global-allergy.network/conference-2027-antalya/",
+"plain": [
+200,
+100407,
+false
+],
 "status": 200
 },
 "https://global-allergy.network/event/event-gafa-2027/": {
-"at": "2026-12-29T20:06:50Z",
+"at": "2026-12-29T20:20:16Z",
 "file": "36b44b6a3778",
 "final": "https://global-allergy.network/event/event-gafa-2027/",
+"plain": [
+200,
+278053,
+false
+],
 "status": 200
 },
 "https://global-allergy.network/event/global-airwayscare-forum-2027/": {
-"at": "2026-12-29T20:11:40Z",
+"at": "2026-12-29T20:20:23Z",
 "file": "099e3d8e318b",
 "final": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+"plain": [
+200,
+260702,
+false
+],
 "status": 200
 },
 "https://global-allergy.network/events/": {
@@ -386,15 +629,25 @@
 "status": 200
 },
 "https://icre.royalcollege.ca/": {
-"at": "2026-12-29T19:56:58Z",
+"at": "2026-12-29T20:20:04Z",
 "file": "2d27762cd9c1",
 "final": "https://icre.royalcollege.ca/en",
+"plain": [
+200,
+14450,
+false
+],
 "status": 200
 },
 "https://icre.royalcollege.ca/content/icre/ca/en/program/call-for-abstracts": {
-"at": "2026-12-29T20:11:45Z",
+"at": "2026-12-29T20:20:11Z",
 "file": "601e3fa51188",
 "final": "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+"plain": [
+200,
+9743,
+false
+],
 "status": 200
 },
 "https://icre.royalcollege.ca/content/icre/ca/en/registration": {
@@ -404,9 +657,14 @@
 "status": 200
 },
 "https://icre.royalcollege.ca/en": {
-"at": "2026-12-29T20:04:03Z",
+"at": "2026-12-29T20:20:17Z",
 "file": "319d8d6fa26e",
 "final": "https://icre.royalcollege.ca/en",
+"plain": [
+200,
+14450,
+false
+],
 "status": 200
 },
 "https://icre.royalcollege.ca/en/abstracts": {
@@ -416,9 +674,14 @@
 "status": 404
 },
 "https://icre.royalcollege.ca/en/registration": {
-"at": "2026-12-29T20:08:59Z",
+"at": "2026-12-29T20:20:22Z",
 "file": "561c9c30b8ca",
 "final": "https://icre.royalcollege.ca/en/registration",
+"plain": [
+200,
+9838,
+false
+],
 "status": 200
 },
 "https://icre.royalcollege.ca/robots.txt": {
@@ -452,27 +715,47 @@
 "status": 200
 },
 "https://meeting.evrsglobal.com/": {
-"at": "2026-12-29T20:06:35Z",
+"at": "2026-12-29T20:20:02Z",
 "file": "8220ffe8f23c",
 "final": "https://meeting.evrsglobal.com/",
+"plain": [
+200,
+165255,
+false
+],
 "status": 200
 },
 "https://meeting.evrsglobal.com/abstracts/": {
-"at": "2026-12-29T20:09:12Z",
+"at": "2026-12-29T20:20:10Z",
 "file": "2a9a5374b2d7",
 "final": "https://meeting.evrsglobal.com/abstracts/",
+"plain": [
+200,
+136594,
+false
+],
 "status": 200
 },
 "https://meeting.evrsglobal.com/information/": {
-"at": "2026-12-29T20:08:59Z",
+"at": "2026-12-29T20:20:17Z",
 "file": "28905d1ae915",
 "final": "https://meeting.evrsglobal.com/information/",
+"plain": [
+200,
+126353,
+false
+],
 "status": 200
 },
 "https://meeting.evrsglobal.com/registration/": {
-"at": "2026-12-29T20:09:06Z",
+"at": "2026-12-29T20:20:24Z",
 "file": "6f4d38191575",
 "final": "https://meeting.evrsglobal.com/registration/",
+"plain": [
+200,
+266116,
+false
+],
 "status": 200
 },
 "https://meeting.evrsglobal.com/robots.txt": {
@@ -500,15 +783,25 @@
 "status": 200
 },
 "https://sma.org.au/": {
-"at": "2026-12-29T19:57:00Z",
+"at": "2026-12-29T20:20:06Z",
 "file": "eaed8200fefd",
 "final": "https://sma.org.au/",
+"plain": [
+200,
+315375,
+false
+],
 "status": 200
 },
 "https://sma.org.au/events/": {
-"at": "2026-12-29T20:04:07Z",
+"at": "2026-12-29T20:20:20Z",
 "file": "89117dcaa2c7",
 "final": "https://sma.org.au/events/",
+"plain": [
+200,
+226734,
+false
+],
 "status": 200
 },
 "https://sma.org.au/robots.txt": {
@@ -712,9 +1005,14 @@ false
 "status": 200
 },
 "https://www.esbs.eu/": {
-"at": "2026-12-29T19:56:59Z",
+"at": "2026-12-29T20:20:03Z",
 "file": "1daacebdeeb8",
 "final": "https://www.esbs.eu/home",
+"plain": [
+200,
+24020,
+false
+],
 "status": 200
 },
 "https://www.esbs.eu/home": {
@@ -724,9 +1022,14 @@ false
 "status": 200
 },
 "https://www.esbs.eu/new-page-7": {
-"at": "2026-12-29T20:00:09Z",
+"at": "2026-12-29T20:20:11Z",
 "file": "857ac8f56381",
 "final": "https://www.esbs.eu/new-page-7",
+"plain": [
+200,
+23782,
+false
+],
 "status": 200
 },
 "https://www.esbs2027.eu/": {
@@ -748,9 +1051,14 @@ false
 "status": 200
 },
 "https://www.esbs2027.eu/home": {
-"at": "2026-12-29T20:00:09Z",
+"at": "2026-12-29T20:20:02Z",
 "file": "d31aa97a639e",
 "final": "https://www.esbs2027.eu/home",
+"plain": [
+200,
+23205,
+false
+],
 "status": 200
 },
 "https://www.esbs2027.eu/new-page-2": {
@@ -760,15 +1068,25 @@ false
 "status": 200
 },
 "https://www.esbs2027.eu/new-page-3": {
-"at": "2026-12-29T20:04:05Z",
+"at": "2026-12-29T20:20:11Z",
 "file": "ffb379e91448",
 "final": "https://www.esbs2027.eu/new-page-3",
+"plain": [
+200,
+25209,
+false
+],
 "status": 200
 },
 "https://www.esbs2027.eu/new-page-4": {
-"at": "2026-12-29T20:04:43Z",
+"at": "2026-12-29T20:20:18Z",
 "file": "b2e326ced91f",
 "final": "https://www.esbs2027.eu/new-page-4",
+"plain": [
+200,
+21073,
+false
+],
 "status": 200
 },
 "https://www.esbs2027.eu/new-page-8": {
@@ -820,9 +1138,14 @@ false
 "status": 200
 },
 "https://www.euroneuro.eu/indexibiza.asp": {
-"at": "2026-12-29T20:09:03Z",
+"at": "2026-12-29T20:20:00Z",
 "file": "eb47ab59e5b5",
 "final": "https://www.euroneuro.eu/indexibiza.asp",
+"plain": [
+200,
+56999,
+false
+],
 "status": 200
 },
 "https://www.euroneuro.eu/robots.txt": {
@@ -832,9 +1155,14 @@ false
 "status": 404
 },
 "https://www.forum.actrims.org/": {
-"at": "2026-12-29T19:56:42Z",
+"at": "2026-12-29T20:20:00Z",
 "file": "b2c4b24fd659",
 "final": "https://www.forum.actrims.org/",
+"plain": [
+200,
+284271,
+false
+],
 "status": 200
 },
 "https://www.forum.actrims.org/about": {
@@ -844,9 +1172,14 @@ false
 "status": 200
 },
 "https://www.forum.actrims.org/ce-information": {
-"at": "2026-12-29T20:00:18Z",
+"at": "2026-12-29T20:20:07Z",
 "file": "be6636571047",
 "final": "https://www.forum.actrims.org/ce-information",
+"plain": [
+200,
+170464,
+false
+],
 "status": 200
 },
 "https://www.forum.actrims.org/faq": {
@@ -856,9 +1189,14 @@ false
 "status": 200
 },
 "https://www.forum.actrims.org/register": {
-"at": "2026-12-29T20:00:07Z",
+"at": "2026-12-29T20:20:13Z",
 "file": "03cc0b52acac",
 "final": "https://www.forum.actrims.org/register",
+"plain": [
+200,
+203447,
+false
+],
 "status": 200
 },
 "https://www.forum.actrims.org/robots.txt": {
@@ -868,9 +1206,14 @@ false
 "status": 200
 },
 "https://www.forum.actrims.org/submit": {
-"at": "2026-12-29T20:00:13Z",
+"at": "2026-12-29T20:20:18Z",
 "file": "6d0dc2b86054",
 "final": "https://www.forum.actrims.org/submit",
+"plain": [
+200,
+206563,
+false
+],
 "status": 200
 },
 "https://www.forum.actrims.org/summit": {
@@ -880,27 +1223,47 @@ false
 "status": 200
 },
 "https://www.forum.actrims.org/travel": {
-"at": "2026-12-29T20:00:23Z",
+"at": "2026-12-29T20:20:23Z",
 "file": "719871ab77e5",
 "final": "https://www.forum.actrims.org/travel",
+"plain": [
+200,
+191884,
+false
+],
 "status": 200
 },
 "https://www.grappanetwork.org/": {
-"at": "2026-12-29T20:06:45Z",
+"at": "2026-12-29T20:20:04Z",
 "file": "d2413b5c0718",
 "final": "https://www.grappanetwork.org/",
+"plain": [
+200,
+351510,
+false
+],
 "status": 200
 },
 "https://www.grappanetwork.org/abstract-submission/": {
-"at": "2026-12-29T20:06:32Z",
+"at": "2026-12-29T20:20:10Z",
 "file": "796bc16d0348",
 "final": "https://www.grappanetwork.org/abstract-submission/",
+"plain": [
+200,
+268067,
+false
+],
 "status": 200
 },
 "https://www.grappanetwork.org/events/": {
-"at": "2026-12-29T19:56:45Z",
+"at": "2026-12-29T20:20:15Z",
 "file": "5d605cb59399",
 "final": "https://www.grappanetwork.org/events/",
+"plain": [
+200,
+261179,
+false
+],
 "status": 200
 },
 "https://www.grappanetwork.org/meetings/": {
@@ -940,9 +1303,14 @@ false
 "status": 200
 },
 "https://www.isicare.org/12/home.asp?EventId=1079190708": {
-"at": "2026-12-29T20:09:03Z",
+"at": "2026-12-29T20:20:01Z",
 "file": "aaf78d26948f",
 "final": "https://www.isicare.org/12/home.asp?EventId=1079190708",
+"plain": [
+200,
+22410,
+false
+],
 "status": 200
 },
 "https://www.isicare.org/robots.txt": {
@@ -952,9 +1320,14 @@ false
 "status": 404
 },
 "https://www.isicem.org/": {
-"at": "2026-12-29T19:56:40Z",
+"at": "2026-12-29T20:19:59Z",
 "file": "8ca06ea68e4b",
 "final": "https://www.isicem.org/",
+"plain": [
+200,
+14576,
+false
+],
 "status": 200
 },
 "https://www.isicem.org/about-us": {
@@ -964,9 +1337,14 @@ false
 "status": 200
 },
 "https://www.isicem.org/events": {
-"at": "2026-12-29T20:06:32Z",
+"at": "2026-12-29T20:20:05Z",
 "file": "7ac088308b54",
 "final": "https://www.isicem.org/events",
+"plain": [
+200,
+11719,
+false
+],
 "status": 200
 },
 "https://www.isicem.org/legal/general-terms-and-conditions": {
@@ -994,9 +1372,14 @@ false
 "status": 404
 },
 "https://www.isicem.org/practical-info": {
-"at": "2026-12-29T20:11:50Z",
+"at": "2026-12-29T20:20:11Z",
 "file": "478c8b792216",
 "final": "https://www.isicem.org/practical-info",
+"plain": [
+200,
+14601,
+false
+],
 "status": 200
 },
 "https://www.isicem.org/practical-info/registration": {
@@ -1086,9 +1469,14 @@ false
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www2.isicem.org/13/m2I1_1.asp?L1=2&L2=1&L3=1&ety=13\", waiting until \"domcontentloaded\"\n"
 },
 "https://www2.isicem.org/13/main.asp?ety=7&eventid=1079190705": {
-"at": "2026-12-29T20:08:58Z",
+"at": "2026-12-29T20:20:01Z",
 "file": "33e06967a360",
 "final": "https://www2.isicem.org/13/main.asp?ety=7&eventid=1079190705",
+"plain": [
+200,
+11894,
+false
+],
 "status": 200
 },
 "https://www2.isicem.org/13/registration.asp?step=1&eventid=1079190705": {
@@ -1096,6 +1484,17 @@ false
 "file": "b2d28c3ab7c8",
 "final": "https://www2.isicem.org/13/registration.asp?step=1&eventid=1079190705",
 "status": 404
+},
+"https://www2.isicem.org/2/main.asp": {
+"at": "2026-12-29T20:20:10Z",
+"file": "6b9a650909e0",
+"final": "https://www2.isicem.org/2/main.asp",
+"plain": [
+200,
+65415,
+false
+],
+"status": 200
 },
 "https://www2.isicem.org/robots.txt": {
 "at": "2026-12-29T20:06:39Z",
