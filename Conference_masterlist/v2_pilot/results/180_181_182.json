@@ -1,0 +1,1394 @@
+{
+ "180": {
+  "society": "EBMT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 49.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EBMT Transplantation and Cellular Therapy in Myeloid Malignancies Meeting",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-22",
+    "venue_name": "Novotel Paris Centre Tour Eiffel",
+    "city": "Paris",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-myeloid-malignancies-meeting",
+    "booking_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-myeloid-malignancies-meeting",
+    "organiser_url": "https://eu.eventscloud.com/myeloid27",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-10-05",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstract submissions have closed on 5 October 2026.",
+     "line_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-myeloid-malignancies-meeting",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-10-05",
+       "deadline",
+       true,
+       "",
+       "Abstract submissions have closed on 5 October 2026."
+      ],
+      [
+       "2026-10-05",
+       "deadline",
+       true,
+       "",
+       "Abstract submissions have closed on 5 October 2026."
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "EHA-EBMT 9th European CAR T-cell Meeting",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-06",
+    "venue_name": "Centro de Congressos de Lisboa (CCL)",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/eha-ebmt-9th-european-car-t-cell-meeting",
+    "booking_url": "https://www.ebmt.org/events/eha-ebmt-9th-european-car-t-cell-meeting",
+    "organiser_url": "https://myeha.ehaweb.org/event-registration/?eventId=EV-2d9baa6c8de0499f9fc254eb84a8c872",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      405.0,
+      "Physicians · EHA/EBMT member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      510.0,
+      "Physicians · Non-member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      205.0,
+      "Other Professionals · EHA/EBMT member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      235.0,
+      "Other Professionals · Non-member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      105.0,
+      "Nurses · EHA/EBMT member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      125.0,
+      "Nurses · Non-member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      100.0,
+      "EHA Junior member / EBMT Trainee member · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Industry Representative (individual) · Early",
+      "2026-12-09"
+     ],
+     [
+      "EUR",
+      475.0,
+      "Physicians · EHA/EBMT member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      675.0,
+      "Physicians · Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      275.0,
+      "Other Professionals · EHA/EBMT member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      305.0,
+      "Other Professionals · Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      125.0,
+      "Nurses · EHA/EBMT member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      175.0,
+      "Nurses · Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      100.0,
+      "EHA Junior member / EBMT Trainee member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Industry Representative (individual) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      675.0,
+      "Physicians · EHA/EBMT member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      875.0,
+      "Physicians · Non-member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      375.0,
+      "Other Professionals · EHA/EBMT member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      405.0,
+      "Other Professionals · Non-member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      225.0,
+      "Nurses · EHA/EBMT member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      275.0,
+      "Nurses · Non-member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      100.0,
+      "EHA Junior member / EBMT Trainee member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Industry Representative (individual) · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-11-14",
+      "abstract_deadline_note": "Late-breaking abstracts close 8 January 2027"
+     },
+     "status": "closed",
+     "line": "Deadline submission\t14 November 2026",
+     "line_url": "https://www.ebmt.org/events/eha-ebmt-9th-european-car-t-cell-meeting",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-08",
+       "late_breaking",
+       true,
+       "",
+       "Late-Breaking Abstract and Case submissions open between 1-8 January 2027."
+      ],
+      [
+       "2027-01-08",
+       "late_breaking",
+       true,
+       "",
+       "Submit your late-breaking abstract/case between 1-8 January 2027."
+      ],
+      [
+       "2026-07-01",
+       "opens",
+       true,
+       "",
+       "REGULAR ABSTRACT SUBMISSION | Open submission\t1 July 2026"
+      ],
+      [
+       "2026-11-14",
+       "deadline",
+       true,
+       "",
+       "Deadline submission\t14 November 2026"
+      ],
+      [
+       "2026-12-01",
+       "notification",
+       true,
+       "",
+       "Notification of allocation\tBy 1 December 2026"
+      ],
+      [
+       "2026-12-15",
+       "notification",
+       true,
+       "",
+       "Withdrawal deadline\t15 December 2026"
+      ],
+      [
+       "2027-01-01",
+       "other",
+       true,
+       "",
+       "Open LBA submission\t1 January 2027"
+      ],
+      [
+       "2027-01-08",
+       "late_breaking",
+       true,
+       "",
+       "Deadline LBA submission\t8 January 2027"
+      ],
+      [
+       "2027-01-18",
+       "notification",
+       true,
+       "",
+       "Notification of allocation\tBy 18 January 2027"
+      ],
+      [
+       "2026-12-01",
+       "notification",
+       true,
+       "",
+       "Applicants will be notified of their travel grant status by 1 December 2026 together with the abstract notification letter."
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "53rd Annual Meeting of the EBMT",
+    "start_date": "2027-04-11",
+    "end_date": "2027-04-14",
+    "venue_name": "Rotterdam Ahoy",
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/53rd-annual-meeting-ebmt",
+    "booking_url": "https://www.ebmt.org/events/53rd-annual-meeting-ebmt",
+    "organiser_url": "https://www.ebmt.org/annual-meeting/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      700.0,
+      "Physicians / Industry Representatives · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      835.0,
+      "Physicians / Industry Representatives · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      985.0,
+      "Physicians / Industry Representatives · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      1135.0,
+      "Physicians / Industry Representatives · In person · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Physicians / Industry Representatives · Virtual · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      435.0,
+      "Physicians / Industry Representatives · Virtual · General",
+      null
+     ],
+     [
+      "EUR",
+      535.0,
+      "Physicians / Industry Representatives · Virtual · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Nurses / Scientists / Pharmacists · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      625.0,
+      "Nurses / Scientists / Pharmacists · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      775.0,
+      "Nurses / Scientists / Pharmacists · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      925.0,
+      "Nurses / Scientists / Pharmacists · In person · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Nurses / Scientists / Pharmacists · Virtual · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      325.0,
+      "Nurses / Scientists / Pharmacists · Virtual · General",
+      null
+     ],
+     [
+      "EUR",
+      425.0,
+      "Nurses / Scientists / Pharmacists · Virtual · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      425.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      525.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      625.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · In person · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · Virtual · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      225.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · Virtual · General",
+      null
+     ],
+     [
+      "EUR",
+      325.0,
+      "Trainees / Quality Managers / Transplant Coordinators / Study Coordinators / Statisticians / Psychologists / Nutritionists/Dietitians / Physiotherapists · Virtual · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      175.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      250.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · In person · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      75.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · Virtual · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · Virtual · General",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Data Managers / Student/PhD Student / Patients, Donors and Patient Advocates / Low-to-Middle Income Country Residents · Virtual · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      175.0,
+      "JACIE Quality Management Day Pass · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      175.0,
+      "JACIE Quality Management Day Pass · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      175.0,
+      "JACIE Quality Management Day Pass · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      175.0,
+      "JACIE Quality Management Day Pass · In person · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      125.0,
+      "JACIE Quality Management Day Pass · Virtual · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      125.0,
+      "JACIE Quality Management Day Pass · Virtual · General",
+      null
+     ],
+     [
+      "EUR",
+      125.0,
+      "JACIE Quality Management Day Pass · Virtual · Last Chance",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "In-person Day Pass (Sunday to Wednesday) · In person · EBMT Member",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "In-person Day Pass (Sunday to Wednesday) · In person · Early Bird",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      350.0,
+      "In-person Day Pass (Sunday to Wednesday) · In person · General",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "In-person Day Pass (Sunday to Wednesday) · In person · Last Chance",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-12-21",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstract submission deadline: 21 December 2026",
+     "line_url": "https://www.ebmt.org/annual-meeting/abstracts",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-09-09",
+       "opens",
+       true,
+       "",
+       "Abstract submission opens: 9 September 2026"
+      ],
+      [
+       "2026-12-21",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: 21 December 2026"
+      ],
+      [
+       "2027-02-18",
+       "notification",
+       true,
+       "",
+       "Notification letter to abstract authors on acceptance status: 18 February 2027"
+      ],
+      [
+       "2027-02-18",
+       "deadline",
+       true,
+       "",
+       "Oral Schedule sent to abstract authors: 18 February 2027"
+      ],
+      [
+       "2027-02-18",
+       "deadline",
+       true,
+       "",
+       "Poster Schedule* sent to abstract authors: 18 February 2027"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "The presenting author can be changed once per abstract, and the request for the change should be sent to [email] before March 1, 2027. Only one autho"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "Request for withdrawal should be sent to [email] before March 1, 2027. The submitter must clearly explain the reason for withdrawal."
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "side_call",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "side_call",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "side_call",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ],
+      [
+       "2026-07-10",
+       "other",
+       true,
+       "",
+       "Abstracts Collection 10 Jul 2026"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "12th EBMT International Transplant and Cellular Therapy Course",
+    "start_date": "2027-09-03",
+    "end_date": "2027-09-05",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/12th-international-transplant-and-cellular-therapy-course-0",
+    "booking_url": "https://www.ebmt.org/events/12th-international-transplant-and-cellular-therapy-course-0",
+    "organiser_url": "https://www.ebmt.org/events/12th-international-transplant-and-cellular-therapy-course-0",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "1st EBMT Master Course on Clinical Research in HCT and Cellular Therapies",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-11",
+    "city": "Naples",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/ebmt-master-course-clinical-research-hct-and-cellular-therapies",
+    "booking_url": "https://www.ebmt.org/events/ebmt-master-course-clinical-research-hct-and-cellular-therapies",
+    "organiser_url": "https://www.ebmt.org/events/ebmt-master-course-clinical-research-hct-and-cellular-therapies",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EBMT Cellular Therapies for Autoimmune Diseases Meeting",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
+    "booking_url": "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
+    "organiser_url": "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "EBMT Lymphoid Malignancies Meeting",
+    "start_date": "2027-11-04",
+    "end_date": "2027-11-06",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
+    "booking_url": "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
+    "organiser_url": "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "EBMT Transplantation and Cellular Therapy Summit",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-20",
+    "city": "Kraków",
+    "country": "Poland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Society for Blood and Marrow Transplantation",
+    "source_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
+    "booking_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
+    "organiser_url": "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "181": {
+  "society": "ACNS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ACNS 2027 Annual Meeting & Courses",
+    "start_date": "2027-03-06",
+    "end_date": "2027-03-09",
+    "venue_name": "Hyatt Regency Seattle",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "American Clinical Neurophysiology Society",
+    "source_url": "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses",
+    "booking_url": "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses",
+    "organiser_url": "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      800.0,
+      "ACNS Members · Advance · Full registration",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      480.0,
+      "ACNS Members · Advance · Day Pass",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      920.0,
+      "ACNS Members · On-Site · Full registration",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "ACNS Members · On-Site · Day Pass",
+      null
+     ],
+     [
+      "USD",
+      1135.0,
+      "Non-Members · Advance · Full registration",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      680.0,
+      "Non-Members · Advance · Day Pass",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      1305.0,
+      "Non-Members · On-Site · Full registration",
+      null
+     ],
+     [
+      "USD",
+      780.0,
+      "Non-Members · On-Site · Day Pass",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Fellow-In-Training, Tech, Reduced Rate Country Members · Advance · Full registration",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      270.0,
+      "Fellow-In-Training, Tech, Reduced Rate Country Members · Advance · Day Pass",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      500.0,
+      "Fellow-In-Training, Tech, Reduced Rate Country Members · On-Site · Full registration",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Fellow-In-Training, Tech, Reduced Rate Country Members · On-Site · Day Pass",
+      null
+     ],
+     [
+      "USD",
+      680.0,
+      "Non-Member Fellows-In-Training, Tech, Reduced Rate Country · Advance · Full registration",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      410.0,
+      "Non-Member Fellows-In-Training, Tech, Reduced Rate Country · Advance · Day Pass",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      750.0,
+      "Non-Member Fellows-In-Training, Tech, Reduced Rate Country · On-Site · Full registration",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Non-Member Fellows-In-Training, Tech, Reduced Rate Country · On-Site · Day Pass",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Medical Students and Residents via CNP Discovery · Advance · Full registration",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      0.0,
+      "Medical Students and Residents via CNP Discovery · Advance · Day Pass",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      0.0,
+      "Medical Students and Residents via CNP Discovery · On-Site · Full registration",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Medical Students and Residents via CNP Discovery · On-Site · Day Pass",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "several different deadlines: 2026-10-01, 2026-11-15, 2026-12-21",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-10-01",
+       "opens",
+       true,
+       "",
+       "Poster Abstract Submission Dates | October 1 - November 15, 2026"
+      ],
+      [
+       "2026-11-15",
+       "deadline",
+       true,
+       "",
+       "Poster Abstract Submission Dates | October 1 - November 15, 2026"
+      ],
+      [
+       "2026-10-01",
+       "deadline",
+       true,
+       "",
+       "Poster Abstract Submission Deadline | October 1, 2026"
+      ],
+      [
+       "2026-11-15",
+       "notification",
+       true,
+       "",
+       "Poster Abstract Decision Notification | November 15, 2026"
+      ],
+      [
+       "2026-12-21",
+       "deadline",
+       true,
+       "",
+       "The Poster Abstract Submission Site is Closed for Review | December 21, 2026"
+      ],
+      [
+       "2026-12-21",
+       "notification",
+       true,
+       "",
+       "a blinded fashion by the ACNS Program Committee. The review process takes approximately four weeks, and notification of acceptance will be made by email around "
+      ],
+      [
+       "2026-03-12",
+       "deadline",
+       true,
+       "too long before the event (another edition?)",
+       "ch an author is not pre-registered by the dates set forth will automatically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, "
+      ],
+      [
+       "2027-03-06",
+       "opens",
+       true,
+       "on or after the event's start",
+       "et forth will automatically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, March 6, 12:00 – 5:00pm, and displayed Saturday, "
+      ],
+      [
+       "2027-03-09",
+       "deadline",
+       true,
+       "on or after the event's start",
+       "atically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, March 6, 12:00 – 5:00pm, and displayed Saturday, March 6 – Tuesday, "
+      ],
+      [
+       "2026-11-15",
+       "deadline",
+       true,
+       "",
+       "The deadline for applications is November 15, 2026, and must occur at the time of Poster Abstract submission."
+      ]
+     ]
+    }
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "182": {
+  "society": "AGS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AGS 2027 Annual Scientific Meeting",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-22",
+    "venue_name": "Georgia World Congress Center",
+    "city": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "American Geriatrics Society",
+    "source_url": "https://meeting.americangeriatrics.org",
+    "booking_url": "https://meeting.americangeriatrics.org",
+    "organiser_url": "https://meeting.americangeriatrics.org/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      900.0,
+      "Physician · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      1100.0,
+      "Physician · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      1000.0,
+      "Physician · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      1200.0,
+      "Physician · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "Physician · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      1300.0,
+      "Physician · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      645.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      805.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      745.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      905.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      845.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      1105.0,
+      "Nurse Practitioner, Nurse, Pharmacists, Physician Assistant, Social Worker and Other Healthcare Professionals · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      520.0,
+      "Fellow, Other Post-graduate · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      625.0,
+      "Fellow, Other Post-graduate · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      620.0,
+      "Fellow, Other Post-graduate · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Fellow, Other Post-graduate · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      720.0,
+      "Fellow, Other Post-graduate · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Fellow, Other Post-graduate · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      540.0,
+      "Retired, Emeritus · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      675.0,
+      "Retired, Emeritus · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      640.0,
+      "Retired, Emeritus · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      775.0,
+      "Retired, Emeritus · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      740.0,
+      "Retired, Emeritus · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "Retired, Emeritus · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "Resident · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      245.0,
+      "Resident · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      195.0,
+      "Resident · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      245.0,
+      "Resident · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "Resident · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      245.0,
+      "Resident · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      85.0,
+      "Healthcare Professional Student · Early · AGS member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      105.0,
+      "Healthcare Professional Student · Early · AGS non-member",
+      "2027-02-28"
+     ],
+     [
+      "USD",
+      85.0,
+      "Healthcare Professional Student · Standard · AGS member",
+      null
+     ],
+     [
+      "USD",
+      105.0,
+      "Healthcare Professional Student · Standard · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      85.0,
+      "Healthcare Professional Student · Late/Onsite · AGS member",
+      null
+     ],
+     [
+      "USD",
+      105.0,
+      "Healthcare Professional Student · Late/Onsite · AGS non-member",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "One-day rate",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "note",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": "Abstract submission is closed"
+     },
+     "status": "closed",
+     "line": "The 2027 Call for Abstract Submissions and Award nominations is now closed (the deadline to submit an abstract or award nomination was December 2, 2026).",
+     "line_url": "https://meeting.americangeriatrics.org/submissions",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-12-02",
+       "side_call",
+       true,
+       "",
+       "The 2027 Call for Abstract Submissions and Award nominations is now closed (the deadline to submit an abstract or award nomination was December 2, 2026). We do "
+      ]
+     ]
+    }
+   }
+  ],
+  "removed_or_refused": []
+ }
+}
