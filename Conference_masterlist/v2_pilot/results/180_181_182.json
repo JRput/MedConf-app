@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 47.3,
+  "seconds": 46.1,
   "refused": null,
   "events": [
    {
@@ -61,7 +61,7 @@
       "https://eu.eventscloud.com/ereg/inactive.php?eventid=200302011",
       "https://eu.eventscloud.com/ereg/index.php?eventid=200302756&"
      ],
-     "seconds": 29.4
+     "seconds": 28.4
     }
    },
    {
@@ -315,7 +315,7 @@
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1",
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1&Form_Id=&Language_Code="
      ],
-     "seconds": 40.2
+     "seconds": 37.4
     }
    },
    {
@@ -767,7 +767,7 @@
       "https://www.ebmt.org/annual-meeting/abstract-topics",
       "https://www.ebmt.org/annual-meeting/abstract-awards"
      ],
-     "seconds": 10.5
+     "seconds": 11.2
     }
    },
    {
@@ -834,7 +834,7 @@
       "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 5.5
+     "seconds": 5.1
     }
    },
    {
@@ -869,7 +869,7 @@
       "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 5.0
+     "seconds": 4.8
     }
    },
    {
@@ -904,7 +904,7 @@
       "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 5.0
+     "seconds": 4.7
     }
    }
   ],
@@ -920,7 +920,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.4,
+  "seconds": 7.0,
   "refused": null,
   "events": [
    {
@@ -1062,16 +1062,16 @@
      ]
     ],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
       "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_deadline": "2026-11-15",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
-     "held": "several different deadlines: 2026-10-01, 2026-11-15, 2026-12-21",
+     "status": "closed",
+     "line": "Poster Abstract Submission Dates | October 1 - November 15, 2026",
+     "line_url": "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses",
+     "held": "",
      "not_read": "",
      "mentions": [
       [
@@ -1090,72 +1090,32 @@
       ],
       [
        "2026-10-01",
-       "deadline",
-       true,
-       "",
-       "Poster Abstract Submission Deadline | October 1, 2026"
-      ],
-      [
-       "2026-11-15",
-       "notification",
-       true,
-       "",
-       "Poster Abstract Decision Notification | November 15, 2026"
-      ],
-      [
-       "2026-12-21",
-       "deadline",
-       true,
-       "",
-       "The Poster Abstract Submission Site is Closed for Review | December 21, 2026"
-      ],
-      [
-       "2026-12-21",
-       "notification",
-       true,
-       "",
-       "a blinded fashion by the ACNS Program Committee. The review process takes approximately four weeks, and notification of acceptance will be made by email around "
-      ],
-      [
-       "2026-03-12",
-       "deadline",
-       true,
-       "too long before the event (another edition?)",
-       "ch an author is not pre-registered by the dates set forth will automatically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, "
-      ],
-      [
-       "2027-03-06",
        "opens",
        true,
-       "on or after the event's start",
-       "et forth will automatically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, March 6, 12:00 – 5:00pm, and displayed Saturday, "
-      ],
-      [
-       "2027-03-09",
-       "deadline",
-       true,
-       "on or after the event's start",
-       "atically be withdrawn from the program. Poster setup is tentatively scheduled for Saturday, March 6, 12:00 – 5:00pm, and displayed Saturday, March 6 – Tuesday, "
+       "",
+       "Poster Abstract Submission Open: October 1, 2026"
       ],
       [
        "2026-11-15",
        "deadline",
        true,
        "",
-       "The deadline for applications is November 15, 2026, and must occur at the time of Poster Abstract submission."
+       "Poster Abstract Submission Deadline: November 15, 2026"
+      ],
+      [
+       "2026-12-21",
+       "notification",
+       true,
+       "",
+       "Poster Abstract Decision Notification: December 21, 2026"
       ]
      ],
      "pages": [
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses",
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/call-for-poster-abstracts",
-      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/registration",
-      "https://www.acns.org/forms/featured-case.php",
-      "https://ams.acns.org/event-information?id=a0lPW00000IItwXYAT",
-      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/program",
-      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/housing-information",
-      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/travel-awards--scholarships"
+      "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/registration"
      ],
-     "seconds": 13.0
+     "seconds": 4.2
     }
    }
   ],
@@ -1445,7 +1405,7 @@
       "https://meeting.americangeriatrics.org/submissions/clinician-year-award",
       "https://meeting.americangeriatrics.org/submissions/dennis-w-jahnigen-memorial-award"
      ],
-     "seconds": 8.7
+     "seconds": 9.0
     }
    }
   ],
