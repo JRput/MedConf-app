@@ -212,12 +212,12 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 4,
-   "conferences_inserted": 4,
+   "conferences_found": 5,
+   "conferences_inserted": 5,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.7,
+  "seconds": 47.3,
   "refused": null,
   "events": [
    {
@@ -297,7 +297,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 3.4
+     "seconds": 2.8
     }
    },
    {
@@ -378,7 +378,45 @@
       "https://www.euroneuro.eu/indexibiza.asp",
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696"
      ],
-     "seconds": 12.5
+     "seconds": 13.5
+    }
+   },
+   {
+    "conference_name": "46th International Symposium on Intensive Care and Emergency Medicine (ISICEM 2027)",
+    "start_date": "2027-03-09",
+    "end_date": "2027-03-12",
+    "venue_name": "Square - Brussels Meeting Center",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/#2027",
+    "booking_url": "https://www.isicem.org/#2027",
+    "organiser_url": "https://www.isicem.org/register?event=1079190702",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/",
+      "https://www.isicem.org/register?event=1079190702",
+      "https://www.isicem.org/program?event=1079190702",
+      "https://www.visit.brussels/en/visitors.html"
+     ],
+     "seconds": 16.9
     }
    }
   ],
