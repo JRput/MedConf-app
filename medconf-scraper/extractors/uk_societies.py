@@ -232,6 +232,7 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
     """"Book an event" lists everything in one go: meetings with a day, and recordings without one (left out). An event page has a
     "Key details" panel with fixed boxes for the place and the fees. Left out: practical assessments (exams), and two joint events
     already read from the partner's own site: the SAFE course in Limerick (CAI) and "Less Than Full-Time Matters" (RCoA)."""
+    FORBIDDEN_HOSTS = ("gasfest.org",)                    # the festival's own site: its robots.txt turns AI crawlers away; linked, never read
     PARTNER_LISTS = re.compile(r"(?i)^SAFE .*Limerick|^(?:Webinar: )?Less Than Full-Time")
     SOCIETY, SPECIALTY, ORGANISER = "AoA", "Anaesthetics", "Association of Anaesthetists"
     LISTING_URL = "https://anaesthetists.org/CPD-and-events/Book-an-event"
