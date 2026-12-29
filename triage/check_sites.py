@@ -14,6 +14,10 @@ from robots_gate import _Rules
 
 UA = "Mozilla/5.0 (compatible; MedConfBot)"
 US = ["MedConfBot", UA]
+if os.environ.get("CHECK_UA"):      # the scraper's normal agent, used from the start (never swapped after a refusal)
+    UA = os.environ["CHECK_UA"]
+    US.append(UA)
+VIA_BROWSER = os.environ.get("CHECK_BROWSER") == "1"   # open each page once in a plain browser
 AI = ["ClaudeBot", "anthropic-ai", "Claude-Web", "GPTBot", "CCBot"]
 CHAL = re.compile(r"just a moment|verify (that )?you are (a )?human|checking your browser|attention required|enable javascript and cookies|cf-chl|captcha-delivery|_incapsula_|sgcaptcha|access denied", re.I)
 EV = re.compile(r"event|conferenc|congress|meeting|course|calendar|symposi|annual|\basm\b|agenda|kongress|2027", re.I)
@@ -57,7 +61,28 @@ class Site:
                 raise Stop("robots_bars_ai", ", ".join(named))
         if self.delay > 30:
             raise Stop("slow_crawl_delay", str(self.delay))
+    async def get_browser(self, url):
+        await self.robots(url)
+        ctx = await self.b.new_context(user_agent=UA, locale="en-GB")
+        try:
+            pg = await ctx.new_page()
+            r = await pg.goto(url, timeout=30000, wait_until="domcontentloaded")
+            await pg.wait_for_timeout(4000)
+            html, final, code = await pg.content(), pg.url, r.status if r else 0
+        except Exception as e:
+            raise Stop("unreachable", type(e).__name__)
+        finally:
+            await ctx.close()
+        await asyncio.sleep(self.delay)
+        await self.robots(final)
+        if code in (401, 403, 429, 202, 503) or (CHAL.search(html[:20000]) and len(text(html)) < 1500):
+            raise Stop("blocked", f"page {code}")
+        if code >= 400:
+            raise Stop("http_error", str(code))
+        return final, html, True
     async def get(self, url):
+        if VIA_BROWSER:
+            return await self.get_browser(url)
         for _ in range(6):
             await self.robots(url)
             try:

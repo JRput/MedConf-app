@@ -1,0 +1,47 @@
+[
+{
+"id": "43",
+"name": "IAS",
+"url": "https://www.iasociety.org/events"
+},
+{
+"id": "42",
+"name": "ARVO",
+"url": "https://www.arvo.org/annual-meeting/"
+},
+{
+"id": "150",
+"name": "BSPED",
+"url": "https://www.bsped.org.uk/"
+},
+{
+"id": "AHA",
+"name": "American Heart Association",
+"url": "https://professional.heart.org/en/meetings"
+},
+{
+"id": "USCAP",
+"name": "USCAP",
+"url": "https://www.uscap.org/"
+},
+{
+"id": "BASK",
+"name": "BASK",
+"url": "https://baskonline.com/"
+},
+{
+"id": "SfE",
+"name": "Society for Endocrinology",
+"url": "https://www.endocrinology.org/events/"
+},
+{
+"id": "72",
+"name": "BIASP",
+"url": "https://www.biasp.org/"
+},
+{
+"id": "106",
+"name": "AAO ophthalmology",
+"url": "https://www.aao.org/annual-meeting"
+}
+]
