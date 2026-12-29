@@ -1082,7 +1082,7 @@ _FORWARDED_DETAIL_KEYS = (
 
 
 # Brief F: shape header signatures an extractor may report (measured for every source; popped by scraper.py).
-_SHAPE_DETAIL_KEYS = ("_header_signatures",)
+_SHAPE_DETAIL_KEYS = ("_header_signatures", "_self_check")     # _self_check: extractors/self_check.py
 # Brief F, data-contract sources only: extractor-supplied evidence texts (organiser_name travels for every source).
 _CONTRACT_DETAIL_KEYS = ("_evidence_texts",)
 
@@ -1796,7 +1796,7 @@ class AgentLoop:
                 d.pop("_evidence", None)  # scraper.py-only hint
                 d.pop("_evidence_aware", None)
                 d.pop("_discovery_evidence", None)
-                for k in ("_discovery_texts", "_evidence_texts", "_header_signatures", "_layout_unknown", "_captured_pages"):
+                for k in ("_discovery_texts", "_evidence_texts", "_self_check", "_header_signatures", "_layout_unknown", "_captured_pages"):
                     d.pop(k, None)
                 self.extracted_data.append(d)
             return {

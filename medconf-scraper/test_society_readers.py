@@ -388,3 +388,67 @@ def test_association_event_panel():
     AoA({"id": 187}).read({**shell, "town": "Ashington"}, panel % ("DASH", "Woodhorn Lane Ashington Northumberland", "NE63 9JJ"), "https://u.test", out)
     assert (out["venue_name"], out["region"], out["venue_address"]) == ("DASH", "Northumberland", "Woodhorn Lane Ashington Northumberland, NE63 9JJ")
     assert AoA({"id": 187}).read({**shell, "start_date": "2028-03-09"}, panel % ("a", "b", "c"), "https://u.test", {}) is None
+
+
+# ---- the map of every source, and the nightly self-check -----------------------------------------------------------------
+from extractors import EXTRACTOR_REGISTRY as EXTRACTORS, self_check, source_maps  # noqa: E402
+
+
+def test_every_source_has_a_complete_map():
+    ids = [i for i, c in EXTRACTORS.items() if isinstance(c, type) and issubclass(c, SocietyReader)]
+    assert len(ids) >= 15
+    for i in ids:
+        m = source_maps.MAPS.get(i)
+        assert m, f"source {i}: no map in extractors/source_maps.py"
+        for k in source_maps.KEYS:
+            assert (m.get(k) or "").strip(), f"source {i}: the map does not say where {k!r} sits"
+            assert m[k].strip() not in ("none", "none:"), f"source {i}: {k!r} is 'none' without a reason"
+        assert set(m) == set(source_maps.KEYS), f"source {i}: unknown keys {set(m) - set(source_maps.KEYS)}"
+
+
+def _missed(html, **out):
+    return dict(self_check.missed({"event_format": "in_person", "venue_name": "Hall", **out}, [html], html))
+
+
+def test_self_check_reports_what_the_page_shows_and_was_not_saved():
+    html = ("<nav>Fully booked \u00a3999</nav><p>Consultant \u00a3120</p><p>Trainee \u00a360</p><p>Gala dinner \u00a375</p><p>This course is now fully booked</p>"
+            "<p>6 CPD points</p>")
+    got = _missed(html, pricing_tiers=[{"price_gbp": 120}])
+    assert set(got) == {"check:prices", "check:full", "check:cpd"}
+    assert got["check:prices"].startswith("1 amount(s)") and "Trainee" in got["check:prices"]
+    assert _missed(html, pricing_tiers=[{"price_gbp": 120}, {"price_gbp": 60}], is_sold_out=True, cpd_points=6) == {}
+    assert _missed("<p>Register early: once sold out there is a waiting list</p>") == {}
+    assert _missed("<p>\u00a3100 + VAT</p>", pricing_tiers=[{"price_gbp": 120}]) == {}
+
+
+def test_self_check_venue_and_abstract_line():
+    assert "check:venue" in _missed("<p>Venue: Royal College, London</p>", venue_name=None)
+    assert _missed("<p>Venue: online</p>", venue_name=None) == {} and _missed("<p>LS1 4AP</p>", venue_name=None, event_format="online") == {}
+    assert self_check.abstract_line("<p>Abstract submission closes 4 March 2027</p>").endswith("2027")
+    assert self_check.abstract_line("<p>Read the abstract book</p>") == ""
+
+
+def test_self_check_finds_an_event_outside_the_list():
+    html = ('<nav><a href="/college/winter-conference/">Winter Conference 2027</a><a href="/e/1">Spring Meeting 2027</a>'
+            '<a href="/old">Annual Meeting 2025</a><a href="/r">Conference report 2027</a></nav>')
+    got = self_check.off_the_list(html, "https://x.org/", ["Spring Meeting 2027"], ["https://x.org/e/1"], date(2026, 12, 29))
+    assert got == ["Winter Conference 2027 (https://x.org/college/winter-conference/)"]
+
+
+def test_self_check_flags_are_saved_and_clear_themselves(monkeypatch):
+    import database
+    from test_database_fake import FakeSB
+    row = {"source_id": 175, "archived": False, "created_at": "2026-12-01", "abstract_deadline": None, "abstract_status": None, "abstract_deadline_note": None}
+    sb = FakeSB({"conferences": [{**row, "id": 1, "source_url": "u1"}, {**row, "id": 2, "source_url": "u2", "abstract_deadline": "2027-01-01"}],
+                 "contract_flags": []})
+    monkeypatch.setattr(database, "supabase", sb)
+    database.reset_contract_flags_cache()
+    found = [("check:cpd", "6 CPD points"), ("check:abstracts", "Abstracts by 1 March 2027")]
+    assert database.save_self_checks(None, 175, {"u1": found, "u2": found}, ["Winter Conference 2027 (https://x)"]) == 4
+    assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} == {
+        (1, "check:cpd"), (1, "check:abstracts"), (1, "check:events"), (2, "check:cpd")}       # event 2 has its date
+    assert all(f["reason_code"] == "page_shows_more" for f in sb.tables["contract_flags"])
+    database.reset_contract_flags_cache()
+    assert database.save_self_checks(None, 175, {"u1": []}, []) == 0                            # event 2 was not read tonight
+    assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} == {(2, "check:cpd")}
+    database.reset_contract_flags_cache()

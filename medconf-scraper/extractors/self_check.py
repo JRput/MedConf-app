@@ -1,0 +1,113 @@
+"""The nightly self-check of the masterlist v2 readers: what does the page SHOW that was not saved?
+
+A reader takes each value from a fixed place, so a detail the organiser prints anywhere else is silently missed (the pilot's
+nine gaps were all of this kind). After every read the pages that were opened are searched again, loosely and without the
+reader's rules, and the result is compared with what the reader returned. Nothing is stored from here: a difference is a
+flag on the event (contract_flags, field "check:<detail>") for Claude to look at, and it clears itself once the read agrees.
+
+The other half is `source_maps.py`: where each key detail of a source sits.
+"""
+import re
+from datetime import date
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urljoin
+
+from .event_site import _DROP_RE, page_lines, plain
+
+FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
+
+_MONEY = r"(?:[\u00a3\u20ac$]\s?\d[\d,]*(?:\.\d\d)?|\b(?:GBP|EUR|USD)\s?\d[\d,]*(?:\.\d\d)?|\b\d[\d,]*(?:\.\d\d)?\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
+_MONEY_RE = re.compile(_MONEY)
+# an amount on such a line is not the price of a ticket
+_OTHER_MONEY_RE = re.compile(
+    r"(?i)\b(?:dinner|lunch|gala|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
+    r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|membership fee|"
+    r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
+_FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
+_NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early bird|last year|previous)\b")
+_CPD_RE = re.compile(r"(?i)\b(\d{1,3}(?:\.\d+)?)\s*(?:external |internal |category \d )?(?:CPD|CME|ECMEC)\b|\b(?:CPD|CME)\s*(?:points?|credits?|hours?)\s*[:\-\u2013]\s*(\d{1,3}(?:\.\d+)?)")
+_POSTCODE_RE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b")
+_PLACE_RE = re.compile(r"(?i)^(?:venue|location|where|address)\s*[:\-\u2013]\s*(?!tb[ac]\b|to be|online|virtual|zoom|teams)\w")
+_ABSTRACT_RE = re.compile(r"(?i)\b(?:abstracts?|posters?|e-?posters?)\b")
+_CLOSES_RE = re.compile(r"(?i)\b(?:deadline|clos\w+|submi\w+|by|until|before|due)\b")
+_DATED_RE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b")
+_EVENT_RE = re.compile(r"(?i)\b(?:conference|congress|annual (?:scientific )?meeting|symposium|spring meeting|autumn meeting|winter meeting|masterclass|study day|course)\b")
+_NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|proceedings|minutes)\b")
+
+
+def body(html: str) -> List[str]:
+    """The page's lines without its menus, header and footer."""
+    return page_lines(re.sub(r"(?is)<(header|footer|nav)\b.*?</\1\s*>", " ", _DROP_RE.sub(" ", html or "")))
+
+
+def _amount(text: str) -> float:
+    return float(re.sub(r"[^\d.]", "", text.replace(",", "")) or 0)
+
+
+def ticket_amounts(lines: List[str]) -> Dict[float, str]:
+    """{amount: its line} for every amount of 5 or more that is not plainly for something else."""
+    out: Dict[float, str] = {}
+    for i, ln in enumerate(lines):
+        if _OTHER_MONEY_RE.search(ln) or (len(ln) < 25 and i and _OTHER_MONEY_RE.search(lines[i - 1])):
+            continue
+        for m in _MONEY_RE.findall(ln):
+            if _amount(m) >= 5:
+                out.setdefault(_amount(m), ln)
+    return out
+
+
+def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional[re.Pattern] = None,
+           today: Optional[date] = None) -> List[Tuple[str, str]]:
+    """[(field, what the page says)]: details printed on the pages the reader opened for one event and not in `out`.
+    `own` = the event's own page. `known` = lines the reader leaves out on purpose, named by its class."""
+    lines = [ln for p in pages for ln in body(p) if not (known and known.search(ln))]
+    mine = [ln for ln in (body(own) if own else lines) if not (known and known.search(ln))]
+    found: List[Tuple[str, str]] = []
+
+    def add(field: str, line: str) -> None:
+        found.append(("check:" + field, line[:240]))
+
+    stored = {float(t["price_gbp"]) for t in out.get("pricing_tiers") or []}
+    extra = {a: ln for a, ln in ticket_amounts(lines).items()
+             if a not in stored and not any(abs(a * 1.2 - s) < 0.02 or abs(a - s * 1.2) < 0.02 for s in stored)}      # net and with VAT
+    if extra:
+        a, ln = next(iter(extra.items()))
+        add("prices", f"{len(extra)} amount(s) on the page are not among the {len(stored)} saved: " + ln)
+    if not out.get("is_sold_out"):
+        ln = next((x for x in lines if _FULL_RE.search(x) and not _NOT_FULL_RE.search(x)), "")
+        if ln:
+            add("full", ln)
+    if out.get("cpd_points") in (None, "", 0):
+        ln = next((x for x in mine if _CPD_RE.search(x)), "")
+        if ln:
+            add("cpd", ln)
+    if not out.get("venue_name") and out.get("event_format") != "online":
+        ln = next((x for x in mine if _PLACE_RE.search(x) or (_POSTCODE_RE.search(x) and len(x) < 160)), "")
+        if ln:
+            add("venue", ln)
+    return found
+
+
+def abstract_line(own: str) -> str:
+    """The first line of the event's own page that ties abstracts or posters to a date, else ""."""
+    return next((x[:240] for x in body(own) if _ABSTRACT_RE.search(x) and _CLOSES_RE.search(x) and _DATED_RE.search(x)), "")
+
+
+def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today: date,
+                 known: Optional[re.Pattern] = None) -> List[str]:
+    """Links of a page (menus included) that name an event of this year or later and are not among the events read."""
+    have = {u.split("#")[0].rstrip("/").lower() for u in urls}
+    words = [set(re.findall(r"[a-z]{4,}|20\d\d", t.lower())) for t in titles]
+    out: Dict[str, str] = {}
+    for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", html or "")):
+        text, url = plain(m[2]), urljoin(base, m[1].strip()).split("#")[0]
+        years = [int(y) for y in re.findall(r"\b20[2-4]\d\b", text)]
+        if not years or max(years) <= today.year or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
+            continue
+        if url.rstrip("/").lower() in have or (known and known.search(text)):
+            continue
+        mine = set(re.findall(r"[a-z]{4,}|20\d\d", text.lower()))
+        if any(len(mine & w) >= max(2, 0.6 * len(mine)) for w in words):
+            continue
+        out.setdefault(text.lower(), f"{text} ({url})")
+    return list(out.values())

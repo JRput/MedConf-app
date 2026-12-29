@@ -51,6 +51,8 @@ def scrape(ids):
                   "events": [{**{c: e.get(c) for c in KEEP if e.get(c) not in (None, "", [], {})}, "tiers": tiers.get(cid, [])} for cid, e in events.items()]}
         rules = [{k: str(q.get(k))[:200] for k in ("field", "reason", "old_value", "table_name", "detail") if q.get(k)} for q in rec.recorder.quarantine.values()]
         out[i]["removed_or_refused"] = rules
+        out[i]["self_check"] = [{"event": (events.get(v.get("conference_id")) or {}).get("conference_name"), "field": v.get("field"), "detail": v.get("detail")}
+                                for k, v in state.items() if k[0] == "contract_flags" and v]
         print(f"[{SOURCES[i][0]}] {out[i]['status']} {out[i]['summary']} {len(events)} events, {sum(map(len, tiers.values()))} prices", flush=True)
     return out
 
