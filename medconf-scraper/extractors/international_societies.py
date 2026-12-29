@@ -12,7 +12,7 @@ from .europe_congresses import amount, one_year, rate_table
 from .main_list_1 import links
 from .main_list_3 import about, days
 from .society_reader import SocietyReader, day_in, tables, whole
-from .world_societies import DrawnReader, place
+from .world_societies import place
 from .world_societies_2 import after
 
 
@@ -115,14 +115,15 @@ class AACPDMExtractor(MeetingsAhead):
         return whole(tiers, fees)
 
 
-class AACAPExtractor(MeetingsAhead, DrawnReader):
-    """The institute's page is drawn by scripts from another address; its prices are behind a sign-in."""
+class AACAPExtractor(MeetingsAhead):
+    """Its Psychopharmacology Update Institute and annual meeting programmes sit on studio.m-anage.com, whose robots.txt shuts AI
+    readers out: never read, so the institute is left out."""
     SOCIETY, SPECIALTY, ORGANISER = "AACAP", "Child and Adolescent Psychiatry", "American Academy of Child and Adolescent Psychiatry"
     ROOT = "https://www.aacap.org"
-    KNOWN_EVENTS = re.compile(r"(?i)advocacy day|legislative conference|2026")
+    KNOWN_EVENTS = re.compile(r"(?i)advocacy day|legislative conference|2026|psychopharm")
     LISTING_URL = ROOT + "/AACAP/CME_and_Meetings/Future_Annual_Meetings.aspx"
     NAME = "AACAP Annual Meeting {year}"
-    DRAWN, SELECTOR = re.compile(r"https://www\.aacap\.org/Psychopharm-"), "text=/Live Virtual Sessions/"
+    FORBIDDEN_HOSTS = ("m-anage.com", "confex.com")
 
     def rows(self, lines: List[str]) -> List[Dict[str, str]]:
         out = []
@@ -133,25 +134,6 @@ class AACAPExtractor(MeetingsAhead, DrawnReader):
                 out.append({"year": m[1], "days": lines[i + 1], "venue": lines[i + 2], "city": town.split(",")[0] or ("New York" if lines[i + 2].startswith("New York ") else ""),
                             "country": "Canada" if town.endswith("Canada") else ""})
         return out
-
-    def others(self, html: str, today: date) -> List[Dict[str, Any]]:
-        out = []
-        for u in dict.fromkeys(re.findall(r'href="(?:https://www\.aacap\.org)?(/Psychopharm-20\d\d)"', self.get(self.ROOT + "/"))):
-            line = next((ln for ln in page_lines(self.get(self.ROOT + u)) if ln.startswith("Live Virtual Sessions:")), "")
-            start, end = days(line.partition(":")[2])
-            if start:
-                out.append({"title": f"AACAP Pediatric Psychopharmacology Update Institute {start[:4]}", "booking_url": self.ROOT + u, "start_date": start, "end_date": end, "institute": True})
-            else:
-                self.unread.append(self.ROOT + u)
-        return out
-
-    def details(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        if not shell.get("institute"):
-            return super().details(shell, html, url, out)
-        out["event_format"] = "online"
-        lines = page_lines(self.get(url))
-        out["description"] = next((ln for ln in lines if "Update Institute combines" in ln), "") or about(lines)
-        return None
 
 
 class AANPExtractor(MeetingsAhead):
@@ -195,6 +177,7 @@ class ASRMExtractor(MeetingsAhead):
     SOCIETY, SPECIALTY, ORGANISER = "ASRM", "Sexual & Reproductive Health", "American Society for Reproductive Medicine"
     ROOT = "https://www.asrm.org"
     LISTING_URL = ROOT + "/news-and-events/upcoming-meetings/"
+    KNOWN = re.compile(r"(?i)group discount|save \$|processing fee|room rate|crawl")
     KNOWN_EVENTS = re.compile(r"(?i)boot camp|fellows|other societies|APGO|ESSM|fertility conference|AMA |CREOG|SGO|ACOG|ESHRE|CFAS")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -214,13 +197,22 @@ class ASRMExtractor(MeetingsAhead):
             own = page_lines(self.get(page))
             town = next((own[i + 1] for i, ln in enumerate(own[:-1]) if days(ln)[0] == start and re.fullmatch(r"[A-Z][\w. ]+, [A-Z]{2}", own[i + 1])), "")
             out.append({"title": f"ASRM Reproductive Interprofessional Symposium & Exchange (RISE) {start[:4]}", "booking_url": page, "source_url": f"{page}#{start[:4]}",
-                        "start_date": start, "end_date": end, "city": town.split(",")[0], "country": self.COUNTRY})
+                        "start_date": start, "end_date": end, "city": town.split(",")[0], "country": self.COUNTRY, "rise": True})
         return out or None
 
     def details(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
         out["description"] = next((ln for ln in lines if re.match(r"The meetings of the ASRM Association|ASRM 20\d\d invites you", ln)), "")
-        return None
+        shop = next(iter(re.findall(r'href="(https://store\.asrm\.org/Meet/MeetingDetails/productId/\d+)"', html)), "")
+        if not shell.get("rise") or not shop:
+            return None
+        lines = page_lines(self.get(shop))                       # the shop's page: hotel, list price, member price
+        if not any(shell["start_date"] == days(ln.replace(" To ", " - "))[0] for ln in lines):
+            return None
+        out["organiser_url"] = shop
+        out["venue_name"] = next((m[1] for ln in lines for m in [re.fullmatch(r"Location: (.+?) \| .+", ln)] if m), "")
+        got = [(name, amount(lines[i], "USD")) for name, head in (("Non-member", "List Price"), ("ASRM member", "Member Price")) for i in [after(lines, head)] if i]
+        return whole([tier([name], price, "USD", False, None) for name, price in got], shop) if len(got) == 2 and all(p for _, p in got) else None
 
 
 class ASTMHExtractor(MeetingsAhead):
@@ -380,7 +372,8 @@ class NAMEExtractor(MeetingsAhead):
     SOCIETY, SPECIALTY, ORGANISER = "NAME", "Forensic Pathology", "National Association of Medical Examiners"
     LISTING_URL = "https://www.thename.org/future-meetings"
     NAME = "NAME Annual Meeting {year}"
-    KNOWN_EVENTS = re.compile(r"(?i)webinar|interim meeting")
+    INTERIM_URL = "https://www.thename.org/future-interim-meetings"
+    KNOWN_EVENTS = re.compile(r"(?i)webinar")
 
     def rows(self, lines: List[str]) -> List[Dict[str, str]]:
         out = []
@@ -390,3 +383,23 @@ class NAMEExtractor(MeetingsAhead):
             if at and re.fullmatch(r"[A-Z][\w. ]+, [A-Z][\w ]+", lines[at + 2]):
                 out.append({"year": m[1], "days": re.sub(r"\s*\(.*", "", lines[at]), "venue": lines[at + 1], "city": lines[at + 2].split(",")[0]})
         return out
+
+    def others(self, html: str, today: date) -> List[Dict[str, Any]]:
+        """Half a day online every April, on a page of their own: name and subject / day."""
+        lines, out = page_lines(self.get(self.INTERIM_URL)), []
+        if not any("held virtually" in ln for ln in lines):
+            self.unread.append(self.INTERIM_URL)
+            return []
+        for name, ln in zip(lines, lines[1:]):
+            m, (start, end) = re.fullmatch(r"NAME (20\d\d) Interim Meeting: (.+)", name), days(ln)
+            if m and start and start[:4] == m[1]:
+                out.append({"title": f"NAME Interim Meeting {m[1]}: {m[2]}", "booking_url": self.INTERIM_URL, "source_url": f"{self.INTERIM_URL}#{m[1]}", "start_date": start,
+                            "end_date": end, "subject": m[2]})
+        return out
+
+    def details(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if not shell.get("subject"):
+            return super().details(shell, html, url, out)
+        out["event_format"] = "online"
+        out["description"] = f"The {shell['start_date'][:4]} interim meeting of the {self.ORGANISER}, held online. Subject: {shell['subject']}."
+        return None
