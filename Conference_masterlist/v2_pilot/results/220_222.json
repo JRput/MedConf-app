@@ -1,0 +1,399 @@
+{
+ "220": {
+  "society": "ACP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ACP Internal Medicine Meeting 2027",
+    "start_date": "2027-04-15",
+    "end_date": "2027-04-17",
+    "venue_name": "Los Angeles Convention Center",
+    "city": "Los Angeles",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Internal Medicine",
+    "organiser_name": "American College of Physicians",
+    "source_url": "https://annualmeeting.acponline.org/#2027",
+    "booking_url": "https://annualmeeting.acponline.org/#2027",
+    "organiser_url": "https://annualmeeting.acponline.org/registration/internal-medicine-meeting-rates",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      899.0,
+      "ACP Members (MACP, FACP, ACP Members, ACP Physician and Non-Physician Affiliate Members, and Research Fellows) · Standard Access · Early Bird",
+      "2027-01-31"
+     ],
+     [
+      "USD",
+      999.0,
+      "ACP Members (MACP, FACP, ACP Members, ACP Physician and Non-Physician Affiliate Members, and Research Fellows) · Standard Access · Regular",
+      null
+     ],
+     [
+      "USD",
+      1779.0,
+      "ACP Members (MACP, FACP, ACP Members, ACP Physician and Non-Physician Affiliate Members, and Research Fellows) · Premium Access · Early Bird",
+      "2027-01-31"
+     ],
+     [
+      "USD",
+      1879.0,
+      "ACP Members (MACP, FACP, ACP Members, ACP Physician and Non-Physician Affiliate Members, and Research Fellows) · Premium Access · Regular",
+      null
+     ],
+     [
+      "USD",
+      399.0,
+      "Resident Members, Transitional Medical Graduate Member, Emeritus Member · Standard Access · Early Bird",
+      "2027-01-31"
+     ],
+     [
+      "USD",
+      439.0,
+      "Resident Members, Transitional Medical Graduate Member, Emeritus Member · Standard Access · Regular",
+      null
+     ],
+     [
+      "USD",
+      1149.0,
+      "Resident Members, Transitional Medical Graduate Member, Emeritus Member · Premium Access · Early Bird",
+      "2027-01-31"
+     ],
+     [
+      "USD",
+      1229.0,
+      "Resident Members, Transitional Medical Graduate Member, Emeritus Member · Premium Access · Regular",
+      null
+     ],
+     [
+      "USD",
+      1579.0,
+      "Nonmember · Standard Access",
+      null
+     ],
+     [
+      "USD",
+      2795.0,
+      "Nonmember · Premium Access",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "2027-01-31: the page says submission is closed",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-31",
+       "deadline",
+       true,
+       "",
+       "Abstracts Deadline | January 31, 2027"
+      ],
+      [
+       "2026-10-01",
+       "opens",
+       true,
+       "",
+       "Submission period: October 1-November 19, 2026 (3:00 PM ET)"
+      ],
+      [
+       "2026-11-19",
+       "deadline",
+       true,
+       "",
+       "Submission period: October 1-November 19, 2026 (3:00 PM ET)"
+      ],
+      [
+       "2027-01-24",
+       "side_call",
+       true,
+       "",
+       "All abstracts should be reviewed and scored by January 24, 2027."
+      ]
+     ],
+     "pages": [
+      "https://annualmeeting.acponline.org/",
+      "https://annualmeeting.acponline.org/educational-program/abstract-competition",
+      "https://www.acponline.org/membership/residents/competitions-awards/acp-national-abstract-competitions",
+      "https://www.acponline.org/membership/residents/competitions-awards/acp-national-abstract-competitions/national-abstract-competitions-volunteer-opportunities",
+      "https://www.acponline.org/membership/residents/competitions-awards/acp-national-abstract-competitions"
+     ],
+     "seconds": 13.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "222": {
+  "society": "ASCPT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASCPT 2027 Annual Meeting",
+    "start_date": "2027-03-31",
+    "end_date": "2027-04-02",
+    "venue_name": "Anaheim Marriott",
+    "city": "Anaheim",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Society for Clinical Pharmacology and Therapeutics",
+    "source_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2027",
+    "booking_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2027",
+    "organiser_url": "https://www.ascpt.org/Meetings/Annual-Meeting/Annual-Meeting-Registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1528.0,
+      "ASCPT Members/Applicant · Advanced",
+      null
+     ],
+     [
+      "USD",
+      1632.0,
+      "ASCPT Members/Applicant · Onsite",
+      null
+     ],
+     [
+      "USD",
+      795.0,
+      "ASCPT Members/Applicant One Day · Advanced",
+      null
+     ],
+     [
+      "USD",
+      849.0,
+      "ASCPT Members/Applicant One Day · Onsite",
+      null
+     ],
+     [
+      "USD",
+      2114.0,
+      "Non-Members · Advanced",
+      null
+     ],
+     [
+      "USD",
+      2220.0,
+      "Non-Members · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1099.0,
+      "Non-Members One Day · Advanced",
+      null
+     ],
+     [
+      "USD",
+      1154.0,
+      "Non-Members One Day · Onsite",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Student Member/Applicant · Advanced",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Student Member/Applicant · Onsite",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Emeritus · Advanced",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Emeritus · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1528.0,
+      "Member Speaker · Advanced",
+      null
+     ],
+     [
+      "USD",
+      1632.0,
+      "Member Speaker · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ascpt.org/Meetings/Past-Annual-Meetings",
+      "https://www.ascpt.org/Meetings/Annual-Meeting/Call-for-Submissions",
+      "https://www.ascpt.org/Resources/ASCPT-News/View/ArticleId/28853/CTS-Call-for-Papers-First-In-Human-Trials",
+      "https://www.ascpt.org/Resources/ASCPT-News/View/ArticleId/28852/CPT-Call-for-Papers-Advancing-Patient-Centered-Clinical-Pharmacology-and-Therapeutics",
+      "https://www.ascpt.org/Meetings/Annual-Meeting/Registration",
+      "https://www.ascpt.org/Resources/ASCPT-News/View/ArticleId/28851/Community-Takeover-FDA-s-Expedited-IND-Pilot-Can-Rolling-Submission-Move-First-in-Human-Oncology-Development-Earlier-Without-Moving-the-Safety-Bar"
+     ],
+     "seconds": 9.9
+    }
+   },
+   {
+    "conference_name": "ASCPT 2028 Annual Meeting",
+    "start_date": "2028-03-15",
+    "end_date": "2028-03-17",
+    "venue_name": "Gaylord National Harbor",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Society for Clinical Pharmacology and Therapeutics",
+    "source_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2028",
+    "booking_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2028",
+    "organiser_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ascpt.org/Meetings/Past-Annual-Meetings"
+     ],
+     "seconds": 0.1
+    }
+   },
+   {
+    "conference_name": "ASCPT 2029 Annual Meeting",
+    "start_date": "2029-04-18",
+    "end_date": "2029-04-20",
+    "venue_name": "JW Marriott",
+    "city": "Indianapolis",
+    "region": "Indiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Society for Clinical Pharmacology and Therapeutics",
+    "source_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2029",
+    "booking_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2029",
+    "organiser_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ascpt.org/Meetings/Past-Annual-Meetings"
+     ],
+     "seconds": 0.1
+    }
+   },
+   {
+    "conference_name": "ASCPT 2030 Annual Meeting",
+    "start_date": "2030-03-20",
+    "end_date": "2030-03-22",
+    "venue_name": "Hilton New Orleans Riverside",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Society for Clinical Pharmacology and Therapeutics",
+    "source_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2030",
+    "booking_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings#2030",
+    "organiser_url": "https://www.ascpt.org/Meetings/Past-Annual-Meetings",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ascpt.org/Meetings/Past-Annual-Meetings"
+     ],
+     "seconds": 0.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
