@@ -955,3 +955,13 @@ def test_pcds_books_on_a_site_that_is_never_opened(site):
     assert shell["source_url"].endswith("#event-1") and shell["start_date"] == "2027-06-10"
     out = {}
     assert r.read(shell, html, r.LISTING_URL, out) is None and out["city"] == "London" and out["organiser_url"] == "https://app.glueup.com/event/x-1/"
+
+
+def test_booking_platforms_with_a_human_check_are_never_opened():
+    from description_pages import is_forbidden_host
+    for host in ("app.glueup.com", "www.tickettailor.com", "buytickets.tickettailor.com"):
+        assert is_forbidden_host(f"https://{host}/events/x/1", m3.PCDSExtractor) and is_forbidden_host(f"https://{host}/events/x/1", None)
+    assert not is_forbidden_host("https://www.pcds.org.uk/events/all-events", m3.PCDSExtractor)
+    import inspect
+    import abstract_nightly
+    assert "HUMAN_CHECK_HOSTS" in inspect.getsource(abstract_nightly.run_source)

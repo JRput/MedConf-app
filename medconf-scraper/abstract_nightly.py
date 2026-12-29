@@ -89,7 +89,9 @@ def run_source(sid, rows, stop_at):
     from playwright.sync_api import sync_playwright
     import robots_gate
     from extractors import EXTRACTOR_REGISTRY, abstract_reader as R, abstract_step, discovery, http_fetch
-    forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
+    from extractors.base import HUMAN_CHECK_HOSTS
+    # hosts whose terms bar automated reading, and booking platforms that ask for a human check
+    forbidden = (*getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ()), *HUMAN_CHECK_HOSTS)
     own_part = getattr(EXTRACTOR_REGISTRY.get(sid), "abstract_page", None)              # one page of dates for every meeting of a society
     mapped = getattr(EXTRACTOR_REGISTRY.get(sid), "ABSTRACT_LINKS", None)               # the menu word its dates are kept under
     agent = None if getattr(EXTRACTOR_REGISTRY.get(sid), "OWN_NAME", False) else http_fetch.DEFAULT_USER_AGENT       # None = the browser's own name

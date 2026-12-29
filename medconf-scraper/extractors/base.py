@@ -17,6 +17,10 @@ ONCOLOGY_TERMS_RX = re.compile(
     r"chemotherap|radiotherap|immunotherap|nsclc|sclc|\bonco|\bbtog\b|\besmo\b|\baacr\b")
 
 
+# Booking platforms that ask every visitor for a human check: any source may link to them, nothing may open them.
+HUMAN_CHECK_HOSTS = ("glueup.com", "tickettailor.com")
+
+
 class BaseExtractor(ABC):
     """
     Abstract interface every per-source extractor implements.
