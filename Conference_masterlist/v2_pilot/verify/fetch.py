@@ -11,6 +11,14 @@ index, out = json.load(open(os.path.join(H, "index.json"))) if os.path.exists(os
 
 def slim(h): return re.sub(r"(?is)<script\b(?![^>]*json)[^>]*>.*?</script>|<style\b.*?</style>|<svg\b.*?</svg>|data:image/[^\"')]{400,}", "", h)
 
+async def plain_only(u):                                          # the browser is refused: what the ordinary request gets
+    code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
+    index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
+    if body:
+        n = index[u]["file"] = hashlib.md5(u.encode()).hexdigest()[:12]
+        for end in (".gz", ".plain.gz"):
+            with gzip.GzipFile(os.path.join(out, n + end), "wb", mtime=0) as f: f.write(slim(body).encode())
+
 async def site(b, urls):
     for u in urls:
         try:
@@ -33,7 +41,7 @@ async def site(b, urls):
                 index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
                 if code == 200 and not index[u]["plain"][2]:
                     with gzip.GzipFile(os.path.join(out, n + ".plain.gz"), "wb", mtime=0) as f: f.write(slim(body).encode())
-        except Exception as e: index[u] = {"status": type(e).__name__, "why": str(e)[:160]}; code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u.split("||")[0], dict(http_fetch.DEFAULT_HEADERS), 30); index[u]["plain"] = [code, len(body or ""), re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", body or ""))[:3000]]
+        except Exception as e: index[u] = {"status": type(e).__name__, "why": str(e)[:160]}; await plain_only(u)
         print(index[u].get("status"), u, flush=True)
 
 async def main():

@@ -132,6 +132,58 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
     return list(out.values())
 
 
+_CALENDAR_RE = re.compile(r"(?i)\b(?:events?|calendar|(?:future|upcoming|annual|our|scientific)?[ -]?meetings?|webinars?|courses?|congress(?:es)?|conferences?|lectures?|workshops?|what.?s[ -]on|diary)\b")
+_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
+                              r"privacy|policy|terms|e.?learning|library|20[01]\d|202[0-5]|\.(?:pdf|docx?|ics|jpe?g|png)$|mailto:|\?")
+_NOT_ITS_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|early|registration|register|abstracts?|submi\w+|clos\w+|open(?:s|ing|ed)?|until|by|before|from|since|updated|posted|published|"
+                              r"grants?|awards?|fellowships?|bursar\w*|nominations?|applications?|apply|elections?|terms|membership|expires?|valid|notif\w+|copyright|dinner|copy)\b")
+
+
+def calendar_pages(html: str, base: str, seen: Iterable[str], most: int = 3) -> List[str]:
+    """Other pages of the same site that a menu calls events, meetings, webinars, courses ...: a society may list there what its
+    home page or the reader's own list leaves out."""
+    done = {u.split("#")[0].rstrip("/").lower() for u in seen}
+    host = "/".join(base.split("/")[:3]).replace("://www.", "://")
+    out: List[str] = []
+    for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", html or ""):
+        text, url = plain(m[2]), urljoin(base, plain(m[1]).strip()).split("#")[0]
+        last = re.sub(r"[-_]+", " ", url.rstrip("/").rsplit("/", 1)[-1])
+        if not url.replace("://www.", "://").startswith(host + "/") or url.rstrip("/").lower() in done or _NOT_CALENDAR_RE.search(url + " " + text):
+            continue
+        if len(text) <= 40 and _CALENDAR_RE.search(text) and (_CALENDAR_RE.search(last) or len(text.split()) <= 3):
+            done.add(url.rstrip("/").lower())
+            out.append(url)
+    return out[:most]
+
+
+def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None) -> List[str]:
+    """Lines of a page that carry a coming day on which none of the events read takes place, with the line above them, and
+    lines that name a meeting of a later year that was not read."""
+    lines = body(html)
+    spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events]
+    names = [_title_words(f"{e.get('title')} {e['start_date'][:4]}") for e in events]
+    out: Dict[str, str] = {}
+    for i, ln in enumerate(lines):
+        if len(ln) > 200 or not re.search(r"\b20[2-4]\d\b", ln) or not re.search(r"[A-Za-z]{3}", ln):
+            continue
+        above = lines[i - 1] if i and len(lines[i - 1]) < 160 else ""
+        if known and (known.search(ln) or known.search(above)):
+            continue
+        days = find_dates(ln, date(2000, 1, 1))
+        if days:
+            d = days[0]
+            end = d.get("end") or d["start"]
+            if end <= today.isoformat() or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
+                continue
+            out.setdefault(end + d["start"], f"{above + ' | ' if above else ''}{ln} ({url})")
+        elif len(ln) < 100 and max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
+                and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln):
+            mine = _title_words(ln)
+            if not any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in names):
+                out.setdefault(ln.lower(), f"{ln} ({url})")
+    return list(out.values())
+
+
 def not_yet_held(missed_events: Iterable[str], past_titles: Iterable[str]) -> List[str]:
     """`off_the_list` results without the ones this source listed earlier and has since archived: their links stay on the site."""
     past = [w for w in map(_title_words, past_titles) if w]

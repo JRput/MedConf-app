@@ -238,7 +238,7 @@ class GRAPPAExtractor(SocietyReader):
     SOCIETY, SPECIALTY = "GRAPPA", "Rheumatology"
     ORGANISER = "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis"
     LISTING_URL = "https://www.grappanetwork.org/events/"
-    KNOWN_EVENTS = re.compile(r"(?i)^abstract submission|grant submission")
+    KNOWN_EVENTS = re.compile(r"(?i)^abstract submission|grant submission|Seoul|\bKCR\b")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         cards = re.findall(r'(?is)<article class="custompost-item">(.*?)</article>', html)
@@ -393,7 +393,7 @@ class CFASExtractor(SocietyReader):
     ORGANISER = "Canadian Fertility and Andrology Society"
     ROOT = "https://cfas.ca"
     LISTING_URL = ROOT + "/en-CA/education/events"
-    KNOWN_EVENTS = re.compile(r"(?i)president.s dinner|world congress|ESHRE|ASRM 2027|CNS \d+|BFS")
+    KNOWN_EVENTS = re.compile(r"(?i)president.s dinner|world congress|ESHRE|ASRM 2027|CNS \d+|BFS|\bwebinar")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         rows = [r for r in re.findall(r"(?is)<li\b[^>]*>(.*?)</li>", html) if "<time" in r and "/education/events/" in r]
@@ -654,7 +654,7 @@ class ICREExtractor(DrawnReader):
     SOCIETY, SPECIALTY, CURRENCY = "ICRE", "Medical Education", "CAD"
     ORGANISER = "Royal College of Physicians and Surgeons of Canada"
     LISTING_URL = "https://icre.royalcollege.ca/en"
-    KNOWN_EVENTS = re.compile(r"(?i)\bcall for\b")
+    KNOWN_EVENTS = re.compile(r"(?i)\bcall for\b|program administrators|conference information")
     SELECTORS = (("/en", 'h2:has-text("20")'),)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

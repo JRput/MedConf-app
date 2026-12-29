@@ -581,3 +581,15 @@ def test_an_event_known_by_a_mark_on_the_list_is_read_on_its_own_page(site):
              "booking_url": "https://www.isicem.org/events#course-2027", "page_url": url}
     out = ISICEMExtractor({"id": 189}).extract_detail(_Page("<h1>the list of events</h1>"), shell, None)
     assert out["venue_name"] == "Austria Trend Parkhotel Sch\u00f6nbrunn Wien" and out["venue_address"].endswith("1130 Vienna")
+
+
+def test_the_list_check_opens_the_sites_other_calendars_and_finds_what_was_not_read(site):
+    from extractors import self_check
+    menu = """<nav><a href="/events/list/">Calendar</a><a href="/webinars/">Webinars</a><a href="/past-meetings/">Past meetings</a><a href="/abstract-submission/">Events: submit</a>
+        <a href="https://other.org/events/">Events</a><a href="/membership/">Join</a></nav>"""
+    assert self_check.calendar_pages(menu, "https://soc.org/", ["https://soc.org/"]) == ["https://soc.org/events/list/", "https://soc.org/webinars/"]
+    have = [{"title": "Annual Congress", "start_date": "2027-05-12", "end_date": "2027-05-15"}]
+    page = """<h3>Annual Congress</h3><p>12 - 15 May 2027</p><h3>Retina webinar</h3><p>20 March 2027</p><p>Abstract deadline: 1 February 2027</p>
+        <p>Updated 3 January 2027</p><h3>Old course</h3><p>3 March 2026</p><p>SOC 2028 Annual Meeting</p><p>May 4 - 7</p>"""
+    got = self_check.other_dates(page, "u", have, date(2026, 12, 29))
+    assert got == ["Retina webinar | 20 March 2027 (u)", "SOC 2028 Annual Meeting (u)"]

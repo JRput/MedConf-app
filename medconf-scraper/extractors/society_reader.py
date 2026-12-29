@@ -114,15 +114,20 @@ class SocietyReader(BaseExtractor):
         return html
 
     def off_the_list(self, html: str, shells: List[Dict[str, Any]], today: date) -> List[str]:
-        """Self-check of the list: events named on the listing or in the home page's menu that were not read."""
+        """Self-check of the list: events named or dated on the listing, the home page or the site's other calendar pages that
+        were not read."""
         home = "/".join(self.LISTING_URL.split("/")[:3]) + "/"
+        pages = [(self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))]
+        read = [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u]
         out: List[str] = []
-        for url, page in ((self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))):
-            try:
-                out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells],
-                                               [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u], today, self.KNOWN_EVENTS)
-            except Exception as e:  # noqa: BLE001 - a check never costs the scrape
-                logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
+        try:
+            more = self_check.calendar_pages(pages[1][1] + html, home, [self.LISTING_URL, home, *read])
+            pages += [(u, self.get(u)) for u in more]
+            for url, page in pages:
+                out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells], read, today, self.KNOWN_EVENTS)
+                out += self_check.other_dates(page, url, shells, today, self.KNOWN_EVENTS)
+        except Exception as e:  # noqa: BLE001 - a check never costs the scrape
+            logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
         return list(dict.fromkeys(out))
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
