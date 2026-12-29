@@ -5117,6 +5117,17 @@ false
 ],
 "status": 200
 },
+"https://www.bmus.org/disclaimer/": {
+"at": "2026-12-29T22:21:30Z",
+"file": "07b2c5ea7603",
+"final": "https://www.bmus.org/disclaimer/",
+"plain": [
+200,
+75757,
+false
+],
+"status": 200
+},
 "https://www.bmus.org/events/": {
 "at": "2026-12-29T22:14:20Z",
 "file": "b469000f8d02",
@@ -5124,6 +5135,17 @@ false
 "plain": [
 200,
 78758,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/events/liverpool-head-neck-ultrasound-course/": {
+"at": "2026-12-29T22:21:16Z",
+"file": "2ea6ab472494",
+"final": "https://www.bmus.org/events/liverpool-head-neck-ultrasound-course/",
+"plain": [
+200,
+78627,
 false
 ],
 "status": 200
@@ -5256,6 +5278,17 @@ false
 "plain": [
 200,
 78758,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/ultrasound-2026/": {
+"at": "2026-12-29T22:21:24Z",
+"file": "67fd8c1fc6a2",
+"final": "https://www.bmus.org/ultrasound-2026/",
+"plain": [
+200,
+81028,
 false
 ],
 "status": 200
@@ -5680,6 +5713,61 @@ false
 "plain": [
 200,
 40726,
+false
+],
+"status": 200
+},
+"https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2": {
+"at": "2026-12-29T22:21:15Z",
+"file": "c45be2a68c07",
+"final": "https://www.bsperio.org.uk/events/courses-meetings/bone-management-with-prf-sticky-bone-2",
+"plain": [
+200,
+32040,
+false
+],
+"status": 200
+},
+"https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham": {
+"at": "2026-12-29T22:21:22Z",
+"file": "3dd37e13e70b",
+"final": "https://www.bsperio.org.uk/events/courses-meetings/british-dental-conference-dentistry-show-2027-birmingham",
+"plain": [
+200,
+32576,
+false
+],
+"status": 200
+},
+"https://www.bsperio.org.uk/events/courses-meetings/functional-aesthetic-crown-lengthening-course": {
+"at": "2026-12-29T22:21:29Z",
+"file": "09a7a962e12b",
+"final": "https://www.bsperio.org.uk/events/courses-meetings/functional-aesthetic-crown-lengthening-course",
+"plain": [
+200,
+31489,
+false
+],
+"status": 200
+},
+"https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants": {
+"at": "2026-12-29T22:21:35Z",
+"file": "811bc8101062",
+"final": "https://www.bsperio.org.uk/events/courses-meetings/managing-complications-around-dental-implants",
+"plain": [
+200,
+35360,
+false
+],
+"status": 200
+},
+"https://www.bsperio.org.uk/events/courses-meetings/sinus-lift-block-grafting-cadaver-course-5": {
+"at": "2026-12-29T22:21:42Z",
+"file": "bc7d9b108998",
+"final": "https://www.bsperio.org.uk/events/courses-meetings/sinus-lift-block-grafting-cadaver-course-5",
+"plain": [
+200,
+31202,
 false
 ],
 "status": 200
@@ -6399,6 +6487,17 @@ false
 ],
 "status": 200
 },
+"https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html": {
+"at": "2026-12-29T22:21:15Z",
+"file": "78751ec3439a",
+"final": "https://www.eyedoctors.ie/latest-news/12-Apr-27/Save-the-Date:-UKISCRS-Cornea-&-Cataract-Day/744.html",
+"plain": [
+200,
+22555,
+false
+],
+"status": 200
+},
 "https://www.eyedoctors.ie/latest-news/12-May-27/Save-the-Date-ICO-Annual-Conference-2027/757.html": {
 "at": "2026-12-29T22:14:55Z",
 "file": "2cf88b1f8b31",
@@ -7048,7 +7147,7 @@ false
 "status": 200
 },
 "https://www.pcds.org.uk/": {
-"at": "2026-12-29T22:06:33Z",
+"at": "2026-12-29T22:21:43Z",
 "file": "151549d0ba48",
 "final": "https://www.pcds.org.uk/",
 "plain": [
@@ -7069,6 +7168,39 @@ false
 ],
 "status": 200
 },
+"https://www.pcds.org.uk/events/dermatology-from-scratch": {
+"at": "2026-12-29T22:21:20Z",
+"file": "4e788b493d92",
+"final": "https://www.pcds.org.uk/events/dermatology-from-scratch",
+"plain": [
+200,
+65952,
+false
+],
+"status": 200
+},
+"https://www.pcds.org.uk/events/dermoscopy": {
+"at": "2026-12-29T22:21:31Z",
+"file": "743222b85368",
+"final": "https://www.pcds.org.uk/events/dermoscopy",
+"plain": [
+200,
+76231,
+false
+],
+"status": 200
+},
+"https://www.pcds.org.uk/events/essential-dermatology": {
+"at": "2026-12-29T22:21:25Z",
+"file": "db6fda2bee14",
+"final": "https://www.pcds.org.uk/events/essential-dermatology",
+"plain": [
+200,
+67928,
+false
+],
+"status": 200
+},
 "https://www.pcds.org.uk/events/external": {
 "at": "2026-12-29T22:14:20Z",
 "file": "5d27633027e5",
@@ -7076,6 +7208,17 @@ false
 "plain": [
 200,
 64255,
+false
+],
+"status": 200
+},
+"https://www.pcds.org.uk/events/general-dermatology": {
+"at": "2026-12-29T22:21:14Z",
+"file": "3094b7a7e138",
+"final": "https://www.pcds.org.uk/events/general-dermatology",
+"plain": [
+200,
+66992,
 false
 ],
 "status": 200
@@ -7090,6 +7233,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.pcds.org.uk/events/surgical": {
+"at": "2026-12-29T22:21:36Z",
+"file": "d1913f8a331e",
+"final": "https://www.pcds.org.uk/events/surgical",
+"plain": [
+200,
+65054,
+false
+],
+"status": 200
+},
+"https://www.pcds.org.uk/join": {
+"at": "2026-12-29T22:21:49Z",
+"file": "69fc63e8c941",
+"final": "https://www.pcds.org.uk/join",
+"plain": [
+404,
+64528,
+false
+],
+"status": 404
 },
 "https://www.pcds.org.uk/robots.txt": {
 "at": "2026-12-29T22:06:45Z",
@@ -7527,7 +7692,7 @@ false
 "status": 404
 },
 "https://www.theacp.org.uk/": {
-"at": "2026-12-29T22:06:33Z",
+"at": "2026-12-29T22:21:14Z",
 "file": "9a686e243a27",
 "final": "https://www.theacp.org.uk/",
 "plain": [
@@ -7571,7 +7736,7 @@ false
 "status": 200
 },
 "https://www.theacp.org.uk/robots.txt": {
-"at": "2026-12-29T22:06:45Z",
+"at": "2026-12-29T22:21:20Z",
 "file": "2e584c9c9d55",
 "final": "https://www.theacp.org.uk/robots.txt",
 "plain": [
