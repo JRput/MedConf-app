@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 35.9,
+  "seconds": 29.8,
   "refused": null,
   "events": [
    {
@@ -43,7 +43,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 24.6
+     "seconds": 25.9
     }
    },
    {
@@ -88,7 +88,7 @@
       "https://meeting.evrsglobal.com/abstracts/",
       "https://meeting.evrsglobal.com/registration/"
      ],
-     "seconds": 10.5
+     "seconds": 10.8
     }
    }
   ],
@@ -105,7 +105,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 15.4,
+  "seconds": 15.9,
   "refused": null,
   "events": [
    {
@@ -113,6 +113,7 @@
     "start_date": "2027-10-28",
     "end_date": "2027-10-30",
     "city": "Halifax",
+    "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
     "specialty": "Medical Education",
@@ -178,7 +179,7 @@
       "https://icre.royalcollege.ca/content/dam/document/events/icre-sample-research-abstract-e.pdf",
       "https://icre.royalcollege.ca/en/registration"
      ],
-     "seconds": 22.7
+     "seconds": 23.6
     }
    }
   ],
