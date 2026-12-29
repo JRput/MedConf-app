@@ -93,7 +93,8 @@ class SocietyReader(BaseExtractor):
     PRICING_READER_ONLY = True
     page: Any = None
     OWN_ABSTRACT_VERDICT = True
-    KNOWN: Optional[re.Pattern] = None            # lines and events this reader leaves out on purpose (self-check)
+    KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
+    KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -116,8 +117,8 @@ class SocietyReader(BaseExtractor):
         out: List[str] = []
         for url, page in ((self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))):
             try:
-                out += self_check.off_the_list(page, url, [s.get("title") or "" for s in shells],
-                                               [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u], today, self.KNOWN)
+                out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells],
+                                               [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u], today, self.KNOWN_EVENTS)
             except Exception as e:  # noqa: BLE001 - a check never costs the scrape
                 logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
         return list(dict.fromkeys(out))

@@ -433,6 +433,9 @@ def test_self_check_finds_an_event_outside_the_list():
             '<a href="/old">Annual Meeting 2025</a><a href="/r">Conference report 2027</a></nav>')
     got = self_check.off_the_list(html, "https://x.org/", ["Spring Meeting 2027"], ["https://x.org/e/1"], date(2026, 12, 29))
     assert got == ["Winter Conference 2027 (https://x.org/college/winter-conference/)"]
+    card = '<a href="/d?id=7">Course Tuesday 9 and Wednesday 10 March 2027 SAFE Paediatrics - Lincoln</a><a href="/c">EPNS Congress 2029: Stockholm</a>'
+    assert self_check.off_the_list(card, "https://x.org/", ["SAFE Paediatrics - Lincoln 2027", "18th EPNS Congress 2029"], [], date(2026, 12, 29)) == []
+    assert len(self_check.off_the_list(card, "https://x.org/", ["SAFE Paediatrics - Truro 2027"], [], date(2026, 12, 29))) == 2      # Lincoln is not Truro
 
 
 def test_self_check_flags_are_saved_and_clear_themselves(monkeypatch):

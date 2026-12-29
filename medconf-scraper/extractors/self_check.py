@@ -31,6 +31,8 @@ _PLACE_RE = re.compile(r"(?i)^(?:venue|location|where|address)\s*[:\-\u2013]\s*(
 _ABSTRACT_RE = re.compile(r"(?i)\b(?:abstracts?|posters?|e-?posters?)\b")
 _CLOSES_RE = re.compile(r"(?i)\b(?:deadline|clos\w+|submi\w+|by|until|before|due)\b")
 _DATED_RE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b")
+_DAY_WORDS = set("monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october "
+                 "november december login available with from book more read".split())
 _EVENT_RE = re.compile(r"(?i)\b(?:conference|congress|annual (?:scientific )?meeting|symposium|spring meeting|autumn meeting|winter meeting|masterclass|study day|course)\b")
 _NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|proceedings|minutes)\b")
 
@@ -78,7 +80,7 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
         if ln:
             add("full", ln)
     if out.get("cpd_points") in (None, "", 0):
-        ln = next((x for x in mine if _CPD_RE.search(x)), "")
+        ln = next((x for x in mine if _CPD_RE.search(x) and not re.search(r"(?i)\b(?:per|each|a) day\b", x)), "")      # a daily rate is not the total
         if ln:
             add("cpd", ln)
     if not out.get("venue_name") and out.get("event_format") != "online":
@@ -93,11 +95,15 @@ def abstract_line(own: str) -> str:
     return next((x[:240] for x in body(own) if _ABSTRACT_RE.search(x) and _CLOSES_RE.search(x) and _DATED_RE.search(x)), "")
 
 
+def _title_words(text: str) -> set:
+    return set(re.findall(r"[a-z]{4,}|20\d\d", text.lower())) - _DAY_WORDS
+
+
 def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today: date,
                  known: Optional[re.Pattern] = None) -> List[str]:
     """Links of a page (menus included) that name an event of this year or later and are not among the events read."""
     have = {u.split("#")[0].rstrip("/").lower() for u in urls}
-    words = [set(re.findall(r"[a-z]{4,}|20\d\d", t.lower())) for t in titles]
+    words = [_title_words(t) for t in titles]
     out: Dict[str, str] = {}
     for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", html or "")):
         text, url = plain(m[2]), urljoin(base, m[1].strip()).split("#")[0]
@@ -106,8 +112,8 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
             continue
         if url.rstrip("/").lower() in have or (known and known.search(text)):
             continue
-        mine = set(re.findall(r"[a-z]{4,}|20\d\d", text.lower()))
-        if any(len(mine & w) >= max(2, 0.6 * len(mine)) for w in words):
+        mine = _title_words(text)
+        if any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in words):          # a card's link holds more than the title
             continue
         out.setdefault(text.lower(), f"{text} ({url})")
     return list(out.values())

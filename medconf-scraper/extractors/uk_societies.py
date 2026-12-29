@@ -234,6 +234,7 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
     already read from the partner's own site: the SAFE course in Limerick (CAI) and "Less Than Full-Time Matters" (RCoA)."""
     FORBIDDEN_HOSTS = ("gasfest.org",)                    # the festival's own site: its robots.txt turns AI crawlers away; linked, never read
     PARTNER_LISTS = re.compile(r"(?i)^SAFE .*Limerick|^(?:Webinar: )?Less Than Full-Time")
+    KNOWN_EVENTS = re.compile(r"(?i)\bassessment\b|\brecordings?\b|SAFE .*Limerick|Less Than Full-Time")
     SOCIETY, SPECIALTY, ORGANISER = "AoA", "Anaesthetics", "Association of Anaesthetists"
     LISTING_URL = "https://anaesthetists.org/CPD-and-events/Book-an-event"
     EVENT_URL = "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/"
