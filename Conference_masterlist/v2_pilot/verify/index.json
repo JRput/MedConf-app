@@ -1421,7 +1421,7 @@ false
 "status": 200
 },
 "https://bsci.org.uk/": {
-"at": "2026-12-29T22:35:17Z",
+"at": "2026-12-29T22:53:02Z",
 "file": "2cf0cedbe430",
 "final": "https://bsci.org.uk/",
 "plain": [
@@ -1562,6 +1562,16 @@ false
 false
 ],
 "status": 404
+},
+"https://bsci.org.uk/wp-content/uploads/2026/07/BSCI-2027-summary-programme-pages-2-3.pdf": {
+"file": "1855fbd4bf63",
+"plain": [
+200,
+3308,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bsci.org.uk/wp-content/uploads/2026/07/BSCI-2027-summary-programme-pages-2-3.pdf\", waiting "
 },
 "https://cardiacctacademy.com/": {
 "at": "2026-12-29T22:46:28Z",
@@ -2028,6 +2038,16 @@ false
 ],
 "status": 200
 },
+"https://dentist.ie/app/uploads/2026/12/IDA_AnnualConference2027Programme_Version1_web-1.pdf": {
+"file": "73d595b06236",
+"plain": [
+200,
+50311,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://dentist.ie/app/uploads/2026/12/IDA_AnnualConference2027Programme_Version1_web-1.pdf\", waiti"
+},
 "https://dentist.ie/book-cpd/": {
 "at": "2026-12-29T22:46:30Z",
 "file": "38bab0479e2c",
@@ -2079,6 +2099,28 @@ false
 "plain": [
 200,
 78989,
+false
+],
+"status": 200
+},
+"https://dentist.ie/ida-annual-conference-2027/": {
+"at": "2026-12-29T22:52:53Z",
+"file": "96e61b9698cd",
+"final": "https://dentist.ie/ida-annual-conference-2027/",
+"plain": [
+200,
+98223,
+false
+],
+"status": 200
+},
+"https://dentist.ie/news/": {
+"at": "2026-12-29T22:53:03Z",
+"file": "921f41817c6c",
+"final": "https://dentist.ie/news/",
+"plain": [
+200,
+91100,
 false
 ],
 "status": 200
@@ -2770,6 +2812,17 @@ false
 ],
 "status": 200
 },
+"https://ilaebritish.org.uk/webinars/": {
+"at": "2026-12-29T22:52:52Z",
+"file": "b4b1ef571841",
+"final": "https://ilaebritish.org.uk/webinars/",
+"plain": [
+200,
+70375,
+false
+],
+"status": 200
+},
 "https://imsh2027.org/": {
 "at": "2026-12-29T21:45:19Z",
 "file": "e1cc12ddf021",
@@ -3078,6 +3131,17 @@ false
 ],
 "status": 200
 },
+"https://irishdermatologists.ie/news-events-2/": {
+"at": "2026-12-29T22:52:52Z",
+"file": "00c7a6b0c0ef",
+"final": "https://irishdermatologists.ie/news-events-2/",
+"plain": [
+200,
+142197,
+false
+],
+"status": 200
+},
 "https://irishdermatologists.ie/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "bb40e06eb681",
@@ -3129,6 +3193,17 @@ false
 "plain": [
 200,
 234491,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/all-events/": {
+"at": "2026-12-29T22:53:01Z",
+"file": "d49db2cb6f9b",
+"final": "https://irishpsychiatry.ie/courses-events/",
+"plain": [
+200,
+166388,
 false
 ],
 "status": 200
@@ -3305,6 +3380,17 @@ false
 "plain": [
 200,
 181140,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/faculty-of-social-rehabilitation-psychiatry-5-2/": {
+"at": "2026-12-29T22:52:53Z",
+"file": "05e5d2c82456",
+"final": "https://irishpsychiatry.ie/event/faculty-of-social-rehabilitation-psychiatry-5-2/",
+"plain": [
+200,
+178257,
 false
 ],
 "status": 200
@@ -6473,6 +6559,17 @@ false
 ],
 "status": 200
 },
+"https://www.baps.org.uk/trainees/events/": {
+"at": "2026-12-29T22:52:51Z",
+"file": "e0706c8d0f3f",
+"final": "https://www.baps.org.uk/trainees/events/",
+"plain": [
+200,
+67802,
+false
+],
+"status": 200
+},
 "https://www.bashh.org/": {
 "at": "2026-12-29T22:06:34Z",
 "file": "a3b37240feed",
@@ -7030,6 +7127,17 @@ false
 "plain": [
 200,
 50630,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/eventcat/events-2026/": {
+"at": "2026-12-29T22:52:55Z",
+"file": "17eb18f433cf",
+"final": "https://www.bgcs.org.uk/eventcat/events-2026/",
+"plain": [
+200,
+60050,
 false
 ],
 "status": 200
@@ -7663,6 +7771,17 @@ false
 "plain": [
 200,
 90174,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/calendar-of-events/calendar-2026/": {
+"at": "2026-12-29T22:52:52Z",
+"file": "0088448f7547",
+"final": "https://www.bsaci.org/education-and-events/calendar-of-events/calendar-2026/",
+"plain": [
+200,
+100921,
 false
 ],
 "status": 200
@@ -8826,7 +8945,7 @@ false
 "status": 200
 },
 "https://www.eventbrite.co.uk/e/2006123296784": {
-"at": "2026-12-29T22:46:49Z",
+"at": "2026-12-29T22:52:52Z",
 "file": "2a0c62972a54",
 "final": "https://www.eventbrite.co.uk/e/developing-and-deploying-ai-into-clinical-pathways-successes-and-failures-tickets-2006123296784",
 "plain": [
@@ -10621,6 +10740,28 @@ false
 "plain": [
 200,
 655,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/ukiscrs-yop": {
+"at": "2026-12-29T22:52:52Z",
+"file": "87b0828e6712",
+"final": "https://www.ukiscrs.org.uk/ukiscrs-yop",
+"plain": [
+200,
+1396625,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/ukisop": {
+"at": "2026-12-29T22:52:59Z",
+"file": "22541c9c856d",
+"final": "https://www.ukiscrs.org.uk/ukisop",
+"plain": [
+200,
+1503853,
 false
 ],
 "status": 200
