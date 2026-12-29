@@ -55,9 +55,25 @@ false
 "status": 200
 },
 "https://acoem.org/": {
-"at": "2026-12-29T19:56:44Z",
+"at": "2026-12-29T20:58:04Z",
 "file": "154973b533e8",
 "final": "https://acoem.org/",
+"plain": [
+200,
+46135,
+false
+],
+"status": 200
+},
+"https://acoem.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "794191420932",
+"final": "https://acoem.org/robots.txt",
+"plain": [
+200,
+116,
+false
+],
 "status": 200
 },
 "https://actrims.org/privacy-policy": {
@@ -65,9 +81,25 @@ false
 "why": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://actrims.org/privacy-policy\nCall log:\n  - navigating to \"https://actrims.org/privacy-policy\", waiting unt"
 },
 "https://annualmeeting.eurotransplant.org/": {
-"at": "2026-12-29T19:56:42Z",
+"at": "2026-12-29T20:58:05Z",
 "file": "44559db750ea",
 "final": "https://annualmeeting.eurotransplant.org/",
+"plain": [
+200,
+234317,
+false
+],
+"status": 200
+},
+"https://annualmeeting.eurotransplant.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "7f6d8264c7e9",
+"final": "https://annualmeeting.eurotransplant.org/robots.txt",
+"plain": [
+200,
+94,
+false
+],
 "status": 200
 },
 "https://anzsped.org/": {
@@ -306,9 +338,36 @@ false
 "status": 200
 },
 "https://asvs2027.pages.dev/": {
-"at": "2026-12-29T19:56:41Z",
+"at": "2026-12-29T20:58:09Z",
 "file": "77451d5ca51c",
 "final": "https://asvs2027.pages.dev/",
+"plain": [
+200,
+34055,
+false
+],
+"status": 200
+},
+"https://asvs2027.pages.dev/about/": {
+"at": "2026-12-29T20:58:03Z",
+"file": "0ec357074013",
+"final": "https://asvs2027.pages.dev/about/",
+"plain": [
+200,
+26133,
+false
+],
+"status": 200
+},
+"https://asvs2027.pages.dev/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "2ab3a7466eaa",
+"final": "https://asvs2027.pages.dev/robots.txt",
+"plain": [
+200,
+66,
+false
+],
 "status": 200
 },
 "https://cfas.ca/": {
@@ -698,15 +757,25 @@ false
 "status": 200
 },
 "https://iapdworld.org/": {
-"at": "2026-12-29T20:03:58Z",
+"at": "2026-12-29T20:58:06Z",
 "file": "a104c470c4f5",
 "final": "https://iapdworld.org/",
+"plain": [
+200,
+212249,
+false
+],
 "status": 200
 },
 "https://iapdworld.org/robots.txt": {
-"at": "2026-12-29T20:04:03Z",
+"at": "2026-12-29T20:57:59Z",
 "file": "114a64025506",
 "final": "https://iapdworld.org/robots.txt",
+"plain": [
+200,
+114,
+false
+],
 "status": 200
 },
 "https://icre.royalcollege.ca/": {
@@ -816,15 +885,36 @@ false
 "status": 404
 },
 "https://isshp.org/": {
-"at": "2026-12-29T20:11:41Z",
+"at": "2026-12-29T20:58:09Z",
 "file": "7b08085f5acb",
 "final": "https://isshp.org/",
+"plain": [
+200,
+1945350,
+false
+],
 "status": 200
 },
 "https://isshp.org/robots.txt": {
-"at": "2026-12-29T20:11:47Z",
+"at": "2026-12-29T20:57:59Z",
 "file": "992301751479",
 "final": "https://isshp.org/robots.txt",
+"plain": [
+200,
+312,
+false
+],
+"status": 200
+},
+"https://knee-society.com": {
+"at": "2026-12-29T20:58:08Z",
+"file": "376ad77ef08f",
+"final": "https://knee-society.com/",
+"plain": [
+200,
+127042,
+false
+],
 "status": 200
 },
 "https://knee-society.com/": {
@@ -837,6 +927,17 @@ false
 "at": "2026-12-29T19:56:49Z",
 "file": "0c635638b256",
 "final": "https://knee-society.com/meetings/",
+"status": 200
+},
+"https://knee-society.com/robots.txt": {
+"at": "2026-12-29T20:57:59Z",
+"file": "7af9749e7600",
+"final": "https://knee-society.com/robots.txt",
+"plain": [
+200,
+117,
+false
+],
 "status": 200
 },
 "https://meeting.evrsglobal.com/": {
@@ -902,9 +1003,25 @@ false
 "status": 200
 },
 "https://memberportal.eapm.eu.com/events": {
-"at": "2026-12-29T19:56:43Z",
+"at": "2026-12-29T20:58:10Z",
 "file": "b378d6598171",
 "final": "https://memberportal.eapm.eu.com/events",
+"plain": [
+200,
+184489,
+false
+],
+"status": 200
+},
+"https://memberportal.eapm.eu.com/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "2a0d1b45c6d5",
+"final": "https://memberportal.eapm.eu.com/robots.txt",
+"plain": [
+200,
+707,
+false
+],
 "status": 200
 },
 "https://queensquareskullbasemasterclass.com/": {
@@ -1030,27 +1147,53 @@ false
 "status": 200
 },
 "https://suonet.org/": {
-"at": "2026-12-29T20:11:38Z",
+"at": "2026-12-29T20:58:11Z",
 "file": "d5399161779c",
 "final": "https://suonet.org/",
-"status": 200
+"plain": [
+404,
+6690,
+false
+],
+"status": 404
 },
 "https://suonet.org/robots.txt": {
-"at": "2026-12-29T20:11:48Z",
+"at": "2026-12-29T20:58:02Z",
 "file": "c918afa74e47",
 "final": "https://suonet.org/robots.txt",
-"status": 200
+"plain": [
+404,
+6710,
+false
+],
+"status": 404
 },
 "https://ugsa.com.au/": {
-"at": "2026-12-29T19:56:57Z",
+"at": "2026-12-29T20:58:09Z",
 "file": "06962a60b913",
 "final": "https://ugsa.com.au/",
+"plain": [
+200,
+285651,
+false
+],
 "status": 200
 },
 "https://ugsa.com.au/event/2027_asm/": {
 "at": "2026-12-29T19:56:49Z",
 "file": "e5896cd10fdc",
 "final": "https://ugsa.com.au/event/2027_asm/",
+"status": 200
+},
+"https://ugsa.com.au/robots.txt": {
+"at": "2026-12-29T20:58:00Z",
+"file": "d2df98679cae",
+"final": "https://ugsa.com.au/robots.txt",
+"plain": [
+200,
+247,
+false
+],
 "status": 200
 },
 "https://webcir.org/": {
@@ -1123,10 +1266,32 @@ false
 "final": "https://wfpsychotherapy.org/",
 "status": 200
 },
+"https://wfpsychotherapy.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "146f52a5478d",
+"final": "https://wfpsychotherapy.org/robots.txt",
+"plain": [
+200,
+135,
+false
+],
+"status": 200
+},
 "https://wfpsychotherapy.org/upcoming-regional-conferences/": {
 "at": "2026-12-29T19:56:44Z",
 "file": "40b3100712d8",
 "final": "https://wfpsychotherapy.org/upcoming-regional-conferences/",
+"status": 200
+},
+"https://wfpsychotherapy.org/world-congress-of-psychotherapy/": {
+"at": "2026-12-29T20:58:09Z",
+"file": "d81f9032693e",
+"final": "https://wfpsychotherapy.org/world-congress-of-psychotherapy/",
+"plain": [
+200,
+163516,
+false
+],
 "status": 200
 },
 "https://willorganise-2027-anzsped-fellows-school.eventsairsite.com/": {
@@ -1174,9 +1339,25 @@ false
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-anzsped2027.ev"
 },
 "https://www.acr.org/": {
-"at": "2026-12-29T19:56:42Z",
+"at": "2026-12-29T20:58:04Z",
 "file": "c6ff3edb2450",
 "final": "https://www.acr.org/",
+"plain": [
+200,
+373137,
+false
+],
+"status": 200
+},
+"https://www.acr.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "6b783b234442",
+"final": "https://www.acr.org/robots.txt",
+"plain": [
+200,
+879,
+false
+],
 "status": 200
 },
 "https://www.anaesthesia.ie/": {
@@ -1234,6 +1415,17 @@ false
 ],
 "status": 403
 },
+"https://www.apapari.org/html/": {
+"at": "2026-12-29T20:58:04Z",
+"file": "abd87ee9faca",
+"final": "https://www.apapari.org/html/",
+"plain": [
+200,
+104211,
+false
+],
+"status": 403
+},
 "https://www.apapari.org/html/?pmode=BBBS0043400001&smode=view&seq=1305": {
 "at": "2026-12-29T19:56:40Z",
 "file": "01e2e3a4d8b7",
@@ -1245,6 +1437,17 @@ false
 ],
 "status": 403
 },
+"https://www.apapari.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "ec4c982d90b9",
+"final": "https://www.apapari.org/robots.txt",
+"plain": [
+200,
+26,
+false
+],
+"status": 403
+},
 "https://www.asge.org/": {
 "at": "2026-12-29T19:56:55Z",
 "file": "6b3e0d691c87",
@@ -1252,21 +1455,47 @@ false
 "status": 200
 },
 "https://www.asge.org/home/education-meetings/education": {
-"at": "2026-12-29T20:11:38Z",
+"at": "2026-12-29T20:58:06Z",
 "file": "a43c49591ba8",
 "final": "https://www.asge.org/home/education-meetings/education#lightbox1",
+"plain": [
+200,
+149866,
+false
+],
 "status": 200
 },
 "https://www.asge.org/robots.txt": {
-"at": "2026-12-29T20:11:42Z",
+"at": "2026-12-29T20:57:58Z",
 "file": "0f603f4cab38",
 "final": "https://www.asge.org/robots.txt",
+"plain": [
+200,
+52,
+false
+],
 "status": 200
 },
 "https://www.assh.org/": {
-"at": "2026-12-29T19:56:43Z",
+"at": "2026-12-29T20:58:07Z",
 "file": "8231121d1ac2",
 "final": "https://www.assh.org/",
+"plain": [
+200,
+4813,
+false
+],
+"status": 200
+},
+"https://www.assh.org/robots.txt": {
+"at": "2026-12-29T20:57:58Z",
+"file": "974690a7345d",
+"final": "https://www.assh.org/robots.txt",
+"plain": [
+200,
+308,
+false
+],
 "status": 200
 },
 "https://www.cast2027.com": {
@@ -1294,15 +1523,25 @@ false
 "status": 200
 },
 "https://www.eama.eu/en/course-overview": {
-"at": "2026-12-29T20:04:02Z",
+"at": "2026-12-29T20:58:07Z",
 "file": "aa083ab78f86",
 "final": "https://www.eama.eu/en/course-overview",
+"plain": [
+200,
+64253,
+false
+],
 "status": 200
 },
 "https://www.eama.eu/robots.txt": {
-"at": "2026-12-29T20:03:56Z",
+"at": "2026-12-29T20:57:59Z",
 "file": "31b4ef37c326",
 "final": "https://www.eama.eu/robots.txt",
+"plain": [
+200,
+903,
+false
+],
 "status": 200
 },
 "https://www.ebmt.org/annual-meeting": {
@@ -1486,9 +1725,25 @@ false
 "status": 200
 },
 "https://www.esnr.org/": {
-"at": "2026-12-29T19:56:44Z",
+"at": "2026-12-29T20:58:05Z",
 "file": "1aa8f0adbfc0",
 "final": "https://www.esnr.org/",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
+"https://www.esnr.org/robots.txt": {
+"at": "2026-12-29T20:57:59Z",
+"file": "f84db5544d80",
+"final": "https://www.esnr.org/",
+"plain": [
+200,
+200507,
+false
+],
 "status": 200
 },
 "https://www.eugaoffice.org/": {
@@ -1840,15 +2095,25 @@ false
 "status": 200
 },
 "https://www.nccn.org/": {
-"at": "2026-12-29T19:56:44Z",
+"at": "2026-12-29T20:58:05Z",
 "file": "774caf616128",
 "final": "https://www.nccn.org/",
+"plain": [
+200,
+141604,
+false
+],
 "status": 200
 },
 "https://www.nccn.org/robots.txt": {
-"at": "2026-12-29T20:00:06Z",
+"at": "2026-12-29T20:57:58Z",
 "file": "22a3c4a759fe",
 "final": "https://www.nccn.org/robots.txt",
+"plain": [
+200,
+28618,
+false
+],
 "status": 200
 },
 "https://www.suonet.org/meetings/default.aspx": {
@@ -1864,9 +2129,25 @@ false
 "status": 200
 },
 "https://www.uenps.eu/events/": {
-"at": "2026-12-29T19:56:51Z",
+"at": "2026-12-29T20:58:07Z",
 "file": "e67ff5e1a588",
 "final": "https://www.uenps.eu/events/",
+"plain": [
+200,
+41660,
+false
+],
+"status": 200
+},
+"https://www.uenps.eu/robots.txt": {
+"at": "2026-12-29T20:57:59Z",
+"file": "39fa717191ea",
+"final": "https://www.uenps.eu/robots.txt",
+"plain": [
+200,
+92,
+false
+],
 "status": 200
 },
 "https://www2.isicem.org/1/scheduleSpeakOnlineModal.asp?EventID=1079190702": {
