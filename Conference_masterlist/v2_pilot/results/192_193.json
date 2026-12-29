@@ -4,12 +4,12 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 1,
-   "conferences_inserted": 1,
+   "conferences_found": 2,
+   "conferences_inserted": 2,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 14.4,
+  "seconds": 22.0,
   "refused": null,
   "events": [
    {
@@ -61,6 +61,38 @@
      ],
      "seconds": 5.3
     }
+   },
+   {
+    "conference_name": "FMF Lecture Series: Hypertensive disorders of pregnancy",
+    "start_date": "2027-01-15",
+    "end_date": "2027-01-15",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "The Fetal Medicine Foundation",
+    "source_url": "http://fetalmedicine.org/website/#fmf-lecture-series-hypertensive-disorders-of-pregnancy-2027",
+    "booking_url": "http://fetalmedicine.org/website/#fmf-lecture-series-hypertensive-disorders-of-pregnancy-2027",
+    "organiser_url": "https://us02web.zoom.us/webinar/register/WN_M6jsf6j0RdK_6FjncEGodA",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "http://fetalmedicine.org/website/"
+     ],
+     "seconds": 4.9
+    }
    }
   ],
   "removed_or_refused": [],
@@ -71,14 +103,50 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 1,
-   "conferences_inserted": 1,
+   "conferences_found": 2,
+   "conferences_inserted": 2,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.8,
+  "seconds": 13.0,
   "refused": null,
   "events": [
+   {
+    "conference_name": "APSA Annual Meeting 2028",
+    "start_date": "2028-05-04",
+    "end_date": "2028-05-07",
+    "venue_name": "Grand Hyatt Washington",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Surgery",
+    "organiser_name": "American Pediatric Surgical Association",
+    "source_url": "https://apsapedsurg.org/continuing-education/events/annual-meeting/#2028",
+    "booking_url": "https://apsapedsurg.org/continuing-education/events/annual-meeting/#2028",
+    "organiser_url": "https://apsapedsurg.org/continuing-education/events/future-meetings/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
+      "https://apsapedsurg.org/continuing-education/events/annual-meeting/schedule/"
+     ],
+     "seconds": 11.9
+    }
+   },
    {
     "conference_name": "APSA Annual Meeting 2027",
     "start_date": "2027-05-12",
@@ -186,11 +254,10 @@
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/%7B%7B%20data.permalink",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/%7B%7B%20data.posts_url",
       "https://apsapedsurg.org/wp-content/uploads/2026/08/01-APSA-Abstract-Submission-Guide_2027.pdf",
-      "https://apsapedsurg.org/registration/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/%7B%7B%20data.permalink"
      ],
-     "seconds": 21.9
+     "seconds": 16.3
     }
    }
   ],
