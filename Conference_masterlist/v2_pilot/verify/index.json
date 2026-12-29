@@ -293,6 +293,28 @@ false
 ],
 "status": 200
 },
+"https://aanp.memberclicks.net/2027aanpannualmeeting": {
+"at": "2026-12-29T23:30:26Z",
+"file": "a32acecb3d94",
+"final": "https://aanp.memberclicks.net/2027aanpannualmeeting#/",
+"plain": [
+200,
+31412,
+false
+],
+"status": 200
+},
+"https://aanp.memberclicks.net/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "cd1ece4fe417",
+"final": "https://aanp.memberclicks.net/robots.txt",
+"plain": [
+200,
+775,
+false
+],
+"status": 200
+},
 "https://aasm.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "66a6de6ee21e",
@@ -311,6 +333,28 @@ false
 "plain": [
 403,
 548,
+false
+],
+"status": 200
+},
+"https://aclp.societyconference.com/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "0e9802869822",
+"final": "https://aclp.societyconference.com/robots.txt",
+"plain": [
+404,
+196,
+false
+],
+"status": 404
+},
+"https://aclp.societyconference.com/v2/": {
+"at": "2026-12-29T23:30:17Z",
+"file": "2f8b124ee09d",
+"final": "https://aclp.societyconference.com/v2/",
+"plain": [
+200,
+2082,
 false
 ],
 "status": 200
@@ -850,7 +894,7 @@ false
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/": {
-"at": "2026-12-29T20:35:27Z",
+"at": "2026-12-29T23:30:30Z",
 "file": "beeb476a0756",
 "final": "https://apsapedsurg.org/continuing-education/events/future-meetings/",
 "plain": [
@@ -861,7 +905,7 @@ false
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/annual-meeting/": {
-"at": "2026-12-29T20:35:11Z",
+"at": "2026-12-29T23:30:25Z",
 "file": "1c8a6d8cf200",
 "final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
 "plain": [
@@ -911,15 +955,25 @@ false
 "status": 200
 },
 "https://apsapedsurg.org/robots.txt": {
-"at": "2026-12-29T20:03:55Z",
+"at": "2026-12-29T23:30:11Z",
 "file": "b709ef00b354",
 "final": "https://apsapedsurg.org/robots.txt",
+"plain": [
+200,
+24,
+false
+],
 "status": 200
 },
 "https://apsapedsurg.org/terms/": {
-"at": "2026-12-29T20:06:33Z",
+"at": "2026-12-29T23:30:17Z",
 "file": "28f711e23b65",
 "final": "https://apsapedsurg.org/terms/",
+"plain": [
+200,
+228755,
+false
+],
 "status": 200
 },
 "https://archive.fetalmedicine.org/": {
@@ -2032,6 +2086,28 @@ false
 ],
 "status": 200
 },
+"https://cis.clinimmsoc.org/education/meetings/am27": {
+"at": "2026-12-29T23:30:20Z",
+"file": "b813e7c83a14",
+"final": "https://cis.clinimmsoc.org/education/meetings/am27",
+"plain": [
+200,
+10836,
+false
+],
+"status": 200
+},
+"https://cis.clinimmsoc.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "5702d44ae86f",
+"final": "https://cis.clinimmsoc.org/robots.txt",
+"plain": [
+200,
+149,
+false
+],
+"status": 200
+},
 "https://clinimmsoc.org/": {
 "at": "2026-12-29T23:27:47Z",
 "file": "9a6d6691b2e7",
@@ -2043,6 +2119,17 @@ false
 ],
 "status": 200
 },
+"https://clinimmsoc.org/CIS/Legal_Notices.htm": {
+"at": "2026-12-29T23:30:20Z",
+"file": "052daef9dc6b",
+"final": "https://clinimmsoc.org/CIS/Legal_Notices.htm",
+"plain": [
+200,
+44945,
+false
+],
+"status": 200
+},
 "https://clinimmsoc.org/CIS/Meetings.htm": {
 "at": "2026-12-29T23:27:39Z",
 "file": "b40d35ce1cda",
@@ -2050,6 +2137,17 @@ false
 "plain": [
 200,
 24145,
+false
+],
+"status": 200
+},
+"https://clinimmsoc.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "af60069fc951",
+"final": "https://clinimmsoc.org/robots.txt",
+"plain": [
+200,
+74,
 false
 ],
 "status": 200
@@ -2072,6 +2170,17 @@ false
 "plain": [
 200,
 184915,
+false
+],
+"status": 200
+},
+"https://clpsychiatry.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "c99bc67fbad2",
+"final": "https://clpsychiatry.org/robots.txt",
+"plain": [
+200,
+256,
 false
 ],
 "status": 200
@@ -4486,6 +4595,50 @@ false
 ],
 "status": 200
 },
+"https://icoms.joynconference.com/conference/abstracts": {
+"at": "2026-12-29T23:30:29Z",
+"file": "ac3a6e249085",
+"final": "https://icoms.joynconference.com/conference/abstracts",
+"plain": [
+200,
+91089,
+false
+],
+"status": 200
+},
+"https://icoms.joynconference.com/conference/home": {
+"at": "2026-12-29T23:30:17Z",
+"file": "19418cc583e7",
+"final": "https://icoms.joynconference.com/conference/home",
+"plain": [
+200,
+87087,
+false
+],
+"status": 200
+},
+"https://icoms.joynconference.com/conference/registration": {
+"at": "2026-12-29T23:30:24Z",
+"file": "b8748760c0bb",
+"final": "https://icoms.joynconference.com/conference/registration",
+"plain": [
+200,
+132688,
+false
+],
+"status": 200
+},
+"https://icoms.joynconference.com/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "5b63b8f59ed1",
+"final": "https://icoms.joynconference.com/robots.txt",
+"plain": [
+404,
+236,
+false
+],
+"status": 404
+},
 "https://icoph.org/": {
 "at": "2026-12-29T23:27:45Z",
 "file": "a003c9d9e96c",
@@ -4497,6 +4650,28 @@ false
 ],
 "status": 200
 },
+"https://icoph.org/about-the-ico/ico-terms-of-use/": {
+"at": "2026-12-29T23:30:17Z",
+"file": "34daca1bdf00",
+"final": "https://icoph.org/about-the-ico/ico-terms-of-use/",
+"plain": [
+200,
+273710,
+false
+],
+"status": 200
+},
+"https://icoph.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "05ceff4dd80e",
+"final": "https://icoph.org/robots.txt",
+"plain": [
+200,
+191,
+false
+],
+"status": 200
+},
 "https://icoph.org/world-ophthalmology-congress/": {
 "at": "2026-12-29T23:27:37Z",
 "file": "39d6da7357ed",
@@ -4504,6 +4679,17 @@ false
 "plain": [
 200,
 256318,
+false
+],
+"status": 200
+},
+"https://icoph.org/world-ophthalmology-congress/future-congresses/": {
+"at": "2026-12-29T23:30:23Z",
+"file": "d5670fdf690b",
+"final": "https://icoph.org/world-ophthalmology-congress/future-congresses/",
+"plain": [
+200,
+260795,
 false
 ],
 "status": 200
@@ -4643,6 +4829,28 @@ false
 "plain": [
 200,
 730248,
+false
+],
+"status": 200
+},
+"https://ifsshvenice2027.com/": {
+"at": "2026-12-29T23:30:20Z",
+"file": "d53422640cd1",
+"final": "https://ifsshvenice2027.com/",
+"plain": [
+200,
+7177,
+false
+],
+"status": 200
+},
+"https://ifsshvenice2027.com/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "85a611bf0099",
+"final": "https://ifsshvenice2027.com/robots.txt",
+"plain": [
+200,
+7139,
 false
 ],
 "status": 200
@@ -5523,6 +5731,50 @@ false
 "plain": [
 200,
 246528,
+false
+],
+"status": 200
+},
+"https://iusti.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "9ed3e0e2af15",
+"final": "https://iusti.org/robots.txt",
+"plain": [
+200,
+113,
+false
+],
+"status": 200
+},
+"https://iusti.org/terms-conditions": {
+"at": "2026-12-29T23:30:20Z",
+"file": "3fcbca014a45",
+"final": "https://iusti.org/terms-conditions/",
+"plain": [
+200,
+212483,
+false
+],
+"status": 200
+},
+"https://iustisa2028.co.za/": {
+"at": "2026-12-29T23:30:22Z",
+"file": "b09131d5cce6",
+"final": "https://iustisa2028.co.za/",
+"plain": [
+200,
+12077,
+false
+],
+"status": 200
+},
+"https://iustisa2028.co.za/robots.txt": {
+"at": "2026-12-29T23:30:13Z",
+"file": "4ec261989103",
+"final": "https://iustisa2028.co.za/robots.txt",
+"plain": [
+200,
+11998,
 false
 ],
 "status": 200
@@ -6485,6 +6737,28 @@ false
 ],
 "status": 200
 },
+"https://stihiv2027.org/": {
+"at": "2026-12-29T23:30:21Z",
+"file": "ff99ec4e0701",
+"final": "https://stihiv2027.org/",
+"plain": [
+200,
+64277,
+false
+],
+"status": 200
+},
+"https://stihiv2027.org/robots.txt": {
+"at": "2026-12-29T23:30:12Z",
+"file": "16fcfcc5b29b",
+"final": "https://stihiv2027.org/robots.txt",
+"plain": [
+200,
+129,
+false
+],
+"status": 200
+},
 "https://succinct.wufoo.com/forms/r14fa1kf1mk8l7f/": {
 "status": "robots_disallowed"
 },
@@ -7026,6 +7300,39 @@ false
 ],
 "status": 200
 },
+"https://www.aacap.org/AACAP/Terms_of_Use.aspx": {
+"at": "2026-12-29T23:30:20Z",
+"file": "099ead75c02d",
+"final": "https://www.aacap.org/404.aspx?aspxerrorpath=%2fAACAP%2fTerms_of_Use.aspx&aspxerrorhost=https%3a%2f%2fwww.aacap.org&aspxerroropid=5ef491f6a24f88dee9c2f717d5f67c3f",
+"plain": [
+404,
+53663,
+false
+],
+"status": 404
+},
+"https://www.aacap.org/Psychopharm-2027": {
+"at": "2026-12-29T23:30:28Z",
+"file": "c60adcecacc3",
+"final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi",
+"plain": [
+200,
+16636,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "0bae938a9a9b",
+"final": "https://www.aacap.org/robots.txt",
+"plain": [
+200,
+900,
+false
+],
+"status": 200
+},
 "https://www.aacpdm.org/": {
 "at": "2026-12-29T23:27:46Z",
 "file": "f940a31166b4",
@@ -7033,6 +7340,17 @@ false
 "plain": [
 200,
 42152,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/disclaimer": {
+"at": "2026-12-29T23:30:21Z",
+"file": "40f85d050eb1",
+"final": "https://www.aacpdm.org/disclaimer",
+"plain": [
+200,
+36489,
 false
 ],
 "status": 200
@@ -7047,6 +7365,83 @@ false
 false
 ],
 "status": 200
+},
+"https://www.aacpdm.org/events/2027/abstract-submission": {
+"at": "2026-12-29T23:30:39Z",
+"file": "8e0c4995eba8",
+"final": "https://www.aacpdm.org/events/2027/abstract-submission",
+"plain": [
+200,
+22185,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/events/2027/home": {
+"at": "2026-12-29T23:30:28Z",
+"file": "d46cdc4cc259",
+"final": "https://www.aacpdm.org/events/2027",
+"plain": [
+200,
+9565,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/events/2027/hotel-travel": {
+"at": "2026-12-29T23:30:45Z",
+"file": "ac90e8cb348d",
+"final": "https://www.aacpdm.org/events/2027/hotel-travel",
+"plain": [
+200,
+8838,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/events/2027/registration": {
+"at": "2026-12-29T23:30:33Z",
+"file": "e895b9e52330",
+"final": "https://www.aacpdm.org/events/2027/registration",
+"plain": [
+200,
+12387,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/events/upcoming-events": {
+"at": "2026-12-29T23:30:50Z",
+"file": "b67bbbf3799f",
+"final": "https://www.aacpdm.org/events/upcoming-events",
+"plain": [
+200,
+37339,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/professional-opportunities/ecourses/2027-complex-care-ecourse": {
+"at": "2026-12-29T23:30:56Z",
+"file": "d908f44a425d",
+"final": "https://www.aacpdm.org/professional-opportunities/ecourses/2027-complex-care-ecourse",
+"plain": [
+200,
+51346,
+false
+],
+"status": 200
+},
+"https://www.aacpdm.org/robots.txt": {
+"at": "2026-12-29T23:30:12Z",
+"file": "76f23ece2015",
+"final": "https://www.aacpdm.org/robots.txt",
+"plain": [
+404,
+36031,
+false
+],
+"status": 404
 },
 "https://www.aahpm.org/robots.txt": {
 "at": "2026-12-29T21:56:38Z",
@@ -7904,6 +8299,17 @@ false
 ],
 "status": 403
 },
+"https://www.apha.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "f87cfca82fd9",
+"final": "https://www.apha.org/robots.txt",
+"plain": [
+200,
+58,
+false
+],
+"status": 200
+},
 "https://www.ascpt.org/": {
 "at": "2026-12-29T21:35:19Z",
 "file": "b03aeca4e77e",
@@ -8260,6 +8666,28 @@ false
 ],
 "status": 200
 },
+"https://www.asrm.org/about-us/policies-terms-and-conditions/": {
+"at": "2026-12-29T23:30:18Z",
+"file": "4c1ff5c44b64",
+"final": "https://www.asrm.org/about-us/policies-terms-and-conditions/",
+"plain": [
+200,
+79454,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/asrm-2027-landing-page/": {
+"at": "2026-12-29T23:30:24Z",
+"file": "8a787a006b56",
+"final": "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/asrm-2027-landing-page/",
+"plain": [
+200,
+63009,
+false
+],
+"status": 200
+},
 "https://www.asrm.org/news-and-events/upcoming-meetings/": {
 "at": "2026-12-29T23:27:36Z",
 "file": "b400c61b131a",
@@ -8267,6 +8695,28 @@ false
 "plain": [
 200,
 58029,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/upcoming-meetings/upcoming-meetings---other/": {
+"at": "2026-12-29T23:30:30Z",
+"file": "6c0f5866bc3a",
+"final": "https://www.asrm.org/news-and-events/upcoming-meetings/upcoming-meetings---other/",
+"plain": [
+200,
+95928,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "6073f7c7efd2",
+"final": "https://www.asrm.org/robots.txt",
+"plain": [
+200,
+258,
 false
 ],
 "status": 200
@@ -8399,6 +8849,61 @@ false
 "plain": [
 200,
 1690459,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/annual-meeting/abstracts-and-education": {
+"at": "2026-12-29T23:30:35Z",
+"file": "b378cbe76582",
+"final": "https://www.astmh.org/annual-meeting/abstracts-and-education",
+"plain": [
+200,
+1668929,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/annual-meeting/past-meeting": {
+"at": "2026-12-29T23:30:29Z",
+"file": "7a60843cb0aa",
+"final": "https://www.astmh.org/annual-meeting/past-meeting",
+"plain": [
+200,
+1685595,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/annual-meeting/registration": {
+"at": "2026-12-29T23:30:21Z",
+"file": "b87a66f2f27e",
+"final": "https://www.astmh.org/annual-meeting/registration",
+"plain": [
+200,
+1688264,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/events-list": {
+"at": "2026-12-29T23:30:41Z",
+"file": "9d228f017766",
+"final": "https://www.astmh.org/events-list",
+"plain": [
+200,
+1661389,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "8bf90b26c467",
+"final": "https://www.astmh.org/robots.txt",
+"plain": [
+200,
+118,
 false
 ],
 "status": 200
@@ -12614,6 +13119,39 @@ false
 ],
 "status": 200
 },
+"https://www.iaoms.org/education/upcoming-education-events/": {
+"at": "2026-12-29T23:30:38Z",
+"file": "c58caac99438",
+"final": "https://www.iaoms.org/education/upcoming-education-events/",
+"plain": [
+200,
+37308,
+false
+],
+"status": 200
+},
+"https://www.iaoms.org/icoms-2027/": {
+"at": "2026-12-29T23:30:21Z",
+"file": "e08e408b0bb8",
+"final": "https://icoms.joynconference.com/conference/home",
+"plain": [
+200,
+87087,
+false
+],
+"status": 200
+},
+"https://www.iaoms.org/news-events/calendar/": {
+"at": "2026-12-29T23:30:30Z",
+"file": "56410d63edd7",
+"final": "https://www.iaoms.org/news-events/calendar/",
+"plain": [
+200,
+31067,
+false
+],
+"status": 200
+},
 "https://www.iaoms.org/news-events/event-calendar/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "c5837429b92d",
@@ -12621,6 +13159,17 @@ false
 "plain": [
 200,
 28384,
+false
+],
+"status": 200
+},
+"https://www.iaoms.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "b3cc704a93b3",
+"final": "https://www.iaoms.org/robots.txt",
+"plain": [
+200,
+173,
 false
 ],
 "status": 200
@@ -12720,6 +13269,28 @@ false
 ],
 "status": 200
 },
+"https://www.ifssh-ifsht2028.org/": {
+"at": "2026-12-29T23:30:19Z",
+"file": "d5c0efc5c2d3",
+"final": "https://www.ifssh-ifsht2028.org/",
+"plain": [
+200,
+7307,
+false
+],
+"status": 200
+},
+"https://www.ifssh-ifsht2028.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "3c836752bcdc",
+"final": "https://www.ifssh-ifsht2028.org/robots.txt",
+"plain": [
+200,
+7143,
+false
+],
+"status": 200
+},
 "https://www.ifssh.info/": {
 "at": "2026-12-29T23:27:41Z",
 "file": "726c9cdb2b76",
@@ -12730,6 +13301,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ifssh.info/mid-term-course.php": {
+"at": "2026-12-29T23:30:18Z",
+"file": "55a55f1e2cb0",
+"final": "https://www.ifssh.info/mid-term-course.php",
+"plain": [
+200,
+14246,
+false
+],
+"status": 200
+},
+"https://www.ifssh.info/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "f57d6838ff27",
+"final": "https://www.ifssh.info/robots.txt",
+"plain": [
+404,
+355,
+false
+],
+"status": 404
 },
 "https://www.ifssh.info/triennial-congresses.php": {
 "at": "2026-12-29T23:27:35Z",
@@ -12753,6 +13346,28 @@ false
 ],
 "status": 200
 },
+"https://www.ihpba.org/education-resources/chapter-events/": {
+"at": "2026-12-29T23:30:34Z",
+"file": "bdb57026a8e5",
+"final": "https://www.ihpba.org/education-resources/chapter-events/",
+"plain": [
+200,
+95383,
+false
+],
+"status": 200
+},
+"https://www.ihpba.org/education-resources/regional-congresses/": {
+"at": "2026-12-29T23:30:27Z",
+"file": "b89467285d7a",
+"final": "https://www.ihpba.org/education-resources/regional-congresses/",
+"plain": [
+200,
+96855,
+false
+],
+"status": 200
+},
 "https://www.ihpba.org/education-resources/world-congress/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "8ac1c886d26e",
@@ -12760,6 +13375,50 @@ false
 "plain": [
 200,
 102926,
+false
+],
+"status": 200
+},
+"https://www.ihpba.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "56ff8ee04e00",
+"final": "https://www.ihpba.org/robots.txt",
+"plain": [
+200,
+98,
+false
+],
+"status": 200
+},
+"https://www.ihpba.org/terms-conditions/": {
+"at": "2026-12-29T23:30:21Z",
+"file": "52cee957bfa7",
+"final": "https://www.ihpba.org/terms-conditions/",
+"plain": [
+200,
+102428,
+false
+],
+"status": 200
+},
+"https://www.ihpbacongress.org/ihpba2028/": {
+"at": "2026-12-29T23:30:17Z",
+"file": "09b1a7bcf5b5",
+"final": "https://www.ihpbacongress.org/ihpba2028/",
+"plain": [
+403,
+1240,
+false
+],
+"status": 403
+},
+"https://www.ihpbacongress.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "d1da3e7e50d1",
+"final": "https://www.ihpbacongress.org/robots.txt",
+"plain": [
+200,
+2676,
 false
 ],
 "status": 200
@@ -13060,6 +13719,50 @@ false
 ],
 "status": 200
 },
+"https://www.mdscongress.org/About/Information": {
+"at": "2026-12-29T23:30:33Z",
+"file": "9fb717004fc5",
+"final": "https://www.mdscongress.org/About/Information",
+"plain": [
+200,
+23436,
+false
+],
+"status": 200
+},
+"https://www.mdscongress.org/Abstracts/Submissions": {
+"at": "2026-12-29T23:30:28Z",
+"file": "7d08cc507a38",
+"final": "https://www.mdscongress.org/Abstracts/Submissions",
+"plain": [
+200,
+43540,
+false
+],
+"status": 200
+},
+"https://www.mdscongress.org/Attend/Register": {
+"at": "2026-12-29T23:30:21Z",
+"file": "94222e9a2fe0",
+"final": "https://www.mdscongress.org/Attend/Register",
+"plain": [
+200,
+29218,
+false
+],
+"status": 200
+},
+"https://www.mdscongress.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "0748c00f4d56",
+"final": "https://www.mdscongress.org/robots.txt",
+"plain": [
+200,
+74,
+false
+],
+"status": 200
+},
 "https://www.miceconciergeme.com/robots.txt": {
 "at": "2026-12-29T21:35:11Z",
 "file": "fbb217fedf26",
@@ -13093,6 +13796,50 @@ false
 ],
 "status": 200
 },
+"https://www.movementdisorders.org/Events": {
+"at": "2026-12-29T23:30:28Z",
+"file": "2e0d3524d90b",
+"final": "https://www.movementdisorders.org/Events",
+"plain": [
+200,
+48108,
+false
+],
+"status": 200
+},
+"https://www.movementdisorders.org/MDS-Courses": {
+"at": "2026-12-29T23:30:34Z",
+"file": "feea3b1a4800",
+"final": "https://www.movementdisorders.org/MDS-Courses",
+"plain": [
+200,
+156058,
+false
+],
+"status": 200
+},
+"https://www.movementdisorders.org/MDS/About/Terms-of-Use.htm": {
+"at": "2026-12-29T23:30:20Z",
+"file": "a1cea79d6d28",
+"final": "https://www.movementdisorders.org/MDS/About/Terms-of-Use.htm",
+"plain": [
+200,
+58890,
+false
+],
+"status": 200
+},
+"https://www.movementdisorders.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "c08ba827fcc8",
+"final": "https://www.movementdisorders.org/robots.txt",
+"plain": [
+200,
+771,
+false
+],
+"status": 200
+},
 "https://www.nanosweb.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "092e9431daf0",
@@ -13104,6 +13851,27 @@ false
 ],
 "status": 200
 },
+"https://www.nanosweb.org/annualmeeting": {
+"at": "2026-12-29T23:30:22Z",
+"file": "1c71e3c6b24a",
+"final": "https://www.nanosweb.org/i4a/notfound.html",
+"plain": [
+200,
+5786,
+false
+],
+"status": 200
+},
+"https://www.nanosweb.org/files/Terms%20of%20Use%20and%20Privacy%20Policy/NANOS%20Terms%20of%20Service.pdf": {
+"file": "7b9ef0439bad",
+"plain": [
+200,
+52024,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.nanosweb.org/files/Terms%20of%20Use%20and%20Privacy%20Policy/NANOS%20Terms%20of%20Servi"
+},
 "https://www.nanosweb.org/meetings/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "f43b85634641",
@@ -13111,6 +13879,17 @@ false
 "plain": [
 200,
 87222,
+false
+],
+"status": 200
+},
+"https://www.nanosweb.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "542f39e51929",
+"final": "https://www.nanosweb.org/robots.txt",
+"plain": [
+200,
+1110,
 false
 ],
 "status": 200
@@ -13232,6 +14011,17 @@ false
 "plain": [
 200,
 44902,
+false
+],
+"status": 200
+},
+"https://www.neuropath.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "3becb27b13d7",
+"final": "https://www.neuropath.org/robots.txt",
+"plain": [
+200,
+775,
 false
 ],
 "status": 200
@@ -13972,6 +14762,39 @@ false
 ],
 "status": 200
 },
+"https://www.sleepmeeting.org/call-for-abstracts/": {
+"at": "2026-12-29T23:30:23Z",
+"file": "ddd85fb35850",
+"final": "https://www.sleepmeeting.org/call-for-abstracts/",
+"plain": [
+202,
+554,
+true
+],
+"status": 202
+},
+"https://www.sleepmeeting.org/registration-rates/": {
+"at": "2026-12-29T23:30:16Z",
+"file": "60144c70010c",
+"final": "https://www.sleepmeeting.org/registration-rates/",
+"plain": [
+202,
+554,
+true
+],
+"status": 202
+},
+"https://www.sleepmeeting.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "fa8a9a964811",
+"final": "https://www.sleepmeeting.org/robots.txt",
+"plain": [
+200,
+178,
+false
+],
+"status": 200
+},
 "https://www.spine.org/": {
 "at": "2026-12-29T23:27:49Z",
 "file": "01265ef695be",
@@ -13990,6 +14813,39 @@ false
 "plain": [
 200,
 74722,
+false
+],
+"status": 200
+},
+"https://www.spine.org/AM/Registration": {
+"at": "2026-12-29T23:30:28Z",
+"file": "94dc246f3bff",
+"final": "https://www.spine.org/AM/Registration",
+"plain": [
+200,
+122135,
+false
+],
+"status": 200
+},
+"https://www.spine.org/Terms": {
+"at": "2026-12-29T23:30:21Z",
+"file": "7cf6b36d3c59",
+"final": "https://www.spine.org/Who-We-Are/Terms-of-Use",
+"plain": [
+200,
+65508,
+false
+],
+"status": 200
+},
+"https://www.spine.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "9f6863a78b76",
+"final": "https://www.spine.org/robots.txt",
+"plain": [
+200,
+4151,
 false
 ],
 "status": 200
@@ -14209,6 +15065,17 @@ false
 ],
 "status": 200
 },
+"https://www.thename.org/annual-meetings": {
+"at": "2026-12-29T23:30:23Z",
+"file": "413d0b6acbce",
+"final": "https://www.thename.org/annual-meetings",
+"plain": [
+200,
+33736,
+false
+],
+"status": 200
+},
 "https://www.thename.org/future-meetings": {
 "at": "2026-12-29T23:27:40Z",
 "file": "f32d3078f2a4",
@@ -14216,6 +15083,17 @@ false
 "plain": [
 200,
 35558,
+false
+],
+"status": 200
+},
+"https://www.thename.org/robots.txt": {
+"at": "2026-12-29T23:30:11Z",
+"file": "4c67a206cece",
+"final": "https://www.thename.org/robots.txt",
+"plain": [
+200,
+775,
 false
 ],
 "status": 200
