@@ -97,6 +97,7 @@ class SocietyReader(BaseExtractor):
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
+    unread: List[str] = []                        # self-check: a place the map names that gave nothing this time
     left_out: List[Tuple[str, str]] = []          # self-check: the days of list rows left out on purpose
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
@@ -134,7 +135,7 @@ class SocietyReader(BaseExtractor):
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         today = date.today()
         html = self.get(self.LISTING_URL)
-        self.left_out = []
+        self.left_out, self.unread = [], []
         found = self.list_events(html, today) if html else None
         if found is None:
             logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL})")
@@ -149,7 +150,7 @@ class SocietyReader(BaseExtractor):
             shells.setdefault(s["booking_url"], s)
         if not shells:
             self.verified_empty = "the listing page was read and shows no upcoming event"
-        self.events_missed = self.off_the_list(html, list(shells.values()), today)
+        self.events_missed = self.unread + self.off_the_list(html, list(shells.values()), today)
         for m in self.events_missed:
             logger.warning(f"{self.SOCIETY}: SELF-CHECK on the site but not read: {m}")
         return list(shells.values())

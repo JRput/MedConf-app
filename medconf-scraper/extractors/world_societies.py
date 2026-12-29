@@ -167,16 +167,21 @@ class ISICEMExtractor(DrawnReader):
             out.append({"title": re.sub(r" - (20\d\d)$", r" \1", title), "city": m[1].strip(), "country": m[2], "start_date": start,
                         "end_date": f"{m[8]}-{m[7]}-{m[6]}" if m[6] else start, "booking_url": plain(link),
                         "about": " ".join(page_lines(re.sub(r"(?is)^.*?</h3>|<span.*$", " ", c))), "source_url": f"{self.LISTING_URL}#{mark(title, start)}"})
-        when = self.HEADER.search(html)
-        if not when and cards:                                           # the page's header is drawn after its cards
-            html = self.drawn(self.ROOT + "/", 'a[data-ga-label="header-nav-register"]:has-text("/20")')
-            when = self.HEADER.search(html)
-        no = re.search(r"(?is)(\d\d)<sup>(?:th|st|nd|rd)</sup>\s*ISICEM", re.sub(r"&lt;(/?sup)&gt;", r"<\1>", html))
+        when, no = self.header(html)
+        if cards and not (when and no):                                  # the header is drawn after the cards, its parts one after the other
+            when, no = self.header(self.drawn(self.ROOT + "/", 'a[data-ga-label="header-nav-register"][data-ga-value*="ISICEM"]'
+                                                               ':has(span:has-text("/20")):has(span:text-matches("^[^,/]+, [^,/]+$"))'))
+        if cards and not (when and no):
+            self.unread.append(f"the main symposium, in the page header ({self.ROOT}/)")
         if when and no:
             out.append({"title": f"{no[1]}th International Symposium on Intensive Care and Emergency Medicine (ISICEM {when[3]})", "booking_url": self.ROOT + "/",
                         "source_url": f"{self.ROOT}/#{when[3]}", "start_date": f"{when[3]}-{when[2]}-{when[1]}", "end_date": f"{when[6]}-{when[5]}-{when[4]}",
                         "city": when[7], "country": when[8], "about": "", "main": True})
         return out if cards else None
+
+    def header(self, html: str) -> Tuple[Optional[re.Match], Optional[re.Match]]:
+        """The symposium's dates and town, and its number."""
+        return self.HEADER.search(html), re.search(r"(?is)(\d\d)<sup>(?:th|st|nd|rd)</sup>\s*ISICEM", re.sub(r"&lt;(/?sup)&gt;", r"<\1>", html))
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER

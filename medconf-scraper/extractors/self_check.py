@@ -133,7 +133,7 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
 
 
 _CALENDAR_RE = re.compile(r"(?i)\b(?:events?|calendar|(?:future|upcoming|annual|our|scientific)?[ -]?meetings?|webinars?|courses?|congress(?:es)?|conferences?|lectures?|workshops?|what.?s[ -]on|diary)\b")
-_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
+_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|related.events|other.(?:organi[sz]ations|societies)|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
                               r"privacy|policy|terms|e.?learning|library|20[01]\d|202[0-5]|\.(?:pdf|docx?|ics|jpe?g|png)$|mailto:|\?")
 _NOT_ITS_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|early|registration|register|abstracts?|submi\w+|clos\w+|open(?:s|ing|ed)?|until|by|before|from|since|updated|posted|published|"
                               r"grants?|awards?|fellowships?|bursar\w*|nominations?|applications?|apply|elections?|terms|membership|expires?|valid|notif\w+|copyright|dinner|copy)\b")
@@ -163,6 +163,8 @@ def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, 
     lines = body(html)
     spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events] + list(left_out)
     names = [_title_words(f"{e.get('title')} {e['start_date'][:4]}") for e in events]
+    here = url.split("#")[0].rstrip("/").lower()                              # an event's own site: its slogans name it, single days before it are its milestones
+    own = next((e["start_date"] for e in events if str(e.get("page_url") or "").split("#")[0].rstrip("/").lower() == here), "")
     out: Dict[str, str] = {}
     for i, ln in enumerate(lines):
         if len(ln) > 200 or not re.search(r"\b20[2-4]\d\b", ln) or not re.search(r"[A-Za-z]{3}", ln):
@@ -177,9 +179,11 @@ def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, 
             end = d.get("end") or d["start"]
             if end <= today.isoformat() or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
                 continue
+            if own and end == d["start"] < own:
+                continue
             out.setdefault(end + d["start"], f"{' | '.join(x for x in (above, ln, below) if x)} ({url})")
         elif len(ln) < 100 and max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
-                and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln):
+                and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln) and (not own or own[:4] not in ln):
             mine = _title_words(ln)
             if not any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in names):
                 out.setdefault(ln.lower(), f"{ln} ({url})")
