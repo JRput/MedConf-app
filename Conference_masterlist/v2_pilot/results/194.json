@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 45.5,
+  "seconds": 42.4,
   "refused": null,
   "events": [
    {
@@ -45,7 +45,7 @@
       "https://cfas.ca/en-CA/education/events/bfs-fertility",
       "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home"
      ],
-     "seconds": 11.1
+     "seconds": 10.9
     }
    },
    {
@@ -80,7 +80,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/embryology-summit"
      ],
-     "seconds": 4.2
+     "seconds": 4.3
     }
    },
    {
@@ -115,7 +115,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027"
      ],
-     "seconds": 4.5
+     "seconds": 4.1
     }
    },
    {
@@ -150,7 +150,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027"
      ],
-     "seconds": 3.9
+     "seconds": 4.3
     }
    },
    {
@@ -185,7 +185,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027"
      ],
-     "seconds": 3.9
+     "seconds": 4.2
     }
    },
    {
@@ -220,7 +220,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027"
      ],
-     "seconds": 4.1
+     "seconds": 4.0
     }
    },
    {
@@ -251,7 +251,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/launchpad-rei-2027"
      ],
-     "seconds": 4.1
+     "seconds": 4.3
     }
    },
    {
@@ -286,7 +286,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027"
      ],
-     "seconds": 3.9
+     "seconds": 4.1
     }
    }
   ],
