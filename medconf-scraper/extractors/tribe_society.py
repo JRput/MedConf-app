@@ -7,10 +7,11 @@ import html as _html
 import re
 from datetime import date
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
-from .society_reader import SocietyReader, whole
+from .society_reader import SocietyReader, fully_booked, span, whole
 from .tribe_events import TribeEventsExtractor, pick_description
 
 _UK_IE = {"united kingdom", "uk", "england", "scotland", "wales", "northern ireland", "ireland", "republic of ireland"}
@@ -42,6 +43,7 @@ def fee_lines(lines: List[str]) -> List[Dict[str, Any]]:
 class _TribeSociety(SocietyReader):
     SOURCE_TYPE = "api_feed"
     API = ""
+    REGISTRARS: tuple = ()                                                      # booking sites whose page says when an event is full
 
     @property
     def LISTING_URL(self) -> str:                                            # noqa: N802 - the base's setting, dated today
@@ -104,6 +106,14 @@ class _TribeSociety(SocietyReader):
                 out["event_type"] = "workshop"
         if shell["website"]:
             out["organiser_url"] = shell["website"]
+        full = fully_booked(lines)
+        if not full and urlparse(shell["website"]).netloc in self.REGISTRARS:   # places run out on the booking page first
+            page = page_lines(self.get(shell["website"]))
+            if any(shell["title"].rsplit(" ", 1)[0].lower() in ln.lower() for ln in page[:40]):
+                full = fully_booked(page)
+                event_site.give_evidence(out, shell["website"], "strong", full)
+        if full:
+            out["is_sold_out"] = True
         tiers = fee_lines(lines)
         if not tiers and len(shell["cost"]) == 1 and shell["currency"]:
             tiers = [tier(["Registration"], float(shell["cost"][0]), shell["currency"])]
@@ -113,9 +123,17 @@ class _TribeSociety(SocietyReader):
 class UKKidneyExtractor(_TribeSociety):
     SOCIETY, SPECIALTY = "UKKA", "Nephrology"
     API = "https://ukkidney.org/wp-json/tribe/events/v1/events"
+    REGISTRARS = ("app.oxfordabstracts.com",)
+    COURSE_ABSTRACTS = True                                                    # the taster course takes posters
 
     def keep(self, e: Dict[str, Any], s: Dict[str, Any]) -> bool:
         return "External" not in s["categories"] or self.in_uk_ie(s)
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """"Poster presentation and prize opportunities" heads the one call for posters; the word prize makes the nightly
+        abstract reader take it for an award."""
+        return re.sub(r"(?i)(poster presentation) and prize(?= opportunities)", r"\1", html)
 
 
 class AnaesthesiaIrelandExtractor(_TribeSociety):
@@ -123,11 +141,33 @@ class AnaesthesiaIrelandExtractor(_TribeSociety):
     course page links that booking page, which carries the venue and the three fees (in pounds)."""
     SOCIETY, SPECIALTY = "CAI", "Anaesthetics"
     API = "https://www.anaesthesia.ie/wp-json/tribe/events/v1/events"
+    ROOT = "https://www.anaesthesia.ie/"
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        """The calendar, and the College's conferences: those have a page of their own in the menu and are not on the calendar."""
+        out = super().list_events(html, today)
+        home = self.get(self.ROOT)
+        if out is None or not home:
+            return None
+        for link in sorted(set(re.findall(r'href="(https://www\.anaesthesia\.ie/college/[\w-]*(?:conference|congress|symposium)[\w-]*/)"', home))):
+            for ln in page_lines(self.get(link)):
+                m = re.match(r"(?i)Join us (?:at|for) the (?:CAI )?(.+? 20\d\d) on (?:the )?(.+? 20\d\d)\b", ln)
+                days = span(re.sub(r"(?<=\d)(?:st|nd|rd|th)\b| of\b", "", m[2])) if m else (None, None)
+                if days[0]:
+                    out.append({"title": m[1], "booking_url": link, "start_date": days[0], "end_date": days[1], "own_page": True})
+                    break
+        return out
 
     def keep(self, e: Dict[str, Any], s: Dict[str, Any]) -> bool:
         return not re.search(r"(?i)\b(?:MCQ|exams?|examination|OSCE|SOE|viva|trials?)\b", s["title"])
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if shell.get("own_page"):
+            out["organiser_name"] = "College of Anaesthesiologists of Ireland"
+            book = re.search(r'(?is)href="(https://[^"]+)"[^>]*>(?:\s|<[^>]+>)*Register here', html)
+            if book:
+                out["organiser_url"] = book[1]
+            return None                                                        # no fee is printed on these pages
         fees = super().read(shell, html, url, out)
         link = re.search(r'href="(https://anaesthetists\.org/[^"]+/eventDateId/\d+)"', shell["text"])
         if not link:

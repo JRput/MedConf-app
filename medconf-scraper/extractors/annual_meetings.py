@@ -91,6 +91,17 @@ class ACNSExtractor(SocietyReader):
             t["tier_label"] = re.sub(r"\bFull$", "Full registration", t["tier_label"])
         return whole(tiers, page_url)
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The nightly abstract reader gets the "Important Dates" table one row a line: read as running text, each date falls
+        beside the next row's heading."""
+        found = [t for t in tables(html) if "Abstract Submission Deadline" in plain(t)] if url.rstrip("/").endswith("abstracts") else []
+        if len(found) != 1:
+            return html
+        name = event.get("conference_name")
+        rows = [[plain(c) for c in r] for r in event_site._grid(found[0])]
+        return f"<title>{name}</title><h1>{name}</h1>" + "".join(f"<p>{r[0]}: {r[1]}</p>" for r in rows if len(r) == 2)
+
 
 class AGSMeetingExtractor(SocietyReader):
     """One site, reused every year. Pre-conference sessions are sold on top of the meeting and are not tickets to it."""

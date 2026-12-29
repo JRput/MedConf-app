@@ -59,7 +59,10 @@ def _get(table, params):
 
 def load_events():
     active = {s["id"]: s for s in _get("scraper_sources", {"select": "id,society,active", "active": "eq.true", "order": "id"})}
-    rows = _get("conferences", {"select": COLS, "archived": "eq.false", "event_type": "in.(conference,workshop)", "order": "id"})
+    from extractors import EXTRACTOR_REGISTRY
+    courses = [str(i) for i, x in EXTRACTOR_REGISTRY.items() if getattr(x, "COURSE_ABSTRACTS", False)]   # societies whose courses take posters
+    rows = _get("conferences", {"select": COLS, "archived": "eq.false", "order": "id",
+                                "or": f"(event_type.in.(conference,workshop),and(event_type.eq.course,source_id.in.({','.join(courses) or 0})))"})
     by = defaultdict(list)
     for r in rows:
         if r["source_id"] in active and r["source_id"] not in SKIP_SOURCES:

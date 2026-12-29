@@ -30,6 +30,23 @@ _NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this mee
                            r"|^(?-i:(?:[A-Z][\w.\u2019'-]*(?: [\w.\u2019'-]+){1,3}, ){3,})")                      # a list of speakers
 
 
+_POINTS_RE = re.compile(r"(?i)\b(?:accredited|approved|awarded) (?:for|with) (\d{1,3})(?![\d.]) (?:[\w-]+ )?(?:CPD|CME)\b(?: (?:points?|credits?|hours?))?")
+_FULL_RE = re.compile(r"(?i)\b(?:(?:is|are|now) (?:now )?(?:fully booked|sold out)|^(?:fully booked|sold out))\b")
+_MAYBE_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|workshops?|dinner|hotel|rooms?|early bird)\b")
+
+
+def points(lines: List[str]) -> Optional[Tuple[int, str]]:
+    """The whole number of CPD or CME points an event HAS been given, with its line. "Applied for" is not given, 9.5 does not
+    fit the column, and two different numbers on one page are not this event's."""
+    found = {int(m[1]): ln for ln in lines for m in [_POINTS_RE.search(ln)] if m}
+    return next(iter(found.items())) if len(found) == 1 else None
+
+
+def fully_booked(lines: List[str]) -> str:
+    """The line that says the whole event is full, else ""."""
+    return next((ln for ln in lines if _FULL_RE.search(ln) and not _MAYBE_RE.search(ln)), "")
+
+
 def day_in(text: str, start: date) -> Optional[date]:
     """The last day a price heading names; a day without a year is the latest one not after the event starts."""
     found = _DAY_RE.findall(text or "")
@@ -124,6 +141,11 @@ class SocietyReader(BaseExtractor):
             desc = pick_description(lines, shell.get("title") or "")
             if desc:
                 out["description"] = desc
+        if not out.get("cpd_points"):
+            given = points(page_lines(shell.get("text") or "") or page_lines(html))
+            if given:
+                out["cpd_points"], out["cpd_accredited"] = given[0], True
+                event_site.give_evidence(out, url, "own_page", given[1])
         if re.search(r"(?i)\.pdf(?:$|\?)", out.get("organiser_url") or ""):
             out.pop("organiser_url")                                            # a leaflet is not a booking page
         if out.get("city") and re.fullmatch(r"[A-Z]{2,4}", out.get("venue_name") or ""):

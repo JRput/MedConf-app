@@ -13,7 +13,8 @@ from extractors.annual_meetings import ACNSExtractor, AGSMeetingExtractor, BIHSE
 from extractors.bgs import BGSExtractor, category
 from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from extractors.ra_uk import RAUKExtractor
-from extractors.society_reader import SocietyReader, day_in, fee_grid, phase, span
+from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
+from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
 
 TODAY = date(2026, 12, 29)
 START = date(2027, 4, 21)
@@ -161,3 +162,75 @@ def test_rauk_meeting_pages_carry_the_meetings_name():
     got = RAUKExtractor.abstract_page(event, "https://ra-uk.org/asm/abstracts", html)
     assert "<h1>RA-UK Annual Scientific Meeting 2027</h1>" in got and "26th February 2027" in got
     assert RAUKExtractor.abstract_page({"source_url": "https://ra-uk.org/courses/2027/x"}, "https://ra-uk.org/asm/abstracts", html) == html
+
+
+def test_points_only_when_given():
+    assert points(["The course is accredited for 12 CME credits by the Royal College of Physicians, London."])[0] == 12
+    assert points(["\u2705 Approved for 12 CPD Points"])[0] == 12
+    assert points(["12 CPD points have been applied for"]) is None and points(["accredited for 9.5 EBAH-CME credits"]) is None
+    assert points(["accredited for 6 CPD points", "accredited for 12 CPD points"]) is None
+
+
+def test_fully_booked_is_about_the_whole_event():
+    assert fully_booked(["Update 08/12/2026: The course is fully booked, registration on the waiting list is possible"])
+    assert not fully_booked(["Registration closes when the course is fully booked", "The Tuesday workshop is sold out", "We were fully booked last year"])
+
+
+def test_a_full_course_is_read_from_its_booking_page(site):
+    site["https://app.oxfordabstracts.com/register/event/1"] = "<h1>Advanced Nephrology Course 2027</h1><p>The course is fully booked</p>"
+    shell = {"title": "Advanced Nephrology Course 2027", "text": "", "organiser": "", "venue": "", "city": "", "country": "", "postcode": "", "tags": [],
+             "cost": [], "currency": "", "website": "https://app.oxfordabstracts.com/register/event/1", "start_date": "2027-01-05"}
+    out = {"event_type": "course"}
+    UKKidneyExtractor({"id": 175}).read(shell, "", "https://u.test", out)
+    assert out["is_sold_out"] is True
+
+
+def test_cai_conferences_outside_its_calendar(site):
+    page = "https://www.anaesthesia.ie/college/emerging-leaders-conference-27/"
+    site["https://www.anaesthesia.ie/"] = f'<a href="{page}">Emerging Leaders</a>'
+    site[page] = "<p>Join us at the CAI Emerging &amp; Established Leaders Conference 2027 on 25th \u2013 26th of February 2027.</p>"
+    got = AnaesthesiaIrelandExtractor({"id": 176}).list_events('{"events": [], "total_pages": 1}', TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"]) for s in got] == [("Emerging & Established Leaders Conference 2027", "2027-02-25", "2027-02-26")]
+
+
+def test_epns_town_and_format_from_its_own_pages(site):
+    site["https://www.epns.info/educational-events/"] = "<p>Next Course: Tashkent, Uzbekistan, 25-27 October 2027</p>"
+    html = "<p>* denotes EPNS event</p><table><tr><td>25-27 October 2027</td><td>EPNS Central Eurasia Workshop: Epilepsy</td><td>Uzbekistan</td><td></td></tr></table>"
+    reader, out = EPNSExtractor({"id": 178}), {}
+    shell = reader.list_events(html, TODAY)[0]
+    reader.read(shell, "<p>Location: National Institute of Continuing Medical Education, Dept, Uzbekistan</p>", "https://www.epns.info/w/", out)
+    assert (out["venue_name"], out["city"]) == ("National Institute of Continuing Medical Education", "Tashkent")
+    page = "<p>11-15 September 2029 \u00b7 Hybrid: Stockholm, Sweden, and aspects on a virtual platform.</p>"
+    out = {}
+    reader.read({"start_date": "2029-09-11", "place": "Stockholm, Sweden"}, page, "https://www.epns.info/epns-congresses/", out)
+    assert out["event_format"] == "hybrid"
+
+
+def test_efic_calendar_gives_uk_meetings_only(site):
+    root = "https://europeanpainfederation.eu"
+    event = ('<h1 class="tribe-events-single-event-title">{}</h1><abbr class="tribe-events-abbr tribe-events-start-date published dtstart" title="2027-05-27"></abbr>'
+             '<ul><li class="tribe-events-meta-item tribe-venue"> Suttie Centre </li></ul><span class="tribe-locality">Aberdeen</span>'
+             '<span class="tribe-country-name">{}</span><li class="tribe-events-meta-item tribe-organizer">{}</li>')
+    site[root + "/events/month/2027-05/"] = "".join(f'<a href="{root}/event/{x}/">x</a>' for x in "abc")
+    site[root + "/event/a/"] = event.format("Aberdeen Workshop", "United Kingdom", "PAIN EVENTS")
+    site[root + "/event/b/"] = event.format("Pain 2027", "Italy", "x")
+    site[root + "/event/c/"] = event.format("BPS 60th ASM", "United Kingdom", "British Pain Society")
+    got = EFICExtractor({"id": 179}).calendar(TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"]) for s in got] == [("Aberdeen Workshop", "2027-05-27", "2027-05-27")]
+
+
+def test_acns_abstract_dates_one_row_a_line():
+    html = ("<table><tr><td>Poster Abstract Submission Open</td><td>October 1, 2026</td></tr><tr><td>Poster Abstract Submission Deadline</td>"
+            "<td>November 15, 2026</td></tr></table>")
+    got = ACNSExtractor.abstract_page({"conference_name": "ACNS 2027"}, "https://www.acns.org/x/call-for-poster-abstracts", html)
+    assert "<p>Poster Abstract Submission Deadline: November 15, 2026</p>" in got
+    assert ACNSExtractor.abstract_page({}, "https://www.acns.org/x/registration", html) == html
+
+
+def test_ukka_poster_call_with_a_prize_is_still_the_abstract_call():
+    from extractors import abstract_reader as reader
+    event = {"conference_name": "Taster Course in Nephrology", "start_date": "2027-01-25", "end_date": "2027-01-25", "source_url": "https://u.test/t"}
+    html = ("<h1>Taster Course in Nephrology</h1><p>25 January 2027</p><h3>National poster presentation and prize opportunities available!</h3>"
+            "<p>Submit your abstract to us by 17:00 on Friday 8 January 2027.</p>")
+    got = reader.read_abstracts(event, [reader.Page("https://u.test/t", UKKidneyExtractor.abstract_page(event, "https://u.test/t", html))], TODAY)
+    assert str(got.deadline) == "2027-01-08"

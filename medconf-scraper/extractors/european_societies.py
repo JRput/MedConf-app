@@ -3,7 +3,7 @@
 EPNS (epns.info): `/meetings/` is a table of dates, topics, places and links; one star marks an EPNS event. The congress has a
 site of its own (epns-congress.com) whose registration page prints every fee as "from EUR 725" under a ticket heading.
 EFIC (europeanpainfederation.eu): the congress lives under `/efic<year>/`, with a three-phase fee table in euros. The calendar
-only holds other bodies' meetings, so it is not read.
+holds other bodies' meetings: the ones in the UK and Ireland are taken, found month by month (its data feed is closed to robots).
 EBMT (ebmt.org): `/events` shows the annual meeting and the educational meetings; every event page has a small table with
 date, city and country."""
 import re
@@ -25,6 +25,11 @@ class EPNSExtractor(SocietyReader):
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         if "denotes EPNS event" not in plain(html):
             return None
+        towns = {}                                                             # the meetings table can leave the town out
+        for ln in page_lines(self.get("https://www.epns.info/educational-events/")):
+            m = re.match(r"Next Course: ([A-Z][\w -]+), ([A-Z][\w ]+)(?:,| \u2013) (\d.*20\d\d)$", ln)
+            if m and span(m[3])[0]:
+                towns[span(m[3])] = f"{m[1]}, {m[2]}"
         out = []
         for row in event_site._ROW_RE.findall(html):
             cells = [c for _a, c in event_site._CELL_RE.findall(row)]
@@ -38,6 +43,8 @@ class EPNSExtractor(SocietyReader):
             link = re.search(r'href="([^"]+)"', cells[3])
             s = {"title": title, "booking_url": link[1] if link else self.LISTING_URL, "start_date": start_end[0], "end_date": start_end[1],
                  "place": plain(cells[2])}
+            if "," not in s["place"] and towns.get(start_end, "").endswith(", " + s["place"]):
+                s["place"] = towns[start_end]
             if re.search(r"(?i)\bEPNS Congress\b", title):
                 home = plain(re.search(r"(?is)<title>(.*?)</title>", self.get(self.CONGRESS) or "<title></title>")[1])
                 if start_end[0] in span(home.split("|")[1] if home.count("|") else ""):
@@ -55,6 +62,12 @@ class EPNSExtractor(SocietyReader):
         if len(where) > 1:
             out["city"] = where[0]
         if url != self.CONGRESS:
+            lines = page_lines(html)
+            where = next((ln for ln in lines if re.match(r"Location: .+, " + re.escape(out["region"]) + "$", ln)), "")
+            if where:
+                out["venue_name"] = where[10:].split(",")[0]
+            if any("Hybrid:" in ln and span(ln.split("\u00b7")[0])[0] == shell["start_date"] for ln in lines):
+                out["event_format"] = "hybrid"                                 # "11-15 September 2029 \u00b7 Hybrid: Stockholm, ..."
             return None                                                        # no course has published a fee yet
         if any(ln.startswith("CCIB") for ln in page_lines(html)):
             out["venue_name"] = "CCIB, Barcelona International Convention Centre"
@@ -91,7 +104,6 @@ class EPNSExtractor(SocietyReader):
 
 # ---- EFIC ----------------------------------------------------------------------------------------------------------------
 class EFICExtractor(SocietyReader):
-    SOURCE_TYPE = "single_congress"
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "EFIC", "Pain Management", "European Pain Federation EFIC", "EUR"
     ROOT = "https://europeanpainfederation.eu"
     LISTING_URL = ROOT + "/efic2027/"
@@ -103,8 +115,29 @@ class EFICExtractor(SocietyReader):
                 got = super().list_shells_override()
                 if got:
                     self.verified_empty = None
-                    return got
+                    return got + self.calendar(date.today())
         return []
+
+    def calendar(self, today: date) -> List[Dict[str, Any]]:
+        """The UK and Irish meetings of the next 12 months on the federation's calendar. The British Pain Society's own meeting
+        is left to that society's reader."""
+        links: Dict[str, None] = {}
+        for n in range(13):
+            y, m = divmod(today.year * 12 + today.month - 1 + n, 12)
+            links.update(dict.fromkeys(re.findall(rf'href="({self.ROOT}/event/[\w%-]+/)"', self.get(f"{self.ROOT}/events/month/{y}-{m + 1:02d}/"))))
+        out = []
+        for link in links:
+            page = self.get(link)
+            fact = {k: plain(v[1]) if v else "" for k in ("tribe-venue", "tribe-locality", "tribe-country-name", "tribe-organizer")
+                    for v in [re.search(rf'(?is)<(?:li|span) class="[^"]*\b{k}"[^>]*>(.*?)</(?:li|span)>', page)]}
+            days = re.findall(r'class="tribe-events-abbr tribe-events-(?:start|end)-date[^"]*" title="(\d{4}-\d\d-\d\d)"', page)
+            title = re.search(r'(?is)<h1[^>]*class="tribe-events-single-event-title"[^>]*>(.*?)</h1>', page)
+            if not days or not title or fact["tribe-country-name"] not in ("United Kingdom", "Ireland") or "British Pain Society" in fact["tribe-organizer"]:
+                continue
+            site = re.search(r'(?is)tribe-events-event-url tribe-events-meta-value">\s*<a href="(https?://[^"]+)"', page)
+            out.append({"title": plain(title[1]), "booking_url": link, "start_date": days[0], "end_date": days[-1], "fact": fact,
+                        "website": site[1] if site else ""})
+        return out
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         year = self.LISTING_URL.rstrip("/")[-4:]
@@ -117,6 +150,12 @@ class EFICExtractor(SocietyReader):
         return None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if shell.get("fact"):
+            fact = shell["fact"]
+            out.update(event_format="in_person", venue_name=fact["tribe-venue"], city=fact["tribe-locality"], region=fact["tribe-country-name"],
+                       organiser_url=shell["website"],
+                       organiser_name=fact["tribe-organizer"].title().replace(" And ", " and ") if fact["tribe-organizer"].isupper() else fact["tribe-organizer"])
+            return None                                                        # the calendar prints no fees
         out["organiser_name"], out["event_format"] = self.ORGANISER, "in_person"
         year = shell["start_date"][:4]
         full = re.search(rf"EFIC Congress {year}\s*[-\u2013]\s*(Pain in Europe [IVXL]+)", plain(html))

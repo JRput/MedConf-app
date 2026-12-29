@@ -57,7 +57,7 @@ def abstracts(found, ids):
     for i in ids:
         rows = [{"id": -(n + 1), "source_id": i, "archived": False, "abstract_deadline": None, "abstract_status": None, "abstract_deadline_note": None,
                  **{c: e.get(c) for c in ("conference_name", "start_date", "end_date", "source_url", "booking_url", "organiser_url", "event_type")}}
-                for n, e in enumerate(found[i]["events"]) if e.get("event_type") in ("conference", "workshop")]      # as the nightly reader
+                for n, e in enumerate(found[i]["events"]) if e.get("event_type") in ("conference", "workshop") or (i == 175 and e.get("event_type") == "course")]      # as the nightly reader
         try:
             for r in an.run_source(i, rows, time.time() + 420)[1]:
                 found[i]["events"][-int(r["id"]) - 1]["abstract"] = {k: r.get(k) for k in ("what", "new", "status", "line", "line_url", "held", "not_read", "mentions", "pages", "seconds")}
