@@ -1332,6 +1332,28 @@ false
 ],
 "status": 200
 },
+"https://bomss.org/asm-2027/": {
+"at": "2026-12-29T22:38:37Z",
+"file": "956ac601a762",
+"final": "https://bomss.org/asm-2027/",
+"plain": [
+200,
+91304,
+false
+],
+"status": 200
+},
+"https://bomss.org/event/asm-2027/": {
+"at": "2026-12-29T22:38:57Z",
+"file": "87fb3e100ac0",
+"final": "https://bomss.org/event/asm-2027/",
+"plain": [
+200,
+98695,
+false
+],
+"status": 200
+},
 "https://bomss.org/events/": {
 "at": "2026-12-29T22:35:25Z",
 "file": "aafdd9c1e805",
@@ -1350,6 +1372,28 @@ false
 "plain": [
 200,
 125,
+false
+],
+"status": 200
+},
+"https://bomss.org/terms-and-conditions/": {
+"at": "2026-12-29T22:38:47Z",
+"file": "dcabcf1b33b3",
+"final": "https://bomss.org/terms-and-conditions/",
+"plain": [
+404,
+83892,
+false
+],
+"status": 404
+},
+"https://bsaciconference.org/": {
+"at": "2026-12-29T22:38:36Z",
+"file": "9599e8814a22",
+"final": "https://bsaciconference.org/",
+"plain": [
+200,
+81904,
 false
 ],
 "status": 200
@@ -1387,6 +1431,28 @@ false
 ],
 "status": 200
 },
+"https://bsci.org.uk/level-1-course-based/": {
+"at": "2026-12-29T22:40:14Z",
+"file": "910bbd61a449",
+"final": "https://bsci.org.uk/level-1-course-based/",
+"plain": [
+200,
+130232,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/level-2-course-based/": {
+"at": "2026-12-29T22:40:24Z",
+"file": "e33786942642",
+"final": "https://bsci.org.uk/level-2-course-based/",
+"plain": [
+200,
+134668,
+false
+],
+"status": 200
+},
 "https://bsci.org.uk/meetings-and-courses/": {
 "at": "2026-12-29T22:35:27Z",
 "file": "32447ceada29",
@@ -1394,6 +1460,83 @@ false
 "plain": [
 200,
 127130,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-ct/": {
+"at": "2026-12-29T22:39:26Z",
+"file": "287fde4554d3",
+"final": "https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-ct/",
+"plain": [
+200,
+143332,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-mri/": {
+"at": "2026-12-29T22:39:36Z",
+"file": "e4f8a69674e5",
+"final": "https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-mri/",
+"plain": [
+200,
+131372,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/meetings/": {
+"at": "2026-12-29T22:38:56Z",
+"file": "f7308df8bb52",
+"final": "https://bsci.org.uk/meetings-and-courses/meetings/",
+"plain": [
+200,
+657584,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/other-courses/": {
+"at": "2026-12-29T22:40:05Z",
+"file": "19f4c683e8fd",
+"final": "https://bsci.org.uk/meetings-and-courses/other-courses/",
+"plain": [
+200,
+135835,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/other-meetings/": {
+"at": "2026-12-29T22:39:55Z",
+"file": "0c950e937f1c",
+"final": "https://bsci.org.uk/meetings-and-courses/other-meetings/",
+"plain": [
+200,
+131653,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/previous-meetings/": {
+"at": "2026-12-29T22:39:15Z",
+"file": "7fc099d013fb",
+"final": "https://bsci.org.uk/meetings-and-courses/previous-meetings/",
+"plain": [
+200,
+601325,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/radiographer-courses/": {
+"at": "2026-12-29T22:39:46Z",
+"file": "b518f507ed8e",
+"final": "https://bsci.org.uk/meetings-and-courses/radiographer-courses/",
+"plain": [
+200,
+129555,
 false
 ],
 "status": 200
@@ -1408,6 +1551,17 @@ false
 false
 ],
 "status": 200
+},
+"https://bsci.org.uk/terms-and-conditions/": {
+"at": "2026-12-29T22:38:43Z",
+"file": "383254e82205",
+"final": "https://bsci.org.uk/terms-and-conditions/",
+"plain": [
+404,
+129326,
+false
+],
+"status": 404
 },
 "https://cfas.ca/": {
 "at": "2026-12-29T20:35:07Z",
@@ -1571,6 +1725,193 @@ false
 ],
 "status": 200
 },
+"https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/": {
+"at": "2026-12-29T22:38:47Z",
+"file": "bdf5f902c753",
+"final": "https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/",
+"plain": [
+200,
+96599,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/annual-members-meeting-4/": {
+"at": "2026-12-29T22:39:37Z",
+"file": "a4a746b156d3",
+"final": "https://cgdent.uk/2026/01/16/annual-members-meeting-4/",
+"plain": [
+200,
+103428,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/fellows-winter-reception-3/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "62981ed72b7d",
+"final": "https://cgdent.uk/2026/01/16/fellows-winter-reception-3/",
+"plain": [
+200,
+95383,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/introduction-to-digital-dentistry-2/": {
+"at": "2026-12-29T22:39:31Z",
+"file": "0ca741e995a7",
+"final": "https://cgdent.uk/2026/01/16/introduction-to-digital-dentistry-2/",
+"plain": [
+200,
+124122,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/introduction-to-digital-dentistry/": {
+"at": "2026-12-29T22:39:25Z",
+"file": "d0e94649a791",
+"final": "https://cgdent.uk/2026/01/16/introduction-to-digital-dentistry/",
+"plain": [
+200,
+123683,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/presentation-of-the-2026-college-medal/": {
+"at": "2026-12-29T22:39:10Z",
+"file": "dbc6f522d088",
+"final": "https://cgdent.uk/2026/01/16/presentation-of-the-2026-college-medal/",
+"plain": [
+200,
+102622,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/presentations-of-associate-fellows-and-fellows-3/": {
+"at": "2026-12-29T22:39:18Z",
+"file": "ff2943943074",
+"final": "https://cgdent.uk/2026/01/16/presentations-of-associate-fellows-and-fellows-3/",
+"plain": [
+200,
+96522,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/": {
+"at": "2026-12-29T22:38:55Z",
+"file": "dcafd9b54a2f",
+"final": "https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/",
+"plain": [
+200,
+94395,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/09/advanced-orthodontics-course-block-3/": {
+"at": "2026-12-29T22:39:44Z",
+"file": "d1faf7d56b07",
+"final": "https://cgdent.uk/2026/02/09/advanced-orthodontics-course-block-3/",
+"plain": [
+200,
+95311,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/09/advanced-orthodontics-course-block-4/": {
+"at": "2026-12-29T22:40:03Z",
+"file": "4c5d388ad9a7",
+"final": "https://cgdent.uk/2026/02/09/advanced-orthodontics-course-block-4/",
+"plain": [
+200,
+95235,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/09/birmingham-meet-and-greet-4/": {
+"at": "2026-12-29T22:39:56Z",
+"file": "81c72d3ee937",
+"final": "https://cgdent.uk/2026/02/09/birmingham-meet-and-greet-4/",
+"plain": [
+200,
+87288,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/09/british-dental-conference-dentistry-show-2027/": {
+"at": "2026-12-29T22:39:50Z",
+"file": "57d55091db57",
+"final": "https://cgdent.uk/2026/02/09/british-dental-conference-dentistry-show-2027/",
+"plain": [
+200,
+87616,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/11/composite-layering-course-for-foundation-trainees-2/": {
+"at": "2026-12-29T22:40:09Z",
+"file": "613127639b43",
+"final": "https://cgdent.uk/2026/02/11/composite-layering-course-for-foundation-trainees-2/",
+"plain": [
+200,
+100134,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/19/dentistry-show-london-3/": {
+"at": "2026-12-29T22:40:16Z",
+"file": "d904d303c244",
+"final": "https://cgdent.uk/2026/02/19/dentistry-show-london-3/",
+"plain": [
+200,
+85571,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/02/20/london-meet-and-greet-4/": {
+"at": "2026-12-29T22:40:22Z",
+"file": "9cf4b7215942",
+"final": "https://cgdent.uk/2026/02/20/london-meet-and-greet-4/",
+"plain": [
+200,
+86155,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/03/09/advanced-orthodontics-course-block-5/": {
+"at": "2026-12-29T22:40:28Z",
+"file": "5877ef41a088",
+"final": "https://cgdent.uk/2026/03/09/advanced-orthodontics-course-block-5/",
+"plain": [
+200,
+95210,
+false
+],
+"status": 200
+},
+"https://cgdent.uk/2026/06/04/advanced-orthodontics-course-block-6/": {
+"at": "2026-12-29T22:40:35Z",
+"file": "460654a86e18",
+"final": "https://cgdent.uk/2026/06/04/advanced-orthodontics-course-block-6/",
+"plain": [
+200,
+95230,
+false
+],
+"status": 200
+},
 "https://cgdent.uk/events/": {
 "at": "2026-12-29T22:35:20Z",
 "file": "331566afc13a",
@@ -1592,6 +1933,17 @@ false
 false
 ],
 "status": 200
+},
+"https://cgdent.uk/terms-and-conditions/": {
+"at": "2026-12-29T22:38:39Z",
+"file": "0043d7e3f594",
+"final": "https://cgdent.uk/terms-and-conditions/",
+"plain": [
+404,
+69241,
+false
+],
+"status": 404
 },
 "https://corereg.cmrus.com/AAAAI2027/": {
 "at": "2026-12-29T21:35:00Z",
@@ -1654,6 +2006,39 @@ false
 ],
 "status": 200
 },
+"https://dentist.ie/events/basic-life-support-for-healthcare-professionals-16th-january-2027/": {
+"at": "2026-12-29T22:38:52Z",
+"file": "a3c0a213df17",
+"final": "https://dentist.ie/events/basic-life-support-for-healthcare-professionals-16th-january-2027/",
+"plain": [
+200,
+77282,
+false
+],
+"status": 200
+},
+"https://dentist.ie/events/kiss-dentistry-plan-prep-and-provisionalise-with-dr-akit-patel-12th-february-2027/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "20cfbdf2c45b",
+"final": "https://dentist.ie/events/kiss-dentistry-plan-prep-and-provisionalise-with-dr-akit-patel-12th-february-2027/",
+"plain": [
+200,
+77956,
+false
+],
+"status": 200
+},
+"https://dentist.ie/events/maximising-success-in-diagnosis-15th-january-2027/": {
+"at": "2026-12-29T22:38:45Z",
+"file": "629aa431e79b",
+"final": "https://dentist.ie/events/maximising-success-in-diagnosis-15th-january-2027/",
+"plain": [
+200,
+78989,
+false
+],
+"status": 200
+},
 "https://dentist.ie/robots.txt": {
 "at": "2026-12-29T22:35:05Z",
 "file": "7133cb3898f2",
@@ -1661,6 +2046,17 @@ false
 "plain": [
 200,
 117,
+false
+],
+"status": 200
+},
+"https://dentist.ie/terms-conditions/": {
+"at": "2026-12-29T22:38:38Z",
+"file": "b21646a13a94",
+"final": "https://dentist.ie/terms-conditions/",
+"plain": [
+200,
+91197,
 false
 ],
 "status": 200
@@ -2275,6 +2671,39 @@ false
 ],
 "status": 200
 },
+"https://ilaebritish.org.uk/events/12th-triennial-bscn-teaching-course/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "7b823b74d637",
+"final": "https://ilaebritish.org.uk/events/12th-triennial-bscn-teaching-course/",
+"plain": [
+200,
+64704,
+false
+],
+"status": 200
+},
+"https://ilaebritish.org.uk/events/2027-bpna-annual-conference/": {
+"at": "2026-12-29T22:38:51Z",
+"file": "49315880bfa5",
+"final": "https://ilaebritish.org.uk/events/2027-bpna-annual-conference/",
+"plain": [
+200,
+66963,
+false
+],
+"status": 200
+},
+"https://ilaebritish.org.uk/events/2027-transition-of-care/": {
+"at": "2026-12-29T22:38:44Z",
+"file": "b559fbd52158",
+"final": "https://ilaebritish.org.uk/events/2027-transition-of-care/",
+"plain": [
+200,
+60781,
+false
+],
+"status": 200
+},
 "https://ilaebritish.org.uk/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "5092b9194778",
@@ -2285,6 +2714,17 @@ false
 false
 ],
 "status": 404
+},
+"https://ilaebritish.org.uk/terms-conditions/": {
+"at": "2026-12-29T22:38:37Z",
+"file": "775f54dda73a",
+"final": "https://ilaebritish.org.uk/terms-conditions/",
+"plain": [
+200,
+59543,
+false
+],
+"status": 200
 },
 "https://imsh2027.org/": {
 "at": "2026-12-29T21:45:19Z",
@@ -2561,6 +3001,17 @@ false
 ],
 "status": 200
 },
+"https://irishdermatologists.ie/autumn-meeting-2027/": {
+"at": "2026-12-29T22:38:47Z",
+"file": "aa0242d5a34b",
+"final": "https://irishdermatologists.ie/autumn-meeting-2027/",
+"plain": [
+200,
+137076,
+false
+],
+"status": 200
+},
 "https://irishdermatologists.ie/events/": {
 "at": "2026-12-29T22:35:19Z",
 "file": "95787eaf685e",
@@ -2582,6 +3033,39 @@ false
 false
 ],
 "status": 200
+},
+"https://irishdermatologists.ie/skinbath-2026-symposium-bath-10-11-december-2026/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "48d5817be5b7",
+"final": "https://irishdermatologists.ie/skinbath-2026-symposium-bath-10-11-december-2026/",
+"plain": [
+200,
+140382,
+false
+],
+"status": 200
+},
+"https://irishdermatologists.ie/spring-2027-meeting/": {
+"at": "2026-12-29T22:38:54Z",
+"file": "3b291e23aa70",
+"final": "https://irishdermatologists.ie/spring-2027-meeting/",
+"plain": [
+200,
+137220,
+false
+],
+"status": 200
+},
+"https://irishdermatologists.ie/terms-and-conditions/": {
+"at": "2026-12-29T22:38:39Z",
+"file": "dc21c89b1a39",
+"final": "https://irishdermatologists.ie/terms-and-conditions/",
+"plain": [
+404,
+128305,
+false
+],
+"status": 404
 },
 "https://irishpsychiatry.ie/": {
 "at": "2026-12-29T22:35:13Z",
@@ -2605,6 +3089,149 @@ false
 ],
 "status": 200
 },
+"https://irishpsychiatry.ie/courses-events/college-conferences/": {
+"at": "2026-12-29T22:38:49Z",
+"file": "5efd53e5ca76",
+"final": "https://irishpsychiatry.ie/courses-events/college-conferences/",
+"plain": [
+200,
+148209,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-conferences/past-conferences/": {
+"at": "2026-12-29T22:39:09Z",
+"file": "2f307c13d6fe",
+"final": "https://irishpsychiatry.ie/courses-events/college-conferences/past-conferences/",
+"plain": [
+200,
+174245,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-conferences/spring-conference-2026/": {
+"at": "2026-12-29T22:40:16Z",
+"file": "bd8c2b503383",
+"final": "https://irishpsychiatry.ie/courses-events/college-conferences/spring-conference-2026/",
+"plain": [
+200,
+221719,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-conferences/winter-conference-2026/": {
+"at": "2026-12-29T22:38:58Z",
+"file": "04a57811f2fa",
+"final": "https://irishpsychiatry.ie/courses-events/college-conferences/winter-conference-2026/",
+"plain": [
+200,
+263176,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/": {
+"at": "2026-12-29T22:39:18Z",
+"file": "7c2cea181950",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/",
+"plain": [
+200,
+144143,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/faculty-meetings/": {
+"at": "2026-12-29T22:39:37Z",
+"file": "d655516326b2",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/faculty-meetings/",
+"plain": [
+200,
+225937,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/hot-topics/": {
+"at": "2026-12-29T22:39:24Z",
+"file": "c516676ac32b",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/hot-topics/",
+"plain": [
+200,
+137219,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/post-graduate-training-events/": {
+"at": "2026-12-29T22:39:31Z",
+"file": "f5c0c0151562",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/post-graduate-training-events/",
+"plain": [
+200,
+153492,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/courses-events/college-cpd-events/special-interest-group-meetings/": {
+"at": "2026-12-29T22:39:43Z",
+"file": "7d155c73406d",
+"final": "https://irishpsychiatry.ie/courses-events/college-cpd-events/special-interest-group-meetings/",
+"plain": [
+200,
+208682,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/autism-special-interest-group-2-2/": {
+"at": "2026-12-29T22:40:09Z",
+"file": "e93779167f0e",
+"final": "https://irishpsychiatry.ie/event/autism-special-interest-group-2-2/",
+"plain": [
+200,
+179917,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/faculty-of-learning-disability-psychiatry-6/": {
+"at": "2026-12-29T22:39:57Z",
+"file": "ca73dc7ba900",
+"final": "https://irishpsychiatry.ie/event/faculty-of-learning-disability-psychiatry-6/",
+"plain": [
+200,
+181618,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/faculty-of-social-rehabilitation-psychiatry-5/": {
+"at": "2026-12-29T22:40:03Z",
+"file": "abbc09576dce",
+"final": "https://irishpsychiatry.ie/event/faculty-of-social-rehabilitation-psychiatry-5/",
+"plain": [
+200,
+179788,
+false
+],
+"status": 200
+},
+"https://irishpsychiatry.ie/event/hot-topics-emodules-pilot/": {
+"at": "2026-12-29T22:39:50Z",
+"file": "1d92ee819309",
+"final": "https://irishpsychiatry.ie/event/hot-topics-emodules-pilot/",
+"plain": [
+200,
+183596,
+false
+],
+"status": 200
+},
 "https://irishpsychiatry.ie/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "f2a2932a3b71",
@@ -2616,6 +3243,17 @@ false
 ],
 "status": 200
 },
+"https://irishpsychiatry.ie/terms-and-conditions/": {
+"at": "2026-12-29T22:38:41Z",
+"file": "174dadb8d024",
+"final": "https://irishpsychiatry.ie/terms-and-conditions/",
+"plain": [
+404,
+134370,
+false
+],
+"status": 404
+},
 "https://irishthoracicsociety.com/": {
 "at": "2026-12-29T22:35:11Z",
 "file": "3969bbdcc676",
@@ -2623,6 +3261,17 @@ false
 "plain": [
 200,
 121456,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/events-list/": {
+"at": "2026-12-29T22:38:47Z",
+"file": "16f434bb2e07",
+"final": "https://irishthoracicsociety.com/events-list/",
+"plain": [
+200,
+135372,
 false
 ],
 "status": 200
@@ -2638,6 +3287,50 @@ false
 ],
 "status": 200
 },
+"https://irishthoracicsociety.com/events/ild-education-day-2027/": {
+"at": "2026-12-29T22:39:18Z",
+"file": "b75d7248a42d",
+"final": "https://irishthoracicsociety.com/events/ild-education-day-2027/",
+"plain": [
+200,
+97017,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/events/its-annual-scientific-meeting-576-258/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "ac818d35aff7",
+"final": "https://irishthoracicsociety.com/events/its-annual-scientific-meeting-576-258/",
+"plain": [
+200,
+95679,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/events/its-spring-meeting-2027/": {
+"at": "2026-12-29T22:39:10Z",
+"file": "dbaa1ad790f4",
+"final": "https://irishthoracicsociety.com/events/its-spring-meeting-2027/",
+"plain": [
+404,
+81371,
+false
+],
+"status": 404
+},
+"https://irishthoracicsociety.com/events/rcsi-lung-cancer/": {
+"at": "2026-12-29T22:38:53Z",
+"file": "bde5c535d499",
+"final": "https://irishthoracicsociety.com/events/rcsi-lung-cancer/",
+"plain": [
+200,
+106257,
+false
+],
+"status": 200
+},
 "https://irishthoracicsociety.com/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "8c77e26e57b3",
@@ -2645,6 +3338,17 @@ false
 "plain": [
 200,
 198,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/terms-and-conditions/": {
+"at": "2026-12-29T22:38:40Z",
+"file": "373d2088cf33",
+"final": "https://irishthoracicsociety.com/terms-and-conditions-of-use/",
+"plain": [
+200,
+93352,
 false
 ],
 "status": 200
@@ -4060,6 +4764,204 @@ false
 ],
 "status": 200
 },
+"https://www.acamh.org/event/adhd-in-adolescence/": {
+"at": "2026-12-29T22:40:48Z",
+"file": "41acf346a529",
+"final": "https://www.acamh.org/event/adhd-in-adolescence/",
+"plain": [
+200,
+107430,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/adhd-in-clinical-practice/": {
+"at": "2026-12-29T22:40:08Z",
+"file": "6aba76d05e37",
+"final": "https://www.acamh.org/event/adhd-in-clinical-practice/",
+"plain": [
+200,
+112266,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/autism-transition-to-adulthood/": {
+"at": "2026-12-29T22:40:28Z",
+"file": "512b22f90ac5",
+"final": "https://www.acamh.org/event/autism-transition-to-adulthood/",
+"plain": [
+200,
+117954,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/cognitive-disengagement-syndrome/": {
+"at": "2026-12-29T22:39:48Z",
+"file": "ca817be7adcb",
+"final": "https://www.acamh.org/event/cognitive-disengagement-syndrome/",
+"plain": [
+200,
+112180,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/": {
+"at": "2026-12-29T22:40:41Z",
+"file": "0291eee3b11d",
+"final": "https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/",
+"plain": [
+200,
+107266,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/": {
+"at": "2026-12-29T22:40:21Z",
+"file": "553349e420d7",
+"final": "https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/",
+"plain": [
+200,
+106308,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/eating-disorders-in-boys/": {
+"at": "2026-12-29T22:39:15Z",
+"file": "746002ff17c0",
+"final": "https://www.acamh.org/event/eating-disorders-in-boys/",
+"plain": [
+200,
+111558,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/": {
+"at": "2026-12-29T22:39:21Z",
+"file": "41a3e03121cc",
+"final": "https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/",
+"plain": [
+200,
+109646,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/emotionally-based-school-avoidance-ebsa/": {
+"at": "2026-12-29T22:40:54Z",
+"file": "aa20f6207953",
+"final": "https://www.acamh.org/event/emotionally-based-school-avoidance-ebsa/",
+"plain": [
+200,
+104637,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/": {
+"at": "2026-12-29T22:39:28Z",
+"file": "5541f7b17f05",
+"final": "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/",
+"plain": [
+200,
+112017,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/neurodevelopment-across-the-spectrum/": {
+"at": "2026-12-29T22:39:08Z",
+"file": "79c9c7e54d69",
+"final": "https://www.acamh.org/event/neurodevelopment-across-the-spectrum/",
+"plain": [
+200,
+129955,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/ocd-and-anxiety/": {
+"at": "2026-12-29T22:39:41Z",
+"file": "00711d111cb8",
+"final": "https://www.acamh.org/event/ocd-and-anxiety/",
+"plain": [
+200,
+111744,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/": {
+"at": "2026-12-29T22:38:56Z",
+"file": "8a57941a488e",
+"final": "https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/",
+"plain": [
+200,
+128631,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/social-skills-in-education/": {
+"at": "2026-12-29T22:39:35Z",
+"file": "14f3d6a3af87",
+"final": "https://www.acamh.org/event/social-skills-in-education/",
+"plain": [
+200,
+120891,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/tics-and-tourettes/": {
+"at": "2026-12-29T22:40:35Z",
+"file": "491a8613e13a",
+"final": "https://www.acamh.org/event/tics-and-tourettes/",
+"plain": [
+200,
+104878,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/trauma-risk-clinical-complexity/": {
+"at": "2026-12-29T22:40:15Z",
+"file": "43cf6b3ec564",
+"final": "https://www.acamh.org/event/trauma-risk-clinical-complexity/",
+"plain": [
+200,
+108523,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/": {
+"at": "2026-12-29T22:40:01Z",
+"file": "a4a429fbe4e5",
+"final": "https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/",
+"plain": [
+200,
+100771,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/": {
+"at": "2026-12-29T22:39:55Z",
+"file": "5cf037f8ec82",
+"final": "https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/",
+"plain": [
+200,
+112223,
+false
+],
+"status": 200
+},
 "https://www.acamh.org/events/": {
 "at": "2026-12-29T22:35:22Z",
 "file": "fc570b94bfca",
@@ -4067,6 +4969,17 @@ false
 "plain": [
 200,
 125436,
+false
+],
+"status": 200
+},
+"https://www.acamh.org/events/page/2/": {
+"at": "2026-12-29T22:41:01Z",
+"file": "40ecb7f8ae05",
+"final": "https://www.acamh.org/events/page/2/",
+"plain": [
+200,
+125625,
 false
 ],
 "status": 200
@@ -4081,6 +4994,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.acamh.org/terms-and-conditions/": {
+"at": "2026-12-29T22:38:40Z",
+"file": "4ecfc85a13fd",
+"final": "https://www.acamh.org/terms-and-conditions/",
+"plain": [
+404,
+64431,
+false
+],
+"status": 404
+},
+"https://www.acamh.org/terms/": {
+"at": "2026-12-29T22:38:47Z",
+"file": "cc0a60ec9245",
+"final": "https://www.acamh.org/terms/",
+"plain": [
+404,
+64430,
+false
+],
+"status": 404
 },
 "https://www.acponline.org/": {
 "at": "2026-12-29T21:35:06Z",
@@ -5274,6 +6209,17 @@ false
 ],
 "status": 200
 },
+"https://www.baps.org.uk/events-list/": {
+"at": "2026-12-29T22:38:55Z",
+"file": "0b5cb836ec4c",
+"final": "https://www.baps.org.uk/events-list/",
+"plain": [
+404,
+62922,
+false
+],
+"status": 404
+},
 "https://www.baps.org.uk/events/": {
 "at": "2026-12-29T22:35:17Z",
 "file": "9d241a4d4fe0",
@@ -5281,6 +6227,39 @@ false
 "plain": [
 200,
 93204,
+false
+],
+"status": 200
+},
+"https://www.baps.org.uk/events/73rd-congress-glasgow/": {
+"at": "2026-12-29T22:38:43Z",
+"file": "c37876f94242",
+"final": "https://www.baps.org.uk/events/73rd-congress-glasgow/",
+"plain": [
+200,
+68898,
+false
+],
+"status": 200
+},
+"https://www.baps.org.uk/events/paedatric-upper-gi-surgery-gastroenterology-interventional-radiology/": {
+"at": "2026-12-29T22:38:48Z",
+"file": "f30617adb1a8",
+"final": "https://www.baps.org.uk/events/paedatric-upper-gi-surgery-gastroenterology-interventional-radiology/",
+"plain": [
+200,
+71196,
+false
+],
+"status": 200
+},
+"https://www.baps.org.uk/help/terms/": {
+"at": "2026-12-29T22:38:37Z",
+"file": "60c44c4d1dce",
+"final": "https://www.baps.org.uk/help/terms/",
+"plain": [
+200,
+72971,
 false
 ],
 "status": 200
@@ -5758,6 +6737,105 @@ false
 ],
 "status": 200
 },
+"https://www.bgcs.org.uk/event/20th-delta-gynaecological-oncology-symposium-endometrial-cancer-from-prevention-to-personalised-treatment/": {
+"at": "2026-12-29T22:39:19Z",
+"file": "92545c618b2e",
+"final": "https://www.bgcs.org.uk/event/20th-delta-gynaecological-oncology-symposium-endometrial-cancer-from-prevention-to-personalised-treatment/",
+"plain": [
+200,
+51609,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/9th-annual-trainees-and-trainers-meeting/": {
+"at": "2026-12-29T22:39:08Z",
+"file": "b7cc3f2b94f4",
+"final": "https://www.bgcs.org.uk/event/9th-annual-trainees-and-trainers-meeting/",
+"plain": [
+200,
+53124,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/advanced-laparoscopic-retroperitoneal-neuropelveology-cadaveric-course/": {
+"at": "2026-12-29T22:39:55Z",
+"file": "9900b8bbeaed",
+"final": "https://www.bgcs.org.uk/event/advanced-laparoscopic-retroperitoneal-neuropelveology-cadaveric-course/",
+"plain": [
+200,
+51034,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/asm-2027/": {
+"at": "2026-12-29T22:40:04Z",
+"file": "7b9dd119e741",
+"final": "https://www.bgcs.org.uk/event/asm-2027/",
+"plain": [
+200,
+104293,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/asm-bristol-2026/": {
+"at": "2026-12-29T22:40:23Z",
+"file": "f866e9706353",
+"final": "https://www.bgcs.org.uk/event/asm-bristol-2026/",
+"plain": [
+200,
+51589,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/asm-newcastle-2027/": {
+"at": "2026-12-29T22:40:14Z",
+"file": "f7c9bedb54d4",
+"final": "https://www.bgcs.org.uk/event/asm-newcastle-2027/",
+"plain": [
+404,
+43366,
+false
+],
+"status": 404
+},
+"https://www.bgcs.org.uk/event/peritoneal-surgery-and-hyperthermic-intraperitoneal-chemotherapy-hipec/": {
+"at": "2026-12-29T22:39:46Z",
+"file": "70a3cfc9faa3",
+"final": "https://www.bgcs.org.uk/event/peritoneal-surgery-and-hyperthermic-intraperitoneal-chemotherapy-hipec/",
+"plain": [
+200,
+51772,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/the-bristol-and-rcr-gynaecology-oncology-course/": {
+"at": "2026-12-29T22:39:28Z",
+"file": "94a4bf09be44",
+"final": "https://www.bgcs.org.uk/event/the-bristol-and-rcr-gynaecology-oncology-course/",
+"plain": [
+200,
+51486,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/event/uterine-sarcomas-online-conference/": {
+"at": "2026-12-29T22:39:37Z",
+"file": "95a00c7dadc6",
+"final": "https://www.bgcs.org.uk/event/uterine-sarcomas-online-conference/",
+"plain": [
+200,
+50630,
+false
+],
+"status": 200
+},
 "https://www.bgcs.org.uk/events/": {
 "at": "2026-12-29T22:35:25Z",
 "file": "51a46051b1bc",
@@ -5769,6 +6847,17 @@ false
 ],
 "status": 200
 },
+"https://www.bgcs.org.uk/events/annual-scientific-meeting/": {
+"at": "2026-12-29T22:38:43Z",
+"file": "aaa24399b34e",
+"final": "https://www.bgcs.org.uk/event/annual-scientific-meeting-cambridge-2019-2/",
+"plain": [
+200,
+50400,
+false
+],
+"status": 200
+},
 "https://www.bgcs.org.uk/robots.txt": {
 "at": "2026-12-29T22:35:06Z",
 "file": "3945df146273",
@@ -5776,6 +6865,17 @@ false
 "plain": [
 200,
 173,
+false
+],
+"status": 200
+},
+"https://www.bgcs.org.uk/terms/": {
+"at": "2026-12-29T22:38:55Z",
+"file": "4b13d340faa6",
+"final": "https://www.bgcs.org.uk/terms/",
+"plain": [
+200,
+75401,
 false
 ],
 "status": 200
@@ -6099,6 +7199,17 @@ false
 ],
 "status": 200
 },
+"https://www.britishpainsociety.org/disclaimer/": {
+"at": "2026-12-29T22:38:39Z",
+"file": "90aa69a9600c",
+"final": "https://www.britishpainsociety.org/disclaimer/",
+"plain": [
+200,
+40709,
+false
+],
+"status": 200
+},
 "https://www.britishpainsociety.org/mediacentre/events/": {
 "at": "2026-12-29T22:35:19Z",
 "file": "ff258b0a12f1",
@@ -6106,6 +7217,105 @@ false
 "plain": [
 200,
 32614,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/39th-edinburgh-anaesthesia-festival-eaf-2027-18-20-august-2027-edinburgh-international-conference-centre-eicc/": {
+"at": "2026-12-29T22:39:11Z",
+"file": "02e7db690dda",
+"final": "https://www.britishpainsociety.org/mediacentre/events/39th-edinburgh-anaesthesia-festival-eaf-2027-18-20-august-2027-edinburgh-international-conference-centre-eicc/",
+"plain": [
+200,
+33172,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/adult-palliative-care-update/": {
+"at": "2026-12-29T22:39:29Z",
+"file": "b89876c24e2f",
+"final": "https://www.britishpainsociety.org/mediacentre/events/adult-palliative-care-update/",
+"plain": [
+200,
+29288,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/integrated-early-palliative-care-for-haematology-patients/": {
+"at": "2026-12-29T22:39:18Z",
+"file": "e20e7155c888",
+"final": "https://www.britishpainsociety.org/mediacentre/events/integrated-early-palliative-care-for-haematology-patients/",
+"plain": [
+200,
+29361,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-1-foundations-and-functional-diagnosis/": {
+"at": "2026-12-29T22:38:52Z",
+"file": "f994522f4ac2",
+"final": "https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-1-foundations-and-functional-diagnosis/",
+"plain": [
+200,
+30011,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-2-functional-relationships/": {
+"at": "2026-12-29T22:39:04Z",
+"file": "a6d732bba903",
+"final": "https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-2-functional-relationships/",
+"plain": [
+200,
+29970,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-3-clinical-integration-and-treatment/": {
+"at": "2026-12-29T22:39:24Z",
+"file": "09633ba538d8",
+"final": "https://www.britishpainsociety.org/mediacentre/events/interdisciplinary-cmdtmd-clinical-course-module-3-clinical-integration-and-treatment/",
+"plain": [
+200,
+29960,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/interventional-approaches-for-cancer-pain-conference/": {
+"at": "2026-12-29T22:39:41Z",
+"file": "53c374fe68ff",
+"final": "https://www.britishpainsociety.org/mediacentre/events/interventional-approaches-for-cancer-pain-conference/",
+"plain": [
+200,
+29345,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/other-meetings/": {
+"at": "2026-12-29T22:38:45Z",
+"file": "b02864fe9865",
+"final": "https://www.britishpainsociety.org/mediacentre/events/other-meetings/",
+"plain": [
+200,
+48964,
+false
+],
+"status": 200
+},
+"https://www.britishpainsociety.org/mediacentre/events/pain-medicine-for-the-21st-century/": {
+"at": "2026-12-29T22:39:35Z",
+"file": "a0ff01791687",
+"final": "https://www.britishpainsociety.org/mediacentre/events/pain-medicine-for-the-21st-century/",
+"plain": [
+200,
+29278,
 false
 ],
 "status": 200
@@ -6237,6 +7447,17 @@ false
 ],
 "status": 200
 },
+"https://www.bsaci.org/education-and-events/": {
+"at": "2026-12-29T22:38:46Z",
+"file": "a800d92fbfed",
+"final": "https://www.bsaci.org/education-and-events/",
+"plain": [
+200,
+86217,
+false
+],
+"status": 200
+},
 "https://www.bsaci.org/education-and-events/calendar-of-events/": {
 "at": "2026-12-29T22:35:17Z",
 "file": "c3e450ba685c",
@@ -6244,6 +7465,127 @@ false
 "plain": [
 200,
 90174,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/calendar-of-events/calendar-2027/": {
+"at": "2026-12-29T22:39:45Z",
+"file": "942599e56a26",
+"final": "https://www.bsaci.org/education-and-events/calendar-of-events/calendar-2027/",
+"plain": [
+200,
+93881,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/calendar-of-events/primary-care-allergy-training-programmes-2026/": {
+"at": "2026-12-29T22:39:57Z",
+"file": "87a9bd07a3e9",
+"final": "https://www.bsaci.org/education-and-events/calendar-of-events/primary-care-allergy-training-programmes-2026/",
+"plain": [
+200,
+90905,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/calendar-of-events/primary-care-allergy-training-programmes-2027/": {
+"at": "2026-12-29T22:39:51Z",
+"file": "f51a5ccf288c",
+"final": "https://www.bsaci.org/education-and-events/calendar-of-events/primary-care-allergy-training-programmes-2027/",
+"plain": [
+200,
+90087,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/meetings/": {
+"at": "2026-12-29T22:39:34Z",
+"file": "0591ba3c96cc",
+"final": "https://www.bsaci.org/education-and-events/meetings/",
+"plain": [
+200,
+89804,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/nurses-and-allied-health-professionals/": {
+"at": "2026-12-29T22:39:03Z",
+"file": "d06df81c0882",
+"final": "https://www.bsaci.org/education-and-events/nurses-and-allied-health-professionals/",
+"plain": [
+200,
+92608,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/postgraduate-courses/": {
+"at": "2026-12-29T22:39:22Z",
+"file": "ada820ea4b87",
+"final": "https://www.bsaci.org/education-and-events/postgraduate-courses/",
+"plain": [
+200,
+93766,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/primary-care-education/": {
+"at": "2026-12-29T22:39:39Z",
+"file": "2e31462aaba3",
+"final": "https://www.bsaci.org/education-and-events/primary-care-education/",
+"plain": [
+200,
+90155,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/psychology-annual-training-workshop/": {
+"at": "2026-12-29T22:39:10Z",
+"file": "60b3cbfa7735",
+"final": "https://www.bsaci.org/education-and-events/psychology-annual-training-workshop/",
+"plain": [
+200,
+89077,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/training-for-trainees/": {
+"at": "2026-12-29T22:39:17Z",
+"file": "fe692c7e9cf9",
+"final": "https://www.bsaci.org/education-and-events/training-for-trainees/",
+"plain": [
+200,
+96248,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/webinars/": {
+"at": "2026-12-29T22:38:52Z",
+"file": "2c514eb30a84",
+"final": "https://www.bsaci.org/education-and-events/webinars/",
+"plain": [
+200,
+91893,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/workshops-and-short-courses/": {
+"at": "2026-12-29T22:39:28Z",
+"file": "03f6020d5551",
+"final": "https://www.bsaci.org/education-and-events/workshops-and-short-courses/",
+"plain": [
+200,
+94566,
 false
 ],
 "status": 200
@@ -6258,6 +7600,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.bsaci.org/terms-and-conditions/": {
+"at": "2026-12-29T22:38:39Z",
+"file": "d217e628bfd6",
+"final": "https://www.bsaci.org/terms-and-conditions/",
+"plain": [
+404,
+70126,
+false
+],
+"status": 404
 },
 "https://www.bsgar.org/": {
 "at": "2026-12-29T21:35:09Z",
@@ -7941,8 +9294,95 @@ false
 ],
 "status": 200
 },
+"https://www.ooc.uk.com/_files/ugd/900215_3a10d6b1e22b4191841d0ac5645d255e.pdf": {
+"file": "5f3e0cbf3ce3",
+"plain": [
+200,
+357850,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.ooc.uk.com/_files/ugd/900215_3a10d6b1e22b4191841d0ac5645d255e.pdf\", waiting until \"domc"
+},
+"https://www.ooc.uk.com/abstracts": {
+"at": "2026-12-29T22:38:49Z",
+"file": "919834605c2c",
+"final": "https://www.ooc.uk.com/abstracts",
+"plain": [
+200,
+622623,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/booking": {
+"at": "2026-12-29T22:39:26Z",
+"file": "803f4e665ded",
+"final": "https://www.ooc.uk.com/booking",
+"plain": [
+200,
+561601,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/locations": {
+"at": "2026-12-29T22:38:56Z",
+"file": "709a47feeca0",
+"final": "https://www.ooc.uk.com/locations",
+"plain": [
+200,
+607742,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/posters2026": {
+"at": "2026-12-29T22:39:08Z",
+"file": "2a1b9b8d7ee4",
+"final": "https://www.ooc.uk.com/posters2026",
+"plain": [
+200,
+578328,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/privacy-statement": {
+"at": "2026-12-29T22:39:15Z",
+"file": "4cb7b15aaa78",
+"final": "https://www.ooc.uk.com/privacy-statement",
+"plain": [
+200,
+575877,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/programme-overview": {
+"at": "2026-12-29T22:38:37Z",
+"file": "77c0e8ebdd9b",
+"final": "https://www.ooc.uk.com/programme-overview",
+"plain": [
+200,
+665070,
+false
+],
+"status": 200
+},
+"https://www.ooc.uk.com/refunds-and-cancellations": {
+"at": "2026-12-29T22:39:20Z",
+"file": "feff7edf3828",
+"final": "https://www.ooc.uk.com/refunds-and-cancellations",
+"plain": [
+200,
+568062,
+false
+],
+"status": 200
+},
 "https://www.ooc.uk.com/registration": {
-"at": "2026-12-29T22:35:17Z",
+"at": "2026-12-29T22:38:43Z",
 "file": "fdbf637048d1",
 "final": "https://www.ooc.uk.com/registration",
 "plain": [
@@ -8168,6 +9608,28 @@ false
 "plain": [
 200,
 31919,
+false
+],
+"status": 200
+},
+"https://www.psgbi.org/disclaimer/": {
+"at": "2026-12-29T22:38:39Z",
+"file": "d97cf97eca1c",
+"final": "https://www.psgbi.org/disclaimer/",
+"plain": [
+200,
+66275,
+false
+],
+"status": 200
+},
+"https://www.psgbi.org/mediacentre/events/": {
+"at": "2026-12-29T22:38:45Z",
+"file": "167585f82de8",
+"final": "https://www.psgbi.org/mediacentre/events/",
+"plain": [
+200,
+22754,
 false
 ],
 "status": 200
@@ -8756,6 +10218,50 @@ false
 ],
 "status": 200
 },
+"https://www.ukacuteoncology.co.uk/conference": {
+"at": "2026-12-29T22:39:03Z",
+"file": "0eb766df1b3e",
+"final": "https://www.ukacuteoncology.co.uk/conference",
+"plain": [
+404,
+21087,
+false
+],
+"status": 404
+},
+"https://www.ukacuteoncology.co.uk/contact-us/disclaimer-and-condition-use-policy": {
+"at": "2026-12-29T22:38:39Z",
+"file": "fcb8cce105a8",
+"final": "https://www.ukacuteoncology.co.uk/contact-us/disclaimer-and-condition-use-policy",
+"plain": [
+200,
+32535,
+false
+],
+"status": 200
+},
+"https://www.ukacuteoncology.co.uk/events": {
+"at": "2026-12-29T22:38:55Z",
+"file": "f3472ef0567c",
+"final": "https://www.ukacuteoncology.co.uk/events",
+"plain": [
+404,
+21087,
+false
+],
+"status": 404
+},
+"https://www.ukacuteoncology.co.uk/news": {
+"at": "2026-12-29T22:38:47Z",
+"file": "602c45de519b",
+"final": "https://www.ukacuteoncology.co.uk/news",
+"plain": [
+200,
+42737,
+false
+],
+"status": 200
+},
 "https://www.ukacuteoncology.co.uk/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
 "file": "9bd6bedc64a9",
@@ -8774,6 +10280,50 @@ false
 "plain": [
 200,
 1301311,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/c-c-programme": {
+"at": "2026-12-29T22:38:40Z",
+"file": "a09e5301eee4",
+"final": "https://www.ukiscrs.org.uk/c-c-programme",
+"plain": [
+200,
+1156828,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/cancellation-policy": {
+"at": "2026-12-29T22:39:11Z",
+"file": "532959e6c53b",
+"final": "https://www.ukiscrs.org.uk/cancellation-policy",
+"plain": [
+200,
+1114300,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/privacy-statement": {
+"at": "2026-12-29T22:39:03Z",
+"file": "51b08533637d",
+"final": "https://www.ukiscrs.org.uk/privacy-statement",
+"plain": [
+200,
+1118060,
+false
+],
+"status": 200
+},
+"https://www.ukiscrs.org.uk/registration2027": {
+"at": "2026-12-29T22:38:49Z",
+"file": "b2a703acf694",
+"final": "https://www.ukiscrs.org.uk/registration2027",
+"plain": [
+200,
+1131837,
 false
 ],
 "status": 200
