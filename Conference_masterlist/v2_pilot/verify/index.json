@@ -249,6 +249,17 @@ false
 ],
 "status": 200
 },
+"https://aahpm.org/events/category/course": {
+"at": "2026-12-29T21:52:06Z",
+"file": "578740a9ac3f",
+"final": "https://aahpm.org/events/category/course",
+"plain": [
+404,
+103784,
+false
+],
+"status": 404
+},
 "https://aahpm.org/robots.txt": {
 "at": "2026-12-29T21:34:57Z",
 "file": "88b8f3b79555",
@@ -1925,6 +1936,17 @@ false
 ],
 "status": 200
 },
+"https://ipna2027.org/16th_iwdn/": {
+"at": "2026-12-29T21:52:08Z",
+"file": "e720c7593710",
+"final": "https://ipna2027.org/16th_iwdn/",
+"plain": [
+200,
+291289,
+false
+],
+"status": 200
+},
 "https://ipna2027.org/abstract-submission-guidelines/": {
 "at": "2026-12-29T21:46:05Z",
 "file": "36abff4e3c9d",
@@ -2378,6 +2400,28 @@ false
 ],
 "status": 200
 },
+"https://scts.org/events/448/scts_annual_meeting_2027": {
+"at": "2026-12-29T21:52:41Z",
+"file": "30d14cf19f7b",
+"final": "https://scts.org/events/448/scts_annual_meeting_2027",
+"plain": [
+200,
+304770,
+false
+],
+"status": 200
+},
+"https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium": {
+"at": "2026-12-29T21:52:17Z",
+"file": "6749bc358e62",
+"final": "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium",
+"plain": [
+200,
+309855,
+false
+],
+"status": 200
+},
 "https://scts.org/events/486/nahp_advanced_cardiac_and_thoracic_course": {
 "at": "2026-12-29T21:48:50Z",
 "file": "65dcd8d5c3a2",
@@ -2400,6 +2444,17 @@ false
 ],
 "status": 200
 },
+"https://scts.org/events/489/edinburgh_aortic_summit_2027": {
+"at": "2026-12-29T21:52:25Z",
+"file": "f0c3237d1e96",
+"final": "https://scts.org/events/489/edinburgh_aortic_summit_2027",
+"plain": [
+200,
+307201,
+false
+],
+"status": 200
+},
 "https://scts.org/events/496/scts_congenital_cardiac_surgery_course": {
 "at": "2026-12-29T21:48:59Z",
 "file": "3b4561a01d56",
@@ -2407,6 +2462,28 @@ false
 "plain": [
 200,
 313547,
+false
+],
+"status": 200
+},
+"https://scts.org/events/497/scts_intuitive_training_pathway": {
+"at": "2026-12-29T21:52:32Z",
+"file": "824640fc97a2",
+"final": "https://scts.org/events/497/scts_intuitive_training_pathway",
+"plain": [
+200,
+388151,
+false
+],
+"status": 200
+},
+"https://scts.org/events/calendar/date/2027/?year=2027": {
+"at": "2026-12-29T21:52:08Z",
+"file": "940f04701b33",
+"final": "https://scts.org/events/calendar/date/2027/?year=2027",
+"plain": [
+200,
+331611,
 false
 ],
 "status": 200
@@ -2980,6 +3057,28 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-anzsped2027.ev"
+},
+"https://www-britspine-com.filesusr.com/html/dd7c8a_472d2240d7bb6eea85623021a950e6a0.html": {
+"at": "2026-12-29T21:52:04Z",
+"file": "c5468458d51f",
+"final": "https://www-britspine-com.filesusr.com/html/dd7c8a_472d2240d7bb6eea85623021a950e6a0.html",
+"plain": [
+200,
+9505,
+false
+],
+"status": 200
+},
+"https://www-britspine-com.filesusr.com/robots.txt": {
+"at": "2026-12-29T21:52:09Z",
+"file": "9b4ad4a9e189",
+"final": "https://www-britspine-com.filesusr.com/robots.txt",
+"plain": [
+403,
+9,
+false
+],
+"status": 403
 },
 "https://www.aaaai.org/global/disclaimer.aspx": {
 "at": "2026-12-29T21:39:26Z",
@@ -4042,7 +4141,7 @@ false
 "status": 200
 },
 "https://www.britspine.com/masterclasses": {
-"at": "2026-12-29T21:45:25Z",
+"at": "2026-12-29T21:52:04Z",
 "file": "2092913af44d",
 "final": "https://www.britspine.com/masterclasses",
 "plain": [
@@ -4836,6 +4935,16 @@ false
 "file": "31b492816ad5",
 "final": "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595",
 "status": 200
+},
+"https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595||Get": {
+"file": "067c89233e2b",
+"plain": [
+200,
+233939,
+false
+],
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Get\").first\n    - locator resolved to <span aria-label=\"Get Started\">Get Started<"
 },
 "https://www.eventsforce.net/robots.txt": {
 "status": "robots_disallowed"
@@ -5704,7 +5813,7 @@ false
 "status": 403
 },
 "https://www.tickettailor.com/events/britishheadachesociety/2269576": {
-"at": "2026-12-29T21:39:16Z",
+"at": "2026-12-29T21:52:05Z",
 "file": "a6995a1fab14",
 "final": "https://www.tickettailor.com/events/britishheadachesociety/2269576",
 "plain": [
@@ -5873,5 +5982,14 @@ false
 "file": "a6c618282de0",
 "final": "https://www2.isicem.org/robots.txt",
 "status": 404
+},
+"tickets||@scroll": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"tickets\", waiting until \"domcontentloaded\"\n"
 }
 }
