@@ -13,6 +13,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from .event_site import _DROP_RE, page_lines, plain
+from .wordpress_generic import find_dates
 
 FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
 
@@ -115,7 +116,8 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
     for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", html or "")):
         text, url = plain(m[2]), urljoin(base, m[1].strip()).split("#")[0]
         years = [int(y) for y in re.findall(r"\b20[2-4]\d\b", text)]
-        if not years or max(years) <= today.year or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
+        days = [d.get("end") or d["start"] for d in find_dates(text, date(2000, 1, 1))]
+        if not years or max(years) < today.year or (days and max(days) < today.isoformat()) or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
             continue
         if url.rstrip("/").lower() in have or (known and known.search(text)):
             continue
@@ -124,3 +126,9 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
             continue
         out.setdefault(text.lower(), f"{text} ({url})")
     return list(out.values())
+
+
+def not_yet_held(missed_events: Iterable[str], past_titles: Iterable[str]) -> List[str]:
+    """`off_the_list` results without the ones this source listed earlier and has since archived: their links stay on the site."""
+    past = [w for w in map(_title_words, past_titles) if w]
+    return [m for m in missed_events if not any(len(_title_words(m.rsplit(" (", 1)[0]) & w) >= max(2, 0.8 * len(w)) for w in past)]
