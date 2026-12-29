@@ -1,0 +1,210 @@
+{
+ "196": {
+  "society": "GA²LEN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ADCARE Conference 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-09",
+    "venue_name": "AKRA Hotel Antalya",
+    "city": "Antalya",
+    "country": "Turkey",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "Global Allergy and Asthma Excellence Network",
+    "source_url": "https://global-allergy.network/event/adcare-conference-2027-antalya/",
+    "booking_url": "https://global-allergy.network/event/adcare-conference-2027-antalya/",
+    "organiser_url": "https://global-allergy.network/event/adcare-conference-2027-antalya/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      0.0,
+      "ADCARE Centre members and current applicants",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Non-ADCARE members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "not_open_yet",
+     "line": "Coming soon — The call for abstracts is planned to open in January 2027.",
+     "line_url": "https://global-allergy.network/conference-2027-antalya/",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://global-allergy.network/conference-2027-antalya/",
+      "https://www.akrahotels.com/en/hotels/akra-antalya/"
+     ],
+     "seconds": 8.3
+    }
+   },
+   {
+    "conference_name": "Global AirwaysCARE Forum 2027",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-09",
+    "city": "Milan",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "Global Allergy and Asthma Excellence Network",
+    "source_url": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+    "booking_url": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+    "organiser_url": "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://global-allergy.network/event/global-airwayscare-forum-2027/",
+      "https://chronic-angioedema-registry.com/",
+      "https://urticaria-registry.com/"
+     ],
+     "seconds": 12.9
+    }
+   },
+   {
+    "conference_name": "GAFA 2027 | Global Food Allergy and Anaphylaxis Forum",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-18",
+    "venue_name": "Crowne Plaza Padova",
+    "city": "Padua",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "Global Allergy and Asthma Excellence Network",
+    "source_url": "https://global-allergy.network/event/event-gafa-2027/",
+    "booking_url": "https://global-allergy.network/event/event-gafa-2027/",
+    "organiser_url": "https://global-allergy.network/event/event-gafa-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      488.0,
+      "HCP Early Fee Registration · until 1 May · incl. 22% VAT",
+      "2027-05-01"
+     ],
+     [
+      "EUR",
+      549.0,
+      "HCP Regular Fee · until 30 June · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      610.0,
+      "HCP Late Fee · until 17 August · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      671.0,
+      "HCP Late Fee · until 7 September · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      732.0,
+      "HCP On-site · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      183.0,
+      "Dietitian · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      183.0,
+      "Nurse · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      61.0,
+      "Medical School Student · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      122.0,
+      "Ph. Student · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      122.0,
+      "Resident · incl. 22% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1220.0,
+      "Industry individual representative · incl. 22% VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://global-allergy.network/event/event-gafa-2027/",
+      "https://global-allergy.network/cores/anacare/events-anacare/gafa-2027/",
+      "https://global-allergy.network/cores/anacare/events-anacare/anacare-gafa-general-information/",
+      "https://chronic-angioedema-registry.com/",
+      "https://urticaria-registry.com/"
+     ],
+     "seconds": 9.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
