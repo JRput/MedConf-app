@@ -1,0 +1,768 @@
+{
+ "177": {
+  "society": "BIHS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BIHS 46th Annual Scientific Meeting 2027",
+    "start_date": "2027-09-20",
+    "end_date": "2027-09-21",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British and Irish Hypertension Society",
+    "source_url": "https://bihs.org.uk/events/70/bihs_46th_annual_scientific_meeting_2027",
+    "booking_url": "https://bihs.org.uk/events/70/bihs_46th_annual_scientific_meeting_2027",
+    "organiser_url": "https://bihs.org.uk/events/70/bihs_46th_annual_scientific_meeting_2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "178": {
+  "society": "EPNS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 7,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 44.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "17th EPNS Congress",
+    "start_date": "2027-04-06",
+    "end_date": "2027-04-10",
+    "venue_name": "CCIB, Barcelona International Convention Centre",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://epns-congress.com/",
+    "booking_url": "https://epns-congress.com/",
+    "organiser_url": "https://epns-congress.com/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      725.0,
+      "Physician from High Income Countries (HIC) · EPNS members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Physician from High Income Countries (HIC) · Non-members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      775.0,
+      "Physician from High Income Countries (HIC) · EPNS members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1000.0,
+      "Physician from High Income Countries (HIC) · Non-members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      440.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · EPNS members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      550.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · Non-members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      480.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · EPNS members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      600.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · Non-members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      360.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · EPNS members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      440.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · Non-members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      390.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · EPNS members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      480.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · Non-members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      35.0,
+      "Medical Students · EPNS members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      50.0,
+      "Medical Students · Non-members · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      45.0,
+      "Medical Students · EPNS members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      60.0,
+      "Medical Students · Non-members · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      890.0,
+      "Group Booking · Per person · Congress Ticket In-person",
+      null
+     ],
+     [
+      "EUR",
+      1150.0,
+      "Industry Representative (non-exhibitor) · Congress Ticket In-person · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Industry Representative (non-exhibitor) · Congress Ticket In-person · Regular",
+      null
+     ],
+     [
+      "EUR",
+      220.0,
+      "Physician from High Income Countries (HIC) · EPNS members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      285.0,
+      "Physician from High Income Countries (HIC) · Non-members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      235.0,
+      "Physician from High Income Countries (HIC) · EPNS members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Physician from High Income Countries (HIC) · Non-members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      135.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · EPNS members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      145.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · Non-members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      165.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · EPNS members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      180.0,
+      "Physicians from Low & Middle Income Countries (LMIC) · Non-members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      110.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · EPNS members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      120.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · Non-members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      135.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · EPNS members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      145.0,
+      "Trainees, Residents, Allied Health Professionals, Neuroscientists, Clinical Scient. Specialists · Non-members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      10.0,
+      "Medical Students · EPNS members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      15.0,
+      "Medical Students · Non-members · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      15.0,
+      "Medical Students · EPNS members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      20.0,
+      "Medical Students · Non-members · Day Ticket Virtual · Regular",
+      null
+     ],
+     [
+      "EUR",
+      270.0,
+      "Group Booking · Per person · Day Ticket Virtual",
+      null
+     ],
+     [
+      "EUR",
+      345.0,
+      "Industry Representative (non-exhibitor) · Day Ticket Virtual · Early bird",
+      "2027-02-23"
+     ],
+     [
+      "EUR",
+      390.0,
+      "Industry Representative (non-exhibitor) · Day Ticket Virtual · Regular",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-10-25",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Please note: The extended deadline , 25 October 2026 23:59:59 CET, was the final deadline . There will be no further extensions and no late breaking abs",
+     "line_url": "http://epns-congress.com/programme/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-12-15",
+       "notification",
+       true,
+       "",
+       "Abstract submission is closed . Thank you for all the valuable contributions. Presenting authors have been notified about acceptance/refusal on 15 December 2026"
+      ],
+      [
+       "2026-10-25",
+       "deadline",
+       true,
+       "",
+       "Please note: The extended deadline , 25 October 2026 23:59:59 CET, was the final deadline . There will be no further extensions and no late breaking abs"
+      ],
+      [
+       "2026-05-18",
+       "other",
+       true,
+       "",
+       "As of: 18.05.2026"
+      ],
+      [
+       "2026-10-15",
+       "deadline",
+       true,
+       "",
+       " Abstracts sent by post or email will not be considered. |  Deadline for submission is 15 October 2026 23:59:59 CEST."
+      ],
+      [
+       "2026-05-18",
+       "other",
+       true,
+       "",
+       "As of: 18.05.2026"
+      ],
+      [
+       "2026-05-18",
+       "other",
+       true,
+       "",
+       "As of: 18.05.2026"
+      ],
+      [
+       "2027-04-06",
+       "side_call",
+       true,
+       "on or after the event's start",
+       " The Outstanding Abstract Award will be presented during the Opening Ceremony | on Tuesday, 6 April 2027. The Best e-Poster and Best Oral Presentation Awards w"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "EPNS Training Course: Epilepsy",
+    "start_date": "2027-05-28",
+    "end_date": "2027-05-29",
+    "city": "Thessaloniki",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "booking_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "organiser_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EPNS Training Course: Inflammatory Immune Disorders",
+    "start_date": "2027-05-30",
+    "end_date": "2027-05-31",
+    "city": "Thessaloniki",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "booking_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "organiser_url": "https://www.epns.info/epns-training-course-thessaloniki-greece-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EPNS Central Eurasia Workshop: Epileptic conditions of children from Newborn to childhood",
+    "start_date": "2027-10-25",
+    "end_date": "2027-10-27",
+    "country": "Uzbekistan",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/epns-central-eurasia-workshop-2027/",
+    "booking_url": "https://www.epns.info/epns-central-eurasia-workshop-2027/",
+    "organiser_url": "https://www.epns.info/epns-central-eurasia-workshop-2027/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "EPNS Masterclass",
+    "start_date": "2028-09-20",
+    "end_date": "2028-09-22",
+    "city": "Leiden",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/education-and-training/epns-masterclass/",
+    "booking_url": "https://www.epns.info/education-and-training/epns-masterclass/",
+    "organiser_url": "https://www.epns.info/education-and-training/epns-masterclass/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "10th EPNS Research Meeting",
+    "start_date": "2028-10-20",
+    "end_date": "2028-10-21",
+    "city": "Rome",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/epns-research-meeting/",
+    "booking_url": "https://www.epns.info/epns-research-meeting/",
+    "organiser_url": "https://www.epns.info/epns-research-meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "18th EPNS Congress",
+    "start_date": "2029-09-11",
+    "end_date": "2029-09-15",
+    "city": "Stockholm",
+    "country": "Sweden",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Neurology",
+    "organiser_name": "European Paediatric Neurology Society",
+    "source_url": "https://www.epns.info/epns-congresses/",
+    "booking_url": "https://www.epns.info/epns-congresses/",
+    "organiser_url": "https://www.epns.info/epns-congresses/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "179": {
+  "society": "EFIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 32.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EFIC Congress 2027 - Pain in Europe XV",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-23",
+    "venue_name": "Scottish Event Campus (SEC)",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pain Management",
+    "organiser_name": "European Pain Federation EFIC",
+    "source_url": "https://europeanpainfederation.eu/efic2027/",
+    "booking_url": "https://europeanpainfederation.eu/efic2027/",
+    "organiser_url": "https://europeanpainfederation.eu/efic2027/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      845.0,
+      "Member of EFIC Chapter or EFIC Academy · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      977.0,
+      "Member of EFIC Chapter or EFIC Academy · Standard",
+      null
+     ],
+     [
+      "EUR",
+      1077.0,
+      "Member of EFIC Chapter or EFIC Academy · Late",
+      null
+     ],
+     [
+      "EUR",
+      940.0,
+      "Non-Member · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      1087.0,
+      "Non-Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      1192.0,
+      "Non-Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      445.0,
+      "Supported Countries · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      515.0,
+      "Supported Countries · Standard",
+      null
+     ],
+     [
+      "EUR",
+      567.0,
+      "Supported Countries · Late",
+      null
+     ],
+     [
+      "EUR",
+      485.0,
+      "Allied Health Professional · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      562.0,
+      "Allied Health Professional · Standard",
+      null
+     ],
+     [
+      "EUR",
+      615.0,
+      "Allied Health Professional · Late",
+      null
+     ],
+     [
+      "EUR",
+      375.0,
+      "Student / Trainee / Fellow · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      435.0,
+      "Student / Trainee / Fellow · Standard",
+      null
+     ],
+     [
+      "EUR",
+      478.0,
+      "Student / Trainee / Fellow · Late",
+      null
+     ],
+     [
+      "EUR",
+      290.0,
+      "Patient Organisation Representative · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      336.0,
+      "Patient Organisation Representative · Standard",
+      null
+     ],
+     [
+      "EUR",
+      368.0,
+      "Patient Organisation Representative · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "ABSTRACT SUBMISSION DEADLINE: 20 January 2027",
+     "line_url": "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstracts now open | Submit by 20 January 2027"
+      ],
+      [
+       "2027-03-22",
+       "registration",
+       true,
+       "",
+       "Submit a late-breaking abstract | Standard registration open until 22 March 2027 , 23:59 CET."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstract submission is open until 20 January 2027, 23:59 CET. Submit your late-breaking work now and present it as a poster in Glasgow."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Open until 20 January 2027, 23:59 CET"
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Submission closed on 20 January 2027"
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstracts: submit by 20 January 2027, 23:59 CET. Submit an abstract"
+      ],
+      [
+       "2027-03-15",
+       "notification",
+       true,
+       "",
+       "pected to attend the Congress in person and present their poster. Late-breaking poster presenters are requested to settle their registration payment by Monday, "
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "ABSTRACT SUBMISSION DEADLINE: 20 January 2027"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "RULE OF TWO: Same presenting author cannot be assigned to, or subsequently present, more than 2 (two) abstracts | If the originally designated presenting author"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "If the originally designated presenting author and none of the co-authors are able register and attend the meeting a WITHDRAWAL of the abstract must be requeste"
+      ],
+      [
+       "2026-11-30",
+       "notification",
+       true,
+       "",
+       "Notifications regarding abstract / case report / project or protocol report acceptance were sent to the corresponding authors on 30 November 2026."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstract submission is open until 20 January 2027, 23:59 CET. Submit your late-breaking work now and present it as a poster in Glasgow."
+      ],
+      [
+       "2027-04-23",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Submit a late-breaking abstract | Get ready for a celebration of pain science and education at the next EFIC Congress - Pain in Europe XV in Glasgow, Scotland, "
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "20 January 2027, 23:59 CET Late-breaking abstract submission closes ( submit an abstract )"
+      ]
+     ]
+    }
+   }
+  ],
+  "removed_or_refused": []
+ }
+}
