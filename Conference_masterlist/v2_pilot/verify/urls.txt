@@ -1,5 +1,17 @@
-https://aahpm.org/education-events-calendar/black-history-month-webinar/
-https://aahpm.org/education-events-calendar/2027-annual-assembly/
-https://imsh2027.org/imsh-2027-cbe-forum
-https://ipna2027.org/nursing-symposium/
-https://www.aahpm.org/robots.txt
+https://asit.org/ https://asit.org/events https://asit.org/robots.txt
+https://www.baso.org.uk/ https://www.baso.org.uk/events https://www.baso.org.uk/robots.txt
+https://www.bashh.org/ https://www.bashh.org/professionals/events/ https://www.bashh.org/robots.txt
+https://bahno.org.uk/ https://bahno.org.uk/news_and_events/events https://bahno.org.uk/robots.txt
+https://www.baoms.org.uk/ https://www.baoms.org.uk/education/events_and_courses https://www.baoms.org.uk/robots.txt
+https://www.bcca-uk.org/ https://www.bcca-uk.org/events https://www.bcca-uk.org/robots.txt
+https://www.bda.org/ https://www.bda.org/learning/courses-and-events/ https://www.bda.org/robots.txt
+https://www.bmus.org/ https://www.bmus.org/study-days-meetings-and-courses/ https://www.bmus.org/robots.txt
+https://www.bsh.org.uk/ https://members.bsh.org.uk/events https://members.bsh.org.uk/robots.txt https://www.bsh.org.uk/robots.txt
+https://www.bsperio.org.uk/ https://www.bsperio.org.uk/events/bsp-event-calendar https://www.bsperio.org.uk/robots.txt
+https://www.irishcollegeofgps.ie/ https://www.irishcollegeofgps.ie/Conferences-Webinars/ https://www.irishcollegeofgps.ie/robots.txt
+https://www.eyedoctors.ie/ https://www.eyedoctors.ie/news-events/ https://www.eyedoctors.ie/robots.txt
+https://pccsuk.org/ https://pccsuk.org/events https://pccsuk.org/robots.txt
+https://www.pcds.org.uk/ https://www.pcds.org.uk/events/all-events https://www.pcds.org.uk/robots.txt
+https://www.pcrs-uk.org/ https://www.pcrs-uk.org/events https://www.pcrs-uk.org/robots.txt
+https://www.rcpi.ie/ https://www.rcpi.ie/Event-Catalogue/events https://www.rcpi.ie/robots.txt
+https://www.theacp.org.uk/ https://www.theacp.org.uk/calendar1 https://www.theacp.org.uk/robots.txt

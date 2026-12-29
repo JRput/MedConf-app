@@ -754,3 +754,103 @@ def test_events_that_do_not_open_are_a_failure_not_an_empty_calendar(monkeypatch
     reader = w2.ESNRExtractor({"id": 202})
     assert reader.list_shells_override() == [] and not reader.verified_empty
     assert "no dates read" in reader.events_missed[0]
+
+
+# ---- main list, first set ---------------------------------------------------------------------------------------------
+from extractors import main_list_1 as m1, main_list_2 as m2  # noqa: E402
+
+
+def test_bash_meetings_share_a_page_and_the_ticket_site_is_not_opened(site):
+    r = m1.BASHExtractor({"id": 211})
+    html = """<p>Events</p><p>BASH Annual Headache Conference &amp;</p><p>Guidelines Launch</p><p>Date: February 25-26, 2027</p><p>Location: Birmingham</p><p>About it</p>
+        <a href="https://eur03.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.tickettailor.com%2Fevents%2Fx%2F1&amp;data=2">REGISTRATION LINK</a>
+        <p>Meeting: 11th Hull Meeting</p><p>Date: 20-23 January 2027</p><p>Location: Hull, UK</p><p>x</p>"""
+    got = r.list_events(html, TODAY)
+    assert [(e["title"], e["start_date"], e["city"]) for e in got] == [
+        ("BASH Annual Headache Conference & Guidelines Launch (2027)", "2027-02-25", "Birmingham"), ("11th Hull Meeting (2027)", "2027-01-20", "Hull")]
+    opened, out = [], {}
+    r.get = lambda u: opened.append(u) or ""
+    assert r.read(got[0], html, r.LISTING_URL, out) is None and opened == []
+    assert out["organiser_url"] == "https://www.tickettailor.com/events/x/1" and got[0]["source_url"] != got[1]["source_url"]
+
+
+def test_price_with_and_without_vat_in_one_cell():
+    assert m1.with_vat("\u00a3589.06 \u00a3490.88 ex VAT") == 589.06
+    assert m1.with_vat("\u00a3589.06 \u00a3400.00 ex VAT") is None and m1.with_vat("\u00a390") is None
+
+
+def test_britspine_table_is_split_between_congress_and_masterclasses(site):
+    r = m1.BritSpineExtractor({"id": 213})
+    cell = lambda p: f"<td>\u00a3{p * 1.2:.2f} \u00a3{p:.2f} ex VAT</td>"   # noqa: E731
+    site[r.ROOT + "/registration"] = '<iframe src="https://x.filesusr.com/html/a.html"></iframe>'
+    site["https://x.filesusr.com/html/a.html"] = ("<table><tr><th>Ticket Category</th><th>Early Bird Until 10 March 2027 17:00 UK time</th><th>Standard 11 March \u2013 18 April 2027</th></tr>"
+        "<tr><td colspan=3>Full Conference Tickets</td></tr><tr><td>Standard Full Conference Ticket</td>" + cell(100) + cell(200) + "</tr>"
+        "<tr><td colspan=3>Day Tickets</td></tr><tr><td>Standard Day Ticket</td><td>\u2014</td>" + cell(50) + "</tr>"
+        "<tr><td colspan=3>Masterclasses</td></tr><tr><td>Masterclass (Society Member Ticket)</td>" + cell(10) + cell(20) + "</tr></table>")
+    shell = {"title": "BritSpine 2027", "start_date": "2027-04-21"}
+    assert rows(r.read(shell, "", r.LISTING_URL, {}).tiers) == [
+        ("Standard Full Conference Ticket \u00b7 Early Bird", 120.0, "GBP", "2027-03-10"), ("Standard Full Conference Ticket \u00b7 Standard", 240.0, "GBP", None),
+        ("Standard Day Ticket \u00b7 Standard", 60.0, "GBP", None)]
+    assert rows(r.read(shell, "", r.ROOT + "/masterclasses", {}).tiers) == [
+        ("Masterclass (Society Member) \u00b7 Early Bird", 12.0, "GBP", "2027-03-10"), ("Masterclass (Society Member) \u00b7 Standard", 24.0, "GBP", None)]
+
+
+def test_scts_places_and_dates():
+    hall = m1.SCTSExtractor.hall
+    assert hall("Getinge Training Facility Unit 3 Indurent Park, Andressey Way Derby DE21 6YH") == (
+        "Getinge Training Facility", "Unit 3 Indurent Park, Andressey Way Derby DE21 6YH", "Derby")
+    assert hall("Trinity Hall Cambridge") == ("Trinity Hall", "", "Cambridge")
+
+
+def test_scts_later_meeting_takes_nothing_from_the_next_ones_page(site):
+    r = m1.SCTSExtractor({"id": 216})
+    site[r.MEETINGS] = "<p>Registration fees give access to the SCTS Annual Meeting 2027</p><p>Tickets \u00a390</p><p>SCTS Annual Meeting 2028 - Liverpool 12-14 March 2028</p>"
+    got = r.list_events("<p>Events</p>", TODAY)
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got] == [("SCTS Annual Meeting 2028", "2028-03-12", "2028-03-14")]
+    out = r.extract_detail(None, {**got[0], "page_url": r.MEETINGS, "booking_url": got[0]["source_url"]}, None)
+    assert out["city"] == "Liverpool" and "pricing_tiers" not in out and out["_self_check"] == []
+    assert r.abstract_page({"start_date": "2028-03-12"}, r.MEETINGS, site[r.MEETINGS]) == "" != r.abstract_page({"start_date": "2027-03-21"}, r.MEETINGS, site[r.MEETINGS])
+
+
+def test_epa_fees_are_stored_with_the_vat_the_page_names(site):
+    r = m1.EPAExtractor({"id": 217})
+    site[r.CONGRESS + "registration/"] = ("<p>Please note that all rates below are exclusive of VAT (22%)</p><table><tr><td></td><td>Early registration</td><td>Regular registration</td>"
+        "<td>On-site registration</td></tr><tr><td></td><td>Until 27 January 2027</td><td>From 28 January 2027</td><td>From 25 March 2027</td></tr>"
+        "<tr><td>EPA Member Country A*</td><td>\u20ac 600</td><td>\u20ac 695</td><td>\u20ac 800</td></tr></table>")
+    home = "<p>35th European Congress of Psychiatry will take place on 3-6 April 2027</p>"
+    shell = {"title": "35th European Congress of Psychiatry (EPA 2027)", "start_date": "2027-04-03", "city": "Florence", "country": "Italy"}
+    assert rows(r.read(shell, home, r.CONGRESS, {}).tiers)[0] == ("EPA Member Country A \u00b7 Early \u00b7 incl. 22% VAT", 732.0, "EUR", "2027-01-27")
+    assert r.read({**shell, "start_date": "2028-04-01"}, home, r.CONGRESS, {}) is None                     # the site is still another year's
+
+
+def test_editions_reader_gives_a_later_meeting_no_abstract_date_of_the_next_one():
+    page = "<p>ASCPT 2027 Annual Meeting</p><p>2027 Annual Meeting</p><p>2028: 129th Annual Meeting</p>"
+    read = m2.ASCPTExtractor.abstract_page
+    assert read({"start_date": "2028-03-15"}, "u", page) == "" and read({"start_date": "2027-03-31"}, "u", page) == page
+
+
+def test_acp_cell_with_both_rates(site):
+    r = m2.ACPExtractor({"id": 220})
+    site[r.FEES] = ("<p>Internal Medicine Meeting 2027</p><table><tr><td>ACP Members enjoy extra savings</td><td>Standard Access</td><td>Premium Access</td></tr>"
+        "<tr><td>ACP Members</td><td>$899 Early Bird $999 after 1/31</td><td>$1,779 Early Bird $1,879 after 1/31</td></tr></table><p>*Early Bird rates are available through January 31, 2027.</p>")
+    shell = r.list_events("<p>Los Angeles, CA - April 15-17, 2027</p>", TODAY)[0]
+    assert rows(r.read(shell, "", r.LISTING_URL, {}).tiers) == [
+        ("ACP Members \u00b7 Standard Access \u00b7 Early Bird", 899.0, "USD", "2027-01-31"), ("ACP Members \u00b7 Standard Access \u00b7 Regular", 999.0, "USD", None),
+        ("ACP Members \u00b7 Premium Access \u00b7 Early Bird", 1779.0, "USD", "2027-01-31"), ("ACP Members \u00b7 Premium Access \u00b7 Regular", 1879.0, "USD", None)]
+
+
+def test_ipna_one_table_for_three_events(site):
+    r = m2.IPNAExtractor({"id": 223})
+    cell = lambda c, n, t: f'<div class="dvmd_tm_col_{c} dvmd_tm_row_{n} x" role="cell"><div class="dvmd_tm_cdata">{t}</div></div>'   # noqa: E731
+    table = [("", "EARLY (extended until 14 December 2026)", "REGULAR (until 16 February 2027)", "ONSITE (from 17 February 2027)"), ("IPNA MEMBER", "750 USD", "900 USD", "1 100 USD"),
+             ("NURSING SYMPOSIUM (Hybrid) (11 March)", "50 USD", "55 USD", "60 USD"), ("IWDN - PARTICIPANT", "800 USD", "850 USD", "900 USD"), ("IWDN - ACCOMPANYING PERSON", "300 USD", "300 USD", "300 USD")]
+    site[r.FEES] = "".join(cell(c, n, t) for n, row in enumerate(table) for c, t in enumerate(row))
+    read = lambda url: rows(r.read({"title": "x", "start_date": "2027-03-09"}, "", url, {}).tiers)   # noqa: E731
+    r.sibling_prices = []
+    assert read(r.ROOT) == [("IPNA member \u00b7 Early", 750.0, "USD", "2026-12-14"), ("IPNA member \u00b7 Regular", 900.0, "USD", None), ("IPNA member \u00b7 Onsite", 1100.0, "USD", None)]
+    assert [x[:2] for x in read(r.WORKSHOP)] == [("Participant \u00b7 Early", 800.0), ("Participant \u00b7 Regular", 850.0), ("Participant \u00b7 Onsite", 900.0)]
+    assert [x[1] for x in read(r.NURSING)] == [50.0, 55.0, 60.0]
+
+
+def test_self_check_reads_thousands_set_with_a_space():
+    assert list(self_check.ticket_amounts(["1 150 USD"])) == [1150.0]

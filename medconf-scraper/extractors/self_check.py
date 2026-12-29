@@ -45,7 +45,7 @@ def body(html: str) -> List[str]:
 
 
 def _amount(text: str) -> float:
-    m = re.search(r"([\d.,]*\d)", text)
+    m = re.search(r"([\d.,]*\d)", re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", text))
     whole, cents = re.fullmatch(r"(.*?)(?:[.,](\d\d))?", m[1]).groups() if m else ("0", None)
     return float(re.sub(r"\D", "", whole) or 0) + int(cents or 0) / 100
 
