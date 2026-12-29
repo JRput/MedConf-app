@@ -212,6 +212,26 @@ def _looks_blocked(status_code: int, body: Optional[str]) -> Optional[str]:
     return None
 
 
+def body_text(resp: Any) -> str:
+    """The page as text. Old sites send Windows letters without saying so in the reply; read as UTF-8 their "\u00f6" is lost
+    ("Sch\ufffdnbrunn"): then the page's own charset, or Windows-1252, is used."""
+    if getattr(resp, "charset_encoding", None) or not isinstance(getattr(resp, "content", None), (bytes, bytearray)):
+        return resp.text
+    raw = bytes(resp.content)
+    text = raw.decode("utf-8", errors="replace")
+    lost = text.count("\ufffd")
+    if not lost or sum(ord(c) > 127 for c in text) > 2 * lost:
+        return resp.text                                                 # UTF-8, perhaps with a stray broken letter
+    named = re.search(rb"""(?i)<meta[^>]+charset=["']?([\w-]+)""", raw[:4096])
+    code = named[1].decode("ascii").lower() if named else "cp1252"
+    if code in ("utf-8", "utf8"):
+        return resp.text
+    try:
+        return raw.decode("cp1252" if code in ("iso-8859-1", "latin1") else code, errors="replace")
+    except LookupError:
+        return raw.decode("cp1252", errors="replace")
+
+
 def _fetch_httpx(url: str, headers: dict, timeout: float):
     """Returns (status_code, body) or (None, None) on a transport-level failure."""
     try:
@@ -222,7 +242,7 @@ def _fetch_httpx(url: str, headers: dict, timeout: float):
                 _attempt["final_url"] = str(resp.url)
             except Exception:  # noqa: BLE001
                 _attempt["final_url"] = None
-            return resp.status_code, resp.text
+            return resp.status_code, body_text(resp)
     except Exception as e:
         logger.warning(f"http_fetch: httpx GET {url} failed: {e!r}")
         return None, None

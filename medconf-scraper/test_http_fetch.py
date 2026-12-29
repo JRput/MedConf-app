@@ -452,3 +452,14 @@ def test_browser_fallback_honours_declared_user_agent():
     assert _fallback_ua({"User-Agent": bot}) == [{"user_agent": bot}]
     # headers without a User-Agent keep the default
     assert _fallback_ua({"Accept-Language": "en"}) == [{"user_agent": http_fetch.DEFAULT_USER_AGENT}]
+
+
+def test_an_old_page_in_windows_letters_keeps_them_and_a_utf8_page_stays_utf8():
+    import httpx
+    from extractors.http_fetch import body_text
+    old = httpx.Response(200, content="<p>Parkhotel Sch\u00f6nbrunn, H\u00f4tel Le Plaza</p>".encode("cp1252"), headers={"content-type": "text/html"})
+    assert "Sch\u00f6nbrunn, H\u00f4tel" in body_text(old)
+    named = httpx.Response(200, content='<meta charset="windows-1250"><p>\u0141\u00f3d\u017a</p>'.encode("cp1250"), headers={"content-type": "text/html"})
+    assert "\u0141\u00f3d\u017a" in body_text(named)
+    broken = httpx.Response(200, content="<p>Z\u00fcrich, Malm\u00f6, K\u00f6ln</p>".encode() + b"\xf6", headers={"content-type": "text/html"})
+    assert "Z\u00fcrich, Malm\u00f6, K\u00f6ln" in body_text(broken)

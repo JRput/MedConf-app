@@ -132,6 +132,7 @@ class ISICEMExtractor(DrawnReader):
     DRAWN = re.compile(r"https://www\.isicem\.org/")
     SELECTORS = (("/events", '[data-ga-event="event_click"]'), ("/practical-info", 'h2:has-text("Where")'))
     DAY = r"<strong>(\d\d)/(\d\d)/(20\d\d)</strong>"
+    HEADER = re.compile(r"(?is)>Register</span>\s*<span[^>]*>(\d\d)/(\d\d)/(20\d\d) - (\d\d)/(\d\d)/(20\d\d)</span>\s*<span[^>]*>([\w ]+), ([\w ]+)</span>")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         cards = re.findall(r'(?is)<a\b[^>]*data-ga-event="event_click"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html)
@@ -145,7 +146,10 @@ class ISICEMExtractor(DrawnReader):
             out.append({"title": re.sub(r" - (20\d\d)$", r" \1", title), "city": m[1].strip(), "country": m[2], "start_date": start,
                         "end_date": f"{m[8]}-{m[7]}-{m[6]}" if m[6] else start, "booking_url": plain(link),
                         "about": " ".join(page_lines(re.sub(r"(?is)^.*?</h3>|<span.*$", " ", c))), "source_url": f"{self.LISTING_URL}#{mark(title, start)}"})
-        when = re.search(r"(?is)>Register</span>\s*<span[^>]*>(\d\d)/(\d\d)/(20\d\d) - (\d\d)/(\d\d)/(20\d\d)</span>\s*<span[^>]*>([\w ]+), ([\w ]+)</span>", html)
+        when = self.HEADER.search(html)
+        if not when and cards:                                           # the page's header is drawn after its cards
+            html = self.drawn(self.ROOT + "/", 'a[data-ga-label="header-nav-register"]:has-text("/20")')
+            when = self.HEADER.search(html)
         no = re.search(r"(?is)(\d\d)<sup>(?:th|st|nd|rd)</sup>\s*ISICEM", re.sub(r"&lt;(/?sup)&gt;", r"<\1>", html))
         if when and no:
             out.append({"title": f"{no[1]}th International Symposium on Intensive Care and Emergency Medicine (ISICEM {when[3]})", "booking_url": self.ROOT + "/",
@@ -268,7 +272,6 @@ class FMFExtractor(DrawnReader):
     ROOT = "http://fetalmedicine.org/website/"
     LISTING_URL = ROOT + "#/"
     DRAWN, SELECTOR = re.compile(re.escape(LISTING_URL) + "$"), ".carousel-title"
-    KNOWN_EVENTS = re.compile(r"(?i)lecture series")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         cards = re.split(r'(?=<h2\b[^>]*class="carousel-title")', html)[1:]
@@ -283,10 +286,24 @@ class FMFExtractor(DrawnReader):
                 out[title] = {"title": title, "booking_url": own, "start_date": start, "end_date": end, "venue": facts[1], "address": facts[2] if len(facts) > 2 else ""}
                 if not world:
                     out[title]["source_url"] = f"{self.ROOT}#{mark(title, start)}"
+        for c in re.split(r'(?=<div[^>]*class="webinar-content")', html)[1:]:   # "Upcoming courses": online lectures, no page of their own
+            c = re.sub(r"(?i)</?span\b[^>]*>", "", c.split('class="upcoming-card')[0])                 # "H<span>ypertensive"
+            lines = page_lines(c)
+            when = next((re.search(r"\b\d{1,2} [A-Z][a-z]+ +20\d\d\b", ln) for ln in lines if ln.startswith("Date") and re.search(r"20\d\d", ln)), None)
+            start, end = span(re.sub(r"\s+", " ", when[0])) if when else (None, None)
+            link = re.search(r'(?is)<a\b[^>]*href="(https://[^"]+)"[^>]*>\s*Register here', c)
+            if lines and start and link and "/webinar/" in link[1]:
+                title = re.sub(r"^Lecture Series - ", "FMF Lecture Series: ", lines[0])
+                by = next((ln for ln in lines if re.match(r"Lecturers?:", ln)), "")
+                out[title] = {"title": title, "booking_url": self.LISTING_URL, "source_url": f"{self.ROOT}#{mark(title, start)}", "start_date": start,
+                              "end_date": end, "register": plain(link[1]), "about": f"An online lecture of {self.ORGANISER}. {by}.".replace(" .", "")}
         return list(out.values()) if cards else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER
+        if shell.get("register"):
+            out.update(event_format="online", organiser_url=shell["register"], description=shell["about"])
+            return None
         where = location.split_venue(shell["address"], kind="address")
         place(out, shell["venue"], where.city or "", where.country or "")
         out["venue_address"] = shell["address"]
@@ -300,7 +317,7 @@ class FMFExtractor(DrawnReader):
 
     @staticmethod
     def event_type(title: str) -> str:
-        return "course" if re.search(r"(?i)\bcourse\b", title) else "conference"
+        return "workshop" if "Lecture Series" in title or "Training Program" in title else "course" if re.search(r"(?i)\bcourse\b", title) else "conference"
 
 
 class APSAExtractor(SocietyReader):
@@ -562,29 +579,30 @@ class ANZSPEDExtractor(SocietyReader):
 
 
 class EVRSExtractor(SocietyReader):
-    """The home page lists the coming activities; the annual meeting has a site of its own, reused every year. Its fee page still
-    says "Registration fees will be published soon" above two amounts: they are read once that line is gone."""
+    """The full calendar has every activity (the home page only a few); the annual meeting has a site of its own, reused every
+    year. Its fee page still says "Registration fees will be published soon" above two amounts: read once that line is gone."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "EVRS", "Ophthalmology", "European VitreoRetinal Society", "EUR"
-    LISTING_URL = "https://evrsglobal.com/"
+    LISTING_URL = "https://evrsglobal.com/events/list/"
     MEETING = "https://meeting.evrsglobal.com"
     OTHER_FEES = re.compile(r"Registration fees will be published soon\.")          # below it stands the last meeting's table
-    KNOWN_EVENTS = re.compile(r"(?i)audience voting|bridge of light awards 20\d\d$")
+    KNOWN_EVENTS = re.compile(r"(?i)bridge of light awards 20\d\d$")              # a picture competition; its final is a webinar, read
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        cards = re.split(r'(?=<div class="evrs-featured-card")', html)[1:]
+        rows = re.findall(r'(?is)<article\b[^>]*class="([^"]*tribe-events-calendar-list__event\b[^"]*)"[^>]*>(.*?)</article>', html)
         out = []
-        for c in cards:
-            head = re.search(r'(?is)<h3 class="evrs-featured-title">\s*<a href="([^"]+)"[^>]*>(.*?)</a>', c)
-            when = plain((re.search(r'(?is)<span class="evrs-featured-date">(.*?)</span>', c) or ["", ""])[1])
-            start, end = span(when)
-            if not head or not start or not re.search(r"(?i)\bmeeting\b|\bwebinar\b", head[2]):
-                continue                                                 # competitions and votes are not events to attend
+        for kind, c in rows:
+            head = re.search(r'(?is)<a\s+href="([^"]+)"[^>]*class="[^"]*event-title-link[^"]*"[^>]*>(.*?)</a>', c)
+            start, end = span(plain((re.search(r'(?is)<time\b[^>]*event-datetime"[^>]*>(.*?)</time>', c) or ["", ""])[1]))
+            if not head or not start:
+                continue
             title, link = plain(head[2]), head[1]
             shell = {"title": title, "booking_url": link, "start_date": start, "end_date": end, "meeting": link.startswith(self.MEETING)}
             if shell["meeting"]:
                 shell["source_url"] = f"{self.MEETING}/#{start[:4]}"
+            elif "tribe_events_cat-webinar" not in kind:
+                continue
             out.append(shell)
-        return out if cards else None
+        return out if rows else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER

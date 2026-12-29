@@ -149,16 +149,20 @@ class SocietyReader(BaseExtractor):
 
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("page_url") or shell.get("booking_url") or ""
-        try:
-            html = page.content() if page is not None else ""
-        except Exception:  # noqa: BLE001
-            html = ""
+        self._opened = {}
+        if url.split("#")[0] != (shell.get("booking_url") or url).split("#")[0]:       # known by a #mark on the list: the browser is on the list, not on its page
+            html = self.get(url)
+        else:
+            try:
+                html = page.content() if page is not None else ""
+            except Exception:  # noqa: BLE001
+                html = ""
         out: Dict[str, Any] = {"society": self.SOCIETY, "specialty": self.SPECIALTY, "_specialty_authoritative": True,
                                "event_type": self.event_type(shell.get("title") or ""), "_evidence": ["event_type"]}
         for k in ("start_date", "end_date", "start_time"):
             if shell.get(k):
                 out[k] = shell[k]
-        self._opened, self.sibling_prices = {}, []                              # prices of another event on the same fees page
+        self.sibling_prices = []                                                # prices of another event on the same fees page
         self.page = page                                                        # for a booking page that is drawn by scripts
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
         if fees.tiers:
