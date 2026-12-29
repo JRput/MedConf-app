@@ -1988,6 +1988,28 @@ false
 ],
 "status": 404
 },
+"https://cirsecongress.cirse.org/": {
+"at": "2026-12-29T23:02:22Z",
+"file": "5c091f35d1f7",
+"final": "https://cirsecongress.cirse.org/",
+"plain": [
+200,
+165940,
+false
+],
+"status": 200
+},
+"https://cirsecongress.cirse.org/attend/registration/": {
+"at": "2026-12-29T23:02:30Z",
+"file": "528b546642e0",
+"final": "https://cirsecongress.cirse.org/attend/registration/",
+"plain": [
+200,
+143689,
+false
+],
+"status": 200
+},
 "https://corereg.cmrus.com/AAAAI2027/": {
 "at": "2026-12-29T21:35:00Z",
 "file": "b789cc3366af",
@@ -2169,6 +2191,105 @@ false
 ],
 "status": 200
 },
+"https://eaaci.org/events/allergy-and-winter-schools/": {
+"at": "2026-12-29T23:03:17Z",
+"file": "3865bbefa0e1",
+"final": "https://eaaci.org/events/allergy-and-winter-schools/",
+"plain": [
+200,
+78226,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events/focused-meetings/": {
+"at": "2026-12-29T23:03:11Z",
+"file": "10a8f98bf2d6",
+"final": "https://eaaci.org/events/focused-meetings/",
+"plain": [
+200,
+78427,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events/other-events/": {
+"at": "2026-12-29T23:03:24Z",
+"file": "033b1c0ee751",
+"final": "https://eaaci.org/events/other-events/",
+"plain": [
+200,
+77610,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events_allergy/immunology-winter-school-2027/": {
+"at": "2026-12-29T23:02:48Z",
+"file": "d1bccd772016",
+"final": "https://eaaci.org/events_allergy/immunology-winter-school-2027/",
+"plain": [
+200,
+124854,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events_congress/eaaci-congress-2027/": {
+"at": "2026-12-29T23:02:40Z",
+"file": "5234d622dbcc",
+"final": "https://eaaci.org/events_congress/eaaci-congress-2027/",
+"plain": [
+200,
+123889,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events_meetings/sam-2027-2/": {
+"at": "2026-12-29T23:02:54Z",
+"file": "1bf06bfcb59f",
+"final": "https://eaaci.org/events_meetings/sam-2027-2/",
+"plain": [
+200,
+136052,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events_meetings/sam-2027-2/registration/registration/": {
+"at": "2026-12-29T23:02:33Z",
+"file": "23d5b0b752c7",
+"final": "https://eaaci.org/events_meetings/sam-2027-2/registration/registration/",
+"plain": [
+200,
+124559,
+false
+],
+"status": 200
+},
+"https://eaaci.org/general-terms-and-conditions/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "24532fd82751",
+"final": "https://eaaci.org/general-terms-and-conditions/",
+"plain": [
+200,
+94340,
+false
+],
+"status": 200
+},
+"https://eahad.org/": {
+"at": "2026-12-29T23:02:27Z",
+"file": "cc238b42656f",
+"final": "https://www.eahad.org/",
+"plain": [
+200,
+250408,
+false
+],
+"status": 200
+},
 "https://eahadcongress.com/": {
 "at": "2026-12-29T22:58:57Z",
 "file": "20dc724dd126",
@@ -2176,6 +2297,39 @@ false
 "plain": [
 200,
 318424,
+false
+],
+"status": 200
+},
+"https://eahadcongress.com/abstract-submission/": {
+"at": "2026-12-29T23:02:36Z",
+"file": "f258d9c49866",
+"final": "https://eahadcongress.com/abstract-submission/",
+"plain": [
+200,
+191068,
+false
+],
+"status": 200
+},
+"https://eahadcongress.com/register/": {
+"at": "2026-12-29T23:02:26Z",
+"file": "a8ec1998a499",
+"final": "https://eahadcongress.com/register/",
+"plain": [
+200,
+188691,
+false
+],
+"status": 200
+},
+"https://eahadcongress.com/venue/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "db15fb27133d",
+"final": "https://eahadcongress.com/venue/",
+"plain": [
+200,
+183209,
 false
 ],
 "status": 200
@@ -2198,6 +2352,28 @@ false
 "plain": [
 200,
 263066,
+false
+],
+"status": 200
+},
+"https://eapcnet.eu/congress/2027/": {
+"at": "2026-12-29T23:02:29Z",
+"file": "a074d62b4762",
+"final": "https://eapcnet.eu/congress/2027/",
+"plain": [
+200,
+267922,
+false
+],
+"status": 200
+},
+"https://eapcnet.eu/congress/2027/registration-2027/": {
+"at": "2026-12-29T23:02:20Z",
+"file": "30f683a837ab",
+"final": "https://eapcnet.eu/congress/2027/registration-2027/",
+"plain": [
+200,
+191270,
 false
 ],
 "status": 200
@@ -2246,6 +2422,17 @@ false
 ],
 "status": 200
 },
+"https://eccn.ifcn.info/registration/hotel": {
+"at": "2026-12-29T23:02:19Z",
+"file": "7eceab575d70",
+"final": "https://eccn.ifcn.info/registration/hotel",
+"plain": [
+200,
+11627,
+false
+],
+"status": 200
+},
 "https://eccn.ifcn.info/registration/register-for-eccn": {
 "at": "2026-12-29T22:58:56Z",
 "file": "60941127293f",
@@ -2257,6 +2444,39 @@ false
 ],
 "status": 200
 },
+"https://eccn.ifcn.info/terms-of-use": {
+"at": "2026-12-29T23:02:11Z",
+"file": "13211e2bf01c",
+"final": "https://eccn.ifcn.info/terms-of-use",
+"plain": [
+404,
+10382,
+false
+],
+"status": 404
+},
+"https://ectmih2027.eu/": {
+"at": "2026-12-29T23:02:16Z",
+"file": "08d6b23db011",
+"final": "https://ectmih2027.eu/",
+"plain": [
+200,
+186283,
+false
+],
+"status": 200
+},
+"https://ectmih2027.eu/call-for-abstracts/": {
+"at": "2026-12-29T23:02:28Z",
+"file": "dd3e5d80516e",
+"final": "https://ectmih2027.eu/call-for-abstracts/",
+"plain": [
+200,
+154441,
+false
+],
+"status": 200
+},
 "https://ectmih2027.eu/call-for-organised-sessions-symposia/": {
 "at": "2026-12-29T22:59:04Z",
 "file": "8436bf39b14c",
@@ -2264,6 +2484,17 @@ false
 "plain": [
 200,
 159943,
+false
+],
+"status": 200
+},
+"https://ectmih2027.eu/legal-warning/": {
+"at": "2026-12-29T23:02:35Z",
+"file": "73e9c78300b0",
+"final": "https://ectmih2027.eu/legal-warning/",
+"plain": [
+200,
+133314,
 false
 ],
 "status": 200
@@ -2367,6 +2598,17 @@ false
 ],
 "status": 200
 },
+"https://ephconference.eu/": {
+"at": "2026-12-29T23:02:11Z",
+"file": "8f3f7020f039",
+"final": "https://ephconference.eu/",
+"plain": [
+200,
+346422,
+false
+],
+"status": 200
+},
 "https://eso-stroke.org/": {
 "at": "2026-12-29T22:59:22Z",
 "file": "0b57913f7687",
@@ -2374,6 +2616,17 @@ false
 "plain": [
 200,
 144098,
+false
+],
+"status": 200
+},
+"https://eso-stroke.org/disclaimer/": {
+"at": "2026-12-29T23:02:16Z",
+"file": "80a1fe061e76",
+"final": "https://eso-stroke.org/disclaimer/",
+"plain": [
+200,
+72918,
 false
 ],
 "status": 200
@@ -2411,6 +2664,17 @@ false
 ],
 "status": 200
 },
+"https://eso-stroke.org/imprint/": {
+"at": "2026-12-29T23:02:25Z",
+"file": "3b694401f30e",
+"final": "https://eso-stroke.org/imprint/",
+"plain": [
+200,
+72282,
+false
+],
+"status": 200
+},
 "https://espencongress.com/": {
 "at": "2026-12-29T22:59:03Z",
 "file": "66acf5f7c16d",
@@ -2429,6 +2693,17 @@ false
 "plain": [
 200,
 202740,
+false
+],
+"status": 200
+},
+"https://espencongress.com/congress-venue-transportation/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "6641b1985911",
+"final": "https://espencongress.com/congress-venue-transportation/",
+"plain": [
+200,
+173397,
 false
 ],
 "status": 200
@@ -2466,6 +2741,28 @@ false
 ],
 "status": 200
 },
+"https://espghancongress.org/payment-cancellation-terms-conditions/": {
+"at": "2026-12-29T23:02:29Z",
+"file": "454f83463701",
+"final": "https://espghancongress.org/payment-cancellation-terms-conditions/",
+"plain": [
+200,
+250764,
+false
+],
+"status": 200
+},
+"https://espghancongress.org/registration/": {
+"at": "2026-12-29T23:02:20Z",
+"file": "020acc51b009",
+"final": "https://espghancongress.org/registration/",
+"plain": [
+404,
+200419,
+false
+],
+"status": 404
+},
 "https://esraeurope.org/": {
 "at": "2026-12-29T22:59:07Z",
 "file": "cdd06c5cfaa2",
@@ -2488,6 +2785,17 @@ false
 ],
 "status": 200
 },
+"https://esraeurope.org/terms-conditions/": {
+"at": "2026-12-29T23:02:16Z",
+"file": "1cab2fa4b58f",
+"final": "https://esraeurope.org/terms-conditions/",
+"plain": [
+200,
+72033,
+false
+],
+"status": 200
+},
 "https://esso46.essoweb.org/": {
 "at": "2026-12-29T22:58:52Z",
 "file": "7ea34606da99",
@@ -2499,6 +2807,17 @@ false
 ],
 "status": 200
 },
+"https://esso46.essoweb.org/abstracts/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "b941ca6518e2",
+"final": "https://esso46.essoweb.org/abstracts/",
+"plain": [
+404,
+90911,
+false
+],
+"status": 404
+},
 "https://esso46.essoweb.org/registration/": {
 "at": "2026-12-29T22:59:03Z",
 "file": "ef25900c684c",
@@ -2506,6 +2825,17 @@ false
 "plain": [
 200,
 104681,
+false
+],
+"status": 200
+},
+"https://estsmeeting.com/": {
+"at": "2026-12-29T23:02:15Z",
+"file": "31061632f951",
+"final": "https://estsmeeting.com/",
+"plain": [
+200,
+210079,
 false
 ],
 "status": 200
@@ -2576,6 +2906,17 @@ false
 ],
 "status": 200
 },
+"https://eupha.org/terms-of-use/": {
+"at": "2026-12-29T23:02:19Z",
+"file": "871707f322f0",
+"final": "https://eupha.org/terms-of-use/",
+"plain": [
+200,
+300492,
+false
+],
+"status": 200
+},
 "https://eur.cvent.me/mqKPMZ": {
 "at": "2026-12-29T22:35:07Z",
 "file": "1c7e6538b307",
@@ -2594,6 +2935,17 @@ false
 "plain": [
 200,
 331015,
+false
+],
+"status": 200
+},
+"https://europeanherniasociety.eu/ehs2027/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "4fbbbac14408",
+"final": "https://europeanherniasociety.eu/ehs2027/",
+"plain": [
+200,
+345896,
 false
 ],
 "status": 200
@@ -2844,6 +3196,39 @@ false
 "plain": [
 200,
 87900,
+false
+],
+"status": 200
+},
+"https://fondazioneior.com/en/international-conference-on-malignant-lymphomas-icml/": {
+"at": "2026-12-29T23:02:28Z",
+"file": "a35b83a0b1b7",
+"final": "https://fondazioneior.com/en/international-conference-on-malignant-lymphomas-icml/",
+"plain": [
+200,
+99830,
+false
+],
+"status": 200
+},
+"https://fondazioneior.com/en/news-and-events/": {
+"at": "2026-12-29T23:02:36Z",
+"file": "b8e6b8153b30",
+"final": "https://fondazioneior.com/en/news-and-events/",
+"plain": [
+200,
+73120,
+false
+],
+"status": 200
+},
+"https://fondazioneior.com/en/termini-duso/": {
+"at": "2026-12-29T23:02:18Z",
+"file": "18a77b321585",
+"final": "https://fondazioneior.com/en/termini-duso/",
+"plain": [
+200,
+54516,
 false
 ],
 "status": 200
@@ -3141,6 +3526,17 @@ false
 "file": "5f85982c5a9f",
 "final": "https://icre.royalcollege.ca/robots.txt",
 "status": 404
+},
+"https://ifso-ec2027.com/": {
+"at": "2026-12-29T23:02:15Z",
+"file": "c2d18774b176",
+"final": "https://ifso-ec2027.com/",
+"plain": [
+200,
+721183,
+false
+],
+"status": 200
 },
 "https://ifso-ec2027.com/abstract-submission/": {
 "at": "2026-12-29T22:59:11Z",
@@ -5247,6 +5643,17 @@ false
 ],
 "status": 200
 },
+"https://web.kenes.com/klead/PRIVACY/Terms.html": {
+"at": "2026-12-29T23:02:11Z",
+"file": "0f775cd2b709",
+"final": "https://web.kenes.com/klead/PRIVACY/Terms.html",
+"plain": [
+200,
+17614,
+false
+],
+"status": 200
+},
 "https://webcir.org/": {
 "at": "2026-12-29T19:56:53Z",
 "file": "50c95ae16326",
@@ -5924,6 +6331,61 @@ false
 "plain": [
 200,
 38853,
+false
+],
+"status": 200
+},
+"https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027": {
+"at": "2026-12-29T23:02:42Z",
+"file": "adb035b5e840",
+"final": "https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027",
+"plain": [
+200,
+31400,
+false
+],
+"status": 200
+},
+"https://www.aepc.org/events/aepc-cardiovascular-intensive-care-training-course-2027": {
+"at": "2026-12-29T23:02:36Z",
+"file": "48eb58a281ae",
+"final": "https://www.aepc.org/events/aepc-cardiovascular-intensive-care-training-course-2027",
+"plain": [
+200,
+32023,
+false
+],
+"status": 200
+},
+"https://www.aepc.org/events/aepc-cardiovascular-morphology-course-2027-spectrum-of-double-outlet-right-ventricle-dorv-and-tetralogy-of-fallot-tof": {
+"at": "2026-12-29T23:02:30Z",
+"file": "895fb1d3cb8f",
+"final": "https://www.aepc.org/events/aepc-cardiovascular-morphology-course-2027-spectrum-of-double-outlet-right-ventricle-dorv-and-tetralogy-of-fallot-tof",
+"plain": [
+200,
+32628,
+false
+],
+"status": 200
+},
+"https://www.aepc.org/events/aepc-genetics-basic-science-teaching-course-2027-1st-edition": {
+"at": "2026-12-29T23:02:24Z",
+"file": "40414d861780",
+"final": "https://www.aepc.org/events/aepc-genetics-basic-science-teaching-course-2027-1st-edition",
+"plain": [
+200,
+32659,
+false
+],
+"status": 200
+},
+"https://www.aepc.org/events/ultrasound-in-the-fetal-cardiovascular-examination-2027-ufce-2027": {
+"at": "2026-12-29T23:02:17Z",
+"file": "728351277741",
+"final": "https://www.aepc.org/events/ultrasound-in-the-fetal-cardiovascular-examination-2027-ufce-2027",
+"plain": [
+200,
+31787,
 false
 ],
 "status": 200
@@ -8794,6 +9256,17 @@ false
 ],
 "status": 200
 },
+"https://www.cirse.org/imprint/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "8e876f5977fc",
+"final": "https://www.cirse.org/imprint/",
+"plain": [
+200,
+191697,
+false
+],
+"status": 200
+},
 "https://www.cirse.org/onsite/all-access-pass/": {
 "at": "2026-12-29T22:59:12Z",
 "file": "46bcaea77ee6",
@@ -8816,6 +9289,17 @@ false
 ],
 "status": 200
 },
+"https://www.cirse.org/onsite/iccir/registration/": {
+"at": "2026-12-29T23:02:28Z",
+"file": "9e024f8b9f8e",
+"final": "https://www.cirse.org/onsite/iccir/registration/",
+"plain": [
+200,
+203280,
+false
+],
+"status": 200
+},
 "https://www.eacmfs.org/": {
 "at": "2026-12-29T22:58:57Z",
 "file": "aa5ccd6f3da4",
@@ -8827,6 +9311,17 @@ false
 ],
 "status": 403
 },
+"https://www.eacmfs.org/event/35th-liverpool-practical-microvascular-course-2027/": {
+"at": "2026-12-29T23:02:22Z",
+"file": "a9a5427cf94a",
+"final": "https://www.eacmfs.org/event/35th-liverpool-practical-microvascular-course-2027/",
+"plain": [
+200,
+186428,
+false
+],
+"status": 403
+},
 "https://www.eacmfs.org/events/list/": {
 "at": "2026-12-29T22:58:50Z",
 "file": "46c35db1cc1f",
@@ -8834,6 +9329,17 @@ false
 "plain": [
 200,
 249358,
+false
+],
+"status": 403
+},
+"https://www.eacmfs.org/terms-of-use/": {
+"at": "2026-12-29T23:02:14Z",
+"file": "d6b5df3f9704",
+"final": "https://www.eacmfs.org/terms-of-use/",
+"plain": [
+200,
+168091,
 false
 ],
 "status": 403
@@ -8858,6 +9364,16 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/abstract-submission\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/abstr"
 },
+"https://www.eahpbacongress.org/important-dates": {
+"file": "5ca34a67c586",
+"plain": [
+200,
+190173,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/important-dates\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/important"
+},
 "https://www.eahpbacongress.org/registration": {
 "file": "08ad824c5e98",
 "plain": [
@@ -8867,6 +9383,16 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/registration\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/registration"
+},
+"https://www.eahpbacongress.org/venue-and-destination": {
+"file": "ff7027549bac",
+"plain": [
+200,
+168333,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/venue-and-destination\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/ven"
 },
 "https://www.eama.eu/": {
 "at": "2026-12-29T19:56:52Z",
@@ -8907,6 +9433,17 @@ false
 ],
 "status": 200
 },
+"https://www.eapd.eu/posts/category/congress-events": {
+"at": "2026-12-29T23:02:22Z",
+"file": "d019d737f212",
+"final": "https://www.eapd.eu/posts/category/congress-events",
+"plain": [
+200,
+27825,
+false
+],
+"status": 200
+},
 "https://www.eapd.eu/posts/category/events": {
 "at": "2026-12-29T22:58:49Z",
 "file": "e5041f120285",
@@ -8914,6 +9451,17 @@ false
 "plain": [
 200,
 28442,
+false
+],
+"status": 200
+},
+"https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia": {
+"at": "2026-12-29T23:02:12Z",
+"file": "66179d9fc107",
+"final": "https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia",
+"plain": [
+200,
+30200,
 false
 ],
 "status": 200
@@ -8973,6 +9521,39 @@ false
 ],
 "status": 200
 },
+"https://www.ecio.org/attend/registration/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "062d3294941d",
+"final": "https://www.ecio.org/attend/registration/",
+"plain": [
+200,
+152448,
+false
+],
+"status": 200
+},
+"https://www.ecio.org/submit/abstract-submission/": {
+"at": "2026-12-29T23:02:26Z",
+"file": "f77211f1479c",
+"final": "https://www.ecio.org/submit/abstract-submission/",
+"plain": [
+200,
+150387,
+false
+],
+"status": 200
+},
+"https://www.ecipconference.org/attend/registration/": {
+"at": "2026-12-29T23:02:22Z",
+"file": "45c5f9af592b",
+"final": "https://www.ecipconference.org/attend/registration/",
+"plain": [
+200,
+145386,
+false
+],
+"status": 200
+},
 "https://www.ecnp.eu/": {
 "at": "2026-12-29T22:59:13Z",
 "file": "ef217c40cee1",
@@ -8980,6 +9561,17 @@ false
 "plain": [
 200,
 104066,
+false
+],
+"status": 200
+},
+"https://www.ecnp.eu/congress2027/": {
+"at": "2026-12-29T23:02:27Z",
+"file": "55f11c6d4ea7",
+"final": "https://www.ecnp.eu/congress2027/",
+"plain": [
+200,
+70753,
 false
 ],
 "status": 200
@@ -8995,6 +9587,17 @@ false
 ],
 "status": 200
 },
+"https://www.ecnp.eu/congress2027/practical/congress-venue/": {
+"at": "2026-12-29T23:02:33Z",
+"file": "28521e0073ee",
+"final": "https://www.ecnp.eu/congress2027/practical/congress-venue/",
+"plain": [
+200,
+51506,
+false
+],
+"status": 200
+},
 "https://www.ecnp.eu/congress2027/registration/registration-fees/": {
 "at": "2026-12-29T22:58:57Z",
 "file": "6f9a80633c0c",
@@ -9002,6 +9605,17 @@ false
 "plain": [
 200,
 80280,
+false
+],
+"status": 200
+},
+"https://www.ecnp.eu/disclaimers/": {
+"at": "2026-12-29T23:02:12Z",
+"file": "7a22ba966979",
+"final": "https://www.ecnp.eu/disclaimers/",
+"plain": [
+200,
+68939,
 false
 ],
 "status": 200
@@ -9017,6 +9631,39 @@ false
 ],
 "status": 200
 },
+"https://www.ecnp.eu/meetings/new-frontiers-meeting/": {
+"at": "2026-12-29T23:02:38Z",
+"file": "ebb07c22515d",
+"final": "https://www.ecnp.eu/meetings/new-frontiers-meeting/",
+"plain": [
+200,
+94852,
+false
+],
+"status": 200
+},
+"https://www.ecnp.eu/meetings/new-frontiers-meeting/how-to-attend/": {
+"at": "2026-12-29T23:02:43Z",
+"file": "a814129ec3af",
+"final": "https://www.ecnp.eu/meetings/new-frontiers-meeting/how-to-attend/",
+"plain": [
+200,
+72158,
+false
+],
+"status": 200
+},
+"https://www.ecnp.eu/news/agenda-and-deadlines/": {
+"at": "2026-12-29T23:02:20Z",
+"file": "1942f9d94520",
+"final": "https://www.ecnp.eu/news/agenda-and-deadlines/",
+"plain": [
+200,
+70056,
+false
+],
+"status": 200
+},
 "https://www.efcs.eu/": {
 "at": "2026-12-29T22:59:05Z",
 "file": "a71a5a4dee37",
@@ -9024,6 +9671,17 @@ false
 "plain": [
 200,
 125955,
+false
+],
+"status": 200
+},
+"https://www.efcs.eu/save-the-date-47th-european-congress-of-cytology-porto-2027/": {
+"at": "2026-12-29T23:02:22Z",
+"file": "64e0e3c63e17",
+"final": "https://cytology2027.eu/",
+"plain": [
+200,
+67894,
 false
 ],
 "status": 200
@@ -9049,6 +9707,39 @@ false
 false
 ],
 "status": 200
+},
+"https://www.efp.org/news-events/international-perio-master-clinic-2027/": {
+"at": "2026-12-29T23:02:12Z",
+"file": "cafe7cf7faee",
+"final": "https://www.efp.org/news-events/international-perio-master-clinic-2027/",
+"plain": [
+200,
+42935,
+false
+],
+"status": 200
+},
+"https://www.efp.org/news-events/international-perio-master-clinic-2027/registration/": {
+"at": "2026-12-29T23:02:22Z",
+"file": "a79e4bee2977",
+"final": "https://www.efp.org/news-events/international-perio-master-clinic-2027/registration/",
+"plain": [
+200,
+44538,
+false
+],
+"status": 200
+},
+"https://www.efp.org/terms-of-use/": {
+"at": "2026-12-29T23:02:29Z",
+"file": "e7d8f36397cd",
+"final": "https://www.efp.org/terms-of-use/",
+"plain": [
+404,
+37391,
+false
+],
+"status": 404
 },
 "https://www.epns.info/educational-events/": {
 "at": "2026-12-29T20:44:46Z",
@@ -9204,6 +9895,28 @@ false
 "plain": [
 200,
 43964,
+false
+],
+"status": 200
+},
+"https://www.eshonline.org/meetingsevents/annual-meeting/": {
+"at": "2026-12-29T23:02:17Z",
+"file": "1d24ba4c9bec",
+"final": "https://www.eshonline.org/meetingsevents/annual-meeting/",
+"plain": [
+200,
+48351,
+false
+],
+"status": 200
+},
+"https://www.eshonline.org/meetingsevents/summer-school/": {
+"at": "2026-12-29T23:02:32Z",
+"file": "a4f6d845b59d",
+"final": "https://www.eshonline.org/meetingsevents/summer-school/",
+"plain": [
+200,
+55998,
 false
 ],
 "status": 200
@@ -9472,6 +10185,28 @@ false
 ],
 "status": 200
 },
+"https://www.essoweb.org/": {
+"at": "2026-12-29T23:02:29Z",
+"file": "88cc8057152e",
+"final": "https://www.essoweb.org/",
+"plain": [
+200,
+303075,
+false
+],
+"status": 200
+},
+"https://www.essoweb.org/courses/": {
+"at": "2026-12-29T23:02:19Z",
+"file": "b0ee78633cc6",
+"final": "https://www.essoweb.org/education/courses-and-webinars/",
+"plain": [
+200,
+541759,
+false
+],
+"status": 200
+},
 "https://www.ests.org/": {
 "at": "2026-12-29T22:59:09Z",
 "file": "f4565b332cea",
@@ -9490,6 +10225,39 @@ false
 "plain": [
 200,
 129883,
+false
+],
+"status": 200
+},
+"https://www.ests.org/members/terms_and_conditions.aspx": {
+"at": "2026-12-29T23:02:16Z",
+"file": "7a10ab1fd599",
+"final": "https://www.ests.org/login.aspx?ReturnUrl=%2fmembers%2fterms_and_conditions.aspx",
+"plain": [
+200,
+119820,
+false
+],
+"status": 200
+},
+"https://www.etconference.org/attend/registration-2/": {
+"at": "2026-12-29T23:02:19Z",
+"file": "a8da2ff32bb4",
+"final": "https://www.etconference.org/attend/registration-2/",
+"plain": [
+200,
+145134,
+false
+],
+"status": 200
+},
+"https://www.etconference.org/submit/abstract-submission/": {
+"at": "2026-12-29T23:02:29Z",
+"file": "eecc3bbaa4d6",
+"final": "https://www.etconference.org/submit/abstract-submission/",
+"plain": [
+200,
+147196,
 false
 ],
 "status": 200
@@ -9652,6 +10420,28 @@ false
 "plain": [
 200,
 26740,
+false
+],
+"status": 200
+},
+"https://www.eurothyroid.com/imprint.html": {
+"at": "2026-12-29T23:02:22Z",
+"file": "1f547e484424",
+"final": "https://www.eurothyroid.com/imprint.html",
+"plain": [
+200,
+24347,
+false
+],
+"status": 200
+},
+"https://www.eurothyroid.com/legal_notice.html": {
+"at": "2026-12-29T23:02:12Z",
+"file": "8c621b09aa97",
+"final": "https://www.eurothyroid.com/legal_notice.html",
+"plain": [
+200,
+25759,
 false
 ],
 "status": 200
@@ -10080,6 +10870,17 @@ false
 ],
 "status": 200
 },
+"https://www.icml.ch/icml/home.html": {
+"at": "2026-12-29T23:02:26Z",
+"file": "fafe5e971aa4",
+"final": "https://reg.icml.ch/flow/ior/icml27/icml/page/overview",
+"plain": [
+200,
+477411,
+false
+],
+"status": 200
+},
 "https://www.ifso-ec.com/": {
 "at": "2026-12-29T22:58:55Z",
 "file": "9626240f2973",
@@ -10091,6 +10892,17 @@ false
 ],
 "status": 200
 },
+"https://www.ifso-ec.com/disclaimer/": {
+"at": "2026-12-29T23:02:12Z",
+"file": "f0cfd079083b",
+"final": "https://www.ifso-ec.com/disclaimer/",
+"plain": [
+200,
+200300,
+false
+],
+"status": 200
+},
 "https://www.ifso-ec.com/events/": {
 "at": "2026-12-29T22:58:47Z",
 "file": "e6fe4ced6e0b",
@@ -10098,6 +10910,17 @@ false
 "plain": [
 200,
 198826,
+false
+],
+"status": 200
+},
+"https://www.ifso-ec.com/terms-and-conditions/": {
+"at": "2026-12-29T23:02:20Z",
+"file": "26eb678ef51a",
+"final": "https://www.ifso-ec.com/terms-and-conditions/",
+"plain": [
+200,
+206093,
 false
 ],
 "status": 200
@@ -10802,6 +11625,39 @@ false
 "plain": [
 200,
 52517,
+false
+],
+"status": 403
+},
+"https://www.pres.eu/pres2027/abstracts.html": {
+"at": "2026-12-29T23:02:28Z",
+"file": "a98ff25f368f",
+"final": "https://www.pres.eu/pres2027/abstracts.html",
+"plain": [
+200,
+22037,
+false
+],
+"status": 403
+},
+"https://www.pres.eu/pres2027/congress-information.html": {
+"at": "2026-12-29T23:02:10Z",
+"file": "36a51238b03b",
+"final": "https://www.pres.eu/pres2027/congress-information.html",
+"plain": [
+200,
+42117,
+false
+],
+"status": 403
+},
+"https://www.pres.eu/pres2027/registration.html": {
+"at": "2026-12-29T23:02:33Z",
+"file": "18f76d599121",
+"final": "https://www.pres.eu/pres2027/registration.html",
+"plain": [
+200,
+29454,
 false
 ],
 "status": 403
