@@ -2671,6 +2671,28 @@ false
 ],
 "status": 403
 },
+"https://easo.org/easo-baltic-conference-on-obesity-management/": {
+"at": "2026-12-29T23:17:12Z",
+"file": "d166ade6f59f",
+"final": "https://easo.org/easo-baltic-conference-on-obesity-management/",
+"plain": [
+200,
+116747,
+false
+],
+"status": 403
+},
+"https://easo.org/easo-supports-global-collaboration-on-obesity-policy-and-care-at-madrid-global-obesity-forum/": {
+"at": "2026-12-29T23:17:17Z",
+"file": "39cdbcee8f15",
+"final": "https://easo.org/easo-supports-global-collaboration-on-obesity-policy-and-care-at-madrid-global-obesity-forum/",
+"plain": [
+200,
+117561,
+false
+],
+"status": 403
+},
 "https://easo.org/easo-world-obesity-day-2027-masterclass-advancing-childhood-and-adolescent-obesity-care/": {
 "at": "2026-12-29T23:06:17Z",
 "file": "ad0641cd449c",
@@ -2678,6 +2700,28 @@ false
 "plain": [
 200,
 117980,
+false
+],
+"status": 403
+},
+"https://easo.org/ecn-elearning-hub-webinar-beyond-willpower-the-biological-basis-of-weight-regulation/": {
+"at": "2026-12-29T23:17:07Z",
+"file": "2ffdcc380d21",
+"final": "https://easo.org/ecn-elearning-hub-webinar-beyond-willpower-the-biological-basis-of-weight-regulation/",
+"plain": [
+200,
+118879,
+false
+],
+"status": 403
+},
+"https://easo.org/neuroendocrine-dysregulation-in-obesity/": {
+"at": "2026-12-29T23:17:02Z",
+"file": "f4bef5c72fe9",
+"final": "https://easo.org/neuroendocrine-dysregulation-in-obesity/",
+"plain": [
+200,
+115534,
 false
 ],
 "status": 403
@@ -3820,7 +3864,7 @@ false
 "status": 200
 },
 "https://europeanherniasociety.eu/ehs-parastomal-study-days-2027/": {
-"at": "2026-12-29T23:06:23Z",
+"at": "2026-12-29T23:17:34Z",
 "file": "7e8adcdc4558",
 "final": "https://europeanherniasociety.eu/ehs-parastomal-study-days-2027/",
 "plain": [
@@ -10447,6 +10491,16 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/important-dates\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/important"
 },
+"https://www.eahpbacongress.org/pre-congress-activities": {
+"file": "5127acc44cfb",
+"plain": [
+200,
+168346,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/pre-congress-activities\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/p"
+},
 "https://www.eahpbacongress.org/registration": {
 "file": "08ad824c5e98",
 "plain": [
@@ -10927,6 +10981,17 @@ false
 "plain": [
 200,
 49724,
+false
+],
+"status": 200
+},
+"https://www.efp.org/news-events/perio-workshop/": {
+"at": "2026-12-29T23:17:03Z",
+"file": "dd0ce2c1c3c6",
+"final": "https://www.efp.org/news-events/perio-workshop/",
+"plain": [
+200,
+52683,
 false
 ],
 "status": 200
@@ -12064,6 +12129,17 @@ false
 "plain": [
 200,
 169415,
+false
+],
+"status": 200
+},
+"https://www.fetal-ultrasound.com/registration/": {
+"at": "2026-12-29T23:17:09Z",
+"file": "5ca6e1e648cc",
+"final": "https://www.fetal-ultrasound.com/registration/",
+"plain": [
+200,
+166086,
 false
 ],
 "status": 200
