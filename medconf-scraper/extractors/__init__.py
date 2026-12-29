@@ -34,6 +34,7 @@ from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOEx
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
 from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
                           IADExtractor, IDAExtractor, ILAEBritishExtractor, OOCExtractor, UKISCRSExtractor)
+from .europe_congresses import (EAHADExtractor, EAHPBAExtractor, ECNPExtractor, EFPExtractor, ESOExtractor, ESPENExtractor)
 from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
                                 ISSHPExtractor, UENPSExtractor, UGSAExtractor)
 from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
@@ -446,6 +447,7 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     247: IDAExtractor,                    # 247: Irish Dental Association (dentist.ie)
     248: OOCExtractor,                    # 248: Oxford Ophthalmological Congress (ooc.uk.com)
     249: UKISCRSExtractor,                # 249: UK and Ireland Society of Cataract and Refractive Surgeons (ukiscrs.org.uk)
+    252: EAHADExtractor, 253: ECNPExtractor, 254: EFPExtractor, 255: ESPENExtractor, 257: ESOExtractor, 258: EAHPBAExtractor,
 }
 
 
