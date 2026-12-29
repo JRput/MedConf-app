@@ -64,7 +64,7 @@ false
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://2027.aagponline.org/\nCall log:\n  - navigating to \"https://2027.aagponline.org/\", waiting until \"domcontentloade"
 },
 "https://2027.ispad.org/": {
-"at": "2026-12-29T23:38:08Z",
+"at": "2026-12-29T23:41:36Z",
 "file": "8b3328312614",
 "final": "https://2027.ispad.org/",
 "plain": [
@@ -2862,7 +2862,7 @@ false
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://eapd2028.com/\nCall log:\n  - navigating to \"https://eapd2028.com/\", waiting until \"domcontentloaded\"\n"
 },
 "https://eaps.kenes.com/": {
-"at": "2026-12-29T23:38:08Z",
+"at": "2026-12-29T23:41:36Z",
 "file": "c3d1e29ac40d",
 "final": "https://eaps.kenes.com/",
 "plain": [
@@ -6900,6 +6900,51 @@ false
 ],
 "status": 200
 },
+"https://store.asrm.org/Meet/MeetingDetails/productId/574990168": {
+"at": "2026-12-29T23:41:41Z",
+"file": "dcc978c70344",
+"final": "https://store.asrm.org/Meet/MeetingDetails/productId/574990168",
+"plain": [
+200,
+123384,
+false
+],
+"status": 200
+},
+"https://store.asrm.org/robots.txt": {
+"at": "2026-12-29T23:41:33Z",
+"file": "5f234ba5138b",
+"final": "https://store.asrm.org/robots.txt",
+"plain": [
+200,
+4136,
+false
+],
+"status": 200
+},
+"https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi/ModuleMeetingInfo/ProgramDetails||@scroll": {
+"at": "2026-12-29T23:42:03Z",
+"file": "b1589c544b1f",
+"final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi/ModuleMeetingInfo/ProgramDetails",
+"status": 200
+},
+"https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi/ModuleMeetingInfo/Registration||@scroll": {
+"at": "2026-12-29T23:41:48Z",
+"file": "a86e72c8b6e3",
+"final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi/ModuleMeetingInfo/Registration",
+"status": 200
+},
+"https://studio.m-anage.com/robots.txt": {
+"at": "2026-12-29T23:41:33Z",
+"file": "c72b4e4ebc74",
+"final": "https://studio.m-anage.com/robots.txt",
+"plain": [
+200,
+4496,
+false
+],
+"status": 200
+},
 "https://succinct.wufoo.com/forms/r14fa1kf1mk8l7f/": {
 "status": "robots_disallowed"
 },
@@ -7433,6 +7478,17 @@ false
 ],
 "status": 200
 },
+"https://www.aacap.org/AACAP/Advocacy/AACAP_Advocacy_Day/Home.aspx": {
+"at": "2026-12-29T23:41:41Z",
+"file": "077d45947ac7",
+"final": "https://www.aacap.org/AACAP/Advocacy/AACAP_Advocacy_Day/Home.aspx",
+"plain": [
+200,
+69710,
+false
+],
+"status": 200
+},
 "https://www.aacap.org/AACAP/CME_and_Meetings/CME/Home.aspx": {
 "at": "2026-12-29T23:34:56Z",
 "file": "69a9479263b8",
@@ -7547,6 +7603,17 @@ false
 "at": "2026-12-29T23:34:38Z",
 "file": "13fe8f594064",
 "final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi",
+"status": 200
+},
+"https://www.aacap.org/RegPUI": {
+"at": "2026-12-29T23:41:35Z",
+"file": "67e35c1394b5",
+"final": "https://www.aacap.org/Shared_Content/AACAP_Sign_In.aspx?LoginRedirect=true&returnurl=%2fRegPUI",
+"plain": [
+200,
+75593,
+false
+],
 "status": 200
 },
 "https://www.aacap.org/robots.txt": {
@@ -8937,6 +9004,17 @@ false
 ],
 "status": 200
 },
+"https://www.asrm.org/news-and-events/": {
+"at": "2026-12-29T23:41:34Z",
+"file": "48e175abe8b9",
+"final": "https://www.asrm.org/news-and-events/",
+"plain": [
+200,
+293451,
+false
+],
+"status": 200
+},
 "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/": {
 "at": "2026-12-29T23:34:31Z",
 "file": "6ed2dd7b032b",
@@ -9190,6 +9268,17 @@ false
 ],
 "status": 200
 },
+"https://www.astmh.org/astmh-events": {
+"at": "2026-12-29T23:41:42Z",
+"file": "bd5d0e7bee7c",
+"final": "https://www.astmh.org/astmh-events",
+"plain": [
+404,
+1655677,
+false
+],
+"status": 404
+},
 "https://www.astmh.org/community-events": {
 "at": "2026-12-29T23:34:15Z",
 "file": "15391e4074bf",
@@ -9208,6 +9297,17 @@ false
 "plain": [
 200,
 1661389,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/news-events": {
+"at": "2026-12-29T23:41:36Z",
+"file": "390c78fe4f08",
+"final": "https://www.astmh.org/news-events",
+"plain": [
+200,
+1670935,
 false
 ],
 "status": 200
@@ -12135,7 +12235,7 @@ false
 "status": 404
 },
 "https://www.epns.info/": {
-"at": "2026-12-29T23:38:07Z",
+"at": "2026-12-29T23:41:37Z",
 "file": "888a7cab5a8e",
 "final": "https://www.epns.info/",
 "plain": [
@@ -13577,6 +13677,15 @@ false
 "final": "https://reg.icml.ch/flow/ior/icml27/icml/page/overview",
 "status": 200
 },
+"https://www.icoms2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.icoms2027.org/\nCall log:\n  - navigating to \"https://www.icoms2027.org/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.ifso-ec.com/": {
 "at": "2026-12-29T22:58:55Z",
 "file": "9626240f2973",
@@ -13644,7 +13753,7 @@ false
 "status": 200
 },
 "https://www.ifssh.info/": {
-"at": "2026-12-29T23:27:41Z",
+"at": "2026-12-29T23:41:34Z",
 "file": "726c9cdb2b76",
 "final": "https://www.ifssh.info/",
 "plain": [
@@ -13705,6 +13814,17 @@ false
 "plain": [
 200,
 95383,
+false
+],
+"status": 200
+},
+"https://www.ihpba.org/education-resources/other-meetings/": {
+"at": "2026-12-29T23:41:35Z",
+"file": "9a112b708345",
+"final": "https://www.ihpba.org/education-resources/other-meetings/",
+"plain": [
+200,
+95520,
 false
 ],
 "status": 200
@@ -13793,6 +13913,39 @@ false
 "plain": [
 200,
 213917,
+false
+],
+"status": 200
+},
+"https://www.intsocneuropathol.com/": {
+"at": "2026-12-29T23:41:46Z",
+"file": "dce70b02913a",
+"final": "https://www.intsocneuropathol.com/",
+"plain": [
+200,
+1681268,
+false
+],
+"status": 200
+},
+"https://www.intsocneuropathol.com/history-and-congresses": {
+"at": "2026-12-29T23:41:34Z",
+"file": "04bc70a0354f",
+"final": "https://www.intsocneuropathol.com/history-and-congresses",
+"plain": [
+200,
+1163475,
+false
+],
+"status": 200
+},
+"https://www.intsocneuropathol.com/robots.txt": {
+"at": "2026-12-29T23:41:41Z",
+"file": "412c3d19cb41",
+"final": "https://www.intsocneuropathol.com/robots.txt",
+"plain": [
+200,
+662,
 false
 ],
 "status": 200
@@ -15480,6 +15633,17 @@ false
 ],
 "status": 200
 },
+"https://www.thename.org/future-interim-meetings": {
+"at": "2026-12-29T23:41:36Z",
+"file": "8a3476faa340",
+"final": "https://www.thename.org/future-interim-meetings",
+"plain": [
+200,
+33796,
+false
+],
+"status": 200
+},
 "https://www.thename.org/future-meetings": {
 "at": "2026-12-29T23:27:40Z",
 "file": "f32d3078f2a4",
@@ -15498,6 +15662,17 @@ false
 "plain": [
 200,
 42149,
+false
+],
+"status": 200
+},
+"https://www.thename.org/interim-meetings": {
+"at": "2026-12-29T23:41:44Z",
+"file": "bf9be14634ee",
+"final": "https://www.thename.org/interim-meetings",
+"plain": [
+200,
+34777,
 false
 ],
 "status": 200
