@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 46.1,
+  "seconds": 48.9,
   "refused": null,
   "events": [
    {
@@ -61,7 +61,7 @@
       "https://eu.eventscloud.com/ereg/inactive.php?eventid=200302011",
       "https://eu.eventscloud.com/ereg/index.php?eventid=200302756&"
      ],
-     "seconds": 28.4
+     "seconds": 29.2
     }
    },
    {
@@ -315,7 +315,7 @@
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1",
       "https://app.shocklogic.com/scripts/jmevent/Abstract.asp?Client_Id=%27EHA%27&Project_Id=%27CART27A%27&System_Id=1&Form_Id=&Language_Code="
      ],
-     "seconds": 37.4
+     "seconds": 38.6
     }
    },
    {
@@ -767,7 +767,7 @@
       "https://www.ebmt.org/annual-meeting/abstract-topics",
       "https://www.ebmt.org/annual-meeting/abstract-awards"
      ],
-     "seconds": 11.2
+     "seconds": 11.7
     }
    },
    {
@@ -834,7 +834,7 @@
       "https://www.ebmt.org/events/ebmt-cellular-therapies-autoimmune-diseases-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 5.1
+     "seconds": 5.6
     }
    },
    {
@@ -869,7 +869,7 @@
       "https://www.ebmt.org/events/ebmt-lymphoid-malignancies-meeting",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 4.8
+     "seconds": 5.1
     }
    },
    {
@@ -904,7 +904,7 @@
       "https://www.ebmt.org/events/ebmt-transplantation-and-cellular-therapy-summit",
       "https://www.ebmt.org/registry/ebmt-data-submission"
      ],
-     "seconds": 4.7
+     "seconds": 5.1
     }
    }
   ],
@@ -920,7 +920,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.0,
+  "seconds": 8.0,
   "refused": null,
   "events": [
    {
@@ -1115,7 +1115,7 @@
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/call-for-poster-abstracts",
       "https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/registration"
      ],
-     "seconds": 4.2
+     "seconds": 4.9
     }
    }
   ],
@@ -1131,7 +1131,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.1,
+  "seconds": 6.3,
   "refused": null,
   "events": [
    {
@@ -1146,8 +1146,8 @@
     "event_type": "conference",
     "specialty": "Geriatric Medicine",
     "organiser_name": "American Geriatrics Society",
-    "source_url": "https://meeting.americangeriatrics.org",
-    "booking_url": "https://meeting.americangeriatrics.org",
+    "source_url": "https://meeting.americangeriatrics.org/#2027",
+    "booking_url": "https://meeting.americangeriatrics.org/#2027",
     "organiser_url": "https://meeting.americangeriatrics.org/registration",
     "is_sold_out": false,
     "tiers": [
@@ -1405,7 +1405,7 @@
       "https://meeting.americangeriatrics.org/submissions/clinician-year-award",
       "https://meeting.americangeriatrics.org/submissions/dennis-w-jahnigen-memorial-award"
      ],
-     "seconds": 9.0
+     "seconds": 8.8
     }
    }
   ],
