@@ -192,6 +192,9 @@ jobs:
           - group: X
             source_ids: "225,226,227,228,229,230,231,232,233,234,235,236"
             source_names: "BASO BASHH BAHNO BAOMS PCCS BCCA BMUS BSH-Heart-Failure BSP ICO PCDS UKSMO"
+          - group: Y
+            source_ids: "237,238,239,240,241,242,243,244,245,246,247,248,249"
+            source_names: "ACAMH BAPS BGCS BOMSS BSACI BSCI CGDent CPsychI ILAE-British-Branch IAD IDA OOC UKISCRS"
 
     steps:
       - name: Check out repository

@@ -249,6 +249,19 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ICO: { short: 'ICO', name: 'Irish College of Ophthalmologists', kind: 'specialist', country: 'Ireland' },
   PCDS: { short: 'PCDS', name: 'Primary Care Dermatology Society', kind: 'specialist', country: 'UK' },
   UKSMO: { short: 'UKSMO', name: 'UK Society for Medical Oncology', kind: 'specialist', country: 'UK' },
+  ACAMH: { short: 'ACAMH', name: 'Association for Child and Adolescent Mental Health', kind: 'specialist', country: 'UK' },
+  BAPS: { short: 'BAPS', name: 'British Association of Paediatric Surgeons', kind: 'specialist', country: 'UK' },
+  BGCS: { short: 'BGCS', name: 'British Gynaecological Cancer Society', kind: 'specialist', country: 'UK' },
+  BOMSS: { short: 'BOMSS', name: 'British Obesity and Metabolic Specialist Society', kind: 'specialist', country: 'UK' },
+  BSACI: { short: 'BSACI', name: 'British Society for Allergy and Clinical Immunology', kind: 'specialist', country: 'UK' },
+  BSCI: { short: 'BSCI', name: 'British Society of Cardiovascular Imaging', kind: 'specialist', country: 'UK' },
+  CGDent: { short: 'CGDent', name: 'College of General Dentistry', kind: 'royal-college', country: 'UK' },
+  CPsychI: { short: 'CPsychI', name: 'College of Psychiatrists of Ireland', kind: 'royal-college', country: 'Ireland' },
+  'ILAE British Branch': { short: 'ILAE British Branch', name: 'International League Against Epilepsy, British Branch', kind: 'specialist', country: 'UK' },
+  IAD: { short: 'IAD', name: 'Irish Association of Dermatologists', kind: 'specialist', country: 'Ireland' },
+  IDA: { short: 'IDA', name: 'Irish Dental Association', kind: 'specialist', country: 'Ireland' },
+  OOC: { short: 'OOC', name: 'Oxford Ophthalmological Congress', kind: 'specialist', country: 'UK' },
+  UKISCRS: { short: 'UKISCRS', name: 'UK and Ireland Society of Cataract and Refractive Surgeons', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows

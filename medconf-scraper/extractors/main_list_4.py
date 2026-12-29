@@ -188,10 +188,10 @@ class BGCSExtractor(SocietyReader):
             if self.KNOWN_EVENTS.search(title):
                 self.left_out.append((start, end))
                 continue
-            if end and end < start:
-                self.left_out.append((end, end))                 # "30 - 2 July": the same block, on the home page too
             line = next((ln for ln in page_lines(self.get(url)) if days(re.split(r" \| |, (?=[A-Z])", ln)[0])[0] == start and len(ln) < 70), "")     # the block holds one month: "30 June - 2 July" shows here only
             first, last = days(re.split(r" \| |, (?=[A-Z])", line)[0]) if line else (start, end)
+            if last[:7] > first[:7]:
+                self.left_out.append((last[:8] + first[8:],) * 2)         # the home page says "30 - 2 July", which reads as 30 July
             out.append({"title": title if "BGCS" in title or not re.match(r"Annual Scientific", title) else f"BGCS {title}", "booking_url": url, "start_date": first, "end_date": last, "at": plain(name[2])})
         return out if blocks else None
 
@@ -322,7 +322,7 @@ class BSACIExtractor(SocietyReader):
             return None
         page = self.get(shell["book"])
         sold = next((e for e in ld_events(page) if day(e.get("startDate")) == shell["start_date"]), {})
-        if sold and not sold.get("location"):
+        if sold and "Virtual" in str(sold.get("location") or "Virtual"):
             out["event_format"], out["event_type"] = "online", "workshop"
         out["description"] = about(page_lines(page)[after(page_lines(page), "Overview"):])
         costs = {float(o[k]) for o in sold.get("offers") or [] for k in ("lowPrice", "highPrice") if o.get(k) is not None}
@@ -333,14 +333,14 @@ class BSACIExtractor(SocietyReader):
 class BSCIExtractor(SocietyReader):
     """Five pages of boxes, upcoming ones first. The line "Next event date" gives the last day, sometimes a wrong one: the days are read
     from the box's own heading. Courses abroad are left out."""
-    SOCIETY, SPECIALTY, ORGANISER = "BSCI/BSCCT", "Cardiology", "British Society of Cardiovascular Imaging"
+    SOCIETY, SPECIALTY, ORGANISER = "BSCI", "Cardiology", "British Society of Cardiovascular Imaging"
     ROOT = "https://bsci.org.uk/meetings-and-courses/"
     LISTING_URL = ROOT + "meetings/"
     MORE = ("courses-on-cardiac-ct/", "courses-on-cardiac-mri/", "radiographer-courses/", "other-meetings/", "other-courses/")
     ABOUT_ON_PAGE = False
-    KNOWN_EVENTS = re.compile(r"(?i)amsterdam|athens|berlin")
+    KNOWN_EVENTS = re.compile(r"(?i)amsterdam|athens|berlin|16-18 June 2027")                    # the home page still gives an older "save the date"; meetings page and programme say 10-11 June
     OTHER_FEES = re.compile(r"(?i)^previous (?:meetings?|courses?)$")
-    KNOWN = re.compile(r"(?i)^venue: \w+$|wellcome collection|winchester|2026")                 # a town, not a hall; past meetings further down the page
+    KNOWN = re.compile(r"(?i)^venue: \w+$|wellcome collection|winchester|2026|amsterdam|was fully booked this year")                 # one page for several events; past meetings further down
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: Dict[str, Dict[str, Any]] = {}
@@ -387,7 +387,7 @@ class BSCIExtractor(SocietyReader):
         elif "historic Dublin" in joined:
             place(out, "", "Dublin", _IE)
             out["_location_authoritative"] = True
-        points = re.search(r"total (\d+) hours CPD|(\d+) CPD points", joined)
+        points = re.search(r"total (\d+) hours CPD|(\d+) CPD (?:points|credits for full attendance)", joined)
         if points:
             out["cpd_points"], out["cpd_accredited"] = int(points[1] or points[2]), True
             event_site.give_evidence(out, url, "own_page", points[0])
@@ -451,8 +451,10 @@ class CGDentExtractor(SocietyReader):
 class IDAExtractor(SocietyReader):
     """The Irish dentists' courses: a card and a page for each."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "IDA", "Dentistry", "Irish Dental Association", "EUR"
-    LISTING_URL = "https://dentist.ie/events/"
+    ROOT = "https://dentist.ie"
+    LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
+    KNOWN = re.compile(r"(?i)\u20ac(?:650|350) member \||^\u20ac90|\u20ac110 per person|per night|harbour hotel|prices rise by")        # the hands-on courses of the day before (sold apart), golf, dinners, hotels
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, cards = [], re.split(r'(?=<div class="entry-body">)', html)[1:]
@@ -472,10 +474,43 @@ class IDAExtractor(SocietyReader):
             title = re.sub(r"\s*[\u2013-] \d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ 20\d\d$", "", title)
             title = re.sub(r"^[A-Z ]{6,}(?=:)", lambda m: m[0] if m[0].isupper() and len(m[0]) < 6 else m[0].title().replace("Kiss", "KISS"), title)
             out.append({"title": f"{title} ({start[:4]})", "booking_url": name[1], "start_date": start, "end_date": end})
+        home = self.get(self.ROOT + "/")                         # the annual conference has its own page, never a card
+        for url in sorted({u for _t, u in links(home, self.ROOT) if re.fullmatch(re.escape(self.ROOT) + r"/ida-annual-conference-20\d\d/", u)}):
+            head = next((ln for ln in page_lines(self.get(url)) if ln.startswith("IDA Annual Conference") and "|" in ln), "")
+            m = re.search(r"\| ([^|]+), ([A-Z][a-z]+) \| ([A-Z][a-z]+) (\d+)\s*[\u2013-]\s*(\d+)", head)
+            if m and days(f"{m[4]} {m[3]} {url[-5:-1]}")[0]:
+                out.append({"title": f"IDA Annual Conference {url[-5:-1]}", "booking_url": url, "hall": m[1], "town": m[2],
+                            "start_date": days(f"{m[4]} {m[3]} {url[-5:-1]}")[0], "end_date": days(f"{m[5]} {m[3]} {url[-5:-1]}")[0]})
+            else:
+                self.unread.append(f"annual conference not read: {url}")
+        if not home:
+            self.unread.append("home page not opened: annual conference not looked for")
         return out if cards else None
+
+    def conference(self, shell: Dict[str, Any], lines: List[str], url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        """Ticket names with their prices on the line below, from "Tickets" to "Social programme"."""
+        out["event_type"], year = "conference", shell["start_date"][:4]
+        place(out, shell["hall"], shell["town"], _IE)
+        out["description"] = next((ln for ln in lines if ln.startswith("The IDA Annual Conference")), "")
+        top, end = (next((i for i, ln in enumerate(lines) if ln == word), 0) for word in ("Tickets", "Social programme"))
+        until = next((days(f"{m[2]} {m[1]} {year}")[0] for ln in lines[top:end] for m in [re.search(r"Prices rise by \u20ac\d+ after ([A-Z][a-z]+) (\d+)", ln)] if m), None)
+        book = lines.index("REGISTER NOW", top, end) if "REGISTER NOW" in lines[top:end] else end
+        tiers: List[Dict[str, Any]] = []
+        for name, cost in zip(lines[book + 1:end:2], lines[book + 2:end:2]):
+            sums = re.findall(r"(\u20ac[\d,]+)(?: (member|non-member)\b)?", cost)
+            if not sums and cost != "Free":
+                return None
+            when = until if re.search(r"until [A-Z]", cost) or len(sums) == 2 else None
+            for amount, who in sums or [("", "")]:
+                label = [name, {"member": "IDA member", "non-member": "Non-member"}.get(who, ""), f"until {date.fromisoformat(when):%-d %B %Y}" if when else ""]
+                tiers.append(tier(label, money_of(amount, "EUR") if amount else 0, "EUR", bool(when), when))
+        return whole(tiers, url)
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
+        if "hall" in shell:
+            out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
+            return self.conference(shell, lines, url, out)
         top = max((i for i, ln in enumerate(lines) if re.sub(r"\W", "", ln).lower().startswith(re.sub(r"\W", "", re.sub(r" \(20\d\d\)$", "", shell["title"])).lower())), default=0)
         lines = lines[top:next((i for i, ln in enumerate(lines) if i > top and ln.startswith("Unit 2, Leopardstown")), len(lines))]
         out["organiser_name"], out["organiser_url"], out["event_type"] = self.ORGANISER, url, "course"
@@ -542,7 +577,7 @@ class ILAEBritishExtractor(SocietyReader):
     LISTING_URL = "https://ilaebritish.org.uk/events-grid/"
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)\bBPNA\b")
-    KNOWN = re.compile(r"(?i)^from : free$|\bbursary\b|^\u20ac\d+\.00$")                          # the site's donation buttons
+    KNOWN = re.compile(r"(?i)^from : free$|\bbursary\b|\u20ac(?:5|10|15|20)\.00")                          # the site's donation buttons
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, cards = [], re.split(r'(?=<h2 class="loop-item-title">)', html)[1:]
@@ -624,7 +659,7 @@ class OOCExtractor(SocietyReader):
     ROOT = "https://www.ooc.uk.com"
     LISTING_URL = ROOT + "/"
     ABOUT_ON_PAGE = False
-    KNOWN = re.compile(r"(?i)\u00a3(?:35|80|90|120) per|garden party|self-accredited")
+    KNOWN = re.compile(r"(?i)\u00a3(?:35|80|90|120) per|garden party|self-accredited|75 - 81 High St|venue: exam")
     WHO = (("CONSULTANTS&SASDOCTORS", "Consultants and SAS doctors"), ("TRAINEE,MEDICALSTUDENT,EARLYCAREERRESEARCHER", "Trainees, medical students and early career researchers"),
            ("TRAINEE,MED.STUDENT,ECR", "Trainees, medical students and early career researchers"), ("ALLIEDHEALTHPROFESSIONALS", "Allied health professionals"), ("RETIREDCONSULTANTS", "Retired consultants"))
 

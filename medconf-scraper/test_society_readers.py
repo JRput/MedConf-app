@@ -965,3 +965,78 @@ def test_booking_platforms_with_a_human_check_are_never_opened():
     import inspect
     import abstract_nightly
     assert "HUMAN_CHECK_HOSTS" in inspect.getsource(abstract_nightly.run_source)
+
+
+# ---- main_list_4 ---------------------------------------------------------------------------------------------------
+import extractors.main_list_4 as m4  # noqa: E402
+
+
+def test_days_and_halls_said_in_words():
+    assert m4.said("Thursday 7 th & Friday 8 th October 2027") == ("2027-10-07", "2027-10-08")
+    assert m4.said("Thursday 10th and Friday 11th June 2027") == ("2027-06-10", "2027-06-11")
+    assert m4.hall("The Education Centre, Northwick Park Hospital, Watford Road, London, HA1 3UJ")[0] == "The Education Centre, Northwick Park Hospital"
+    assert m4.hall("3, Helix, Science Square, Newcastle upon Tyne")[0] == "3 Helix, Science Square"
+
+
+def test_acamh_ticket_cells():
+    r = m4.ACAMHExtractor({"id": 237})
+    shell = {"title": "X", "start_date": "2027-02-19", "about": "", "kind": ""}
+    page = "<table><tr><td>Ticket Type</td><td>Price</td></tr>{}</table>"
+    row = "<tr><td>{}</td><td>{}</td></tr>"
+    got = r.read(shell, page.format(row.format("Non Members", "EARLY BIRD \u00a349 (until 11/01/27 then \u00a369)") + row.format("ACAMH Learn/Account", "EARLY BIRD \u00a399 (save) \u00a3129 after 8 January 2027")
+                                    + row.format("LMIC Members", "FREE")), "u", {})
+    assert rows(got.tiers) == [("Non Members \u00b7 Early Bird", 49.0, "GBP", "2027-01-11"), ("Non Members \u00b7 Standard", 69.0, "GBP", None),
+                               ("ACAMH Learn / Account \u00b7 Early Bird", 99.0, "GBP", "2027-01-08"), ("ACAMH Learn / Account \u00b7 Standard", 129.0, "GBP", None), ("LMIC Members", 0.0, "GBP", None)]
+    assert r.read(shell, page.format(row.format("Members", "\u00a320") + row.format("Others", "call us")), "u", {}) is None    # half a table is no table
+
+
+def test_ida_annual_conference_comes_from_the_home_page(site):
+    r = m4.IDAExtractor({"id": 247})
+    url = "https://dentist.ie/ida-annual-conference-2027/"
+    site["https://dentist.ie/"] = f'<a href="{url}">IDA Annual Conference 2027</a>'
+    site[url] = ("<h1>IDA Annual Conference 2027 | The Galmont Hotel, Galway | April 22\u201324</h1><p>\u20ac650 Member | \u20ac1,300 Non-member</p><h2>Tickets</h2><p>Prices rise by \u20ac50 after March 1.</p><p>REGISTER NOW</p>"
+                 "<h3>Full conference</h3><p>\u20ac425 member \u00b7 \u20ac850 non-member</p><h3>Dental nurse</h3><p>\u20ac180 until March 1</p><h3>Undergraduate dental student</h3><p>Free</p><h2>Social programme</h2><p>\u20ac90</p>")
+    r.left_out, r.unread = [], []
+    card = ('<div class="entry-body"><div class="entry-title"><a href="https://dentist.ie/events/bls/">Basic Life Support \u2013 16th January 2027</a></div>'
+            '<div class="item-meta event-date">16 January 2027</div></div>')
+    got = r.list_events(card, date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got] == [("Basic Life Support (2027)", "2027-01-16", "2027-01-16"), ("IDA Annual Conference 2027", "2027-04-22", "2027-04-24")] and not r.unread
+    out = {}
+    fees = r.read(got[1], site[url], url, out)
+    assert (out["venue_name"], out["city"]) == ("The Galmont Hotel", "Galway")
+    assert rows(fees.tiers) == [("Full conference \u00b7 IDA member \u00b7 until 1 March 2027", 425.0, "EUR", "2027-03-01"), ("Full conference \u00b7 Non-member \u00b7 until 1 March 2027", 850.0, "EUR", "2027-03-01"),
+                                ("Dental nurse \u00b7 until 1 March 2027", 180.0, "EUR", "2027-03-01"), ("Undergraduate dental student", 0.0, "EUR", None)]
+    site["https://dentist.ie/"] = ""
+    assert r.list_events(card, date(2026, 12, 29)) and r.unread                                # a home page that does not open is said, not passed over
+
+
+def test_bgcs_meeting_over_two_months(site):
+    r = m4.BGCSExtractor({"id": 239})
+    site["https://www.bgcs.org.uk/event/asm-2027/"] = "<p>30 June - 2 July 2027, Gateshead/Newcastle</p>"
+    block = ('<section class="grid-x grid-margin-x event-block"><span class="events-block-day"> 30-2 </span> <span class="events-block-month-year"> June 2027 </span>'
+             '<h3>Annual Scientific Meeting 2027</h3> <p>Newcastle</p><a href="https://www.bgcs.org.uk/event/asm-2027/">Find Out More</a></section>')
+    r.left_out, r.unread = [], []
+    got = r.list_events(block, date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got] == [("BGCS Annual Scientific Meeting 2027", "2027-06-30", "2027-07-02")]
+    assert ("2027-07-30", "2027-07-30") in r.left_out                                         # what "30 - 2 July" reads as on the home page
+
+
+def test_bsci_box_days_come_from_the_heading(site):
+    r = m4.BSCIExtractor({"id": 242})
+    box = ('<div class="item-content {} shadow"><h2>{}</h2><p class="date"><strong>Next event date: March 16, 2027</strong></p><h3>Dates: {}<br /> Venue: {}</h3><p>This 4 day course offers total 24 hours CPD.</p></div>')
+    site.update({r.ROOT + m: '<div class="item-content past shadow"></div>' for m in r.MORE})
+    r.left_out, r.unread = [], []
+    got = r.list_events(box.format("upcoming", "Bradford Cardiac CT Workshop", "13-16 March 2027", "Bradford") + box.format("upcoming", "Level 2 Course", "1-3 May 2027", "Educational Academy, Amsterdam")
+                        + box.format("past", "Old Course", "1-3 May 2025", "Leeds"), date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got] == [("Bradford Cardiac CT Workshop 2027", "2027-03-13", "2027-03-16")] and len(r.left_out) == 1
+    out = {}
+    assert r.read(got[0], "", got[0]["booking_url"], out) is None and out["city"] == "Bradford" and out["cpd_points"] == 24 and not out.get("venue_name")
+
+
+def test_ooc_later_congresses():
+    r = m4.OOCExtractor({"id": 248})
+    r.left_out, r.unread = [], []
+    html = ("<p>110th</p><p>Oxford Ophthalmological Congress</p><p>5th - 7th July 2027</p><ul><li>2027: 05 July 2027 \u2013 7 July 2027</li><li>2028: 17 July 2028 \u2013 19 July 2028</li>"
+            "<li>2031: 7 July 2031 \u2013 9 July 2031</li></ul>")
+    got = r.list_events(html, date(2026, 12, 29))
+    assert [(e["start_date"], e["end_date"]) for e in got] == [("2027-07-05", "2027-07-07"), ("2028-07-17", "2028-07-19")] and r.left_out == [("2031-07-07", "2031-07-09")]
