@@ -130,6 +130,8 @@ class LightMediaReader(SocietyReader):
         by = next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("Organised by:")), "")
         ours = self.SOCIETY in f"{shell['title']} {by}"
         out["organiser_name"], out["organiser_url"] = self.ORGANISER if ours else "", url
+        if out.get("event_format") == "in_person" and any(re.match(r"(?i)virtual online\b", ln) for ln in lines):
+            out["event_format"] = "hybrid"                       # a theory evening online, a day in the hall later
         more = next((u for t, u in links(html, url) if t == "Further details about this event" and self.ROOT not in u), "")
         if more:
             out["organiser_url"] = more
@@ -157,6 +159,7 @@ class BASOExtractor(LightMediaReader):
     ROOT, CALENDAR = "https://www.baso.org.uk", "/events/calendar/date/{}/"
     LISTING_URL = ROOT + "/events"
     KNOWN_EVENTS = re.compile(r"(?i)association of breast surgery conference")
+    FORBIDDEN_HOSTS = ("asit.org",)                              # the trainees' own site forbids building a database from it; linked, never read
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, home = super().list_events(html, today), self.get(self.ROOT + "/")
