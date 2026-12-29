@@ -17,7 +17,12 @@ jobs:
       - run: |
           pip install -q -r medconf-scraper/requirements.txt
           python -m playwright install --with-deps chromium
-      - run: python Conference_masterlist/v2_gate0/gate0.py Conference_masterlist/v2_gate0/candidates_p1.json Conference_masterlist/v2_gate0/results_p1.json
+      - name: Check in 5 parallel parts, then join
+        run: |
+          cd Conference_masterlist/v2_gate0
+          python -c "import json;c=json.load(open('candidates_p1.json'));[json.dump(c[i::5],open(f'/tmp/c{i}.json','w')) for i in range(5)]"
+          for i in 0 1 2 3 4; do timeout 1200 python gate0.py /tmp/c$i.json /tmp/r$i.json & done; wait
+          python -c "import json,os;r=[x for i in range(5) if os.path.exists(f'/tmp/r{i}.json') for x in json.load(open(f'/tmp/r{i}.json'))];r.sort(key=lambda x:x['id']);json.dump(r,open('results_p1.json','w'),ensure_ascii=False,indent=0);print(len(r))"
       - if: always()
         run: |
           git config user.name "github-actions[bot]"

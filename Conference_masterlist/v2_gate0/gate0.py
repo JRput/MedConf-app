@@ -142,7 +142,7 @@ def render(results, cands):
                         or (kind == "listing" and p.get("date_seen") is False)): continue
                 ctx = b.new_context(); pg = ctx.new_page()
                 try:
-                    resp = pg.goto(p["url"], timeout=30000, wait_until="domcontentloaded"); pg.wait_for_timeout(5000)
+                    resp = pg.goto(p["url"], timeout=20000, wait_until="domcontentloaded"); pg.wait_for_timeout(4000)
                     d, _ = describe(pg.content(), pg.url, by[r["id"]])
                     p["browser"] = {"status": resp.status if resp else None, **{k: d[k] for k in ("title", "text", "challenge", "money", "money_ex", "money_tables", "date_seen", "city_seen", "years", "ld_events")}}
                 except Exception as e:
@@ -154,7 +154,7 @@ def render(results, cands):
 
 if __name__ == "__main__":
     cands = json.load(open(sys.argv[1]))
-    with cf.ThreadPoolExecutor(12) as ex:
+    with cf.ThreadPoolExecutor(6) as ex:
         res = list(ex.map(one, cands))
     json.dump(res, open(sys.argv[2], "w"), ensure_ascii=False, indent=0)
     try: render(res, cands)
