@@ -1,0 +1,296 @@
+{
+ "183": {
+  "society": "BOSTAA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Advanced Knee Arthroscopy Cadaveric Masterclass",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-29",
+    "venue_name": "The Expert Connect Centre, Croxley Park, Smith & Nephew Building 5",
+    "city": "Watford",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Trauma & Orthopaedics",
+    "organiser_name": "British Orthopaedic Sports Trauma and Arthroscopy Association",
+    "source_url": "https://www.bostaa.ac.uk/Upcoming#advanced-knee-arthroscopy-cadaveric-masterclass-2027",
+    "booking_url": "https://www.bostaa.ac.uk/Upcoming#advanced-knee-arthroscopy-cadaveric-masterclass-2027",
+    "organiser_url": "https://idslondonbooking.co.uk/bostaa-event-registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1500.0,
+      "International Delegates",
+      null
+     ],
+     [
+      "GBP",
+      1200.0,
+      "UK Delegates",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "184": {
+  "society": "PMHA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PMHA Winter Conference 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-29",
+    "venue_name": "Ettington Park Luxury Hotel",
+    "city": "Stratford-upon-Avon",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Paediatric Mental Health Association",
+    "source_url": "https://www.pmha-uk.org/annual-conference#2027",
+    "booking_url": "https://www.pmha-uk.org/annual-conference#2027",
+    "organiser_url": "https://www.letsreg.com/uk/event/pmha_winter_conference_2027_-_ettington_park_hotel_28012027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "note",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": null,
+      "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+     },
+     "status": "open",
+     "line": "The call for abstracts is now open!",
+     "line_url": "https://www.pmha-uk.org/annual-conference",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-28",
+       "other",
+       true,
+       "on or after the event's start",
+       "are best practice with interested professionals from around the country. Three abstracts will also be selected for oral presentation on Day One of the meeting ("
+      ]
+     ],
+     "pages": [
+      "https://www.pmha-uk.org/annual-conference"
+     ],
+     "seconds": 36.3
+    }
+   }
+  ],
+  "removed_or_refused": []
+ },
+ "185": {
+  "society": "PROS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PROS 2027 Education Day",
+    "start_date": "2027-06-16",
+    "end_date": "2027-06-16",
+    "venue_name": "The Christie Institute for Cancer Education",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Clinical Oncology",
+    "organiser_name": "Paediatric Radiation Oncology Society",
+    "source_url": "https://www.pros2027.org/#education-day",
+    "booking_url": "https://www.pros2027.org/#education-day",
+    "organiser_url": "https://www.pros2027.org/blank-1",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "PROS member",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Non-Member · Delegate (Clinician)",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Non-Member · Nurses, Allied Health and other Professionals, Resident, Trainee, Student",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "PROS 2027 Congress",
+    "start_date": "2027-06-17",
+    "end_date": "2027-06-19",
+    "venue_name": "Bridgewater Hall",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Oncology",
+    "organiser_name": "Paediatric Radiation Oncology Society",
+    "source_url": "https://www.pros2027.org/#congress",
+    "booking_url": "https://www.pros2027.org/#congress",
+    "organiser_url": "https://www.pros2027.org/blank-1",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      800.0,
+      "Member · High Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      700.0,
+      "Member · Upper Middle Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Member · Low/Middle Income Countries (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      1050.0,
+      "Non-Member · Delegate (Clinician) · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      525.0,
+      "Non-Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      350.0,
+      "Patients/Foundations · Late and onsite",
+      null
+     ],
+     [
+      "GBP",
+      600.0,
+      "Member · High Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      550.0,
+      "Member · Upper Middle Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      300.0,
+      "Member · Low/Middle Income Countries (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      300.0,
+      "Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      900.0,
+      "Non-Member · Delegate (Clinician) · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      450.0,
+      "Non-Member · Nurses, Allied Health and Other Professionals, Resident, Trainee, Student · Early bird",
+      "2027-02-15"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Patients/Foundations · Early bird",
+      "2027-02-15"
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-12-01",
+       "opens",
+       true,
+       "",
+       "We welcome abstract submissions. Details of the submission process will be available in December 2026. | Submission opens: 1 December 2026"
+      ]
+     ],
+     "pages": [
+      "https://www.pros2027.org/",
+      "https://www.pros2027.org/blank-5",
+      "https://app.oxfordabstracts.com/auth/?redirect=%2Fstages%2F83200%2Fsubmitter",
+      "https://app.oxfordabstracts.com/auth/sign-up",
+      "https://www.pros2027.org/blank-1",
+      "https://app.oxfordabstracts.com/auth/forgot-password"
+     ],
+     "seconds": 41.4
+    }
+   }
+  ],
+  "removed_or_refused": []
+ }
+}
