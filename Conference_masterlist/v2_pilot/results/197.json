@@ -1,0 +1,299 @@
+{
+ "197": {
+  "society": "ANZSPED",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 55.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANZSPED In Focus: Nutrition - Rethinking Behaviour Change: Strength-Based, Psychosocial Approaches to Diabetes in Youth",
+    "start_date": "2027-02-17",
+    "end_date": "2027-02-17",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
+     ],
+     "seconds": 7.5
+    }
+   },
+   {
+    "conference_name": "2027 ANZSPED General Paediatrician Endocrine and Diabetes Update Day",
+    "start_date": "2027-02-27",
+    "end_date": "2027-02-27",
+    "venue_name": "Royal Children's Hospital Melbourne",
+    "city": "Melbourne",
+    "country": "Australia",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=PEADDIAB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+      "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/",
+      "https://anzsped.org/"
+     ],
+     "seconds": 12.6
+    }
+   },
+   {
+    "conference_name": "ANZSPED In Focus: Bone",
+    "start_date": "2027-05-07",
+    "end_date": "2027-05-07",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
+     ],
+     "seconds": 5.8
+    }
+   },
+   {
+    "conference_name": "ANZSPED In Focus: Nutrition - Dosing strategies and preschool children with Type 1 Diabetes using AID",
+    "start_date": "2027-07-01",
+    "end_date": "2027-07-01",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
+     ],
+     "seconds": 6.0
+    }
+   },
+   {
+    "conference_name": "ANZSPED In Focus: Hyperinsulinism",
+    "start_date": "2027-07-30",
+    "end_date": "2027-07-30",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
+     ],
+     "seconds": 7.3
+    }
+   },
+   {
+    "conference_name": "53rd Annual ISPAD Conference",
+    "start_date": "2027-10-20",
+    "end_date": "2027-10-23",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2027ISPAD&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+      "https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html",
+      "https://2027.ispad.org/"
+     ],
+     "seconds": 15.7
+    }
+   },
+   {
+    "conference_name": "2027 ANZSPED Annual Scientific Meeting",
+    "start_date": "2027-11-14",
+    "end_date": "2027-11-17",
+    "city": "Busselton",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://willorganise-anzsped2027.eventsairsite.com/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+      "https://willorganise-anzsped2027.eventsairsite.com/",
+      "https://anzsped.org/",
+      "https://willorganise.eventsair.com/2027-anzsped-conference/registeryourinterest/Site/Register"
+     ],
+     "seconds": 16.3
+    }
+   },
+   {
+    "conference_name": "2028 ANZSPED Annual Scientific Meeting",
+    "start_date": "2028-11-19",
+    "end_date": "2028-11-22",
+    "venue_name": "Manly, NSW",
+    "city": "Manly",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Endocrinology",
+    "organiser_name": "Australia and New Zealand Society for Paediatric Endocrinology and Diabetes",
+    "source_url": "https://anzsped.org/Event.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "booking_url": "https://anzsped.org/Event.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "organiser_url": "https://anzsped.org/Event.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
+     ],
+     "seconds": 5.9
+    }
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "venue_name",
+    "table_name": "conferences"
+   },
+   {
+    "field": "venue_address",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ }
+}
