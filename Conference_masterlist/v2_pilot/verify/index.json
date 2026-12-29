@@ -23,10 +23,28 @@
 "final": "https://anaesthetists.org/CPD-and-events/Conferences",
 "status": 200
 },
+"https://anaesthetists.org/CPD-and-events/Education-events/Gasfest-2027": {
+"at": "2026-12-29T19:09:19Z",
+"file": "a92966132523",
+"final": "https://anaesthetists.org/CPD-and-events/Education-events/Gasfest-2027",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/How-to-book": {
+"at": "2026-12-29T19:09:14Z",
+"file": "372012ba0fb8",
+"final": "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/How-to-book",
+"status": 200
+},
 "https://anaesthetists.org/CPD-and-events/Educational-events": {
 "at": "2026-12-29T19:04:43Z",
 "file": "e5b99550438b",
 "final": "https://anaesthetists.org/CPD-and-events/Educational-events",
+"status": 200
+},
+"https://anaesthetists.org/CPD-and-events/Educational-events/Abstracts": {
+"at": "2026-12-29T19:09:03Z",
+"file": "36f0153ffb60",
+"final": "https://anaesthetists.org/CPD-and-events/Educational-events/Abstracts",
 "status": 200
 },
 "https://anaesthetists.org/CPD-and-events/Educational-events/Future-leaders-in-anaesthesia": {
@@ -47,6 +65,138 @@
 "final": "https://anaesthetists.org/CPD-and-events/Educational-events/Webinars",
 "status": 200
 },
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1065": {
+"at": "2026-12-29T19:07:27Z",
+"file": "64a3bc9758f4",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1071": {
+"at": "2026-12-29T19:06:56Z",
+"file": "1601407b5254",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1071",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1073": {
+"at": "2026-12-29T19:07:02Z",
+"file": "d13dfa97d686",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1073",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1076": {
+"at": "2026-12-29T19:08:58Z",
+"file": "57cafd42770d",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1076",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1080": {
+"at": "2026-12-29T19:07:32Z",
+"file": "3c46d5fb25b9",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1080",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1081": {
+"at": "2026-12-29T19:08:06Z",
+"file": "3253915a6f8e",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1082": {
+"at": "2026-12-29T19:07:09Z",
+"file": "51fc70d9a7c9",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1085": {
+"at": "2026-12-29T19:08:30Z",
+"file": "7bf941bcee86",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1086": {
+"at": "2026-12-29T19:07:44Z",
+"file": "035bed75f952",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1086",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1087": {
+"at": "2026-12-29T19:07:15Z",
+"file": "161b76114fb1",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1087",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1089": {
+"at": "2026-12-29T19:08:47Z",
+"file": "008b10b8e380",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1089",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1093": {
+"at": "2026-12-29T19:07:50Z",
+"file": "7b66c8a8cb14",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1093",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1095": {
+"at": "2026-12-29T19:08:41Z",
+"file": "082dd5ff7f43",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1095",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1096": {
+"at": "2026-12-29T19:08:13Z",
+"file": "338909133bfa",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1096",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1097": {
+"at": "2026-12-29T19:07:55Z",
+"file": "0e4ed33eadcc",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1097",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1098": {
+"at": "2026-12-29T19:08:24Z",
+"file": "ca46dd75cdce",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1098",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1099": {
+"at": "2026-12-29T19:08:01Z",
+"file": "e3e9edf29017",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1100": {
+"at": "2026-12-29T19:07:38Z",
+"file": "69e68edaac51",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1101": {
+"at": "2026-12-29T19:07:21Z",
+"file": "3742e9993d18",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1102": {
+"at": "2026-12-29T19:08:52Z",
+"file": "713c204fd9a2",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1102",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1108": {
+"at": "2026-12-29T19:08:35Z",
+"file": "36a06fb97f9a",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
+"status": 200
+},
+"https://anaesthetists.org/Events/Event-Details.aspx?eventDateId=1109": {
+"at": "2026-12-29T19:08:18Z",
+"file": "e918f729aaa0",
+"final": "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1109",
+"status": 200
+},
 "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1065": {
 "at": "2026-12-29T19:01:58Z",
 "file": "8683dee195e5",
@@ -57,6 +207,12 @@
 "at": "2026-12-29T19:04:54Z",
 "file": "fcb2c47a3533",
 "final": "https://anaesthetists.org/Home/Education-events/Seminars-Core-Topics",
+"status": 200
+},
+"https://anaesthetists.org/Home/Education-events/Winter-Scientific-Meeting": {
+"at": "2026-12-29T19:09:08Z",
+"file": "8ac5cfa3fd76",
+"final": "https://anaesthetists.org/Home/Education-events/Winter-Scientific-Meeting",
 "status": 200
 },
 "https://anaesthetists.org/Home/Terms-and-conditions": {
