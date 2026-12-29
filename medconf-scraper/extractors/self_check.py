@@ -17,7 +17,8 @@ from .wordpress_generic import find_dates
 
 FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
 
-_MONEY = r"(?:[\u00a3\u20ac$]\s?\d[\d,]*(?:\.\d\d)?|\b(?:GBP|EUR|USD)\s?\d[\d,]*(?:\.\d\d)?|\b\d[\d,]*(?:\.\d\d)?\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
+_NUM = r"\d+(?:[.,]\d{3})*(?:[.,]\d\d)?(?!\d)"                                  # 1,050.00 and 1.050,00
+_MONEY = rf"(?:[\u00a3\u20ac$]\s*{_NUM}|\b(?:GBP|EUR|USD|AUD|CAD)\s?{_NUM}|\b{_NUM}\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
 _MONEY_RE = re.compile(_MONEY)
 # an amount on such a line is not the price of a ticket
 _OTHER_MONEY_RE = re.compile(
@@ -35,7 +36,7 @@ _DATED_RE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|ap
 _DAY_WORDS = set("monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october "
                  "november december login available with from book more read".split())
 _EVENT_RE = re.compile(r"(?i)\b(?:conference|congress|annual (?:scientific )?meeting|symposium|spring meeting|autumn meeting|winter meeting|masterclass|study day|course)\b")
-_NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|proceedings|minutes)\b")
+_NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|on.demand|watch now|proceedings|minutes)\b")
 
 
 def body(html: str) -> List[str]:
@@ -44,7 +45,9 @@ def body(html: str) -> List[str]:
 
 
 def _amount(text: str) -> float:
-    return float(re.sub(r"[^\d.]", "", text.replace(",", "")) or 0)
+    m = re.search(r"([\d.,]*\d)", text)
+    whole, cents = re.fullmatch(r"(.*?)(?:[.,](\d\d))?", m[1]).groups() if m else ("0", None)
+    return float(re.sub(r"\D", "", whole) or 0) + int(cents or 0) / 100
 
 
 def ticket_amounts(lines: List[str]) -> Dict[float, str]:
@@ -117,7 +120,8 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
         text, url = plain(m[2]), urljoin(base, m[1].strip()).split("#")[0]
         years = [int(y) for y in re.findall(r"\b20[2-4]\d\b", text)]
         days = [d.get("end") or d["start"] for d in find_dates(text, date(2000, 1, 1))]
-        if not years or max(years) < today.year or (days and max(days) < today.isoformat()) or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
+        # an undated link to this year's meeting counts until June: later in the year the meeting has mostly been held
+        if not years or max(years) < today.year + (not days and today.month > 6) or (days and max(days) < today.isoformat()) or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
             continue
         if url.rstrip("/").lower() in have or (known and known.search(text)):
             continue

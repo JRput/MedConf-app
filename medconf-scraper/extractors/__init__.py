@@ -28,6 +28,8 @@ from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
 from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
+from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
+                              GRAPPAExtractor, ICREExtractor, ISICEMExtractor, SMAExtractor)
 from .uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor
 from .rsm import RSMExtractor
 from .rcseng import RCSEngExtractor
@@ -375,6 +377,18 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     185: PROSExtractor,                    # 185: Paediatric Radiation Oncology Society congress + education day (intpros.org -> pros<year>.org)
     186: PEdSIGExtractor,                  # 186: Paediatric Educators SIG (pedsig.co.uk): a short list of meetings
     187: AssociationOfAnaesthetistsExtractor,  # 187: Association of Anaesthetists (anaesthetists.org): conferences, seminars, core topics, webinars
+    188: ESBSExtractor,                    # 188: European Skull Base Society (esbs.eu, esbs<year>.eu): London congress May 2027
+    189: ISICEMExtractor,                  # 189: ISICEM (isicem.org): the Brussels intensive care symposium and the office's smaller meetings
+    190: ACTRIMSExtractor,                 # 190: ACTRIMS Forum (forum.actrims.org)
+    191: GRAPPAExtractor,                  # 191: GRAPPA (grappanetwork.org/events), UK workshop included
+    192: FMFExtractor,                     # 192: The Fetal Medicine Foundation (fetalmedicine.org): courses and world congress
+    193: APSAExtractor,                    # 193: American Pediatric Surgical Association annual meeting (apsapedsurg.org)
+    194: CFASExtractor,                    # 194: Canadian Fertility and Andrology Society (cfas.ca)
+    195: SMAExtractor,                     # 195: Sports Medicine Australia (sma.org.au/events): mostly evening webinars
+    196: GA2LENExtractor,                  # 196: Global Allergy and Asthma Excellence Network (global-allergy.network)
+    197: ANZSPEDExtractor,                 # 197: Australia and New Zealand paediatric endocrinology (anzsped.org)
+    198: EVRSExtractor,                    # 198: European VitreoRetinal Society (evrsglobal.com, meeting.evrsglobal.com)
+    199: ICREExtractor,                    # 199: International Conference on Residency Education (icre.royalcollege.ca)
 }
 
 

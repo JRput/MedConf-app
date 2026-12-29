@@ -471,3 +471,70 @@ def test_self_check_flags_are_saved_and_clear_themselves(monkeypatch):
     assert database.save_self_checks(None, 175, {"u1": []}, []) == 0                            # event 2 was not read tonight
     assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} == {(2, "check:cpd")}
     database.reset_contract_flags_cache()
+
+
+def test_self_check_amounts_written_the_european_way():
+    got = self_check.ticket_amounts(["Members \u20ac 850,00", "Industry \u20ac 1.050,00", "1,000 \u20ac EURO", "\u00a31,045.50", "AUD 75"])
+    assert set(got) == {850.0, 1050.0, 1000.0, 1045.5, 75.0}
+
+
+def test_self_check_keeps_this_years_events_and_drops_those_already_held():
+    link = '<a href="/{0}">{1}</a>'.format
+    html = link("a", "Autumn Meeting 2027") + link("b", "Spring Conference 3 March 2027") + link("c", "Annual Meeting 2026")
+    spring, autumn = date(2027, 1, 2), date(2027, 9, 1)
+    assert [x.split(" (")[0] for x in self_check.off_the_list(html, "https://x.org/", [], [], spring)] == ["Autumn Meeting 2027", "Spring Conference 3 March 2027"]
+    assert self_check.off_the_list(html, "https://x.org/", [], [], autumn) == []
+    assert self_check.not_yet_held(["Spring Conference 2027 (https://x)", "Autumn Meeting 2027 (https://x)"], ["Spring Conference 2027"]) == ["Autumn Meeting 2027 (https://x)"]
+
+
+# ---- world_societies.py ------------------------------------------------------------------------------------------------
+from extractors.world_societies import ACTRIMSExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, GA2LENExtractor, mark  # noqa: E402
+
+
+def test_marks_tell_events_on_one_page_apart():
+    assert mark("GRAPPA Annual Meeting 2027", "2027-07-15") == "grappa-annual-meeting-2027"
+    assert mark("Brain on the beach", "2027-05-25") == "brain-on-the-beach-2027"
+
+
+def test_esbs_leaves_the_dinner_out(site):
+    site["https://e/fees"] = ("<p>Early bird registration deadline 1 March 2027</p><table><tr><td>Full congress badges</td><td></td></tr>"
+                              "<tr><td>ESBS members - early fee - until 1 March 2027</td><td>\u20ac 850,00</td></tr><tr><td>ESBS members - late fee</td><td>\u20ac 950,00</td></tr>"
+                              "<tr><td>Social programme</td><td></td></tr><tr><td>Gala Diner - Tickets</td><td>\u20ac 150,00</td></tr></table>")
+    out, r = {}, ESBSExtractor({"id": 188})
+    r._opened = {}
+    got = r.read({"start_date": "2027-05-05", "city": "London", "country": "United Kingdom", "pages": {"Registration": "https://e/fees"}}, "", "https://e", out)
+    assert rows(got.tiers) == [("Full congress \u00b7 ESBS members \u00b7 Early fee", 850.0, "EUR", "2027-03-01"), ("Full congress \u00b7 ESBS members \u00b7 Late fee", 950.0, "EUR", None)]
+
+
+def test_actrims_reads_the_table_only_for_its_own_year(site):
+    table = ("<table><tr><th>Type</th><th>EARLY August 3 - February 10</th><th>REGULAR February 11 - March 13</th></tr>"
+             "<tr><td>Delegate: MD</td><td>$625</td><td>$700</td></tr><tr><td>Virtual Young Investigator</td><td>Free</td><td>Free</td></tr></table>")
+    shell, r = {"start_date": "2027-03-11", "city": "Phoenix"}, ACTRIMSExtractor({"id": 190})
+    r._opened = {}
+    site["https://www.forum.actrims.org/register"] = "<h1>ACTRIMS Forum 2027</h1>" + table
+    assert rows(r.read(shell, "", "u", {}).tiers) == [
+        ("Delegate \u00b7 Early", 625.0, "USD", "2027-02-10"), ("Delegate \u00b7 Regular", 700.0, "USD", None),
+        ("Virtual Young Investigator \u00b7 Early", 0.0, "USD", "2027-02-10"), ("Virtual Young Investigator \u00b7 Regular", 0.0, "USD", None)]
+    site["https://www.forum.actrims.org/register"] = "<h1>ACTRIMS Forum 2026</h1>" + table
+    assert r.read(shell, "", "u", {}) is None
+
+
+def test_gafa_prices_are_kept_with_vat():
+    html = ("<table><tr><td>HCP</td><td>Fee (VAT 22% \u2013 Not included)</td></tr><tr><td>Nurse</td><td>150 \u20ac EURO</td></tr></table>"
+            "<p>5,000 \u20ac EURO \u2013 (VAT 22% \u2013 Not included)</p><p>10 HCP registrations</p>"
+            "<p>For Industry individual representative</p><p>1,000 \u20ac EURO \u2013 (VAT 22% \u2013 Not included)</p>")
+    assert rows(GA2LENExtractor.gafa_fees(html, "2027", "u").tiers) == [
+        ("Nurse \u00b7 incl. 22% VAT", 183.0, "EUR", None), ("Industry individual representative \u00b7 incl. 22% VAT", 1220.0, "EUR", None)]
+
+
+def test_evrs_last_meetings_prices_are_not_taken(site):
+    r = EVRSExtractor({"id": 198})
+    r._opened = {}
+    site["https://meeting.evrsglobal.com/registration/"] = "<p>Registration fees will be published soon.</p><p>Full Meeting</p><p>220 \u20ac</p><p>Welcome Cocktail 6 November</p>"
+    assert r.read({"start_date": "2027-09-02", "title": "24th EVRS Meeting", "meeting": True}, "", "u", {}) is None
+
+
+def test_cfas_street_glued_to_the_venue_name():
+    out, r = {}, CFASExtractor({"id": 194})
+    r.read({"own": True, "where": ""}, "<p>Event Location</p><p>Metro Toronto Convention Centre 255 Front Street West</p><p>Toronto, ON M5V 2W6</p>", "u", out)
+    assert (out["venue_name"], out["venue_address"], out["city"]) == ("Metro Toronto Convention Centre", "255 Front Street West, Toronto, ON M5V 2W6", "Toronto")

@@ -26,7 +26,7 @@ _DAY_RE = re.compile(r"(?i)\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may
                      r"|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?(?:\s+(20\d\d))?")
 
 # a line about fees, sponsors or the running order does not describe the event
-_NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this meeting|^format:|^mission\b"
+_NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this meeting|technical storage or access|^format:|^mission\b"
                            r"|^(?-i:(?:[A-Z][\w.\u2019'-]*(?: [\w.\u2019'-]+){1,3}, ){3,})")                      # a list of speakers
 
 
