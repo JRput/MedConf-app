@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 17.6,
+  "seconds": 14.4,
   "refused": null,
   "events": [
    {
@@ -27,7 +27,14 @@
     "booking_url": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
     "organiser_url": "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027",
     "is_sold_out": false,
-    "tiers": [],
+    "tiers": [
+     [
+      "GBP",
+      400.0,
+      "Attendee registration · coffee and lunches included",
+      null
+     ]
+    ],
     "abstract": {
      "what": "added",
      "new": {
@@ -52,7 +59,7 @@
      "pages": [
       "http://fetalmedicine.org/website/congress?categoryName=24th%20World%20Congress%20in%20Fetal%20Medicine%202027"
      ],
-     "seconds": 6.1
+     "seconds": 5.3
     }
    }
   ],
@@ -69,7 +76,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.7,
+  "seconds": 6.8,
   "refused": null,
   "events": [
    {
@@ -90,16 +97,16 @@
     "is_sold_out": false,
     "tiers": [],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
       "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_deadline": "2026-10-05",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
-     "held": "several different deadlines: 2026-10-05, 2027-02-15",
+     "status": "closed",
+     "line": "Abstract submission is open through October 5, 11:59 pm Eastern Time USA.",
+     "line_url": "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-submission/",
+     "held": "",
      "not_read": "",
      "mentions": [
       [
@@ -146,7 +153,7 @@
       ],
       [
        "2027-02-15",
-       "deadline",
+       "notification",
        true,
        "",
        "2027. Additional information and submission details will be provided by February 15."
@@ -183,7 +190,7 @@
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/",
       "https://apsapedsurg.org/continuing-education/events/annual-meeting/abstract-presentation/%7B%7B%20data.permalink"
      ],
-     "seconds": 19.9
+     "seconds": 21.9
     }
    }
   ],
