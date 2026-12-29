@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 53.7,
+  "seconds": 52.3,
   "refused": null,
   "events": [
    {
@@ -41,7 +41,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 6.8
+     "seconds": 6.7
     }
    },
    {
@@ -78,7 +78,7 @@
       "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/",
       "https://anzsped.org/"
      ],
-     "seconds": 12.4
+     "seconds": 13.7
     }
    },
    {
@@ -110,7 +110,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 6.0
+     "seconds": 6.4
     }
    },
    {
@@ -142,7 +142,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2707NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 5.9
+     "seconds": 5.8
     }
    },
    {
@@ -174,7 +174,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 5.6
+     "seconds": 6.1
     }
    },
    {
@@ -209,7 +209,7 @@
       "https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html",
       "https://2027.ispad.org/"
      ],
-     "seconds": 14.0
+     "seconds": 14.4
     }
    },
    {
@@ -247,7 +247,7 @@
       "https://anzsped.org/",
       "https://willorganise.eventsair.com/2027-anzsped-conference/registeryourinterest/Site/Register"
      ],
-     "seconds": 15.3
+     "seconds": 16.7
     }
    },
    {
@@ -281,7 +281,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 5.3
+     "seconds": 5.5
     }
    }
   ],
