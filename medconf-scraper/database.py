@@ -2954,6 +2954,41 @@ def clear_contract_flag(conference_id: Any, field: str, source_id: Any = None) -
     return True
 
 
+SELF_CHECK_FLAG = "page_shows_more"
+
+
+def save_self_checks(ctx, source_id: Any, checks: Dict[str, list], events_missed: Iterable[str] = ()) -> int:
+    """extractors/self_check.py: {event URL: [(field, what its page says)]} -> one flag per event and field, cleared once the
+    read agrees. An abstract line is flagged only when the nightly abstract reader has had its week and stored nothing.
+    `events_missed` (events on the site the reader did not list) sit on the source's first event. Returns the open flags."""
+    from extractors.self_check import FIELDS
+    rows = (supabase.table("conferences").select("id,source_url,created_at,abstract_deadline,abstract_open,abstract_deadline_note")
+            .eq("source_id", source_id).eq("archived", False).order("id").execute()).data or []
+    n = 0
+    for i, row in enumerate(rows):
+        found = checks.get(row.get("source_url"))
+        if found is None and not (i == 0 and events_missed):
+            continue
+        by = dict(found or [])
+        week_old = str(row.get("created_at") or "")[:10] <= (date.today() - timedelta(days=8)).isoformat()
+        if not week_old or any(row.get(k) for k in ("abstract_deadline", "abstract_open", "abstract_deadline_note")):
+            by.pop("check:abstracts", None)
+        if i == 0 and events_missed:
+            by["check:events"] = f"{len(list(events_missed))} event(s) on the site were not read: " + "; ".join(events_missed)
+        for f in FIELDS:
+            if f in by:
+                logger.warning(f"SELF-CHECK source {source_id} #{row['id']} {f[6:]}: {by[f][:200]}")
+                n += bool(record_contract_flag(ctx, row["id"], f, SELF_CHECK_FLAG, by[f], None, source_id))
+            elif found is not None or f == "check:events":
+                clear_contract_flag(row["id"], f, source_id)
+    have = {r.get("source_url") for r in rows}
+    for url, found in checks.items():                      # not stored (a rehearsal, a refused insert): the log still says it
+        if url not in have:
+            for f, says in found or []:
+                logger.warning(f"SELF-CHECK source {source_id} {url} {f[6:]}: {says[:200]}")
+    return n
+
+
 # OR-FW2: fields whose flag only EVIDENCE clears (a value read again without its evidence is still unconfirmed)
 EVIDENCE_ONLY_FLAG_FIELDS = frozenset(data_contract.EVIDENCE_FIELDS) | {PRICING_FLAG_FIELD}
 

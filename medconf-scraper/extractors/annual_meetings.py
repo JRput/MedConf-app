@@ -108,6 +108,7 @@ class AGSMeetingExtractor(SocietyReader):
     SOURCE_TYPE = "single_congress"
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "AGS", "Geriatric Medicine", "American Geriatrics Society", "USD"
     ROOT = "https://meeting.americangeriatrics.org"
+    OTHER_FEES = re.compile(r"(?i)pre-?conference sessions?:?")
     LISTING_URL = ROOT
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

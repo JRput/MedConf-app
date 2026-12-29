@@ -884,6 +884,7 @@ class _ContractRun:
         self.unchanged = 0
         self.rejected = 0
         self.layout_unknown = 0
+        self.self_checks: Dict[str, list] = {}     # event URL -> what its pages show and the read did not return
         self.unarchived: List[int] = []
         self.dup_skipped: List[int] = []
         self.outcomes: Dict[str, int] = {}
@@ -1107,6 +1108,9 @@ def _detail_and_write(agent, source, shell, booking_url, new_hash, existing, *, 
     layout = merged.pop("_layout_unknown", None)
     for sig in merged.pop("_header_signatures", None) or []:
         rec.note_header(sig)
+    checked = merged.pop("_self_check", None)                # extractors/self_check.py: None = not checked tonight
+    if checked is not None and cx is not None:
+        cx.self_checks[booking_url] = checked
     disc_texts = merged.pop("_discovery_texts", None) or []
     ev_texts = merged.pop("_evidence_texts", None) or []
     specialty_v2 = merged.pop("_specialty_v2", False) is True
@@ -2070,12 +2074,23 @@ def scrape_source(source: Dict[str, Any], recheck_all: bool = False) -> Dict[str
         _brake_close(source, summary)                # RD4: write / hold the staged changes, report the braked fields
         agent.close_browser()
         description_scrape.report(desc_stats, source["id"])
+        if cx is not None and cx.self_checks:
+            _self_check_close(source, cx, getattr(getattr(agent, "extractor", None), "events_missed", None) or [])
         if cx is not None:
             for k, v in cx.stats().items():
                 rec.set_stat(k, v)
 
     summary["run_ended_at"] = datetime.utcnow().isoformat()
     return summary
+
+
+def _self_check_close(source: Dict[str, Any], cx: "_ContractRun", events_missed: list) -> None:
+    """Masterlist v2 readers: flag what the pages show and the read did not return (extractors/self_check.py). Never a value."""
+    try:
+        n = _db("save_self_checks")(cx.ctx(corpus=[], authoritative=(), sessions=[]), source["id"], cx.self_checks, events_missed)
+        logger.info(f"Source {source['id']}: SELF-CHECK {len(cx.self_checks)} event(s) checked, {n} open flag(s)")
+    except Exception as e:  # noqa: BLE001 - a check never costs the scrape
+        logger.warning(f"Source {source['id']}: self-check not saved ({type(e).__name__}: {e})")
 
 
 def _brake_open(source: Dict[str, Any]) -> None:

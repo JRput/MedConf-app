@@ -314,7 +314,11 @@ def _path(url: str) -> str:
 
 
 def _own_site(page: Page, event: Dict[str, Any], start: Optional[date]) -> bool:
-    """A site made for this event: its home page (or /en, /2027) names the event."""
+    """A site made for this event: its home page (or /en, /2027) names the event, or its address is the event's short name
+    and year (pros2027.org for "PROS 2027 Congress", whose pages are all titled after the society)."""
+    acronym = re.search(r"\b([A-Z]{3,})\b", str(event.get("conference_name") or ""))
+    if acronym and start and not _path(page.url) and _host(page.url).split(".")[0] == f"{acronym.group(1)}{start.year}".lower():
+        return True
     return bool(re.fullmatch(r"(?:/(?:[a-z]{2}|20\d\d|home|index\.\w+))*", _path(page.url))) \
         and _names_event(_page_lines(page)[2], event, start)
 

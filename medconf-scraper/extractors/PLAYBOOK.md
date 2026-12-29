@@ -175,7 +175,18 @@ and are left out of the remediator. Rules and lessons from the pilot:
   only in the site's menu (CAI), a course full on its booking page (UKKA), a town on another page (EPNS), UK events on a calendar
   thought to hold only foreign ones (EFIC), an abstract table read across its rows (ACNS), a poster call on a course (UKKA).
 - **First scrape:** the line in `new_sources.txt` reaching main runs `scrape-new-sources.yml` once; then compare the stored rows again.
+- **Rehearsals cost website deployments:** Vercel allows 100 a day and builds every pushed commit, result commits included. A branch that
+  rehearses must be switched off in `medconf-website/vercel.json` (`git.deploymentEnabled`) BEFORE its first push (29 Dec: 89 of 100 used).
+- **Joint events:** the body that sells the tickets is the source. NACCS shows older fees for its joint seminar than the Association of
+  Anaesthetists, which books it. A joint event already read from a partner's site is left out by name (187 `PARTNER_LISTS`).
+- **A human check** on the site (NACCS) means the source is not built. A ticket page behind one (PMHA) is linked, not read.
 - `points()` stores CPD/CME only when already given (not "applied for") and whole; `fully_booked()` needs a line about the whole event.
+- **Map first** (owner, 2026-12-29): before writing a reader, fill in the source's entry in `source_maps.py` - where the event list,
+  events OUTSIDE the list, dates, venue, prices, abstracts, "fully booked" and CPD points sit, or "none: why". A gap fails the tests.
+- **Self-check every night** (`self_check.py`): the opened pages are searched again, loosely, and what they show but the read did not
+  return becomes a flag (`contract_flags`, field `check:prices|full|cpd|venue|abstracts|events`, reason `page_shows_more`; log lines
+  `SELF-CHECK`). It never stores a value. For each flag: open the page; if the reader missed something, correct the map and the reader
+  and, when another source could miss it the same way, the shared step; if the line is rightly left out, name it in the class's `KNOWN`.
 - `COURSE_ABSTRACTS = True` lets the nightly abstract reader read a society's courses too; `abstract_page()` hands it one page's dates
   in a form it reads.
 

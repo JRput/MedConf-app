@@ -15,6 +15,7 @@ from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtr
 from extractors.ra_uk import RAUKExtractor
 from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
 from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
+from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor as AoA, days
 
 TODAY = date(2026, 12, 29)
 START = date(2027, 4, 21)
@@ -238,3 +239,235 @@ def test_ukka_poster_call_with_a_prize_is_still_the_abstract_call():
             "<p>Submit your abstract to <strong>posters@renal.example.com</strong> by 17:00 on Friday 8 January 2027.</p>")
     got = reader.read_abstracts(event, [reader.Page("https://u.test/t", UKKidneyExtractor.abstract_page(event, "https://u.test/t", html))], TODAY)
     assert str(got.deadline) == "2027-01-08"
+
+
+class _Page:
+    def __init__(self, html):
+        self.html = html
+
+    def content(self):
+        return self.html
+
+
+def test_how_small_societies_write_two_days():
+    two = ("2027-01-28", "2027-01-29")
+    assert days("January 28th & 29th, 2027") == days("28\u1d57\u02b0 Jan 2027, (10:00) - 29\u1d57\u02b0 Jan 2027, (16:00)") == days("28th - 29th January 2027") == two
+
+
+def test_bostaa_reads_the_event_page_only_when_it_is_the_same_event(site):
+    site[BOSTAAExtractor.LISTING_URL] = """<h1>Upcoming Meetings & Events</h1><div class="event col-12"><h2><a href="Knee-2026">Knee Masterclass</a></h2>
+        <ul><li>Meeting</li><li>January 28th & 29th, 2027</li></ul></div>"""
+    own = """<h1>Knee Masterclass</h1><div>Event Information</div><ul><li>%s</li><li>The Expert Connect Centre, Croxley Park, Hatters Lane, Watford, Herts,
+        WD18 8YE</li></ul><div><a href="https://booking.example/bostaa">Register Now</a></div><p>Registration Fee:</p><p>International Delegates - \u00a31500<br>
+        UK Delegates - \u00a31200)<br></p>"""
+    reader = BOSTAAExtractor({"id": 183})
+    shell = reader.list_shells_override()[0]
+    assert shell["booking_url"].endswith("/Upcoming#knee-masterclass-2027") and (shell["start_date"], shell["end_date"]) == ("2027-01-28", "2027-01-29")
+    site["https://www.bostaa.ac.uk/Knee-2026"] = own % "January 28th & 29th, 2027"
+    out = reader.extract_detail(None, shell, None)
+    assert (out["venue_name"], out["city"], out["organiser_url"]) == ("The Expert Connect Centre, Croxley Park", "Watford", "https://booking.example/bostaa")
+    assert rows(out["pricing_tiers"]) == [("International Delegates", 1500.0, "GBP", None), ("UK Delegates", 1200.0, "GBP", None)]
+    site["https://www.bostaa.ac.uk/Knee-2026"] = own % "January 29th & 30th, 2026"                  # last year's page
+    assert not reader.extract_detail(None, shell, None).get("pricing_tiers")
+
+
+def test_pmha_conference_has_a_place_and_a_ticket_link_but_no_guessed_price(site):
+    html = """<h1>The 2027 PMHA Winter Conference</h1><p>28th Jan 2027, (10:00) - 29th Jan 2027, (16:00)</p><p>{Ettington Park Luxury Hotel, CV37 8BU}</p>
+        <a href="https://www.letsreg.com/uk/event/pmha_2027">Get Tickets</a><p>Alderminster, Stratford-upon-Avon, Warwickshire,</p><p>CV37 8BU</p>"""
+    site[PMHAExtractor.LISTING_URL] = html
+    reader = PMHAExtractor({"id": 184})
+    shell = reader.list_shells_override()[0]
+    out = reader.extract_detail(_Page(html), shell, None)
+    assert (shell["title"], shell["start_date"], shell["end_date"]) == ("PMHA Winter Conference 2027", "2027-01-28", "2027-01-29")
+    assert (out["venue_name"], out["city"]) == ("Ettington Park Luxury Hotel", "Stratford-upon-Avon") and out["organiser_url"].endswith("pmha_2027")
+    assert not out.get("pricing_tiers")
+
+
+def test_pros_congress_and_education_day_keep_their_own_prices(site):
+    root = "https://www.pros2027.org"
+    site[PROSExtractor.LISTING_URL] = '<h1>Calendar</h1><a href="/news-calendar/events/pros-2027-conference/">PROS 2027 Conference</a>'
+    site["https://intpros.org/news-calendar/events/pros-2027-conference/"] = f"""<p>16 June 2027</p><p>PROS Education Day</p><p>Manchester, United Kingdom</p>
+        <p>17 - 19 June 2027</p><p>PROS 2027 Congress</p><p>Manchester, United Kingdom</p><a href="{root}/">Register</a>"""
+    home = "".join(f'<a data-part="menu-item-link" href="{root}/{u}">{t}</a>' for u, t in (("a", "CONGRESS INFORMATION"), ("b", "REGISTRATION")))
+    site[root + "/a"] = "<p>Education day venue:</p><p>The Christie Institute,</p><p>17-19th June 2027</p><p>Conference venue: Bridgewater Hall Manchester</p>"
+    site[root + "/b"] = """<p>PROS 2027</p><p>Residents grants - 4 x \u00a3500</p><p>Late & Onsite Registration(from 16th February 2027)</p>
+        <p>Member - Clinician - \u00a3800</p><p>Patients/Foundations - \u00a3350</p><p>Early Bird (by 15th February 2027)</p><p>Member - Clinician - \u00a3600</p>
+        <p>Patients/Foundations - \u00a3200</p><p>Education Day - Hybrid Event</p><p>access to this event is free for all</p><p>PROS members.</p>
+        <p>Registration Fee (Onsite or Virtual Access)</p><p>Non-Member - Clinician - \u00a3110</p>"""
+    reader = PROSExtractor({"id": 185})
+    day, congress = sorted(reader.list_shells_override(), key=lambda s: s["start_date"])
+    assert day["booking_url"] != congress["booking_url"] and (congress["start_date"], congress["end_date"]) == ("2027-06-17", "2027-06-19")
+    out = reader.extract_detail(_Page(home), congress, None)
+    assert (out["venue_name"], out["city"]) == ("Bridgewater Hall", "Manchester")
+    assert rows(out["pricing_tiers"]) == [
+        ("Member \u00b7 Clinician \u00b7 Late and onsite", 800.0, "GBP", None), ("Patients/Foundations \u00b7 Late and onsite", 350.0, "GBP", None),
+        ("Member \u00b7 Clinician \u00b7 Early bird", 600.0, "GBP", "2027-02-15"), ("Patients/Foundations \u00b7 Early bird", 200.0, "GBP", "2027-02-15")]
+    out = reader.extract_detail(_Page(home), day, None)
+    assert out["venue_name"] == "The Christie Institute" and out["event_format"] == "hybrid"
+    assert rows(out["pricing_tiers"]) == [("PROS member", 0.0, "GBP", None), ("Non-Member \u00b7 Clinician", 110.0, "GBP", None)]
+
+
+def test_a_congress_site_named_after_the_event_gives_its_deadline_to_the_congress_only():
+    from extractors import abstract_reader as reader
+    home = "<title>Welcome | Paediatric Radiation</title><h1>Welcome</h1><p>16-19 June 2027</p>"
+    call = "<title>Abstract submission | Paediatric Radiation</title><h1>Abstract Submission</h1><p>Submission deadline: 15 January 2027 (23:59 GMT)</p>"
+
+    def deadline(name, start):
+        event = {"conference_name": name, "start_date": start, "end_date": start}
+        pages = [reader.Page(f"https://www.pros2027.org/{u}", PROSExtractor.abstract_page(event, u, h)) for u, h in (("", home), ("blank-5", call))]
+        return reader.read_abstracts(event, pages, TODAY).deadline
+    assert str(deadline("PROS 2027 Congress", "2027-06-17")) == "2027-01-15"
+    assert deadline("PROS 2027 Education Day", "2027-06-16") is None and deadline("PROS 2028 Congress", "2028-06-16") is None
+
+
+def test_pedsig_ticket_table(site):
+    site[PEdSIGExtractor.LISTING_URL] = """<h2>Upcoming Events</h2><h2 class="title"><a href="/events/winter-2027">Winter Meeting 2027</a></h2>
+        <div class="tags"><div class="mdi mdi-calendar">23 Feb 2027 2:00pm</div></div>"""
+    reader = PEdSIGExtractor({"id": 186})
+    shell = reader.list_events(site[PEdSIGExtractor.LISTING_URL], TODAY)[0]
+    assert (shell["start_date"], shell["end_date"], shell["booking_url"]) == ("2027-02-23", "2027-02-23", "https://www.pedsig.co.uk/events/winter-2027")
+    row = '<table class="tickets"><tr><th>Ticket</th><th>Cost</th><th>Quantity</th></tr><tr><td>Ticket</td><td>%s</td><td>%s</td></tr></table>'
+    got = reader.read(shell, row % ("Free", "Members only"), "", {}).tiers
+    assert [(t["tier_label"], t["price_gbp"]) for t in got] == [("Members only", 0.0)]
+    assert [(t["tier_label"], t["price_gbp"]) for t in reader.read(shell, row % ("\u00a325.00", "1"), "", {}).tiers] == [("Ticket", 25.0)]
+
+
+def test_association_list_keeps_dated_events_only():
+    card = ('<div class="wrapper-aagbi-grid"><a class="aagbi-grid-permalink" href="/Events/Event-Details.aspx?eventDateId=%d"><span class="aagbi-grid-info">'
+            '<span class="aagbi-grid-type">%s</span> <span class="aagbi-grid-date">%s</span></span><span class="aagbi-grid-title">%s</span></a>'
+            '<span class="location-label">%s</span> <div>View</div></div>')
+    rows = [(1, "Hybrid Conference", '<span style="x">Thursday 14&nbsp; - Friday 15 January 2027</span>', "Winter Meeting 2027", "London"),
+            (2, "Course", "Monday 14 and Tuesday 15 June 2027", "SAFE Paediatrics - North East", "Ashington"),
+            (3, "Webinar", "Tuesday 13 April 2027 | 12:30-17:00<br>", "Webinar: Iron Matters", "Online"),
+            (7, "Webinar", "Tuesday 13 April 2027", "Webinar: Less Than Full-Time (LTFT) Matters 2027", "Online"),
+            (4, "Web recordings", "Available on demand", "Webinar recording: Iron", "Online"),
+            (5, "Course", "Thursday 21 January 2027 10:00 - 16:00", "Echo final practical assessment", "London"),
+            (6, "Course", "Monday 22 and Tuesday 23 February 2027", "SAFE Paediatrics - Limerick", "Limerick")]
+    got = AoA({"id": 187}).list_events("".join(card % r for r in rows), TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"], s["town"]) for s in got] == [
+        ("Winter Meeting 2027", "2027-01-14", "2027-01-15", "London"), ("SAFE Paediatrics - North East", "2027-06-14", "2027-06-15", "Ashington"),
+        ("Iron Matters", "2027-04-13", "2027-04-13", "Online")]
+    assert got[0]["booking_url"].endswith("/eventDateId/1")
+
+
+def test_association_fee_boxes():
+    def read(*lines):
+        return [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in AoA.fees(list(lines), date(2027, 4, 13))]
+    assert read("\u00a3230 - Members \u00a3172.50 - Retired Members") == [("Members", 230.0, None), ("Retired Members", 172.5, None)]
+    assert read("Full member - \u00a3185 Non-member - \u00a3425") == [("Full member", 185.0, None), ("Non-member", 425.0, None)]
+    assert read("In-person attendance", "\u00a3275 - Members", "Online attendance", "\u00a3215 - Members") == [
+        ("In-person \u00b7 Members", 275.0, None), ("Online \u00b7 Members", 215.0, None)]
+    assert read("Early bird fees until March 13 2027", "Full Members - \u00a340", "Fees from March 14 2027", "Full Members - \u00a350") == [
+        ("Full Members \u00b7 Early bird", 40.0, "2027-03-13"), ("Full Members \u00b7 Standard", 50.0, None)]
+    assert read("\u00a3230 - Members", "from \u00a3100 for groups") == []
+
+
+def test_winter_meeting_tickets_printed_as_sentences():
+    got = AoA.fee_sentences(["A 1-day fee of \u00a380 (in-person) or \u00a370 (virtual) is available for medical students.",
+                             "A 1-day fee of \u00a3160 (in-person) is avaialble for AA's in training.", "A fee of \u00a325 is payable for changes.",
+                             "A fee of \u00a380 per day is available for member Operating Department Practitioners."])
+    assert [(t["tier_label"], t["price_gbp"]) for t in got] == [
+        ("1 day in person \u00b7 Medical students", 80.0), ("1 day online \u00b7 Medical students", 70.0), ("1 day in person \u00b7 AAs in training", 160.0),
+        ("1 day \u00b7 Member Operating Department Practitioners", 80.0)]
+
+
+def test_winter_meeting_leaves_closed_columns_out():
+    head = "<tr><td>Ticket type</td><td>Super early member booking (closed Monday 14 September)</td><td>*Early member booking (book by Thursday 3 December)</td>" \
+           "<td>Standard member booking</td><td>Non - member</td><td>Member saving</td></tr>"
+    rows = "".join(f"<tr><td>{w}</td>" + "".join(f"<td>\u00a3{p}</td>" for p in ps) + "</tr>" for w, ps in
+                   (("Consultant member", (435, 450, 510, 825, 390)), ("Retired member", (325, 335, 380, 825, 500))))
+    page = f"<table><tr><td>1 - day in person ticket</td></tr></table><table>{head}{rows}</table>"
+    late = [(t["tier_label"], t["price_gbp"]) for t in AoA.meeting_fees(page + "<p>* Early booking has now closed.</p>", date(2027, 1, 14))]
+    assert late == [("1 day in person \u00b7 Consultant member \u00b7 Standard", 510.0), ("1 day in person \u00b7 Retired member \u00b7 Standard", 380.0),
+                    ("1 day in person \u00b7 Non-member", 825.0)]
+    assert [t["early_bird_deadline"] for t in AoA.meeting_fees(page, date(2027, 1, 14))] == ["2026-12-03", "2026-12-03", None, None, None]
+
+
+def test_association_event_panel():
+    panel = ('<div class="events-info-date panel-item"><h6>Date</h6><p>Tuesday 9 and Wednesday 10 March 2027</p></div><div class="events-info-location panel-item">'
+             '<h6>Location</h6><p>%s<br>%s<br>%s</p></div><div class="events-info-fees panel-item"><h6>Fees</h6><p>Member - \u00a3445</p></div>'
+             '<div class="events-info-download panel-item"></div><div class="event-body"><h2>What is it</h2>The same on every page, whatever the event is about, so never used.'
+             '<br style="x">About this seminar<br>This two-day course covers the essentials of anaesthesia for children.<br>Intended audience</div>')
+    shell = {"title": "SAFE", "start_date": "2027-03-09", "end_date": "2027-03-10", "kind": "Course", "town": "Boston"}
+    out = {}
+    fees = AoA({"id": 187}).read(shell, panel % ("Education Centre - Lincoln", "NHS Group Pilgrim Hospital Boston, Sibsey Road Boston", "PE21 9QS"), "https://u.test", out)
+    assert (out["venue_name"], out["city"], out["region"], out["event_type"]) == ("Education Centre, Pilgrim Hospital", "Boston", "East Midlands", "course")
+    assert out["description"].startswith("This two-day course") and [t["price_gbp"] for t in fees.tiers] == [445.0]
+    out = {}
+    AoA({"id": 187}).read({**shell, "town": "Ashington"}, panel % ("DASH", "Woodhorn Lane Ashington Northumberland", "NE63 9JJ"), "https://u.test", out)
+    assert (out["venue_name"], out["region"], out["venue_address"]) == ("DASH", "Northumberland", "Woodhorn Lane Ashington Northumberland, NE63 9JJ")
+    assert AoA({"id": 187}).read({**shell, "start_date": "2028-03-09"}, panel % ("a", "b", "c"), "https://u.test", {}) is None
+
+
+# ---- the map of every source, and the nightly self-check -----------------------------------------------------------------
+from extractors import EXTRACTOR_REGISTRY as EXTRACTORS, self_check, source_maps  # noqa: E402
+
+
+def test_every_source_has_a_complete_map():
+    ids = [i for i, c in EXTRACTORS.items() if isinstance(c, type) and issubclass(c, SocietyReader)]
+    assert len(ids) >= 15
+    for i in ids:
+        m = source_maps.MAPS.get(i)
+        assert m, f"source {i}: no map in extractors/source_maps.py"
+        for k in source_maps.KEYS:
+            assert (m.get(k) or "").strip(), f"source {i}: the map does not say where {k!r} sits"
+            assert m[k].strip() not in ("none", "none:"), f"source {i}: {k!r} is 'none' without a reason"
+        assert set(m) == set(source_maps.KEYS), f"source {i}: unknown keys {set(m) - set(source_maps.KEYS)}"
+
+
+def _missed(html, **out):
+    return dict(self_check.missed({"event_format": "in_person", "venue_name": "Hall", **out}, [html], html))
+
+
+def test_self_check_reports_what_the_page_shows_and_was_not_saved():
+    html = ("<nav>Fully booked \u00a3999</nav><p>Consultant \u00a3120</p><p>Trainee \u00a360</p><p>Gala dinner \u00a375</p><p>This course is now fully booked</p>"
+            "<p>6 CPD points</p>")
+    got = _missed(html, pricing_tiers=[{"price_gbp": 120}])
+    assert set(got) == {"check:prices", "check:full", "check:cpd"}
+    assert got["check:prices"].startswith("1 amount(s)") and "Trainee" in got["check:prices"]
+    assert _missed(html, pricing_tiers=[{"price_gbp": 120}, {"price_gbp": 60}], is_sold_out=True, cpd_points=6) == {}
+    assert _missed("<p>Register early: once sold out there is a waiting list</p>") == {}
+    assert _missed("<p>\u00a3100 + VAT</p>", pricing_tiers=[{"price_gbp": 120}]) == {}
+
+
+def test_self_check_stops_at_the_add_on_sessions():
+    html = "<p>Member $900</p><h2>Pre-conference Sessions</h2><p>$345</p><p>$445</p>"
+    out = {"event_format": "in_person", "venue_name": "Hall", "pricing_tiers": [{"price_gbp": 900}]}
+    assert "(345, 445)" in dict(self_check.missed(out, [html], html))["check:prices"]
+    assert self_check.missed(out, [html], html, None, AGSMeetingExtractor.OTHER_FEES) == []
+
+
+def test_self_check_venue_and_abstract_line():
+    assert "check:venue" in _missed("<p>Venue: Royal College, London</p>", venue_name=None)
+    assert _missed("<p>Venue: online</p>", venue_name=None) == {} and _missed("<p>LS1 4AP</p>", venue_name=None, event_format="online") == {}
+    assert self_check.abstract_line("<p>Abstract submission closes 4 March 2027</p>").endswith("2027")
+    assert self_check.abstract_line("<p>Read the abstract book</p>") == ""
+
+
+def test_self_check_finds_an_event_outside_the_list():
+    html = ('<nav><a href="/college/winter-conference/">Winter Conference 2027</a><a href="/e/1">Spring Meeting 2027</a>'
+            '<a href="/old">Annual Meeting 2025</a><a href="/r">Conference report 2027</a></nav>')
+    got = self_check.off_the_list(html, "https://x.org/", ["Spring Meeting 2027"], ["https://x.org/e/1"], date(2026, 12, 29))
+    assert got == ["Winter Conference 2027 (https://x.org/college/winter-conference/)"]
+    card = '<a href="/d?id=7">Course Tuesday 9 and Wednesday 10 March 2027 SAFE Paediatrics - Lincoln</a><a href="/c">EPNS Congress 2029: Stockholm</a>'
+    assert self_check.off_the_list(card, "https://x.org/", ["SAFE Paediatrics - Lincoln 2027", "18th EPNS Congress 2029"], [], date(2026, 12, 29)) == []
+    assert len(self_check.off_the_list(card, "https://x.org/", ["SAFE Paediatrics - Truro 2027"], [], date(2026, 12, 29))) == 2      # Lincoln is not Truro
+
+
+def test_self_check_flags_are_saved_and_clear_themselves(monkeypatch):
+    import database
+    from test_database_fake import FakeSB
+    row = {"source_id": 175, "archived": False, "created_at": "2026-12-01", "abstract_deadline": None, "abstract_open": False, "abstract_deadline_note": None}
+    sb = FakeSB({"conferences": [{**row, "id": 1, "source_url": "u1"}, {**row, "id": 2, "source_url": "u2", "abstract_deadline": "2027-01-01"}],
+                 "contract_flags": []})
+    monkeypatch.setattr(database, "supabase", sb)
+    database.reset_contract_flags_cache()
+    found = [("check:cpd", "6 CPD points"), ("check:abstracts", "Abstracts by 1 March 2027")]
+    assert database.save_self_checks(None, 175, {"u1": found, "u2": found}, ["Winter Conference 2027 (https://x)"]) == 4
+    assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} == {
+        (1, "check:cpd"), (1, "check:abstracts"), (1, "check:events"), (2, "check:cpd")}       # event 2 has its date
+    assert all(f["reason_code"] == "page_shows_more" for f in sb.tables["contract_flags"])
+    database.reset_contract_flags_cache()
+    assert database.save_self_checks(None, 175, {"u1": []}, []) == 0                            # event 2 was not read tonight
+    assert {(f["conference_id"], f["field"]) for f in sb.tables["contract_flags"]} == {(2, "check:cpd")}
+    database.reset_contract_flags_cache()
