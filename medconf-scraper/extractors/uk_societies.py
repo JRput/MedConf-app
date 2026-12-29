@@ -4,13 +4,13 @@ import re
 import unicodedata
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import location
 
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
-from .society_reader import SocietyReader, day_in, span, whole
+from .society_reader import SocietyReader, day_in, phase, span, tables, whole
 
 _POUNDS_RE = re.compile(r"^(.{3,120}?)\s*[-\u2013]\s*\u00a3\s?(\d[\d,]*)\)?$")
 
@@ -230,8 +230,9 @@ class PEdSIGExtractor(SocietyReader):
 
 class AssociationOfAnaesthetistsExtractor(SocietyReader):
     """"Book an event" lists everything in one go: meetings with a day, and recordings without one (left out). An event page has a
-    "Key details" panel with fixed boxes for the place and the fees. Left out: practical assessments (exams), and the SAFE course in
-    Limerick, which the College of Anaesthesiologists of Ireland runs and lists itself."""
+    "Key details" panel with fixed boxes for the place and the fees. Left out: practical assessments (exams), and two joint events
+    already read from the partner's own site: the SAFE course in Limerick (CAI) and "Less Than Full-Time Matters" (RCoA)."""
+    PARTNER_LISTS = re.compile(r"(?i)^SAFE .*Limerick|^(?:Webinar: )?Less Than Full-Time")
     SOCIETY, SPECIALTY, ORGANISER = "AoA", "Anaesthetics", "Association of Anaesthetists"
     LISTING_URL = "https://anaesthetists.org/CPD-and-events/Book-an-event"
     EVENT_URL = "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/"
@@ -252,32 +253,105 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
                                       for k in ("aagbi-grid-type", "aagbi-grid-date", "aagbi-grid-title", "location-label"))
             number = re.search(r"eventDateId[=/](\d+)", c)
             start, end = self.when(day)
-            if not start or not number or re.search(r"(?i)\brecordings?\b", kind + title) or re.search(r"(?i)\bassessment\b", title) or city == "Limerick":
+            if not start or not number or re.search(r"(?i)\brecordings?\b", kind + title) or re.search(r"(?i)\bassessment\b", title) or self.PARTNER_LISTS.search(title):
                 continue
             out.append({"title": re.sub(r"^Webinar: | - 20\d\d$", "", title), "booking_url": self.EVENT_URL + number[1], "start_date": start, "end_date": end,
                         "kind": kind, "town": city})
         return out
 
-    def box(self, html: str, name: str) -> List[str]:
+    @staticmethod
+    def box(html: str, name: str) -> List[str]:
         m = re.search(rf'(?is)<div class="events-info-{name} panel-item">(.*?)</div>\s*<div class="(?:events-info-|event-info-tac|panel-item)', html)
         return page_lines(re.sub(r"(?i)<br\b[^>]*>", "<br>", m[1]))[1:] if m else []
+
+    @staticmethod
+    def fees(lines: List[str], start: date) -> List[Dict[str, Any]]:
+        """"\u00a3230 - Members" or "Member - \u00a3445", one or several to a line, under a heading for the way of attending or the
+        booking period. A line with a price that fits neither gives no prices at all."""
+        out, attend, early, last, later = [], "", False, None, False
+        for ln in lines:
+            pairs = [(who, price) for price, who in re.findall(r"\u00a3([\d,.]+) - ([A-Z][^\u00a3]*?)(?=\s*\u00a3|$)", ln)] if ln.startswith("\u00a3") else \
+                re.findall(r"([A-Z][^\u00a3]*?) - \u00a3([\d,.]+)", ln)
+            if len(pairs) != ln.count("\u00a3"):
+                return []
+            if not pairs:
+                if re.match(r"(?i)(?:in-person|online) attendance$", ln):
+                    attend, early, later = ln.split()[0], False, False
+                elif re.match(r"(?i)early bird\b", ln):
+                    early, later, last = True, False, day_in(ln, start)
+                elif re.match(r"(?i)fees from\b", ln):
+                    early, later, last = False, True, None
+                continue
+            out += [tier([attend, who, "Early bird" if early else "Standard" if later else ""], float(price.replace(",", "")), "GBP", early,
+                         last.isoformat() if last else None) for who, price in pairs]
+        return out
+
+    @staticmethod
+    def meeting_fees(html: str, start: date) -> List[Dict[str, Any]]:
+        """The Winter Scientific Meeting's booking page: a one-cell table names the ticket ("2 - day online ticket"), the next one has
+        the prices. Columns the page says have closed are left out; the non-member price is the same in every row."""
+        out, ticket = [], ""
+        over = "Early booking has now closed" in plain(html)
+        for t in tables(html):
+            rows = [[plain(c) for c in r] for r in event_site._grid(t)]
+            rows = [r for r in rows if any(r)]
+            if len(rows) == 1 and len([c for c in rows[0] if c]) == 1:
+                m = re.match(r"(\d) - day (in person|online) ticket", rows[0][0])
+                ticket = f"{m[1]} day{'s' if m[1] != '1' else ''} {m[2]}" if m else ""
+                continue
+            if not ticket or not rows or rows[0][0] != "Ticket type":
+                continue
+            for j, head in enumerate(rows[0][1:], 1):
+                if re.search(r"(?i)saving|\bclosed\b", head) or (over and head.startswith("*")):
+                    continue
+                prices = [(r[0], re.fullmatch(r"\u00a3([\d,.]+)", r[j]) if j < len(r) else None) for r in rows[1:]]
+                if not all(p for _w, p in prices):
+                    return []
+                name, early, last = phase(head, start)
+                if re.match(r"(?i)non\W+member", head):
+                    if len({p[1] for _w, p in prices}) != 1:
+                        return []
+                    prices, name = [("Non-member", prices[0][1])], ""
+                name = re.sub(r"(?i)\s*member booking$", "", name)
+                out += [tier([ticket, re.sub(r"\s*- stage", " - stage", who), name], float(p[1].replace(",", "")), "GBP", early, last) for who, p in prices]
+            ticket = ""
+        return out
+
+    def about(self, html: str) -> Optional[str]:
+        """The first sentences under "About this ..." (what comes before is the same on every page), else the opening of the text."""
+        m = re.search(r'(?is)<div class="event-body">(.*)', html)
+        lines = page_lines(re.sub(r"(?i)<br\b[^>]*>", "<br>", m[1])) if m else []
+        at = next((i for i, ln in enumerate(lines) if re.match(r"(?i)about this (?:webinar|seminar|event|course|meeting)\b", ln) and len(ln) < 40), None)
+        if at is None:
+            at = -1
+        good = []
+        for ln in lines[at + 1:at + 8]:
+            if re.match(r"(?i)intended audience|organiser|chair|speakers|topics|lectures|learning", ln):
+                break
+            if len(ln) >= 60 and not re.search(r"(?i)\u00a3|refund|discount|book (?:your place|now)|\u00b7|^you can log in|^please ignore|^for further", ln):
+                good.append(ln.lstrip("- "))
+        return " ".join(good[:2]) or None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER
         if self.when(" ".join(self.box(html, "date"))) != (shell["start_date"], shell["end_date"]):
             return None                                                        # not this event's page, or its dates disagree
-        kind, where = shell["kind"].lower(), self.box(html, "location")
-        online = shell["town"] == "Online"
-        if online:
+        kind, where, start = shell["kind"].lower(), self.box(html, "location"), date.fromisoformat(shell["start_date"])
+        if shell["town"] == "Online":
             out["event_format"] = "online"
         else:
-            put_place(out, ", ".join(x.strip(" ,") for x in where))
-            out["city"] = out["city"] or shell["town"]
+            out["venue_name"], out["city"] = where[0] if where else None, shell["town"]
             out["event_format"] = "hybrid" if "hybrid" in kind + shell["title"].lower() else "in_person"
-        out["event_type"] = {"course": "course", "webinar": "workshop"}.get(kind, "conference")
-        tiers = []
-        for ln in self.box(html, "fees"):
-            m = re.match(r"\u00a3\s?([\d,]+(?:\.\d\d?)?)\s*[-\u2013]\s*(.{3,80})$", ln)
-            if m:
-                tiers.append(tier([m[2]], float(m[1].replace(",", "")), "GBP"))
-        return whole(tiers) if tiers else None
+            event_site.give_evidence(out, url, "own_page", "Location: " + ", ".join([*where, shell["town"]]))
+        out["event_type"] = {"course": "course", "webinar": "workshop", "seminar": "workshop"}.get(kind, "conference")
+        out["description"] = self.about(html)
+        fees, link = self.box(html, "fees"), re.search(r'(?is)events-info-fees.{0,300}?<a\b[^>]*href="(https://[^"]+)"[^>]*>\s*See fees here', html)
+        if not link:
+            tiers = self.fees(fees, start)
+            return whole(tiers) if tiers else None
+        out["organiser_url"] = link[1]
+        page = self.get(link[1]) if urlparse(link[1]).netloc == urlparse(self.LISTING_URL).netloc else ""
+        if self.when(" ".join(re.findall(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d+\D+(?:\d+\D+)?20\d\d", plain(page))[:1])) != (shell["start_date"], shell["end_date"]):
+            return None
+        tiers = self.meeting_fees(page, start)
+        return whole(tiers, link[1]) if tiers else None

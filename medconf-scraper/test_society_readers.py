@@ -15,7 +15,7 @@ from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtr
 from extractors.ra_uk import RAUKExtractor
 from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
 from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
-from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, days
+from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor as AoA, days
 
 TODAY = date(2026, 12, 29)
 START = date(2027, 4, 21)
@@ -330,3 +330,45 @@ def test_pedsig_ticket_table(site):
     got = reader.read(shell, row % ("Free", "Members only"), "", {}).tiers
     assert [(t["tier_label"], t["price_gbp"]) for t in got] == [("Members only", 0.0)]
     assert [(t["tier_label"], t["price_gbp"]) for t in reader.read(shell, row % ("\u00a325.00", "1"), "", {}).tiers] == [("Ticket", 25.0)]
+
+
+def test_association_list_keeps_dated_events_only():
+    card = ('<div class="wrapper-aagbi-grid"><a class="aagbi-grid-permalink" href="/Events/Event-Details.aspx?eventDateId=%d"><span class="aagbi-grid-info">'
+            '<span class="aagbi-grid-type">%s</span> <span class="aagbi-grid-date">%s</span></span><span class="aagbi-grid-title">%s</span></a>'
+            '<span class="location-label">%s</span> <div>View</div></div>')
+    rows = [(1, "Hybrid Conference", '<span style="x">Thursday 14&nbsp; - Friday 15 January 2027</span>', "Winter Meeting 2027", "London"),
+            (2, "Course", "Monday 14 and Tuesday 15 June 2027", "SAFE Paediatrics - North East", "Ashington"),
+            (3, "Webinar", "Tuesday 13 April 2027 | 12:30-17:00<br>", "Webinar: Iron Matters", "Online"),
+            (7, "Webinar", "Tuesday 13 April 2027", "Webinar: Less Than Full-Time (LTFT) Matters 2027", "Online"),
+            (4, "Web recordings", "Available on demand", "Webinar recording: Iron", "Online"),
+            (5, "Course", "Thursday 21 January 2027 10:00 - 16:00", "Echo final practical assessment", "London"),
+            (6, "Course", "Monday 22 and Tuesday 23 February 2027", "SAFE Paediatrics - Limerick", "Limerick")]
+    got = AoA({"id": 187}).list_events("".join(card % r for r in rows), TODAY)
+    assert [(s["title"], s["start_date"], s["end_date"], s["town"]) for s in got] == [
+        ("Winter Meeting 2027", "2027-01-14", "2027-01-15", "London"), ("SAFE Paediatrics - North East", "2027-06-14", "2027-06-15", "Ashington"),
+        ("Iron Matters", "2027-04-13", "2027-04-13", "Online")]
+    assert got[0]["booking_url"].endswith("/eventDateId/1")
+
+
+def test_association_fee_boxes():
+    def read(*lines):
+        return [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in AoA.fees(list(lines), date(2027, 4, 13))]
+    assert read("\u00a3230 - Members \u00a3172.50 - Retired Members") == [("Members", 230.0, None), ("Retired Members", 172.5, None)]
+    assert read("Full member - \u00a3185 Non-member - \u00a3425") == [("Full member", 185.0, None), ("Non-member", 425.0, None)]
+    assert read("In-person attendance", "\u00a3275 - Members", "Online attendance", "\u00a3215 - Members") == [
+        ("In-person \u00b7 Members", 275.0, None), ("Online \u00b7 Members", 215.0, None)]
+    assert read("Early bird fees until March 13 2027", "Full Members - \u00a340", "Fees from March 14 2027", "Full Members - \u00a350") == [
+        ("Full Members \u00b7 Early bird", 40.0, "2027-03-13"), ("Full Members \u00b7 Standard", 50.0, None)]
+    assert read("\u00a3230 - Members", "from \u00a3100 for groups") == []
+
+
+def test_winter_meeting_leaves_closed_columns_out():
+    head = "<tr><td>Ticket type</td><td>Super early member booking (closed Monday 14 September)</td><td>*Early member booking (book by Thursday 3 December)</td>" \
+           "<td>Standard member booking</td><td>Non - member</td><td>Member saving</td></tr>"
+    rows = "".join(f"<tr><td>{w}</td>" + "".join(f"<td>\u00a3{p}</td>" for p in ps) + "</tr>" for w, ps in
+                   (("Consultant member", (435, 450, 510, 825, 390)), ("Retired member", (325, 335, 380, 825, 500))))
+    page = f"<table><tr><td>1 - day in person ticket</td></tr></table><table>{head}{rows}</table>"
+    late = [(t["tier_label"], t["price_gbp"]) for t in AoA.meeting_fees(page + "<p>* Early booking has now closed.</p>", date(2027, 1, 14))]
+    assert late == [("1 day in person \u00b7 Consultant member \u00b7 Standard", 510.0), ("1 day in person \u00b7 Retired member \u00b7 Standard", 380.0),
+                    ("1 day in person \u00b7 Non-member", 825.0)]
+    assert [t["early_bird_deadline"] for t in AoA.meeting_fees(page, date(2027, 1, 14))] == ["2026-12-03", "2026-12-03", None, None, None]
