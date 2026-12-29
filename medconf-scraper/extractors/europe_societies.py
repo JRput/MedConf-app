@@ -1,5 +1,6 @@
 """Masterlist v2, European societies that list several events of their own on one page."""
 import re
+from html import escape
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
@@ -101,9 +102,8 @@ class EHSExtractor(CongressReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        """Only the congress takes abstracts, on pages that carry its year."""
-        year = str(event.get("start_date"))[:4]
-        return html if "Congress" in str(event.get("conference_name")) and (f"/ehs{year}/" in url or f"ehs-{year}-" in url) else ""
+        """Only the congress takes abstracts; its front page still carries an old closing day beside the right one, the abstracts page does not."""
+        return html if "Congress" in str(event.get("conference_name")) and f"/ehs{str(event.get('start_date'))[:4]}/abstracts" in url else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines = page_lines(html)
@@ -328,7 +328,14 @@ class EAPCExtractor(CongressReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        return html if f"/congress/{str(event.get('start_date'))[:4]}" in url else ""
+        """The same table gives the days by which authors must register: those rows, a name and then its day, are no abstract dates."""
+        if f"/congress/{str(event.get('start_date'))[:4]}" not in url:
+            return ""
+        lines, out = page_lines(html), []
+        for i, ln in enumerate(lines):
+            if not re.search(r"(?i)\bregister|presenter|presenting|congress in \w+, \d", ln) and not (i and "authors to register" in lines[i - 1]):
+                out.append(f"<p>{escape(ln)}</p>")
+        return "\n".join(out)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
