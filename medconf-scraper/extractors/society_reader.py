@@ -150,7 +150,7 @@ class SocietyReader(BaseExtractor):
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("page_url") or shell.get("booking_url") or ""
         self._opened = {}
-        if url.split("#")[0] != (shell.get("booking_url") or url).split("#")[0]:       # known by a #mark on the list: the browser is on the list, not on its page
+        if url.split("#")[0].rstrip("/") != (shell.get("booking_url") or url).split("#")[0].rstrip("/"):       # known by a #mark on the list: the browser is on the list, not on its page
             html = self.get(url)
         else:
             try:
