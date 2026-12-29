@@ -1,0 +1,40 @@
+{
+ "175": {
+  "society": "UKKA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 11,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 71.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "176": {
+  "society": "CAI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 event(s) on the site were not read: Annual Congress 2027 (https://www.anaesthesia.ie/college/annual-congress-2027/); Annual Congress 2027 (https://www.anaesthesia.ie/patient-information/annual-congress/)"
+   }
+  ]
+ }
+}
