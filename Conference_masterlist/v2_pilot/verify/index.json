@@ -1116,12 +1116,23 @@ false
 "status": 200
 },
 "https://bahno.org.uk/": {
-"at": "2026-12-29T22:06:34Z",
+"at": "2026-12-29T22:23:14Z",
 "file": "8ac5f16ea022",
 "final": "https://bahno.org.uk/",
 "plain": [
 200,
 96571,
+false
+],
+"status": 200
+},
+"https://bahno.org.uk/news_and_events/": {
+"at": "2026-12-29T22:23:07Z",
+"file": "0a78588166c7",
+"final": "https://bahno.org.uk/news_and_events/default.aspx",
+"plain": [
+200,
+71953,
 false
 ],
 "status": 200
@@ -1133,6 +1144,17 @@ false
 "plain": [
 200,
 83868,
+false
+],
+"status": 200
+},
+"https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day": {
+"at": "2026-12-29T22:23:00Z",
+"file": "35ade9f720ed",
+"final": "https://bahno.org.uk/news_and_events/events/2009/an_update_on_head_neck_thyroid_oncology_study_day",
+"plain": [
+200,
+74247,
 false
 ],
 "status": 200
@@ -1160,7 +1182,7 @@ false
 "status": 200
 },
 "https://bahno.org.uk/robots.txt": {
-"at": "2026-12-29T22:06:48Z",
+"at": "2026-12-29T22:23:21Z",
 "file": "e5046a74efea",
 "final": "https://bahno.org.uk/robots.txt",
 "plain": [
@@ -2684,6 +2706,17 @@ false
 ],
 "status": 200
 },
+"https://pccsuk.org/events/calendar/date/2028/": {
+"at": "2026-12-29T22:23:06Z",
+"file": "bc079b2f70a3",
+"final": "https://pccsuk.org/events/calendar/date/2028/",
+"plain": [
+200,
+103342,
+false
+],
+"status": 200
+},
 "https://pccsuk.org/poster_competition_2026.aspx": {
 "at": "2026-12-29T22:14:48Z",
 "file": "9810df7c90b0",
@@ -2696,7 +2729,7 @@ false
 "status": 200
 },
 "https://pccsuk.org/robots.txt": {
-"at": "2026-12-29T22:06:46Z",
+"at": "2026-12-29T22:22:59Z",
 "file": "fab433ddda9c",
 "final": "https://pccsuk.org/robots.txt",
 "plain": [
@@ -4512,6 +4545,182 @@ false
 ],
 "status": 200
 },
+"https://www.baoms.org.uk/education/events_and_courses/2991/baoms_annual_scientific_meeting_2027": {
+"at": "2026-12-29T22:24:32Z",
+"file": "bcd1503ce21a",
+"final": "https://www.baoms.org.uk/education/events_and_courses/2991/baoms_annual_scientific_meeting_2027",
+"plain": [
+200,
+85701,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3046/national_microvascular_course": {
+"at": "2026-12-29T22:23:06Z",
+"file": "b3e4b3d9ee21",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3046/national_microvascular_course",
+"plain": [
+200,
+83892,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3050/functional_endonasal_sinus_surgery_course_fess": {
+"at": "2026-12-29T22:23:12Z",
+"file": "39d092d41692",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3050/functional_endonasal_sinus_surgery_course_fess",
+"plain": [
+200,
+84135,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3053/sunderlandskincancer_symposium": {
+"at": "2026-12-29T22:24:01Z",
+"file": "e2c28794fe6c",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3053/sunderlandskincancer_symposium",
+"plain": [
+200,
+83701,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3056/the_bdia_dental_showcase": {
+"at": "2026-12-29T22:23:36Z",
+"file": "6aa4976c08e2",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3056/the_bdia_dental_showcase",
+"plain": [
+200,
+83580,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3060/national_medicolegal_conference": {
+"at": "2026-12-29T22:24:07Z",
+"file": "07055f870997",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3060/national_medicolegal_conference",
+"plain": [
+200,
+86601,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3072/liverpool_craniofacial_and_cleft_course": {
+"at": "2026-12-29T22:23:48Z",
+"file": "1d70b5797992",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3072/liverpool_craniofacial_and_cleft_course",
+"plain": [
+200,
+83759,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3073/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery": {
+"at": "2026-12-29T22:23:18Z",
+"file": "cd2c6dd3b04c",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3073/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery",
+"plain": [
+200,
+83754,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3074/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery": {
+"at": "2026-12-29T22:24:26Z",
+"file": "2248857d5304",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3074/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery",
+"plain": [
+200,
+83779,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3077/bahno_annual_scientific_meeting_2026": {
+"at": "2026-12-29T22:24:13Z",
+"file": "5c58d35ada51",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3077/bahno_annual_scientific_meeting_2026",
+"plain": [
+200,
+84814,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3078/robotic_tors_course": {
+"at": "2026-12-29T22:24:19Z",
+"file": "c1c40157dea9",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3078/robotic_tors_course",
+"plain": [
+200,
+84668,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3079/rcsed_surgical_safety_summit_operating_as_one_for_safer_healthcare": {
+"at": "2026-12-29T22:23:55Z",
+"file": "b267e76d4c81",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3079/rcsed_surgical_safety_summit_operating_as_one_for_safer_healthcare",
+"plain": [
+200,
+83981,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3082/reconstruction_of_facial_defects_with_local_skin_flaps": {
+"at": "2026-12-29T22:23:42Z",
+"file": "631d168d25b1",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3082/reconstruction_of_facial_defects_with_local_skin_flaps",
+"plain": [
+200,
+84456,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3085/sas_conference_2027": {
+"at": "2026-12-29T22:23:00Z",
+"file": "34af66c88ccf",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3085/sas_conference_2027",
+"plain": [
+200,
+84663,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3086/the_edinburgh_head_and_neck_course__module_i_resectional_tactics_in_head_and_neck_surgery": {
+"at": "2026-12-29T22:23:24Z",
+"file": "0cc21e8e4908",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3086/the_edinburgh_head_and_neck_course__module_i_resectional_tactics_in_head_and_neck_surgery",
+"plain": [
+200,
+86071,
+false
+],
+"status": 200
+},
+"https://www.baoms.org.uk/education/events_and_courses/3087/the_edinburgh_head_and_neck_course__module_ii_head_and_neck_reconstruction": {
+"at": "2026-12-29T22:23:30Z",
+"file": "349a68f27f17",
+"final": "https://www.baoms.org.uk/education/events_and_courses/3087/the_edinburgh_head_and_neck_course__module_ii_head_and_neck_reconstruction",
+"plain": [
+200,
+85756,
+false
+],
+"status": 200
+},
 "https://www.baoms.org.uk/education/events_and_courses/calendar/date/2027/": {
 "at": "2026-12-29T22:14:14Z",
 "file": "b97b37f4136c",
@@ -4534,8 +4743,19 @@ false
 ],
 "status": 200
 },
+"https://www.baoms.org.uk/education/events_and_courses/date/2028/": {
+"at": "2026-12-29T22:24:45Z",
+"file": "255410de0bd3",
+"final": "https://www.baoms.org.uk/education/events_and_courses/date/2028/",
+"plain": [
+200,
+87453,
+false
+],
+"status": 200
+},
 "https://www.baoms.org.uk/robots.txt": {
-"at": "2026-12-29T22:06:47Z",
+"at": "2026-12-29T22:24:38Z",
 "file": "dd9bfb04302a",
 "final": "https://www.baoms.org.uk/robots.txt",
 "plain": [
@@ -4920,12 +5140,12 @@ false
 "status": 200
 },
 "https://www.bashh.org/robots.txt": {
-"at": "2026-12-29T22:06:47Z",
+"at": "2026-12-29T22:23:00Z",
 "file": "9939465f9787",
 "final": "https://www.bashh.org/robots.txt",
 "plain": [
 200,
-543439,
+543807,
 false
 ],
 "status": 200
@@ -5008,7 +5228,7 @@ false
 "status": 200
 },
 "https://www.baso.org.uk/robots.txt": {
-"at": "2026-12-29T22:06:48Z",
+"at": "2026-12-29T22:22:59Z",
 "file": "f5ed302894b3",
 "final": "https://www.baso.org.uk/robots.txt",
 "plain": [
