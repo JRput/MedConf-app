@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 25.6,
+  "seconds": 24.6,
   "refused": null,
   "events": [
    {
@@ -170,7 +170,7 @@
       "https://www.esbs2027.eu/abstract-handling/support",
       "https://www.esbs2027.eu/registration"
      ],
-     "seconds": 35.1
+     "seconds": 35.5
     }
    },
    {
@@ -203,13 +203,14 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 23.1,
+  "seconds": 28.6,
   "refused": null,
   "events": [
    {
     "conference_name": "11ème Symposium Infirmier du Service des Soins Intensifs de l’Hôpital Erasme 2027",
     "start_date": "2027-01-28",
     "end_date": "2027-01-28",
+    "venue_name": "Campus Erasme",
     "city": "Brussels",
     "country": "Belgium",
     "event_format": "in_person",
@@ -242,13 +243,14 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 24.8
+     "seconds": 24.1
     }
    },
    {
     "conference_name": "Advanced Cardiovascular Management in Critical Care - Vienna",
     "start_date": "2027-05-18",
     "end_date": "2027-05-19",
+    "venue_name": "Austria Trend Parkhotel Schönbrunn Wien",
     "city": "Vienna",
     "country": "Austria",
     "event_format": "in_person",
@@ -281,13 +283,14 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 3.4
+     "seconds": 3.7
     }
    },
    {
     "conference_name": "Brain on the beach",
     "start_date": "2027-05-25",
     "end_date": "2027-05-27",
+    "venue_name": "Ibiza Gran Hotel",
     "city": "Ibiza",
     "country": "Spain",
     "event_format": "in_person",
@@ -320,13 +323,14 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 2.3
+     "seconds": 2.0
     }
    },
    {
     "conference_name": "International Symposium on Intensive Cardiovascular Care [ISICARE]",
     "start_date": "2027-10-19",
     "end_date": "2027-10-21",
+    "venue_name": "Hôtel Le Plaza",
     "city": "Brussels",
     "country": "Belgium",
     "event_format": "in_person",
