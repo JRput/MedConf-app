@@ -1,9 +1,5 @@
-https://www.esnr.org/all_events/7048
-https://www.esnr.org/all_events/7055
-https://www.esnr.org/all_events/7059
-https://www.esnr.org/all_events/7076
-https://www.esnr.org/all_events/7079
-https://www.esnr.org/all_events/7081
-https://www.asge.org/sitemap.xml
-https://www.asge.org/home/education-meetings/event-search||Accept
-https://www.asge.org/home/education-meetings/event-search#/*/page=1/?sortBy=old||Accept
+https://www.esnr.org/all_events/7048#European_Course_in_Pediatric_Neuroradiology,_13th_Cycle_Module_2&Venue
+https://www.esnr.org/all_events/7055#European_Course_in_Spine_Radiology_4th_Cycle_Module_1&Venue
+https://www.esnr.org/all_events/7076#European_Course_in_Neuroradiology,_Diagnostic_and_Interventional,_19th_Cycle,_Module_2:_Tumors&Venue
+https://www.esnr.org/all_events/7079#European_Course_in_Head_&_Neck_Neuroradiology,_5th_Cycle_Module_1&Venue
+https://www.esnr.org/all_events/7079#x&Venue

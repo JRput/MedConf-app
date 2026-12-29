@@ -28,6 +28,8 @@ from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
 from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
+from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
+                                ISSHPExtractor, UENPSExtractor, UGSAExtractor)
 from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
                               GRAPPAExtractor, ICREExtractor, ISICEMExtractor, SMAExtractor)
 from .uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor
@@ -389,6 +391,17 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     197: ANZSPEDExtractor,                 # 197: Australia and New Zealand paediatric endocrinology (anzsped.org)
     198: EVRSExtractor,                    # 198: European VitreoRetinal Society (evrsglobal.com, meeting.evrsglobal.com)
     199: ICREExtractor,                    # 199: International Conference on Residency Education (icre.royalcollege.ca)
+    200: ASSHExtractor,                    # 200: American Society for Surgery of the Hand (assh.org): annual meetings and courses
+    201: ASVSExtractor,                    # 201: Asian Society for Vascular Surgery congress (asvs2027.pages.dev)
+    202: ESNRExtractor,                    # 202: European Society of Neuroradiology (esnr.org): courses and annual meeting
+    203: EurotransplantExtractor,          # 203: EuroTransplant Annual Meeting (annualmeeting.eurotransplant.org)
+    204: IAPDExtractor,                    # 204: International Association of Paediatric Dentistry congress (iapd<year>.org)
+    205: ISSHPExtractor,                   # 205: hypertension in pregnancy world congress (isshp.org, mercyperinatal.com)
+    206: ACOEMExtractor,                   # 206: American occupational medicine college (acoem.org): AOHC and live webinars
+    207: UGSAExtractor,                    # 207: Urogynaecological Society of Australasia annual meeting (ugsa.com.au)
+    208: UENPSExtractor,                   # 208: European neonatal societies (uenps.eu): jENS congress
+    209: EKSExtractor,                     # 209: European Knee Society (knee-society.com): World Arthroplasty Congress
+    210: ASGEExtractor,                    # 210: American Society for Gastrointestinal Endoscopy (asge.org)
 }
 
 

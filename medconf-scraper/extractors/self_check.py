@@ -133,7 +133,7 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
 
 
 _CALENDAR_RE = re.compile(r"(?i)\b(?:events?|calendar|(?:future|upcoming|annual|our|scientific)?[ -]?meetings?|webinars?|courses?|congress(?:es)?|conferences?|lectures?|workshops?|what.?s[ -]on|diary)\b")
-_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|related.events|other.(?:organi[sz]ations|societies)|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
+_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|endorsed|related.events|other.(?:organi[sz]ations|societies)|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
                               r"privacy|policy|terms|e.?learning|library|20[01]\d|202[0-5]|\.(?:pdf|docx?|ics|jpe?g|png)$|mailto:|\?")
 _NOT_ITS_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|early|registration|register|abstracts?|submi\w+|clos\w+|open(?:s|ing|ed)?|until|by|before|from|since|updated|posted|published|"
                               r"grants?|awards?|fellowships?|bursar\w*|nominations?|applications?|apply|elections?|terms|membership|expires?|valid|notif\w+|copyright|dinner|copy)\b")
