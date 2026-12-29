@@ -340,6 +340,17 @@ false
 ],
 "status": 200
 },
+"https://api.esnr.org/robots.txt": {
+"at": "2026-12-29T21:12:06Z",
+"file": "3c8fe0cc5d76",
+"final": "https://api.esnr.org/robots.txt",
+"plain": [
+200,
+3046,
+false
+],
+"status": 200
+},
 "https://apsapedsurg.org/": {
 "at": "2026-12-29T20:35:06Z",
 "file": "d4301d3ea75e",
@@ -2003,6 +2014,28 @@ false
 ],
 "status": 200
 },
+"https://www.asge.org/home/education-meetings/event-detail/2027/01/08/default-calendar/endo-hangout-dealing-with-endoscopic-complications-endojan27": {
+"at": "2026-12-29T21:12:06Z",
+"file": "116d9503e2b6",
+"final": "https://www.asge.org/home/education-meetings/event-detail/2027/01/08/default-calendar/endo-hangout-dealing-with-endoscopic-complications-endojan27",
+"plain": [
+200,
+136017,
+false
+],
+"status": 200
+},
+"https://www.asge.org/home/education-meetings/event-detail/2027/02/05/default-calendar/endo-hangout-foreign-body-endofeb27": {
+"at": "2026-12-29T21:12:13Z",
+"file": "1540e3db3326",
+"final": "https://www.asge.org/home/education-meetings/event-detail/2027/02/05/default-calendar/endo-hangout-foreign-body-endofeb27",
+"plain": [
+200,
+135874,
+false
+],
+"status": 200
+},
 "https://www.asge.org/home/education-meetings/event-detail/2027/02/06/default-calendar/masterclass-the-business-of-negotiation-in-gi": {
 "at": "2026-12-29T21:04:54Z",
 "file": "71f93dc049cf",
@@ -2014,6 +2047,17 @@ false
 ],
 "status": 404
 },
+"https://www.asge.org/home/education-meetings/event-detail/2027/02/06/default-calendar/masterclass-the-business-of-negotiation-in-gi-masfeb0627": {
+"at": "2026-12-29T21:12:18Z",
+"file": "7f0b5f292334",
+"final": "https://www.asge.org/home/education-meetings/event-detail/2027/02/06/default-calendar/masterclass-the-business-of-negotiation-in-gi-masfeb0627",
+"plain": [
+200,
+154628,
+false
+],
+"status": 200
+},
 "https://www.asge.org/home/education/advanced-education-training/course-calendar-update": {
 "at": "2026-12-29T21:04:40Z",
 "file": "062e0b46dd96",
@@ -2021,6 +2065,27 @@ false
 "plain": [
 200,
 133911,
+false
+],
+"status": 200
+},
+"https://www.asge.org/home/education/advanced-education-training/course-calendar-update||Accept": {
+"file": "a37a22ea058d",
+"plain": [
+404,
+130542,
+false
+],
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Accept\").first\n    - locator resolved to <div data-termly-part=\"banner-message\" c"
+},
+"https://www.asge.org/home/practice-support/courses-conferences": {
+"at": "2026-12-29T21:12:24Z",
+"file": "1cd2f880049c",
+"final": "https://www.asge.org/home/education/advanced-education-training/practice-management-education",
+"plain": [
+200,
+256196,
 false
 ],
 "status": 200
@@ -2128,6 +2193,28 @@ false
 "at": "2026-12-29T21:05:00Z",
 "file": "0892e953bc89",
 "final": "https://www.assh.org/s/education/courses-events",
+"plain": [
+200,
+4813,
+false
+],
+"status": 200
+},
+"https://www.assh.org/s/education/event/January%202027%20-%20JHS%20Journal%20Club": {
+"at": "2026-12-29T21:12:11Z",
+"file": "5d7f1d128395",
+"final": "https://www.assh.org/s/education/event/January%202027%20-%20JHS%20Journal%20Club",
+"plain": [
+200,
+4813,
+false
+],
+"status": 200
+},
+"https://www.assh.org/s/education/webinars": {
+"at": "2026-12-29T21:12:05Z",
+"file": "3b817fecda2b",
+"final": "https://www.assh.org/s/education/webinars",
 "plain": [
 200,
 4813,
@@ -2394,6 +2481,17 @@ false
 ],
 "status": 200
 },
+"https://www.esnr.org/all_events/7062#ESNRise_NextGen_Conference&Venue": {
+"at": "2026-12-29T21:12:39Z",
+"file": "8160851227eb",
+"final": "https://www.esnr.org/all_events/7062#ESNRise_NextGen_Conference&Venue",
+"plain": [
+200,
+200507,
+false
+],
+"status": 200
+},
 "https://www.esnr.org/all_events/7073": {
 "at": "2026-12-29T21:04:44Z",
 "file": "4eea9a5cc1b3",
@@ -2414,6 +2512,28 @@ false
 200507,
 false
 ],
+"status": 200
+},
+"https://www.esnr.org/all_events||Courses": {
+"file": "45b7007db23c",
+"plain": [
+200,
+200507,
+false
+],
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Courses\").first\n    - locator resolved to <h1 id=\"heroTitle\" class=\"hero-title\" _"
+},
+"https://www.esnr.org/all_events||Other+Events": {
+"at": "2026-12-29T21:12:34Z",
+"file": "a292a821dbb0",
+"final": "https://www.esnr.org/all_events#other_events",
+"status": 200
+},
+"https://www.esnr.org/all_events||Webinars": {
+"at": "2026-12-29T21:12:25Z",
+"file": "ecaa8daefb78",
+"final": "https://www.esnr.org/all_events#webinars",
 "status": 200
 },
 "https://www.esnr.org/courses": {
