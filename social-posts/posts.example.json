@@ -257,86 +257,136 @@
   },
   {
    "id": "2027-01-13-gastro-march",
-   "tag": "Gastroenterology",
-   "hook": "3 gastro meetings **this March.**",
-   "sub": "Gut microbiota, iron and bile duct stones.",
-   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "instagram": "Planning gastro study leave? Start with these three in March.\n\n1 to 2 Mar, Birmingham: The Gut Microbiota (BSG)\n16 Mar, Birmingham: Disorders of Iron Metabolism (BSG and BSH)\n19 Mar, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG)\n\nWhich one would you put on the form?\n\nThere are many more on MediCon, for every specialty. Create a free account and we’ll suggest events in your field and remind you before the dates you save. Link in our profile.\n\nFollow us for more updates along the way.\n\nDates and prices checked on 29 December. Please confirm with the organiser before you book.\n\n#Gastroenterology #Hepatology #StudyLeave #CPD #MedicalConference",
+   "linkedin": "Planning gastroenterology study leave? Here are three March meetings to start with, all in person.\n\n1 to 2 March, Birmingham: The Gut Microbiota: Mechanisms & Medicine (BSG). Go if patients keep asking about their gut bacteria.\n\n16 March, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Go if you’ve ever looked at a ferritin result and wondered what to do next.\n\n19 March, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). Go if your team still debates ERCP first. Abstracts close on 31 January.\n\nThese are three of the many on MediCon. Create a free account and we’ll suggest events in your field each week and remind you before key dates.\n\nMore gastroenterology events: https://www.medi-con.co.uk/specialties/gastroenterology\n\nFollow us for more updates along the way.\n\nDates and prices checked on 29 December. Please confirm with the organiser before you book.",
+   "tag": "Gastro · March",
+   "hook": "Planning gastro **study leave?**",
+   "sub": "Start with these 3 in March.",
+   "approvedBy": "ask nicely",
+   "foot": "Checked 29 Dec 2026. Confirm with the organiser",
    "events": [
     {
-     "organiser": "British Society of Gastroenterology",
+     "art": "gut",
+     "organiser": "BSG",
      "date": "1–2 Mar",
+     "short": "Gut microbiome",
+     "city": "Birmingham",
      "name": "The Gut Microbiota: Mechanisms & Medicine",
-     "facts": [
-      [
-       "Covers",
-       "Faecal transplant, diet in Crohn’s disease, and the microbiome’s role in cancer and mental health"
-      ],
-      [
-       "For",
-       "Clinicians, GPs, researchers and students"
-      ],
+     "goIf": "Go if patients keep asking about their gut bacteria and you’d like better answers.",
+     "points": [
+      "Faecal transplant, and what comes next",
+      "Diet as a treatment for Crohn’s disease",
+      "The microbiome in cancer and mental health"
+     ],
+     "strip": [
       [
        "Where",
-       "Birmingham Conference & Events Centre. In person only"
+       "Birmingham",
+       "In person only"
       ],
       [
        "Cost",
-       "£50 BSG members, £100 others"
+       "£50",
+       "members, £100 others"
+      ],
+      [
+       "Time",
+       "1.5 days",
+       "Mon 12:30–Tue 16:00"
       ]
      ]
     },
     {
+     "art": "iron",
      "organiser": "BSG and BSH",
      "date": "16 Mar",
+     "short": "Iron disorders",
+     "city": "Birmingham",
      "name": "Disorders of Iron Metabolism",
-     "facts": [
-      [
-       "Covers",
-       "Diagnosing and treating haemochromatosis, MRI for iron overload, and when to treat iron deficiency"
-      ],
+     "goIf": "Go if you’ve ever looked at a ferritin result and wondered what to do next.",
+     "points": [
+      "Diagnosing and treating haemochromatosis",
+      "When and how to treat iron deficiency",
+      "Using MRI to assess iron overload"
+     ],
+     "strip": [
       [
        "Where",
-       "The Studio, Birmingham. In person only"
+       "Birmingham",
+       "In person only"
       ],
       [
        "Cost",
-       "£50 BSG or BSH members, £100 others"
+       "£50",
+       "members, £100 others"
+      ],
+      [
+       "Time",
+       "1 day",
+       "Tue 08:00 to 17:00"
       ]
-     ]
+     ],
+     "bar": "Few tickets left"
     },
     {
+     "art": "bileduct",
      "organiser": "RCPSG",
      "date": "19 Mar",
-     "name": "Scottish Bile Duct Stone MDT Summit",
-     "facts": [
-      [
-       "Covers",
-       "ERCP, surgical and percutaneous routes, and who suits single-stage treatment"
-      ],
-      [
-       "For",
-       "Surgeons, gastroenterologists, radiologists, anaesthetists and trainees"
-      ],
+     "short": "Bile duct stones",
+     "city": "Glasgow",
+     "name": "Scottish Bile Duct Stone MDT Summit",
+     "goIf": "Go if your team still debates which bile duct stones need ERCP first.",
+     "points": [
+      "ERCP, surgical and percutaneous routes",
+      "Who suits single-stage treatment",
+      "Training and audit for your service"
+     ],
+     "strip": [
       [
        "Where",
-       "Glasgow. In person"
+       "Glasgow",
+       "In person"
       ],
       [
        "Cost",
-       "£50 to £70. Trainees £55"
+       "£50",
+       "members, £55–70 others"
       ],
       [
-       "Abstracts",
-       "Close 31 January"
+       "CPD",
+       "6 points",
+       "1 day, Friday"
       ]
-     ]
+     ],
+     "bar": "Abstracts close 31 January"
     }
    ],
-   "ctaHook": "Going? **Save it on MediCon.**",
-   "ctaSub": "Find more gastroenterology conferences and courses in one free directory.",
-   "closing": "Send this to your registrar.",
-   "instagram": "Three gastro meetings this March, and what you’d get from each.\n\n1 to 2 Mar, Birmingham: The Gut Microbiota (BSG). Faecal transplant, diet in Crohn’s disease and more.\n\n16 Mar, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Haemochromatosis and iron deficiency in one day.\n\n19 Mar, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). Abstracts close 31 January.\n\nWhich would you pick? Save them on MediCon. Link in our profile.\n\nDates and prices checked on 28 December. Please confirm with the organiser before you book.\n\n#Gastroenterology #Hepatology #ResidentDoctor #CPD #MedicalConference",
-   "linkedin": "Three gastroenterology meetings this March, all in person and all £100 or less.\n\n1 to 2 March, Birmingham: The Gut Microbiota: Mechanisms & Medicine (BSG). Covers faecal transplant, diet in Crohn’s disease, and the microbiome’s role in cancer and mental health.\n\n16 March, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Covers haemochromatosis, MRI for iron overload and when to treat iron deficiency.\n\n19 March, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). For the whole team, with 6 CPD points. Abstracts close on 31 January.\n\nIf your team is planning study leave, please share this with them.\n\nMore gastroenterology events: https://www.medi-con.co.uk/specialties/gastroenterology\n\nDates and prices checked on 28 December. Please confirm with the organiser before you book."
+   "ctaHook": "3 of the many **on MediCon.**",
+   "ctaSub": "Search more gastro events, and every other specialty. Tell us yours and you’ll get:",
+   "timeline": [
+    [
+     "Straight away",
+     "A “For you” list, picked for your interests"
+    ],
+    [
+     "When new events are added",
+     "An alert when you’re on the site"
+    ],
+    [
+     "Every Monday",
+     "An email of what’s new in your field"
+    ],
+    [
+     "Before key dates",
+     "Reminders for the events you save"
+    ],
+    [
+     "After you’ve been",
+     "Your CPD points and reflections, logged"
+    ]
+   ],
+   "button": "Create your free account",
+   "closing": "Follow us for more updates along the way"
   }
  ]
 }
