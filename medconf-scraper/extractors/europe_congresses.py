@@ -106,6 +106,12 @@ def line_table(lines: List[str], heads: List[Tuple[str, bool, Optional[str]]], c
     return out
 
 
+def renamed(tiers: List[Dict[str, Any]], names: Dict[str, str]) -> List[Dict[str, Any]]:
+    """Tickets whose printed name does not say that it is one ("Younger than 35"): the ticket-name check would refuse them."""
+    return [dict(t, tier_label=next((new + t["tier_label"][len(old):] for old, new in names.items() if t["tier_label"].startswith(old + " \u00b7 ")), t["tier_label"]))
+            for t in tiers]
+
+
 # ---- one congress on a site of its own -----------------------------------------------------------------------------------
 class CongressReader(SocietyReader):
     """The site says once when and where its congress is (`when`), keeps the hall on one page (`hall`) and the ticket prices on
@@ -173,7 +179,7 @@ class EAHADExtractor(CongressReader):
     SOCIETY, SPECIALTY, ORGANISER = "EAHAD", "Haematology", "European Association for Haemophilia and Allied Disorders"
     LISTING_URL = "https://eahadcongress.com/"
     TITLE, FEES, VENUE = "EAHAD Congress {year}", LISTING_URL + "register/", LISTING_URL + "venue/"
-    KNOWN = re.compile(r"(?i)networking evening|do not include applicable vat")
+    KNOWN = re.compile(r"(?i)networking evening|do not include applicable vat|name change|handling fee|^EUR (?:60|35)\.00$")
     ADD_ONS = re.compile(r"(?i)networking evening")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
@@ -285,7 +291,7 @@ class ECNPExtractor(CongressReader):
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
-        out["description"] = about(lines, re.compile(r"(?i)cookies|on-demand viewing"))
+        out["description"] = next((ln for ln in lines if len(ln) > 100 and re.search(r"(?i)\bmeeting\b", ln) and not re.search(r"(?i)cookie|on-demand viewing", ln)), "")
         text = plain(html)
         out["event_format"] = "hybrid" if re.search(r"(?i)\bvirtually\b|hybrid format", text) else "in_person"
         out["organiser_url"] = fees = url.split("#")[0] + "how-to-attend/"
@@ -356,7 +362,7 @@ class ESPENExtractor(CongressReader):
     SOCIETY, SPECIALTY, ORGANISER = "ESPEN", "Gastroenterology", "European Society for Clinical Nutrition and Metabolism"
     LISTING_URL = "https://espencongress.com/"
     TITLE, FEES, VENUE = "ESPEN Congress {year}", LISTING_URL + "registration/", LISTING_URL + "congress-venue-transportation/"
-    KNOWN = re.compile(r"(?i)LLL|EUR 100\b|10% discount|modules")
+    KNOWN = re.compile(r"(?i)LLL|^EUR (?:55|75|100|125)$|10% discount|modules")
     OTHER_FEES = re.compile(r"LLL Courses Registration Fees")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
@@ -383,7 +389,7 @@ class ESOExtractor(CongressReader):
     ROOT = "https://eso-stroke.org"
     LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
-    KNOWN = re.compile(r"(?i)handling fee|excl\. VAT|\u20ac 190\b|\u20ac 215\b|\u20ac 250\b")
+    KNOWN = re.compile(r"(?i)handling fee|will be charged|joint membership|excl\. VAT|\u20ac 190\b|\u20ac 215\b|\u20ac 250\b")
     KNOWN_EVENTS = re.compile(r"(?i)endorsed|train the trainer|headache|biostroke|lisbon stroke|winter school|life after stroke")
 
     @staticmethod
@@ -466,7 +472,7 @@ class EAHPBAExtractor(CongressReader):
     ROOT = "https://www.eahpbacongress.org"
     LISTING_URL = ROOT + "/"
     TITLE, FEES, VENUE = "E-AHPBA Congress {year}", ROOT + "/registration", LISTING_URL
-    KNOWN = re.compile(r"\u20ac425|LMIC")
+    KNOWN = re.compile(r"\u20ac(?:425|375)|LMIC")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = next((m for ln in page_lines(html) for m in [re.fullmatch(r"(\d+ ?[\u2013-] ?\d+ \w+ 20\d\d) \| (\w+) \| (\w+)", ln)] if m), None)
@@ -501,7 +507,7 @@ class ECCNExtractor(CongressReader):
     SOCIETY, SPECIALTY, ORGANISER = "ECCN", "Neurology", "Europe, Middle East and Africa Chapter of the International Federation of Clinical Neurophysiology"
     LISTING_URL = "https://eccn.ifcn.info/"
     TITLE, FEES = "European Congress of Clinical Neurophysiology (ECCN) {year}", LISTING_URL + "registration/register-for-eccn"
-    KNOWN = re.compile(r"(?i)sponsor|exhibitor|gala|teaching course|workshop|cancel|refund|administrat")
+    KNOWN = re.compile(r"(?i)^\u20ac (?:60|80|120|160|180|240|360)$|sponsor|exhibitor|gala|teaching course|workshop|cancel|refund|administrat")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = next((m for ln in page_lines(html) for m in [re.fullmatch(r"([A-Z]\w+), ([A-Z]\w+) (\d+-\d+ \w+ 20\d\d)", ln)] if m), None)
@@ -523,7 +529,7 @@ class PReSExtractor(CongressReader):
     KNOWN = re.compile(r"(?i)dinner|cancel|refund|administrat|name change|group")
 
     def words(self, lines: List[str]) -> str:
-        return ""                                                # its pages say nothing about the congress but the day and the hall
+        return f"The yearly congress of the {self.ORGANISER}."          # its pages say nothing about it but the day and the hall
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = re.search(r"PReS 20\d\d Congress (\d+ \w+) - (\d+ \w+ 20\d\d)", plain(html))
@@ -536,7 +542,9 @@ class PReSExtractor(CongressReader):
         return (at[1], "") if at else ("", "")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
-        return next((got for t in tables(html) if "\u20ac" in plain(t) or "EUR" in plain(t) for got in [rate_table(t, start)] if got), [])
+        got = next((got for t in tables(html) if "\u20ac" in plain(t) or "EUR" in plain(t) for got in [rate_table(t, start)] if got), [])
+        patient = "Patient / ENCA / Patient organization representative"
+        return renamed(got, {patient: patient + " registration"})
 
 
 class EFCSExtractor(CongressReader):
@@ -545,7 +553,7 @@ class EFCSExtractor(CongressReader):
     LISTING_URL = "https://cytology2027.eu/"
     TITLE, VENUE = "European Congress of Cytology {year}", LISTING_URL + "city-of-porto/"
     FEES = "https://form.adriacongrex.online/registration-form-47th-european-congress-of-cytology-porto-10-13-october-2027"
-    KNOWN = re.compile(r"(?i)hotel|dinner|cancel|refund")
+    KNOWN = re.compile(r"(?i)hotel|dinner|cancel|refund|declare")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         said = re.search(r"to (\w+) for the \d+\w\w European Congress of Cytology, taking place from (?:\w+ )?(\d+) to (?:\w+ )?(\d+ \w+ 20\d\d)", plain(html))
@@ -569,7 +577,7 @@ class EFCSExtractor(CongressReader):
             return []
         until = day_in(when[1], start)
         tax = "incl. 23% VAT" if "23% VAT (tax)" in lines[b:] else ""
-        return line_table(lines[first:b], [("Early", True, until.isoformat() if until else None), (f"Until {when[3]}", False, None), (f"From {when[4]} and onsite", False, None)], tail=tax)
+        return renamed(line_table(lines[first:b], [("Early", True, until.isoformat() if until else None), (f"Until {when[3]}", False, None), (f"From {when[4]} and onsite", False, None)], tail=tax), {"Cytotechnologist": "Cytotechnologist registration"})
 
 
 class ECTMIHExtractor(CongressReader):
@@ -613,7 +621,7 @@ class ESSOExtractor(CongressReader):
     SOURCE_TYPE = "listing"
     CONGRESS = "https://esso46.essoweb.org/"
     ABOUT_ON_PAGE = False
-    KNOWN = re.compile(r"(?i)administrative fee|cancel|refund|hotel|night|single room|double room|breakfast")
+    KNOWN = re.compile(r"(?i)abstract submission will open|CME vs |administrative fee|cancel|refund|hotel|night|single room|double room|breakfast")
     KNOWN_EVENTS = re.compile(r"(?i)waiting list|\bfull\b|oesophagectomy|exam|EBSQ|webinar")
 
     @staticmethod

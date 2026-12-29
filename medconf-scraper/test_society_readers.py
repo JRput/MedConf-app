@@ -1040,3 +1040,76 @@ def test_ooc_later_congresses():
             "<li>2031: 7 July 2031 \u2013 9 July 2031</li></ul>")
     got = r.list_events(html, date(2026, 12, 29))
     assert [(e["start_date"], e["end_date"]) for e in got] == [("2027-07-05", "2027-07-07"), ("2028-07-17", "2028-07-19")] and r.left_out == [("2031-07-07", "2031-07-09")]
+
+
+# ---- europe_congresses, europe_societies ------------------------------------------------------------------------------
+import fee_rules  # noqa: E402
+import extractors.europe_congresses as ec  # noqa: E402
+import extractors.europe_societies as es  # noqa: E402
+
+
+def test_continental_amounts():
+    assert [ec.amount(x, "EUR") for x in ("\u20ac 1 080", "EUR 435", "1.000,00 \u20ac", "500 \u20ac (413 \u20ac excl. VAT)", "Free of charge", "on request")] == [1080.0, 435.0, 1000.0, 500.0, 0.0, None]
+
+
+def test_rate_table_reads_all_or_nothing():
+    def table(*cells):
+        return "<table>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in cells) + "</table>"
+    start = date(2027, 5, 18)
+    head = ("Category", "Early (until 28th of February)", "Late (from 1 March)")
+    got = ec.rate_table(table(("REGISTRATION FEE",) * 3, head, ("Member*", "\u20ac 1 080", "\u20ac 1.200"), ("Student", "free", "\u20ac 50")), start)
+    assert rows(got) == [("Member \u00b7 Early", 1080.0, "EUR", "2027-02-28"), ("Member \u00b7 Late", 1200.0, "EUR", None),
+                         ("Student \u00b7 Early", 0.0, "EUR", "2027-02-28"), ("Student \u00b7 Late", 50.0, "EUR", None)]
+    assert ec.rate_table(table(head, ("Member", "\u20ac 100", "\u20ac 120"), ("Student", "ask us", "\u20ac 50")), start) == []      # half a table is no table
+    assert [t["price_gbp"] for t in ec.rate_table(table(head, ("Member", "\u20ac 100", "\u20ac 120")), start, vat=21)] == [121.0, 145.2]
+
+
+def test_line_table_needs_a_price_for_each_heading():
+    heads = [("Early", True, "2027-03-31"), ("Regular", False, None)]
+    assert rows(ec.line_table(["Delegate", "\u20ac 100", "\u20ac 120"], heads, tail="incl. 23% VAT")) == [("Delegate \u00b7 Early \u00b7 incl. 23% VAT", 100.0, "EUR", "2027-03-31"), ("Delegate \u00b7 Regular \u00b7 incl. 23% VAT", 120.0, "EUR", None)]
+    assert ec.line_table(["Delegate", "\u20ac 100", "\u20ac 120", "Student", "\u20ac 50"], heads) == []
+
+
+def test_ticket_names_that_say_nothing_are_completed():
+    tiers = ec.renamed([ec.tier(["Younger than 35", "Until 3 March 2027"], 280.0, "EUR"), ec.tier(["Delegate", "Late"], 500.0, "EUR")], {"Younger than 35": "Participant younger than 35"})
+    assert [t["tier_label"] for t in tiers] == ["Participant younger than 35 \u00b7 Until 3 March 2027", "Delegate \u00b7 Late"]
+    assert all(fee_rules.label_verdict(t["tier_label"])[0] for t in tiers)
+
+
+def test_eapd_two_posts_for_one_meeting_count_once(site):
+    r = es.EAPDExtractor({"id": 251})
+    r.left_out, r.unread = [], []
+    line = "The 15th EAPD Interim Seminar, April 8-10 2027 , Belgrade, Serbia"
+    got = r.list_events(f'<a href="/posts/item/a">{line}</a><a href="/posts/item/b">{line}</a>', date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"], e["city"], e["booking_url"]) for e in got] == [("15th EAPD Interim Seminar 2027", "2027-04-08", "2027-04-10", "Belgrade", "https://www.eapd.eu/posts/item/a")]
+
+
+def test_aepc_list_months_and_other_bodies(site):
+    r = es.AEPCExtractor({"id": 250})
+    r.left_out, r.unread = [], []
+    item = '<div class="event-list__item"><h3>{}</h3><p class="date">{}</p><p class="place">{}</p><p class="venue">{}</p><a href="/events/{}" class="head-link">x</a></div>'
+    got = r.list_events(item.format("Joint AEPC/EACVI Echocardiography Course", "Sep 30-1, 2027", "Pisa, Italy", "", "echo") + item.format("Congenital Heart Days", "Mar 4-5, 2027", "Vienna, Austria", "", "chd"), date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"], e["city"]) for e in got] == [("Joint AEPC/EACVI Echocardiography Course (2027)", "2027-09-30", "2027-10-01", "Pisa")]
+    assert r.left_out == [("2027-03-04", "2027-03-05")]
+
+
+def test_ehs_study_days_single_price_and_code_required():
+    lines = ["Registration fees", "Category", "Early bird", "(Until 1 December 2026 23:59 CEST)", "Regular fee", "(From 2 December 2026)", "Conference, 2 March 2027", "EHS member", "\u20ac 200", "\u20ac 250",
+             "Speaker", "\u20ac 0 (Code required)", "Definition of category"]
+    assert rows(es.EHSExtractor.study_days(lines, date(2027, 3, 2))) == [("Conference \u00b7 EHS member \u00b7 Early bird", 200.0, "EUR", "2026-12-01"), ("Conference \u00b7 EHS member \u00b7 Regular", 250.0, "EUR", None),
+                                                                         ("Conference \u00b7 Speaker (code required)", 0.0, "EUR", None)]
+
+
+def test_esvs_workshop_prices_and_partner_meetings(site):
+    r = es.ESVSExtractor({"id": 266})
+    r.left_out, r.unread = [], []
+    url = "https://esvs.org/event/enhance-open-2027/"
+    site[url] = ("<p>Date</p><p>6 April 2027 - 8 April 2027</p><p>Level</p><p>Open</p><p>Objective: ENHANCE Open is a three day simulation-based training programme for vascular trainees.</p>"
+                 "<p>Venue: Copenhagen Academy for Medical Education and Simulation, Ryesgade 53B</p><p>\u20ac1,500 for ESVS members and \u20ac1,750 for non-members</p><p>Tickets</p>")
+    html = (f'<a class="esvs-event-card" href="{url}"><div class="esvs-event-card__title">ENHANCE OPEN 2027</div></a><p>8 January 2027</p><p>- 9 January 2027</p><p>Milan</p><p>International Aortic Summit</p>')
+    got = r.list_events(html, date(2026, 12, 29))
+    assert [(e["title"], e["start_date"], e["end_date"]) for e in got] == [("ENHANCE OPEN 2027", "2027-04-06", "2027-04-08")] and r.left_out == [("2027-01-08", "2027-01-09")]
+    out = {}
+    fees = r.read(got[0], site[url], url, out)
+    assert rows(fees.tiers) == [("ESVS member", 1500.0, "EUR", None), ("Non-member", 1750.0, "EUR", None)]
+    assert (out["city"], out["venue_name"], out["description"][:12]) == ("Copenhagen", "Copenhagen Academy for Medical Education and Simulation", "ENHANCE Open")

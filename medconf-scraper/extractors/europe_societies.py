@@ -4,7 +4,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
-from .europe_congresses import CongressReader, amount, line_table, one_year, rate_lines, rate_table
+from .europe_congresses import CongressReader, amount, line_table, one_year, rate_lines, rate_table, renamed
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
@@ -95,7 +95,7 @@ class EHSExtractor(CongressReader):
     LISTING_URL = ROOT + "/events/"
     SOURCE_TYPE = "listing"
     ABOUT_ON_PAGE = False
-    KNOWN = re.compile(r"(?i)no.?show|cancel|refund|excluding VAT|dinner|hotel|night|party|zoo")
+    KNOWN = re.compile(r"(?i)no.?show|cancel|refund|excluding VAT|excl\. VAT|dinner|hotel|night|party|zoo")
     KNOWN_EVENTS = re.compile(r"(?i)endorsed|surgical innovation summit|webinar|join us in")
     OWN = re.compile(r"^EHS\b")
 
@@ -572,6 +572,7 @@ class ESHExtractor(CongressReader):
         last = day_in(page[at], start)
         rows = [re.sub(r"^[A-Z]{3,}.*", lambda m: m[0] if amount(m[0], "EUR") is not None else re.sub(r"\bEsh\b", "ESH", m[0].capitalize()), ln) for ln in page[at + 2:end]]
         got = rate_lines(["Early"] + rows, {"Early": (f"Until {last.strftime('%-d %B %Y')}", True, last.isoformat())})
+        got = renamed(got, {"Younger than 35": "Participant younger than 35", "Low- and middle-income countries": "Participant from low- and middle-income countries"})
         return whole([dict(t, tier_label=t["tier_label"] + f" \u00b7 incl. {vat[1].replace(',', '.')}% VAT") for t in got], fees)
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
