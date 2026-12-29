@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 36.7,
+  "seconds": 34.5,
   "refused": null,
   "events": [
    {
@@ -177,7 +177,7 @@
      "pages": [
       "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027"
      ],
-     "seconds": 5.0
+     "seconds": 4.5
     }
    },
    {
@@ -308,7 +308,7 @@
       "https://ra-uk.org/asm/overview",
       "https://ra-uk.org/asm/register"
      ],
-     "seconds": 12.2
+     "seconds": 11.1
     }
    }
   ],
@@ -324,7 +324,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 58.0,
+  "seconds": 58.9,
   "refused": null,
   "events": [
    {
@@ -368,7 +368,29 @@
       "Non-Member registration (non-residential)",
       null
      ]
-    ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/advanced-nephrology-course-2027/",
+      "https://app.oxfordabstracts.com/register/event/77904?preview=false",
+      "https://www.ukkidney.org/clinical-resources/education-learning/anc/",
+      "https://www.ccc.ox.ac.uk/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 14.2
+    }
    },
    {
     "conference_name": "Renal Specialty Trainees Webinar: Renal Supportive and Palliative Care",
@@ -401,7 +423,7 @@
       "https://www.ukkidney.org/event/renal-specialty-trainees-webinar-renal-supportive-and-palliative-care/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 7.7
+     "seconds": 6.1
     }
    },
    {
@@ -415,6 +437,7 @@
     "event_format": "in_person",
     "event_type": "course",
     "specialty": "Nephrology",
+    "cpd_points": 12,
     "source_url": "https://www.ukkidney.org/event/12th-preston-renal-biopsy-course/",
     "booking_url": "https://www.ukkidney.org/event/12th-preston-renal-biopsy-course/",
     "organiser_url": "https://www.ukkidney.org/event/12th-preston-renal-biopsy-course/",
@@ -426,7 +449,26 @@
       "Per person",
       null
      ]
-    ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/12th-preston-renal-biopsy-course/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 5.1
+    }
    },
    {
     "conference_name": "Taster Course in Nephrology",
@@ -448,7 +490,34 @@
       "Registration",
       null
      ]
-    ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-08",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Submit your abstract to us by 17:00 on Friday 8 January 2027.",
+     "line_url": "https://www.eventbrite.co.uk/e/taster-course-in-nephrology-2027-tickets-2005023450113?aff=oddtdtcreator",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "Submit your abstract to us by 17:00 on Friday 8 January 2027."
+      ]
+     ],
+     "pages": [
+      "https://www.ukkidney.org/event/taster-course-in-nephrology/",
+      "https://www.eventbrite.co.uk/e/taster-course-in-nephrology-2027-tickets-2005023450113?aff=oddtdtcreator"
+     ],
+     "seconds": 5.1
+    }
    },
    {
     "conference_name": "UK Paediatric Kidney Conference 2027",
@@ -492,7 +561,7 @@
       "https://www.ukkidney.org/event/uk-paediatric-kidney-conference-2027/",
       "https://ukka.eventsair.com/uk-paeds-kidney-conf-27/bapnpnng/Site/Register"
      ],
-     "seconds": 7.8
+     "seconds": 7.4
     }
    },
    {
@@ -512,7 +581,27 @@
     "booking_url": "https://www.ukkidney.org/event/renal-pathology-for-the-nephrologist/",
     "organiser_url": "https://estore.imperial.ac.uk/product-catalogue/faculty-of-medicine/immunology-and-inflammation/renal-pathology-for-the-nephrologist",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/renal-pathology-for-the-nephrologist/",
+      "https://imperialuk.estore.flywire.com/",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 11.0
+    }
    },
    {
     "conference_name": "Transform AKC – Advanced Kidney Care– Making Data Count.",
@@ -545,7 +634,7 @@
       "https://www.ukkidney.org/event/transform-akc-advanced-kidney-care-making-data-count/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 6.0
+     "seconds": 5.1
     }
    },
    {
@@ -570,7 +659,27 @@
       "Registration",
       null
      ]
-    ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ukkidney.org/event/10th-applied-clinical-nephrology-course/",
+      "https://www.ukkidney.org/wp-content/uploads/2026/11/Applied-Clinical-Nephrology-Course-2027.pdf",
+      "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
+     ],
+     "seconds": 6.2
+    }
    },
    {
     "conference_name": "KQIP Yorkshire & Humber – MISSME",
@@ -607,7 +716,7 @@
       "https://www.ukkidney.org/event/kqip-yorkshire-humber-missme/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 6.1
+     "seconds": 6.2
     }
    },
    {
@@ -645,7 +754,7 @@
       "https://www.ukkidney.org/event/kqip-northwest-qi-event/",
       "https://www.amazon.com/gp/help/customer/display.html/ref=footer_privacy?nodeId=GX7NJQ4ZB8MHFRNJ&ie=UTF8&ref_=footer_privacy"
      ],
-     "seconds": 5.4
+     "seconds": 5.7
     }
    },
    {
@@ -704,14 +813,14 @@
        "notification",
        true,
        "",
-       "place, as long as they are registered for the conference. The presenting author must inform the events team of the change at [email] no later than 1"
+       "or can take their place, as long as they are registered for the conference. The presenting author must inform the events team of the change at us no later than "
       ],
       [
        "2027-04-30",
        "notification",
        true,
        "",
-       "ting author must inform the events team of the change at [email] no later than 16th April 2027. If selected abstract presenters fail to register by "
+       "rence. The presenting author must inform the events team of the change at us no later than 16th April 2027. If selected abstract presenters fail to register by "
       ],
       [
        "2026-08-31",
@@ -736,7 +845,7 @@
       "https://www.ukkw.org/abstracts/abstract-guidelines/",
       "https://www.ukkw.org/abstracts/uploading-your-abstract/"
      ],
-     "seconds": 15.9
+     "seconds": 16.4
     }
    }
   ],
@@ -747,12 +856,12 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 1,
-   "conferences_inserted": 1,
+   "conferences_found": 2,
+   "conferences_inserted": 2,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.7,
+  "seconds": 17.2,
   "refused": null,
   "events": [
    {
@@ -790,6 +899,39 @@
       null
      ]
     ]
+   },
+   {
+    "conference_name": "Emerging & Established Leaders Conference 2027",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-26",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "cpd_points": 12,
+    "organiser_name": "College of Anaesthesiologists of Ireland",
+    "source_url": "https://www.anaesthesia.ie/college/emerging-leaders-conference-27/",
+    "booking_url": "https://www.anaesthesia.ie/college/emerging-leaders-conference-27/",
+    "organiser_url": "https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.anaesthesia.ie/college/emerging-leaders-conference-27/",
+      "https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register"
+     ],
+     "seconds": 36.4
+    }
    }
   ],
   "removed_or_refused": []
