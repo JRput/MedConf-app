@@ -1,0 +1,1184 @@
+{
+ "173": {
+  "society": "BGS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 12,
+   "conferences_inserted": 12,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 85.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "2027 Webinar: Clinical Leadership in the Community",
+    "start_date": "2027-01-26",
+    "end_date": "2027-01-26",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27CLC",
+    "booking_url": "https://www.bgs.org.uk/27CLC",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=544",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Senior Doctors · BGS Member",
+      null
+     ],
+     [
+      "GBP",
+      24.0,
+      "Senior Doctors · Non-Member",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Resident and SAS Grade Doctors / Healthcare Professionals · BGS Member",
+      null
+     ],
+     [
+      "GBP",
+      12.0,
+      "Resident and SAS Grade Doctors / Healthcare Professionals · Non-Member",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Undergraduate Students / Retired · BGS Member",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Undergraduate Students / Retired · Non-Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "2027 Wales Spring Meeting",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-05",
+    "venue_name": "Village Hotel",
+    "city": "Swansea",
+    "region": "Wales",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27WalS",
+    "booking_url": "https://www.bgs.org.uk/27WalS",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=542",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-08",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "The call for abstracts closes on 5pm GMT 8 January 2027. Click here to submit your abstract",
+     "line_url": "https://www.bgs.org.uk/27WalS",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "The call for abstracts closes on 5pm GMT 8 January 2027. Click here to submit your abstract"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027"
+      ],
+      [
+       "2027-03-05",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 5 March 2027"
+      ],
+      [
+       "2026-09-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-17",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 17 March 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027"
+      ],
+      [
+       "2027-03-05",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 5 March 2027"
+      ],
+      [
+       "2026-09-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-17",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 17 March 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Movement Disorders in Older People",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-17",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27MD",
+    "booking_url": "https://www.bgs.org.uk/27MD",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=537",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-27",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 5pm GMT 27 January 2027",
+     "line_url": "https://www.bgs.org.uk/27MD",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 5pm GMT 27 January 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Dementia, Delirium and Brain Health Meeting",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-18",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27DDBH",
+    "booking_url": "https://www.bgs.org.uk/27DDBH",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=539",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-27",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Submit your abstract | Deadline 5pm GMT 27 January 2027",
+     "line_url": "https://www.bgs.org.uk/27DDBH",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Submit your abstract | Deadline 5pm GMT 27 January 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-18",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 18 March 2027"
+      ],
+      [
+       "2026-07-17",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 11 January 2027 | 17 July 2026"
+      ],
+      [
+       "2027-01-11",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 11 January 2027"
+      ],
+      [
+       "2027-04-21",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 20-21 April 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 14 January 2027, 5pm GMT | 1 November 2026"
+      ],
+      [
+       "2027-01-14",
+       "deadline",
+       true,
+       "",
+       "Closes: 14 January 2027, 5pm GMT"
+      ],
+      [
+       "2027-04-19",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 19 April 2027"
+      ],
+      [
+       "2026-09-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 26 February | 1 September 2026"
+      ],
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 26 February"
+      ],
+      [
+       "2027-05-18",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 17-18 May 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 12 March 2027 | 1 November 2026"
+      ],
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 12 March 2027"
+      ],
+      [
+       "2027-06-09",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 9 June 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 12 March 2027 | 1 November 2026"
+      ],
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 12 March 2027"
+      ],
+      [
+       "2027-06-08",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 8 June 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 22 June 2027 | 1 November 2026"
+      ],
+      [
+       "2027-06-22",
+       "deadline",
+       true,
+       "on or after the event's start",
+       "Closes: 5pm GMT 22 June 2027"
+      ],
+      [
+       "2026-09-14",
+       "other",
+       true,
+       "",
+       "Submit abstracts online | 14 September"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-18",
+       "other",
+       true,
+       "on or after the event's start",
+       "Submit abstracts online | 18 March 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 GO Geriatric Oncology Conference",
+    "start_date": "2027-04-19",
+    "end_date": "2027-04-19",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27UKGO",
+    "booking_url": "https://www.bgs.org.uk/27UKGO",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=543",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-14",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 14 January 2027, 5pm GMT",
+     "line_url": "https://www.bgs.org.uk/27UKGO",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-14",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 14 January 2027, 5pm GMT"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Trainees in Geriatric Medicine Meeting",
+    "start_date": "2027-04-20",
+    "end_date": "2027-04-21",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27TM",
+    "booking_url": "https://www.bgs.org.uk/27TM",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=530",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS Grade Doctors / Healthcare Professionals · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS Grade Doctors / Healthcare Professionals · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "2026-01-11: too long before the event (another edition?)",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-01-11",
+       "deadline",
+       true,
+       "too long before the event (another edition?)",
+       "Please submit your abstracts for the meeting before the closing date: 11 January 2026"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Spring Meeting",
+    "start_date": "2027-05-17",
+    "end_date": "2027-05-18",
+    "venue_name": "SEC",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27Spring",
+    "booking_url": "https://www.bgs.org.uk/27Spring",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=540",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors, Consultants and equivalent, GPs and corporate representatives · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors, Consultants and equivalent, GPs and corporate representatives · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS Grade Doctors and Healthcare Professionals · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS Grade Doctors and Healthcare Professionals · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired Healthcare professionals · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired Healthcare professionals · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "several different deadlines: 2026-09-01, 2026-11-01, 2027-01-08, 2027-01-27, 2027-02-26",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 26 February 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027"
+      ],
+      [
+       "2027-03-05",
+       "other",
+       true,
+       "",
+       "Submit abstracts online | 5 March 2027"
+      ],
+      [
+       "2026-09-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-17",
+       "other",
+       true,
+       "",
+       "Submit abstracts online | 17 March 2027"
+      ],
+      [
+       "2026-11-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027 | 1 November"
+      ],
+      [
+       "2027-01-08",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm 8 January 2027"
+      ],
+      [
+       "2027-03-05",
+       "other",
+       true,
+       "",
+       "Submit abstracts online | 5 March 2027"
+      ],
+      [
+       "2026-09-01",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Closes: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-03-17",
+       "other",
+       true,
+       "",
+       "Submit abstracts online | 17 March 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Digital Healthcare for Older People Conference",
+    "start_date": "2027-06-08",
+    "end_date": "2027-06-08",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27dhop",
+    "booking_url": "https://www.bgs.org.uk/27dhop",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=545",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-03-12",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027",
+     "line_url": "https://www.bgs.org.uk/27dhop",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Urgent Care of Older People with Frailty",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27ucof",
+    "booking_url": "https://www.bgs.org.uk/27ucof",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=538",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-03-12",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027",
+     "line_url": "https://www.bgs.org.uk/27ucof",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "27th International Conference on Falls and Postural Stability",
+    "start_date": "2027-09-14",
+    "end_date": "2027-09-14",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27Falls",
+    "booking_url": "https://www.bgs.org.uk/27Falls",
+    "organiser_url": "https://www.bgs.org.uk/27Falls",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": []
+    }
+   },
+   {
+    "conference_name": "2027 Cardiovascular Health in Older People Meeting",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-15",
+    "venue_name": "IET Birmingham",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27CV",
+    "booking_url": "https://www.bgs.org.uk/27CV",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=547",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      161.0,
+      "Senior Doctors · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      268.0,
+      "Senior Doctors · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      141.0,
+      "Resident and SAS grade doctors and Healthcare professionals (including Researchers) · Non-Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      48.0,
+      "Undergraduate Students / Retired · BGS Member · Per day",
+      null
+     ],
+     [
+      "GBP",
+      80.0,
+      "Undergraduate Students / Retired · Non-Member · Per day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-06-22",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: Closes: 5pm GMT 22 June 2027",
+     "line_url": "https://www.bgs.org.uk/27CV",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-06-22",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: Closes: 5pm GMT 22 June 2027"
+      ]
+     ]
+    }
+   },
+   {
+    "conference_name": "2027 Autumn Meeting",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-19",
+    "venue_name": "East Side Rooms",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "British Geriatrics Society",
+    "source_url": "https://www.bgs.org.uk/27Autumn",
+    "booking_url": "https://www.bgs.org.uk/27Autumn",
+    "organiser_url": "https://www.bgs.org.uk/confirm-career-stage?event_id=541",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-07-30",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 5pm GMT Friday 30 July 2027",
+     "line_url": "https://www.bgs.org.uk/27Autumn",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-07-30",
+       "deadline",
+       true,
+       "",
+       "Please submit your abstracts for the meeting before the closing date: 5pm GMT Friday 30 July 2027"
+      ]
+     ]
+    }
+   }
+  ],
+  "removed_or_refused": []
+ }
+}
