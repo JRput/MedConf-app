@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 62.7,
+  "seconds": 64.6,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -20,21 +20,51 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 2,
-   "conferences_inserted": 0,
+   "conferences_found": 3,
+   "conferences_inserted": 1,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 26.5,
+  "seconds": 29.8,
   "refused": null,
-  "events": [],
-  "removed_or_refused": [],
-  "self_check": [
+  "events": [
    {
-    "event": null,
-    "field": null,
-    "detail": "2 event(s) on the site were not read: Annual Congress 2027 (https://www.anaesthesia.ie/college/annual-congress-2027/); Annual Congress 2027 (https://www.anaesthesia.ie/patient-information/annual-congress/)"
+    "conference_name": "CAI Annual Congress 2027",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-28",
+    "venue_name": "University College Dublin",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "College of Anaesthesiologists of Ireland",
+    "source_url": "https://www.anaesthesia.ie/college/annual-congress-2027/",
+    "booking_url": "https://www.anaesthesia.ie/college/annual-congress-2027/",
+    "organiser_url": "https://www.anaesthesia.ie/college/annual-congress-2027/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.anaesthesia.ie/college/annual-congress-2027/"
+     ],
+     "seconds": 35.1
+    }
    }
-  ]
+  ],
+  "removed_or_refused": [],
+  "self_check": []
  }
 }
