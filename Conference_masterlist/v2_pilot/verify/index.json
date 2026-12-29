@@ -1,6 +1,6 @@
 {
 "http://fetalmedicine.org/": {
-"at": "2026-12-29T19:56:51Z",
+"at": "2026-12-29T20:04:02Z",
 "file": "ca16a37f86a8",
 "final": "http://fetalmedicine.org/website/#/",
 "status": 200
@@ -17,6 +17,10 @@
 "final": "https://acoem.org/",
 "status": 200
 },
+"https://actrims.org/privacy-policy": {
+"status": "Error",
+"why": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://actrims.org/privacy-policy\nCall log:\n  - navigating to \"https://actrims.org/privacy-policy\", waiting unt"
+},
 "https://annualmeeting.eurotransplant.org/": {
 "at": "2026-12-29T19:56:42Z",
 "file": "44559db750ea",
@@ -30,9 +34,15 @@
 "status": 200
 },
 "https://anzsped.org/Web/Events/Events_Calendar.aspx": {
-"at": "2026-12-29T19:56:50Z",
+"at": "2026-12-29T20:04:03Z",
 "file": "f6d880c21f18",
 "final": "https://anzsped.org/Web/Events/Events_Calendar.aspx",
+"status": 200
+},
+"https://anzsped.org/robots.txt": {
+"at": "2026-12-29T20:03:55Z",
+"file": "546f69a97e4d",
+"final": "https://anzsped.org/robots.txt",
 "status": 200
 },
 "https://apsapedsurg.org/": {
@@ -42,9 +52,15 @@
 "status": 200
 },
 "https://apsapedsurg.org/continuing-education/events/annual-meeting/": {
-"at": "2026-12-29T19:56:43Z",
+"at": "2026-12-29T20:04:00Z",
 "file": "1c8a6d8cf200",
 "final": "https://apsapedsurg.org/continuing-education/events/annual-meeting/",
+"status": 200
+},
+"https://apsapedsurg.org/robots.txt": {
+"at": "2026-12-29T20:03:55Z",
+"file": "b709ef00b354",
+"final": "https://apsapedsurg.org/robots.txt",
 "status": 200
 },
 "https://asvs2027.pages.dev/": {
@@ -60,15 +76,27 @@
 "status": 200
 },
 "https://cfas.ca/en-CA": {
-"at": "2026-12-29T19:56:47Z",
+"at": "2026-12-29T20:04:02Z",
 "file": "26c0bf5139c1",
 "final": "https://cfas.ca/en-CA",
 "status": 200
 },
+"https://cfas.ca/robots.txt": {
+"at": "2026-12-29T20:03:56Z",
+"file": "79bfb3677eab",
+"final": "https://cfas.ca/robots.txt",
+"status": 200
+},
 "https://evrsglobal.com/": {
-"at": "2026-12-29T19:56:51Z",
+"at": "2026-12-29T20:04:01Z",
 "file": "38d716e9c933",
 "final": "https://evrsglobal.com/",
+"status": 200
+},
+"https://evrsglobal.com/events/": {
+"at": "2026-12-29T20:04:10Z",
+"file": "65504e3c4c40",
+"final": "https://evrsglobal.com/events/",
 "status": 200
 },
 "https://evrsglobal.com/robots.txt": {
@@ -77,16 +105,34 @@
 "final": "https://evrsglobal.com/robots.txt",
 "status": 200
 },
+"https://fetalmedicine.org/robots.txt": {
+"at": "2026-12-29T20:03:55Z",
+"file": "601a3e067fc4",
+"final": "https://fetalmedicine.org/robots.txt",
+"status": 404
+},
 "https://global-allergy.network/": {
-"at": "2026-12-29T19:56:46Z",
+"at": "2026-12-29T20:04:04Z",
 "file": "c2d8d86b5b6e",
 "final": "https://global-allergy.network/",
 "status": 200
 },
+"https://global-allergy.network/robots.txt": {
+"at": "2026-12-29T20:03:56Z",
+"file": "2f73b4927c10",
+"final": "https://global-allergy.network/robots.txt",
+"status": 200
+},
 "https://iapdworld.org/": {
-"at": "2026-12-29T19:56:48Z",
+"at": "2026-12-29T20:03:58Z",
 "file": "a104c470c4f5",
 "final": "https://iapdworld.org/",
+"status": 200
+},
+"https://iapdworld.org/robots.txt": {
+"at": "2026-12-29T20:04:03Z",
+"file": "114a64025506",
+"final": "https://iapdworld.org/robots.txt",
 "status": 200
 },
 "https://icre.royalcollege.ca/": {
@@ -96,10 +142,16 @@
 "status": 200
 },
 "https://icre.royalcollege.ca/en": {
-"at": "2026-12-29T19:56:44Z",
+"at": "2026-12-29T20:04:03Z",
 "file": "319d8d6fa26e",
 "final": "https://icre.royalcollege.ca/en",
 "status": 200
+},
+"https://icre.royalcollege.ca/robots.txt": {
+"at": "2026-12-29T20:03:57Z",
+"file": "5f85982c5a9f",
+"final": "https://icre.royalcollege.ca/robots.txt",
+"status": 404
 },
 "https://isshp.org/": {
 "at": "2026-12-29T19:56:53Z",
@@ -138,9 +190,15 @@
 "status": 200
 },
 "https://sma.org.au/events/": {
-"at": "2026-12-29T19:56:51Z",
+"at": "2026-12-29T20:04:07Z",
 "file": "89117dcaa2c7",
 "final": "https://sma.org.au/events/",
+"status": 200
+},
+"https://sma.org.au/robots.txt": {
+"at": "2026-12-29T20:03:58Z",
+"file": "eb5ea69a3b39",
+"final": "https://sma.org.au/robots.txt",
 "status": 200
 },
 "https://suonet.org/": {
@@ -179,10 +237,34 @@
 "final": "https://wfh.org/",
 "status": 200
 },
+"https://wfh.org/article/you-can-now-register-for-ccs-2027/": {
+"at": "2026-12-29T20:04:10Z",
+"file": "246abcdc227d",
+"final": "https://wfh.org/article/you-can-now-register-for-ccs-2027/",
+"status": 200
+},
 "https://wfh.org/ccs/": {
 "at": "2026-12-29T20:00:08Z",
 "file": "be468d0c2e43",
 "final": "https://wfh.org/ccs/",
+"status": 200
+},
+"https://wfh.org/ccs/abstracts/": {
+"at": "2026-12-29T20:03:56Z",
+"file": "6d1102b9214b",
+"final": "https://wfh.org/ccs/abstracts/",
+"status": 200
+},
+"https://wfh.org/ccs/program/": {
+"at": "2026-12-29T20:04:06Z",
+"file": "64854d741243",
+"final": "https://wfh.org/ccs/program/",
+"status": 200
+},
+"https://wfh.org/ccs/register/": {
+"at": "2026-12-29T20:04:01Z",
+"file": "76f54c2df7b7",
+"final": "https://wfh.org/ccs/register/",
 "status": 200
 },
 "https://wfh.org/robots.txt": {
@@ -192,10 +274,14 @@
 "status": 200
 },
 "https://wfh.org/wfh-events/": {
-"at": "2026-12-29T19:56:45Z",
+"at": "2026-12-29T20:04:16Z",
 "file": "c4f624b1fde5",
 "final": "https://wfh.org/wfh-events/",
 "status": 200
+},
+"https://wfh.org/wp-content/uploads/2023/09/Terms-and-Conditions-of-use-of-WFH-Digital-Platforms-EN.pdf": {
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://wfh.org/wp-content/uploads/2023/09/Terms-and-Conditions-of-use-of-WFH-Digital-Platforms-EN."
 },
 "https://wfpsychotherapy.org/": {
 "at": "2026-12-29T19:56:54Z",
@@ -274,9 +360,15 @@ false
 "status": 200
 },
 "https://www.eama.eu/en/course-overview": {
-"at": "2026-12-29T19:56:43Z",
+"at": "2026-12-29T20:04:02Z",
 "file": "aa083ab78f86",
 "final": "https://www.eama.eu/en/course-overview",
+"status": 200
+},
+"https://www.eama.eu/robots.txt": {
+"at": "2026-12-29T20:03:56Z",
+"file": "31b4ef37c326",
+"final": "https://www.eama.eu/robots.txt",
 "status": 200
 },
 "https://www.esbs.eu/": {
@@ -297,10 +389,52 @@ false
 "final": "https://www.esbs.eu/new-page-7",
 "status": 200
 },
+"https://www.esbs2027.eu/about-us": {
+"at": "2026-12-29T20:03:58Z",
+"file": "cad15346fa56",
+"final": "https://www.esbs2027.eu/about-us",
+"status": 200
+},
+"https://www.esbs2027.eu/author": {
+"at": "2026-12-29T20:04:29Z",
+"file": "8c9e4843a62b",
+"final": "https://www.esbs2027.eu/abstract-handling/login?next=https%3A%2F%2Fwww.esbs2027.eu%2Fabstract-handling%2Fcontributions",
+"status": 200
+},
 "https://www.esbs2027.eu/home": {
 "at": "2026-12-29T20:00:09Z",
 "file": "d31aa97a639e",
 "final": "https://www.esbs2027.eu/home",
+"status": 200
+},
+"https://www.esbs2027.eu/new-page-2": {
+"at": "2026-12-29T20:04:21Z",
+"file": "a3adf6ffe3b5",
+"final": "https://www.esbs2027.eu/new-page-2",
+"status": 200
+},
+"https://www.esbs2027.eu/new-page-3": {
+"at": "2026-12-29T20:04:05Z",
+"file": "ffb379e91448",
+"final": "https://www.esbs2027.eu/new-page-3",
+"status": 200
+},
+"https://www.esbs2027.eu/new-page-4": {
+"at": "2026-12-29T20:04:43Z",
+"file": "b2e326ced91f",
+"final": "https://www.esbs2027.eu/new-page-4",
+"status": 200
+},
+"https://www.esbs2027.eu/new-page-8": {
+"at": "2026-12-29T20:04:36Z",
+"file": "6346607d8125",
+"final": "https://www.esbs2027.eu/new-page-8",
+"status": 200
+},
+"https://www.esbs2027.eu/registration": {
+"at": "2026-12-29T20:04:14Z",
+"file": "1cc6e275b9ba",
+"final": "https://www.esbs2027.eu/registration",
 "status": 200
 },
 "https://www.esbs2027.eu/robots.txt": {
@@ -322,9 +456,15 @@ false
 "status": 200
 },
 "https://www.eugaoffice.org/congress/20th-euga-annual-congress/": {
-"at": "2026-12-29T19:56:47Z",
+"at": "2026-12-29T20:04:01Z",
 "file": "6c867b4be975",
 "final": "https://www.eugaoffice.org/congress/20th-euga-annual-congress/",
+"status": 200
+},
+"https://www.eugaoffice.org/robots.txt": {
+"at": "2026-12-29T20:03:56Z",
+"file": "cba771961b6b",
+"final": "https://www.eugaoffice.org/robots.txt",
 "status": 200
 },
 "https://www.forum.actrims.org/": {
@@ -417,11 +557,29 @@ false
 "final": "https://www.isicem.org/",
 "status": 200
 },
+"https://www.isicem.org/about-us": {
+"at": "2026-12-29T20:04:01Z",
+"file": "97ba79412ef1",
+"final": "https://www.isicem.org/about-us",
+"status": 200
+},
 "https://www.isicem.org/legal/general-terms-and-conditions": {
 "at": "2026-12-29T20:00:17Z",
 "file": "75f0b494b727",
 "final": "https://www.isicem.org/legal/general-terms-and-conditions",
 "status": 200
+},
+"https://www.isicem.org/legal/privacy-policy": {
+"at": "2026-12-29T20:04:06Z",
+"file": "d99ebebed237",
+"final": "https://www.isicem.org/legal/privacy-policy",
+"status": 200
+},
+"https://www.isicem.org/other-events": {
+"at": "2026-12-29T20:03:56Z",
+"file": "ce53bf9cef7d",
+"final": "https://www.isicem.org/other-events",
+"status": 404
 },
 "https://www.isicem.org/program": {
 "at": "2026-12-29T20:00:12Z",
