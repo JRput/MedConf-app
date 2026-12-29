@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 51.7,
+  "seconds": 47.1,
   "refused": null,
   "events": [
    {
@@ -45,7 +45,7 @@
       "https://cfas.ca/en-CA/education/events/bfs-fertility",
       "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home"
      ],
-     "seconds": 11.5
+     "seconds": 10.9
     }
    },
    {
@@ -80,7 +80,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/embryology-summit"
      ],
-     "seconds": 4.4
+     "seconds": 4.7
     }
    },
    {
@@ -115,7 +115,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027"
      ],
-     "seconds": 4.3
+     "seconds": 4.2
     }
    },
    {
@@ -220,7 +220,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027"
      ],
-     "seconds": 4.9
+     "seconds": 4.2
     }
    },
    {
@@ -251,7 +251,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/launchpad-rei-2027"
      ],
-     "seconds": 4.2
+     "seconds": 4.4
     }
    },
    {
