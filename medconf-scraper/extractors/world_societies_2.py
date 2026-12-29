@@ -116,7 +116,7 @@ class ESNRExtractor(DrawnReader):
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ESNR", "Radiology", "European Society of Neuroradiology", "EUR"
     ROOT = "https://www.esnr.org"
     LISTING_URL = ROOT + "/"
-    SELECTORS = (("&Venue", "text=/Address|\\d{4,5}/"), ("esnr.org/", "div.course-slide[data-event-id]"))
+    SELECTORS = (("&Venue", 'h4.course-tab-title:text-is("Venue") ~ * .display_container'), ("esnr.org/", "div.course-slide[data-event-id]"))
     SELECTOR = "text=/Back to /"
     KNOWN_EVENTS = re.compile(r"(?i)recordings")                 # recordings of a past event, sold until spring
     KNOWN = re.compile(r"(?i)recording|modular exam fee|lowered by")      # the diploma's exam is another body's
@@ -146,13 +146,22 @@ class ESNRExtractor(DrawnReader):
         elif town:
             place(out, city=town[1], country=town[2])
             if re.search(r"(?i)>\s*Venue\s*<", page):
-                lines = page_lines(self.get(f"{url}#{shell['title'].replace(' ', '_')}&Venue"))
-                at = after(lines, "Address")
-                last = next((i for i in range(at, min(at + 5, len(lines))) if town[1] in lines[i]), None) if at else None
-                if last:
-                    out["venue_name"], out["venue_address"] = lines[at], ", ".join(lines[at + 1:last + 1])
+                tab = re.split(r'(?i)class="course-tab-title[^"]*"[^>]*>\s*Venue\s*</h\d>', self.get(f"{url}#v&Venue"))      # the address with which the tab opens
+                out.update(self.hall(page_lines(tab[1])) if len(tab) == 2 else {})
         out["description"] = next((ln for ln in page_lines(page) if len(ln) > 120 and "cookies" not in ln), "")
         return self.fees(page, date.fromisoformat(shell["start_date"]), url)
+
+    @staticmethod
+    def hall(lines: List[str]) -> Dict[str, str]:
+        """The Venue tab: the hall's name and, up to its post code, the address; or a text about the hall, then "Address:"."""
+        after_address = after(lines, "Address")
+        at = after_address if lines and after_address and len(lines[0]) > 100 else 0
+        last = next((i for i in range(at + 1, min(at + 6, len(lines))) if re.search(r"\b\d{4,5}\b", lines[i]) and len(lines[i]) < 120), None)
+        if not last or len(lines[at]) > 90:
+            return {}
+        name = lines[at].title() if lines[at].isupper() else lines[at]
+        street = [ln for ln in lines[at + 1:last + 1] if len(ln) < 120]
+        return {"venue_name": name, "venue_address": re.sub(r"^Address: ", "", ", ".join(street)).replace(" , ", ", ")}
 
     def check(self, out: Dict[str, Any], own: str) -> Any:
         """Prices stored with a VAT the page prints them without: the page's own figures are known, not missed."""

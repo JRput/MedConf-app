@@ -735,3 +735,13 @@ def test_acoem_webinar_member_and_non_member(site):
     got = r.list_events("<p>AOHC 2028</p><p>May 21 - 24, 2028</p><p>Arizona Grand Resort , Phoenix, AZ</p>", TODAY)
     assert [(e["title"], e["start_date"]) for e in got] == [("American Occupational Health Conference (AOHC) 2028", "2028-05-21"), ("Basics", "2027-01-21")]
     assert rows(r.read(got[1], "", r.WEBINARS, {}).tiers) == [("ACOEM member", 0.0, "USD", None), ("Non-member", 25.0, "USD", None)] and got[1]["register"] == "https://c.org/e?id=1"
+
+
+def test_esnr_venue_tab():
+    hall = w2.ESNRExtractor.hall
+    assert hall(["ROYAL CONTINENTAL HOTEL", "Via Partenope 38 - 80121 Napoli (Campania) , Italy"]) == {
+        "venue_name": "Royal Continental Hotel", "venue_address": "Via Partenope 38 - 80121 Napoli (Campania), Italy"}
+    assert hall(["Le Méridien Lav, Split", "Address: Grljevacka 2A, 21312 Podstrana, Croatia"])["venue_address"] == "Grljevacka 2A, 21312 Podstrana, Croatia"
+    text = "The meeting takes place in a former hospital, " * 4
+    assert hall([text, "Address:", "Sant Pau Recinte Modernista", "Sant Antoni Maria Claret, 167. 08025 Barcelona"])["venue_name"] == "Sant Pau Recinte Modernista"
+    assert hall([]) == {} and hall(["To be announced"]) == {}
