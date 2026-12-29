@@ -144,6 +144,11 @@ class PROSExtractor(SocietyReader):
                 "The education day before the PROS congress, open to attend in person or online.")
 
     @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The call for abstracts is for the congress; the education day has none."""
+        return "" if "Education Day" in str(event.get("conference_name") or "") else html
+
+    @staticmethod
     def event_type(title: str) -> str:
         return "course" if "Education Day" in title else "conference"
 

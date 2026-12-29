@@ -305,3 +305,16 @@ def test_pros_congress_and_education_day_keep_their_own_prices(site):
     out = reader.extract_detail(_Page(home), day, None)
     assert out["venue_name"] == "The Christie Institute" and out["event_format"] == "hybrid"
     assert rows(out["pricing_tiers"]) == [("PROS member", 0.0, "GBP", None), ("Non-Member \u00b7 Clinician", 110.0, "GBP", None)]
+
+
+def test_a_congress_site_named_after_the_event_gives_its_deadline_to_the_congress_only():
+    from extractors import abstract_reader as reader
+    home = "<title>Welcome | Paediatric Radiation</title><h1>Welcome</h1><p>16-19 June 2027</p>"
+    call = "<title>Abstract submission | Paediatric Radiation</title><h1>Abstract Submission</h1><p>Submission deadline: 15 January 2027 (23:59 GMT)</p>"
+
+    def deadline(name, start):
+        event = {"conference_name": name, "start_date": start, "end_date": start}
+        pages = [reader.Page(f"https://www.pros2027.org/{u}", PROSExtractor.abstract_page(event, u, h)) for u, h in (("", home), ("blank-5", call))]
+        return reader.read_abstracts(event, pages, TODAY).deadline
+    assert str(deadline("PROS 2027 Congress", "2027-06-17")) == "2027-01-15"
+    assert deadline("PROS 2027 Education Day", "2027-06-16") is None and deadline("PROS 2028 Congress", "2028-06-16") is None
