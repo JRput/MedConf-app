@@ -1,0 +1,49 @@
+name: First scrape of new sources
+
+# When medconf-scraper/new_sources.txt (one line of source ids) reaches main, those sources are scraped once, straight away, exactly
+# as in the nightly run, so their stored rows can be checked against the live pages the same day. Descriptions follow in the
+# nightly run. No AI key is passed: this run costs nothing.
+on:
+  push:
+    branches: [main]
+    paths: [medconf-scraper/new_sources.txt]
+  workflow_dispatch:
+
+concurrency:
+  group: scrape-sources
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: medconf-scraper/requirements.txt
+      - name: Install
+        working-directory: medconf-scraper
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Scrape the new sources
+        working-directory: medconf-scraper
+        env:
+          KIMI_API_KEY: none
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SCRAPER_DELAY_SECONDS: '2'
+          SCRAPER_TIMEOUT_MS: '30000'
+          DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
+          PRICING_MAP_SOURCES: ${{ vars.PRICING_MAP_SOURCES }}
+          PRICING_COMPARE_SOURCES: ${{ vars.PRICING_COMPARE_SOURCES }}
+          PRICING_FALLBACK_SOURCES: ${{ vars.PRICING_FALLBACK_SOURCES }}
+          PRICING_AI_READER: 'off'
+          QUARANTINE_DAYS: '90'
+        run: python main.py --run-now --sources "$(cat new_sources.txt)"

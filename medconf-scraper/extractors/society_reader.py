@@ -116,14 +116,16 @@ class SocietyReader(BaseExtractor):
         for s in found:
             if not s.get("start_date") or (s.get("end_date") or s["start_date"]) < today.isoformat():
                 continue
-            s.setdefault("source_url", s["booking_url"])
-            shells.setdefault(s["source_url"], s)
+            # an event is known by its booking_url: two events on one page, or a site reused every year, need a #mark of their own
+            s["page_url"] = s["booking_url"]
+            s["booking_url"] = s.pop("source_url", None) or s["page_url"]
+            shells.setdefault(s["booking_url"], s)
         if not shells:
             self.verified_empty = "the listing page was read and shows no upcoming event"
         return list(shells.values())
 
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
-        url = shell.get("booking_url") or ""
+        url = shell.get("page_url") or shell.get("booking_url") or ""
         try:
             html = page.content() if page is not None else ""
         except Exception:  # noqa: BLE001

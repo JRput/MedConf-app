@@ -67,6 +67,9 @@ def test_epns_takes_only_its_own_meetings(site):
     got = EPNSExtractor({"id": 178}).list_events(html, TODAY)
     assert [(s["title"], s["start_date"]) for s in got] == [("EPNS Training Course: Epilepsy", "2027-05-28"), ("EPNS Training Course: Immune", "2027-05-30")]
     assert len({s["source_url"] for s in got}) == 2                             # two courses on one page stay two events
+    site[EPNSExtractor.LISTING_URL] = html
+    kept = EPNSExtractor({"id": 178}).list_shells_override()                    # the scraper stores an event under its booking_url
+    assert len({s["booking_url"] for s in kept}) == 2 and {s["page_url"] for s in kept} == {"https://e.test/c"}
 
 
 def test_epns_congress_fee_lines():

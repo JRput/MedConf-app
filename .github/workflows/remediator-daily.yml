@@ -78,6 +78,8 @@ jobs:
             # 169 Diabetes UK deliberately absent: its fees/venue live only on dukpc.diabetes.org.uk, whose terms bar scraping/AI
             # use (wave 4, 2026-12-02); the remediator explorer is not terms-gated and must never be pointed at that row.
             source_ids: "168,171,172"
+          # Group T (masterlist v2, 175 onwards) is absent on purpose: its readers take every field from a fixed place on the
+          # society's own pages and leave the rest empty; a second program that searches other pages would fill in guesses.
 
     steps:
       - name: Check out repository

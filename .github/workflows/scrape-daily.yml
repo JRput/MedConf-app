@@ -176,6 +176,10 @@ jobs:
           - group: S
             source_ids: "168,169,171,172"
             source_names: "ADA DiabetesUK ENTUK BHS"
+          # masterlist v2 readers (extractors/society_reader.py): not in the remediator, see remediator-daily.yml
+          - group: T
+            source_ids: "175,176,177,178,179,180,181,182"
+            source_names: "UKKA CAI BIHS EPNS EFIC EBMT ACNS AGS"
 
     steps:
       - name: Check out repository
