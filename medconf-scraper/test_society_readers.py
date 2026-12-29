@@ -231,6 +231,6 @@ def test_ukka_poster_call_with_a_prize_is_still_the_abstract_call():
     from extractors import abstract_reader as reader
     event = {"conference_name": "Taster Course in Nephrology", "start_date": "2027-01-25", "end_date": "2027-01-25", "source_url": "https://u.test/t"}
     html = ("<h1>Taster Course in Nephrology</h1><p>25 January 2027</p><h3>National poster presentation and prize opportunities available!</h3>"
-            "<p>Submit your abstract to us by 17:00 on Friday 8 January 2027.</p>")
+            "<p>Submit your abstract to <strong>posters@renal.example.com</strong> by 17:00 on Friday 8 January 2027.</p>")
     got = reader.read_abstracts(event, [reader.Page("https://u.test/t", UKKidneyExtractor.abstract_page(event, "https://u.test/t", html))], TODAY)
     assert str(got.deadline) == "2027-01-08"

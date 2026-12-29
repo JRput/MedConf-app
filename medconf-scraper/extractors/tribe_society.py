@@ -132,7 +132,8 @@ class UKKidneyExtractor(_TribeSociety):
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """"Poster presentation and prize opportunities" heads the one call for posters; the word prize makes the nightly
-        abstract reader take it for an award."""
+        abstract reader take it for an award, and the full stops of a mail address cut "submit to x@y.com by 8 January" in two."""
+        html = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", "us", html)
         return re.sub(r"(?i)(poster presentation) and prize(?= opportunities)", r"\1", html)
 
 
