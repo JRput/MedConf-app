@@ -421,6 +421,13 @@ def test_self_check_reports_what_the_page_shows_and_was_not_saved():
     assert _missed("<p>\u00a3100 + VAT</p>", pricing_tiers=[{"price_gbp": 120}]) == {}
 
 
+def test_self_check_stops_at_the_add_on_sessions():
+    html = "<p>Member $900</p><h2>Pre-conference Sessions</h2><p>$345</p><p>$445</p>"
+    out = {"event_format": "in_person", "venue_name": "Hall", "pricing_tiers": [{"price_gbp": 900}]}
+    assert "(345, 445)" in dict(self_check.missed(out, [html], html))["check:prices"]
+    assert self_check.missed(out, [html], html, None, AGSMeetingExtractor.OTHER_FEES) == []
+
+
 def test_self_check_venue_and_abstract_line():
     assert "check:venue" in _missed("<p>Venue: Royal College, London</p>", venue_name=None)
     assert _missed("<p>Venue: online</p>", venue_name=None) == {} and _missed("<p>LS1 4AP</p>", venue_name=None, event_format="online") == {}

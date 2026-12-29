@@ -21,7 +21,7 @@ _MONEY_RE = re.compile(_MONEY)
 # an amount on such a line is not the price of a ticket
 _OTHER_MONEY_RE = re.compile(
     r"(?i)\b(?:dinner|lunch|gala|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
-    r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|membership fee|"
+    r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|member(?:ship)? fees? (?:is|are|to be|of|for)|membership (?:fees?|includes)|substitut\w*|processing|"
     r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
 _FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
 _NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early bird|last year|previous)\b")
@@ -59,9 +59,10 @@ def ticket_amounts(lines: List[str]) -> Dict[float, str]:
 
 
 def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional[re.Pattern] = None,
-           today: Optional[date] = None) -> List[Tuple[str, str]]:
+           until: Optional[re.Pattern] = None) -> List[Tuple[str, str]]:
     """[(field, what the page says)]: details printed on the pages the reader opened for one event and not in `out`.
-    `own` = the event's own page. `known` = lines the reader leaves out on purpose, named by its class."""
+    `own` = the event's own page. `known` = lines the reader leaves out on purpose, named by its class.
+    `until` = the heading of a last part whose prices belong to something else (add-on sessions, a partner's meeting)."""
     lines = [ln for p in pages for ln in body(p) if not (known and known.search(ln))]
     mine = [ln for ln in (body(own) if own else lines) if not (known and known.search(ln))]
     found: List[Tuple[str, str]] = []
@@ -70,11 +71,16 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
         found.append(("check:" + field, line[:240]))
 
     stored = {float(t["price_gbp"]) for t in out.get("pricing_tiers") or []}
-    extra = {a: ln for a, ln in ticket_amounts(lines).items()
+    priced = []
+    for p in pages:
+        part = body(p)
+        cut = max((i for i, ln in enumerate(part) if until and until.fullmatch(ln)), default=len(part))
+        priced += [ln for ln in part[:cut] if not (known and known.search(ln))]
+    extra = {a: ln for a, ln in ticket_amounts(priced).items()
              if a not in stored and not any(abs(a * 1.2 - s) < 0.02 or abs(a - s * 1.2) < 0.02 for s in stored)}      # net and with VAT
     if extra:
-        a, ln = next(iter(extra.items()))
-        add("prices", f"{len(extra)} amount(s) on the page are not among the {len(stored)} saved: " + ln)
+        some = ", ".join(f"{a:g}" for a in list(extra)[:8])
+        add("prices", f"{len(extra)} amount(s) on the page are not among the {len(stored)} saved ({some}): " + next(iter(extra.values())))
     if not out.get("is_sold_out"):
         ln = next((x for x in lines if _FULL_RE.search(x) and not _NOT_FULL_RE.search(x)), "")
         if ln:

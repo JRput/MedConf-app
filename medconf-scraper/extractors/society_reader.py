@@ -94,6 +94,7 @@ class SocietyReader(BaseExtractor):
     page: Any = None
     OWN_ABSTRACT_VERDICT = True
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
+    OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
@@ -193,7 +194,7 @@ class SocietyReader(BaseExtractor):
         if not own:
             return None
         try:
-            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN)
+            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES)
             line = self_check.abstract_line(own)
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
