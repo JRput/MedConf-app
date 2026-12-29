@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 115.6,
+  "seconds": 117.5,
   "refused": null,
   "events": [
    {
@@ -200,7 +200,7 @@
       "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/Submit-your-abstracts-to-Winter-Scientific-Meeting-2027",
       "https://anaesthetists.org/CPD-and-events/Education-events/Winter-Scientific-Meeting/How-to-book"
      ],
-     "seconds": 9.9
+     "seconds": 9.3
     }
    },
    {
@@ -252,7 +252,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1082",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 12.2
+     "seconds": 12.0
     }
    },
    {
@@ -304,7 +304,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1101",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.8
+     "seconds": 5.6
     }
    },
    {
@@ -367,7 +367,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/b83ab13b-36ad-49e4-8b65-b77bc8b799f0.pdf"
      ],
-     "seconds": 7.5
+     "seconds": 8.0
     }
    },
    {
@@ -506,7 +506,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1100",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.5
+     "seconds": 5.7
     }
    },
    {
@@ -593,7 +593,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/9a6aa100-d919-48c1-b523-cd459bbfddc0.pdf"
      ],
-     "seconds": 7.2
+     "seconds": 8.2
     }
    },
    {
@@ -687,7 +687,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/fce938ca-124b-445a-9767-001a53ee1ab6.pdf"
      ],
-     "seconds": 6.3
+     "seconds": 7.3
     }
    },
    {
@@ -739,7 +739,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1099",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.8
+     "seconds": 6.1
     }
    },
    {
@@ -825,7 +825,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1081",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.5
+     "seconds": 5.9
     }
    },
    {
@@ -878,7 +878,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/8baa1a92-f1fb-4996-abfa-13154f0aa320.PDF"
      ],
-     "seconds": 6.5
+     "seconds": 7.1
     }
    },
    {
@@ -941,7 +941,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/92a2f58a-bfa5-4f4e-8d61-95203d8abe91.PDF"
      ],
-     "seconds": 6.5
+     "seconds": 7.0
     }
    },
    {
@@ -1027,7 +1027,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1085",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.5
+     "seconds": 6.7
     }
    },
    {
@@ -1089,7 +1089,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1108",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.1
+     "seconds": 5.7
     }
    },
    {
@@ -1152,7 +1152,7 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details",
       "https://events.anaesthetists.org/uploads/files/267b3e95-0bd0-4673-81f4-6cda9fafd82c.pdf"
      ],
-     "seconds": 6.7
+     "seconds": 7.5
     }
    },
    {
@@ -1263,10 +1263,11 @@
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details/eventDateId/1076",
       "https://anaesthetists.org/Home/Education-events/Events/Event-Details"
      ],
-     "seconds": 5.9
+     "seconds": 6.3
     }
    }
   ],
-  "removed_or_refused": []
+  "removed_or_refused": [],
+  "self_check": []
  }
 }
