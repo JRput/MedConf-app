@@ -186,6 +186,8 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   'ENT UK': { short: 'ENT UK', name: 'ENT UK – British Association of Otorhinolaryngology', kind: 'specialist', country: 'UK' },
   BHS: { short: 'BHS', name: 'British Hip Society', kind: 'specialist', country: 'UK' },
   // Masterlist v2 pilot (2026-12-29)
+  BGS: { short: 'BGS', name: 'British Geriatrics Society', kind: 'specialist', country: 'UK' },
+  'RA-UK': { short: 'RA-UK', name: 'Regional Anaesthesia UK', kind: 'specialist', country: 'UK' },
   UKKA: { short: 'UKKA', name: 'UK Kidney Association', kind: 'specialist', country: 'UK' },
   CAI: { short: 'CAI', name: 'College of Anaesthesiologists of Ireland', kind: 'specialist', country: 'Ireland' },
   BIHS: { short: 'BIHS', name: 'British and Irish Hypertension Society', kind: 'specialist', country: 'UK' },

@@ -1154,10 +1154,17 @@ def test_hand_surgery_course_and_congress(monkeypatch):
         ("IFSSH Mid-Term Course in Hand Surgery 2027", "2027-04-04", "2027-04-08", "Venice", "Italy", "https://www.ifsshvenice2027.com/")]
 
 
-def test_liver_surgeons_world_congresses():
-    got = ints.IHPBAExtractor({"id": 276}).list_events("".join(f"<p>{x}</p>" for x in (
+def test_liver_surgeons_world_congresses(monkeypatch):
+    r = ints.IHPBAExtractor({"id": 276})
+    other = "".join(f"<tr>{''.join(f'<td>{c}</td>' for c in row)}</tr>" for row in (
+        ("<b>Dates</b>", "Event", "Location&nbsp;", "Website"), ("19-20 April 2027", "Consensus Conference", "Maryward House, London", '&nbsp;<a href="https://www.phlf.cc/">Welcome</a>'),
+        ("3-4 May 2027", "Liver Days", "Congress Hall, Lyon", "")))
+    monkeypatch.setattr(r, "get", lambda u: f"<table>{other}</table>")
+    got = r.list_events("".join(f"<p>{x}</p>" for x in (
         "18th World Congress - Vancouver, Canada", "5 - 8 April 2028", "19th World Congress - The Netherlands (Location: RAI Amsterdam)", "3 - 6 July 2030", "17th IHPBA World Congress Singapore")), date(2026, 12, 29))
-    assert [(e["start_date"], e["venue"], e["city"], e["country"]) for e in got] == [("2028-04-05", "", "Vancouver", "Canada"), ("2030-07-03", "RAI Amsterdam", "Amsterdam", "Netherlands")]
+    assert [(e["start_date"], e["venue"], e["city"], e["country"]) for e in got] == [("2028-04-05", "", "Vancouver", "Canada"), ("2030-07-03", "RAI Amsterdam", "Amsterdam", "Netherlands"),
+                                                                                        ("2027-04-19", "Maryward House", "London", "United Kingdom")]
+    assert got[2]["booking_url"] == "https://www.phlf.cc/"
 
 
 def test_pages_whose_words_are_not_read_still_lead_to_the_abstracts_page():

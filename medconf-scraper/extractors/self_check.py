@@ -159,7 +159,7 @@ def calendar_pages(html: str, base: str, seen: Iterable[str], most: int = 3) -> 
 def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None,
                 left_out: Iterable[Tuple[str, str]] = ()) -> List[str]:
     """Lines of a page that carry a coming day on which none of the events read takes place, with the line above them, and
-    lines that name a meeting of a later year that was not read."""
+    lines that name a meeting of a later year that was not read. (More than four years off is further than the save step takes.)"""
     lines = body(html)
     spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events] + list(left_out)
     names = [_title_words(f"{e.get('title')} {e['start_date'][:4]}") for e in events]
@@ -177,12 +177,12 @@ def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, 
         if days:
             d = days[0]
             end = d.get("end") or d["start"]
-            if end <= today.isoformat() or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
+            if end <= today.isoformat() or int(d["start"][:4]) > today.year + 4 or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
                 continue
             if own and end == d["start"] < own:
                 continue
             out.setdefault(end + d["start"], f"{' | '.join(x for x in (above, ln, below) if x)} ({url})")
-        elif len(ln) < 100 and max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
+        elif len(ln) < 100 and today.year + 4 >= max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
                 and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln) and (not own or own[:4] not in ln):
             mine = _title_words(ln)
             if not any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in names):

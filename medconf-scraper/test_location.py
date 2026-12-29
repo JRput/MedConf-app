@@ -878,3 +878,9 @@ import pytest as _pytest_rc
 ])
 def test_resus_centre_towns_map_to_regions(town, region):
     assert normalise(city=town).region == region
+
+
+def test_stated_town_beats_a_place_inside_a_hall_name():
+    got = normalise("Hyatt Regency Lake Washington", "Renton", "United States")
+    assert (got.city, got.country) == ("Renton", "United States")
+    assert normalise("University of Leeds", "Main hall").city == "Leeds"

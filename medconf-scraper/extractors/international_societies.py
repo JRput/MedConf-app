@@ -3,11 +3,13 @@ meeting on a page of its own. Never read: ihpbacongress.org (its robots.txt shut
 (they ask for a human check)."""
 import re
 from datetime import date
+from html import escape
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
+from .ems_calendar import _UK_PLACES
 from .europe_congresses import amount, one_year, rate_table
 from .main_list_1 import links
 from .main_list_3 import about, days
@@ -172,6 +174,16 @@ class AANPExtractor(MeetingsAhead):
                 tiers.append(tier([name, "Early bird" if last else ""], amount("$" + m[2].replace(" ", ""), "USD"), "USD", bool(last), last.isoformat() if last else None))
         return whole(tiers, url)
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """One page for the coming meeting and, under it, those after it: the coming one's part, under its own name."""
+        lines, year = page_lines(html), str(event.get("start_date"))[:4]
+        a = next((i for i, ln in enumerate(lines) if re.match(rf"{year} \d+ ?\w\w Meeting", ln)), None)
+        b = after(lines, "Future Meetings - Save the Date!")
+        if a is None or not b or a > b:
+            return ""
+        return f"<title>{event.get('conference_name')}</title>" + "".join(f"<p>{escape(ln)}</p>" for ln in lines[a:b - 1] if not ln.startswith("DSS Case"))
+
 
 class ASRMExtractor(MeetingsAhead):
     """The congress and the symposium for nurses, managers and advanced practice providers; the boot camp and the two fellows'
@@ -248,6 +260,11 @@ class ASTMHExtractor(MeetingsAhead):
         out["organiser_url"] = fees
         table = next((t for t in tables(page) if "Regular Member" in plain(t)), "").replace("Through ", "until ").replace("Beginning ", "from ")
         return whole(rate_table(table, date.fromisoformat(shell["start_date"]), "USD"), fees)
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The list of meetings has no link to the page with the next one's abstract dates, which names its year."""
+        return one_year(event, html) + ('<a href="/annual-meeting/abstracts-and-education">Abstracts</a>' if "past-meeting" in url else "")
 
 
 class ICOMSExtractor(SocietyReader):
@@ -340,6 +357,7 @@ class IHPBAExtractor(SocietyReader):
     """The world congress every two years, from the association's own page; its regional congresses are the regional bodies' own."""
     SOCIETY, SPECIALTY, ORGANISER = "IHPBA", "General Surgery", "International Hepato-Pancreato-Biliary Association"
     LISTING_URL = "https://www.ihpba.org/education-resources/world-congress/"
+    OTHER_URL = "https://www.ihpba.org/education-resources/other-meetings/"
     FORBIDDEN_HOSTS = ("ihpbacongress.org",)
     KNOWN_EVENTS = re.compile(r"(?i)A-?H?PHPBA|AHPBA|webinar|chapter")
 
@@ -356,11 +374,31 @@ class IHPBAExtractor(SocietyReader):
                 city, country = hall[2].split(" ")[-1], hall[1].replace("The ", "")
             out.append({"title": f"IHPBA {m[1]} World Congress ({start[:4]})", "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}",
                         "start_date": start, "end_date": end, "venue": hall[2] if hall else "", "city": city, "country": country})
-        return out or None
+        return out + self.endorsed() if out else None
+
+    def endorsed(self) -> List[Dict[str, Any]]:
+        """Its table of other meetings (dates / event / place / web site): the ones held in the UK."""
+        html, out = self.get(self.OTHER_URL), []
+        rows = [re.findall(r"(?is)<td\b[^>]*>(.*?)</td>", r) for t in tables(html) for r in re.findall(r"(?is)<tr\b.*?</tr>", t)]
+        rows = [r for r in rows if len(r) == 4]
+        if ["Dates", "Event", "Location"] not in [[plain(c) for c in r[:3]] for r in rows]:
+            self.unread.append(self.OTHER_URL)
+        for row in rows:
+            name, (start, end), (hall, _, city) = plain(row[1]), days(plain(row[0])), plain(row[2]).rpartition(", ")
+            if start and city.lower() in _UK_PLACES:
+                site = next((u for _t, u in links(row[3], self.OTHER_URL)), self.OTHER_URL)
+                out.append({"title": name, "booking_url": site, "source_url": f"{self.OTHER_URL}#{start}", "start_date": start, "end_date": end, "venue": hall,
+                            "city": city, "country": "United Kingdom", "endorsed": True})
+        return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
         place(out, shell["venue"], shell["city"], shell["country"])
+        if shell.get("endorsed"):
+            out["organiser_name"], out["organiser_url"] = None, shell["booking_url"]
+            out["_location_authoritative"] = True
+            out["description"] = f"{shell['title']}, {shell['venue']}, {shell['city']}: a meeting listed by the {self.ORGANISER}."
+            return None
         out["_location_authoritative"] = True
         out["description"] = f"The world congress of the {self.ORGANISER}, held every two years: in {shell['city']} in {shell['start_date'][:4]}."
         return None

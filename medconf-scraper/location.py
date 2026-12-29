@@ -809,6 +809,15 @@ def normalise(venue_name=None, city=None, region=None, address_text=None, event_
                 place, Ac, ambiguous_hit = A2.places[0], A2, False
                 analyses = [(s_, A2 if s_ == "city" else A_x) for s_, A_x in analyses]
 
+    # a town the gazetteer doesn't know, stated in the city field, beats a place that is only part of a longer name in the
+    # venue ("Hyatt Regency Lake Washington", Renton): there the hall is called after it, it doesn't stand in it
+    if place is not None and place_src == "venue" and ct and _key(ct) != _key(place.name) and Ac is not None and not Ac.known_venue \
+            and not any(_key(part) == _key(place.name) for part in re.split(r"[,;|()\n]| [-\u2013] ", vt or "")) \
+            and _classify_unresolved(ct, Ac, tt, d)[0] == ct:
+        place, place_src, ambiguous_hit = None, None, False
+        analyses = [(s_, A_) for s_, A_ in analyses if s_ != "venue"]
+        reasons.append("city_kept_over_venue_name")
+
     # a place whose country contradicts a country named in the city field is not trusted
     if place is not None and not place.ambiguous and Ac and (Ac.countries | Ac.area_countries):
         if place.country not in (Ac.countries | Ac.area_countries):
