@@ -452,6 +452,50 @@ false
 ],
 "status": 200
 },
+"https://actacc.org/": {
+"at": "2026-12-29T23:54:42Z",
+"file": "45c0f65df6ba",
+"final": "https://actacc.org/",
+"plain": [
+200,
+80863,
+false
+],
+"status": 200
+},
+"https://actacc.org/events": {
+"at": "2026-12-29T23:54:54Z",
+"file": "db199c21ef01",
+"final": "https://actacc.org/events",
+"plain": [
+404,
+37890,
+false
+],
+"status": 404
+},
+"https://actacc.org/meetings": {
+"at": "2026-12-29T23:55:00Z",
+"file": "66c59c1ced33",
+"final": "https://actacc.org/meetings",
+"plain": [
+404,
+37892,
+false
+],
+"status": 404
+},
+"https://actacc.org/robots.txt": {
+"at": "2026-12-29T23:54:48Z",
+"file": "70204e43baa6",
+"final": "https://actacc.org/robots.txt",
+"plain": [
+200,
+196,
+false
+],
+"status": 200
+},
 "https://actrims.org/privacy-policy": {
 "status": "Error",
 "why": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://actrims.org/privacy-policy\nCall log:\n  - navigating to \"https://actrims.org/privacy-policy\", waiting unt"
@@ -1098,7 +1142,7 @@ false
 "status": 200
 },
 "https://asit.org/robots.txt": {
-"at": "2026-12-29T22:06:43Z",
+"at": "2026-12-29T23:54:41Z",
 "file": "66634a1e1b2e",
 "final": "https://asit.org/robots.txt",
 "plain": [
@@ -2113,6 +2157,28 @@ false
 ],
 "status": 200
 },
+"https://cirsecongress.cirse.org/robots.txt": {
+"at": "2026-12-29T23:54:41Z",
+"file": "3d1709e6e634",
+"final": "https://cirsecongress.cirse.org/robots.txt",
+"plain": [
+200,
+421,
+false
+],
+"status": 200
+},
+"https://cirsecongress.cirse.org/submit/abstract-submission/": {
+"at": "2026-12-29T23:54:51Z",
+"file": "1764381edf1e",
+"final": "https://cirsecongress.cirse.org/submit/abstract-submission/",
+"plain": [
+200,
+147576,
+false
+],
+"status": 200
+},
 "https://cis.clinimmsoc.org/education/meetings/am27": {
 "at": "2026-12-29T23:30:20Z",
 "file": "b813e7c83a14",
@@ -2120,6 +2186,39 @@ false
 "plain": [
 200,
 10836,
+false
+],
+"status": 200
+},
+"https://cis.clinimmsoc.org/education/meetings/am27/abstracts": {
+"at": "2026-12-29T23:54:50Z",
+"file": "01c138da34eb",
+"final": "https://cis.clinimmsoc.org/education/meetings/am27/abstracts",
+"plain": [
+200,
+14612,
+false
+],
+"status": 200
+},
+"https://cis.clinimmsoc.org/education/meetings/am27/attendee-information/hotel-information": {
+"at": "2026-12-29T23:54:56Z",
+"file": "07af4631a999",
+"final": "https://cis.clinimmsoc.org/education/meetings/am27/attendee-information/hotel-information",
+"plain": [
+200,
+11275,
+false
+],
+"status": 200
+},
+"https://cis.clinimmsoc.org/education/meetings/am27/attendee-information/registration-information": {
+"at": "2026-12-29T23:54:43Z",
+"file": "96426bd2d7df",
+"final": "https://cis.clinimmsoc.org/education/meetings/am27/attendee-information/registration-information",
+"plain": [
+200,
+13355,
 false
 ],
 "status": 200
@@ -3349,6 +3448,50 @@ false
 ],
 "status": 200
 },
+"https://ephconference.eu/belgrade-2027/": {
+"at": "2026-12-29T23:54:42Z",
+"file": "cfcd5193bb1d",
+"final": "https://ephconference.eu/belgrade-2027/",
+"plain": [
+200,
+192550,
+false
+],
+"status": 200
+},
+"https://ephconference.eu/conferences/future-conferences/": {
+"at": "2026-12-29T23:54:53Z",
+"file": "04e59b7689ac",
+"final": "https://ephconference.eu/conferences/future-conferences/",
+"plain": [
+200,
+302791,
+false
+],
+"status": 200
+},
+"https://ephconference.eu/conferences/future-conferences/oslo-2028/": {
+"at": "2026-12-29T23:54:59Z",
+"file": "ca2054548fd3",
+"final": "https://ephconference.eu/conferences/future-conferences/oslo-2028/",
+"plain": [
+200,
+184652,
+false
+],
+"status": 200
+},
+"https://ephconference.eu/robots.txt": {
+"at": "2026-12-29T23:54:48Z",
+"file": "86e0858305a6",
+"final": "https://ephconference.eu/robots.txt",
+"plain": [
+200,
+120,
+false
+],
+"status": 200
+},
 "https://eshannualmeetings.eu/": {
 "at": "2026-12-29T23:11:28Z",
 "file": "c13da7cfdb32",
@@ -3668,6 +3811,50 @@ false
 ],
 "status": 200
 },
+"https://espghancongress.org/abstract-topics/": {
+"at": "2026-12-29T23:55:14Z",
+"file": "c753f8b8f32e",
+"final": "https://espghancongress.org/abstract-topics/",
+"plain": [
+200,
+211012,
+false
+],
+"status": 200
+},
+"https://espghancongress.org/ahp-course/": {
+"at": "2026-12-29T23:55:01Z",
+"file": "072b77b03f4e",
+"final": "https://espghancongress.org/ahp-course/",
+"plain": [
+200,
+215924,
+false
+],
+"status": 200
+},
+"https://espghancongress.org/general-information/": {
+"at": "2026-12-29T23:54:47Z",
+"file": "8268126b4455",
+"final": "https://espghancongress.org/general-information/",
+"plain": [
+200,
+247281,
+false
+],
+"status": 200
+},
+"https://espghancongress.org/ius-intestinal-ultrasound-hands-on/": {
+"at": "2026-12-29T23:55:07Z",
+"file": "cf4ae0e3ba64",
+"final": "https://espghancongress.org/ius-intestinal-ultrasound-hands-on/",
+"plain": [
+200,
+245994,
+false
+],
+"status": 200
+},
 "https://espghancongress.org/payment-cancellation-terms-conditions/": {
 "at": "2026-12-29T23:02:29Z",
 "file": "454f83463701",
@@ -3690,6 +3877,37 @@ false
 ],
 "status": 404
 },
+"https://espghancongress.org/robots.txt": {
+"at": "2026-12-29T23:55:20Z",
+"file": "deed7c0a6ff8",
+"final": "https://espghancongress.org/robots.txt",
+"plain": [
+200,
+220,
+false
+],
+"status": 200
+},
+"https://espghancongress.org/scientific-programme/": {
+"at": "2026-12-29T23:54:54Z",
+"file": "21af845dbec7",
+"final": "https://espghancongress.org/scientific-programme/",
+"plain": [
+200,
+240481,
+false
+],
+"status": 200
+},
+"https://esra-congress.com/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://esra-congress.com/\", waiting until \"domcontentloaded\"\n"
+},
 "https://esraeurope.org/": {
 "at": "2026-12-29T22:59:07Z",
 "file": "cdd06c5cfaa2",
@@ -3701,6 +3919,83 @@ false
 ],
 "status": 200
 },
+"https://esraeurope.org/meeting/16th-esra-pain-cadaver-workshop/": {
+"at": "2026-12-29T23:55:20Z",
+"file": "8d82ae41af8d",
+"final": "https://esraeurope.org/meeting/16th-esra-pain-cadaver-workshop/",
+"plain": [
+200,
+92447,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/1st-esra-pocus-workshop/": {
+"at": "2026-12-29T23:55:14Z",
+"file": "fc5f6242cb75",
+"final": "https://esraeurope.org/meeting/1st-esra-pocus-workshop/",
+"plain": [
+200,
+101523,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/21st-esra-winter-week-conference/": {
+"at": "2026-12-29T23:55:08Z",
+"file": "431887ed4bc4",
+"final": "https://esraeurope.org/meeting/21st-esra-winter-week-conference/",
+"plain": [
+200,
+97615,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/24th-esra-eastern-european-cadaver-workshop/": {
+"at": "2026-12-29T23:55:38Z",
+"file": "dbfa573fb0f0",
+"final": "https://esraeurope.org/meeting/24th-esra-eastern-european-cadaver-workshop/",
+"plain": [
+200,
+78402,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/40th-esra-ra-cadaver-workshop/": {
+"at": "2026-12-29T23:55:26Z",
+"file": "580f5dfe4144",
+"final": "https://esraeurope.org/meeting/40th-esra-ra-cadaver-workshop/",
+"plain": [
+200,
+92796,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/7th-esra-instructor-course/": {
+"at": "2026-12-29T23:55:47Z",
+"file": "cd6c38b38a2b",
+"final": "https://esraeurope.org/meeting/7th-esra-instructor-course/",
+"plain": [
+200,
+94348,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meeting/9th-esra-residents-trainees-workshop/": {
+"at": "2026-12-29T23:55:32Z",
+"file": "48112f8d45a8",
+"final": "https://esraeurope.org/meeting/9th-esra-residents-trainees-workshop/",
+"plain": [
+200,
+95149,
+false
+],
+"status": 200
+},
 "https://esraeurope.org/meetings/?meeting_type=esra-events": {
 "at": "2026-12-29T22:58:54Z",
 "file": "7f65192f3662",
@@ -3708,6 +4003,23 @@ false
 "plain": [
 200,
 71727,
+false
+],
+"status": 200
+},
+"https://esraeurope.org/meetings/?meeting_type=esra-events||@scroll": {
+"at": "2026-12-29T23:54:56Z",
+"file": "8fe0fd3dcc61",
+"final": "https://esraeurope.org/meetings/?meeting_type=esra-events",
+"status": 200
+},
+"https://esraeurope.org/robots.txt": {
+"at": "2026-12-29T23:55:01Z",
+"file": "76f2babe11bd",
+"final": "https://esraeurope.org/robots.txt",
+"plain": [
+200,
+172,
 false
 ],
 "status": 200
@@ -3789,6 +4101,17 @@ false
 ],
 "status": 200
 },
+"https://estsmeeting.com/general-information/": {
+"at": "2026-12-29T23:54:45Z",
+"file": "7774a351cc45",
+"final": "https://estsmeeting.com/general-information/",
+"plain": [
+200,
+128338,
+false
+],
+"status": 200
+},
 "https://estsmeeting.com/register/": {
 "at": "2026-12-29T22:58:52Z",
 "file": "25c253753b39",
@@ -3796,6 +4119,17 @@ false
 "plain": [
 200,
 120374,
+false
+],
+"status": 200
+},
+"https://estsmeeting.com/robots.txt": {
+"at": "2026-12-29T23:54:51Z",
+"file": "ed05f13092e9",
+"final": "https://estsmeeting.com/robots.txt",
+"plain": [
+200,
+943,
 false
 ],
 "status": 200
@@ -4813,6 +5147,28 @@ false
 ],
 "status": 200
 },
+"https://icoph.org/world-ophthalmology-congress/woc-2028/": {
+"at": "2026-12-29T23:54:42Z",
+"file": "8bd4b20776c2",
+"final": "https://icoph.org/world-ophthalmology-congress/woc-2028/",
+"plain": [
+404,
+249858,
+false
+],
+"status": 404
+},
+"https://icoph.org/world-ophthalmology-congress/woc2028/": {
+"at": "2026-12-29T23:54:51Z",
+"file": "30e81e407135",
+"final": "https://icoph.org/world-ophthalmology-congress/woc2028/",
+"plain": [
+404,
+249778,
+false
+],
+"status": 404
+},
 "https://icre.royalcollege.ca/": {
 "at": "2026-12-29T20:35:09Z",
 "file": "2d27762cd9c1",
@@ -4941,6 +5297,28 @@ false
 ],
 "status": 200
 },
+"https://ifso-ec2027.com/faq/": {
+"at": "2026-12-29T23:54:59Z",
+"file": "27d5172882b3",
+"final": "https://ifso-ec2027.com/faq/",
+"plain": [
+200,
+646678,
+false
+],
+"status": 200
+},
+"https://ifso-ec2027.com/general-information/": {
+"at": "2026-12-29T23:54:48Z",
+"file": "438b83717c94",
+"final": "https://ifso-ec2027.com/general-information/",
+"plain": [
+200,
+755639,
+false
+],
+"status": 200
+},
 "https://ifso-ec2027.com/registration/": {
 "at": "2026-12-29T22:59:00Z",
 "file": "e82821e5537b",
@@ -4948,6 +5326,17 @@ false
 "plain": [
 200,
 730248,
+false
+],
+"status": 200
+},
+"https://ifso-ec2027.com/robots.txt": {
+"at": "2026-12-29T23:54:53Z",
+"file": "d8efe4a54f95",
+"final": "https://ifso-ec2027.com/robots.txt",
+"plain": [
+200,
+212,
 false
 ],
 "status": 200
@@ -5740,6 +6129,28 @@ false
 "plain": [
 200,
 95679,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/events/its-annual-scientific-meeting-576/": {
+"at": "2026-12-29T23:54:43Z",
+"file": "d9849b77524e",
+"final": "https://irishthoracicsociety.com/events/its-annual-scientific-meeting-576/",
+"plain": [
+200,
+96060,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/events/its-annual-scientific-meeting/": {
+"at": "2026-12-29T23:54:51Z",
+"file": "d85468825787",
+"final": "https://irishthoracicsociety.com/events/its-annual-scientific-meeting/",
+"plain": [
+200,
+95596,
 false
 ],
 "status": 200
@@ -6845,6 +7256,17 @@ false
 ],
 "status": 200
 },
+"https://spinesurgeons.ac.uk/Post-CCT-Courses": {
+"at": "2026-12-29T23:54:43Z",
+"file": "ee40c22627cf",
+"final": "https://spinesurgeons.ac.uk/Post-CCT-Courses",
+"plain": [
+200,
+36336,
+false
+],
+"status": 200
+},
 "https://spinesurgeons.ac.uk/Privacy-Policy": {
 "at": "2026-12-29T21:39:12Z",
 "file": "38491ba519b5",
@@ -6922,6 +7344,28 @@ false
 ],
 "status": 200
 },
+"https://stihiv2027.org/abstract.php": {
+"at": "2026-12-29T23:54:54Z",
+"file": "358c8c4a053b",
+"final": "https://stihiv2027.org/abstract.php",
+"plain": [
+200,
+38290,
+false
+],
+"status": 200
+},
+"https://stihiv2027.org/registration.php": {
+"at": "2026-12-29T23:54:46Z",
+"file": "0df3ee7fd428",
+"final": "https://stihiv2027.org/registration.php",
+"plain": [
+200,
+40160,
+false
+],
+"status": 200
+},
 "https://stihiv2027.org/robots.txt": {
 "at": "2026-12-29T23:30:12Z",
 "file": "16fcfcc5b29b",
@@ -6929,6 +7373,17 @@ false
 "plain": [
 200,
 129,
+false
+],
+"status": 200
+},
+"https://stihiv2027.org/venue.php": {
+"at": "2026-12-29T23:55:02Z",
+"file": "4faea240b132",
+"final": "https://stihiv2027.org/venue.php",
+"plain": [
+200,
+35374,
 false
 ],
 "status": 200
@@ -7248,6 +7703,17 @@ false
 ],
 "status": 200
 },
+"https://web-eur.cvent.com/event/705c70ba-4348-4782-be5e-a6c3fffb3d1a/summary": {
+"at": "2026-12-29T23:54:48Z",
+"file": "645e9b8683ca",
+"final": "https://web-eur.cvent.com/event/705c70ba-4348-4782-be5e-a6c3fffb3d1a/summary",
+"plain": [
+404,
+255317,
+false
+],
+"status": 404
+},
 "https://web-eur.cvent.com/event/8a0414ca-a2f3-4442-baa2-df8ef24efde8/summary": {
 "at": "2026-12-29T22:14:26Z",
 "file": "fe581af81d5b",
@@ -7271,7 +7737,7 @@ false
 "status": 200
 },
 "https://web-eur.cvent.com/robots.txt": {
-"at": "2026-12-29T22:14:12Z",
+"at": "2026-12-29T23:54:41Z",
 "file": "9844f3b5d62d",
 "final": "https://web-eur.cvent.com/robots.txt",
 "plain": [
@@ -7281,8 +7747,19 @@ false
 ],
 "status": 200
 },
+"https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary": {
+"at": "2026-12-29T23:54:49Z",
+"file": "00c192db1ace",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary",
+"plain": [
+200,
+585961,
+false
+],
+"status": 200
+},
 "https://web.cvent.com/robots.txt": {
-"at": "2026-12-29T21:45:19Z",
+"at": "2026-12-29T23:54:41Z",
 "file": "ad07ad36bfe5",
 "final": "https://web.cvent.com/robots.txt",
 "plain": [
@@ -8254,6 +8731,28 @@ false
 ],
 "status": 404
 },
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast": {
+"at": "2026-12-29T23:55:05Z",
+"file": "f6ddbfc54d66",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast",
+"plain": [
+200,
+242069,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK": {
+"at": "2026-12-29T23:54:59Z",
+"file": "3330f4367953",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK",
+"plain": [
+200,
+237177,
+false
+],
+"status": 200
+},
 "https://www.acr.org/Education-and-CME/Calendar": {
 "at": "2026-12-29T21:04:37Z",
 "file": "a6ef0e0d9acb",
@@ -8263,6 +8762,12 @@ false
 133298,
 false
 ],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/Calendar||@scroll": {
+"at": "2026-12-29T23:54:54Z",
+"file": "c64417cecc33",
+"final": "https://www.acr.org/Education-and-CME/Calendar",
 "status": 200
 },
 "https://www.acr.org/Legal": {
@@ -10776,7 +11281,7 @@ false
 "status": 200
 },
 "https://www.breastsurgeons.org/robots.txt": {
-"at": "2026-12-29T21:34:58Z",
+"at": "2026-12-29T23:54:43Z",
 "file": "96ca3a4352e1",
 "final": "https://www.breastsurgeons.org/robots.txt",
 "plain": [
@@ -11613,6 +12118,149 @@ false
 ],
 "status": 200
 },
+"https://www.cirse.org/onsite/esir-courses/": {
+"at": "2026-12-29T23:55:08Z",
+"file": "c70140634515",
+"final": "https://www.cirse.org/onsite/esir-courses/",
+"plain": [
+200,
+318439,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/ablation-from-a-to-z-liver-kidney-and-lung/": {
+"at": "2026-12-29T23:55:16Z",
+"file": "2966350ad962",
+"final": "https://www.cirse.org/onsite/esir-courses/ablation-from-a-to-z-liver-kidney-and-lung/",
+"plain": [
+200,
+215888,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/essentials-of-embolization-coils-plugs-liquids-and-particles-vienna-at-december-1-3-2027": {
+"at": "2026-12-29T23:56:33Z",
+"file": "d773215d3b44",
+"final": "https://www.cirse.org/onsite/esir-courses/essentials-of-embolization-coils-plugs-liquids-and-particles-vienna-at-december-1-3-2027/",
+"plain": [
+200,
+215241,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/image-guided-pain-intervention-techniques-spine-joints-nerves-and-pelvic/": {
+"at": "2026-12-29T23:56:25Z",
+"file": "f59cea1ca7a9",
+"final": "https://www.cirse.org/onsite/esir-courses/image-guided-pain-intervention-techniques-spine-joints-nerves-and-pelvic/",
+"plain": [
+200,
+211903,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/interventional-mri-strasbourg-fr-november-4-5-2027/": {
+"at": "2026-12-29T23:56:17Z",
+"file": "dbc930d54c70",
+"final": "https://www.cirse.org/onsite/esir-courses/interventional-mri-strasbourg-fr-november-4-5-2027/",
+"plain": [
+200,
+212705,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/msk-embolization-strasbourg-fr-september-9-10-2027/": {
+"at": "2026-12-29T23:56:02Z",
+"file": "fa157bc40ad0",
+"final": "https://www.cirse.org/onsite/esir-courses/msk-embolization-strasbourg-fr-september-9-10-2027/",
+"plain": [
+200,
+214358,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/msk-embolization/": {
+"at": "2026-12-29T23:55:39Z",
+"file": "fa2595869b5a",
+"final": "https://www.cirse.org/onsite/esir-courses/msk-embolization/",
+"plain": [
+200,
+219974,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/percutaneous-cryoablation-for-breast-cancer-milan-it-february-18-19-2027/": {
+"at": "2026-12-29T23:55:23Z",
+"file": "725b69ef9830",
+"final": "https://www.cirse.org/onsite/esir-courses/percutaneous-cryoablation-for-breast-cancer-milan-it-february-18-19-2027/",
+"plain": [
+200,
+221612,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/portovenous-interventions-of-the-liver-dusseldorf-de-june-3-4-2027/": {
+"at": "2026-12-29T23:55:47Z",
+"file": "81233c2bdd3d",
+"final": "https://www.cirse.org/onsite/esir-courses/portovenous-interventions-of-the-liver-dusseldorf-de-june-3-4-2027/",
+"plain": [
+200,
+214914,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/prostatic-artery-embolization-cairo-eg-october-23-24-2027/": {
+"at": "2026-12-29T23:56:10Z",
+"file": "d6fa357de697",
+"final": "https://www.cirse.org/onsite/esir-courses/prostatic-artery-embolization-cairo-eg-october-23-24-2027/",
+"plain": [
+200,
+214376,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/tace-and-tare-rome-it-april-8-9-2027/": {
+"at": "2026-12-29T23:55:31Z",
+"file": "15f078bdb63e",
+"final": "https://www.cirse.org/onsite/esir-courses/tace-and-tare-rome-it-april-8-9-2027/",
+"plain": [
+200,
+210574,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/thyroid-thermal-ablation/": {
+"at": "2026-12-29T23:55:55Z",
+"file": "76b1cbcc588a",
+"final": "https://www.cirse.org/onsite/esir-courses/thyroid-thermal-ablation/",
+"plain": [
+200,
+213348,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/esir-courses/winter-school/": {
+"at": "2026-12-29T23:56:41Z",
+"file": "04f435d80d96",
+"final": "https://www.cirse.org/onsite/esir-courses/winter-school/",
+"plain": [
+200,
+206206,
+false
+],
+"status": 200
+},
 "https://www.cirse.org/onsite/event-calendar/": {
 "at": "2026-12-29T22:58:58Z",
 "file": "ed5588f6cd21",
@@ -11624,6 +12272,17 @@ false
 ],
 "status": 200
 },
+"https://www.cirse.org/onsite/iccir/case-submission-2/": {
+"at": "2026-12-29T23:54:59Z",
+"file": "0eebc9973b54",
+"final": "https://www.cirse.org/onsite/iccir/case-submission-2/",
+"plain": [
+200,
+198952,
+false
+],
+"status": 200
+},
 "https://www.cirse.org/onsite/iccir/registration/": {
 "at": "2026-12-29T23:02:28Z",
 "file": "9e024f8b9f8e",
@@ -11631,6 +12290,28 @@ false
 "plain": [
 200,
 203280,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/onsite/iccir/venue-and-transportation/": {
+"at": "2026-12-29T23:54:51Z",
+"file": "92bc929c7c16",
+"final": "https://www.cirse.org/onsite/iccir/venue-and-transportation/",
+"plain": [
+200,
+193961,
+false
+],
+"status": 200
+},
+"https://www.cirse.org/robots.txt": {
+"at": "2026-12-29T23:54:41Z",
+"file": "d0ed809873db",
+"final": "https://www.cirse.org/robots.txt",
+"plain": [
+200,
+411,
 false
 ],
 "status": 200
@@ -11959,8 +12640,19 @@ false
 ],
 "status": 200
 },
+"https://www.ecio.org/": {
+"at": "2026-12-29T23:54:47Z",
+"file": "ec555dee2e2e",
+"final": "https://www.ecio.org/",
+"plain": [
+200,
+171920,
+false
+],
+"status": 200
+},
 "https://www.ecio.org/attend/registration/": {
-"at": "2026-12-29T23:02:17Z",
+"at": "2026-12-29T23:54:59Z",
 "file": "062d3294941d",
 "final": "https://www.ecio.org/attend/registration/",
 "plain": [
@@ -11970,8 +12662,19 @@ false
 ],
 "status": 200
 },
+"https://www.ecio.org/robots.txt": {
+"at": "2026-12-29T23:54:53Z",
+"file": "f647f0e2b901",
+"final": "https://www.ecio.org/robots.txt",
+"plain": [
+200,
+410,
+false
+],
+"status": 200
+},
 "https://www.ecio.org/submit/abstract-submission/": {
-"at": "2026-12-29T23:02:26Z",
+"at": "2026-12-29T23:55:06Z",
 "file": "f77211f1479c",
 "final": "https://www.ecio.org/submit/abstract-submission/",
 "plain": [
@@ -11981,13 +12684,35 @@ false
 ],
 "status": 200
 },
+"https://www.ecipconference.org/": {
+"at": "2026-12-29T23:54:47Z",
+"file": "3b086fa44559",
+"final": "https://www.ecipconference.org/",
+"plain": [
+200,
+197099,
+false
+],
+"status": 200
+},
 "https://www.ecipconference.org/attend/registration/": {
-"at": "2026-12-29T23:02:22Z",
+"at": "2026-12-29T23:54:59Z",
 "file": "45c5f9af592b",
 "final": "https://www.ecipconference.org/attend/registration/",
 "plain": [
 200,
 145386,
+false
+],
+"status": 200
+},
+"https://www.ecipconference.org/robots.txt": {
+"at": "2026-12-29T23:54:52Z",
+"file": "899bdc43f088",
+"final": "https://www.ecipconference.org/robots.txt",
+"plain": [
+200,
+3096,
 false
 ],
 "status": 200
@@ -12942,6 +13667,26 @@ false
 ],
 "status": 200
 },
+"https://www.eta2027.com/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_SSL_PROTOCOL_ERROR at https://www.eta2027.com/\nCall log:\n  - navigating to \"https://www.eta2027.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.etconference.org/": {
+"at": "2026-12-29T23:54:47Z",
+"file": "2156c661b6ec",
+"final": "https://www.etconference.org/",
+"plain": [
+200,
+170308,
+false
+],
+"status": 200
+},
 "https://www.etconference.org/attend/registration-2/": {
 "at": "2026-12-29T23:02:19Z",
 "file": "a8da2ff32bb4",
@@ -12953,8 +13698,30 @@ false
 ],
 "status": 200
 },
+"https://www.etconference.org/attend/registration/": {
+"at": "2026-12-29T23:55:00Z",
+"file": "9c6458648ef1",
+"final": "https://www.etconference.org/attend/registration-2/",
+"plain": [
+200,
+145134,
+false
+],
+"status": 200
+},
+"https://www.etconference.org/robots.txt": {
+"at": "2026-12-29T23:54:53Z",
+"file": "4cc0497b24ad",
+"final": "https://www.etconference.org/robots.txt",
+"plain": [
+200,
+418,
+false
+],
+"status": 200
+},
 "https://www.etconference.org/submit/abstract-submission/": {
-"at": "2026-12-29T23:02:29Z",
+"at": "2026-12-29T23:55:07Z",
 "file": "eecc3bbaa4d6",
 "final": "https://www.etconference.org/submit/abstract-submission/",
 "plain": [
@@ -13126,6 +13893,17 @@ false
 ],
 "status": 200
 },
+"https://www.eurothyroid.com/events/48th-annual-meeting-of-the-european-thyroid-association.html": {
+"at": "2026-12-29T23:54:43Z",
+"file": "d27ee66a1101",
+"final": "https://www.eurothyroid.com/events/48th-annual-meeting-of-the-european-thyroid-association.html",
+"plain": [
+200,
+25077,
+false
+],
+"status": 200
+},
 "https://www.eurothyroid.com/imprint.html": {
 "at": "2026-12-29T23:02:22Z",
 "file": "1f547e484424",
@@ -13144,6 +13922,17 @@ false
 "plain": [
 200,
 25759,
+false
+],
+"status": 200
+},
+"https://www.eurothyroid.com/robots.txt": {
+"at": "2026-12-29T23:54:50Z",
+"file": "4288183c36b0",
+"final": "https://www.eurothyroid.com/robots.txt",
+"plain": [
+200,
+292,
 false
 ],
 "status": 200
@@ -14528,6 +15317,17 @@ false
 ],
 "status": 200
 },
+"https://www.nccn.org/education-research/educational-events-and-programs/annual-congress-hematologic-malignancies": {
+"at": "2026-12-29T23:54:43Z",
+"file": "c8c6cd20a708",
+"final": "https://www.nccn.org/education-research/educational-events-and-programs/annual-congress-hematologic-malignancies",
+"plain": [
+200,
+86973,
+false
+],
+"status": 200
+},
 "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events": {
 "at": "2026-12-29T21:04:34Z",
 "file": "bb96228755f0",
@@ -14537,6 +15337,12 @@ false
 98338,
 false
 ],
+"status": 200
+},
+"https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events||@scroll": {
+"at": "2026-12-29T23:55:00Z",
+"file": "ac40f3ba3dcf",
+"final": "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events",
 "status": 200
 },
 "https://www.nccn.org/legal-notices": {
@@ -14879,6 +15685,17 @@ false
 ],
 "status": 200
 },
+"https://www.pcrs-uk.org/conference": {
+"at": "2026-12-29T23:55:08Z",
+"file": "02a9102b44dd",
+"final": "https://www.pcrs-uk.org/conference",
+"plain": [
+200,
+40737,
+false
+],
+"status": 200
+},
 "https://www.pcrs-uk.org/event/9th-ipcrg-scientific-meeting": {
 "at": "2026-12-29T22:14:21Z",
 "file": "dcdfb7d05b64",
@@ -14908,6 +15725,50 @@ false
 "plain": [
 200,
 36799,
+false
+],
+"status": 200
+},
+"https://www.pcrs-uk.org/ipcrg-2027/abstracts": {
+"at": "2026-12-29T23:54:57Z",
+"file": "88b221c478d8",
+"final": "https://www.pcrs-uk.org/ipcrg-2027/abstracts",
+"plain": [
+200,
+43365,
+false
+],
+"status": 200
+},
+"https://www.pcrs-uk.org/ipcrg-2027/registration-rates": {
+"at": "2026-12-29T23:54:45Z",
+"file": "66607efd85d5",
+"final": "https://www.pcrs-uk.org/ipcrg-2027/registration-rates",
+"plain": [
+200,
+31826,
+false
+],
+"status": 200
+},
+"https://www.pcrs-uk.org/ipcrg-2027/research-school": {
+"at": "2026-12-29T23:55:03Z",
+"file": "60ee7cd4e384",
+"final": "https://www.pcrs-uk.org/ipcrg-2027/research-school",
+"plain": [
+200,
+31751,
+false
+],
+"status": 200
+},
+"https://www.pcrs-uk.org/ipcrg-2027/venue": {
+"at": "2026-12-29T23:54:52Z",
+"file": "39a7b54c8400",
+"final": "https://www.pcrs-uk.org/ipcrg-2027/venue",
+"plain": [
+200,
+33473,
 false
 ],
 "status": 200
@@ -15078,7 +15939,7 @@ false
 "status": 403
 },
 "https://www.psgbi.org/": {
-"at": "2026-12-29T22:35:14Z",
+"at": "2026-12-29T23:54:44Z",
 "file": "ae9023f82e32",
 "final": "https://www.psgbi.org/",
 "plain": [
@@ -15139,6 +16000,23 @@ false
 "plain": [
 200,
 136584,
+false
+],
+"status": 200
+},
+"https://www.rcpi.ie/Calendar/calendar?Type=CPDEvents||@scroll": {
+"at": "2026-12-29T23:55:03Z",
+"file": "a5e8a59e23b7",
+"final": "https://www.rcpi.ie/Calendar/calendar?Type=CPDEvents",
+"status": 200
+},
+"https://www.rcpi.ie/Courses": {
+"at": "2026-12-29T23:54:44Z",
+"file": "1a4d4266465f",
+"final": "https://www.rcpi.ie/Courses",
+"plain": [
+200,
+105534,
 false
 ],
 "status": 200
@@ -15419,7 +16297,7 @@ false
 "status": 200
 },
 "https://www.sirweb.org/robots.txt": {
-"at": "2026-12-29T21:34:57Z",
+"at": "2026-12-29T23:54:41Z",
 "file": "8f3a338f6f92",
 "final": "https://www.sirweb.org/robots.txt",
 "plain": [
@@ -15491,6 +16369,17 @@ false
 "plain": [
 200,
 122135,
+false
+],
+"status": 200
+},
+"https://www.spine.org/Education/Courses-Conferences": {
+"at": "2026-12-29T23:54:45Z",
+"file": "395c1c8c9a5f",
+"final": "https://www.spine.org/Education/Courses-Conferences",
+"plain": [
+200,
+1113949,
 false
 ],
 "status": 200
@@ -15924,6 +16813,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ukacuteoncology.co.uk/register": {
+"at": "2026-12-29T23:54:45Z",
+"file": "f20bbe96c5dc",
+"final": "https://www.ukacuteoncology.co.uk/register",
+"plain": [
+404,
+21087,
+false
+],
+"status": 404
 },
 "https://www.ukacuteoncology.co.uk/robots.txt": {
 "at": "2026-12-29T22:35:04Z",
