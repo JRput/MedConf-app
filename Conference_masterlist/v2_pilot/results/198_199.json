@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.8,
+  "seconds": 35.9,
   "refused": null,
   "events": [
    {
@@ -43,7 +43,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 24.1
+     "seconds": 24.6
     }
    },
    {
@@ -88,7 +88,7 @@
       "https://meeting.evrsglobal.com/abstracts/",
       "https://meeting.evrsglobal.com/registration/"
      ],
-     "seconds": 11.6
+     "seconds": 10.5
     }
    }
   ],
@@ -97,17 +97,91 @@
  },
  "199": {
   "society": "ICRE",
-  "status": "failed",
-  "error": "No event cards extracted from listing",
+  "status": "success",
+  "error": null,
   "summary": {
-   "conferences_found": 0,
-   "conferences_inserted": 0,
+   "conferences_found": 1,
+   "conferences_inserted": 1,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 1.2,
+  "seconds": 15.4,
   "refused": null,
-  "events": [],
+  "events": [
+   {
+    "conference_name": "ICRE 2027: International Conference on Residency Education",
+    "start_date": "2027-10-28",
+    "end_date": "2027-10-30",
+    "city": "Halifax",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Royal College of Physicians and Surgeons of Canada",
+    "source_url": "https://icre.royalcollege.ca/en#2027",
+    "booking_url": "https://icre.royalcollege.ca/en#2027",
+    "organiser_url": "https://icre.royalcollege.ca/en/registration",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Submission deadline: January 20, 2027",
+     "line_url": "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: January 20, 2027"
+      ],
+      [
+       "2026-10-29",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       "e provided electronically to the presenter about the session date, time and presentation format. Abstracts will be scheduled for presentation on either Friday, "
+      ],
+      [
+       "2027-10-30",
+       "other",
+       true,
+       "on or after the event's start",
+       "y to the presenter about the session date, time and presentation format. Abstracts will be scheduled for presentation on either Friday, October 29 or Saturday, "
+      ],
+      [
+       "2027-10-30",
+       "notification",
+       true,
+       "on or after the event's start",
+       "The recipient of each award will be announced during the closing remarks on Saturday, October 30, 2027."
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: January 20, 2027"
+      ]
+     ],
+     "pages": [
+      "https://icre.royalcollege.ca/en",
+      "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+      "https://icre.royalcollege.ca/fr/program/call-for-abstracts",
+      "https://icre.royalcollege.ca/content/dam/document/events/icre-sample-research-abstract-e.pdf",
+      "https://icre.royalcollege.ca/en/registration"
+     ],
+     "seconds": 22.7
+    }
+   }
+  ],
   "removed_or_refused": [],
   "self_check": []
  }

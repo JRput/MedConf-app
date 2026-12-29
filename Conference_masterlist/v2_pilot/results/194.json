@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 45.9,
+  "seconds": 51.7,
   "refused": null,
   "events": [
    {
@@ -22,7 +22,7 @@
     "country": "United Kingdom",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "source_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
     "booking_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
     "organiser_url": "https://cfas.ca/en-CA/education/events/bfs-fertility",
@@ -45,7 +45,7 @@
       "https://cfas.ca/en-CA/education/events/bfs-fertility",
       "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home"
      ],
-     "seconds": 11.6
+     "seconds": 11.5
     }
    },
    {
@@ -53,11 +53,11 @@
     "start_date": "2027-03-13",
     "end_date": "2027-03-13",
     "venue_name": "DoubleTree by Hilton Hotel Toronto Airport West",
-    "city": "Toronto",
+    "city": "Mississauga",
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/embryology-summit",
     "booking_url": "https://cfas.ca/en-CA/education/events/embryology-summit",
@@ -80,7 +80,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/embryology-summit"
      ],
-     "seconds": 4.2
+     "seconds": 4.4
     }
    },
    {
@@ -92,7 +92,7 @@
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/gatekeepers-dilemma-2027",
@@ -127,7 +127,7 @@
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027",
@@ -150,7 +150,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/western-canada-regional-conference-2027"
      ],
-     "seconds": 4.1
+     "seconds": 4.2
     }
    },
    {
@@ -162,7 +162,7 @@
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027",
@@ -185,7 +185,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/cfas-asrm-business-of-medicine-2027"
      ],
-     "seconds": 4.9
+     "seconds": 4.1
     }
    },
    {
@@ -197,7 +197,7 @@
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027",
@@ -220,7 +220,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-preconference-2027"
      ],
-     "seconds": 4.4
+     "seconds": 4.9
     }
    },
    {
@@ -228,7 +228,7 @@
     "start_date": "2027-09-22",
     "end_date": "2027-09-22",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/launchpad-rei-2027",
@@ -251,7 +251,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/launchpad-rei-2027"
      ],
-     "seconds": 4.3
+     "seconds": 4.2
     }
    },
    {
@@ -263,7 +263,7 @@
     "country": "Canada",
     "event_format": "in_person",
     "event_type": "conference",
-    "specialty": "Reproductive Medicine",
+    "specialty": "Sexual & Reproductive Health",
     "organiser_name": "Canadian Fertility and Andrology Society",
     "source_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
     "booking_url": "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027",
@@ -286,7 +286,7 @@
      "pages": [
       "https://cfas.ca/en-CA/education/events/73rd-annual-meeting-2027"
      ],
-     "seconds": 4.3
+     "seconds": 4.1
     }
    }
   ],
