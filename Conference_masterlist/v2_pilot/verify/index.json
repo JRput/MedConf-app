@@ -628,12 +628,12 @@ false
 "status": 200
 },
 "https://annualmeeting.eurotransplant.org/disclaimer": {
-"at": "2026-12-29T21:04:48Z",
+"at": "2026-12-29T23:34:27Z",
 "file": "9b20bf573125",
 "final": "https://annualmeeting.eurotransplant.org/disclaimer",
 "plain": [
 200,
-45752,
+45795,
 false
 ],
 "status": 200
@@ -1093,7 +1093,7 @@ false
 "status": 200
 },
 "https://asshprod.assh.org/s/user-agreement": {
-"at": "2026-12-29T21:04:37Z",
+"at": "2026-12-29T23:34:28Z",
 "file": "4700383e4cac",
 "final": "https://asshprod.assh.org/s/user-agreement",
 "plain": [
@@ -4302,9 +4302,14 @@ false
 "status": 200
 },
 "https://evrsglobal.com/legal-notice/": {
-"at": "2026-12-29T20:06:37Z",
+"at": "2026-12-29T23:34:32Z",
 "file": "bb6298158386",
 "final": "https://evrsglobal.com/legal-notice/",
+"plain": [
+200,
+168352,
+false
+],
 "status": 200
 },
 "https://evrsglobal.com/robots.txt": {
@@ -4455,6 +4460,17 @@ false
 "at": "2026-12-29T20:09:05Z",
 "file": "11a8aa115ad2",
 "final": "https://global-allergy.network/events-2/",
+"status": 200
+},
+"https://global-allergy.network/imprint/": {
+"at": "2026-12-29T23:34:29Z",
+"file": "58cd941655d0",
+"final": "https://global-allergy.network/imprint/",
+"plain": [
+200,
+248909,
+false
+],
 "status": 200
 },
 "https://global-allergy.network/robots.txt": {
@@ -5713,6 +5729,17 @@ false
 ],
 "status": 200
 },
+"https://isshp.org/terms-of-use/": {
+"at": "2026-12-29T23:34:30Z",
+"file": "44c7438140f2",
+"final": "https://isshp.org/terms-of-use/",
+"plain": [
+200,
+1904786,
+false
+],
+"status": 200
+},
 "https://iusti.org/": {
 "at": "2026-12-29T23:27:47Z",
 "file": "4d87cd048ebd",
@@ -6593,6 +6620,17 @@ false
 ],
 "status": 200
 },
+"https://sma.org.au/events/sma-event-terms-conditions-and-cancellation-policy/": {
+"at": "2026-12-29T23:34:36Z",
+"file": "c2c83818c9f2",
+"final": "https://sma.org.au/events/sma-event-terms-conditions-and-cancellation-policy/",
+"plain": [
+200,
+189017,
+false
+],
+"status": 200
+},
 "https://sma.org.au/robots.txt": {
 "at": "2026-12-29T20:03:58Z",
 "file": "eb5ea69a3b39",
@@ -6972,7 +7010,7 @@ false
 "status": 200
 },
 "https://ugsa.com.au/terms-conditions/": {
-"at": "2026-12-29T21:04:56Z",
+"at": "2026-12-29T23:34:30Z",
 "file": "08814258c10f",
 "final": "https://ugsa.com.au/terms-conditions/",
 "plain": [
@@ -8623,7 +8661,7 @@ false
 "status": 200
 },
 "https://www.asge.org/quicklinks/terms-of-use": {
-"at": "2026-12-29T21:05:00Z",
+"at": "2026-12-29T23:34:28Z",
 "file": "3f7fd9a11af1",
 "final": "https://www.asge.org/quicklinks/terms-of-use",
 "plain": [
@@ -13108,6 +13146,16 @@ false
 ],
 "status": 200
 },
+"https://www.grappanetwork.org/wp-content/uploads/2025/06/GRAPPA-Legal-Disclaimer-Indemnification-Statement.pdf": {
+"file": "be7cb54cf07f",
+"plain": [
+200,
+1987,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.grappanetwork.org/wp-content/uploads/2025/06/GRAPPA-Legal-Disclaimer-Indemnification-St"
+},
 "https://www.iaoms.org/": {
 "at": "2026-12-29T23:27:50Z",
 "file": "efc0d56f6ee5",
@@ -13551,9 +13599,14 @@ false
 "status": 200
 },
 "https://www.isicem.org/legal/general-terms-and-conditions": {
-"at": "2026-12-29T20:00:17Z",
+"at": "2026-12-29T23:34:27Z",
 "file": "75f0b494b727",
 "final": "https://www.isicem.org/legal/general-terms-and-conditions",
+"plain": [
+200,
+27278,
+false
+],
 "status": 200
 },
 "https://www.isicem.org/legal/privacy-policy": {
