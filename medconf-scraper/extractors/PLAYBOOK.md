@@ -175,6 +175,9 @@ and are left out of the remediator. Rules and lessons from the pilot:
   only in the site's menu (CAI), a course full on its booking page (UKKA), a town on another page (EPNS), UK events on a calendar
   thought to hold only foreign ones (EFIC), an abstract table read across its rows (ACNS), a poster call on a course (UKKA).
 - **First scrape:** the line in `new_sources.txt` reaching main runs `scrape-new-sources.yml` once; then compare the stored rows again.
+- **Joint events:** the body that sells the tickets is the source. NACCS shows older fees for its joint seminar than the Association of
+  Anaesthetists, which books it. A joint event already read from a partner's site is left out by name (187 `PARTNER_LISTS`).
+- **A human check** on the site (NACCS) means the source is not built. A ticket page behind one (PMHA) is linked, not read.
 - `points()` stores CPD/CME only when already given (not "applied for") and whole; `fully_booked()` needs a line about the whole event.
 - `COURSE_ABSTRACTS = True` lets the nightly abstract reader read a society's courses too; `abstract_page()` hands it one page's dates
   in a form it reads.
