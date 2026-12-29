@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 11.9,
+  "seconds": 12.4,
   "refused": null,
   "events": [
    {
@@ -87,6 +87,18 @@
       "USD",
       225.0,
       "Virtual Pass Only · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Virtual Pass Only - Young Investigator · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      0.0,
+      "Virtual Pass Only - Young Investigator · Regular",
       null
      ]
     ],
@@ -235,7 +247,7 @@
       "https://www.forum.actrims.org/submit",
       "https://www.forum.actrims.org/register"
      ],
-     "seconds": 4.5
+     "seconds": 4.9
     }
    }
   ],
@@ -257,7 +269,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 21.3,
+  "seconds": 20.5,
   "refused": null,
   "events": [
    {
@@ -294,7 +306,7 @@
       "https://www.grappanetwork.org/pilot-research-grant-submission/",
       "https://www.medicines.org.uk/emc/company/69"
      ],
-     "seconds": 12.2
+     "seconds": 14.8
     }
    },
    {

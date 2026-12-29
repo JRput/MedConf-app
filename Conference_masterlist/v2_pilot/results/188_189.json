@@ -9,13 +9,14 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 21.5,
+  "seconds": 24.9,
   "refused": null,
   "events": [
    {
     "conference_name": "17th Congress of the European Skull Base Society (ESBS 2027)",
     "start_date": "2027-05-05",
     "end_date": "2027-05-08",
+    "venue_name": "Park Plaza London Westminster Bridge",
     "city": "London",
     "region": "London",
     "country": "United Kingdom",
@@ -25,9 +26,58 @@
     "organiser_name": "European Skull Base Society",
     "source_url": "https://www.esbs2027.eu/home",
     "booking_url": "https://www.esbs2027.eu/home",
-    "organiser_url": "https://www.esbs2027.eu/home",
+    "organiser_url": "https://www.esbs2027.eu/registration",
     "is_sold_out": false,
-    "tiers": [],
+    "tiers": [
+     [
+      "EUR",
+      850.0,
+      "Full congress · ESBS members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Full congress · ESBS members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      950.0,
+      "Full congress · Non-members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Full congress · Non-members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Full congress · Resident, fellow, allied healthcare professional · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Full congress · Resident, fellow, allied healthcare professional · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "Full congress · Invited faculty",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Full congress · Industry staff",
+      null
+     ]
+    ],
     "abstract": {
      "what": "same",
      "new": {
@@ -44,9 +94,10 @@
      "pages": [
       "https://www.esbs2027.eu/home",
       "https://www.esbs2027.eu/abstract-handling/login?next=https%3A%2F%2Fwww.esbs2027.eu%2Fabstract-handling%2Fcontributions",
-      "https://www.esbs2027.eu/new-page-8"
+      "https://www.esbs2027.eu/new-page-8",
+      "https://www.esbs2027.eu/registration"
      ],
-     "seconds": 19.4
+     "seconds": 21.8
     }
    },
    {
@@ -66,7 +117,33 @@
     "tiers": []
    }
   ],
-  "removed_or_refused": [],
+  "removed_or_refused": [
+   {
+    "field": "venue_address",
+    "table_name": "conferences"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   }
+  ],
   "self_check": []
  },
  "189": {
@@ -79,7 +156,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 1.3,
+  "seconds": 2.1,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
