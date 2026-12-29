@@ -549,12 +549,12 @@ class BSPExtractor(SocietyReader):
 
 class ICOExtractor(SocietyReader):
     """The college's list of eye meetings, with a short page for each. Meetings overseas and the surgeons' own week (RCSI is a
-    source) are left out; a notice put up twice counts once."""
+    source) are left out, and so is the Cornea & Cataract Day (read from UKISCRS); a notice put up twice counts once."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ICO", "Ophthalmology", "Irish College of Ophthalmologists", "EUR"
     ROOT = "https://www.eyedoctors.ie"
     LISTING_URL = ROOT + "/news-events/"
     ABOUT_ON_PAGE = False
-    KNOWN_EVENTS = re.compile(r"(?i)\bARVO\b|\bSOE\b|charter (?:meeting|day)")
+    KNOWN_EVENTS = re.compile(r"(?i)\bARVO\b|\bSOE\b|charter (?:meeting|day)|cornea (?:&|and) cataract day")
     NAMES = {"UKPGS": "UK Paediatric Glaucoma Society Annual Meeting"}
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

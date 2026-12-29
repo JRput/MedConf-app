@@ -32,6 +32,8 @@ from .main_list_1 import BAOSExtractor, BASHExtractor, BritSpineExtractor, BSGAR
 from .main_list_2 import AAAAIExtractor, AAHPMExtractor, ACPExtractor, ASCPTExtractor, IPNAExtractor, SSHExtractor
 from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOExtractor, BCCAExtractor, BMUSExtractor, BSHHeartFailureExtractor, BSPExtractor,
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
+from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
+                          IADExtractor, IDAExtractor, ILAEBritishExtractor, OOCExtractor, UKISCRSExtractor)
 from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
                                 ISSHPExtractor, UENPSExtractor, UGSAExtractor)
 from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
@@ -431,6 +433,19 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     234: ICOExtractor,                    # 234: Irish College of Ophthalmologists (eyedoctors.ie)
     235: PCDSExtractor,                   # 235: Primary Care Dermatology Society (pcds.org.uk)
     236: UKSMOExtractor,                  # 236: UK Society for Medical Oncology (theacp.org.uk)
+    237: ACAMHExtractor,                  # 237: Association for Child and Adolescent Mental Health (acamh.org)
+    238: BAPSExtractor,                   # 238: British Association of Paediatric Surgeons (baps.org.uk)
+    239: BGCSExtractor,                   # 239: British Gynaecological Cancer Society (bgcs.org.uk)
+    240: BOMSSExtractor,                  # 240: British Obesity and Metabolic Specialist Society (bomss.org)
+    241: BSACIExtractor,                  # 241: British Society for Allergy and Clinical Immunology (bsaci.org)
+    242: BSCIExtractor,                   # 242: British Society of Cardiovascular Imaging (bsci.org.uk)
+    243: CGDentExtractor,                 # 243: College of General Dentistry (cgdent.uk)
+    244: CPsychIExtractor,                # 244: College of Psychiatrists of Ireland (irishpsychiatry.ie)
+    245: ILAEBritishExtractor,            # 245: ILAE British Branch (ilaebritish.org.uk)
+    246: IADExtractor,                    # 246: Irish Association of Dermatologists (irishdermatologists.ie)
+    247: IDAExtractor,                    # 247: Irish Dental Association (dentist.ie)
+    248: OOCExtractor,                    # 248: Oxford Ophthalmological Congress (ooc.uk.com)
+    249: UKISCRSExtractor,                # 249: UK and Ireland Society of Cataract and Refractive Surgeons (ukiscrs.org.uk)
 }
 
 
