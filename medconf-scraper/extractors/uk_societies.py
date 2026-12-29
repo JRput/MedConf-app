@@ -195,3 +195,34 @@ class PROSExtractor(SocietyReader):
                 tiers += [tier([who, "Early bird" if early else "Late and onsite"], price, "GBP", early, last.isoformat() if last else None)
                           for who, price in rows]
         return whole(tiers, fees_url)
+
+
+class PEdSIGExtractor(SocietyReader):
+    """A short list of meetings. The event page says when, and what a ticket costs and who may have it, but not where."""
+    SOCIETY, SPECIALTY, ORGANISER = "PEdSIG", "Medical Education", "Paediatric Educators Special Interest Group"
+    LISTING_URL = "https://www.pedsig.co.uk/pages/32-events"
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        if "Upcoming Events" not in plain(html):
+            return None
+        out = []
+        for path, title, when in re.findall(r'(?is)<h2 class="title"><a href="(/events/[^"]+)">(.*?)</a></h2>.*?mdi-calendar">(.*?)</div>', html):
+            start, end = days(re.sub(r"\d\d?:\d\d[ap]m(?: to \d\d?:\d\d[ap]m)?", "", plain(when)))
+            if start:
+                out.append({"title": plain(title), "booking_url": urljoin(self.LISTING_URL, path), "start_date": start, "end_date": end})
+        return out
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        out["organiser_name"] = self.ORGANISER
+        table = re.search(r'(?is)<table class="tickets">(.*?)</table>', html)
+        tiers = []
+        for row in re.findall(r"(?is)<tr\b.*?</tr>", table[1]) if table else []:
+            cells = [plain(c) for c in re.findall(r"(?is)<td\b[^>]*>(.*?)</td>", row)]
+            if len(cells) < 3:
+                continue                                                       # the headings
+            cost = 0.0 if cells[1].lower() == "free" else next((float(m.replace(",", "")) for m in re.findall(r"^\u00a3([\d,.]+)$", cells[1])), None)
+            if cost is None:
+                return None
+            tiers.append(tier(["Members only" if "Members only" in cells[2] and cells[0] == "Ticket" else
+                               cells[0] + (" (members only)" if "Members only" in cells[2] else "")], cost, "GBP"))
+        return whole(tiers) if tiers else None
