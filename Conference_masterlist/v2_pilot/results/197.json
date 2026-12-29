@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 50.4,
+  "seconds": 53.7,
   "refused": null,
   "events": [
    {
@@ -41,7 +41,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2702NUT&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 7.2
+     "seconds": 6.8
     }
    },
    {
@@ -78,7 +78,7 @@
       "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/",
       "https://anzsped.org/"
      ],
-     "seconds": 12.6
+     "seconds": 12.4
     }
    },
    {
@@ -110,7 +110,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=2705BONE&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 6.1
+     "seconds": 6.0
     }
    },
    {
@@ -174,7 +174,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=HI2707&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 6.0
+     "seconds": 5.6
     }
    },
    {
@@ -209,13 +209,14 @@
       "https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html",
       "https://2027.ispad.org/"
      ],
-     "seconds": 14.4
+     "seconds": 14.0
     }
    },
    {
     "conference_name": "2027 ANZSPED Annual Scientific Meeting",
     "start_date": "2027-11-14",
     "end_date": "2027-11-17",
+    "venue_name": "Saltwater Busselton",
     "city": "Busselton",
     "country": "Australia",
     "event_format": "in_person",
@@ -246,7 +247,7 @@
       "https://anzsped.org/",
       "https://willorganise.eventsair.com/2027-anzsped-conference/registeryourinterest/Site/Register"
      ],
-     "seconds": 15.5
+     "seconds": 15.3
     }
    },
    {
@@ -280,7 +281,7 @@
      "pages": [
       "https://anzsped.org/Web/Whats_On/Event_display.aspx?EventKey=ASM28&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
      ],
-     "seconds": 5.5
+     "seconds": 5.3
     }
    }
   ],
