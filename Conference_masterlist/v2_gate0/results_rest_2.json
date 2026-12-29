@@ -1,0 +1,10966 @@
+[
+{
+"id": "MC2-0010",
+"pages": {
+"listing": {
+"url": "https://www.baap.org.uk/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.baap.org.uk/",
+"len": 1705,
+"text": 54,
+"title": "Bot Verification",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Bot Verification",
+"text": 54,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0022",
+"pages": {
+"listing": {
+"url": "https://www.bsecho.org/iCore/Events/Events_List.aspx",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bsecho.org/iCore/Events/Events_List.aspx",
+"len": 88910,
+"text": 3798,
+"title": "Event list",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 27,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://bsecho.org/iCore/Events/Event_display.aspx?EventKey=CXG010",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bsecho.org/iCore/Events/Event_display.aspx?EventKey=CXG010",
+"len": 83705,
+"text": 1673,
+"title": "The BSE accreditation clinic",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.bsecho.org/Public/ContentAreas/Terms-conditions.aspx",
+"label": "Terms and conditions",
+"read": true,
+"len": 10760,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0037",
+"pages": {
+"listing": {
+"url": "https://www.gbihpba.org.uk/conferences/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.gbihpba.org.uk/conferences/",
+"len": 51111,
+"text": 2206,
+"title": "Meetings | GBIHPBA",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"£35."
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.augis.org/Events/Event-Booking/EventId/68"
+],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://www.gbihpba.org.uk/terms-and-conditions/",
+"label": "Terms and Conditions",
+"read": true,
+"len": 747,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0051",
+"pages": {
+"listing": {
+"url": "https://www.apem.org.uk/training",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.apem.org.uk/training",
+"len": 724175,
+"text": 982,
+"title": "Training | APEM",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0057",
+"pages": {
+"listing": {
+"url": "https://bprs.co.uk/events/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bprs.co.uk/events/",
+"len": 12039,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://bprs.co.uk/event/national-prm-training-day-2/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bprs.co.uk/event/national-prm-training-day-2/",
+"len": 12099,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0070",
+"pages": {
+"listing": {
+"url": "https://britspag.org/events/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://britspag.org/events/",
+"len": 12067,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://britspag.org/britspag-annual-update-conference-2027-abstract-submission-is-open/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://britspag.org/britspag-annual-update-conference-2027-abstract-submission-is-open/",
+"len": 12065,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0080",
+"pages": {
+"listing": {
+"url": "https://www.bsti.org.uk/meetings/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bsti.org.uk/meetings/",
+"len": 15923,
+"text": 740,
+"title": "Meetings | The British Society of Thoracic Imaging",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0092",
+"pages": {
+"listing": {
+"url": "https://fflm.ac.uk/product-category/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://fflm.ac.uk/product-category/events/",
+"len": 98914,
+"text": 8653,
+"title": "Events - FFLM",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"£ 0.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 3,
+"2027": 12,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://fflm.ac.uk/membership/subscription-fees/",
+"https://fflm.ac.uk/cpd-accreditation/cpd-fees/",
+"https://fflm.ac.uk/exams/fees-diary/"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://fflm.ac.uk/annual-conference-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://fflm.ac.uk/annual-conference-2027/",
+"len": 97326,
+"text": 8806,
+"title": "Annual Conference - Friday 07 and Saturday 08 May 2027 - FFLM",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"£ 0.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 14,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://fflm.ac.uk/membership/subscription-fees/",
+"https://fflm.ac.uk/cpd-accreditation/cpd-fees/",
+"https://fflm.ac.uk/exams/fees-diary/"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+"len": 195101,
+"text": 14128,
+"title": "FFLM 20th Annual Conference 2027 - FFLM",
+"challenge": false,
+"shell": false,
+"money": 37,
+"money_ex": [
+"£ 0.00",
+"2027 £",
+"270.00 £",
+"330.00 £",
+"61.00 £",
+"468.00 £",
+"589.00 £",
+"121.00 £"
+],
+"tables": 2,
+"money_tables": 2,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 5,
+"2027": 22,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://fflm.ac.uk/membership/subscription-fees/",
+"https://fflm.ac.uk/cpd-accreditation/cpd-fees/",
+"https://fflm.ac.uk/exams/fees-diary/"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://fflm.ac.uk",
+"label": "The Faculty of Forensic & Legal Medicine of the Royal College of Physicians Rais",
+"read": true,
+"len": 10011,
+"hits": []
+},
+{
+"url": "https://fflm.ac.uk/about/board-and-committees/board/european-council-of-legal-medicine-eclm/",
+"label": "European Council of Legal Medicine (ECLM)",
+"read": true,
+"len": 8236,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0104",
+"pages": {
+"listing": {
+"url": "https://www.bcs.org/events-calendar/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bcs.org/events-calendar/",
+"len": 104531,
+"text": 6670,
+"title": "BCS events calendar | BCS",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"£5"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis",
+"eventbrite",
+"umbraco"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.bcs.org/membership-and-registrations/bcs-register-of-technology-professionals/"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.bcs.org/events-calendar/2027/january/electronic-health-and-care-records-specialist-group-bi-monthly-webinar/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bcs.org/events-calendar/2027/january/electronic-health-and-care-records-specialist-group-bi-monthly-webinar/",
+"len": 91584,
+"text": 9510,
+"title": "Electronic Health and Care Records specialist group bi-monthly webinar | BCS",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis",
+"eventbrite",
+"umbraco"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 4,
+"2027": 4,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.bcs.org/membership-and-registrations/bcs-register-of-technology-professionals/",
+"https://EHCRbi-monthly.eventbrite.co.uk"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.bcs.org/legal-and-privacy-notices/",
+"label": "Legal and privacy notices",
+"read": true,
+"len": 4947,
+"hits": [
+"In focus Artificial Intelligence Security / data / privacy Government policy The BCS Insight Exchange Open Search Search BCS Search Submit Search Membership & registrations IT careers Qualific",
+"In focus Artificial Intelligence Security / data / privacy Government policy The BCS Insight Exchange Login to MyBCS Legal and privacy notices Follow the links for more information on the Term"
+]
+},
+{
+"url": "https://www.bcs.org/legal-and-privacy-notices/intellectual-property-notice/",
+"label": "Copyright notice",
+"read": true,
+"len": 5713,
+"hits": [
+"In focus Artificial Intelligence Security / data / privacy Government policy The BCS Insight Exchange Open Search Search BCS Search Submit Search Membership & registrations IT careers Qualific",
+"In focus Artificial Intelligence Security / data / privacy Government policy The BCS Insight Exchange Login to MyBCS Home / Legal and privacy notices / Intellectual property notice Intellectua"
+]
+}
+]
+},
+{
+"id": "MC2-0120",
+"pages": {
+"listing": {
+"url": "https://www.medicalwomensfederation.org.uk/news-events/conference",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.medicalwomensfederation.org.uk/news-events/conference",
+"len": 12083,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0209",
+"pages": {
+"listing": {
+"url": "http://www.a-c-d-c.org/forthcoming-acdc-meetings/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://www.a-c-d-c.org/forthcoming-acdc-meetings/",
+"len": 0,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 401,
+"title": "Security Verification",
+"text": 123,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0215",
+"pages": {
+"listing": {
+"url": "https://biposa.org/",
+"robots": {
+"status": "RemoteProtocolError",
+"allowed": null,
+"ai_block": []
+},
+"fetch": "RemoteProtocolError",
+"browser": {
+"error": "Error"
+}
+},
+"sample": {
+"url": "https://biposa.org/liverpool-2026/",
+"robots": {
+"status": "RemoteProtocolError",
+"allowed": null,
+"ai_block": []
+},
+"fetch": "RemoteProtocolError",
+"browser": {
+"error": "Error"
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0222",
+"pages": {
+"listing": {
+"url": "https://bagis.co.uk/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bagis.co.uk/",
+"len": 12019,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0232",
+"pages": {
+"listing": {
+"url": "https://bscmr.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bscmr.org/events/",
+"len": 235960,
+"text": 2058,
+"title": "Events - British Society of Cardiovascular Magnetic Resonance",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 16,
+"2027": 4,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": 2
+},
+"sample": {
+"url": "https://bscmr.org/webinars/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bscmr.org/webinars/",
+"len": 236095,
+"text": 1802,
+"title": "BSCMR Webinars - British Society of Cardiovascular Magnetic Resonance",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 0,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0242",
+"pages": {
+"listing": {
+"url": "https://www.ukinets.org/uki-nets-2025-annual-conference-general-information/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ukinets.org/uki-nets-2025-annual-conference-general-information/",
+"len": 55285,
+"text": 3701,
+"title": "UKI NETS 2026 Annual Conference – UKI NETS",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ukinets.org/membership/fees-and-application/",
+"https://www.ukinets.org/uki-nets-2025-annual-conference-registration/",
+"https://www.ukinets.org/2026/10/the-ukinets-24th-annual-conference-is-open-for-registration/"
+],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://www.ukinets.org/membership/terms-and-conditions/",
+"label": "Terms and Conditions",
+"read": true,
+"len": 10036,
+"hits": []
+},
+{
+"url": "https://www.ukinets.org/disclaimer-copyright/",
+"label": "Disclaimer & Copyright",
+"read": true,
+"len": 5261,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0252",
+"pages": {
+"listing": {
+"url": "https://www.bcig.org.uk/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bcig.org.uk/events",
+"len": 91739,
+"text": 2887,
+"title": "British Cochlear Implant Group",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"lightmedia"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "British Cochlear Implant Group",
+"text": 2887,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.bcig.org.uk/news/277/bcig_2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bcig.org.uk/news/277/bcig_2027",
+"len": 66746,
+"text": 2629,
+"title": "BCIG 2027 | British Cochlear Implant Group",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"lightmedia"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.bcig.org.uk/patients/glossary/",
+"label": "Clinical Terms Glossary",
+"read": true,
+"len": 12410,
+"hits": []
+},
+{
+"url": "https://www.bcig.org.uk/terms_conditions.aspx",
+"label": "Terms & Conditions",
+"read": true,
+"len": 8884,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0258",
+"pages": {
+"listing": {
+"url": "https://www.bncs.org.uk/new-events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bncs.org.uk/new-events",
+"len": 93414,
+"text": 3406,
+"title": "Events — British Nuclear Cardiology Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.millbrook-events.co.uk/event/BNCS2026/summary",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.millbrook-events.co.uk/event/BNCS2026/summary",
+"len": 635098,
+"text": 3573,
+"title": "Summary - BNCS Annual Conference",
+"challenge": false,
+"shell": false,
+"money": 3,
+"money_ex": [
+"£50",
+"£25"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"cvent",
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 4,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ipem.ac.uk/what-s-on/ipem-events-and-training/emerging-technologies-in-nuclear-medicine/"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0264",
+"pages": {
+"listing": {
+"url": "https://www.bpos.org/events/past-conferences/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bpos.org/events/past-conferences/",
+"len": 100599,
+"text": 1472,
+"title": "Past Conferences – British Psychosocial Oncology Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://www.bpos.org/2025/10/17/2026-conference/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bpos.org/2025/10/17/2026-conference/",
+"len": 102238,
+"text": 1732,
+"title": "2026 Conference – British Psychosocial Oncology Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 5,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.bpos.org/about/bpos-disclaimer/",
+"label": "BPOS Disclaimer",
+"read": true,
+"len": 2771,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0270",
+"pages": {
+"listing": {
+"url": "https://www.bsmd.org.uk/events-courses",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bsmd.org.uk/events-courses",
+"len": 734739,
+"text": 3087,
+"title": "Events & Courses | BSMD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"imis",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0276",
+"pages": {
+"listing": {
+"url": "https://bshni.org.uk/meetings/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://bshni.org.uk/meetings/",
+"len": 11996,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006c8qkWYAQ",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006c8qkWYAQ",
+"len": 628681,
+"text": 56,
+"title": "BIRportal",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Community Event",
+"text": 624,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0283",
+"pages": {
+"listing": {
+"url": "https://www.cxsymposium.com/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.cxsymposium.com/",
+"len": 1616403,
+"text": 5374,
+"title": "CX Symposium | 6 - 8 April 2027 | Vascular Community Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events",
+"squarespace",
+"drupal",
+"imis",
+"elementor",
+"joomla",
+"umbraco",
+"typo3"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 31,
+"2027": 11,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.cxsymposium.com/register/",
+"https://www.cxsymposium.com/2026-register/",
+"https://portal.cxsymposium.com/events/cx2027/register"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"fees": {
+"url": "https://www.cxsymposium.com/register/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.cxsymposium.com/register/",
+"len": 1603750,
+"text": 6757,
+"title": "Register for CX Symposium | 6 - 8 April 2027",
+"challenge": false,
+"shell": false,
+"money": 29,
+"money_ex": [
+"£895.00",
+"£995.00",
+"£1,095.00",
+"£450.00",
+"£500.00",
+"£550.00",
+"£415.00",
+"£470.00"
+],
+"tables": 2,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events",
+"squarespace",
+"drupal",
+"imis",
+"elementor",
+"joomla",
+"umbraco",
+"typo3"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 22,
+"2027": 12,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.cxsymposium.com/register/",
+"https://www.cxsymposium.com/2026-register/",
+"https://portal.cxsymposium.com/events/cx2027/register"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://www.cxsymposium.com/abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.cxsymposium.com/abstracts/",
+"len": 1564527,
+"text": 4515,
+"title": "Abstracts - CX Symposium",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events",
+"squarespace",
+"drupal",
+"imis",
+"elementor",
+"joomla",
+"umbraco",
+"typo3"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 26,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.cxsymposium.com/register/",
+"https://www.cxsymposium.com/2026-register/",
+"https://www.cxsymposium.com/cx2026-workshops-are-open/"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.cxsymposium.com/terms-and-conditions/",
+"label": "Terms and Conditions",
+"read": true,
+"len": 9097,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0289",
+"pages": {
+"listing": {
+"url": "https://idsociety.ie/meetings/2026-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://idsociety.ie/meetings/2026-meeting",
+"len": 50160,
+"text": 12546,
+"title": "2026 Meeting - Program IDSI",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"$64"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 5,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://idsociety.ie/meetings/2026-meeting/registrations/create",
+"https://idsociety.ie/meetings/2024-meeting/registrations/create",
+"https://idsociety.ie/meetings/idsi-webinars-2021/registrations/create",
+"https://idsociety.ie/meetings/idsi-webinar-2020/registrations/create"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "2026 Meeting - Program IDSI",
+"text": 12546,
+"challenge": false,
+"money": 1,
+"money_ex": [
+"$64"
+],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 5,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0295",
+"pages": {
+"listing": {
+"url": "https://mededleaders.co.uk/events-and-training/",
+"robots": {
+"status": "ReadTimeout",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://mededleaders.co.uk/events-and-training/",
+"len": 244744,
+"text": 2260,
+"title": "Events & training | Med Ed Leaders",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [
+"https://mededleaders.co.uk/membership/join-today/"
+],
+"pdf_fee": [],
+"tribe_api": 2
+},
+"sample": {
+"url": "https://mededleaders.co.uk/event/foundation-programme-sharing-event-wednesday-17-march-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://mededleaders.co.uk/event/foundation-programme-sharing-event-wednesday-17-march-2027/",
+"len": 209837,
+"text": 2275,
+"title": "Foundation Programme Sharing Event Wednesday 17 March 2027 | Med Ed Leaders",
+"challenge": false,
+"shell": false,
+"money": 3,
+"money_ex": [
+"£120.00",
+"£170.00",
+"£100.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 1,
+"platform": [
+"wordpress",
+"tribe_events"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 7,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [
+"https://medicaleducationleadersuk.beaconforms.com/form/aa564eb8"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://mededleaders.co.uk/membership/terms-of-use/",
+"label": "Site terms & conditions",
+"read": true,
+"len": 1167,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0302",
+"pages": {
+"listing": {
+"url": "https://www.reasonmeeting.co.uk/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.reasonmeeting.co.uk/",
+"len": 128064,
+"text": 2871,
+"title": "Reason Meeting | Annual Neonatal Conference",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.reasonmeeting.co.uk/registration/",
+"https://cfsevents.eventsair.com/740---reason-neonatal-meeting-2027/register/Site/Register"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"fees": {
+"url": "https://cfsevents.eventsair.com/740---reason-neonatal-meeting-2027/register/Site/Register",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://cfsevents.eventsair.com/740---reason-neonatal-meeting-2027/register/Site/Register",
+"len": 461080,
+"text": 17711,
+"title": "REaSoN Registration Site 2027 - Including grant (APPROVED)",
+"challenge": false,
+"shell": false,
+"money": 32,
+"money_ex": [
+"GBP 425.00",
+"GBP 280.00",
+"GBP 195.00",
+"GBP 495.00",
+"GBP 370.00",
+"GBP 235.00",
+"GBP 300.00",
+"GBP 185.00"
+],
+"tables": 3,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 19,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://cfsevents.eventsair.com/740---reason-neonatal-meeting-2027/grantapplication"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0308",
+"pages": {
+"listing": {
+"url": "https://www.sobauk.co.uk/conferences-1",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.sobauk.co.uk/conferences-1",
+"len": 832915,
+"text": 1082,
+"title": "Events | SOBA UK",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.sobauk.co.uk/winter-scientific-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.sobauk.co.uk/winter-scientific-meeting",
+"len": 887908,
+"text": 1736,
+"title": "Winter Scientific Meeting | SOBA UK",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0314",
+"pages": {
+"listing": {
+"url": "https://uk-as.org/index.php/meetings/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://uk-as.org/index.php/meetings/",
+"len": 12075,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0320",
+"pages": {
+"listing": {
+"url": "https://hivcns.co.uk/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://hivcns.co.uk/",
+"len": 56155,
+"text": 2439,
+"title": "UK HIV and CNS Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventbrite"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.eventbrite.co.uk/e/2027-hiv-the-cns-day-tickets-2004705368723"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://hivcns.co.uk/registrations",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://hivcns.co.uk/registrations",
+"len": 27039,
+"text": 566,
+"title": "Registration | UK HIV and CNS Meeting",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventbrite"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.eventbrite.co.uk/e/2027-hiv-the-cns-day-tickets-2004705368723"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Registration | UK HIV and CNS Meeting",
+"text": 566,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0326",
+"pages": {
+"listing": {
+"url": "https://gwssa.co.uk/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://gwssa.co.uk/",
+"len": 257855,
+"text": 1952,
+"title": "GWSSA – Glasgow and West of Scotland Society of Anaesthetists",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 15,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://gwssa.co.uk/spring-meeting-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://gwssa.co.uk/spring-meeting-2027/",
+"len": 261791,
+"text": 1953,
+"title": "Spring Meeting 2027 – GWSSA",
+"challenge": false,
+"shell": false,
+"money": 4,
+"money_ex": [
+"£140",
+"£50.",
+"£20."
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 15,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0332",
+"pages": {
+"listing": {
+"url": "https://www.ntam.org.uk/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ntam.org.uk/",
+"len": 32136,
+"text": 7751,
+"title": "The North Thames Anaesthetic Meeting",
+"challenge": false,
+"shell": false,
+"money": 12,
+"money_ex": [
+"£500",
+"£100",
+"£150",
+"£1400",
+"£1555",
+"£1705",
+"£1980",
+"£2890"
+],
+"tables": 1,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://www.ntam.org.uk/book/book.asp",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ntam.org.uk/index.asp",
+"len": 32136,
+"text": 7751,
+"title": "The North Thames Anaesthetic Meeting",
+"challenge": false,
+"shell": false,
+"money": 12,
+"money_ex": [
+"£500",
+"£100",
+"£150",
+"£1400",
+"£1555",
+"£1705",
+"£1980",
+"£2890"
+],
+"tables": 1,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.ntam.org.uk/legal.asp",
+"label": "Legal",
+"read": true,
+"len": 10058,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0338",
+"pages": {
+"listing": {
+"url": "https://www.sdsevents.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://sdsevents.org/",
+"len": 110080,
+"text": 827,
+"title": "Scottish Dermatological Society Events",
+"challenge": false,
+"shell": false,
+"money": 3,
+"money_ex": [
+"£10.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://sdsevents.org/scottish-skin-cancer-meeting"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://sdsevents.org/scottish-skin-cancer-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://sdsevents.org/scottish-skin-cancer-meeting",
+"len": 101129,
+"text": 2178,
+"title": "Scottish Skin Cancer Annual Meeting — Scottish Dermatological Society Events",
+"challenge": false,
+"shell": false,
+"money": 8,
+"money_ex": [
+"£0.00",
+"£50.00",
+"£30.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 10,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://sdsevents.org/store/2022-sds-dundee-registration-gyxey-55j7a",
+"https://sdsevents.org/store/2022-sds-dundee-registration-gyxey-55j7a-ktnxf"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0344",
+"pages": {
+"listing": {
+"url": "https://www.ssa.scot/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ssa.scot/events",
+"len": 726100,
+"text": 1012,
+"title": "Events | Scottish Society Of",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 4,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.ssa.scot/ssa-spring-meeting-programme",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ssa.scot/ssa-spring-meeting-programme",
+"len": 715964,
+"text": 445,
+"title": "SSA Spring Meeting Programme | Scottish Society Of",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "SSA Spring Meeting Programme | Scottish Society Of",
+"text": 466,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0350",
+"pages": {
+"listing": {
+"url": "https://setsa-online.org.uk/next-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://setsa-online.org.uk/next-meeting",
+"len": 57354,
+"text": 458,
+"title": "Next Meeting – SETSA",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 1,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": 0,
+"browser": {
+"status": 200,
+"title": "Next Meeting – SETSA",
+"text": 458,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0356",
+"pages": {
+"listing": {
+"url": "https://www.welshorthopaedics.org.uk/annual-meeting-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.welshorthopaedics.org.uk/annual-meeting-2027/",
+"len": 213828,
+"text": 944,
+"title": "Annual Meeting 2027 - Welsh Orthopaedic Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0362",
+"pages": {
+"listing": {
+"url": "https://www.csos.org.uk/csos-2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.csos.org.uk/csos-2027",
+"len": 97612,
+"text": 2435,
+"title": "CSOS 2027 — CSOS | CSOS | Combined Services Orthopaedic Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 14,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.csos.org.uk/shop/csos-conference-dinner-guest-ticket-3wejk",
+"https://www.csos.org.uk/shop/csos-conference-dinner-guest-ticket-3wejk-bh7pk",
+"https://www.csos.org.uk/shop/csos-conference-dinner-cd6ek-2ye6h",
+"https://www.csos.org.uk/shop/csos-conference-dinner-cd6ek-2ye6h-cnmym",
+"https://www.csos.org.uk/shop/csos-conference-dinner-cd6ek-2ye6h-cnmym-cp958"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0368",
+"pages": {
+"listing": {
+"url": "https://www.stchristophers.org.uk/education/all-education-events",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://www.stchristophers.org.uk/education/all-education-events",
+"len": 199,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Find a course - St Christopher's Hospice",
+"text": 14639,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 34,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.stchristophers.org.uk/course/frailty-conference",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://www.stchristophers.org.uk/course/frailty-conference",
+"len": 194,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 208,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0374",
+"pages": {
+"listing": {
+"url": "https://www.periopx.com/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.periopx.com/",
+"len": 81814,
+"text": 5668,
+"title": "PeriOpX 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis",
+"eventbrite"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 19,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.periopx.com/${CONFIG.EVENTBRITE_URL}"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0380",
+"pages": {
+"listing": {
+"url": "https://ukiphs.org/",
+"robots": {
+"status": "html",
+"allowed": true,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://ukiphs.org/",
+"len": 1863,
+"text": 24,
+"title": "Checking your browser...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 200,
+"title": "UK & Ireland Public Health Science – A national conference dedicated to new research and cross-secto",
+"text": 3145,
+"challenge": false,
+"money": 4,
+"money_ex": [
+"£199",
+"£129",
+"£99",
+"£15"
+],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 4,
+"2028": 2
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0391",
+"pages": {
+"listing": {
+"url": "https://eabip.org/workshops/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://eabip.org/workshops/",
+"len": 12187,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0403",
+"pages": {
+"listing": {
+"url": "https://www.edf-meeting.com/en/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.edf-meeting.com/en/",
+"len": 40348,
+"text": 3468,
+"title": "Home | EDF Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.edf-meeting.com/en/registration"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Home | EDF Meeting",
+"text": 3468,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 2,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://www.edf-meeting.com/en/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.edf-meeting.com/en/registration",
+"len": 42477,
+"text": 3548,
+"title": "Registration | EDF Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.edf-meeting.com/en/registration",
+"https://formoffice.com/en/Public/Index/6429"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Registration | EDF Meeting",
+"text": 3548,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": [
+{
+"url": "https://www.edf-meeting.com/en/terms-and-conditions-for-participation?hideCookieBanner=true",
+"label": "Terms and conditions for participation",
+"read": true,
+"len": 4137,
+"hits": []
+},
+{
+"url": "https://www.edf-meeting.com/en/terms-and-conditions-for-participation",
+"label": "Terms and conditions for participation",
+"read": true,
+"len": 4137,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0412",
+"pages": {
+"listing": {
+"url": "https://www.essr.org/congress/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 429,
+"final": "https://www.essr.org/congress/",
+"len": 568,
+"text": 53,
+"title": "429 Too Many Requests",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 200,
+"title": "Congress - European Society of Musculoskeletal Radiology",
+"text": 13558,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 7,
+"2028": 2
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://www.bergen2027.essr.org/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bergen2027.essr.org/registration",
+"len": 237233,
+"text": 6118,
+"title": "Registration — ESSR 2027 Bergen, NO",
+"challenge": false,
+"shell": false,
+"money": 32,
+"money_ex": [
+"EUR 140,",
+"EUR 100,",
+"EUR 50,",
+"EUR 85,",
+"EUR 150,",
+"EUR 110,",
+"EUR 60,",
+"EUR 95,"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 19,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.bergen2027.essr.org/registration"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://www.bergen2027.essr.org/abstracts",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.bergen2027.essr.org/abstracts",
+"len": 234419,
+"text": 3411,
+"title": "Abstracts — ESSR 2027 Bergen, NO",
+"challenge": false,
+"shell": false,
+"money": 4,
+"money_ex": [
+"EUR 2.500",
+"EUR 500"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 11,
+"2028": 1
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.bergen2027.essr.org/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0420",
+"pages": {
+"listing": {
+"url": "https://www.eortc.org/events/",
+"robots": {
+"status": "RemoteProtocolError",
+"allowed": null,
+"ai_block": []
+},
+"fetch": "RemoteProtocolError",
+"browser": {
+"error": "Error"
+}
+},
+"sample": {
+"url": "https://www.eortc.org/event/eortc-summit-on-clinical-cancer-research/",
+"robots": {
+"status": "RemoteProtocolError",
+"allowed": null,
+"ai_block": []
+},
+"fetch": "RemoteProtocolError",
+"browser": {
+"error": "Error"
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0432",
+"pages": {
+"listing": {
+"url": "https://www.biostroke.de/biostroke",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.biostroke.de/biostroke",
+"len": 23099,
+"text": 2033,
+"title": "Biostroke Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 3,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.biostroke.de/registration/0fca77e80eb40618"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://www.biostroke.de/registration/0fca77e80eb40618",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.biostroke.de/registration/0fca77e80eb40618",
+"len": 18635,
+"text": 1596,
+"title": "Registration | Biostroke Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 2,
+"2027": 4,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.biostroke.de/registration/0fca77e80eb40618",
+"https://doo.net/en-us/widget/227700/buchung?booking_widget_config_name=booking-16129-112604&amp;organizerId=16129&amp;locale=en-us"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Registration | Biostroke Meeting",
+"text": 1785,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 2,
+"2027": 4,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://www.biostroke.de/abstracts/fd67abdde5abbf38",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.biostroke.de/abstracts/fd67abdde5abbf38",
+"len": 23785,
+"text": 3265,
+"title": "Abstracts | Biostroke Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 3,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.biostroke.de/registration/0fca77e80eb40618"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0439",
+"pages": {
+"listing": {
+"url": "https://escv.eu/calendar-events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://escv.eu/calendar-events/",
+"len": 124267,
+"text": 2428,
+"title": "UPCOMING EVENTS - European Society for Clinical Virology",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair",
+"kenes"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 12,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://escv.eu/membership-fee/"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://escv.eu/escv-enngs-workshop-sfm-viruses-and-transplants-meeting-paris-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://escv.eu/escv-enngs-workshop-sfm-viruses-and-transplants-meeting-paris-2027/",
+"len": 135576,
+"text": 3614,
+"title": "ESCV ENNGS Workshop & SFM Viruses and Transplants Meeting | Paris 2027 - European Society for Clinic",
+"challenge": false,
+"shell": false,
+"money": 6,
+"money_ex": [
+"€100",
+"€150",
+"€200",
+"€290",
+"€300",
+"€390"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"kenes"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 2,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://escv.eu/membership-fee/"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://escv.eu/terms-of-use/",
+"label": "Terms of Use",
+"read": true,
+"len": 12285,
+"hits": [
+"any applicable laws and/or regulations, or in any way that may cause harm to the website, or to any other person or business entity whatsoever; Engaging in any data mining, data harvesting, data extracting or any other similar activity in relation to the website"
+]
+}
+]
+},
+{
+"id": "MC2-0458",
+"pages": {
+"listing": {
+"url": "https://www.esur.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esur.org/",
+"len": 483648,
+"text": 4460,
+"title": "Home - esur.org",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"squarespace",
+"drupal",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 9,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://www.esur.org/legal-information/",
+"label": "Legal information",
+"read": true,
+"len": 2527,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0465",
+"pages": {
+"listing": {
+"url": "https://www.europeanpancreaticclub.org/mediacentre/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.europeanpancreaticclub.org/mediacentre/events/",
+"len": 39464,
+"text": 3381,
+"title": "Coming Events | European Pancreatic Club",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"US$100"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 7,
+"2027": 21,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.europeanpancreaticclub.org/annual-meeting/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.europeanpancreaticclub.org/annual-meeting/",
+"len": 33114,
+"text": 2337,
+"title": "EPC Annual Meeting | European Pancreatic Club",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 3,
+"2028": 1
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://epc2027.eu/registration/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://epc2027.eu/registration/",
+"len": 12063,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://epc2027.eu/abstract/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://epc2027.eu/abstract/",
+"len": 12049,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0471",
+"pages": {
+"listing": {
+"url": "https://attd.kenes.com/conferences/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://attd.kenes.com/conferences/",
+"len": 238559,
+"text": 2385,
+"title": "Conferences | ATTD Global",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"kenes",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 6,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://us02web.zoom.us/webinar/register/7417979491657/WN_OuNGXZD6TsOeCNFKizei8A"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://attd2027.kenes.com/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://attd2027.kenes.com/",
+"len": 269855,
+"text": 7282,
+"title": "ATTD 2027 – The 20th International Conference on Advanced Technologies & Treatments for Diabetes",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"kenes",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 16,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://us02web.zoom.us/webinar/register/6617979491588/WN_OuNGXZD6TsOeCNFKizei8A",
+"https://attd2027.kenes.com/register/",
+"https://attd2027.kenes.com/group-registration/",
+"https://attd2027.kenes.com/register/?gln_ids=162c44ba36-1lxbybxf9et-f68575ed3e67"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://web.kenes.com/klead/PRIVACY/Terms.html",
+"label": "Terms of Use",
+"read": true,
+"len": 14906,
+"hits": [
+"s or requirements, procedures, policies, or regulations of such servers or networks; (iv) interfere with or violate users’ right to privacy or other rights, or harvest or collect personally identifiable information about users without their express consent, including using any robot, spider, crawler, site search or ret"
+]
+}
+]
+},
+{
+"id": "MC2-0477",
+"pages": {
+"listing": {
+"url": "https://www.entis-org.eu/annual-conference",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.entis-org.eu/annual-conference",
+"len": 110530,
+"text": 4061,
+"title": "Annual ENTIS Meeting 2027 – ENTIS",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0484",
+"pages": {
+"listing": {
+"url": "https://www.eso.net/catalogue/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.eso.net/education-and-training/educational-offer/catalogue/",
+"len": 149486,
+"text": 5769,
+"title": "Catalogue | ESO",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 8,
+"2027": 15,
+"2028": 3
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.eso.net/catalogue/detail/?id=A121938",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.eso.net/education-and-training/educational-offer/catalogue/detail/?id=A121938",
+"len": 160691,
+"text": 15638,
+"title": "Catalog detail | ESO",
+"challenge": false,
+"shell": false,
+"money": 2,
+"money_ex": [
+"EUR 160.",
+"EUR 80"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 29,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.eso.net/legal-terms/",
+"label": "Terms and Conditions",
+"read": true,
+"len": 4518,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0490",
+"pages": {
+"listing": {
+"url": "https://www.ehtg-meeting.org/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ehtg-meeting.org/",
+"len": 26161,
+"text": 1973,
+"title": "11th annual EHTG annual meeting of the European Hereditary Tumour Group (EHTG) 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"cvent"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ehtg-meeting.org/registration.php",
+"https://eur.cvent.me/GVNPQd"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://www.ehtg-meeting.org/registration.php",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ehtg-meeting.org/registration.php",
+"len": 11083,
+"text": 637,
+"title": "11th annual EHTG annual meeting of the European Hereditary Tumour Group (EHTG) 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ehtg-meeting.org/registration.php"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "11th annual EHTG annual meeting of the European Hereditary Tumour Group (EHTG) 2027",
+"text": 911,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://www.ehtg-meeting.org/abstract.php",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ehtg-meeting.org/abstract.php",
+"len": 23735,
+"text": 5795,
+"title": "11th annual EHTG annual meeting of the European Hereditary Tumour Group (EHTG) 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"oxford_abstracts"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ehtg-meeting.org/registration.php"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0498",
+"pages": {
+"listing": {
+"url": "https://www.european-association-for-haematopathology.org/news-events/events",
+"robots": {
+"status": 520,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 520,
+"final": "https://www.european-association-for-haematopathology.org/news-events/events",
+"len": 7546,
+"text": 1102,
+"title": "european-association-for-haematopathology.org | 520: Web server is returning an unknown error",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.european-association-for-haematopathology.org/product/euroclonality-workshop-clonality-assessment-in-pathology-3-5-march-2027-nijmegen-the-netherlands",
+"robots": {
+"status": 520,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 520,
+"final": "https://www.european-association-for-haematopathology.org/product/euroclonality-workshop-clonality-assessment-in-pathology-3-5-march-2027-nijmegen-the-netherlands",
+"len": 7546,
+"text": 1102,
+"title": "european-association-for-haematopathology.org | 520: Web server is returning an unknown error",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0504",
+"pages": {
+"listing": {
+"url": "https://www.eusobi.org/congress/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 429,
+"final": "https://www.eusobi.org/congress/",
+"len": 568,
+"text": 53,
+"title": "429 Too Many Requests",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 200,
+"title": "Congress | EUSOBI",
+"text": 22610,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 22,
+"2027": 5,
+"2028": 3
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.eusobi.org/eyc-in-paris/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.eusobi.org/eyc-in-paris/",
+"len": 92599,
+"text": 7614,
+"title": "EYC in Paris | EUSOBI",
+"challenge": false,
+"shell": false,
+"money": 2,
+"money_ex": [
+"EUR 50,00",
+"350 EUR"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 5,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://portal.myesr.org/eusobi/membership"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0510",
+"pages": {
+"listing": {
+"url": "https://www.esoi-society.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esoi-society.org/events/",
+"len": 88390,
+"text": 5343,
+"title": "Events - ESOI",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 12,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Events - ESOI",
+"text": 8727,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 12,
+"2027": 3,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.esoi-society.org/events/esoi-eortc-workshop/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 429,
+"final": "https://www.esoi-society.org/events/esoi-eortc-workshop/",
+"len": 568,
+"text": 53,
+"title": "429 Too Many Requests",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 429,
+"title": "429 Too Many Requests",
+"text": 53,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"same_as": "sample"
+}
+},
+"terms": [
+{
+"url": "https://www.esoi-society.org/legal-disclaimer/",
+"label": "Legal Disclaimer",
+"read": false,
+"len": 53,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0524",
+"pages": {
+"listing": {
+"url": "https://www.euroburn.org/event/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.euroburn.org/event/",
+"len": 38456,
+"text": 1774,
+"title": "Events - European Burns Association (EBA)",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"hubspot"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.euroburn.org/members/",
+"https://www.euroburn.org/burn-centre-registration/",
+"https://www.euroburn.org/event/emsb-course-3/",
+"https://www.euroburn.org/newsletter"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://www.euroburn.org/event/22nd-eba-congress/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.euroburn.org/event/22nd-eba-congress/",
+"len": 37591,
+"text": 1464,
+"title": "22nd EBA Congress - European Burns Association (EBA)",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"hubspot"
+],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.euroburn.org/members/",
+"https://www.euroburn.org/burn-centre-registration/",
+"https://www.euroburn.org/newsletter"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0530",
+"pages": {
+"listing": {
+"url": "https://www.europeansurgicalassociation.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.europeansurgicalassociation.org/",
+"len": 980451,
+"text": 3637,
+"title": "Home | ESA",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 4,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.etr.events/esa_membership/",
+"https://www.europeansurgicalassociation.org/post/registration-for-the-esa-2025-is-open",
+"https://www.europeansurgicalassociation.org/post/registration-for-the-esa-2024-is-open"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0537",
+"pages": {
+"listing": {
+"url": "https://www.esoprs.eu/events/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esoprs.eu/events/",
+"len": 12041,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.esoprs.eu/news/45th-esoprs-meeting-2027-in-copenhagen/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esoprs.eu/news/45th-esoprs-meeting-2027-in-copenhagen/",
+"len": 12123,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://www.esoprs.eu/meeting/abstracts/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esoprs.eu/meeting/abstracts/",
+"len": 12052,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0543",
+"pages": {
+"listing": {
+"url": "https://www.erc.edu/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.erc.edu/webinars/",
+"len": 100576,
+"text": 2704,
+"title": "Webinars",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 8,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.erc.edu/events/congress/2026-resuscitation-milan/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.erc.edu/events/congress/2026-resuscitation-milan/",
+"len": 69149,
+"text": 3716,
+"title": "2026 Resuscitation | Milan",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 8,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.erc.edu/media/fbcmgarr/general-sales-conditions-2012.pdf",
+"label": "Terms and Conditions",
+"read": false
+}
+]
+},
+{
+"id": "MC2-0549",
+"pages": {
+"listing": {
+"url": "https://www.esmac.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://esmac.org/",
+"len": 150520,
+"text": 3843,
+"title": "ESMAC | Association Website | ESMAC | Association Website",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 11,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0555",
+"pages": {
+"listing": {
+"url": "https://www.eubs.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.eubs.org/",
+"len": 22592,
+"text": 3630,
+"title": "European Underwater and Baromedical Society – The EUBS is the European scientific society dedicated ",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 200,
+"title": "European Underwater and Baromedical Society – The EUBS is the European scientific society dedicated ",
+"text": 3649,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 3,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0563",
+"pages": {
+"listing": {
+"url": "https://www.esspd.eu/workshops/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esspd.eu/workshops/",
+"len": 253144,
+"text": 24481,
+"title": "Clinical workshops on personality disorders | ESSPD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://www.esspd.eu/summer-school/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esspd.eu/summer-school/",
+"len": 204647,
+"text": 4883,
+"title": "Summer School | ESSPD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.esspd.eu/legal-notice/",
+"label": "Legal Notice",
+"read": true,
+"len": 5964,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0572",
+"pages": {
+"listing": {
+"url": "https://eapaediatrics.eu/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://eapaediatrics.eu/events/",
+"len": 445995,
+"text": 16291,
+"title": "Events — – European Academy of Paediatrics –",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 11,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://eap-congress.org/registration/"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://eapaediatrics.eu/eap-2027-10th-congress-mastercourse-from-nose-to-lungs-20-23-may-2027-barcelona-spain/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://eapaediatrics.eu/eap-2027-10th-congress-mastercourse-from-nose-to-lungs-20-23-may-2027-barcelona-spain/",
+"len": 366236,
+"text": 13041,
+"title": "EAP 2027 | 10th CONGRESS & MASTERCOURSE From Nose to Lungs | 20 – 23 May 2027, Barcelona, Spain – Eu",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 10,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://eap-congress.org/registration/"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://eapaediatrics.eu/terms-of-use/",
+"label": "Terms of Use",
+"read": true,
+"len": 18422,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0578",
+"pages": {
+"listing": {
+"url": "https://won-neurosonology.org/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://won-neurosonology.org/",
+"len": 12039,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://won-neurosonology.org/itc-ljubljana-2027/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://won-neurosonology.org/itc-ljubljana-2027/",
+"len": 11998,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0586",
+"pages": {
+"listing": {
+"url": "https://www.ehfg.org/projects-events/events-webinars",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ehfg.org/projects-events/events-webinars",
+"len": 70712,
+"text": 20764,
+"title": "EHFG — Events & Webinars",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis",
+"typo3"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 4,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0592",
+"pages": {
+"listing": {
+"url": "https://ehrs.org/events/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://ehrs.org/events/",
+"len": 176,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 195,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0599",
+"pages": {
+"listing": {
+"url": "https://amse-med.eu/conferences/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://amse-med.eu/conferences/",
+"len": 15710,
+"text": 1084,
+"title": "Conferences – AMSE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://amse-med.eu/conferences/amse-conference-2027-maribor-slovenia/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://amse-med.eu/conferences/amse-conference-2027-maribor-slovenia/",
+"len": 14713,
+"text": 1094,
+"title": "AMSE Conference 2027, Maribor, Slovenia – AMSE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://amse-med.eu/disclaimer/",
+"label": "Disclaimer",
+"read": true,
+"len": 1542,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0605",
+"pages": {
+"listing": {
+"url": "https://euronetmrph.org/meetings/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://euronetmrph.org/meetings/",
+"len": 168374,
+"text": 5236,
+"title": "Meetings – EuroNet MRPH",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0616",
+"pages": {
+"listing": {
+"url": "https://www.osteology.org/en/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.osteology.org/en/events",
+"len": 131089,
+"text": 4584,
+"title": "Events",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.osteology.org/en/terms-conditions/",
+"label": "Terms & Conditions",
+"read": true,
+"len": 20498,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0622",
+"pages": {
+"listing": {
+"url": "https://www.hrsonline.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 403,
+"final": "https://www.hrsonline.org/events/",
+"len": 2845,
+"text": 70,
+"title": "Just a moment...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 403,
+"title": "Just a moment...",
+"text": 346,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"same_as": "listing"
+},
+"fees": {
+"url": "https://heartrhythm.com/attend/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://heartrhythm.com/attend/registration",
+"len": 62827,
+"text": 6980,
+"title": "Register for Heart Rhythm 2027 | Heart Rhythm",
+"challenge": false,
+"shell": false,
+"money": 33,
+"money_ex": [
+"$200.",
+"$200",
+"$800",
+"$1,450",
+"$1,650",
+"$870",
+"$970",
+"$650"
+],
+"tables": 5,
+"money_tables": 2,
+"ld_events": 0,
+"platform": [
+"drupal"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 7,
+"2027": 33,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://heartrhythm.com/registration-dropdown",
+"https://heartrhythm.com/registration-navbutton",
+"https://www.mylibralounge.com/sites/2027HRS/Attendee?utm_source=heartrhythm&amp;utm_medium=registration-featurebutton&amp;utm_campaign=hr27",
+"https://www.mylibralounge.com/sites/2027HRS/Attendee?utm_source=heartrhythm&amp;utm_medium=regpage-fullmeetingbutton&amp;utm_campaign=hr27",
+"https://www.mylibralounge.com/sites/2027HRS/Attendee?utm_source=heartrhythm&amp;utm_medium=regpage-onedaybutton&amp;utm_campaign=hr27"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0628",
+"pages": {
+"listing": {
+"url": "https://www.asecho.org/education-events/events-courses-calendar/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.asecho.org/education-events/events-courses-calendar/",
+"len": 189859,
+"text": 8644,
+"title": "Events & Courses Calendar - ASE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 6,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 10,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://www.asecho.org/event/echo-hawaii-2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.asecho.org/education-events/echo-hawaii/",
+"len": 183409,
+"text": 14651,
+"title": "Echo Hawaii - ASE",
+"challenge": false,
+"shell": false,
+"money": 2,
+"money_ex": [
+"$449,",
+"$100"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://my.asecho.org/events/event-registration/?id=cd9991b3-ea9b-f111-9b47-7c1e52b72f41",
+"https://www.asecho.org/education-events/echo-hawaii/registration/"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://www.asecho.org/education-events/scientific-sessions/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.asecho.org/education-events/scientific-sessions/",
+"len": 249414,
+"text": 14290,
+"title": "Scientific Sessions - ASE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 1
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.asecho.org/education-events/scientific-sessions/registration/"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Scientific Sessions - ASE",
+"text": 14354,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 1
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://www.asecho.org/education-events/scientific-sessions/call-for-science/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.asecho.org/education-events/scientific-sessions/call-for-science/",
+"len": 179016,
+"text": 11944,
+"title": "Call for Science - ASE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.asecho.org/education-events/scientific-sessions/registration/"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0634",
+"pages": {
+"listing": {
+"url": "https://www.pascar.org/events",
+"robots": {
+"status": "html",
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.pascar.org/events",
+"len": 37214,
+"text": 2870,
+"title": "Events – Pascar",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 2,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 10,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://escp.scpethiopia.org/Default"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.pascar.org/uploads/files/PASCAR_Terms_and_Conditions.pdf",
+"label": "Terms and Conditions",
+"read": false
+}
+]
+},
+{
+"id": "MC2-0640",
+"pages": {
+"listing": {
+"url": "https://thoracic.org.au/education-events/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://thoracic.org.au/education-events/",
+"len": 186,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 202,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://thoracic.org.au/event/tsanzsrs-asm2026/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://thoracic.org.au/event/tsanzsrs-asm2026/",
+"len": 194,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 202,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://tsanzsrsasm.com/registration/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://tsanzsrsasm.com/registration/registration",
+"len": 21724,
+"text": 4301,
+"title": "TSANZSRS ASM 2027 - Registration",
+"challenge": false,
+"shell": false,
+"money": 31,
+"money_ex": [
+"$1,060",
+"$1,240",
+"$125",
+"$600",
+"$700",
+"$415",
+"$485",
+"$1,795"
+],
+"tables": 3,
+"money_tables": 2,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 12,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://tsanzsrsasm.com/registration/registration",
+"https://tcc.eventsair.com/tsanzsrs-annual-scientific-meeting-2027/regform"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://tsanzsrsasm.com/abstracts",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://tsanzsrsasm.com/abstracts",
+"len": 17768,
+"text": 2806,
+"title": "TSANZSRS ASM 2027 - Abstracts",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://tsanzsrsasm.com/registration/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0646",
+"pages": {
+"listing": {
+"url": "https://www.aabronchology.org/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.aabronchology.org/",
+"len": 55083,
+"text": 7008,
+"title": "Home",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 2,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"joomla"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 13,
+"2027": 14,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.aabronchology.org/app-ah-virtual-course-register-now",
+"https://www.aabronchology.org/exam-attempts-fees",
+"https://aabip.memberclicks.net/aabip-alert-2025-medicare-physician-fee-schedule-proposed-rule"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Home",
+"text": 12968,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 31,
+"2027": 22,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0653",
+"pages": {
+"listing": {
+"url": "https://congresoslanh.org/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://congresoslanh.org/",
+"len": 12178,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://congresoslanh.org/inscripciones/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://congresoslanh.org/inscripciones/",
+"len": 12171,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://congresoslanh.org/trabajos-libres/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://congresoslanh.org/trabajos-libres/",
+"len": 12122,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0659",
+"pages": {
+"listing": {
+"url": "https://www.gesa.org.au/Web/Education/Education.aspx",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.gesa.org.au/Web/Education/Education.aspx",
+"len": 107412,
+"text": 7643,
+"title": "Education",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 36,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.apasl2027.org/",
+"https://www.gesa.org.au/Web/Education/Event_Display.aspx?EventKey=TCTSYD2704",
+"https://www.gesa.org.au/Web/Education/Event_Display.aspx?EventKey=QSC27",
+"https://www.gesa.org.au/Web/Education/Event_Display.aspx?EventKey=CEW2027",
+"https://www.gesa.org.au/Web/Education/Event_Display.aspx?EventKey=PAEDRDT27",
+"https://www.gesa.org.au/Web/Education/Event_Display.aspx?EventKey=GUTCENTR27"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.gesa.org.au/Web/Disclaimer.aspx",
+"label": "Disclaimer",
+"read": true,
+"len": 9915,
+"hits": [
+"You must not conduct any systematic or automated data collection activities (including without limitation scraping, data mining, data extraction and data harvesting) on or in relation to this website without GESA’s express written consent"
+]
+}
+]
+},
+{
+"id": "MC2-0665",
+"pages": {
+"listing": {
+"url": "https://www.isendo.org/our-events/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://www.isendo.org/our-events/",
+"len": 180,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 197,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.isendo.org/event/the-19th-asia-oceania-congress-of-endocrinology-aoce-2026/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://www.isendo.org/event/the-19th-asia-oceania-congress-of-endocrinology-aoce-2026/",
+"len": 235,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "The 19th Asia-Oceania Congress of Endocrinology (AOCE) 2026 - International Society of Endocrinology",
+"text": 2151,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 10,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0671",
+"pages": {
+"listing": {
+"url": "https://www.endocrinesociety.org.au/events-calendar.asp",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.endocrinesociety.org.au/events-calendar.asp",
+"len": 34452,
+"text": 4092,
+"title": "ESA - Events Calendar",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 37,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://professional.diabetes.org/scientific-sessions/registration-information"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.esaclinicalweekend.org.au/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.esaclinicalweekend.org.au/",
+"len": 197086,
+"text": 2250,
+"title": "ESA Clinical Weekend 2026",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.esaclinicalweekend.org.au/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0679",
+"pages": {
+"listing": {
+"url": "https://www.cst-transplant.ca/Future_Events.html",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.cst-transplant.ca/Future_Events.html",
+"len": 26870,
+"text": 1943,
+"title": "Future Events - Canadian Society of Transplantation",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 3,
+"2028": 2
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.cst-transplant.ca/cgi/page.cgi/2018_CST_Summit_-_Register_Now.html"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Future Events - Canadian Society of Transplantation",
+"text": 2975,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 3,
+"2028": 2
+},
+"ld_events": 0
+}
+}
+},
+"terms": [
+{
+"url": "https://www.cst-transplant.ca/website-disclaimer.html",
+"label": "Website Disclaimer",
+"read": true,
+"len": 1732,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0685",
+"pages": {
+"listing": {
+"url": "https://nzraasm.eenz.com/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://nzraasm.eenz.com/",
+"len": 151541,
+"text": 2561,
+"title": "NZRA ASM 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 4,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://nzraasm.eenz.com/registration/"
+],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 200,
+"title": "NZRA ASM 2027",
+"text": 2557,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 4,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0692",
+"pages": {
+"listing": {
+"url": "https://www.apaaaci.org",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.apaaaci.org",
+"len": 173758,
+"text": 4445,
+"title": "APAAACI",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"USD 50"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.apaaaci.org/jaafca/"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0701",
+"pages": {
+"listing": {
+"url": "https://csim.ca/education/conferences/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://csim.ca/education/conferences/",
+"len": 11992,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "CSIM Conferences - CSIM",
+"text": 1622,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 2,
+"2028": 2
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0708",
+"pages": {
+"listing": {
+"url": "https://isoponline.org/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://isoponline.org/",
+"len": 198408,
+"text": 5769,
+"title": "Home - ISOP",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"imis"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 14,
+"2027": 5,
+"2028": 1
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://isoponline.org/training/symposium/hatfield-2026/registration/",
+"https://isop2027bordeaux.org/Registration",
+"https://isoponline.org/news/chapters/black-friday-offer-save-20-on-isop-latin-american-symposium-registration/"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://isoponline.org/annual-meetings/isop-2026/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://isoponline.org/annual-meetings/isop-2026/",
+"len": 197,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "ISoP 2026 - ISOP",
+"text": 11765,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 10,
+"2027": 2,
+"2028": 1
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0714",
+"pages": {
+"listing": {
+"url": "https://asm.org/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://asm.org/events",
+"len": 37700,
+"text": 2462,
+"title": "Events | ASM.org",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": false,
+"years": {
+"2026": 5,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://asm.org/events/asm-microbe",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://asm.org/events/asm-microbe/home",
+"len": 86628,
+"text": 7436,
+"title": "ASM Microbe | Overview | ASM.org",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"$244"
+],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 12,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://asm.org/events/asm-microbe/registration"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://asm.org/events/asm-microbe/present",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://asm.org/events/asm-microbe/present",
+"len": 57930,
+"text": 12774,
+"title": "ASM Microbe | Abstracts | ASM.org",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 13,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://asm.org/events/asm-microbe/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://asm.org/cookie-policy",
+"label": "Privacy Policy, Terms of Use and State Disclosures",
+"read": true,
+"len": 26938,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0722",
+"pages": {
+"listing": {
+"url": "https://www.worldsexualhealth.net/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.worldsexualhealth.net/events",
+"len": 944684,
+"text": 1577,
+"title": "Events | The World Association for Sexual Health (WAS)",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wix",
+"elementor"
+],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.worldsexualhealth.net/members",
+"https://www.worldsexualhealth.net/pricing-plans/list",
+"https://campus.paho.org/en/course/sexual-health"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0728",
+"pages": {
+"listing": {
+"url": "https://www.moga.org.au/all-events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.moga.org.au/all-events",
+"len": 221242,
+"text": 3107,
+"title": "Medical Oncology Group of Australia (MOGA)",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"$2"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace",
+"eventsair"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 12,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0734",
+"pages": {
+"listing": {
+"url": "https://www.caro-acro.ca/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.caro-acro.ca/events",
+"len": 291280,
+"text": 3207,
+"title": "Past and Future ASM — CARO-ACRO",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace",
+"wild_apricot"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 5,
+"2027": 3,
+"2028": 2
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.caro-acro.ca/2027-asm",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.caro-acro.ca/2027-asm",
+"len": 261271,
+"text": 2688,
+"title": "2027 Annual Scientific Meeting — CARO-ACRO",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"squarespace",
+"wild_apricot"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0740",
+"pages": {
+"listing": {
+"url": "https://www.myelomasociety.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.myelomasociety.org/events/",
+"len": 150513,
+"text": 16682,
+"title": "Events - International Myeloma Society",
+"challenge": false,
+"shell": false,
+"money": 5,
+"money_ex": [
+"$100",
+"$180",
+"$50.00"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 6,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://show.jspargo.com/imsiect27/reg/",
+"https://show.jspargo.com/imsed_beijing27/reg/"
+],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://myelomasociety.org/privacy-policy/",
+"label": "Terms and Conditions",
+"read": true,
+"len": 24004,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0747",
+"pages": {
+"listing": {
+"url": "https://igcs.org/education-resources/global-meeting/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://igcs.org/education-resources/global-meeting/",
+"len": 7174,
+"text": 73,
+"title": "One moment, please...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 73,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://igcsmeeting.com/abstract-submission-2/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://igcsmeeting.com/abstract-submission-2/",
+"len": 152780,
+"text": 14406,
+"title": "Abstract Guidelines & Submission - IGCS 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"kenes",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 17,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0754",
+"pages": {
+"listing": {
+"url": "https://digitalpathologyassociation.org/pathvisions27-save-the-date",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://digitalpathologyassociation.org/pathvisions27-save-the-date",
+"len": 59049,
+"text": 2088,
+"title": "PathVisions27",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://digitalpathologyassociation.org/disclaimer",
+"label": "DISCLAIMER",
+"read": true,
+"len": 1940,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0760",
+"pages": {
+"listing": {
+"url": "https://www.aacb.asn.au/AACB/Events/Events_List.aspx",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.aacb.asn.au/AACB/Events/Events_List.aspx",
+"len": 94553,
+"text": 2160,
+"title": "Event list",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair",
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.aacb.asn.au/AACB/Events/Event_Display.aspx?EventKey=CPC2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.aacb.asn.au/AACB/Events/Event_Display.aspx?EventKey=CPC2027",
+"len": 109395,
+"text": 2754,
+"title": "2027 RCPA AACB Chemical Pathology Course",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair",
+"imis"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.aacb.asn.au/AACB/AACB/Terms-Conditions.aspx?hkey=a94c67ac-1508-4683-9f34-d93111172edc",
+"label": "Terms & Conditions",
+"read": true,
+"len": 5334,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0769",
+"pages": {
+"listing": {
+"url": "https://www.hgsa.org.au/Web/Events/Events_List.aspx",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.hgsa.org.au/Web/Events/Events_List.aspx",
+"len": 82638,
+"text": 2810,
+"title": "Event list",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 13,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://aacb-hgsa-50th-asm.eventsairsite.com/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://aacb-hgsa-50th-asm.eventsairsite.com/registration",
+"len": 233015,
+"text": 4421,
+"title": "Registration",
+"challenge": false,
+"shell": false,
+"money": 24,
+"money_ex": [
+"$1,030",
+"$1,133",
+"$1,395",
+"$1,600",
+"$839",
+"$890",
+"$947",
+"$1,499"
+],
+"tables": 3,
+"money_tables": 3,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 7,
+"2028": 2
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://aacb-hgsa-50th-asm.eventsairsite.com/registration"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://aacb-hgsa-50th-asm.eventsairsite.com/call-for-abstracts",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://aacb-hgsa-50th-asm.eventsairsite.com/call-for-abstracts",
+"len": 202985,
+"text": 7559,
+"title": "Call for Abstracts",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://aacb-hgsa-50th-asm.eventsairsite.com/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.hgsa.org.au/Web/Terms-and-Conditions.aspx",
+"label": "Terms & Conditions",
+"read": true,
+"len": 5708,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0775",
+"pages": {
+"listing": {
+"url": "https://www.spr.org/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://www.spr.org/events",
+"len": 5338,
+"text": 16,
+"title": "Just a moment...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 403,
+"title": "Just a moment...",
+"text": 334,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.spr.org/events/sprchest2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://www.spr.org/events/sprchest2027",
+"len": 5404,
+"text": 16,
+"title": "Just a moment...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 403,
+"title": "Just a moment...",
+"text": 334,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0782",
+"pages": {
+"listing": {
+"url": "https://wfnmb.org/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://wfnmb.org/events",
+"len": 89000,
+"text": 3872,
+"title": "Events · WFNMB",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 1,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://events.steconnect.tn/en/event/16th-stmn-congress-in-partnership-with-wfnmb-7/page/introduction-16th-stmn-congress-in-partnership-with-wfnmb",
+"https://www.iaea.org/events/imic2027"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://wfnmb.org/events/calendar/stmn-congress-2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://wfnmb.org/events/calendar/stmn-congress-2027",
+"ctype": "text/calendar; charset=utf-8"
+}
+},
+"terms": [
+{
+"url": "https://wfnmb.org/terms",
+"label": "Terms of use",
+"read": true,
+"len": 5996,
+"hits": [
+"Acceptable use Do not attempt to gain access you are not entitled to, interfere with the website’s operation, scrape or harvest data (including the member directory), or use the website to send unsolicited messages"
+]
+}
+]
+},
+{
+"id": "MC2-0788",
+"pages": {
+"listing": {
+"url": "https://www.soap.org/2027-annual-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://web.cvent.com/event/1f2b41e2-cc4a-4d13-aceb-3246b60634e9/summary?RefId=2027soapannualmeeting",
+"len": 368448,
+"text": 1562,
+"title": "Summary - 2027 SOAP Annual Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"cvent"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.soap.org/2027-soap-fundamentals",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.soap.org/2027-soap-fundamentals",
+"len": 33004,
+"text": 7480,
+"title": "2027 SOAP Fundamentals",
+"challenge": false,
+"shell": false,
+"money": 4,
+"money_ex": [
+"$220",
+"$500",
+"$155",
+"$350"
+],
+"tables": 6,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [
+"cvent",
+"joomla"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 3,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://soap.memberclicks.net/index.php?option=com_mcform&amp;view=ngforms&amp;id=2287820"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0795",
+"pages": {
+"listing": {
+"url": "https://www.worldinstituteofpain.org/wip-world-congresses-past-future/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.worldinstituteofpain.org/wip-world-congresses-past-future/",
+"len": 164723,
+"text": 1840,
+"title": "WIP World Congresses - Past & Future - World Institute of Pain",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"kenes",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://wipcongress.com"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://event.kipps.or.kr/index.html",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://event.kipps.or.kr/",
+"len": 46510,
+"text": 4540,
+"title": "KIPPS Seoul 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://event.kipps.or.kr/schedule",
+"https://event.kipps.or.kr/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.worldinstituteofpain.org/terms-of-service/",
+"label": "Terms of Service",
+"read": true,
+"len": 1350,
+"hits": []
+},
+{
+"url": "https://www.worldinstituteofpain.org/disclaimer/",
+"label": "Disclaimer",
+"read": true,
+"len": 1344,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0801",
+"pages": {
+"listing": {
+"url": "https://painsa.org.za/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://painsa.org.za/events/",
+"len": 79465,
+"text": 1362,
+"title": "Events – PainSA",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 3,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://velocityvision.eventsair.com/2027-painsa-congress/call-for-speaker",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://velocityvision.eventsair.com/PresentationPortal/2027-painsa-congress/call-for-speaker/Portal/Closed",
+"len": 6878,
+"text": 138,
+"title": "Call for Speaker Portal",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Call for Speaker Portal",
+"text": 138,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0807",
+"pages": {
+"listing": {
+"url": "https://www.ifem.cc/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ifem.cc/events",
+"len": 103518,
+"text": 4697,
+"title": "Events - International Federation for Emergency Medicine",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 13,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.ifem.cc/ifem2027",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ifem.cc/ifem2027",
+"len": 77174,
+"text": 2806,
+"title": "IFEM2027 - International Federation for Emergency Medicine",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0813",
+"pages": {
+"listing": {
+"url": "https://naemsp.org/2027-annual-meeting/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://naemsp.org/2027-annual-meeting/",
+"len": 324988,
+"text": 5425,
+"title": "2027 Annual Meeting - NAEMSP",
+"challenge": false,
+"shell": false,
+"money": 48,
+"money_ex": [
+"$765",
+"$950",
+"$326",
+"$652",
+"$815",
+"$1003",
+"$865",
+"$1053"
+],
+"tables": 1,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events",
+"squarespace",
+"cvent",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 9,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [
+"https://web.cvent.com/event/dba7d375-5e46-49b1-bc17-6aedb52c897f/summary"
+],
+"pdf_fee": [],
+"tribe_api": 2,
+"browser": {
+"status": 200,
+"title": "2027 Annual Meeting - NAEMSP",
+"text": 7095,
+"challenge": false,
+"money": 48,
+"money_ex": [
+"$765",
+"$950",
+"$326",
+"$652",
+"$815",
+"$1003",
+"$865",
+"$1053"
+],
+"money_tables": 1,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 9,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"same_as": "listing"
+},
+"abstract": {
+"url": "https://naemsp.org/annual-meeting/call-for-abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://naemsp.org/annual-meeting/call-for-abstracts/",
+"len": 325853,
+"text": 13115,
+"title": "Call for Abstracts - NAEMSP",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"tribe_events",
+"squarespace",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 6,
+"2027": 9,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0820",
+"pages": {
+"listing": {
+"url": "https://www.acsep.org.au/page/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.acsep.org.au/page/events",
+"len": 54048,
+"text": 4202,
+"title": "Events - Australasian College of Sport and Exercise Physicians",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.acsep.org.au/page/members/fees/"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://acsepconference.com/registration",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://acsepconference.com/registration",
+"len": 76351,
+"text": 1739,
+"title": "REGISTRATION – SMA & ACSEP SCIENTIFIC CONFERENCE",
+"challenge": false,
+"shell": false,
+"money": 6,
+"money_ex": [
+"$1,715",
+"$1,275",
+"$460",
+"$510",
+"$1,875",
+"$2,660"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://acsepconference.com/registration",
+"https://consol.eventsair.com/acsep-2026/registration-site"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://acsepconference.com/abstracts",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://acsepconference.com/abstracts",
+"len": 84836,
+"text": 7386,
+"title": "ABSTRACTS – SMA & ACSEP SCIENTIFIC CONFERENCE",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 9,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://acsepconference.com/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0826",
+"pages": {
+"listing": {
+"url": "https://www.sages.org/meetings/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"anthropic-ai",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://www.sages.org/meetings/",
+"len": 166606,
+"text": 4271,
+"title": "SAGES Past, Present, Future, and Related Meeting Information - SAGES",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 3
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 403,
+"title": "Just a moment...",
+"text": 338,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://www.sages.org/meetings/abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"anthropic-ai",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://www.sages.org/meetings/abstracts/",
+"len": 154719,
+"text": 12597,
+"title": "Call For Abstracts for the 2027 SAGES Annual Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 11,
+"2028": 1
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0832",
+"pages": {
+"listing": {
+"url": "https://www.endocrinesurgery.org/future-meetings",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.endocrinesurgery.org/future-meetings",
+"len": 25572,
+"text": 2424,
+"title": "Future Meetings",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 2,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"joomla"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 4,
+"2028": 2
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.endocrinesurgery.org/2027-annual-meeting",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.endocrinesurgery.org/2027-annual-meeting",
+"len": 35534,
+"text": 6431,
+"title": "2027 Annual Meeting-Home",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 3,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"joomla"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 11,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.endocrinesurgery.org/2027-annual-meeting-registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0839",
+"pages": {
+"listing": {
+"url": "https://www.igca.info/news/index.html",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.igca.info/news/index.html",
+"len": 79001,
+"text": 13051,
+"title": "IGCA : IGCA News",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 97,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 31,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.igca.info/news/apr2025_01.html",
+"https://www.igca.info/news/nov2021_01.html",
+"https://www.igca.info/news/dec2021_01.html",
+"https://www.igca.info/news/sep2016_01.html",
+"https://www.igca.info/news/apr2016_01.html"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.igca.info/news/jun2026_03.html",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.igca.info/news/jun2026_03.html",
+"len": 9743,
+"text": 1780,
+"title": "IGCA : IGCA News > IGCA News October 2026",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 5,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 7,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0848",
+"pages": {
+"listing": {
+"url": "https://ascvts.org/annual-meeting.html",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://ascvts.org/annual-meeting.html",
+"len": 76272,
+"text": 4161,
+"title": "annual meeting | ASCVTS",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 9,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 1
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 200,
+"title": "annual meeting | ASCVTS",
+"text": 4161,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 1
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://site2.convention.co.jp/ascvts2027/cfa/index.html",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://site2.convention.co.jp/ascvts2027/cfa/index.html",
+"len": 26016,
+"text": 10192,
+"title": "CALL FOR ABSTRACTS｜The 35th Annual Meeting of the Asian Society for Cardiovascular and Thoracic Surg",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 4,
+"2027": 9,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0855",
+"pages": {
+"listing": {
+"url": "https://www.apssonline.org/upcoming-events.php",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.apssonline.org/upcoming-events.php",
+"len": 27503,
+"text": 2513,
+"title": "Asia Pacific Spine Society | Spine Section of APOA | Spine Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 4,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.apssonline.org/apss-cervical-spine-summit-2026.php",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.apssonline.org/apss-cervical-spine-summit-2026.php",
+"len": 25315,
+"text": 2214,
+"title": "Asia Pacific Spine Society | Spine Section of APOA | Spine Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 4,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.apssonline.org/apss-cervical-spine-summit-2026-registration-form.php",
+"https://www.apssonline.org/apss-3rd-advanced-spine-webinar-2025-registration-form.php"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.apssonline.org/disclaimer.php",
+"label": "DISCLAIMER",
+"read": true,
+"len": 4176,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0861",
+"pages": {
+"listing": {
+"url": "https://coa-aco.org/education-and-practice/event-calendar/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://coa-aco.org/education-and-practice/event-calendar/",
+"len": 117430,
+"text": 16543,
+"title": "Events - Canadian Orthopaedic Association",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 13,
+"2027": 27,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://us02web.zoom.us/meeting/register/tKWaZGlyTD-ttgtnvhhTXQ",
+"https://www.xcdsystem.com/coa/attendee/index.cfm?ID=Hjo1DMM",
+"https://www.xcdsystem.com/coa/attendee/index.cfm?ID=LgVoTUt"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"sample": {
+"url": "https://coa-aco.org/annual-meeting/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://coa-aco.org/annual-meeting/",
+"len": 119154,
+"text": 5134,
+"title": "Annual Meeting - Canadian Orthopaedic Association",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 5,
+"2027": 10,
+"2028": 1
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://coa-aco.org/annual-meeting/call-for-abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://coa-aco.org/annual-meeting/call-for-abstracts/",
+"len": 90472,
+"text": 1927,
+"title": "Call for Abstracts & Symposia - Canadian Orthopaedic Association",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://coa-aco.org/privacy-policy/",
+"label": "Privacy & Terms",
+"read": true,
+"len": 16834,
+"hits": []
+},
+{
+"url": "https://coa-aco.org/copyright-policy/",
+"label": "Copyright Policy",
+"read": true,
+"len": 6681,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0869",
+"pages": {
+"listing": {
+"url": "https://caunet.org/prog-congresos/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://caunet.org/prog-congresos/",
+"len": 79999,
+"text": 1930,
+"title": "Programas De Congresos CAU - CAU",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0877",
+"pages": {
+"listing": {
+"url": "https://surgonc.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://surgonc.org/events/",
+"len": 468444,
+"text": 9005,
+"title": "Events - Society of Surgical Oncology",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventscribe",
+"imis",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 6,
+"2028": 2
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://surgonc.org/about-sso/rates-and-qualifications/"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://sso2027.eventscribe.net/aaStatic.asp?SFP=UlNVQUdWU1pAMjc4MjlAUmVnaXN0cmF0aW9u",
+"robots": {
+"status": "html",
+"allowed": true,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://sso2027.eventscribe.net/aaStatic.asp?SFP=UlNVQUdWU1pAMjc4MjlAUmVnaXN0cmF0aW9u",
+"len": 5597,
+"text": 16,
+"title": "Just a moment...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventscribe"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 403,
+"title": "Attention Required! | Cloudflare",
+"text": 757,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": [
+{
+"url": "https://surgonc.org/about-sso/terms-of-use/",
+"label": "Terms of Use",
+"read": true,
+"len": 31162,
+"hits": [
+"ogram that is harmful, invasive or may or is intended to damage or hijack the operation of, or monitor the use of, any hardware, software or equipment; Use any data mining, bots, spiders, automated tools or similar data gathering and extraction methods, directly or indirectly, on the Website or to collect any informati"
+]
+}
+]
+},
+{
+"id": "MC2-0884",
+"pages": {
+"listing": {
+"url": "https://wga.one/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://wga.one/events/",
+"len": 12142,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0890",
+"pages": {
+"listing": {
+"url": "https://apaophth.org/congress/calendar/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://apaophth.org/congress/calendar/",
+"len": 45308,
+"text": 3008,
+"title": "Meeting Calendar | APAO",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 11,
+"2027": 13,
+"2028": 9
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://apaophth.org/free-registration/"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"fees": {
+"url": "https://2027.apaophth.org/registration/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://2027.apaophth.org/registration/",
+"len": 117224,
+"text": 5924,
+"title": "Registration – APAO 2027",
+"challenge": false,
+"shell": false,
+"money": 34,
+"money_ex": [
+"$530",
+"$625",
+"$750",
+"$265",
+"$310",
+"$375",
+"$135",
+"$160"
+],
+"tables": 4,
+"money_tables": 2,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"cvent",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 6,
+"2027": 10,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [
+"https://2027.apaophth.org/registration/"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://2027.apaophth.org/abstract-submission/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://2027.apaophth.org/abstract-submission/",
+"len": 101465,
+"text": 9520,
+"title": "APAO 2027 Abstract Submission – APAO 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"cvent",
+"elementor"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 9,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [
+"https://2027.apaophth.org/registration/",
+"https://eur.cvent.me/oPZldZ"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://apaophth.org/terms-of-use-of-the-apao-web-site",
+"label": "Terms of Use",
+"read": true,
+"len": 11869,
+"hits": []
+},
+{
+"url": "https://apaophth.org/medical-disclaimer",
+"label": "Medical Disclaimer",
+"read": true,
+"len": 2579,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0897",
+"pages": {
+"listing": {
+"url": "https://www.ahns.info/meetings/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ahns.info/meetings/",
+"len": 209420,
+"text": 4161,
+"title": "AHNS Meetings and Events - American Head & Neck Society",
+"challenge": false,
+"shell": false,
+"money": 2,
+"money_ex": [
+"$279",
+"$299"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 11,
+"2028": 2
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+},
+"abstract": {
+"url": "https://www.ahns.info/meetings/abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ahns.info/meetings/abstracts/",
+"len": 201047,
+"text": 9807,
+"title": "AHNS Abstracts - American Head & Neck Society",
+"challenge": false,
+"shell": false,
+"money": 6,
+"money_ex": [
+"$1,000",
+"$1000",
+"$500",
+"$250"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 3,
+"2027": 4,
+"2028": 1
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0904",
+"pages": {
+"listing": {
+"url": "https://ihs-headache.org/en/resources/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://ihs-headache.org/en/resources/",
+"len": 74349,
+"text": 3333,
+"title": "Resources/Events - International Headache Society",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 200,
+"title": "Resources/Events - International Headache Society",
+"text": 3333,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 2,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://ihc2027.org/registration-2/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://ihc2027.org/registration-2/",
+"len": 7209,
+"text": 73,
+"title": "One moment, please...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 73,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"abstract": {
+"url": "https://ihc2027.org/abstract-submission/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://ihc2027.org/abstract-submission/",
+"len": 7159,
+"text": 73,
+"title": "One moment, please...",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 73,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0910",
+"pages": {
+"listing": {
+"url": "https://www.anzan.org.au/standalonepages/conferences.asp",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.anzan.org.au/standalonepages/conferences.asp",
+"len": 25146,
+"text": 4482,
+"title": "Australian and New Zealand Association of Neurologists - Conferences",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 3,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 19,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.ivvy.com.au/event/EEG2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ivvy.com.au/event/EEG2027/",
+"len": 23883,
+"text": 2398,
+"title": "ANZAN EEG Course and ESA Epilepsy Clinical Course 2027",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ivvy.com.au/event/EEG2027/online-registration.html"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0923",
+"pages": {
+"listing": {
+"url": "https://www.ranzcp.org/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ranzcp.org/events-learning",
+"len": 256966,
+"text": 9312,
+"title": "Events & learning | RANZCP",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 11,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ranzcp.org/become-a-psychiatrist/psychiatry-training/time,-fees-and-costs",
+"https://www.ranzcp.org/become-a-psychiatrist/international-specialists/nz-registration",
+"https://www.ranzcp.org/training-exams-and-assessments/comparability-placements/simg-fee-refund-schedule",
+"https://www.ranzcp.org/college-committees/about-us/fees"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://www.ranzcp.org/events-learning/ranzcp-2027-congress",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.ranzcp.org/events-learning/ranzcp-2027-congress",
+"len": 207957,
+"text": 8841,
+"title": "RANZCP 2027 Congress | RANZCP",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 1,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 13,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.ranzcp.org/become-a-psychiatrist/psychiatry-training/time,-fees-and-costs",
+"https://www.ranzcp.org/become-a-psychiatrist/international-specialists/nz-registration",
+"https://www.ranzcp.org/training-exams-and-assessments/comparability-placements/simg-fee-refund-schedule",
+"https://www.ranzcp.org/college-committees/about-us/fees",
+"https://www.congress.ranzcp.org/REGISTRATION"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.ranzcp.org/terms-of-use",
+"label": "Terms of use",
+"read": true,
+"len": 12391,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0929",
+"pages": {
+"listing": {
+"url": "https://iassidd.org/congresses/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://iassidd.org/congresses/",
+"len": 212077,
+"text": 7382,
+"title": "Congresses - IASSIDD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null,
+"browser": {
+"status": 200,
+"title": "Congresses - IASSIDD",
+"text": 7382,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 3,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"fees": {
+"url": "https://inconference.eventsair.com/iassidd-2027/iassidd27-main-registration",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://inconference.eventsair.com/iassidd-2027/iassidd27-main-registration/Site/Register",
+"len": 1237335,
+"text": 23486,
+"title": "REG - Main Registration",
+"challenge": false,
+"shell": false,
+"money": 134,
+"money_ex": [
+"€615",
+"€780",
+"€835",
+"€360",
+"€540",
+"€585",
+"€1000",
+"€1035"
+],
+"tables": 1,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 20,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://iassidd.org/iassidd-2027-abstract-submission/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://iassidd.org/iassidd-2027-dublin-abstract-submissions/",
+"len": 204382,
+"text": 5814,
+"title": "IASSIDD 2027 - Dublin Abstract Submissions - IASSIDD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0935",
+"pages": {
+"listing": {
+"url": "https://www.anzappl.org/public/pages/annual-congress",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.anzappl.org/public/pages/annual-congress",
+"len": 49629,
+"text": 3586,
+"title": "Annual Congress",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Annual Congress",
+"text": 3586,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0945",
+"pages": {
+"listing": {
+"url": "https://www.worldendosociety.org/world-congress",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.worldendosociety.org/world-congress",
+"len": 11982,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0951",
+"pages": {
+"listing": {
+"url": "https://www.somanz.org/meetings/annual-scientific-meetings/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.somanz.org/meetings/annual-scientific-meetings/",
+"len": 61593,
+"text": 4178,
+"title": "Annual Scientific Meetings - Society of Obstetric Medicine Australian and NZ",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 4,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0959",
+"pages": {
+"listing": {
+"url": "https://www.icnapedia.org/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://www.icnapedia.org/",
+"len": 167,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "ICNApedia - ICNApedia - The Child Neurology Knowledge Environment",
+"text": 65,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0968",
+"pages": {
+"listing": {
+"url": "https://www.oceaniaacademy.org/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.oceaniaacademy.org/events/",
+"len": 59393,
+"text": 9863,
+"title": "Events - Oceania Academy",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"eventsair"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 16,
+"2027": 4,
+"2028": 2
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://us02web.zoom.us/meeting/register/2GFS_N5nSV2oiU51kZd5AA",
+"https://us02web.zoom.us/meeting/register/cT1lNImlTNe60C_TTFvk7g",
+"https://forumpoint2.eventsair.com/gma-2027/rego/Site/Register",
+"https://www.oceaniaacademy.org/events/"
+],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://www.oceaniaacademy.org/terms-conditions/",
+"label": "Terms & Conditions",
+"read": true,
+"len": 14005,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0976",
+"pages": {
+"listing": {
+"url": "https://stfm.org/conferences/stfm-conferences/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://stfm.org/conferences/stfm-conferences/",
+"len": 210923,
+"text": 24915,
+"title": "STFM Conferences for Family Medicine | Society of Teachers of Family Medicine",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventscribe"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 3,
+"2027": 21,
+"2028": 3
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://stfm.org/conferences/annual/registration/",
+"https://mse2027.eventscribe.net/index.asp"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://stfm.org/conferences/annual/overview/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://stfm.org/conferences/annual/overview/",
+"len": 207250,
+"text": 17353,
+"title": "STFM Annual Spring Conference | Society of Teachers of Family Medicine",
+"challenge": false,
+"shell": false,
+"money": 1,
+"money_ex": [
+"$50"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventscribe"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 27,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://stfm.org/conferences/annual/registration/",
+"https://mse2027.eventscribe.net/index.asp",
+"https://www.stfm.org/conferences/annual/registration/"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://stfm.org/conferences/annual/registration/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://stfm.org/conferences/annual/registration/",
+"len": 190818,
+"text": 15900,
+"title": "Registration for STFM Annual Spring Conference | Society of Teachers of Family Medicine",
+"challenge": false,
+"shell": false,
+"money": 19,
+"money_ex": [
+"$100",
+"$695",
+"$795",
+"$1100",
+"$1200",
+"$380",
+"$480",
+"$420"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventscribe"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 22,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://stfm.org/conferences/annual/registration/",
+"https://mse2027.eventscribe.net/index.asp",
+"https://stfm.my.site.com/STFM/s/community-event?id=a1UPE000004HSlZ2AW",
+"https://stfm.org/media/5eilnnw3/stfm-an27-registration-form.pdf"
+],
+"pdf_fee": [
+"https://stfm.org/media/5eilnnw3/stfm-an27-registration-form.pdf",
+"https://stfm.org/media/5eilnnw3/stfm-an27-registration-form.pdf",
+"https://stfm.org/media/5eilnnw3/stfm-an27-registration-form.pdf"
+]
+},
+"abstract": {
+"url": "https://stfm.org/conferences/annual/call-for-presentations/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://stfm.org/conferences/annual/call-for-presentations/",
+"len": 199739,
+"text": 21085,
+"title": "Call for Presentation Proposals: STFM Annual Spring Conference | Society of Teachers of Family Medic",
+"challenge": false,
+"shell": false,
+"money": 17,
+"money_ex": [
+"$305",
+"$695",
+"$420",
+"$380",
+"$300",
+"$400",
+"$795",
+"$520"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventscribe"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 23,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://stfm.org/conferences/annual/registration/",
+"https://mse2027.eventscribe.net/index.asp"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0982",
+"pages": {
+"listing": {
+"url": "https://www.wfpha.org/world-congress-on-public-health/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.wfpha.org/world-congress-on-public-health/",
+"len": 177283,
+"text": 2493,
+"title": "18th World Congress on Public Health 2026 – Equity Without Borders | WFPHA",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": null,
+"city_seen": true,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 2
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": null
+}
+},
+"terms": [
+{
+"url": "https://www.wfpha.org/legal",
+"label": "Legal",
+"read": true,
+"len": 6036,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-0989",
+"pages": {
+"listing": {
+"url": "https://healthsystemsglobal.org/events/",
+"robots": {
+"status": 202,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 202,
+"final": "https://healthsystemsglobal.org/events/",
+"len": 176,
+"text": 0,
+"title": "",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 202,
+"title": "Robot Challenge Screen",
+"text": 210,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-0997",
+"pages": {
+"listing": {
+"url": "https://www.dermcoll.edu.au/events/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://www.dermcoll.edu.au/events/",
+"len": 190392,
+"text": 7129,
+"title": "Events from February 10, 2027 – June 21, 2027 – ACD",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 12,
+"platform": [
+"wordpress",
+"tribe_events",
+"elementor"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 51,
+"2028": 0
+},
+"ics": true,
+"rss": true,
+"fee_links": [],
+"pdf_fee": [],
+"tribe_api": 16
+},
+"fees": {
+"url": "https://acdasm.com.au/registration/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://acdasm.com.au/registration/",
+"len": 192635,
+"text": 9670,
+"title": "Registration | Australasian College of Dermatologists 59th Annual Scientific Meeting (ASM 59)",
+"challenge": false,
+"shell": false,
+"money": 94,
+"money_ex": [
+"$1,535.00",
+"$1,705.00",
+"$0.00",
+"$660.00",
+"$886.00",
+"$1,650.00",
+"$1,821.00",
+"$715.00"
+],
+"tables": 1,
+"money_tables": 1,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"cvent"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://acdasm.com.au/registration/",
+"https://cvent.me/YxeqGy",
+"https://cvent.me/NAw4rn",
+"https://cvent.me/0rPDyR?RefId=PMF"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://acdasm.com.au/call-for-abstracts/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://acdasm.com.au/call-for-abstracts/",
+"len": 175052,
+"text": 9487,
+"title": "Abstracts | Australasian College of Dermatologists 59th Annual Scientific Meeting (ASM 59)",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 1,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 16,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://acdasm.com.au/registration/"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.dermcoll.edu.au/home/privacy",
+"label": "Legal",
+"read": true,
+"len": 6224,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-1003",
+"pages": {
+"listing": {
+"url": "https://cosmeticsurgery.org/asm2027/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://cosmeticsurgery.org/asm2027/",
+"len": 436811,
+"text": 5896,
+"title": "AACS 2027 Annual Scientific Meeting",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 5,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://cosmeticsurgery.org/asm2027/reg/",
+"https://compass.cosmeticsurgery.org/events/2027-asm-exhibitor/register"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"fees": {
+"url": "https://cosmeticsurgery.org/asm2027/reg/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://cosmeticsurgery.org/asm2027/reg/",
+"len": 264138,
+"text": 5062,
+"title": "Attendee Registration | American Academy of Cosmetic Surgery",
+"challenge": false,
+"shell": false,
+"money": 17,
+"money_ex": [
+"$1,599.00",
+"$1,899.00",
+"$399.00",
+"$449.00",
+"$499.00",
+"$349.00",
+"$549.00",
+"$50.00"
+],
+"tables": 3,
+"money_tables": 3,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 5,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://cosmeticsurgery.org/asm2027/reg/",
+"https://compass.cosmeticsurgery.org/events/2027-asm-exhibitor/register",
+"https://compass.cosmeticsurgery.org/events/2027-annual-scientific-meeting/register"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-1009",
+"pages": {
+"listing": {
+"url": "https://hub.actscience.org/upcoming-events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://hub.actscience.org/upcoming-events",
+"len": 37635,
+"text": 854,
+"title": "Upcoming Events",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 2,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Upcoming Events",
+"text": 859,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://www.actscience.org/Translational-Science",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.actscience.org/Translational-Science",
+"len": 36244,
+"text": 1794,
+"title": "Translational Science",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 3,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.actscience.org/Translational-Science/TS-Registration"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://www.actscience.org/Terms-Conditions",
+"label": "Terms & Conditions",
+"read": true,
+"len": 1072,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-1016",
+"pages": {
+"listing": {
+"url": "https://anzahpe.org/page-1075631",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://anzahpe.org/page-1075631",
+"len": 77923,
+"text": 10291,
+"title": "ANZAHPE - 2027 Conference",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 6,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wild_apricot"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 7,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.anzahpeconference.com.au/register-here"
+],
+"pdf_fee": []
+},
+"fees": {
+"url": "https://www.anzahpeconference.com.au/register-here",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.anzahpeconference.com.au/register-here",
+"len": 637855,
+"text": 3945,
+"title": "Register Here",
+"challenge": false,
+"shell": false,
+"money": 45,
+"money_ex": [
+"$1200",
+"$1300",
+"$1410",
+"$1535",
+"$1635",
+"$1745",
+"$570",
+"$670"
+],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair"
+],
+"date_seen": false,
+"city_seen": false,
+"years": {
+"2026": 0,
+"2027": 8,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.anzahpeconference.com.au/register-here",
+"https://eventstudio.eventsair.com/anzahpe-2027/anzahpe-2027-registration-form"
+],
+"pdf_fee": []
+},
+"abstract": {
+"url": "https://www.anzahpeconference.com.au/call-for-abstracts",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.anzahpeconference.com.au/call-for-abstracts",
+"len": 336683,
+"text": 13053,
+"title": "Call for Abstracts",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"eventsair",
+"imis"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 0,
+"2027": 16,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://www.anzahpeconference.com.au/register-here"
+],
+"pdf_fee": []
+}
+},
+"terms": [
+{
+"url": "https://anzahpe.org/Terms-of-Use",
+"label": "Terms & Conditions",
+"read": true,
+"len": 14631,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-1023",
+"pages": {
+"listing": {
+"url": "https://racma.edu.au/about-us/conference/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"anthropic-ai",
+"GPTBot",
+"CCBot",
+"Google-Extended"
+]
+},
+"fetch": 200,
+"final": "https://racma.edu.au/about-us/conference/",
+"len": 158948,
+"text": 5719,
+"title": "Conference - RACMA",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 2,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://racma.edu.au/members-hub/current-fee-structure/",
+"https://racma.edu.au/training/leadership-for-clinicians/leadership-for-clinicians-fees/",
+"https://racma.edu.au/training/management-for-clinicians/program-fees/",
+"https://racma.edu.au/members-hub/fellows/fees/",
+"https://racma.edu.au/members-hub/associate-fellows/fees/",
+"https://racma.edu.au/members-hub/candidates/fees/"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-1029",
+"pages": {
+"listing": {
+"url": "https://ce.mayo.edu/courses/published?field_course_live_value%5B%5D=1",
+"robots": {
+"status": 403,
+"allowed": null,
+"ai_block": []
+},
+"fetch": 403,
+"final": "https://ce.mayo.edu/courses/published?field_course_live_value%5B%5D=1",
+"len": 391,
+"text": 223,
+"title": "Access Denied",
+"challenge": true,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"blocked": true,
+"browser": {
+"status": 403,
+"title": "Access Denied",
+"text": 223,
+"challenge": true,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-1035",
+"pages": {
+"listing": {
+"url": "https://ada.org.au/events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://ada.org.au/events",
+"len": 59270,
+"text": 3484,
+"title": "Events | Australian Dental Association",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"imis",
+"umbraco"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://ada.org.au/dental-fees-survey-2024"
+],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "Events | Australian Dental Association",
+"text": 6205,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 34,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": [
+{
+"url": "https://ada.org.au/about/terms-conditions",
+"label": "Terms & Conditions",
+"read": true,
+"len": 35098,
+"hits": [
+"orks, distribute, transmit, publicly display, publicly perform, edit, translate or reformat any of the Information without ADA’s prior written consent; Use any robot, spider, screen scraper, data aggregation tool or other automatic process to monitor, copy or extract any Information, or combine any Information with the"
+]
+}
+]
+},
+{
+"id": "MC2-1041",
+"pages": {
+"listing": {
+"url": "https://www.aaom.com/other-events",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.aaom.com/other-events",
+"len": 38242,
+"text": 3383,
+"title": "Events",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 2,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"drupal",
+"joomla"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 12,
+"2028": 3
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://cmeonline.baptisthealth.net/oraloncology"
+],
+"pdf_fee": []
+},
+"sample": {
+"url": "https://eaom.eu/meetings/?v=0b3b97fa6688",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": [
+"ClaudeBot",
+"GPTBot",
+"CCBot"
+]
+},
+"fetch": 200,
+"final": "https://eaom.eu/meetings/?v=0b3b97fa6688",
+"len": 96059,
+"text": 823,
+"title": "Meetings – European Association of Oral Medicine",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 1,
+"2027": 1,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [],
+"pdf_fee": []
+}
+},
+"terms": []
+},
+{
+"id": "MC2-1047",
+"pages": {
+"listing": {
+"url": "https://anzspd.org.au/events/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://anzspd.org.au/events/",
+"len": 12266,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+},
+"sample": {
+"url": "https://anzspd.org.au/anzspd-10th-rk-hall-meeting-2027/",
+"robots": {
+"status": "html",
+"allowed": null,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://anzspd.org.au/anzspd-10th-rk-hall-meeting-2027/",
+"len": 12225,
+"text": 80,
+"title": "One moment, please...",
+"challenge": false,
+"shell": true,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": false,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ics": false,
+"rss": false,
+"fee_links": [],
+"pdf_fee": [],
+"browser": {
+"status": 200,
+"title": "One moment, please...",
+"text": 80,
+"challenge": false,
+"money": 0,
+"money_ex": [],
+"money_tables": 0,
+"date_seen": false,
+"city_seen": null,
+"years": {
+"2026": 0,
+"2027": 0,
+"2028": 0
+},
+"ld_events": 0
+}
+}
+},
+"terms": []
+},
+{
+"id": "MC2-1053",
+"pages": {
+"listing": {
+"url": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/",
+"len": 222714,
+"text": 6196,
+"title": "ISCFS 2027 (Rotterdam, The Netherlands) – ISCFS",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor",
+"oxford_abstracts"
+],
+"date_seen": true,
+"city_seen": true,
+"years": {
+"2026": 7,
+"2027": 11,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/congress-fee/",
+"https://www.iscfs.org/events/iscfs-2025-shanghai-china/congress-fee/",
+"https://register.oxfordabstracts.com/event/73721?preview=false"
+],
+"pdf_fee": [],
+"tribe_api": null
+},
+"fees": {
+"url": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/congress-fee/",
+"robots": {
+"status": 200,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/congress-fee/",
+"len": 200408,
+"text": 4434,
+"title": "Congress Fee – ISCFS",
+"challenge": false,
+"shell": false,
+"money": 36,
+"money_ex": [
+"$950.00",
+"$1,300.00",
+"$1,350.00",
+"$400.00",
+"$550.00",
+"$700.00",
+"$1,200.00",
+"$1,550.00"
+],
+"tables": 3,
+"money_tables": 3,
+"ld_events": 0,
+"platform": [
+"wordpress",
+"elementor",
+"oxford_abstracts"
+],
+"date_seen": false,
+"city_seen": true,
+"years": {
+"2026": 4,
+"2027": 2,
+"2028": 0
+},
+"ics": false,
+"rss": true,
+"fee_links": [
+"https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/congress-fee/",
+"https://www.iscfs.org/events/iscfs-2025-shanghai-china/congress-fee/",
+"https://register.oxfordabstracts.com/event/73721?preview=false",
+"https://www.iscfs.org/wp-content/uploads/2025/04/GTC_Congress.pdf"
+],
+"pdf_fee": [
+"https://www.iscfs.org/wp-content/uploads/2025/04/GTC_Congress.pdf"
+]
+}
+},
+"terms": [
+{
+"url": "https://www.iscfs.org/legal/",
+"label": "Legal Notice",
+"read": true,
+"len": 4222,
+"hits": []
+}
+]
+},
+{
+"id": "MC2-1060",
+"pages": {
+"listing": {
+"url": "https://iccn.ifcn.info/",
+"robots": {
+"status": 404,
+"allowed": true,
+"ai_block": []
+},
+"fetch": 200,
+"final": "https://iccn.ifcn.info/",
+"len": 14243,
+"text": 6014,
+"title": "ICCN 2028",
+"challenge": false,
+"shell": false,
+"money": 0,
+"money_ex": [],
+"tables": 0,
+"money_tables": 0,
+"ld_events": 0,
+"platform": [],
+"date_seen": null,
+"city_seen": null,
+"years": {
+"2026": 6,
+"2027": 4,
+"2028": 13
+},
+"ics": false,
+"rss": false,
+"fee_links": [
+"https://iccn.ifcn.info/registration"
+],
+"pdf_fee": []
+}
+},
+"terms": []
+}
+]
