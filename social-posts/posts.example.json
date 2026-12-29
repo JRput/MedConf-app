@@ -285,9 +285,9 @@
        "In person only"
       ],
       [
-       "Cost",
+       "Member price",
        "£50",
-       "members, £100 others"
+       "£100 for others"
       ],
       [
        "Time",
@@ -316,9 +316,9 @@
        "In person only"
       ],
       [
-       "Cost",
+       "Member price",
        "£50",
-       "members, £100 others"
+       "£100 for others"
       ],
       [
        "Time",
@@ -348,7 +348,7 @@
        "In person"
       ],
       [
-       "Cost",
+       "Member price",
        "£50",
        "£55 to £70 for others"
       ],
