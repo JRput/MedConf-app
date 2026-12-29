@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 191.7,
+  "seconds": 227.5,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -17,7 +17,7 @@
    {
     "event": null,
     "field": null,
-    "detail": "5 event(s) on the site were not read: Your place at the largest international scientific congress on pain in 2027 (https://europeanpainfederation.eu/efic2027/); Accommodation | 7 April 2027 (https://europeanpainfederation.eu/efic2027/); Pre-congress | 20 April 2027 (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the largest international scientific congress on pain in 2027. (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the lar"
+    "detail": "5 event(s) on the site were not read: Your place at the largest international scientific congress on pain in 2027 (https://europeanpainfederation.eu/efic2027/); Accommodation | 7 April 2027 | Hotel booking through the Glasgow Convention Bureau closes (https://europeanpainfederation.eu/efic2027/); Pre-congress | 20 April 2027 | British Pain Society 60th anniversary one-day meeting, Crowne Plaza, Glasgow (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the largest "
    }
   ]
  },
@@ -31,7 +31,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 45.7,
+  "seconds": 52.5,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -39,7 +39,7 @@
    {
     "event": null,
     "field": null,
-    "detail": "2 event(s) on the site were not read: 54th Annual Meeting of the EBMT | Date: 9-12 April 2028 (https://www.ebmt.org/annual-meeting-educational-events); Gothenburg, Sweden | 12–15 June 2027 (https://www.ebmt.org/events/related-events)"
+    "detail": "2 event(s) on the site were not read: 54th Annual Meeting of the EBMT | Date: 9-12 April 2028 | City: to be announced (https://www.ebmt.org/annual-meeting-educational-events); Gothenburg, Sweden | 12–15 June 2027 (https://www.ebmt.org/events/related-events)"
    }
   ]
  }
