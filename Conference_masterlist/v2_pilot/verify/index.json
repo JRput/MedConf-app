@@ -122,7 +122,7 @@ false
 "file": "a19689be8690",
 "plain": [
 200,
-41078,
+23970,
 false
 ],
 "status": "Error",
@@ -469,6 +469,28 @@ false
 "plain": [
 200,
 14056,
+false
+],
+"status": 403
+},
+"https://annualmeeting.amssm.org/abstracts-case.php": {
+"at": "2026-12-29T21:48:42Z",
+"file": "efd2562083ac",
+"final": "https://annualmeeting.amssm.org/abstracts-case.php",
+"plain": [
+200,
+20094,
+false
+],
+"status": 403
+},
+"https://annualmeeting.amssm.org/attend-registration-info.php": {
+"at": "2026-12-29T21:48:36Z",
+"file": "c2f5764b3840",
+"final": "https://annualmeeting.amssm.org/attend-registration-info.php",
+"plain": [
+200,
+22029,
 false
 ],
 "status": 403
@@ -971,6 +993,16 @@ false
 false
 ],
 "status": 200
+},
+"https://bash.org.uk/wp-content/uploads/2026/10/BASH-Feb-Programme-Final-13.10.26-V3.docx": {
+"file": "299a3bdb2fc1",
+"plain": [
+200,
+11771,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bash.org.uk/wp-content/uploads/2026/10/BASH-Feb-Programme-Final-13.10.26-V3.docx\", waiting "
 },
 "https://bit.ly/BSGAR2027_Registration": {
 "at": "2026-12-29T21:45:24Z",
@@ -2346,6 +2378,39 @@ false
 ],
 "status": 200
 },
+"https://scts.org/events/486/nahp_advanced_cardiac_and_thoracic_course": {
+"at": "2026-12-29T21:48:50Z",
+"file": "65dcd8d5c3a2",
+"final": "https://scts.org/events/486/nahp_advanced_cardiac_and_thoracic_course",
+"plain": [
+200,
+313920,
+false
+],
+"status": 200
+},
+"https://scts.org/events/487/cardiothoracic_skills_course_cats_2027": {
+"at": "2026-12-29T21:48:41Z",
+"file": "7939e7a0c1d0",
+"final": "https://scts.org/events/487/cardiothoracic_skills_course_cats_2027",
+"plain": [
+200,
+308973,
+false
+],
+"status": 200
+},
+"https://scts.org/events/496/scts_congenital_cardiac_surgery_course": {
+"at": "2026-12-29T21:48:59Z",
+"file": "3b4561a01d56",
+"final": "https://scts.org/events/496/scts_congenital_cardiac_surgery_course",
+"plain": [
+200,
+313547,
+false
+],
+"status": 200
+},
 "https://scts.org/events?year=2027": {
 "at": "2026-12-29T21:39:56Z",
 "file": "968739e42091",
@@ -2355,6 +2420,12 @@ false
 319305,
 false
 ],
+"status": 200
+},
+"https://scts.org/events?year=2027||2027": {
+"at": "2026-12-29T21:49:13Z",
+"file": "71bab60d00f3",
+"final": "https://scts.org/events/calendar/date/2027/?year=2027#events",
 "status": 200
 },
 "https://scts.org/professionals/education/career_groups/ntn_trainees/courses.aspx": {
@@ -4014,6 +4085,12 @@ false
 ],
 "status": 200
 },
+"https://www.britspine.com/registration||@scroll": {
+"at": "2026-12-29T21:48:46Z",
+"file": "b912cc74b044",
+"final": "https://www.britspine.com/registration",
+"status": 200
+},
 "https://www.britspine.com/robots.txt": {
 "at": "2026-12-29T21:39:09Z",
 "file": "6d96ea6aa8c7",
@@ -4754,6 +4831,12 @@ false
 ],
 "status": 200
 },
+"https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595||@raw||@scroll": {
+"at": "2026-12-29T21:48:47Z",
+"file": "31b492816ad5",
+"final": "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595",
+"status": 200
+},
 "https://www.eventsforce.net/robots.txt": {
 "status": "robots_disallowed"
 },
@@ -5285,7 +5368,7 @@ false
 "status": 200
 },
 "https://www.rcsi.com/dublin/news-and-events/events/event/2027/charter-meeting": {
-"at": "2026-12-29T21:39:10Z",
+"at": "2026-12-29T21:48:37Z",
 "file": "9361b9f172a8",
 "final": "https://www.rcsi.com/dublin/news-and-events/events/event/2027/charter-meeting",
 "plain": [
@@ -5493,6 +5576,17 @@ false
 ],
 "status": 200
 },
+"https://www.ssih.org/events": {
+"at": "2026-12-29T21:48:37Z",
+"file": "66002090dfee",
+"final": "https://www.ssih.org/events",
+"plain": [
+404,
+96494,
+false
+],
+"status": 404
+},
 "https://www.ssih.org/imsh": {
 "at": "2026-12-29T21:35:15Z",
 "file": "f9179ab797de",
@@ -5616,6 +5710,17 @@ false
 "plain": [
 200,
 48298,
+false
+],
+"status": 403
+},
+"https://www.tickettailor.com/events/britishheadachesociety/2269576||@raw||@scroll": {
+"at": "2026-12-29T21:48:46Z",
+"file": "21f356163b26",
+"final": "https://www.tickettailor.com/events/britishheadachesociety/2269576",
+"plain": [
+404,
+1382,
 false
 ],
 "status": 403
