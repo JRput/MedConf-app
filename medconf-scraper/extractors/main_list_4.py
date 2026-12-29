@@ -444,7 +444,7 @@ class CGDentExtractor(SocietyReader):
         if re.search(r"\bThe lecture is free to attend\b", text):
             return whole([tier(["All attendees"], 0.0, "GBP")], url)
         if re.search(r"\bRegistration for \w+ will be free for all dental professionals\b", text):
-            return whole([tier(["Dental professionals"], 0.0, "GBP")], url)
+            return whole([tier(["Registration for dental professionals"], 0.0, "GBP")], url)
         return None
 
 
