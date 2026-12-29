@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 64.3,
+  "seconds": 75.9,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -25,7 +25,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 19.2,
+  "seconds": 25.4,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -41,7 +41,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.7,
+  "seconds": 16.0,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -57,10 +57,16 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 47.3,
+  "seconds": 55.5,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": []
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "1 event(s) on the site were not read: EPNS Congress 2029: Stockholm (https://www.epns.info/epns-congress-2029-stockholm/)"
+   }
+  ]
  }
 }
