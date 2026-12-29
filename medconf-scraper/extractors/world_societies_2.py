@@ -425,6 +425,7 @@ class UENPSExtractor(DrawnReader):
     LISTING_URL = "https://www.uenps.eu/events/"
     CONGRESS = "https://www.mcascientificevents.eu/jens/"
     SELECTOR = "text=/21|20\\d\\d/"                              # both sites give a plain request less than they give a browser
+    OWN_NAME = True                                               # the congress site answers a browser under its own name only
     SELECTORS = (("uenps.eu/events/", "p.post-role-uenps"), ("/venue/", 'text="Congress Venue"'), ("/registration-info/", 'text="Category"'))
     KNOWN = re.compile(r"(?i)5% off|pre-congress course|networking dinner|parents association")
     KNOWN_EVENTS = re.compile(r"(?i)^\W*supported by")

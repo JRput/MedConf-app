@@ -41,10 +41,11 @@ class DrawnReader(SocietyReader):
     DRAWN = re.compile(r".")
     SELECTOR = "h1"
     SELECTORS: Tuple[Tuple[str, str], ...] = ()
+    OWN_NAME = False                                              # True: the browser gives its own name, not a desktop browser's
 
     def drawn(self, url: str, selector: str) -> str:
         page = self.page or getattr(getattr(self, "browser", None), "page", None)
-        html = event_site.shown(url, page, selector)
+        html = event_site.shown(url, page, selector, **({"user_agent": None} if self.OWN_NAME else {}))
         self._opened = {**getattr(self, "_opened", {}), url: html}
         return html
 

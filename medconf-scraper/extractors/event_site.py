@@ -398,11 +398,12 @@ def get(url: str, browser: Any = None) -> Optional[str]:
     return body if body and len(body) > 200 else None
 
 
-def shown(url: str, page: Any, selector: str) -> str:
-    """A page that fills itself in with scripts, once `selector` is there; "" when it cannot be read."""
+def shown(url: str, page: Any, selector: str, **agent: Any) -> str:
+    """A page that fills itself in with scripts, once `selector` is there; "" when it cannot be read. `user_agent=None`: the
+    browser gives its own name."""
     if page is None or not robots_gate.allowed(url):
         return ""
-    return _fetch_via_browser(url, page, expect_selector=selector) or ""
+    return _fetch_via_browser(url, page, expect_selector=selector, **agent) or ""
 
 
 def picture_png(url: str, page_url: str, page: Any) -> Optional[bytes]:

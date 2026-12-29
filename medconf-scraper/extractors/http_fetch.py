@@ -343,7 +343,7 @@ def _fetch_via_own_page(url: str, page: Any, wait_s: float = 20.0, expect_select
 
 
 def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selector: Optional[str] = None,
-                       user_agent: str = DEFAULT_USER_AGENT) -> Optional[str]:
+                       user_agent: Optional[str] = DEFAULT_USER_AGENT) -> Optional[str]:
     """Fetch `url` in a brand-new context+page on `page`'s Browser, waiting
     briefly for a challenge interstitial to auto-resolve. Never touches
     `page` itself.
