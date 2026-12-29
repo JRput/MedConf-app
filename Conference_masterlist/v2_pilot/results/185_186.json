@@ -1,0 +1,40 @@
+{
+ "185": {
+  "society": "PROS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 33.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 event(s) on the site were not read: PROS 2027 Conference (https://intpros.org/news-calendar/events/); PROS 2027 Conference (https://intpros.org/)"
+   }
+  ]
+ },
+ "186": {
+  "society": "PEdSIG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.6,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
