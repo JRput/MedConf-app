@@ -1,0 +1,207 @@
+[
+{
+"id": "MC2-R049",
+"name": "Association for Cardiothoracic Anaesthesia and Critical Care (ACTA)",
+"url": "https://actacc.org/"
+},
+{
+"id": "MC2-R055",
+"name": "British Orthopaedic Sports Trauma and Arthroscopy Association (BOSTAA)",
+"url": "https://www.bostaa.ac.uk/"
+},
+{
+"id": "MC2-R050",
+"name": "Neuro Anaesthesia and Critical Care Society (NACCS)",
+"url": "https://naccs.org.uk/"
+},
+{
+"id": "MC2-R032",
+"name": "Paediatric Educators SIG",
+"url": "https://www.pedsig.co.uk/"
+},
+{
+"id": "MC2-R033",
+"name": "Paediatric Mental Health Association",
+"url": "https://www.pmha-uk.org/"
+},
+{
+"id": "MC2-R064",
+"name": "Paediatric Radiation Oncology Society (PROS)",
+"url": "https://intpros.org/"
+},
+{
+"id": "MC2-R270",
+"name": "American College of Occupational and Environmental Medicine",
+"url": "https://acoem.org/"
+},
+{
+"id": "MC2-R248",
+"name": "American College of Radiology",
+"url": "https://www.acr.org/"
+},
+{
+"id": "MC2-R323",
+"name": "American Pediatric Surgical Association",
+"url": "https://apsapedsurg.org/"
+},
+{
+"id": "MC2-R214",
+"name": "American Society for Gastrointestinal Endoscopy",
+"url": "https://www.asge.org/home/education-meetings/education"
+},
+{
+"id": "MC2-R285",
+"name": "American Society for Surgery of the Hand",
+"url": "https://www.assh.org/"
+},
+{
+"id": "MC2-R304",
+"name": "Americas Committee for Treatment and Research in Multiple Sclerosis",
+"url": "https://www.actrims.org/"
+},
+{
+"id": "MC2-R326",
+"name": "Asia Pacific Association of Pediatric Allergy, Respirology and Immunology",
+"url": "https://www.apapari.org/html/"
+},
+{
+"id": "MC2-R277",
+"name": "Asian Society for Vascular Surgery",
+"url": "https://asvs2027.pages.dev/about/"
+},
+{
+"id": "MC2-R218",
+"name": "Asian Society of Transplantation (CAST 2027)",
+"url": "https://www.cast2027.com"
+},
+{
+"id": "MC2-R324",
+"name": "Australasian Paediatric Endocrine Group",
+"url": "https://anzsped.org/"
+},
+{
+"id": "MC2-R317",
+"name": "Canadian Fertility and Andrology Society",
+"url": "https://cfas.ca/en-CA"
+},
+{
+"id": "MC2-R252",
+"name": "Colegio Interamericano de Radiologia",
+"url": "https://webcir.org/Eventos"
+},
+{
+"id": "MC2-R128",
+"name": "European Academy for Medicine of Ageing (EAMA)",
+"url": "https://www.eama.eu/en/course-overview"
+},
+{
+"id": "MC2-R170",
+"name": "European Association of Psychosomatic Medicine",
+"url": "https://memberportal.eapm.eu.com/events"
+},
+{
+"id": "MC2-R147",
+"name": "European Knee Society",
+"url": "https://knee-society.com"
+},
+{
+"id": "MC2-R149",
+"name": "European Skull Base Society",
+"url": "https://www.esbs.eu/home"
+},
+{
+"id": "MC2-R114",
+"name": "European Society of Neuroradiology",
+"url": "https://www.esnr.org/"
+},
+{
+"id": "MC2-R172",
+"name": "European Urogynaecological Association",
+"url": "https://www.eugaoffice.org/congresses/"
+},
+{
+"id": "MC2-R158",
+"name": "European VitreoRetinal Society",
+"url": "https://evrsglobal.com/"
+},
+{
+"id": "MC2-R129",
+"name": "Eurotransplant",
+"url": "https://annualmeeting.eurotransplant.org/"
+},
+{
+"id": "MC2-R187",
+"name": "Fetal Medicine Foundation",
+"url": "http://fetalmedicine.org/website/#/"
+},
+{
+"id": "MC2-R125",
+"name": "Global Allergy and Asthma European Network (GA2LEN)",
+"url": "https://global-allergy.network/"
+},
+{
+"id": "MC2-R220",
+"name": "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis (GRAPPA)",
+"url": "https://www.grappanetwork.org/events/"
+},
+{
+"id": "MC2-R341",
+"name": "International Association of Paediatric Dentistry",
+"url": "https://iapdworld.org/"
+},
+{
+"id": "MC2-R333",
+"name": "International Conference on Residency Education (ICRE, Royal College of Physicians and Surgeons of Canada)",
+"url": "https://icre.royalcollege.ca/en"
+},
+{
+"id": "MC2-R316",
+"name": "International Society for the Study of Hypertension in Pregnancy",
+"url": "https://isshp.org/"
+},
+{
+"id": "MC2-R164",
+"name": "International Symposium on Intensive Care and Emergency Medicine (Brussels)",
+"url": "https://www.isicem.org/"
+},
+{
+"id": "MC2-R234",
+"name": "National Comprehensive Cancer Network",
+"url": "https://www.nccn.org/"
+},
+{
+"id": "MC2-R292",
+"name": "Society of Urologic Oncology",
+"url": "https://suonet.org/"
+},
+{
+"id": "MC2-R268",
+"name": "Sports Medicine Australia",
+"url": "https://sma.org.au/events/"
+},
+{
+"id": "MC2-R173",
+"name": "Union of European Neonatal & Perinatal Societies",
+"url": "https://www.uenps.eu/events/"
+},
+{
+"id": "MC2-R315",
+"name": "Urogynaecological Society of Australasia",
+"url": "https://ugsa.com.au/"
+},
+{
+"id": "MC2-R310",
+"name": "World Federation for Psychotherapy",
+"url": "https://wfpsychotherapy.org/world-congress-of-psychotherapy/"
+},
+{
+"id": "MC2-R236",
+"name": "World Federation of Hemophilia",
+"url": "https://wfh.org/wfh-events/"
+},
+{
+"id": "AHA",
+"name": "American Heart Association",
+"url": "https://www.heart.org/"
+}
+]

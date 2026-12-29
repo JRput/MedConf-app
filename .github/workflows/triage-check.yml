@@ -1,0 +1,29 @@
+name: One-off site check (read-only)
+# Runs once from this branch only; no secrets, no database, no site changes. Removed before merging.
+on:
+  push:
+    branches: [claude/project-thread-v7m1ne]
+    paths: [triage/RUN]
+permissions:
+  contents: read
+jobs:
+  terms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install httpx beautifulsoup4 playwright && python -m playwright install --with-deps chromium
+      - run: python triage/read_terms.py
+  acpgbi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r medconf-scraper/requirements.txt
+      - run: python triage/acpgbi_live.py
