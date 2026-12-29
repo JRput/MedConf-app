@@ -20,7 +20,7 @@ _MONEY = r"(?:[\u00a3\u20ac$]\s?\d[\d,]*(?:\.\d\d)?|\b(?:GBP|EUR|USD)\s?\d[\d,]*
 _MONEY_RE = re.compile(_MONEY)
 # an amount on such a line is not the price of a ticket
 _OTHER_MONEY_RE = re.compile(
-    r"(?i)\b(?:dinner|lunch|gala|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
+    r"(?i)\b(?:dinner|lunch|gala|travel|networking event|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
     r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|member(?:ship)? fees? (?:is|are|to be|of|for)|membership (?:fees?|includes)|substitut\w*|processing|"
     r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
 _FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
