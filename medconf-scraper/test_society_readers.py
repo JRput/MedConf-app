@@ -438,7 +438,7 @@ def test_self_check_finds_an_event_outside_the_list():
 def test_self_check_flags_are_saved_and_clear_themselves(monkeypatch):
     import database
     from test_database_fake import FakeSB
-    row = {"source_id": 175, "archived": False, "created_at": "2026-12-01", "abstract_deadline": None, "abstract_status": None, "abstract_deadline_note": None}
+    row = {"source_id": 175, "archived": False, "created_at": "2026-12-01", "abstract_deadline": None, "abstract_open": False, "abstract_deadline_note": None}
     sb = FakeSB({"conferences": [{**row, "id": 1, "source_url": "u1"}, {**row, "id": 2, "source_url": "u2", "abstract_deadline": "2027-01-01"}],
                  "contract_flags": []})
     monkeypatch.setattr(database, "supabase", sb)

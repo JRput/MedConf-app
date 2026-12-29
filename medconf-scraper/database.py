@@ -2962,7 +2962,7 @@ def save_self_checks(ctx, source_id: Any, checks: Dict[str, list], events_missed
     read agrees. An abstract line is flagged only when the nightly abstract reader has had its week and stored nothing.
     `events_missed` (events on the site the reader did not list) sit on the source's first event. Returns the open flags."""
     from extractors.self_check import FIELDS
-    rows = (supabase.table("conferences").select("id,source_url,created_at,abstract_deadline,abstract_status,abstract_deadline_note")
+    rows = (supabase.table("conferences").select("id,source_url,created_at,abstract_deadline,abstract_open,abstract_deadline_note")
             .eq("source_id", source_id).eq("archived", False).order("id").execute()).data or []
     n = 0
     for i, row in enumerate(rows):
@@ -2971,7 +2971,7 @@ def save_self_checks(ctx, source_id: Any, checks: Dict[str, list], events_missed
             continue
         by = dict(found or [])
         week_old = str(row.get("created_at") or "")[:10] <= (date.today() - timedelta(days=8)).isoformat()
-        if not week_old or any(row.get(k) for k in ("abstract_deadline", "abstract_status", "abstract_deadline_note")):
+        if not week_old or any(row.get(k) for k in ("abstract_deadline", "abstract_open", "abstract_deadline_note")):
             by.pop("check:abstracts", None)
         if i == 0 and events_missed:
             by["check:events"] = f"{len(list(events_missed))} event(s) on the site were not read: " + "; ".join(events_missed)
