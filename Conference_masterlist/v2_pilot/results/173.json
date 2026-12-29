@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 85.6,
+  "seconds": 79.3,
   "refused": null,
   "events": [
    {
@@ -74,7 +74,13 @@
      "line_url": "",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [],
+     "pages": [
+      "https://www.bgs.org.uk/27CLC",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=544",
+      "https://www.drupology.co.uk"
+     ],
+     "seconds": 9.3
     }
    },
    {
@@ -115,90 +121,19 @@
        "The call for abstracts closes on 5pm GMT 8 January 2027. Click here to submit your abstract"
       ],
       [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027 | 1 November"
-      ],
-      [
        "2027-01-08",
        "deadline",
        true,
        "",
-       "Closes: 5pm 8 January 2027"
-      ],
-      [
-       "2027-03-05",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 5 March 2027"
-      ],
-      [
-       "2026-09-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
-      ],
-      [
-       "2027-01-27",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-17",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 17 March 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027 | 1 November"
-      ],
-      [
-       "2027-01-08",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027"
-      ],
-      [
-       "2027-03-05",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 5 March 2027"
-      ],
-      [
-       "2026-09-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
-      ],
-      [
-       "2027-01-27",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-17",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 17 March 2027"
+       "Abstract closing date: 5pm 8 January 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27WalS",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=542"
+     ],
+     "seconds": 9.2
     }
    },
    {
@@ -274,8 +209,21 @@
        true,
        "",
        "Please submit your abstracts for the meeting before the closing date: 5pm GMT 27 January 2027"
+      ],
+      [
+       "2027-01-27",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 5pm GMT 27 January 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27MD",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=537"
+     ],
+     "seconds": 9.0
     }
    },
    {
@@ -353,174 +301,19 @@
        "Submit your abstract | Deadline 5pm GMT 27 January 2027"
       ],
       [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 November"
-      ],
-      [
        "2027-01-27",
        "deadline",
        true,
        "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-18",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 18 March 2027"
-      ],
-      [
-       "2026-07-17",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 11 January 2027 | 17 July 2026"
-      ],
-      [
-       "2027-01-11",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 11 January 2027"
-      ],
-      [
-       "2027-04-21",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 20-21 April 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 14 January 2027, 5pm GMT | 1 November 2026"
-      ],
-      [
-       "2027-01-14",
-       "deadline",
-       true,
-       "",
-       "Closes: 14 January 2027, 5pm GMT"
-      ],
-      [
-       "2027-04-19",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 19 April 2027"
-      ],
-      [
-       "2026-09-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 26 February | 1 September 2026"
-      ],
-      [
-       "2027-02-26",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 26 February"
-      ],
-      [
-       "2027-05-18",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 17-18 May 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 12 March 2027 | 1 November 2026"
-      ],
-      [
-       "2027-03-12",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 12 March 2027"
-      ],
-      [
-       "2027-06-09",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 9 June 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 12 March 2027 | 1 November 2026"
-      ],
-      [
-       "2027-03-12",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 12 March 2027"
-      ],
-      [
-       "2027-06-08",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 8 June 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 22 June 2027 | 1 November 2026"
-      ],
-      [
-       "2027-06-22",
-       "deadline",
-       true,
-       "on or after the event's start",
-       "Closes: 5pm GMT 22 June 2027"
-      ],
-      [
-       "2026-09-14",
-       "other",
-       true,
-       "",
-       "Submit abstracts online | 14 September"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 November"
-      ],
-      [
-       "2027-01-27",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-18",
-       "other",
-       true,
-       "on or after the event's start",
-       "Submit abstracts online | 18 March 2027"
+       "Abstract closing date: 5pm GMT 27 January 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27DDBH",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=539"
+     ],
+     "seconds": 8.4
     }
    },
    {
@@ -596,8 +389,21 @@
        true,
        "",
        "Please submit your abstracts for the meeting before the closing date: 14 January 2027, 5pm GMT"
+      ],
+      [
+       "2027-01-14",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 14 January 2027, 5pm GMT"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27UKGO",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=543"
+     ],
+     "seconds": 8.7
     }
    },
    {
@@ -655,16 +461,16 @@
      ]
     ],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-11",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
-     "held": "2026-01-11: too long before the event (another edition?)",
+     "status": "open",
+     "line": "Abstract closing date: 5pm GMT 11 January 2027",
+     "line_url": "https://www.bgs.org.uk/abstracts",
+     "held": "",
      "not_read": "",
      "mentions": [
       [
@@ -673,15 +479,28 @@
        true,
        "too long before the event (another edition?)",
        "Please submit your abstracts for the meeting before the closing date: 11 January 2026"
+      ],
+      [
+       "2027-01-11",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 5pm GMT 11 January 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27TM",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=530"
+     ],
+     "seconds": 8.3
     }
    },
    {
     "conference_name": "2027 Spring Meeting",
     "start_date": "2027-05-17",
     "end_date": "2027-05-18",
-    "venue_name": "SEC",
+    "venue_name": "SEC Glasgow",
     "city": "Glasgow",
     "region": "Scotland",
     "country": "United Kingdom",
@@ -732,16 +551,16 @@
      ]
     ],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-02-26",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
-     "held": "several different deadlines: 2026-09-01, 2026-11-01, 2027-01-08, 2027-01-27, 2027-02-26",
+     "status": "open",
+     "line": "Please submit your abstracts for the meeting before the closing date: 26 February 2027",
+     "line_url": "https://www.bgs.org.uk/27Spring",
+     "held": "",
      "not_read": "",
      "mentions": [
       [
@@ -752,90 +571,19 @@
        "Please submit your abstracts for the meeting before the closing date: 26 February 2027"
       ],
       [
-       "2026-11-01",
+       "2027-02-26",
        "deadline",
        true,
        "",
-       "Closes: 5pm 8 January 2027 | 1 November"
-      ],
-      [
-       "2027-01-08",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027"
-      ],
-      [
-       "2027-03-05",
-       "other",
-       true,
-       "",
-       "Submit abstracts online | 5 March 2027"
-      ],
-      [
-       "2026-09-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
-      ],
-      [
-       "2027-01-27",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-17",
-       "other",
-       true,
-       "",
-       "Submit abstracts online | 17 March 2027"
-      ],
-      [
-       "2026-11-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027 | 1 November"
-      ],
-      [
-       "2027-01-08",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm 8 January 2027"
-      ],
-      [
-       "2027-03-05",
-       "other",
-       true,
-       "",
-       "Submit abstracts online | 5 March 2027"
-      ],
-      [
-       "2026-09-01",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027 | 1 September 2026"
-      ],
-      [
-       "2027-01-27",
-       "deadline",
-       true,
-       "",
-       "Closes: 5pm GMT 27 January 2027"
-      ],
-      [
-       "2027-03-17",
-       "other",
-       true,
-       "",
-       "Submit abstracts online | 17 March 2027"
+       "Abstract closing date: 5pm GMT 26 February"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27Spring",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=540"
+     ],
+     "seconds": 8.3
     }
    },
    {
@@ -911,8 +659,21 @@
        true,
        "",
        "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027"
+      ],
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 5pm GMT 12 March 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27dhop",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=545"
+     ],
+     "seconds": 8.3
     }
    },
    {
@@ -988,8 +749,21 @@
        true,
        "",
        "Please submit your abstracts for the meeting before the closing date: 5pm GMT 12 March 2027"
+      ],
+      [
+       "2027-03-12",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 5pm GMT 12 March 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27ucof",
+      "https://www.bgs.org.uk/abstracts",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=538"
+     ],
+     "seconds": 8.4
     }
    },
    {
@@ -1047,25 +821,38 @@
      ]
     ],
     "abstract": {
-     "what": "same",
+     "what": "added",
      "new": {
-      "abstract_open": false,
-      "abstract_deadline": null,
+      "abstract_open": true,
+      "abstract_deadline": "2027-06-22",
       "abstract_deadline_note": null
      },
-     "status": "none",
-     "line": "",
-     "line_url": "",
+     "status": "open",
+     "line": "Abstract closing date: 5pm GMT 22 June 2027",
+     "line_url": "https://www.bgs.org.uk/abstracts",
      "held": "",
      "not_read": "",
-     "mentions": []
+     "mentions": [
+      [
+       "2027-06-22",
+       "deadline",
+       true,
+       "",
+       "Abstract closing date: 5pm GMT 22 June 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27Falls",
+      "https://www.bgs.org.uk/abstracts"
+     ],
+     "seconds": 3.9
     }
    },
    {
     "conference_name": "2027 Cardiovascular Health in Older People Meeting",
     "start_date": "2027-09-15",
     "end_date": "2027-09-15",
-    "venue_name": "IET Birmingham",
+    "venue_name": "IET Austin Court",
     "city": "Birmingham",
     "region": "West Midlands",
     "country": "United Kingdom",
@@ -1135,7 +922,12 @@
        "",
        "Please submit your abstracts for the meeting before the closing date: Closes: 5pm GMT 22 June 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27CV",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=547"
+     ],
+     "seconds": 7.7
     }
    },
    {
@@ -1175,7 +967,12 @@
        "",
        "Please submit your abstracts for the meeting before the closing date: 5pm GMT Friday 30 July 2027"
       ]
-     ]
+     ],
+     "pages": [
+      "https://www.bgs.org.uk/27Autumn",
+      "https://www.bgs.org.uk/confirm-career-stage?event_id=541"
+     ],
+     "seconds": 8.6
     }
    }
   ],
