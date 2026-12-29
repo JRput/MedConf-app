@@ -180,6 +180,9 @@ jobs:
           - group: T
             source_ids: "175,176,177,178,179,180,181,182,183,184,185,186,187"
             source_names: "UKKA CAI BIHS EPNS EFIC EBMT ACNS AGS BOSTAA PMHA PROS PEdSIG AoA"
+          - group: U
+            source_ids: "188,189,190,191,192,193,194,195,196,197,198,199"
+            source_names: "ESBS ISICEM ACTRIMS GRAPPA FMF APSA CFAS SMA GA2LEN ANZSPED EVRS ICRE"
 
     steps:
       - name: Check out repository

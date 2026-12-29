@@ -19,7 +19,7 @@ SOURCES = {
     188: ("ESBS", "https://www.esbs.eu/new-page-7"), 189: ("ISICEM", "https://www.isicem.org/events"), 190: ("ACTRIMS", "https://www.forum.actrims.org/"),
     191: ("GRAPPA", "https://www.grappanetwork.org/events/"), 192: ("FMF", "http://fetalmedicine.org/website/#/"),
     193: ("APSA", "https://apsapedsurg.org/continuing-education/events/annual-meeting/"), 194: ("CFAS", "https://cfas.ca/en-CA/education/events"),
-    195: ("SMA", "https://sma.org.au/events/"), 196: ("GA\u00b2LEN", "https://global-allergy.network/"),
+    195: ("SMA", "https://sma.org.au/events/"), 196: ("GA2LEN", "https://global-allergy.network/"),
     197: ("ANZSPED", "https://anzsped.org/Web/Events/Events_Calendar.aspx"), 198: ("EVRS", "https://evrsglobal.com/"), 199: ("ICRE", "https://icre.royalcollege.ca/en"),
 }
 KEEP = ("conference_name", "start_date", "end_date", "start_time", "venue_name", "city", "region", "country", "event_format", "event_type", "specialty",

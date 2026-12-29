@@ -200,6 +200,19 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   PROS: { short: 'PROS', name: 'Paediatric Radiation Oncology Society', kind: 'international', country: 'International' },
   PEdSIG: { short: 'PEdSIG', name: 'Paediatric Educators Special Interest Group', kind: 'specialist', country: 'UK' },
   AoA: { short: 'AoA', name: 'Association of Anaesthetists', kind: 'specialist', country: 'UK' },
+  // Masterlist v2, international societies from the rejected list (2026-12-30)
+  ESBS: { short: 'ESBS', name: 'European Skull Base Society', kind: 'international', country: 'EU' },
+  ISICEM: { short: 'ISICEM', name: 'International Symposium on Intensive Care and Emergency Medicine', kind: 'international', country: 'International' },
+  ACTRIMS: { short: 'ACTRIMS', name: 'Americas Committee for Treatment and Research in Multiple Sclerosis', kind: 'international', country: 'US' },
+  GRAPPA: { short: 'GRAPPA', name: 'Group for Research and Assessment of Psoriasis and Psoriatic Arthritis', kind: 'international', country: 'International' },
+  FMF: { short: 'FMF', name: 'The Fetal Medicine Foundation', kind: 'international', country: 'International' },
+  APSA: { short: 'APSA', name: 'American Pediatric Surgical Association', kind: 'international', country: 'US' },
+  CFAS: { short: 'CFAS', name: 'Canadian Fertility and Andrology Society', kind: 'international', country: 'International' },
+  SMA: { short: 'SMA', name: 'Sports Medicine Australia', kind: 'international', country: 'International' },
+  GA2LEN: { short: 'GA²LEN', name: 'Global Allergy and Asthma Excellence Network', kind: 'international', country: 'International' },
+  ANZSPED: { short: 'ANZSPED', name: 'Australia and New Zealand Society for Paediatric Endocrinology and Diabetes', kind: 'international', country: 'International' },
+  EVRS: { short: 'EVRS', name: 'European VitreoRetinal Society', kind: 'international', country: 'EU' },
+  ICRE: { short: 'ICRE', name: 'International Conference on Residency Education', kind: 'international', country: 'International' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows

@@ -426,7 +426,7 @@ class SMAExtractor(SocietyReader):
 class GA2LENExtractor(SocietyReader):
     """Cards on the home page link to pages that each have a layout of their own; the event pages now and then answer with error
     500. Fees are read from the two layouts known today and nothing is guessed from another."""
-    SOCIETY, SPECIALTY, CURRENCY = "GA\u00b2LEN", "Allergy & Immunology", "EUR"
+    SOCIETY, SPECIALTY, CURRENCY = "GA2LEN", "Allergy & Immunology", "EUR"
     ORGANISER = "Global Allergy and Asthma Excellence Network"
     LISTING_URL = "https://global-allergy.network/"
     KNOWN = re.compile(r"(?i)10 HCP registrations|5,000 \u20ac")                   # a package for ten people
