@@ -17,7 +17,7 @@ from .wordpress_generic import find_dates
 
 FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
 
-_NUM = r"\d+(?:[.,]\d{3})*(?:[.,]\d\d)?(?!\d)"                                  # 1,050.00 and 1.050,00
+_NUM = r"(?:\d{1,3}(?: \d{3})+|\d+(?:[.,]\d{3})*)(?:[.,]\d\d)?(?!\d)"            # 1,050.00, 1.050,00 and 1 050
 _MONEY = rf"(?:[\u00a3\u20ac$]\s*{_NUM}|\b(?:GBP|EUR|USD|AUD|CAD)\s?{_NUM}|\b{_NUM}\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
 _MONEY_RE = re.compile(_MONEY)
 # an amount on such a line is not the price of a ticket

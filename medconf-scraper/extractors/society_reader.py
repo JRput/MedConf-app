@@ -208,8 +208,10 @@ class SocietyReader(BaseExtractor):
         """What the opened pages show and `out` lacks (self_check.missed); None = not checked, stored flags stay."""
         if not own:
             return None
+        with_vat = [(float(t["price_gbp"]), re.search(r"incl\. (\d+)% VAT", t["tier_label"])) for t in out.get("pricing_tiers") or []]
+        net = [round(p / (1 + int(m[1]) / 100), 2) for p, m in with_vat if m]           # the page prints these without the VAT: known, not missed
         try:
-            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, self.sibling_prices)
+            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, [*self.sibling_prices, *net])
             line = self_check.abstract_line(own)
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001

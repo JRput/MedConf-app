@@ -224,6 +224,19 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   UENPS: { short: 'UENPS', name: 'Union of European Neonatal and Perinatal Societies', kind: 'international', country: 'EU' },
   EKS: { short: 'EKS', name: 'European Knee Society', kind: 'international', country: 'EU' },
   ASGE: { short: 'ASGE', name: 'American Society for Gastrointestinal Endoscopy', kind: 'international', country: 'US' },
+  BASH: { short: 'BASH', name: 'British Association for the Study of Headache', kind: 'specialist', country: 'UK' },
+  BAOS: { short: 'BAOS', name: 'British Association of Oral Surgeons', kind: 'specialist', country: 'UK' },
+  BritSpine: { short: 'BritSpine', name: 'BritSpine (UK Spine Societies Board)', kind: 'specialist', country: 'UK' },
+  BSGAR: { short: 'BSGAR', name: 'British Society of Gastrointestinal and Abdominal Radiology', kind: 'specialist', country: 'UK' },
+  RCSI: { short: 'RCSI', name: 'Royal College of Surgeons in Ireland', kind: 'royal-college', country: 'Ireland' },
+  SCTS: { short: 'SCTS', name: 'Society for Cardiothoracic Surgery in Great Britain and Ireland', kind: 'specialist', country: 'UK' },
+  EPA: { short: 'EPA', name: 'European Psychiatric Association', kind: 'international', country: 'EU' },
+  AAAAI: { short: 'AAAAI', name: 'American Academy of Allergy, Asthma & Immunology', kind: 'international', country: 'US' },
+  AAHPM: { short: 'AAHPM', name: 'American Academy of Hospice and Palliative Medicine', kind: 'international', country: 'US' },
+  ACP: { short: 'ACP', name: 'American College of Physicians', kind: 'international', country: 'US' },
+  ASCPT: { short: 'ASCPT', name: 'American Society for Clinical Pharmacology and Therapeutics', kind: 'international', country: 'US' },
+  IPNA: { short: 'IPNA', name: 'International Pediatric Nephrology Association', kind: 'international', country: 'International' },
+  SSH: { short: 'SSH', name: 'Society for Simulation in Healthcare', kind: 'international', country: 'US' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
   // (their terms forbid automated access / third-party reuse). scraper_sources rows

@@ -28,6 +28,8 @@ from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
 from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
+from .main_list_1 import BAOSExtractor, BASHExtractor, BritSpineExtractor, BSGARExtractor, EPAExtractor, RCSIExtractor, SCTSExtractor
+from .main_list_2 import AAAAIExtractor, AAHPMExtractor, ACPExtractor, ASCPTExtractor, IPNAExtractor, SSHExtractor
 from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
                                 ISSHPExtractor, UENPSExtractor, UGSAExtractor)
 from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
@@ -402,6 +404,19 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     208: UENPSExtractor,                   # 208: European neonatal societies (uenps.eu): jENS congress
     209: EKSExtractor,                     # 209: European Knee Society (knee-society.com): World Arthroplasty Congress
     210: ASGEExtractor,                    # 210: American Society for Gastrointestinal Endoscopy (asge.org)
+    211: BASHExtractor,                    # 211: British Association for the Study of Headache (bash.org.uk)
+    212: BAOSExtractor,                    # 212: British Association of Oral Surgeons (baos.org.uk)
+    213: BritSpineExtractor,               # 213: BritSpine and the National Spine Network meeting (britspine.com)
+    214: BSGARExtractor,                   # 214: gastrointestinal and abdominal radiology (bsgar.org)
+    215: RCSIExtractor,                    # 215: Royal College of Surgeons in Ireland (rcsi.com)
+    216: SCTSExtractor,                    # 216: Society for Cardiothoracic Surgery (scts.org)
+    217: EPAExtractor,                     # 217: European Psychiatric Association (europsy.net, epa-congress.org)
+    218: AAAAIExtractor,                   # 218: American allergy and immunology academy (annualmeeting.aaaai.org)
+    219: AAHPMExtractor,                   # 219: American hospice and palliative medicine academy (aahpm.org)
+    220: ACPExtractor,                     # 220: American College of Physicians, Internal Medicine Meeting (annualmeeting.acponline.org)
+    222: ASCPTExtractor,                   # 222: American clinical pharmacology society (ascpt.org)
+    223: IPNAExtractor,                    # 223: International Pediatric Nephrology Association congress (ipna2027.org)
+    224: SSHExtractor,                     # 224: Society for Simulation in Healthcare, IMSH (imsh<year>.org)
 }
 
 

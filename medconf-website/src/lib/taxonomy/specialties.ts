@@ -108,6 +108,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Minimal Access Surgery': 'surgery-general',
   'Craniofacial Surgery': 'surgery-general',
   'Vascular Surgery': 'surgery-general',
+  'Cardiothoracic Surgery': 'surgery-general',
   'Colorectal Surgery': 'surgery-general',
 
   // Anaesthetics & Critical Care

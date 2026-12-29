@@ -1,0 +1,16 @@
+-- Masterlist v2, thirteen societies of the main list: 211-220 and 222-224, all active (221 AMSSM left out: its pages ask for a human check). Idempotent.
+INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_event_type, pagination_type, pagination_template, max_pages_hint, detail_is_multipage, active, extraction_instructions) VALUES
+  (211, 'BASH Meetings', 'BASH', 'https://bash.org.uk/events/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Meetings named on one page. Tickets are on a site that asks for a human check: linked, not read.'),
+  (212, 'BAOS Conference and Events', 'BAOS', 'https://www.baos.org.uk/other-events/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Calendar records, plus the annual conferences own page. No ticket prices are readable.'),
+  (213, 'BritSpine and NSN Annual Meeting', 'BritSpine', 'https://www.britspine.com/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The congress, its masterclasses and the National Spine Network meeting the day before. Prices include VAT.'),
+  (214, 'BSGAR Annual Meeting and Courses', 'BSGAR', 'https://www.bsgar.org/education/courses/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'UK and Irish courses of the list, plus the annual meeting. The booking site refuses automated readers.'),
+  (215, 'RCSI Events', 'RCSI', 'https://www.rcsi.com/dublin/news-and-events/events?page=0', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Scientific meetings and talks; alumni events, conferrings and degree-course webinars are left out.'),
+  (216, 'SCTS Annual Meeting and Courses', 'SCTS', 'https://scts.org/events', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Year calendar, plus later annual meetings. Social events are left out.'),
+  (217, 'EPA Congress, Webinars and Summit', 'EPA', 'https://www.europsy.net/past-future-congresses/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'European Congress of Psychiatry on its own site, webinars and the policy summit. Prices are stored with the VAT the site names.'),
+  (218, 'AAAAI Annual Meeting', 'AAAAI', 'https://annualmeeting.aaaai.org/attendee/future-dates-locations', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'This and later annual meetings, and the Discovery conference.'),
+  (219, 'AAHPM Annual Assembly', 'AAHPM', 'https://aahpm.org/education-events/annual-assembly/about-assembly/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'This and later assemblies, the research symposium and public webinars.'),
+  (220, 'ACP Internal Medicine Meeting', 'ACP', 'https://annualmeeting.acponline.org/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One meeting on a reused site.'),
+  (222, 'ASCPT Annual Meeting', 'ASCPT', 'https://www.ascpt.org/Meetings/Past-Annual-Meetings', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'This and later annual meetings on one page.'),
+  (223, 'IPNA Congress 2027', 'IPNA', 'https://ipna2027.org/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The congress, the nursing symposium and the developmental nephrology workshop; one fee table.'),
+  (224, 'IMSH (Society for Simulation in Healthcare)', 'SSH', 'https://imsh2027.org/about', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The next meeting has its own site; later years are listed on its About page.')
+ON CONFLICT (id) DO NOTHING;

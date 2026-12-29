@@ -165,12 +165,6 @@ class ESNRExtractor(DrawnReader):
         street = [ln for ln in lines[at + 1:last + 1] if len(ln) < 120]
         return {"venue_name": name, "venue_address": re.sub(r"^Address: ", "", ", ".join(street)).replace(" , ", ", ")}
 
-    def check(self, out: Dict[str, Any], own: str) -> Any:
-        """Prices stored with a VAT the page prints them without: the page's own figures are known, not missed."""
-        rates = [(float(t["price_gbp"]), re.search(r"incl\. (\d+)% VAT", t["tier_label"])) for t in out.get("pricing_tiers") or []]
-        self.sibling_prices = [round(p / (1 + int(m[1]) / 100), 2) for p, m in rates if m]
-        return super().check(out, own)
-
     def fees(self, page: str, start: date, url: str) -> Optional[FeeRead]:
         """Fee tables lying on their side: the categories are the columns, "Early Fee" and "Regular Fee" the rows. A price struck
         through is the old one; a second table (with the hands-on day) has its own heading; some prices come without the VAT."""

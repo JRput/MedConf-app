@@ -16,6 +16,7 @@ keep last time's fees up for months, and those are not this event's prices.
 """
 import html as _html
 import re
+import time
 from datetime import date, timedelta
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import urljoin, urlparse
@@ -394,8 +395,20 @@ def get(url: str, browser: Any = None) -> Optional[str]:
     if not robots_gate.allowed(url):
         logger.info(f"event site: not read, robots.txt disallows it ({url})")
         return None
+    if urlparse(url).path.lower().endswith(".pdf"):
+        return _pdf(url)
     body = fetch_html(url, browser=browser)
     return body if body and len(body) > 200 else None
+
+
+def _pdf(url: str) -> Optional[str]:
+    """A PDF's text, one <p> to a line."""
+    from safe_fetch import fetch_validated
+    from .abstract_classifier import pdf_bytes_to_text
+    verdict, _final, body, _enc, _status = fetch_validated(url, deadline=time.monotonic() + 30, max_bytes=8_000_000)
+    if verdict != "ok" or not body or body[:4] != b"%PDF":
+        return None
+    return "".join(f"<p>{_html.escape(ln)}</p>\n" for ln in pdf_bytes_to_text(body).split("\n"))
 
 
 def shown(url: str, page: Any, selector: str, **agent: Any) -> str:
