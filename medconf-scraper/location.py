@@ -432,6 +432,7 @@ def _analyse(text: str, hint: Optional[str], d: _Data, strict_partial: bool = Fa
             A.hint_countries.add("Australia")
     text = re.sub(r"Washington,?\s*D\.?\s?C\.?", "Washington DC", text, flags=re.I)
     text = re.sub(r"\bBrighton\s*(?:and|&)\s*Hove\b", "Brighton", text, flags=re.I)
+    text = re.sub(r"\bManchester (Grand Hyatt)\b", r"\1", text, flags=re.I)              # a San Diego hotel named after its owner
     text = re.sub(r"\bTyne\s*(?:and|&)\s*Wear\b", "Tyne-and-Wear", text, flags=re.I)   # the one county whose name holds "and"
     A.online = _has_marker_seg(text)
     # known well-known venues (RCS England, Royal Society of Medicine ...)

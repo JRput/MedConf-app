@@ -13,7 +13,7 @@ from extractors.annual_meetings import ACNSExtractor, AGSMeetingExtractor, BIHSE
 from extractors.bgs import BGSExtractor, category
 from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from extractors.ra_uk import RAUKExtractor
-from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
+from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span, tables
 from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
 from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor as AoA, days
 
@@ -538,3 +538,9 @@ def test_cfas_street_glued_to_the_venue_name():
     out, r = {}, CFASExtractor({"id": 194})
     r.read({"own": True, "where": ""}, "<p>Event Location</p><p>Metro Toronto Convention Centre 255 Front Street West</p><p>Toronto, ON M5V 2W6</p>", "u", out)
     assert (out["venue_name"], out["venue_address"], out["city"]) == ("Metro Toronto Convention Centre", "255 Front Street West, Toronto, ON M5V 2W6", "Toronto")
+
+
+def test_a_table_row_that_is_never_closed_is_still_read():
+    head = "<table><tbody><tr><th>Category</th><th>Early until 14 Dec 2026</th></tr><tr><td>Member</td><td>\u20ac845</td></tr>"
+    html = head + "<tr><td>Student</td><td>Free</td></tbody></table>"
+    assert [r[0] for r in event_site._grid(tables(html)[0])] == ["Category", "Member", "Student"]

@@ -32,8 +32,10 @@ def money_of(cell: str, currency: str) -> Optional[float]:
 
 
 class DrawnReader(SocietyReader):
-    """A site whose pages are filled in by scripts: read in the browser once `selector` is there."""
-    LISTING_SELECTOR = "h1"
+    """A site whose pages are filled in by scripts (the plain page holds the menus' data at most): addresses that match `DRAWN`
+    are opened in the browser and read once `SELECTOR` is there."""
+    DRAWN = re.compile(r".")
+    SELECTOR = "h1"
 
     def drawn(self, url: str, selector: str) -> str:
         page = self.page or getattr(getattr(self, "browser", None), "page", None)
@@ -42,14 +44,15 @@ class DrawnReader(SocietyReader):
         return html
 
     def get(self, url: str) -> str:
-        return self.drawn(url, self.LISTING_SELECTOR) if url == self.LISTING_URL else super().get(url)
+        return self.drawn(url, self.SELECTOR) if self.DRAWN.match(url) else super().get(url)
 
 
-class ESBSExtractor(SocietyReader):
+class ESBSExtractor(DrawnReader):
     """The society's Events page is running text; its own congress has a site of its own that changes with every edition, and
     whose pages have meaningless addresses ("new-page-3"), so they are found by their menu names."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ESBS", "Neurosurgery", "European Skull Base Society", "EUR"
     LISTING_URL = "https://www.esbs.eu/new-page-7"
+    DRAWN, SELECTOR = re.compile(r"https://www\.esbs20\d\d\.eu/"), 'a[href$="/registration"]'        # the congress site's menu
     HEAD_RE = re.compile(r"^(.{8,120}?),? (\d{1,2})(?:ST|ND|RD|TH)?\s*-\s*(\d{1,2})(?:ST|ND|RD|TH)? ([A-Z]{3,9}) (20\d\d), (LONDON)\b.*$", re.I)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -114,13 +117,14 @@ class ESBSExtractor(SocietyReader):
         return whole(tiers, fees_url)
 
 
-class ISICEMExtractor(SocietyReader):
+class ISICEMExtractor(DrawnReader):
     """The Brussels intensive care symposium and the smaller meetings of the same office. Prices of the symposium itself are
     drawn from an address its robots.txt closes, so it gets the link; the smaller meetings have old-style pages of their own."""
-    SOCIETY, SPECIALTY, CURRENCY = "ISICEM", "Critical Care", "EUR"
+    SOCIETY, SPECIALTY, CURRENCY = "ISICEM", "Intensive Care Medicine", "EUR"
     ORGANISER = "ISICEM"
     ROOT = "https://www.isicem.org"
     LISTING_URL = ROOT + "/events"
+    DRAWN = re.compile(r"https://www\.isicem\.org/")
     DAY = r"<strong>(\d\d)/(\d\d)/(20\d\d)</strong>"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -148,12 +152,13 @@ class ISICEMExtractor(SocietyReader):
         place(out, city=shell["city"], country=shell["country"])
         out["description"] = shell["about"] if len(shell["about"]) > 60 else None
         if shell.get("main"):
-            info = page_lines(self.get(self.ROOT + "/practical-info"))
+            practical = self.get(self.ROOT + "/practical-info")
+            info = page_lines(practical)
             at = next((i for i, ln in enumerate(info[:-2]) if re.match(r"(?i)where\b", ln)), None)       # Where / In the heart of Brussels / venue / address
             if at is not None and any(re.match(rf"(?i)when\b.*{shell['start_date'][:4]}", ln) for ln in info) and shell["city"] in info[at + 2]:
                 out["venue_name"], out["venue_address"] = info[at + 1], info[at + 2]
             out["description"] = next((ln for ln in info if ln.startswith("The objectives of this")), None)
-            link = re.search(r'href="([^"]*/register\?event=\d+)"', html)
+            link = re.search(r'href="([^"]*/register\?event=\d+)"', practical)
             out["organiser_url"] = urljoin(url, link[1]) if link else self.ROOT + "/"
             return None
         lines = page_lines(html)
@@ -256,7 +261,7 @@ class FMFExtractor(DrawnReader):
     SOCIETY, SPECIALTY, ORGANISER = "FMF", "Obstetrics & Gynaecology", "The Fetal Medicine Foundation"
     ROOT = "http://fetalmedicine.org/website/"
     LISTING_URL = ROOT + "#/"
-    LISTING_SELECTOR = ".carousel-title"
+    DRAWN, SELECTOR = re.compile(re.escape(LISTING_URL) + "$"), ".carousel-title"
     KNOWN_EVENTS = re.compile(r"(?i)lecture series")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -339,7 +344,7 @@ class APSAExtractor(SocietyReader):
 class CFASExtractor(SocietyReader):
     """The events page mixes the society's own events, its members-only webinars and other bodies' congresses, each with a label:
     "CFAS Events" and events in the UK or Ireland are taken, the dinner is not."""
-    SOCIETY, SPECIALTY, CURRENCY = "CFAS", "Reproductive Medicine", "CAD"
+    SOCIETY, SPECIALTY, CURRENCY = "CFAS", "Sexual & Reproductive Health", "CAD"
     ORGANISER = "Canadian Fertility and Andrology Society"
     ROOT = "https://cfas.ca"
     LISTING_URL = ROOT + "/en-CA/education/events"
@@ -502,6 +507,10 @@ class ANZSPEDExtractor(SocietyReader):
     LISTING_URL = "https://anzsped.org/Web/Events/Events_Calendar.aspx"
     KNOWN_EVENTS = re.compile(r"(?i)IMPE|ESPE|PedNeo|Fellows' School")
 
+    @staticmethod
+    def event_type(title: str) -> str:
+        return "workshop" if "In Focus" in title else SocietyReader.event_type(title)              # half-day online sessions
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         rows = re.split(r'(?=<div class="SearchResultSummary">)', html)[1:]
         out = []
@@ -531,6 +540,7 @@ class ANZSPEDExtractor(SocietyReader):
             out["event_format"] = "online"
         else:
             town, _, rest = shell["where"].partition(", ")
+            out["_location_authoritative"] = True                         # "Where: Manly, NSW" is a town, not a venue to be read again
             place(out, city=town, country="Australia" if rest in ("VIC", "NSW", "WA", "QLD", "SA", "TAS", "ACT", "NT") else rest)
             venue = re.search(r"\bat (?:the )?(Royal Children's Hospital Melbourne)", shell["about"])
             if venue:
@@ -591,7 +601,7 @@ class EVRSExtractor(SocietyReader):
         return whole([tier([a], v, "EUR") for a, v in pairs if v is not None], fees_url)
 
 
-class ICREExtractor(SocietyReader):
+class ICREExtractor(DrawnReader):
     """The residency education conference of the Royal College of Physicians and Surgeons of Canada; one site, reused every year."""
     SOURCE_TYPE = "single_congress"
     SOCIETY, SPECIALTY, CURRENCY = "ICRE", "Medical Education", "CAD"
@@ -605,7 +615,7 @@ class ICREExtractor(SocietyReader):
             m = re.search(r"(\w+ \d+ ?- ?\d+, (20\d\d)) \| ([A-Z]\w+), Canada", ln)
             if m:
                 start, end = span(m[1])
-                return [{"title": f"International Conference on Residency Education (ICRE) {m[2]}", "booking_url": self.LISTING_URL,
+                return [{"title": f"ICRE {m[2]}: International Conference on Residency Education", "booking_url": self.LISTING_URL,
                          "source_url": f"{self.LISTING_URL}#{m[2]}", "start_date": start, "end_date": end, "city": m[3]}]
         return None
 
