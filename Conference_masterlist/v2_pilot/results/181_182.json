@@ -9,17 +9,11 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.0,
+  "seconds": 12.6,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "1 event(s) on the site were not read: CNP Discovery | Friday, March 5, 2027 | 5:00 - 8:00pm (https://www.acns.org/meetings/annual-meeting-and-courses/2027-annual-meeting--courses/social--networking-events)"
-   }
-  ]
+  "self_check": []
  },
  "182": {
   "society": "AGS",
@@ -31,16 +25,10 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.7,
+  "seconds": 7.7,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "2 event(s) on the site were not read: Welcome to the AGS 2027 Annual Meeting! (https://meeting.americangeriatrics.org); Welcome to the AGS 2027 Annual Meeting! (https://meeting.americangeriatrics.org/)"
-   }
-  ]
+  "self_check": []
  }
 }
