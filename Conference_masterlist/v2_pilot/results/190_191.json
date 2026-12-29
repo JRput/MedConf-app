@@ -1,0 +1,417 @@
+{
+ "190": {
+  "society": "ACTRIMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ACTRIMS Forum 2027",
+    "start_date": "2027-03-11",
+    "end_date": "2027-03-13",
+    "venue_name": "Phoenix Convention Center - North Building",
+    "city": "Phoenix",
+    "region": "Arizona",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "Americas Committee for Treatment and Research in Multiple Sclerosis",
+    "source_url": "https://www.forum.actrims.org/#2027",
+    "booking_url": "https://www.forum.actrims.org/#2027",
+    "organiser_url": "https://www.forum.actrims.org/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      625.0,
+      "Delegate · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      700.0,
+      "Delegate · Regular",
+      null
+     ],
+     [
+      "USD",
+      150.0,
+      "Young Investigator · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      225.0,
+      "Young Investigator · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Medical Science Liaison/Researcher · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      800.0,
+      "Medical Science Liaison/Researcher · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Industry Delegate · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      800.0,
+      "Industry Delegate · Regular",
+      null
+     ],
+     [
+      "USD",
+      150.0,
+      "Virtual Pass Only · Early",
+      "2027-02-10"
+     ],
+     [
+      "USD",
+      225.0,
+      "Virtual Pass Only · Regular",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-11-06",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Important Dates | Monday, August 3 - Friday, November 6",
+     "line_url": "https://www.forum.actrims.org/submit",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-08",
+       "notification",
+       true,
+       "",
+       "Regular and Late-Breaking Abstract submission has now closed! Notifications will be sent to presenting authors by the end of the day on January 8, 2027. Stay tu"
+      ],
+      [
+       "2026-08-03",
+       "opens",
+       true,
+       "",
+       "Important Dates | Monday, August 3 - Friday, November 6"
+      ],
+      [
+       "2026-11-06",
+       "deadline",
+       true,
+       "",
+       "Important Dates | Monday, August 3 - Friday, November 6"
+      ],
+      [
+       "2026-11-09",
+       "other",
+       true,
+       "",
+       "Late-Breaking Abstract Submission | Monday, November 9 - Friday, December 4"
+      ],
+      [
+       "2026-12-04",
+       "late_breaking",
+       true,
+       "",
+       "Late-Breaking Abstract Submission | Monday, November 9 - Friday, December 4"
+      ],
+      [
+       "2027-01-08",
+       "notification",
+       true,
+       "",
+       "Notification of Abstracts | January 8, 2027"
+      ],
+      [
+       "2026-11-09",
+       "other",
+       true,
+       "",
+       "Notifications will be sent to presenting authors by the end of the day on January 8, 2027 . | Monday, November 9, 2026 – Friday, December 4, 2026"
+      ],
+      [
+       "2026-12-04",
+       "late_breaking",
+       true,
+       "",
+       "Notifications will be sent to presenting authors by the end of the day on January 8, 2027 . | Monday, November 9, 2026 – Friday, December 4, 2026"
+      ],
+      [
+       "2027-01-08",
+       "notification",
+       true,
+       "",
+       "Notifications will be sent to presenting authors by the end of the day on January 8, 2027 ."
+      ],
+      [
+       "2026-03-13",
+       "late_breaking",
+       true,
+       "too long before the event (another edition?)",
+       "ACTRIMS is seeking up to 4 abstracts for oral platform presentation during the Late-Breaking Research and Clinical Trials session on Saturday, March 13. This se"
+      ],
+      [
+       "2026-08-03",
+       "opens",
+       true,
+       "",
+       "Regular Abstract Submission | Monday, August 3, 2026 - Friday, November 6, 2026, at 11:59pm ET"
+      ],
+      [
+       "2026-11-06",
+       "deadline",
+       true,
+       "",
+       "Regular Abstract Submission | Monday, August 3, 2026 - Friday, November 6, 2026, at 11:59pm ET"
+      ],
+      [
+       "2027-02-19",
+       "notification",
+       true,
+       "",
+       "Abstract titles will be released on Friday, February 19, 2027."
+      ],
+      [
+       "2027-03-04",
+       "notification",
+       true,
+       "",
+       "Full text of Regular Abstracts is embargoed until published on Thursday, March 4, 2027."
+      ],
+      [
+       "2027-03-11",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Full text of Cutting Edge Session Abstracts is embargoed until published on Thursday, March 11, 2027."
+      ],
+      [
+       "2027-03-13",
+       "late_breaking",
+       true,
+       "on or after the event's start",
+       "Full text of Late-Breaking Abstracts is embargoed until published on Saturday, March 13, 2027."
+      ],
+      [
+       "2027-03-03",
+       "notification",
+       true,
+       "",
+       "An accepted abstract should be withdrawn only under extraordinary circumstances. If you are unable to find a replacement presenter and must withdraw your presen"
+      ],
+      [
+       "2027-06-11",
+       "registration",
+       true,
+       "on or after the event's start",
+       "✔ Online access to abstracts, ePosters, and scientific content through June 11, 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.forum.actrims.org/",
+      "https://www.forum.actrims.org/submit",
+      "https://www.forum.actrims.org/register"
+     ],
+     "seconds": 4.5
+    }
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "venue_address",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "191": {
+  "society": "GRAPPA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "GRAPPA UK Workshop 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-29",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Rheumatology",
+    "organiser_name": "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis",
+    "source_url": "https://www.grappanetwork.org/events/#grappa-uk-workshop-2027",
+    "booking_url": "https://www.grappanetwork.org/events/#grappa-uk-workshop-2027",
+    "organiser_url": "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.grappanetwork.org/events/",
+      "https://www.grappanetwork.org/abstract-submission/",
+      "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027",
+      "https://www.grappanetwork.org/pilot-research-grant-submission/",
+      "https://www.medicines.org.uk/emc/company/69"
+     ],
+     "seconds": 12.2
+    }
+   },
+   {
+    "conference_name": "GRAPPA Adjacent to AAD 2027",
+    "start_date": "2027-03-21",
+    "end_date": "2027-03-21",
+    "city": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis",
+    "source_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-aad-2027",
+    "booking_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-aad-2027",
+    "organiser_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-aad-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.grappanetwork.org/events/",
+      "https://www.grappanetwork.org/abstract-submission/",
+      "https://www.grappanetwork.org/pilot-research-grant-submission/",
+      "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
+     ],
+     "seconds": 0.9
+    }
+   },
+   {
+    "conference_name": "GRAPPA Adjacent to EULAR 2027",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis",
+    "source_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-eular-2027",
+    "booking_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-eular-2027",
+    "organiser_url": "https://www.grappanetwork.org/events/#grappa-adjacent-to-eular-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.grappanetwork.org/events/",
+      "https://www.grappanetwork.org/abstract-submission/",
+      "https://www.grappanetwork.org/pilot-research-grant-submission/",
+      "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
+     ],
+     "seconds": 0.9
+    }
+   },
+   {
+    "conference_name": "GRAPPA Annual Meeting 2027",
+    "start_date": "2027-07-15",
+    "end_date": "2027-07-17",
+    "city": "Dallas",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Group for Research and Assessment of Psoriasis and Psoriatic Arthritis",
+    "source_url": "https://www.grappanetwork.org/events/#grappa-annual-meeting-2027",
+    "booking_url": "https://www.grappanetwork.org/events/#grappa-annual-meeting-2027",
+    "organiser_url": "https://www.grappanetwork.org/events/#grappa-annual-meeting-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.grappanetwork.org/events/",
+      "https://www.grappanetwork.org/abstract-submission/",
+      "https://www.grappanetwork.org/pilot-research-grant-submission/",
+      "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027"
+     ],
+     "seconds": 0.9
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
