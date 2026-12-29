@@ -669,7 +669,7 @@ class OOCExtractor(SocietyReader):
         last = re.search(r"(?i)abstract submission closed? - (\d{1,2} [a-z]+ (20\d\d))", plain(html))
         year = str(event.get("start_date"))[:4]
         if last:
-            return f"<p>Abstract submission deadline: {last[1]}</p>" if last[2] == year else ""
+            return f"<h1>Oxford Ophthalmological Congress {year}: abstracts</h1><p>Abstract submission deadline: {last[1]}</p>" if last[2] == year else ""
         return html if year in plain(html) else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
