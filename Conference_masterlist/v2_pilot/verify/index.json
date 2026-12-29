@@ -918,6 +918,72 @@ false
 ],
 "status": 200
 },
+"https://queensquareskullbasemasterclass.com/contact": {
+"at": "2026-12-29T20:44:51Z",
+"file": "a4b997d1bb27",
+"final": "https://queensquareskullbasemasterclass.com/contact",
+"plain": [
+200,
+12725,
+false
+],
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/faqs": {
+"at": "2026-12-29T20:44:47Z",
+"file": "68db431825a7",
+"final": "https://queensquareskullbasemasterclass.com/faqs",
+"plain": [
+200,
+12725,
+false
+],
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/programme": {
+"at": "2026-12-29T20:44:37Z",
+"file": "dc8e40519842",
+"final": "https://queensquareskullbasemasterclass.com/programme",
+"plain": [
+200,
+12725,
+false
+],
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/register": {
+"at": "2026-12-29T20:45:06Z",
+"file": "026e891de9b0",
+"final": "https://queensquareskullbasemasterclass.com/register",
+"plain": [
+200,
+12725,
+false
+],
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/robots.txt": {
+"at": "2026-12-29T20:45:01Z",
+"file": "e0a02d9b9316",
+"final": "https://queensquareskullbasemasterclass.com/robots.txt",
+"plain": [
+200,
+160,
+false
+],
+"status": 200
+},
+"https://queensquareskullbasemasterclass.com/venues": {
+"at": "2026-12-29T20:44:42Z",
+"file": "d44122c466bd",
+"final": "https://queensquareskullbasemasterclass.com/venues",
+"plain": [
+200,
+12725,
+false
+],
+"status": 200
+},
 "https://registratie.radboudumc.nl/175284/home": {
 "at": "2026-12-29T20:35:10Z",
 "file": "cebcdea45831",
@@ -1068,18 +1134,82 @@ false
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-2027-anzsped-fellows-school.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganis"
 },
 "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/": {
+"file": "30049715cdb8",
 "plain": [
 200,
 208814,
-" HOME .brz .brz-css-d-d4vxpd{height:50px;}.brz .brz-css-d-17i3iqz.brz-hover-animation__container{max-width: 100%;}.brz .brz-css-d-19jehtk > .brz-menu__ul{font-family:var(--brz-buttonfontfamily, initial);display: flex; flex-wrap: wrap; justify-content: inherit; align-items: center;max-width: none;margin: 0px -5px 0px -5px;}.brz .brz-css-d-19jehtk > .brz-menu__ul{color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a{flex-flow: row nowrap;padding:0px 5px 0px 5px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a{color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--opened > .brz-a{color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--opened{color:rgba(0, 0, 0, 1);background-color: transparent;border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current:not(.brz-menu__item.brz-menu__item--current:active){color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current > .brz-a:not(.brz-a:active){color:rgba(0, 0, 0, 1);background-color:rgba(255, 255, 255, 0);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a > .brz-icon-svg{margin:0; margin-inline-end:15px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > .brz-a > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current > .brz-a:not(.brz-a:active) > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item.brz-menu__item--current:not(.brz-menu__item.brz-menu__item--current:active) > .brz-icon-svg.brz-icon-svg-custom{background-color:rgba(0, 0, 0, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item{border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item{color:rgba(0, 0, 0, 1);background-color: transparent;border:0px solid rgba(85, 85, 85, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item > a{border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu{font-family:var(--brz-buttonfontfamily, initial);border-radius: 0px;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu{color:rgba(255, 255, 255, 1);background-color:rgba(51, 51, 51, 1);box-shadow:none;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz-menu__item > .brz-a{flex-flow: row nowrap;}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz-a:hover{color:rgba(255, 255, 255, 1);}.brz .brz-css-d-19jehtk > .brz-menu__ul > .brz-menu__item-dropdown .brz-menu__sub-menu .brz"
+false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/\nCall log:\n  - navigating to \"ht"
+},
+"https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/registration": {
+"file": "336185c36c47",
+"plain": [
+200,
+192311,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/registration\nCall log:\n  - navig"
+},
+"https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/robots.txt": {
+"file": "2267ddb1bbff",
+"plain": [
+200,
+25,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/robots.txt\nCall log:\n  - navigat"
+},
+"https://willorganise-anzsped2027.eventsairsite.com/": {
+"file": "7cb6a5d5a718",
+"plain": [
+200,
+270480,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-anzsped2027.ev"
 },
 "https://www.acr.org/": {
 "at": "2026-12-29T19:56:42Z",
 "file": "c6ff3edb2450",
 "final": "https://www.acr.org/",
+"status": 200
+},
+"https://www.anaesthesia.ie/": {
+"at": "2026-12-29T20:44:38Z",
+"file": "dba86c671a47",
+"final": "https://www.anaesthesia.ie/",
+"plain": [
+200,
+152856,
+false
+],
+"status": 200
+},
+"https://www.anaesthesia.ie/college/annual-congress-2027/": {
+"at": "2026-12-29T20:44:45Z",
+"file": "b733892e2bab",
+"final": "https://www.anaesthesia.ie/college/annual-congress-2027/",
+"plain": [
+200,
+141008,
+false
+],
+"status": 200
+},
+"https://www.anaesthesia.ie/patient-information/annual-congress/": {
+"at": "2026-12-29T20:44:52Z",
+"file": "801b57c4a7ff",
+"final": "https://www.anaesthesia.ie/patient-information/annual-congress/",
+"plain": [
+200,
+124386,
+false
+],
 "status": 200
 },
 "https://www.apapari.org/": {
@@ -1162,6 +1292,39 @@ false
 "at": "2026-12-29T20:03:56Z",
 "file": "31b4ef37c326",
 "final": "https://www.eama.eu/robots.txt",
+"status": 200
+},
+"https://www.epns.info/educational-events/": {
+"at": "2026-12-29T20:44:46Z",
+"file": "f22277cbe0f7",
+"final": "https://www.epns.info/educational-events/",
+"plain": [
+200,
+93263,
+false
+],
+"status": 200
+},
+"https://www.epns.info/epns-biennial-caucasus-teaching-course-2028/": {
+"at": "2026-12-29T20:44:38Z",
+"file": "7348ec1ec631",
+"final": "https://www.epns.info/epns-biennial-caucasus-teaching-course-2028/",
+"plain": [
+200,
+84443,
+false
+],
+"status": 200
+},
+"https://www.epns.info/meetings/": {
+"at": "2026-12-29T20:44:53Z",
+"file": "5dcb70ae1c40",
+"final": "https://www.epns.info/meetings/",
+"plain": [
+200,
+98677,
+false
+],
 "status": 200
 },
 "https://www.esbs.eu/": {
