@@ -95,6 +95,30 @@
 "final": "https://europeanpainfederation.eu/efic2027/registration/",
 "status": 200
 },
+"https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/": {
+"at": "2026-12-29T18:20:54Z",
+"file": "99500e78ea89",
+"final": "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+"status": 200
+},
+"https://europeanpainfederation.eu/event/60th-annual-scientific-meeting/": {
+"at": "2026-12-29T18:20:42Z",
+"file": "ec42c99c4665",
+"final": "https://europeanpainfederation.eu/event/60th-annual-scientific-meeting/",
+"status": 200
+},
+"https://europeanpainfederation.eu/event/aberdeen-interventional-pain-management-workshop/": {
+"at": "2026-12-29T18:20:31Z",
+"file": "16814d8f894e",
+"final": "https://europeanpainfederation.eu/event/aberdeen-interventional-pain-management-workshop/",
+"status": 200
+},
+"https://europeanpainfederation.eu/event/pain-medicine-2027/": {
+"at": "2026-12-29T18:21:04Z",
+"file": "e0eee9965f87",
+"final": "https://europeanpainfederation.eu/event/pain-medicine-2027/",
+"status": 200
+},
 "https://europeanpainfederation.eu/events/list/": {
 "at": "2026-12-29T18:15:33Z",
 "file": "10441369a3ef",
@@ -260,10 +284,22 @@
 "final": "https://www.acns.org/meetings/meetings--programs-calendar",
 "status": 200
 },
+"https://www.anaesthesia.ie/": {
+"at": "2026-12-29T18:20:33Z",
+"file": "dba86c671a47",
+"final": "https://www.anaesthesia.ie/",
+"status": 200
+},
 "https://www.anaesthesia.ie/college/annual-congress/": {
 "at": "2026-12-29T18:15:19Z",
 "file": "6e7ed10909ce",
 "final": "https://www.anaesthesia.ie/college/annual-congress/",
+"status": 200
+},
+"https://www.anaesthesia.ie/college/emerging-leaders-conference-27/": {
+"at": "2026-12-29T18:20:27Z",
+"file": "86faa863bc5e",
+"final": "https://www.anaesthesia.ie/college/emerging-leaders-conference-27/",
 "status": 200
 },
 "https://www.anaesthesia.ie/college/external-events/": {
