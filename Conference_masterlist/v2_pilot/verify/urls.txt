@@ -4,3 +4,6 @@ https://www.esnr.org/all_events/7059
 https://www.esnr.org/all_events/7076
 https://www.esnr.org/all_events/7079
 https://www.esnr.org/all_events/7081
+https://www.asge.org/sitemap.xml
+https://www.asge.org/home/education-meetings/event-search||Accept
+https://www.asge.org/home/education-meetings/event-search#/*/page=1/?sortBy=old||Accept
