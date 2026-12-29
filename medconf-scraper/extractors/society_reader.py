@@ -97,6 +97,7 @@ class SocietyReader(BaseExtractor):
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
+    left_out: List[Tuple[str, str]] = []          # self-check: the days of list rows left out on purpose
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -125,7 +126,7 @@ class SocietyReader(BaseExtractor):
             pages += [(u, self.get(u)) for u in more]
             for url, page in pages:
                 out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells], read, today, self.KNOWN_EVENTS)
-                out += self_check.other_dates(page, url, shells, today, self.KNOWN_EVENTS)
+                out += self_check.other_dates(page, url, shells, today, self.KNOWN_EVENTS, self.left_out)
         except Exception as e:  # noqa: BLE001 - a check never costs the scrape
             logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
         return list(dict.fromkeys(out))
@@ -133,6 +134,7 @@ class SocietyReader(BaseExtractor):
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         today = date.today()
         html = self.get(self.LISTING_URL)
+        self.left_out = []
         found = self.list_events(html, today) if html else None
         if found is None:
             logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL})")

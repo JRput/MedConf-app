@@ -592,4 +592,4 @@ def test_the_list_check_opens_the_sites_other_calendars_and_finds_what_was_not_r
     page = """<h3>Annual Congress</h3><p>12 - 15 May 2027</p><h3>Retina webinar</h3><p>20 March 2027</p><p>Abstract deadline: 1 February 2027</p>
         <p>Updated 3 January 2027</p><h3>Old course</h3><p>3 March 2026</p><p>SOC 2028 Annual Meeting</p><p>May 4 - 7</p>"""
     got = self_check.other_dates(page, "u", have, date(2026, 12, 29))
-    assert got == ["Retina webinar | 20 March 2027 (u)", "SOC 2028 Annual Meeting (u)"]
+    assert got == ["Retina webinar | 20 March 2027 | Abstract deadline: 1 February 2027 (u)", "SOC 2028 Annual Meeting (u)"]

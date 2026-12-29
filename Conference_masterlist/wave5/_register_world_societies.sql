@@ -10,6 +10,6 @@ INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_
   (195, 'Sports Medicine Australia Events', 'SMA', 'https://sma.org.au/events/', 'workshop', 'single_page', NULL, 1, FALSE, TRUE, 'Dated entries, mostly evening webinars, prices in AUD with GST.'),
   (196, 'GA2LEN Events', 'GA2LEN', 'https://global-allergy.network/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Cards on the home page; fees from the event page, VAT added where the page gives net prices.'),
   (197, 'ANZSPED Events', 'ANZSPED', 'https://anzsped.org/Web/Events/Events_Calendar.aspx', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The calendar''s own meetings and UK or Irish entries.'),
-  (198, 'EVRS Events', 'EVRS', 'https://evrsglobal.com/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Home page activities; the annual meeting has a site of its own. Its fee table is last year''s until new fees are published: not read.'),
+  (198, 'EVRS Events', 'EVRS', 'https://evrsglobal.com/events/list/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Full calendar; the annual meeting has a site of its own. Its fee table is last year''s until new fees are published: not read.'),
   (199, 'ICRE Conference', 'ICRE', 'https://icre.royalcollege.ca/en', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One conference a year on a reused site.')
 ON CONFLICT (id) DO NOTHING;

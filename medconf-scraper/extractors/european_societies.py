@@ -39,6 +39,7 @@ class EPNSExtractor(SocietyReader):
             title = re.sub(r"[\s*]+$", "", topic)
             # one star, or a star forgotten on a meeting that carries the society's name
             if not start_end[0] or not (len(re.findall(r"\*", topic)) == 1 or title.startswith("EPNS ")):
+                self.left_out += [start_end] if start_end[0] else []            # another body's meeting
                 continue
             link = re.search(r'href="([^"]+)"', cells[3])
             s = {"title": title, "booking_url": link[1] if link else self.LISTING_URL, "start_date": start_end[0], "end_date": start_end[1],

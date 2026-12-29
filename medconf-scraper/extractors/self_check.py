@@ -34,7 +34,7 @@ _ABSTRACT_RE = re.compile(r"(?i)\b(?:abstracts?|posters?|e-?posters?)\b")
 _CLOSES_RE = re.compile(r"(?i)\b(?:deadline|clos\w+|submi\w+|by|until|before|due)\b")
 _DATED_RE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b")
 _DAY_WORDS = set("monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october "
-                 "november december login available with from book more read".split())
+                 "november december login available with from book more read welcome next".split())
 _EVENT_RE = re.compile(r"(?i)\b(?:conference|congress|annual (?:scientific )?meeting|symposium|spring meeting|autumn meeting|winter meeting|masterclass|study day|course)\b")
 _NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|on.demand|watch now|proceedings|minutes)\b")
 
@@ -156,18 +156,20 @@ def calendar_pages(html: str, base: str, seen: Iterable[str], most: int = 3) -> 
     return out[:most]
 
 
-def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None) -> List[str]:
+def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None,
+                left_out: Iterable[Tuple[str, str]] = ()) -> List[str]:
     """Lines of a page that carry a coming day on which none of the events read takes place, with the line above them, and
     lines that name a meeting of a later year that was not read."""
     lines = body(html)
-    spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events]
+    spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events] + list(left_out)
     names = [_title_words(f"{e.get('title')} {e['start_date'][:4]}") for e in events]
     out: Dict[str, str] = {}
     for i, ln in enumerate(lines):
         if len(ln) > 200 or not re.search(r"\b20[2-4]\d\b", ln) or not re.search(r"[A-Za-z]{3}", ln):
             continue
         above = lines[i - 1] if i and len(lines[i - 1]) < 160 else ""
-        if known and (known.search(ln) or known.search(above)):
+        below = lines[i + 1] if i + 1 < len(lines) and len(lines[i + 1]) < 160 else ""
+        if known and any(known.search(x) for x in (above, ln, below)):
             continue
         days = find_dates(ln, date(2000, 1, 1))
         if days:
@@ -175,7 +177,7 @@ def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, 
             end = d.get("end") or d["start"]
             if end <= today.isoformat() or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
                 continue
-            out.setdefault(end + d["start"], f"{above + ' | ' if above else ''}{ln} ({url})")
+            out.setdefault(end + d["start"], f"{' | '.join(x for x in (above, ln, below) if x)} ({url})")
         elif len(ln) < 100 and max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
                 and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln):
             mine = _title_words(ln)
