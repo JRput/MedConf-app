@@ -9,7 +9,7 @@ The other half is `source_maps.py`: where each key detail of a source sits.
 """
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from .event_site import _DROP_RE, page_lines, plain
@@ -59,10 +59,11 @@ def ticket_amounts(lines: List[str]) -> Dict[float, str]:
 
 
 def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional[re.Pattern] = None,
-           until: Optional[re.Pattern] = None) -> List[Tuple[str, str]]:
+           until: Optional[re.Pattern] = None, siblings: Iterable[float] = ()) -> List[Tuple[str, str]]:
     """[(field, what the page says)]: details printed on the pages the reader opened for one event and not in `out`.
     `own` = the event's own page. `known` = lines the reader leaves out on purpose, named by its class.
-    `until` = the heading of a last part whose prices belong to something else (add-on sessions, a partner's meeting)."""
+    `until` = the heading of a last part whose prices belong to something else (add-on sessions, a partner's meeting).
+    `siblings` = prices the reader gave to another event sold on the same page."""
     lines = [ln for p in pages for ln in body(p) if not (known and known.search(ln))]
     mine = [ln for ln in (body(own) if own else lines) if not (known and known.search(ln))]
     found: List[Tuple[str, str]] = []
@@ -70,7 +71,7 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
     def add(field: str, line: str) -> None:
         found.append(("check:" + field, line[:240]))
 
-    stored = {float(t["price_gbp"]) for t in out.get("pricing_tiers") or []}
+    stored = {float(t["price_gbp"]) for t in out.get("pricing_tiers") or []} | set(siblings)
     priced = []
     for p in pages:
         part = body(p)
@@ -80,7 +81,7 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
              if a not in stored and not any(abs(a * 1.2 - s) < 0.02 or abs(a - s * 1.2) < 0.02 for s in stored)}      # net and with VAT
     if extra:
         some = ", ".join(f"{a:g}" for a in list(extra)[:8])
-        add("prices", f"{len(extra)} amount(s) on the page are not among the {len(stored)} saved ({some}): " + next(iter(extra.values())))
+        add("prices", f"{len(extra)} amount(s) on the page are not among the {len(out.get('pricing_tiers') or [])} saved ({some}): " + next(iter(extra.values())))
     if not out.get("is_sold_out"):
         ln = next((x for x in lines if _FULL_RE.search(x) and not _NOT_FULL_RE.search(x)), "")
         if ln:

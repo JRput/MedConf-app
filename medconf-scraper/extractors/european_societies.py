@@ -106,7 +106,7 @@ class EPNSExtractor(SocietyReader):
 class EFICExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "EFIC", "Pain Management", "European Pain Federation EFIC", "EUR"
     ROOT = "https://europeanpainfederation.eu"
-    OTHER_FEES = re.compile(r"(?i).{0,60}\bBPS\b.{0,30}\bone-day meeting\b.{0,60}")        # the British Pain Society's day, sold on the same page
+    OTHER_FEES = re.compile(r"(?i)British Pain Society.{0,40}\bOne-Day Meeting\b.{0,30}")          # sold on the same page
     LISTING_URL = ROOT + "/efic2027/"
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:

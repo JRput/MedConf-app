@@ -93,6 +93,7 @@ class SocietyReader(BaseExtractor):
     PRICING_READER_ONLY = True
     page: Any = None
     OWN_ABSTRACT_VERDICT = True
+    sibling_prices: List[float] = []
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
@@ -157,7 +158,7 @@ class SocietyReader(BaseExtractor):
         for k in ("start_date", "end_date", "start_time"):
             if shell.get(k):
                 out[k] = shell[k]
-        self._opened = {}
+        self._opened, self.sibling_prices = {}, []                              # prices of another event on the same fees page
         self.page = page                                                        # for a booking page that is drawn by scripts
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
         if fees.tiers:
@@ -194,7 +195,7 @@ class SocietyReader(BaseExtractor):
         if not own:
             return None
         try:
-            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES)
+            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, self.sibling_prices)
             line = self_check.abstract_line(own)
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001

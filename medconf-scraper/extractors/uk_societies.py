@@ -179,6 +179,7 @@ class PROSExtractor(SocietyReader):
                 blocks.setdefault(name, []).append((re.sub(r"^(Member|Non-Member) - ", "\\1 \u00b7 ", m[1]), float(m[2].replace(",", ""))))
             elif re.match(r"(?i)education day", ln):
                 name = ""
+        self.sibling_prices = [price for rows in blocks.values() for _who, price in rows]        # the congress and the education day share this page
         tiers = []
         if shell["education"]:
             text = " ".join(lines)
