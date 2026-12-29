@@ -1,0 +1,119 @@
+{
+ "232": {
+  "society": "BSH Heart Failure",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 61.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "From Ideas to Impact: Discover the BSH Nurse Forum QI Academy (2027)",
+    "start_date": "2027-01-18",
+    "end_date": "2027-01-18",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "British Society for Heart Failure",
+    "source_url": "https://members.bsh.org.uk/events/6b228be52bf32c00089d45f1/description",
+    "booking_url": "https://members.bsh.org.uk/events/6b228be52bf32c00089d45f1/description",
+    "organiser_url": "https://members.bsh.org.uk/events/6b228be52bf32c00089d45f1/description",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://members.bsh.org.uk/events/6b228be52bf32c00089d45f1/description"
+     ],
+     "seconds": 6.6
+    }
+   },
+   {
+    "conference_name": "BSH Research Investigator Network Meeting (2027)",
+    "start_date": "2027-01-19",
+    "end_date": "2027-01-19",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "British Society for Heart Failure",
+    "source_url": "https://members.bsh.org.uk/events/6b21687d2bf32c00089bc345/description",
+    "booking_url": "https://members.bsh.org.uk/events/6b21687d2bf32c00089bc345/description",
+    "organiser_url": "https://members.bsh.org.uk/events/6b21687d2bf32c00089bc345/description",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://members.bsh.org.uk/events/6b21687d2bf32c00089bc345/description"
+     ],
+     "seconds": 6.3
+    }
+   },
+   {
+    "conference_name": "BSH MDT Meeting 2027",
+    "start_date": "2027-04-05",
+    "end_date": "2027-04-06",
+    "venue_name": "Golden Jubilee Conference Hotel",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Society for Heart Failure",
+    "source_url": "https://members.bsh.org.uk/events/6a7286ef568c980008da8343/description",
+    "booking_url": "https://members.bsh.org.uk/events/6a7286ef568c980008da8343/description",
+    "organiser_url": "https://members.bsh.org.uk/events/6a7286ef568c980008da8343/description",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://members.bsh.org.uk/events/6a7286ef568c980008da8343/description"
+     ],
+     "seconds": 6.0
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
