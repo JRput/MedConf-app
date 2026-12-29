@@ -1,0 +1,964 @@
+{
+ "258": {
+  "society": "E-AHPBA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "E-AHPBA Congress 2027",
+    "start_date": "2027-06-02",
+    "end_date": "2027-06-04",
+    "city": "Hamburg",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "European-African Hepato-Pancreato-Biliary Association",
+    "source_url": "https://www.eahpbacongress.org/#2027",
+    "booking_url": "https://www.eahpbacongress.org/#2027",
+    "organiser_url": "https://www.eahpbacongress.org/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      750.0,
+      "Member - E-AHPBA / IHPBA Member · Early bird · incl. VAT",
+      "2027-04-27"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Member - E-AHPBA / IHPBA Member · Standard · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Non-member · Early bird · incl. VAT",
+      "2027-04-27"
+     ],
+     [
+      "EUR",
+      1250.0,
+      "Non-member · Standard · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      525.0,
+      "Resident / Trainee, Fellow · Early bird · incl. VAT",
+      "2027-04-27"
+     ],
+     [
+      "EUR",
+      625.0,
+      "Resident / Trainee, Fellow · Standard · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Allied Health Professional · Early bird · incl. VAT",
+      "2027-04-27"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Allied Health Professional · Standard · incl. VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-07",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract Submission | Submission open until 7 January 2027",
+     "line_url": "https://www.eahpbacongress.org/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-07",
+       "deadline",
+       true,
+       "",
+       "Abstract Submission | Submission open until 7 January 2027"
+      ],
+      [
+       "2027-01-07",
+       "deadline",
+       true,
+       "",
+       "The deadline to submit abstracts for E-AHPBA 2027 is 7 January 2027 (23:59hrs CET)."
+      ]
+     ],
+     "pages": [
+      "https://www.eahpbacongress.org/",
+      "https://www.eahpbacongress.org/abstract-submission",
+      "https://www.eahpbacongress.org/registration",
+      "https://www.eahpbacongress.org/important-dates"
+     ],
+     "seconds": 17.0
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "259": {
+  "society": "ECCN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Congress of Clinical Neurophysiology (ECCN) 2027",
+    "start_date": "2027-10-19",
+    "end_date": "2027-10-22",
+    "city": "Málaga",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "Europe, Middle East and Africa Chapter of the International Federation of Clinical Neurophysiology",
+    "source_url": "https://eccn.ifcn.info/#2027",
+    "booking_url": "https://eccn.ifcn.info/#2027",
+    "organiser_url": "https://eccn.ifcn.info/registration/register-for-eccn",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      595.0,
+      "Delegate · Early Bird",
+      "2027-07-19"
+     ],
+     [
+      "EUR",
+      695.0,
+      "Delegate · Regular July 20-Oct 18",
+      null
+     ],
+     [
+      "EUR",
+      795.0,
+      "Delegate · Onsite Oct 19-22",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Student-Trainee · Early Bird",
+      "2027-07-19"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Student-Trainee · Regular July 20-Oct 18",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Student-Trainee · Onsite Oct 19-22",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Technician · Early Bird",
+      "2027-07-19"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Technician · Regular July 20-Oct 18",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Technician · Onsite Oct 19-22",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Young CN must provide DOB and be under age 40 as of 10.22.2027 · Early Bird",
+      "2027-07-19"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Young CN must provide DOB and be under age 40 as of 10.22.2027 · Regular July 20-Oct 18",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Young CN must provide DOB and be under age 40 as of 10.22.2027 · Onsite Oct 19-22",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "note",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": "Abstract submission opens 1 February 2027"
+     },
+     "status": "not_open_yet",
+     "line": "The Call for Abstracts will open on February 1. We invite you to submit your abstracts (poster or oral) for consideration and look forward to show",
+     "line_url": "https://eccn.ifcn.info/programme/symposia",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-01",
+       "opens",
+       true,
+       "",
+       "The Call for Abstracts will open on February 1. We invite you to submit your abstracts (poster or oral) for consideration and look forward to show"
+      ]
+     ],
+     "pages": [
+      "https://eccn.ifcn.info/",
+      "https://eccn.ifcn.info/programme/call-for-abstracts",
+      "https://eccn.ifcn.info/registration/register-for-eccn",
+      "https://eccn.ifcn.info/programme/symposia"
+     ],
+     "seconds": 8.4
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "260": {
+  "society": "PReS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PReS Congress 2027",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-25",
+    "venue_name": "ICC Istanbul Congress Center",
+    "city": "Istanbul",
+    "country": "Turkey",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Paediatric Rheumatology European Society",
+    "source_url": "https://www.pres.eu/pres2027/#2027",
+    "booking_url": "https://www.pres.eu/pres2027/#2027",
+    "organiser_url": "https://www.pres.eu/pres2027/registration.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      599.0,
+      "PReS Member · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      699.0,
+      "PReS Member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      799.0,
+      "PReS Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      330.0,
+      "PReS Member - Trainee/Researcher/Student/Fellow · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      399.0,
+      "PReS Member - Trainee/Researcher/Student/Fellow · Regular",
+      null
+     ],
+     [
+      "EUR",
+      490.0,
+      "PReS Member - Trainee/Researcher/Student/Fellow · Late",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "PReS Member – HP · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      350.0,
+      "PReS Member – HP · Regular",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "PReS Member – HP · Late",
+      null
+     ],
+     [
+      "EUR",
+      710.0,
+      "PReS Non-member · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      799.0,
+      "PReS Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      899.0,
+      "PReS Non-member · Late",
+      null
+     ],
+     [
+      "EUR",
+      380.0,
+      "PReS Non-member - Trainee/Researcher/Student/Fellow · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      470.0,
+      "PReS Non-member - Trainee/Researcher/Student/Fellow · Regular",
+      null
+     ],
+     [
+      "EUR",
+      570.0,
+      "PReS Non-member - Trainee/Researcher/Student/Fellow · Late",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "PReS Non-member – HP · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      399.0,
+      "PReS Non-member – HP · Regular",
+      null
+     ],
+     [
+      "EUR",
+      455.0,
+      "PReS Non-member – HP · Late",
+      null
+     ],
+     [
+      "EUR",
+      160.0,
+      "YIM meeting and PReS 2027 congress registration · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      215.0,
+      "YIM meeting and PReS 2027 congress registration · Regular",
+      null
+     ],
+     [
+      "EUR",
+      270.0,
+      "YIM meeting and PReS 2027 congress registration · Late",
+      null
+     ],
+     [
+      "EUR",
+      160.0,
+      "Patient / ENCA / Patient organization representative registration · Early bird",
+      "2027-06-16"
+     ],
+     [
+      "EUR",
+      160.0,
+      "Patient / ENCA / Patient organization representative registration · Regular",
+      null
+     ],
+     [
+      "EUR",
+      160.0,
+      "Patient / ENCA / Patient organization representative registration · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-09-22",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Abstract Submission opens | 22 September 2027"
+      ],
+      [
+       "1987-01-01",
+       "notification",
+       true,
+       "too long before the event (another edition?)",
+       "*** Participation to YIM is limited to young investigators of 40 years old or younger (born after 01.01.1987) who have an abstract accepted for presentation at "
+      ],
+      [
+       "2027-09-22",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Abstract Submission opens | 22 September 2027"
+      ],
+      [
+       "2027-09-22",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Abstract Submission opens | 22 September 2027"
+      ],
+      [
+       "2027-09-22",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Abstract Submission opens | 22 September 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.pres.eu/pres2027/",
+      "https://www.pres.eu/pres2027/abstracts.html",
+      "https://www.pres.eu/pres2027/registration.html",
+      "https://www.wearemci.com/en-us",
+      "https://www.cookiehub.com/about-cookies",
+      "https://www.pres.eu/pres2027/index.html",
+      "https://www.pres.eu/pres2027/congress-information.html",
+      "https://www.pres.eu/pres2027/welcome-message.html"
+     ],
+     "seconds": 11.9
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "261": {
+  "society": "EAACI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 35.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Skin Allergy Meeting 2027 (SAM)",
+    "start_date": "2027-03-11",
+    "end_date": "2027-03-13",
+    "venue_name": "Palais des Congrès d’Issy",
+    "city": "Paris",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "European Academy of Allergy and Clinical Immunology",
+    "source_url": "https://eaaci.org/events_meetings/sam-2027-2/",
+    "booking_url": "https://eaaci.org/events_meetings/sam-2027-2/",
+    "organiser_url": "https://eaaci.org/events_meetings/sam-2027-2/registration/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      550.0,
+      "EAACI Member · Early",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      605.0,
+      "EAACI Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      640.0,
+      "EAACI Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      876.0,
+      "Non Member · Early · incl. 20% VAT",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      978.0,
+      "Non Member · Standard · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1020.0,
+      "Non Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      240.0,
+      "EAACI Junior Member · Early",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      325.0,
+      "EAACI Junior Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      360.0,
+      "EAACI Junior Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      240.0,
+      "EAACI Senior Member · Early",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      325.0,
+      "EAACI Senior Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      360.0,
+      "EAACI Senior Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      240.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Early",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      325.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Standard",
+      null
+     ],
+     [
+      "EUR",
+      360.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Late",
+      null
+     ],
+     [
+      "EUR",
+      550.0,
+      "ESCD/ISAD Member · Early",
+      "2026-12-10"
+     ],
+     [
+      "EUR",
+      605.0,
+      "ESCD/ISAD Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      640.0,
+      "ESCD/ISAD Member · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-11-26",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstract submission updated deadline: 26 November 2026",
+     "line_url": "https://eaaci.org/events_meetings/sam-2027-2/abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-11-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission updated deadline: 26 November 2026"
+      ],
+      [
+       "2027-02-11",
+       "registration",
+       true,
+       "",
+       "The presenting author of an abstract must register until 11 February 2027 . The presenting author is offered a special extended \"early fee\"."
+      ]
+     ],
+     "pages": [
+      "https://eaaci.org/events_meetings/sam-2027-2/",
+      "https://eaaci.org/events_meetings/sam-2027-2/abstract-submission/",
+      "https://eaaci.org/events_meetings/sam-2027-2/registration/registration/"
+     ],
+     "seconds": 9.0
+    }
+   },
+   {
+    "conference_name": "EAACI Congress 2027",
+    "start_date": "2027-06-11",
+    "end_date": "2027-06-14",
+    "venue_name": "Messukeskus Helsinki",
+    "city": "Helsinki",
+    "country": "Finland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "European Academy of Allergy and Clinical Immunology",
+    "source_url": "https://eaaci.org/events_congress/eaaci-congress-2027/",
+    "booking_url": "https://eaaci.org/events_congress/eaaci-congress-2027/",
+    "organiser_url": "https://eaaci.org/events_congress/eaaci-congress-2027/registration/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      565.0,
+      "EAACI Member · Extra Early",
+      "2026-12-16"
+     ],
+     [
+      "EUR",
+      695.0,
+      "EAACI Member · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      755.0,
+      "EAACI Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      829.0,
+      "EAACI Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      895.0,
+      "EAACI Member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "Non Member · Extra Early",
+      "2026-12-16"
+     ],
+     [
+      "EUR",
+      980.0,
+      "Non Member · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      1080.0,
+      "Non Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      1180.0,
+      "Non Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      1280.0,
+      "Non Member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      260.0,
+      "EAACI Junior Member · Extra Early",
+      "2026-12-16"
+     ],
+     [
+      "EUR",
+      330.0,
+      "EAACI Junior Member · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      380.0,
+      "EAACI Junior Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      430.0,
+      "EAACI Junior Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      570.0,
+      "EAACI Junior Member · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      260.0,
+      "EAACI Senior Member (born before 1956) · Extra Early",
+      "2026-12-16"
+     ],
+     [
+      "EUR",
+      330.0,
+      "EAACI Senior Member (born before 1956) · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      380.0,
+      "EAACI Senior Member (born before 1956) · Standard",
+      null
+     ],
+     [
+      "EUR",
+      430.0,
+      "EAACI Senior Member (born before 1956) · Late",
+      null
+     ],
+     [
+      "EUR",
+      480.0,
+      "EAACI Senior Member (born before 1956) · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      360.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Extra Early",
+      "2026-12-16"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      485.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Standard",
+      null
+     ],
+     [
+      "EUR",
+      530.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Late",
+      null
+     ],
+     [
+      "EUR",
+      570.0,
+      "Special Rate (Students, Nurses, Dieticians, Laboratory Technicians) · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-11",
+      "abstract_deadline_note": "Late-breaking abstracts close 1 March 2027"
+     },
+     "status": "open",
+     "line": "Submit your Abstract | DEADLINE: MONDAY 11 JANUARY 2027 at 23:59 CET",
+     "line_url": "https://eaaci.org/events_congress/eaaci-congress-2027/abstracts-scholarships/abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-11",
+       "deadline",
+       true,
+       "",
+       "Submit your Abstract | DEADLINE: MONDAY 11 JANUARY 2027 at 23:59 CET"
+      ],
+      [
+       "2027-01-11",
+       "notification",
+       true,
+       "",
+       "You can edit your abstracts until the submission deadline on Monday 11 January 2027 , 23:59 CET. If you need withdraw your abstract, a written statement listing"
+      ],
+      [
+       "2027-04-12",
+       "notification",
+       true,
+       "",
+       "T. If you need withdraw your abstract, a written statement listing the reasons for this decision must be sent to the EAACI Scientific Secretariat no later than "
+      ],
+      [
+       "2027-05-03",
+       "notification",
+       true,
+       "",
+       "All presenter changes can only be processed until 3 May 2027 and must be addressed to [email] ."
+      ],
+      [
+       "2027-04-12",
+       "deadline",
+       true,
+       "",
+       "The presenting author of an abstract must register for the onsite congress. Until 12 April 2027 the presenting author is offered a special extended \"early fee\"."
+      ],
+      [
+       "2027-04-12",
+       "notification",
+       true,
+       "",
+       "In order to have your abstract published on the website you need to be registered for the congress by 12 April 2027."
+      ],
+      [
+       "2027-01-29",
+       "other",
+       true,
+       "",
+       "Late Abstract Submission will open on 29 January 2027"
+      ],
+      [
+       "2027-03-01",
+       "late_breaking",
+       true,
+       "",
+       "Submission deadline: 01 March 2027"
+      ],
+      [
+       "2027-01-11",
+       "deadline",
+       true,
+       "",
+       "DEADLINE: MONDAY 11 JANUARY 2027 at 23:59 CET"
+      ],
+      [
+       "2027-01-11",
+       "deadline",
+       true,
+       "",
+       "personal page to submit one or several abstracts. You can edit your abstracts until the submission | deadline on Monday 11 January 2027, 23:59 CET."
+      ],
+      [
+       "2027-04-12",
+       "deadline",
+       true,
+       "",
+       "The presenting author of an abstract must register for the onsite congress. Until 12 April 2027 the"
+      ],
+      [
+       "2027-04-12",
+       "registration",
+       true,
+       "",
+       "for the abstract submission. This is to ensure that the abstract and registration can be matched. | If the presenting author is not registered by 12 April 2027 "
+      ],
+      [
+       "2027-04-12",
+       "deadline",
+       true,
+       "",
+       "sent to the EAACI Scientific Secretariat no later than 12 April 2027 ([email]). Withdrawals"
+      ],
+      [
+       "2027-06-07",
+       "notification",
+       true,
+       "",
+       "Accepted abstracts are made available to the public on the EAACI content platforms, EAACI website and | on the EAACI App on Monday, 07 June 2027 at 09:00 CEST. "
+      ]
+     ],
+     "pages": [
+      "https://eaaci.org/events_congress/eaaci-congress-2027/",
+      "https://eaaci.org/events_congress/eaaci-congress-2027/abstracts-scholarships/abstract-submission/",
+      "https://eaaci.org/events_congress/eaaci-congress-2027/abstracts-scholarships/eaaci-scholarships/",
+      "https://eaaci.org/events_congress/eaaci-congress-2027/abstracts-scholarships/late-abstract-submission/",
+      "https://eaaci.org/events_congress/eaaci-congress-2027/abstracts-scholarships/",
+      "https://eaaci.org/wp-content/uploads/2026/11/EAACI-Congress-2027-Abstract-Submission-Guidelines.pdf",
+      "https://eaaci.org/wp-content/uploads/2026/11/Abstract_Embargo_Policy-1.pdf"
+     ],
+     "seconds": 32.7
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
