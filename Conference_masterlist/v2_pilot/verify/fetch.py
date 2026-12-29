@@ -17,7 +17,8 @@ async def site(b, urls):
             if not await asyncio.to_thread(robots_gate.allowed, u): index[u] = {"status": "robots_disallowed"}; print(index[u], u); continue
             await asyncio.to_thread(robots_gate.pace, u)
             c = await b.new_context(viewport={"width": 1300, "height": 1000}); p = await c.new_page()
-            r = await p.goto(u, timeout=40000, wait_until="domcontentloaded"); await p.wait_for_timeout(4500)
+            r = await p.goto(u.split("||")[0], timeout=40000, wait_until="domcontentloaded"); await p.wait_for_timeout(4500)
+            for t in u.split("||")[1:]: await p.get_by_text(t.replace("+", " ")).first.click(timeout=9000); await p.wait_for_timeout(4500)   # "address||View+Details"
             n = hashlib.md5(u.encode()).hexdigest()[:12]
             with gzip.GzipFile(os.path.join(out, n + ".gz"), "wb", mtime=0) as f: f.write(slim(await p.content()).encode())
             with gzip.GzipFile(os.path.join(out, n + ".txt.gz"), "wb", mtime=0) as f: f.write((await p.inner_text("body")).encode())
