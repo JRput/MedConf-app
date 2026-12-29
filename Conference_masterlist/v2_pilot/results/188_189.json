@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 24.6,
+  "seconds": 29.2,
   "refused": null,
   "events": [
    {
@@ -170,13 +170,14 @@
       "https://www.esbs2027.eu/abstract-handling/support",
       "https://www.esbs2027.eu/registration"
      ],
-     "seconds": 35.5
+     "seconds": 37.4
     }
    },
    {
     "conference_name": "The Queen Square Skull Base Masterclass",
     "start_date": "2027-09-22",
     "end_date": "2027-09-24",
+    "venue_name": "Science Museum and National Hospital for Neurology and Neurosurgery",
     "city": "London",
     "region": "London",
     "country": "United Kingdom",
@@ -187,7 +188,20 @@
     "booking_url": "https://www.esbs.eu/new-page-7#the-queen-square-skull-base-masterclass-2027",
     "organiser_url": "https://queensquareskullbasemasterclass.com/",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      1300.0,
+      "Three-day course · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      1500.0,
+      "Three-day course · Standard",
+      null
+     ]
+    ]
    }
   ],
   "removed_or_refused": [],
@@ -203,7 +217,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 28.6,
+  "seconds": 31.6,
   "refused": null,
   "events": [
    {
@@ -243,7 +257,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 24.1
+     "seconds": 27.4
     }
    },
    {
@@ -283,7 +297,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 3.7
+     "seconds": 5.1
     }
    },
    {
@@ -323,7 +337,7 @@
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
       "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
      ],
-     "seconds": 2.0
+     "seconds": 2.4
     }
    },
    {
@@ -364,7 +378,7 @@
       "https://www.euroneuro.eu/indexibiza.asp",
       "https://www.isicem.org/events/ChallengesRome2026?event=1079190696"
      ],
-     "seconds": 11.1
+     "seconds": 12.6
     }
    }
   ],
