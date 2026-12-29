@@ -456,8 +456,8 @@ class ACPGBIExtractor(BaseExtractor):
 
     # ------------------------------------------------------------------ #
     # Listing phase — year-scoped calendar, no in-year pagination. Walk
-    # forward year by year (starting at the current year) until a future
-    # year comes back with zero event links.
+    # forward year by year (starting at the current year) until a year
+    # comes back with zero event links.
     # ------------------------------------------------------------------ #
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         browser = getattr(self, "browser", None)
@@ -477,9 +477,8 @@ class ACPGBIExtractor(BaseExtractor):
             for s in new:
                 seen_urls.add(s["booking_url"])
             shells.extend(new)
-            if not year_shells and offset > 0:
-                # Empty future year -> assume nothing further out is populated either. The current year
-                # may be empty in late December while next year is full, so it never ends the walk.
+            if not year_shells:
+                # Empty year -> assume nothing further out is populated either.
                 break
 
         logger.info(f"ACPGBI: {len(shells)} upcoming shells across years {start_year}-{start_year + offset}")
