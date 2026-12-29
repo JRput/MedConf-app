@@ -1,0 +1,347 @@
+{
+ "179": {
+  "society": "EFIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 178.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EFIC Congress 2027 - Pain in Europe XV",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-23",
+    "venue_name": "Scottish Event Campus (SEC)",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pain Management",
+    "organiser_name": "European Pain Federation EFIC",
+    "source_url": "https://europeanpainfederation.eu/efic2027/",
+    "booking_url": "https://europeanpainfederation.eu/efic2027/",
+    "organiser_url": "https://europeanpainfederation.eu/efic2027/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      845.0,
+      "Member of EFIC Chapter or EFIC Academy · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      977.0,
+      "Member of EFIC Chapter or EFIC Academy · Standard",
+      null
+     ],
+     [
+      "EUR",
+      1077.0,
+      "Member of EFIC Chapter or EFIC Academy · Late",
+      null
+     ],
+     [
+      "EUR",
+      940.0,
+      "Non-Member · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      1087.0,
+      "Non-Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      1192.0,
+      "Non-Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      445.0,
+      "Supported Countries · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      515.0,
+      "Supported Countries · Standard",
+      null
+     ],
+     [
+      "EUR",
+      567.0,
+      "Supported Countries · Late",
+      null
+     ],
+     [
+      "EUR",
+      485.0,
+      "Allied Health Professional · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      562.0,
+      "Allied Health Professional · Standard",
+      null
+     ],
+     [
+      "EUR",
+      615.0,
+      "Allied Health Professional · Late",
+      null
+     ],
+     [
+      "EUR",
+      375.0,
+      "Student / Trainee / Fellow · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      435.0,
+      "Student / Trainee / Fellow · Standard",
+      null
+     ],
+     [
+      "EUR",
+      478.0,
+      "Student / Trainee / Fellow · Late",
+      null
+     ],
+     [
+      "EUR",
+      290.0,
+      "Patient Organisation Representative · Early",
+      "2026-12-14"
+     ],
+     [
+      "EUR",
+      336.0,
+      "Patient Organisation Representative · Standard",
+      null
+     ],
+     [
+      "EUR",
+      368.0,
+      "Patient Organisation Representative · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "ABSTRACT SUBMISSION DEADLINE: 20 January 2027",
+     "line_url": "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstracts now open | Submit by 20 January 2027"
+      ],
+      [
+       "2027-03-22",
+       "registration",
+       true,
+       "",
+       "Submit a late-breaking abstract | Standard registration open until 22 March 2027 , 23:59 CET."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstract submission is open until 20 January 2027, 23:59 CET. Submit your late-breaking work now and present it as a poster in Glasgow."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Open until 20 January 2027, 23:59 CET"
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Submission closed on 20 January 2027"
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstracts: submit by 20 January 2027, 23:59 CET. Submit an abstract"
+      ],
+      [
+       "2027-03-15",
+       "notification",
+       true,
+       "",
+       "pected to attend the Congress in person and present their poster. Late-breaking poster presenters are requested to settle their registration payment by Monday, "
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "ABSTRACT SUBMISSION DEADLINE: 20 January 2027"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "RULE OF TWO: Same presenting author cannot be assigned to, or subsequently present, more than 2 (two) abstracts | If the originally designated presenting author"
+      ],
+      [
+       "2027-03-01",
+       "notification",
+       true,
+       "",
+       "If the originally designated presenting author and none of the co-authors are able register and attend the meeting a WITHDRAWAL of the abstract must be requeste"
+      ],
+      [
+       "2026-11-30",
+       "notification",
+       true,
+       "",
+       "Notifications regarding abstract / case report / project or protocol report acceptance were sent to the corresponding authors on 30 November 2026."
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstract submission is open until 20 January 2027, 23:59 CET. Submit your late-breaking work now and present it as a poster in Glasgow."
+      ],
+      [
+       "2027-04-23",
+       "opens",
+       true,
+       "on or after the event's start",
+       "Submit a late-breaking abstract | Get ready for a celebration of pain science and education at the next EFIC Congress - Pain in Europe XV in Glasgow, Scotland, "
+      ],
+      [
+       "2027-01-20",
+       "late_breaking",
+       true,
+       "",
+       "20 January 2027, 23:59 CET Late-breaking abstract submission closes ( submit an abstract )"
+      ]
+     ],
+     "pages": [
+      "https://europeanpainfederation.eu/efic2027/",
+      "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/",
+      "https://kit-react.de/portal/react/profile/start;jsessionid=txya4DoCmC-YB9c0gPQD6VgVeuJProu3eM-S3Idn.prod01?cid=1",
+      "https://europeanpainfederation.eu/efic2027/registration/"
+     ],
+     "seconds": 24.1
+    }
+   },
+   {
+    "conference_name": "4th Spine, MSK Ultrasound & Interventional Pain Conference",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-15",
+    "venue_name": "Science Gallery & Anatomy Department, Kings College",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pain Management",
+    "organiser_name": "Pain Management, Neuromodulation and Ultrasound Events",
+    "source_url": "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+    "booking_url": "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+      "https://europeanpainfederation.eu/abstracts-from-national-chapter-meetings/",
+      "https://www.painandneuromodulationlondon.com/"
+     ],
+     "seconds": 24.6
+    }
+   },
+   {
+    "conference_name": "Aberdeen Interventional Pain Management Workshop",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-28",
+    "venue_name": "Suttie Centre, University of Aberdeen",
+    "city": "Aberdeen",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Pain Management",
+    "organiser_name": "Pain Management, Neuromodulation and Ultrasound Events",
+    "source_url": "https://europeanpainfederation.eu/event/aberdeen-interventional-pain-management-workshop/",
+    "booking_url": "https://europeanpainfederation.eu/event/aberdeen-interventional-pain-management-workshop/",
+    "organiser_url": "https://www.painandneuromodulationlondon.com/p/27-28-may-2027-aberdeen-interventional.html",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://europeanpainfederation.eu/event/aberdeen-interventional-pain-management-workshop/",
+      "https://europeanpainfederation.eu/abstracts-from-national-chapter-meetings/",
+      "https://www.painandneuromodulationlondon.com/p/27-28-may-2027-aberdeen-interventional.html",
+      "https://www.painandneuromodulationlondon.com/2024/11/29-30-may-2025-aberdeen-interventional.html",
+      "https://www.painandneuromodulationlondon.com/"
+     ],
+     "seconds": 13.5
+    }
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "table_name": "conferences"
+   }
+  ]
+ }
+}
