@@ -13,6 +13,8 @@ SOURCES = {
     176: ("CAI", "https://www.anaesthesia.ie/events/"), 177: ("BIHS", "https://bihs.org.uk/events"), 178: ("EPNS", "https://www.epns.info/meetings/"),
     179: ("EFIC", "https://europeanpainfederation.eu/"), 180: ("EBMT", "https://www.ebmt.org/events"), 181: ("ACNS", "https://www.acns.org/"),
     182: ("AGS", "https://meeting.americangeriatrics.org"),
+    183: ("BOSTAA", "https://www.bostaa.ac.uk/Upcoming"), 184: ("PMHA", "https://www.pmha-uk.org/annual-conference"),
+    185: ("PROS", "https://intpros.org/news-calendar/events/"),
 }
 KEEP = ("conference_name", "start_date", "end_date", "start_time", "venue_name", "city", "region", "country", "event_format", "event_type", "specialty",
         "cpd_points", "society", "organiser_name", "source_url", "booking_url", "organiser_url", "description", "is_sold_out", "cancel_notice",

@@ -15,6 +15,7 @@ from extractors.european_societies import EBMTExtractor, EFICExtractor, EPNSExtr
 from extractors.ra_uk import RAUKExtractor
 from extractors.society_reader import SocietyReader, day_in, fee_grid, fully_booked, phase, points, span
 from extractors.tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
+from extractors.uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, days
 
 TODAY = date(2026, 12, 29)
 START = date(2027, 4, 21)
@@ -238,3 +239,69 @@ def test_ukka_poster_call_with_a_prize_is_still_the_abstract_call():
             "<p>Submit your abstract to <strong>posters@renal.example.com</strong> by 17:00 on Friday 8 January 2027.</p>")
     got = reader.read_abstracts(event, [reader.Page("https://u.test/t", UKKidneyExtractor.abstract_page(event, "https://u.test/t", html))], TODAY)
     assert str(got.deadline) == "2027-01-08"
+
+
+class _Page:
+    def __init__(self, html):
+        self.html = html
+
+    def content(self):
+        return self.html
+
+
+def test_how_small_societies_write_two_days():
+    two = ("2027-01-28", "2027-01-29")
+    assert days("January 28th & 29th, 2027") == days("28\u1d57\u02b0 Jan 2027, (10:00) - 29\u1d57\u02b0 Jan 2027, (16:00)") == days("28th - 29th January 2027") == two
+
+
+def test_bostaa_reads_the_event_page_only_when_it_is_the_same_event(site):
+    site[BOSTAAExtractor.LISTING_URL] = """<h1>Upcoming Meetings & Events</h1><div class="event col-12"><h2><a href="Knee-2026">Knee Masterclass</a></h2>
+        <ul><li>Meeting</li><li>January 28th & 29th, 2027</li></ul></div>"""
+    own = """<h1>Knee Masterclass</h1><div>Event Information</div><ul><li>%s</li><li>The Expert Connect Centre, Croxley Park, Hatters Lane, Watford, Herts,
+        WD18 8YE</li></ul><a href="https://booking.example/bostaa">Register Now</a><p>Registration Fee:</p><p>International Delegates - \u00a31500<br>
+        UK Delegates - \u00a31200)<br></p>"""
+    reader = BOSTAAExtractor({"id": 183})
+    shell = reader.list_shells_override()[0]
+    assert shell["booking_url"].endswith("/Upcoming#knee-masterclass-2027") and (shell["start_date"], shell["end_date"]) == ("2027-01-28", "2027-01-29")
+    site["https://www.bostaa.ac.uk/Knee-2026"] = own % "January 28th & 29th, 2027"
+    out = reader.extract_detail(None, shell, None)
+    assert (out["venue_name"], out["city"], out["organiser_url"]) == ("The Expert Connect Centre, Croxley Park", "Watford", "https://booking.example/bostaa")
+    assert rows(out["pricing_tiers"]) == [("International Delegates", 1500.0, "GBP", None), ("UK Delegates", 1200.0, "GBP", None)]
+    site["https://www.bostaa.ac.uk/Knee-2026"] = own % "January 29th & 30th, 2026"                  # last year's page
+    assert not reader.extract_detail(None, shell, None).get("pricing_tiers")
+
+
+def test_pmha_conference_has_a_place_and_a_ticket_link_but_no_guessed_price(site):
+    html = """<h1>The 2027 PMHA Winter Conference</h1><p>28th Jan 2027, (10:00) - 29th Jan 2027, (16:00)</p><p>{Ettington Park Luxury Hotel, CV37 8BU}</p>
+        <a href="https://www.letsreg.com/uk/event/pmha_2027">Get Tickets</a><p>Alderminster, Stratford-upon-Avon, Warwickshire,</p><p>CV37 8BU</p>"""
+    site[PMHAExtractor.LISTING_URL] = html
+    reader = PMHAExtractor({"id": 184})
+    shell = reader.list_shells_override()[0]
+    out = reader.extract_detail(_Page(html), shell, None)
+    assert (shell["title"], shell["start_date"], shell["end_date"]) == ("PMHA Winter Conference 2027", "2027-01-28", "2027-01-29")
+    assert (out["venue_name"], out["city"]) == ("Ettington Park Luxury Hotel", "Stratford-upon-Avon") and out["organiser_url"].endswith("pmha_2027")
+    assert not out.get("pricing_tiers")
+
+
+def test_pros_congress_and_education_day_keep_their_own_prices(site):
+    root = "https://www.pros2027.org"
+    site[PROSExtractor.LISTING_URL] = '<h1>Calendar</h1><a href="/news-calendar/events/pros-2027-conference/">PROS 2027 Conference</a>'
+    site["https://intpros.org/news-calendar/events/pros-2027-conference/"] = f"""<p>16 June 2027</p><p>PROS Education Day</p><p>Manchester, United Kingdom</p>
+        <p>17 - 19 June 2027</p><p>PROS 2027 Congress</p><p>Manchester, United Kingdom</p><a href="{root}/">Register</a>"""
+    home = "".join(f'<a data-part="menu-item-link" href="{root}/{u}">{t}</a>' for u, t in (("a", "CONGRESS INFORMATION"), ("b", "REGISTRATION")))
+    site[root + "/a"] = "<p>Education day venue:</p><p>The Christie Institute,</p><p>17-19th June 2027</p><p>Conference venue: Bridgewater Hall Manchester</p>"
+    site[root + "/b"] = """<p>PROS 2027</p><p>Residents grants - 4 x \u00a3500</p><p>Late & Onsite Registration(from 16th February 2027)</p>
+        <p>Member - Clinician - \u00a3800</p><p>Patients/Foundations - \u00a3350</p><p>Early Bird (by 15th February 2027)</p><p>Member - Clinician - \u00a3600</p>
+        <p>Patients/Foundations - \u00a3200</p><p>Education Day - Hybrid Event</p><p>access to this event is free for all</p><p>PROS members.</p>
+        <p>Registration Fee (Onsite or Virtual Access)</p><p>Non-Member - Clinician - \u00a3110</p>"""
+    reader = PROSExtractor({"id": 185})
+    day, congress = sorted(reader.list_shells_override(), key=lambda s: s["start_date"])
+    assert day["booking_url"] != congress["booking_url"] and (congress["start_date"], congress["end_date"]) == ("2027-06-17", "2027-06-19")
+    out = reader.extract_detail(_Page(home), congress, None)
+    assert (out["venue_name"], out["city"]) == ("Bridgewater Hall", "Manchester")
+    assert rows(out["pricing_tiers"]) == [
+        ("Member \u00b7 Clinician \u00b7 Late and onsite", 800.0, "GBP", None), ("Patients/Foundations \u00b7 Late and onsite", 350.0, "GBP", None),
+        ("Member \u00b7 Clinician \u00b7 Early bird", 600.0, "GBP", "2027-02-15"), ("Patients/Foundations \u00b7 Early bird", 200.0, "GBP", "2027-02-15")]
+    out = reader.extract_detail(_Page(home), day, None)
+    assert out["venue_name"] == "The Christie Institute" and out["event_format"] == "hybrid"
+    assert rows(out["pricing_tiers"]) == [("PROS member", 0.0, "GBP", None), ("Non-Member \u00b7 Clinician", 110.0, "GBP", None)]

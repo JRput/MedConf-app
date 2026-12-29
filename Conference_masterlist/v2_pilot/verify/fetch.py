@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H, "..", "..", "..", "medconf-scraper"))
 for k, v in {"SUPABASE_URL": "https://probe.invalid", "SUPABASE_KEY": "x", "KIMI_API_KEY": "x"}.items(): os.environ.setdefault(k, v)
 import robots_gate
+from extractors import http_fetch
 from playwright.async_api import async_playwright
 index, out = json.load(open(os.path.join(H, "index.json"))) if os.path.exists(os.path.join(H, "index.json")) else {}, os.path.join(H, "pages"); os.makedirs(out, exist_ok=True)
 
@@ -21,6 +22,11 @@ async def site(b, urls):
             with gzip.GzipFile(os.path.join(out, n + ".gz"), "wb", mtime=0) as f: f.write(slim(await p.content()).encode())
             with gzip.GzipFile(os.path.join(out, n + ".txt.gz"), "wb", mtime=0) as f: f.write((await p.inner_text("body")).encode())
             index[u] = {"status": r.status if r else None, "final": p.url, "file": n, "at": time.strftime("%FT%TZ", time.gmtime())}; await c.close()
+            if r and r.status in (403, 503):                     # does the scraper's ordinary page request get an answer?
+                code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
+                index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
+                if code == 200 and not index[u]["plain"][2]:
+                    with gzip.GzipFile(os.path.join(out, n + ".plain.gz"), "wb", mtime=0) as f: f.write(slim(body).encode())
         except Exception as e: index[u] = {"status": type(e).__name__, "why": str(e)[:160]}
         print(index[u].get("status"), u, flush=True)
 
