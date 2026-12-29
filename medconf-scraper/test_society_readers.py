@@ -258,7 +258,7 @@ def test_bostaa_reads_the_event_page_only_when_it_is_the_same_event(site):
     site[BOSTAAExtractor.LISTING_URL] = """<h1>Upcoming Meetings & Events</h1><div class="event col-12"><h2><a href="Knee-2026">Knee Masterclass</a></h2>
         <ul><li>Meeting</li><li>January 28th & 29th, 2027</li></ul></div>"""
     own = """<h1>Knee Masterclass</h1><div>Event Information</div><ul><li>%s</li><li>The Expert Connect Centre, Croxley Park, Hatters Lane, Watford, Herts,
-        WD18 8YE</li></ul><a href="https://booking.example/bostaa">Register Now</a><p>Registration Fee:</p><p>International Delegates - \u00a31500<br>
+        WD18 8YE</li></ul><div><a href="https://booking.example/bostaa">Register Now</a></div><p>Registration Fee:</p><p>International Delegates - \u00a31500<br>
         UK Delegates - \u00a31200)<br></p>"""
     reader = BOSTAAExtractor({"id": 183})
     shell = reader.list_shells_override()[0]
