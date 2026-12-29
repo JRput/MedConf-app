@@ -24,7 +24,7 @@ _OTHER_MONEY_RE = re.compile(
     r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|member(?:ship)? fees? (?:is|are|to be|of|for)|membership (?:fees?|includes)|substitut\w*|processing|"
     r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
 _FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
-_NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early bird|last year|previous)\b")
+_NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early|last year|previous)\b")
 _CPD_RE = re.compile(r"(?i)\b(\d{1,3}(?:\.\d+)?)\s*(?:external |internal |category \d )?(?:CPD|CME|ECMEC)\b|\b(?:CPD|CME)\s*(?:points?|credits?|hours?)\s*[:\-\u2013]\s*(\d{1,3}(?:\.\d+)?)")
 _POSTCODE_RE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b")
 _PLACE_RE = re.compile(r"(?i)^(?:venue|location|where|address)\s*[:\-\u2013]\s*(?!tb[ac]\b|to be|online|virtual|zoom|teams)\w")

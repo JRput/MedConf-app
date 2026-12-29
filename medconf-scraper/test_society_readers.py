@@ -362,6 +362,15 @@ def test_association_fee_boxes():
     assert read("\u00a3230 - Members", "from \u00a3100 for groups") == []
 
 
+def test_winter_meeting_tickets_printed_as_sentences():
+    got = AoA.fee_sentences(["A 1-day fee of \u00a380 (in-person) or \u00a370 (virtual) is available for medical students.",
+                             "A 1-day fee of \u00a3160 (in-person) is avaialble for AA's in training.", "A fee of \u00a325 is payable for changes.",
+                             "A fee of \u00a380 per day is available for member Operating Department Practitioners."])
+    assert [(t["tier_label"], t["price_gbp"]) for t in got] == [
+        ("1 day in person \u00b7 Medical students", 80.0), ("1 day online \u00b7 Medical students", 70.0), ("1 day in person \u00b7 AAs in training", 160.0),
+        ("1 day \u00b7 Member Operating Department Practitioners", 80.0)]
+
+
 def test_winter_meeting_leaves_closed_columns_out():
     head = "<tr><td>Ticket type</td><td>Super early member booking (closed Monday 14 September)</td><td>*Early member booking (book by Thursday 3 December)</td>" \
            "<td>Standard member booking</td><td>Non - member</td><td>Member saving</td></tr>"

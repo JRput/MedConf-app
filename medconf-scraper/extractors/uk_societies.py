@@ -290,7 +290,7 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
         return out
 
     @staticmethod
-    def meeting_fees(html: str, start: date) -> List[Dict[str, Any]]:
+    def meeting_fees(html: str, start: date, closed: Optional[List[float]] = None) -> List[Dict[str, Any]]:
         """The Winter Scientific Meeting's booking page: a one-cell table names the ticket ("2 - day online ticket"), the next one has
         the prices. Columns the page says have closed are left out; the non-member price is the same in every row."""
         out, ticket = [], ""
@@ -306,6 +306,8 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
                 continue
             for j, head in enumerate(rows[0][1:], 1):
                 if re.search(r"(?i)saving|\bclosed\b", head) or (over and head.startswith("*")):
+                    if closed is not None:                                     # the self-check knows them
+                        closed += [float(a.replace(",", "")) for r in rows[1:] if j < len(r) for a in re.findall(r"\u00a3(\d[\d,]*(?:\.\d+)?)", r[j])]
                     continue
                 prices = [(r[0], re.fullmatch(r"\u00a3([\d,.]+)", r[j]) if j < len(r) else None) for r in rows[1:]]
                 if not all(p for _w, p in prices):
@@ -318,6 +320,19 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
                 name = re.sub(r"(?i)\s*member booking$", "", name)
                 out += [tier([ticket, re.sub(r"\s*- stage", " - stage", who), name], float(p[1].replace(",", "")), "GBP", early, last) for who, p in prices]
             ticket = ""
+        return out + AssociationOfAnaesthetistsExtractor.fee_sentences(page_lines(html)) if out else []
+
+    @staticmethod
+    def fee_sentences(lines: List[str]) -> List[Dict[str, Any]]:
+        """Tickets that are not in the tables: "A 1-day fee of \u00a380 (in-person) or \u00a370 (virtual) is available for medical students". """
+        out = []
+        for ln in lines:
+            m = re.match(r"(?i)A (1-day )?fee of (\u00a3.+?)( per day)? is ava\w+ for (.+?)\.?$", ln)
+            if not m or not (m[1] or m[3]):
+                continue
+            who = m[4][0].upper() + m[4][1:].replace("'s ", "s ")
+            for price, mode in re.findall(r"\u00a3([\d,.]*\d)(?: \((in-person|virtual)\))?", m[2]):
+                out.append(tier([{"in-person": "1 day in person", "virtual": "1 day online"}.get(mode, "1 day"), who], float(price.replace(",", "")), "GBP"))
         return out
 
     def about(self, html: str) -> Optional[str]:
@@ -365,5 +380,6 @@ class AssociationOfAnaesthetistsExtractor(SocietyReader):
         page = self.get(link[1]) if urlparse(link[1]).netloc == urlparse(self.LISTING_URL).netloc else ""
         if self.when(" ".join(re.findall(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d+\D+(?:\d+\D+)?20\d\d", plain(page))[:1])) != (shell["start_date"], shell["end_date"]):
             return None
-        tiers = self.meeting_fees(page, start)
+        self.sibling_prices = []
+        tiers = self.meeting_fees(page, start, self.sibling_prices)
         return whole(tiers, link[1]) if tiers else None
