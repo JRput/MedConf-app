@@ -304,6 +304,16 @@ false
 ],
 "status": 200
 },
+"https://aanp.memberclicks.net/assets/meetings/2027_Annual_Meeting/2027_AANP_Exhibitor%20Sponsor_Prospectus.pdf": {
+"file": "3788a99f183b",
+"plain": [
+200,
+14402,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aanp.memberclicks.net/assets/meetings/2027_Annual_Meeting/2027_AANP_Exhibitor%20Sponsor_Pro"
+},
 "https://aanp.memberclicks.net/robots.txt": {
 "at": "2026-12-29T23:30:11Z",
 "file": "cd1ece4fe417",
@@ -357,6 +367,12 @@ false
 2082,
 false
 ],
+"status": 200
+},
+"https://aclp.societyconference.com/v2/||@scroll": {
+"at": "2026-12-29T23:34:24Z",
+"file": "4c7f003a0fa7",
+"final": "https://aclp.societyconference.com/v2/",
 "status": 200
 },
 "https://acoem.org/": {
@@ -2184,6 +2200,16 @@ false
 false
 ],
 "status": 200
+},
+"https://clpsychiatry.org/wp-content/uploads/ACLP-Terms-of-Use-2026.docx": {
+"file": "61da6b2e1906",
+"plain": [
+200,
+23971,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://clpsychiatry.org/wp-content/uploads/ACLP-Terms-of-Use-2026.docx\", waiting until \"domcontent"
 },
 "https://corereg.cmrus.com/AAAAI2027/": {
 "at": "2026-12-29T21:35:00Z",
@@ -4611,6 +4637,17 @@ false
 ],
 "status": 200
 },
+"https://icoms.joynconference.com/conference/about-icoms": {
+"at": "2026-12-29T23:34:28Z",
+"file": "8950a3a477b0",
+"final": "https://icoms.joynconference.com/conference/about-icoms",
+"plain": [
+200,
+75001,
+false
+],
+"status": 200
+},
 "https://icoms.joynconference.com/conference/abstracts": {
 "at": "2026-12-29T23:30:29Z",
 "file": "ac3a6e249085",
@@ -4640,6 +4677,50 @@ false
 "plain": [
 200,
 132688,
+false
+],
+"status": 200
+},
+"https://icoms.joynconference.com/conference/terms": {
+"at": "2026-12-29T23:34:14Z",
+"file": "d2d1d33f2c19",
+"final": "https://icoms.joynconference.com/conference/terms",
+"plain": [
+404,
+2893,
+false
+],
+"status": 404
+},
+"https://icoms.joynconference.com/conference/terms-conditions": {
+"at": "2026-12-29T23:34:23Z",
+"file": "359261fe24c6",
+"final": "https://icoms.joynconference.com/conference/terms-conditions",
+"plain": [
+200,
+78626,
+false
+],
+"status": 200
+},
+"https://icoms.joynconference.com/conference/venue": {
+"at": "2026-12-29T23:34:18Z",
+"file": "5b7a95a5d9d7",
+"final": "https://icoms.joynconference.com/conference/venue",
+"plain": [
+404,
+2893,
+false
+],
+"status": 404
+},
+"https://icoms.joynconference.com/conference/venue-and-travel": {
+"at": "2026-12-29T23:34:33Z",
+"file": "f033832eff8b",
+"final": "https://icoms.joynconference.com/conference/venue-and-travel",
+"plain": [
+200,
+77612,
 false
 ],
 "status": 200
@@ -6899,6 +6980,9 @@ false
 ],
 "status": 200
 },
+"https://twitter.com/intent/tweet?text=https%3a%2f%2fwww.asrm.org%2fnews-and-events%2fasrm-scientific-congress-and-expo%2fasrm-2027-landing-page%2f": {
+"status": "robots_disallowed"
+},
 "https://ugsa.com.au/": {
 "at": "2026-12-29T20:58:09Z",
 "file": "06962a60b913",
@@ -7327,6 +7411,50 @@ false
 ],
 "status": 200
 },
+"https://www.aacap.org/AACAP/CME_and_Meetings/CME/Home.aspx": {
+"at": "2026-12-29T23:34:56Z",
+"file": "69a9479263b8",
+"final": "https://www.aacap.org/AACAP/CME_and_Meetings/CME/Home.aspx",
+"plain": [
+200,
+72607,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/CME/Online_CME.aspx": {
+"at": "2026-12-29T23:35:09Z",
+"file": "8f6f2f52702e",
+"final": "https://www.aacap.org/AACAP/CME_and_Meetings/CME/Online_CME.aspx",
+"plain": [
+200,
+98916,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/CME/Pathways.aspx": {
+"at": "2026-12-29T23:35:15Z",
+"file": "50df208ff5f3",
+"final": "https://www.aacap.org/AACAP/CME_and_Meetings/CME/Pathways.aspx",
+"plain": [
+200,
+62025,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/Exhibit_and_Sponsorship_Opportunities/Home.aspx": {
+"at": "2026-12-29T23:35:02Z",
+"file": "76f7644fc340",
+"final": "https://studio.m-anage.com/aacap/2026/meetinginfo.cgi/ModuleMeetingInfo/Become%20an%20Exhibitor",
+"plain": [
+200,
+15994,
+false
+],
+"status": 200
+},
 "https://www.aacap.org/AACAP/CME_and_Meetings/Future_Annual_Meetings.aspx": {
 "at": "2026-12-29T23:27:39Z",
 "file": "a7d5cd9d2e1b",
@@ -7334,6 +7462,39 @@ false
 "plain": [
 200,
 63184,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/Home.aspx": {
+"at": "2026-12-29T23:34:15Z",
+"file": "31475fd6e399",
+"final": "https://www.aacap.org/404.aspx?aspxerrorpath=%2fAACAP%2fCME_and_Meetings%2fHome.aspx&aspxerrorhost=https%3a%2f%2fwww.aacap.org&aspxerroropid=303fc4cc82775a28d8244c29855171e2",
+"plain": [
+404,
+53710,
+false
+],
+"status": 404
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/Home_CME.aspx": {
+"at": "2026-12-29T23:34:49Z",
+"file": "4704059508c5",
+"final": "https://www.aacap.org/AACAP/CME_and_Meetings/Home_CME.aspx",
+"plain": [
+200,
+62372,
+false
+],
+"status": 200
+},
+"https://www.aacap.org/AACAP/CME_and_Meetings/Upcoming_Meetings.aspx": {
+"at": "2026-12-29T23:34:43Z",
+"file": "c4370ada369a",
+"final": "https://www.aacap.org/AACAP/CME_and_Meetings/Upcoming_Meetings.aspx",
+"plain": [
+200,
+63099,
 false
 ],
 "status": 200
@@ -7358,6 +7519,12 @@ false
 16636,
 false
 ],
+"status": 200
+},
+"https://www.aacap.org/Psychopharm-2027||@scroll": {
+"at": "2026-12-29T23:34:38Z",
+"file": "13fe8f594064",
+"final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi",
 "status": 200
 },
 "https://www.aacap.org/robots.txt": {
@@ -8715,6 +8882,50 @@ false
 ],
 "status": 200
 },
+"https://www.asrm.org/asrm-academy/professional-engagement/reproductive-interprofessional-symposium--exchange-rise/": {
+"at": "2026-12-29T23:34:19Z",
+"file": "5cc3cd26bc27",
+"final": "https://www.asrm.org/asrm-academy/professional-engagement/reproductive-interprofessional-symposium--exchange-rise/",
+"plain": [
+200,
+68795,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/asrm-academy/professional-engagement/rise/": {
+"at": "2026-12-29T23:34:14Z",
+"file": "7dfaab5519bb",
+"final": "https://www.asrm.org/asrm-academy/professional-engagement/rise/",
+"plain": [
+200,
+50617,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/asrm-academy/professional-engagement/srssrei-surgical-boot-camp/": {
+"at": "2026-12-29T23:34:25Z",
+"file": "6c166248ab68",
+"final": "https://connect.asrm.org/srs/publications/boot-camp?ssopc=1",
+"plain": [
+200,
+66997,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/": {
+"at": "2026-12-29T23:34:31Z",
+"file": "6ed2dd7b032b",
+"final": "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/",
+"plain": [
+200,
+75664,
+false
+],
+"status": 200
+},
 "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/asrm-2027-landing-page/": {
 "at": "2026-12-29T23:30:24Z",
 "file": "8a787a006b56",
@@ -8722,6 +8933,39 @@ false
 "plain": [
 200,
 63009,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/congress-member-recognition/": {
+"at": "2026-12-29T23:34:47Z",
+"file": "ceb606c9afd1",
+"final": "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/congress-member-recognition/",
+"plain": [
+200,
+60062,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/scientific-congress-abstract-awards/": {
+"at": "2026-12-29T23:34:42Z",
+"file": "82214bacbc91",
+"final": "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/scientific-congress-abstract-awards/",
+"plain": [
+200,
+82335,
+false
+],
+"status": 200
+},
+"https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/scientific-congress-endowed-awards/": {
+"at": "2026-12-29T23:34:36Z",
+"file": "313b442fb083",
+"final": "https://www.asrm.org/news-and-events/asrm-scientific-congress-and-expo/scientific-congress-endowed-awards/",
+"plain": [
+200,
+66498,
 false
 ],
 "status": 200
@@ -8920,6 +9164,17 @@ false
 "plain": [
 200,
 1688264,
+false
+],
+"status": 200
+},
+"https://www.astmh.org/community-events": {
+"at": "2026-12-29T23:34:15Z",
+"file": "15391e4074bf",
+"final": "https://www.astmh.org/community-events",
+"plain": [
+200,
+1661429,
 false
 ],
 "status": 200
@@ -13684,6 +13939,9 @@ false
 "final": "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027",
 "status": 200
 },
+"https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fwww.asrm.org%2fnews-and-events%2fasrm-scientific-congress-and-expo%2fasrm-2027-landing-page%2f": {
+"status": "robots_disallowed"
+},
 "https://www.mcascientificevents.eu/": {
 "at": "2026-12-29T21:08:11Z",
 "file": "bfbd403327e5",
@@ -14057,6 +14315,17 @@ false
 ],
 "status": 200
 },
+"https://www.neuropath.org/_meetings": {
+"at": "2026-12-29T23:34:16Z",
+"file": "c7456c56e7e4",
+"final": "https://www.neuropath.org/_meetings",
+"plain": [
+200,
+44922,
+false
+],
+"status": 200
+},
 "https://www.neuropath.org/meetings": {
 "at": "2026-12-29T23:27:40Z",
 "file": "4c7501964812",
@@ -14068,6 +14337,17 @@ false
 ],
 "status": 200
 },
+"https://www.neuropath.org/meetings-quick": {
+"at": "2026-12-29T23:34:34Z",
+"file": "5aabf5cee8b7",
+"final": "https://www.neuropath.org/meetings-quick",
+"plain": [
+200,
+44922,
+false
+],
+"status": 200
+},
 "https://www.neuropath.org/robots.txt": {
 "at": "2026-12-29T23:30:11Z",
 "file": "3becb27b13d7",
@@ -14075,6 +14355,17 @@ false
 "plain": [
 200,
 775,
+false
+],
+"status": 200
+},
+"https://www.neuropath.org/upcoming-meetings": {
+"at": "2026-12-29T23:34:24Z",
+"file": "c1a256c8dd57",
+"final": "https://www.neuropath.org/upcoming-meetings",
+"plain": [
+200,
+44929,
 false
 ],
 "status": 200
@@ -15118,6 +15409,17 @@ false
 ],
 "status": 200
 },
+"https://www.thename.org/2027-annual-meeting": {
+"at": "2026-12-29T23:34:15Z",
+"file": "31f69cf412de",
+"final": "https://www.thename.org/2027-annual-meeting",
+"plain": [
+404,
+32739,
+false
+],
+"status": 404
+},
 "https://www.thename.org/annual-meetings": {
 "at": "2026-12-29T23:30:23Z",
 "file": "413d0b6acbce",
@@ -15136,6 +15438,17 @@ false
 "plain": [
 200,
 35558,
+false
+],
+"status": 200
+},
+"https://www.thename.org/future-webinars": {
+"at": "2026-12-29T23:34:24Z",
+"file": "f1b372451cf2",
+"final": "https://www.thename.org/future-webinars",
+"plain": [
+200,
+42149,
 false
 ],
 "status": 200
