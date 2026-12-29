@@ -1,0 +1,46 @@
+{
+ "179": {
+  "society": "EFIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 191.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "5 event(s) on the site were not read: Your place at the largest international scientific congress on pain in 2027 (https://europeanpainfederation.eu/efic2027/); Accommodation | 7 April 2027 (https://europeanpainfederation.eu/efic2027/); Pre-congress | 20 April 2027 (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the largest international scientific congress on pain in 2027. (https://europeanpainfederation.eu/efic2027/); Join more than 2,500 colleagues at the lar"
+   }
+  ]
+ },
+ "180": {
+  "society": "EBMT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 45.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 event(s) on the site were not read: 54th Annual Meeting of the EBMT | Date: 9-12 April 2028 (https://www.ebmt.org/annual-meeting-educational-events); Gothenburg, Sweden | 12–15 June 2027 (https://www.ebmt.org/events/related-events)"
+   }
+  ]
+ }
+}
