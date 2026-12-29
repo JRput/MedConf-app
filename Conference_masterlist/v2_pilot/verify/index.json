@@ -2672,7 +2672,7 @@ false
 "status": 403
 },
 "https://easo.org/easo-baltic-conference-on-obesity-management/": {
-"at": "2026-12-29T23:17:12Z",
+"at": "2026-12-29T23:19:39Z",
 "file": "d166ade6f59f",
 "final": "https://easo.org/easo-baltic-conference-on-obesity-management/",
 "plain": [
@@ -2683,7 +2683,7 @@ false
 "status": 403
 },
 "https://easo.org/easo-supports-global-collaboration-on-obesity-policy-and-care-at-madrid-global-obesity-forum/": {
-"at": "2026-12-29T23:17:17Z",
+"at": "2026-12-29T23:19:45Z",
 "file": "39cdbcee8f15",
 "final": "https://easo.org/easo-supports-global-collaboration-on-obesity-policy-and-care-at-madrid-global-obesity-forum/",
 "plain": [
@@ -2705,7 +2705,7 @@ false
 "status": 403
 },
 "https://easo.org/ecn-elearning-hub-webinar-beyond-willpower-the-biological-basis-of-weight-regulation/": {
-"at": "2026-12-29T23:17:07Z",
+"at": "2026-12-29T23:19:34Z",
 "file": "2ffdcc380d21",
 "final": "https://easo.org/ecn-elearning-hub-webinar-beyond-willpower-the-biological-basis-of-weight-regulation/",
 "plain": [
@@ -2716,7 +2716,7 @@ false
 "status": 403
 },
 "https://easo.org/neuroendocrine-dysregulation-in-obesity/": {
-"at": "2026-12-29T23:17:02Z",
+"at": "2026-12-29T23:19:28Z",
 "file": "f4bef5c72fe9",
 "final": "https://easo.org/neuroendocrine-dysregulation-in-obesity/",
 "plain": [
@@ -3830,6 +3830,17 @@ false
 ],
 "status": 200
 },
+"https://europeanherniasociety.eu/abdominal-wall-reconstruction-europe-ehs-endorsed/": {
+"at": "2026-12-29T23:20:00Z",
+"file": "410bbb52676e",
+"final": "https://europeanherniasociety.eu/abdominal-wall-reconstruction-europe-ehs-endorsed/",
+"plain": [
+200,
+266685,
+false
+],
+"status": 200
+},
 "https://europeanherniasociety.eu/ehs-2027-annual-international-congress/": {
 "at": "2026-12-29T23:06:45Z",
 "file": "1d0ace215645",
@@ -3923,6 +3934,17 @@ false
 "plain": [
 200,
 590287,
+false
+],
+"status": 200
+},
+"https://europeanherniasociety.eu/surgical-innovation-summit-2027/": {
+"at": "2026-12-29T23:20:20Z",
+"file": "f0342617e71f",
+"final": "https://europeanherniasociety.eu/surgical-innovation-summit-2027/",
+"plain": [
+200,
+263544,
 false
 ],
 "status": 200
@@ -6120,6 +6142,39 @@ false
 false
 ],
 "status": 200
+},
+"https://sites.google.com/view/aepccpetcourse/fees": {
+"at": "2026-12-29T23:20:06Z",
+"file": "9e4f84b94a60",
+"final": "https://sites.google.com/view/aepccpetcourse/fees",
+"plain": [
+404,
+100858,
+false
+],
+"status": 404
+},
+"https://sites.google.com/view/aepccpetcourse/p%C3%A1gina-inicial?authuser=0": {
+"at": "2026-12-29T23:19:56Z",
+"file": "e0a6aa905e40",
+"final": "https://sites.google.com/view/aepccpetcourse/p%C3%A1gina-inicial?authuser=0",
+"plain": [
+200,
+127130,
+false
+],
+"status": 200
+},
+"https://sites.google.com/view/aepccpetcourse/registration": {
+"at": "2026-12-29T23:20:01Z",
+"file": "00a1ca0c9279",
+"final": "https://sites.google.com/view/aepccpetcourse/registration",
+"plain": [
+404,
+100853,
+false
+],
+"status": 404
 },
 "https://skillsacademy.newcastle-hospitals.nhs.uk/course/paediatric-congenital-heart-disease-echocardiography-february-2027/": {
 "at": "2026-12-29T22:14:15Z",
@@ -10511,6 +10566,16 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/registration\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/registration"
 },
+"https://www.eahpbacongress.org/scientific-program": {
+"file": "54288bfb4c9f",
+"plain": [
+200,
+234041,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.eahpbacongress.org/scientific-program\nCall log:\n  - navigating to \"https://www.eahpbacongress.org/scient"
+},
 "https://www.eahpbacongress.org/venue-and-destination": {
 "file": "ff7027549bac",
 "plain": [
@@ -10986,7 +11051,7 @@ false
 "status": 200
 },
 "https://www.efp.org/news-events/perio-workshop/": {
-"at": "2026-12-29T23:17:03Z",
+"at": "2026-12-29T23:19:30Z",
 "file": "dd0ce2c1c3c6",
 "final": "https://www.efp.org/news-events/perio-workshop/",
 "plain": [
@@ -12134,12 +12199,12 @@ false
 "status": 200
 },
 "https://www.fetal-ultrasound.com/registration/": {
-"at": "2026-12-29T23:17:09Z",
+"at": "2026-12-29T23:19:36Z",
 "file": "5ca6e1e648cc",
 "final": "https://www.fetal-ultrasound.com/registration/",
 "plain": [
 200,
-166086,
+166098,
 false
 ],
 "status": 200
