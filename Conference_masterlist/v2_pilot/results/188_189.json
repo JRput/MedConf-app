@@ -1,0 +1,88 @@
+{
+ "188": {
+  "society": "ESBS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "17th Congress of the European Skull Base Society (ESBS 2027)",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-08",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurosurgery",
+    "organiser_name": "European Skull Base Society",
+    "source_url": "https://www.esbs2027.eu/home",
+    "booking_url": "https://www.esbs2027.eu/home",
+    "organiser_url": "https://www.esbs2027.eu/home",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.esbs2027.eu/home",
+      "https://www.esbs2027.eu/abstract-handling/login?next=https%3A%2F%2Fwww.esbs2027.eu%2Fabstract-handling%2Fcontributions",
+      "https://www.esbs2027.eu/new-page-8"
+     ],
+     "seconds": 19.4
+    }
+   },
+   {
+    "conference_name": "The Queen Square Skull Base Masterclass",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-24",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Neurosurgery",
+    "source_url": "https://www.esbs.eu/new-page-7#the-queen-square-skull-base-masterclass-2027",
+    "booking_url": "https://www.esbs.eu/new-page-7#the-queen-square-skull-base-masterclass-2027",
+    "organiser_url": "https://queensquareskullbasemasterclass.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "189": {
+  "society": "ISICEM",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 1.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
