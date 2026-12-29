@@ -462,6 +462,7 @@ class UENPSExtractor(DrawnReader):
         at = next((i for i, ln in enumerate(lines[:-2]) if re.search(r"\d{5}$", lines[i + 1]) and shell["city"].upper() in lines[i + 2].upper()), None)
         if at is not None:
             out["venue_name"], out["venue_address"] = lines[at], f"{lines[at + 1]} {shell['city']}"
+            self._opened.pop(self.CONGRESS + "venue/", None)      # read; the rest of that page is a hotel booking form with room rates
         out["organiser_url"] = fees_url = self.CONGRESS + "registration-info/"
         lines = page_lines(self.get(fees_url))
         year = shell["start_date"][:4]

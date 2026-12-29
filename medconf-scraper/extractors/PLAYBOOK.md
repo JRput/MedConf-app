@@ -194,6 +194,9 @@ and are left out of the remediator. Rules and lessons from the pilot:
 - **Try a reader on the plain page** (what `event_site.get` receives), not on a browser copy: ISICEM, ICRE and the ESBS congress site
   are empty without scripts. Those pages go through `world_societies.DrawnReader`; its selector must name the CONTENT that is read (a
   card, the price), never a heading that is there before it.
+- **A site that answers the browser only under its own name** (the congress site of UENPS, 208): set `OWN_NAME = True`. The reader and the
+  nightly abstract reader then send Playwright's own user agent. Never a borrowed bot name, never a way around a human check.
+- **Events on the list whose pages do not open** go into `self.unread`; with nothing read at all the run is a failure, never "verified empty".
 - An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
 - `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
 - A rejected-list site that answers with a human check is left out (WFH, EUGA).

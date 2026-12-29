@@ -92,6 +92,7 @@ def run_source(sid, rows, stop_at):
     forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
     own_part = getattr(EXTRACTOR_REGISTRY.get(sid), "abstract_page", None)              # one page of dates for every meeting of a society
     mapped = getattr(EXTRACTOR_REGISTRY.get(sid), "ABSTRACT_LINKS", None)               # the menu word its dates are kept under
+    agent = None if getattr(EXTRACTOR_REGISTRY.get(sid), "OWN_NAME", False) else http_fetch.DEFAULT_USER_AGENT       # None = the browser's own name
     out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -103,7 +104,7 @@ def run_source(sid, rows, stop_at):
         def shown_page(url):
             """The page as a visitor sees it: opened in the browser until its text stops growing (esmo.org fills in its
             dates a second or two after loading). (final url, html) or None."""
-            ctx = browser.new_context(user_agent=http_fetch.DEFAULT_USER_AGENT)
+            ctx = browser.new_context(user_agent=agent)
             try:
                 tab = ctx.new_page()
                 tab.goto(url, wait_until="load", timeout=30000)

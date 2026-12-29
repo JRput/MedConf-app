@@ -24,7 +24,7 @@ _MONEY_RE = re.compile(_MONEY)
 _OTHER_MONEY_RE = re.compile(
     r"(?i)\b(?:dinner|lunch|gala|travel|networking event|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
     r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|member(?:ship)? fees? (?:is|are|to be|of|for)|membership (?:fees?|includes)|substitut\w*|processing|"
-    r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
+    r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living|cap\. soc|share capital)\b")
 _FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
 _NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early|last year|previous)\b")
 _CPD_RE = re.compile(r"(?i)\b(\d{1,3}(?:\.\d+)?)\s*(?:external |internal |category \d )?(?:CPD|CME|ECMEC)\b|\b(?:CPD|CME)\s*(?:points?|credits?|hours?)\s*[:\-\u2013]\s*(\d{1,3}(?:\.\d+)?)")
