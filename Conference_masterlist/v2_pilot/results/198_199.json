@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 66.1,
+  "seconds": 63.4,
   "refused": null,
   "events": [
    {
@@ -43,7 +43,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 25.3
+     "seconds": 24.6
     }
    },
    {
@@ -77,7 +77,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 10.1
+     "seconds": 9.8
     }
    },
    {
@@ -111,7 +111,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 10.2
+     "seconds": 9.7
     }
    },
    {
@@ -145,7 +145,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 10.2
+     "seconds": 9.8
     }
    },
    {
@@ -179,7 +179,7 @@
       "https://evrsglobal.com/submit-your-case/",
       "https://evrsglobal.com/evrs-bank-submission-guidelines/"
      ],
-     "seconds": 10.4
+     "seconds": 9.7
     }
    },
    {
@@ -224,7 +224,7 @@
       "https://meeting.evrsglobal.com/abstracts/",
       "https://meeting.evrsglobal.com/registration/"
      ],
-     "seconds": 11.4
+     "seconds": 10.5
     }
    }
   ],
@@ -241,7 +241,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 14.6,
+  "seconds": 11.6,
   "refused": null,
   "events": [
    {
@@ -315,7 +315,7 @@
       "https://icre.royalcollege.ca/content/dam/document/events/icre-sample-research-abstract-e.pdf",
       "https://icre.royalcollege.ca/en/registration"
      ],
-     "seconds": 25.1
+     "seconds": 22.4
     }
    }
   ],
