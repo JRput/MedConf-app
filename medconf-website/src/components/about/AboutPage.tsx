@@ -1,7 +1,7 @@
 // src/components/about/AboutPage.tsx
 //
 // "About": who built it, the story, what it does, what it isn't, how to get in touch. Type, buttons and column come
-// from the homepage's stylesheet. The one picture is the desk (Desk.tsx).
+// from the homepage's stylesheet.
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -11,31 +11,27 @@ import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
 import s from '@/components/home/home.module.css'
 import a from './about.module.css'
 import { FACTS, STORY, TOOLS } from './copy'
-import { Desk } from './Desk'
 
 export function AboutPage() {
   return (
     <>
       <section className={a.hero} aria-labelledby="about-h">
         <div className={`${s.wrap} ${a.heroIn}`}>
-          <div>
-            <h1 id="about-h" className={`${s.poster} ${a.h1}`}>
-              Built by an NHS doctor, <span className={a.acc}>for doctors and medical students</span>
-            </h1>
-            <p className={s.sub}>
-              {SITE_NAME} puts medical conferences and courses in one place, so planning your study leave takes a lot less work.
-            </p>
-            <div className={s.ctas}>
-              <Link className={s.btn} href={signUpHref()}>
-                Create a free account
-                <ArrowRight aria-hidden="true" />
-              </Link>
-              <Link className={s.btnOut} href="/faq">
-                Read the FAQ
-              </Link>
-            </div>
+          <h1 id="about-h" className={`${s.poster} ${a.h1}`}>
+            Built by an NHS doctor, <span className={a.acc}>for doctors and medical students</span>
+          </h1>
+          <p className={s.sub}>
+            {SITE_NAME} puts medical conferences and courses in one place, so planning your study leave takes a lot less work.
+          </p>
+          <div className={s.ctas}>
+            <Link className={s.btn} href={signUpHref()}>
+              Create a free account
+              <ArrowRight aria-hidden="true" />
+            </Link>
+            <Link className={s.btnOut} href="/faq">
+              Read the FAQ
+            </Link>
           </div>
-          <Desk />
         </div>
       </section>
 

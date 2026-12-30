@@ -1,7 +1,6 @@
 /* src/components/about/about.module.css
  *
  * "About". Type, buttons and column come from the homepage's stylesheet; this file holds the layout. Tokens only.
- * The page's one picture has its own file, desk.module.css.
  */
 .acc {
   color: var(--brand-text);
@@ -9,19 +8,11 @@
 
 /* ---------------------------------------------------------------- hero */
 .heroIn {
-  display: grid;
-  gap: 56px;
   padding-block: clamp(40px, 7vw, 104px) clamp(56px, 7vw, 104px);
 }
 .h1 {
-  font-size: clamp(42px, 5.7vw, 88px);
-}
-@media (min-width: 1024px) {
-  .heroIn {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(40px, 6vw, 96px);
-    align-items: center;
-  }
+  max-width: 17ch;
+  font-size: clamp(42px, 7vw, 104px);
 }
 
 /* ---------------------------------------------------------------- the story */
