@@ -112,21 +112,26 @@ _NOT_BOOK_RE = re.compile(r"(?i)hotel|accommod|sponsor|exhibit|abstract|submi|me
                           r"zoom\.us|teams\.microsoft|gotowebinar|on24|mailto:|tel:|javascript:|\.(?:ics|docx?|jpe?g|png)(?:$|\?)")
 
 
-def unopened_fees(own: str, base: str, opened: Iterable[str], known: Optional[re.Pattern] = None) -> List[str]:
+_SITE_RE = re.compile(r"(?i)\bweb ?site\b(?! (?:design|by))|\blearn more\b|\bfurther details\b|\bmore (?:info|details)|\bfind out more\b")
+
+
+def unopened_fees(own: str, base: str, opened: Iterable[str], known: Optional[re.Pattern] = None, year: str = "") -> List[str]:
     """Links in the body of an event's own page that promise registration, tickets or fees and were never opened: where no price was
-    read, that is where it may stand (BOMSS, 30 December 2026: a full price table behind "Register here", on no map)."""
+    read, that is where it may stand (BOMSS, 30 December 2026: a full price table behind "Register here", on no map). The event's own site counts too (EAPD's stands behind a picture: eapdinterim2027.com)."""
     def key(u: str) -> str:
         return re.sub(r"^https?://(?:www\.)?", "", u.split("#")[0]).rstrip("/").lower()
     done, out = {key(u) for u in (base, *opened)}, {}
     part = re.sub(r"(?is)<(header|footer|nav)\b.*?</\1\s*>", " ", _DROP_RE.sub(" ", own or ""))
     for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", part):
         text, url = plain(m[2]), urljoin(base, plain(m[1]).strip()).split("#")[0]
-        if len(text) > 80 or not (_BOOK_RE.search(text) or _BOOK_RE.search(re.sub(r"[-_/]+", " ", url.split("?")[0].split("/", 3)[-1]))):
+        host = re.sub(r"^https?://(?:www\.)?", "", url).split("/")[0]
+        site = host not in key(base) and not _NOT_CALENDAR_RE.search(url) and bool((year and year in url) or _SITE_RE.search(text))
+        if len(text) > 80 or not (site or _BOOK_RE.search(text) or _BOOK_RE.search(re.sub(r"[-_/]+", " ", url.split("?")[0].split("/", 3)[-1]))):
             continue
         if _NOT_BOOK_RE.search(text) or _NOT_BOOK_RE.search(url) or key(url) in done or (known and known.search(f"{text} {url}")):
             continue
         done.add(key(url))
-        out[url] = f"no price saved, and a registration link was not opened: {text or 'link'} ({url})"
+        out[url] = f"no price saved, and {'the site of the event' if site else 'a registration link'} was not opened: {text or 'link'} ({url})"
     return list(out.values())
 
 

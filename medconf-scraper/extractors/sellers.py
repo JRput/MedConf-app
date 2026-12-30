@@ -167,6 +167,16 @@ def _cardiac_ct(open_: Open, url: str, start: date, title: str) -> Optional[Sold
     return Sold(out, url) if out else None
 
 
+def _kalsi(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """Each course on offer: its price ("\u00a33,700 or 4 monthly payments of \u00a3930"), then its name with the days."""
+    lines = page_lines(open_(url))
+    for fee, name in zip(lines, lines[1:]):
+        whole_fee = re.match(r"(\u00a3[\d,]+)(?: or \d+ monthly payments of \u00a3[\d,]+)?$", fee)
+        if whole_fee and _on_page(name, start):
+            return Sold([tier(["Course fee"], _price(whole_fee[1], "GBP") or 0, "GBP")], url)
+    return None
+
+
 def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
     """"Registration Rates" are the early ones (its notice calls them so, without a last day); the later ones stand below as "Standard"."""
     url = "https://www.ukpgs.org.uk/register"
@@ -188,6 +198,7 @@ SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...
     (r"https://www\.royalmarsden\.nhs\.uk/(?:studydays|HNTOncology)", _royal_marsden),
     (r"https://(?:www\.)?easummit\.org\.uk", _aortic_summit),
     (r"https://www\.ukpgs\.org\.uk", _paediatric_glaucoma),
+    (r"https://www\.amardipkalsi\.co\.uk/", _kalsi),
     (r"https://cardiacctacademy\.com", _cardiac_ct),
 )
 

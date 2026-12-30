@@ -251,7 +251,7 @@ class SocietyReader(BaseExtractor):
                 url = self._own_url
                 if self.seller_silent:
                     found.append(("check:prices", f"the page that sells the tickets gave no price: {self.seller_silent}"[:240]))
-                found += [("check:prices", t[:240]) for t in self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT)[:1]]
+                found += [("check:prices", t[:240]) for t in self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:1]]
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
             logger.warning(f"{self.SOCIETY}: self-check skipped ({type(e).__name__}: {e})")

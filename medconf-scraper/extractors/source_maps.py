@@ -155,7 +155,7 @@ MAPS = {
     232: dict(events="members.bsh.org.uk/events, drawn by scripts", outside_list="none seen", dates="event page, time line (the calendar shows the first day only)", venue="event page, place line",
               prices="none printed before signing in", abstracts="event page", full="none shown", cpd="none published"),
     233: dict(events="/events/bsp-event-calendar, cards", outside_list="/events/courses-meetings, cards", dates="card; a past event keeps only the badge", venue="event page",
-              prices="conference: two ticket tables, with and without early bird; courses: the fee line, with VAT added when it says so", abstracts="conference page", full="none shown", cpd="event page, hours of verifiable CPD"),
+              prices="conference: two ticket tables, with and without early bird; courses: the fee line, with VAT added when it says so; cadaver course: its organiser's page (sellers.py)", abstracts="conference page", full="none shown", cpd="event page, hours of verifiable CPD"),
     234: dict(events="/news-events/, list of Irish and UK meetings, a page for each", outside_list="none seen", dates="heading or first line of the item", venue="the item",
               prices="none on its pages; UK Paediatric Glaucoma Society: its register page (sellers.py)", abstracts="the item", full="none shown", cpd="none published as a number"),
     235: dict(events="/events/all-events, one block for each", outside_list="none seen", dates="block", venue="block (town only)",
