@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ids: ['216','200,209','217,220','238,259','267,284','179,251']
+        ids: ['200,209,217,220','238,259,267,284','179,251,216,240,279,227']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,27 +22,17 @@ jobs:
       - run: |
           pip install -q -r medconf-scraper/requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Rehearse
+      - name: Abstract dates of the live events (read only, nothing saved)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           KIMI_API_KEY: none
-          PRICING_MAP_SOURCES: all
-          PRICING_FALLBACK_SOURCES: all
-          PRICING_AI_READER: 'off'
-          SCRAPER_DELAY_SECONDS: '2'
-        run: cd medconf-scraper && python ../Conference_masterlist/v2_pilot/rehearse.py ${{ matrix.ids }} /tmp/r.json
-      - name: Abstract dates (printed only)
-        env: {SUPABASE_URL: 'https://none.invalid', SUPABASE_KEY: none, KIMI_API_KEY: none}
-        run: cd medconf-scraper && python ../Conference_masterlist/v2_pilot/rehearse.py ${{ matrix.ids }} /tmp/r.json abstracts
-      - name: Terms that are a PDF
-        if: startsWith(matrix.ids, '177')
-        run: python Conference_masterlist/v2_pilot/pdf_terms.py https://bihs.org.uk/_userfiles/pages/files/website_terms_and_conditions.pdf || true
+        run: cd medconf-scraper && python abstract_nightly.py read --shard 0/1 --all --sources ${{ matrix.ids }} --out /tmp/r.json
       - name: Keep the result on the branch
         if: always()
         run: |
           mkdir -p Conference_masterlist/v2_pilot/results
-          cp /tmp/r.json "Conference_masterlist/v2_pilot/results/$(echo ${{ matrix.ids }} | tr , _).json"
+          cp /tmp/r.json "Conference_masterlist/v2_pilot/results/abs_$(echo ${{ matrix.ids }} | tr , _).json"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Conference_masterlist/v2_pilot/results
