@@ -71,11 +71,15 @@ def current_target(conf: dict, tiers: list, sessions: list, reminder_type: str,
     """The event's current date for a reminder type, or None when it has none.
 
     abstract_deadline -> conferences.abstract_deadline
+    abstract_opens -> conferences.abstract_opens (today or later)
     registration_deadline -> earliest FUTURE early_bird_deadline on an early-bird tier
     conference_start -> next future course session, else start_date
     """
     if reminder_type == "abstract_deadline":
         return _parse(conf.get("abstract_deadline"))
+    if reminder_type == "abstract_opens":
+        d = _parse(conf.get("abstract_opens"))
+        return d if d and d >= today else None
     if reminder_type == "registration_deadline":
         ds = [_parse(t.get("early_bird_deadline")) for t in tiers]
         ds = [d for d in ds if d and d >= today]
@@ -140,6 +144,10 @@ def build_notification(reminder_type: str, conf: dict, tiers: list, target: date
     if reminder_type == "abstract_deadline":
         lead = f"Abstract deadline for {name} "
         return (lead + (when if n >= 2 else f"is {when}")), _fmt_date(target)
+    if reminder_type == "abstract_opens":
+        # The page may not have been read again yet on the day itself, so "due to" unless it is confirmed open.
+        verb = "are open" if n <= 0 and conf.get("abstract_open") else "are due to open " + when
+        return f"Abstract submissions for {name} {verb}", _fmt_date(target)
     if reminder_type == "conference_start":
         if conf.get("event_format") == "online":
             where = "Online"
@@ -204,7 +212,7 @@ def _sample_conference(sb, today: date) -> dict:
 
 
 def write_synthetic_previews(sb, today: date) -> int:
-    """One preview per reminder kind (abstract, early-bird, start) from the synthetic profile.
+    """One preview per reminder kind (abstract, abstracts open, early-bird, start) from the synthetic profile.
     Inert when EMAIL_MODE is off. Never reads a real user. Returns how many were written."""
     try:
         import email_config as mod
@@ -213,6 +221,7 @@ def write_synthetic_previews(sb, today: date) -> int:
             return 0
         conf = _sample_conference(sb, today)
         cases = [("abstract", "abstract_deadline", today + timedelta(days=7)),
+                 ("abstract-opens", "abstract_opens", today),
                  ("early-bird", "registration_deadline", today + timedelta(days=7)),
                  ("start", "conference_start", today + timedelta(days=14))]
         n = 0
@@ -331,7 +340,8 @@ def _resync(sb) -> bool:
         if isinstance(d, list):
             d = d[0] if d else {}
         d = d or {}
-        print(f"resync_auto_reminders: updated={d.get('updated', 0)} cancelled={d.get('cancelled', 0)}")
+        print(f"resync_auto_reminders: updated={d.get('updated', 0)} cancelled={d.get('cancelled', 0)} "
+              f"created={d.get('created', 0)}")
         return True
     except Exception as e:  # never stop firing because of the resync, but do not stay green
         print(f"resync_auto_reminders failed (continuing with the Python fallback): {type(e).__name__}")
@@ -378,7 +388,8 @@ def fire_due_reminders(sb: Client, today: Optional[date] = None, dry_run: bool =
     conference_ids = list({r["conference_id"] for r in rows})
     conf_by_id = {c["id"]: c for c in _fetch_in(
         sb, "conferences",
-        "id, conference_name, archived, abstract_deadline, start_date, city, venue_name, event_format, cancel_notice",
+        "id, conference_name, archived, abstract_deadline, abstract_opens, abstract_open, start_date, city, venue_name, "
+        "event_format, cancel_notice",
         "id", conference_ids)}
     tiers_by_conf, sessions_by_conf = {}, {}
     for t in _fetch_in(sb, "pricing_tiers",

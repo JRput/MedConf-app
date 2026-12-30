@@ -3,14 +3,14 @@
 // clock: `today` is passed in), so the page, the .ics export and the tests agree.
 //
 // Points, in date order: Today, then whichever of these exist and are not in the past:
-//   Abstracts close (only while the call is open by the page's own rule), Early bird ends (the earliest future
+//   Abstracts open (an exact day that is still ahead), Abstracts close (only while the call is open by the page's own rule), Early bird ends (the earliest future
 //   early_bird_deadline among the loaded tiers), Starts (start date, or a course hub's next session).
 // If only "Today" would remain the timeline is not shown (empty list).
 
 import { daysBetween } from '@/lib/calendar'
 import { relativeDays } from '@/lib/format'
 
-export type KeyDateKind = 'today' | 'abstracts' | 'earlybird' | 'starts'
+export type KeyDateKind = 'today' | 'abstractsopen' | 'abstracts' | 'earlybird' | 'starts'
 export type KeyDateTone = 'danger' | 'warning' | 'neutral'
 
 export interface KeyDate {
@@ -31,6 +31,8 @@ export interface KeyDate {
 export interface KeyDateInput {
   /** YYYY-MM-DD, the viewer's today. */
   today: string
+  /** The exact day submissions open; shown only while the call is not open yet. */
+  abstractOpens?: string | null
   abstractDeadline?: string | null
   /** The page's own rule (isAbstractEffectivelyOpen). A closed call never appears. */
   abstractOpen?: boolean
@@ -73,7 +75,10 @@ export function selectKeyDates(input: KeyDateInput): KeyDate[] {
     })
   }
 
-  if (input.abstractOpen) add('abstracts', 'Abstracts close', day(input.abstractDeadline), true)
+  if (!input.abstractOpen) add('abstractsopen', 'Abstracts open', day(input.abstractOpens), false)
+  // A call that has not opened yet still shows when it closes, next to the day it opens.
+  const opensLater = out.length > 0
+  if (input.abstractOpen || opensLater) add('abstracts', 'Abstracts close', day(input.abstractDeadline), true)
 
   const earlyBirds = (input.tiers ?? [])
     .map((t) => day(t.early_bird_deadline))

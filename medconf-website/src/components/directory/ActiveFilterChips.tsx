@@ -44,6 +44,7 @@ export function buildChips(f: DirectoryFilters): Chip[] {
   if (f.nonClinical) chips.push({ key: 'nonclinical', label: 'Including non-clinical', remove: { nonClinical: false } })
   if (f.cpd) chips.push({ key: 'cpd', label: 'CPD accredited', remove: { cpd: false } })
   if (f.abstractsOpen) chips.push({ key: 'abstracts', label: 'Abstracts open', remove: { abstractsOpen: false } })
+  if (f.abstractsOpening) chips.push({ key: 'abstracts-opening', label: 'Abstracts opening soon', remove: { abstractsOpening: false } })
   if (f.earlyBirdSoon) chips.push({ key: 'earlybird', label: 'Early bird ending soon', remove: { earlyBirdSoon: false } })
 
   return chips

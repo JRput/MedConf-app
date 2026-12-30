@@ -83,6 +83,7 @@ export function hasSavableFilters(f: DirectoryFilters): boolean {
     n.society.length ||
     n.cpd ||
     n.abstractsOpen ||
+    n.abstractsOpening ||
     n.earlyBirdSoon
   )
 }
@@ -92,7 +93,7 @@ const TYPES = new Set(['conference', 'course', 'workshop', 'degree'])
 const PRESETS = new Set(['this-month', 'next-3-months', 'this-year'])
 const PRICES = new Set(['free', 'under-100', '100-300', '300-500', 'over-500'])
 const SCOPES = new Set(['uk', 'international', 'online'])
-const FLAGS = new Set(['nonclinical', 'cpd', 'abstractsOpen', 'earlybird'])
+const FLAGS = new Set(['nonclinical', 'cpd', 'abstractsOpen', 'abstractsOpening', 'earlybird'])
 const CSV_KEYS = new Set(['format', 'type', 'specialty', 'region', 'countries', 'society'])
 const ALLOWED_KEYS = new Set(['q', 'datePreset', 'dateFrom', 'dateTo', 'scope', 'price', ...CSV_KEYS, ...FLAGS])
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -161,6 +162,7 @@ export function describeFilters(f: DirectoryFilters): string[] {
   if (f.price !== 'any') parts.push(PRICE_LABEL[f.price] ?? f.price)
   if (f.cpd) parts.push('CPD accredited')
   if (f.abstractsOpen) parts.push('Abstracts open')
+  if (f.abstractsOpening) parts.push('Abstracts opening soon')
   if (f.earlyBirdSoon) parts.push('Early bird ending soon')
   if (f.nonClinical) parts.push('Including non-clinical')
   return parts

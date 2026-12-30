@@ -16,6 +16,7 @@ export function QuickFilterChips({ filters, onChange, facets }: { filters: Direc
   const isOnline = filters.format.length === 1 && filters.format[0] === 'online'
   const isFree = filters.price === 'free'
   const isAbstractsOpen = filters.abstractsOpen
+  const isAbstractsOpening = filters.abstractsOpening
   const isEarlyBird = filters.earlyBirdSoon
   const earlyBirdCount = facets?.earlyBirdSoon
 
@@ -30,8 +31,11 @@ export function QuickFilterChips({ filters, onChange, facets }: { filters: Direc
       <Chip active={isFree} onClick={() => onChange({ price: isFree ? 'any' : 'free' })}>
         Free
       </Chip>
-      <Chip active={isAbstractsOpen} onClick={() => onChange({ abstractsOpen: !isAbstractsOpen })}>
+      <Chip active={isAbstractsOpen} onClick={() => onChange({ abstractsOpen: !isAbstractsOpen, abstractsOpening: false })}>
         Abstracts open
+      </Chip>
+      <Chip active={isAbstractsOpening} onClick={() => onChange({ abstractsOpening: !isAbstractsOpening, abstractsOpen: false })}>
+        Abstracts opening soon
       </Chip>
       <Chip active={isEarlyBird} onClick={() => onChange({ earlyBirdSoon: !isEarlyBird })}>
         Early bird ending soon

@@ -118,6 +118,20 @@ def test_abstract_copy_and_today_tomorrow():
     assert out[2][0] == "Abstract deadline for ESMO 2027 is today"
 
 
+def test_abstract_opens_on_the_day_confirmed_and_moved():
+    r = rem("abstract_opens", "2026-12-04", lead=0)
+    for is_open, title in ((False, "Abstract submissions for ESMO 2027 are due to open today"),
+                           (True, "Abstract submissions for ESMO 2027 are open")):
+        db = FakeDB([dict(r)], [conf(abstract_opens="2026-12-04", abstract_open=is_open)])
+        run(db)
+        assert (db.inserts[0]["title"], db.inserts[0]["body"]) == (title, "4 Dec 2026")
+    # the organiser moved the day: a reminder the user turned back on (manual) waits for the new one
+    db = FakeDB([rem("abstract_opens", "2026-12-04", lead=0, source="manual")], [conf(abstract_opens="2026-12-20")])
+    run(db)
+    assert not db.inserts
+    assert any(row.get("scheduled_for") == "2026-12-20" for _t, row, _ in db.updates)
+
+
 def test_start_copy_city_online_unknown():
     r = rem("conference_start", "2026-12-07", lead=3)
     for c, body in ((conf(start_date="2026-12-07"), "Madrid"),
@@ -438,11 +452,13 @@ def test_c_previews_are_synthetic_one_per_kind_from_a_public_event(monkeypatch, 
     db.data["conferences"][0]["conference_name"] = "Public Congress 2027"
     run(db)
     pv = tmp_path / "pv"
-    assert sorted(p.name for p in pv.iterdir()) == ["reminder-abstract.html", "reminder-early-bird.html", "reminder-start.html"]
+    assert sorted(p.name for p in pv.iterdir()) == [
+        "reminder-abstract-opens.html", "reminder-abstract.html", "reminder-early-bird.html", "reminder-start.html"]
     for p in pv.iterdir():
         text = p.read_text()
         assert "Public Congress 2027" in text and _TOKEN not in text and not _et._EMAIL_RE.search(text)
     assert "Abstract deadline" in (pv / "reminder-abstract.html").read_text()
+    assert "due to open today" in (pv / "reminder-abstract-opens.html").read_text()
     assert "Early-bird price" in (pv / "reminder-early-bird.html").read_text()
     assert "starts" in (pv / "reminder-start.html").read_text()
 

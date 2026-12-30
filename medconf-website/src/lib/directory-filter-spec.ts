@@ -105,6 +105,7 @@ export function directoryFilterSpec(f: DirectoryFilters, today: Date = new Date(
   if (f.society.length) ops.push(['in', 'society', [...f.society]])
   if (f.cpd) ops.push(['eq', 'cpd_accredited', true])
   if (f.abstractsOpen) ops.push(['eq', 'abstract_open', true])
+  if (f.abstractsOpening) ops.push(['eq', 'abstract_opening_soon', true])
   if (f.earlyBirdSoon) {
     // Mirrors directory_facets: next_early_bird_deadline between today and today + 14 days, inclusive.
     const w = earlyBirdSoonWindow(today)

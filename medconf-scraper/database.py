@@ -321,7 +321,7 @@ def tool_context(name: str, source_id: Any = None, **kw) -> "data_contract.Contr
 # The abstract columns have ONE writer since Dec 2026: abstract_nightly.py, through write_abstract_fields() below. Whatever a
 # source's own reader or the remediator says about abstracts is dropped here. Exempt: community entries (what the contributor
 # typed) and owner tools (ctx writer 'tool:...').
-ABSTRACT_FIELDS = ("abstract_open", "abstract_deadline", "abstract_deadline_note")
+ABSTRACT_FIELDS = ("abstract_open", "abstract_deadline", "abstract_deadline_note", "abstract_opens", "abstract_opens_text")
 _ABSTRACT_COLUMNS = ABSTRACT_FIELDS + ("abstract_evidence_url", "abstract_evidence_identity")
 COMMUNITY_SOURCE = 1000
 
@@ -342,19 +342,22 @@ def _drop_abstracts(data: Dict[str, Any], ctx, *hints, conference_id: Optional[i
             data.pop(k, None)
 
 
-def write_abstract_fields(conference_id: int, new: Dict[str, Any], expected: Dict[str, Any], *, line: str = "", url: str = "") -> bool:
-    """THE writer of an event's abstract status / deadline / note (abstract_nightly.py). `expected`: the three columns as read;
+def write_abstract_fields(conference_id: int, new: Dict[str, Any], expected: Dict[str, Any], *, line: str = "", url: str = "",
+                          opens_line: str = "", opens_url: str = "") -> bool:
+    """THE writer of an event's abstract status / dates / note (abstract_nightly.py): the columns `new` names. `expected`: them as read;
     the row is written only while they still hold. Every stored value that is replaced or emptied is copied to data_quarantine
     first (no copy -> no write). True only if the write landed."""
-    new = {k: new.get(k) or None for k in ABSTRACT_FIELDS}
-    new["abstract_open"] = bool(new["abstract_open"])
+    fields = [k for k in ABSTRACT_FIELDS if k in new]
+    new = {k: new[k] or None for k in fields}
+    if "abstract_open" in new:
+        new["abstract_open"] = bool(new["abstract_open"])
     ex = _read_conference(conference_id)
     if ex is None or ex.get("archived"):
         return False
-    old = {k: ex.get(k) for k in ABSTRACT_FIELDS}
-    if any((old[k] or None) != (expected.get(k) or None) for k in ABSTRACT_FIELDS):
+    old = {k: ex.get(k) for k in fields}
+    if any((old[k] or None) != (expected.get(k) or None) for k in fields):
         return False                                   # somebody changed it since it was read
-    changed = [k for k in ABSTRACT_FIELDS if (old[k] or None) != (new[k] or None)]
+    changed = [k for k in fields if (old[k] or None) != (new[k] or None)]
     if not changed:
         return False
     sid = ex.get("source_id")
@@ -365,12 +368,14 @@ def write_abstract_fields(conference_id: int, new: Dict[str, Any], expected: Dic
               for k in changed if old[k] not in (None, "")]
     quarantine.record(supabase, copies)
     evidence = dict(ex.get("field_evidence") or {})
-    evidence.pop("abstract_deadline", None)
-    if new["abstract_deadline"]:
-        evidence["abstract_deadline"] = {"text": (line or "")[:300], "url": url, "identity": "strong", "method": "abstract_reader",
-                                         "at": london_today()}
-    row = {**new, "abstract_evidence_url": url or None, "abstract_evidence_identity": None, "field_evidence": evidence,
-           "updated_at": datetime.utcnow().isoformat()}
+    row = {**new, "field_evidence": evidence, "updated_at": datetime.utcnow().isoformat()}
+    for k, ln, u in (("abstract_deadline", line, url), ("abstract_opens", opens_line, opens_url)):
+        if k in new:
+            evidence.pop(k, None)
+            if new[k]:
+                evidence[k] = {"text": (ln or "")[:300], "url": u, "identity": "strong", "method": "abstract_reader", "at": london_today()}
+    if "abstract_deadline" in new:
+        row.update(abstract_evidence_url=url or None, abstract_evidence_identity=None)
     row.pop("description", None)
     return bool(_apply_cas(supabase.table("conferences").update(row).eq("id", conference_id), old).execute().data)
 

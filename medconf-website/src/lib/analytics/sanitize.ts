@@ -9,7 +9,7 @@
 
 const ALLOWED_PARAMS = new Set([
   'datePreset', 'dateFrom', 'dateTo', 'format', 'type', 'specialty', 'region', 'country',
-  'price', 'society', 'cpd', 'abstractsOpen', 'sort', 'page', 'pageSize', 'view', 'm',
+  'price', 'society', 'cpd', 'abstractsOpen', 'abstractsOpening', 'sort', 'page', 'pageSize', 'view', 'm',
 ])
 
 const EMAIL_LIKE = /@|%40/i

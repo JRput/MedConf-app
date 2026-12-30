@@ -2,8 +2,9 @@
 
 const MS_DAY = 86_400_000
 
-/** "1 day before" / "7 days before". */
+/** "on the day" / "1 day before" / "7 days before". */
 export function leadDaysLabel(days: number): string {
+  if (days === 0) return 'on the day'
   return `${days} day${days === 1 ? '' : 's'} before`
 }
 

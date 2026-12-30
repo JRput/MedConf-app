@@ -51,7 +51,11 @@ export function EventPanelBody({
   const locale = useLocale()
   const place = locationLine(event)
   const ongoing = !event.isOnDemand && isOngoing(event.startDate, event.endDate)
-  const abstractLine = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote }).deadlineLine
+  const abstracts = abstractStatus({
+    open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote,
+    opens: event.abstractOpens, opensText: event.abstractOpensText,
+  })
+  const abstractLine = [abstracts.openingSoon ? abstracts.opening : null, abstracts.deadlineLine].filter(Boolean).join(' · ') || null
   const society = event.society ? (societyInfo(event.society)?.name ?? event.society) : null
 
   return (

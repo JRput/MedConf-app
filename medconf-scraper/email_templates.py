@@ -33,7 +33,7 @@ ctx for render_digest:
     starting         [{id, name, date, city}]
 ctx for render_reminder:
     token, title, body, conference_id
-    reminder_type    optional: abstract_deadline | registration_deadline | conference_start
+    reminder_type    optional: abstract_deadline | abstract_opens | registration_deadline | conference_start
     target_date      optional: shown for a start reminder, whose body is only the place
 """
 
@@ -393,6 +393,11 @@ _REMINDERS = {
     "abstract_deadline": (
         "abstract",
         "A quick heads-up: there isn't long left to send in an abstract for an event you're keeping an eye on.",
+        "If you're planning to submit, the event page has the details and a link to the organiser's site.",
+        "Good luck with it,"),
+    "abstract_opens": (
+        "reminder",
+        "A quick heads-up: abstract submissions are due to open today for an event you're keeping an eye on.",
         "If you're planning to submit, the event page has the details and a link to the organiser's site.",
         "Good luck with it,"),
     "registration_deadline": (

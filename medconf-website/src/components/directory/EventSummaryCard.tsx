@@ -338,9 +338,11 @@ export function summaryKeyDates(event: DirectoryEvent, today: string): SummaryKe
     }
   }
 
-  const abs = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote }, today)
+  const abs = abstractStatus({ open: event.abstractOpen, deadline: event.abstractDeadline, note: event.abstractDeadlineNote, opens: event.abstractOpens, opensText: event.abstractOpensText }, today)
   const absNote = informativeNote(abs)
-  if (abs.kind === 'open-dated' && abs.deadline && abs.days !== null) {
+  if (abs.openingSoon) {
+    out.push({ key: 'abstracts', label: 'Abstracts', value: abs.opening ?? '', sub: abs.dateText ? `Closes ${abs.dateText}` : null })
+  } else if (abs.kind === 'open-dated' && abs.deadline && abs.days !== null) {
     out.push({
       key: 'abstracts',
       label: 'Abstracts close',

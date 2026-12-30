@@ -5,7 +5,7 @@ export type AutoRemindColumn = (typeof AUTO_REMIND_COLUMNS)[number]
 export type AutoRemindPrefs = Record<AutoRemindColumn, boolean>
 
 export const AUTO_REMIND_LABELS: Record<AutoRemindColumn, string> = {
-  auto_remind_abstract: '7 days before an abstract deadline',
+  auto_remind_abstract: 'The day abstracts open, and 7 days before the deadline',
   auto_remind_early_bird: '7 days before early-bird prices end',
   auto_remind_start: '3 days before the event starts',
 }

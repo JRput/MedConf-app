@@ -56,6 +56,9 @@ class AbstractRead:
     status: str = "none"            # none | not_open_yet | open | closed
     deadline: Optional[date] = None
     opens: Optional[date] = None
+    opens_line: str = ""
+    opens_url: str = ""
+    opens_text: str = ""            # no date, only words: "in early 2027", "soon", "later"
     late_breaking: Optional[date] = None
     extended: bool = False
     line: str = ""                  # the exact organiser line behind the result
@@ -64,11 +67,10 @@ class AbstractRead:
     mentions: List[DateMention] = field(default_factory=list)
 
     def as_fields(self) -> Dict[str, Any]:
-        """The three stored columns. A note is written only when it tells the visitor something."""
+        """The status, deadline and note columns (the opening columns: abstract_step.decide_opens). A note is written only
+        when it tells the visitor something."""
         note = None
-        if self.status == "not_open_yet" and self.opens:
-            note = f"Abstract submission opens {_say(self.opens)}"
-        elif self.status == "open" and not self.deadline:
+        if self.status == "open" and not self.deadline:
             note = "Abstract submission is open; see the organiser's page for the deadline"
         elif self.status == "closed" and not self.deadline:
             note = "Abstract submission is closed"
@@ -118,7 +120,7 @@ _OPEN_SAID = re.compile(
     r"\b(?:abstracts?|posters?|papers?|calls?\s+for)\b[^.?!]{0,80}\b(?:is|are)\b[^.?!]{0,8}\bopen\b|"
     r"\babstract\s+submissions?\s*(?:[:\-–—]\s*)?(?:now\s+)?open\b(?!\s*(?:s|ing)\b)|"
     r"\bnow\s+(?:open\s+for|accepting|inviting|welcoming)\s+(?:\w+\s+){0,2}?(?:abstracts?|posters?)", re.I)
-_LATER_SAID = re.compile(r"\b(?:abstracts?|posters?|papers?)\b[^.?!]{0,80}\b(?:will\s+(?:be\s+)?open|opens?\s+(?:in|soon|on|from)|opening\s+(?:in|soon)|coming\s+soon)\b|"
+_LATER_SAID = re.compile(r"\b(?:abstracts?|posters?|papers?)\b[^.?!]{0,80}\b(?:will\s+(?:be\s+)?open|opens?\s+(?:in|soon|from|on(?!\s+(?:your|a|any)\b))|opening\s+(?:in|soon)|coming\s+soon)\b|"
                          r"\bcall\s+for\s+abstracts?\b[^.?!]{0,60}\b(?:will|opens?\s+in|coming\s+soon)\b", re.I)
 _QUESTION = re.compile(r"\?\s*$")
 _PREVIOUS = re.compile(r"\b(?:last|previous|past)\s+(?:year|edition|congress|meeting|conference)", re.I)
@@ -666,6 +668,50 @@ def _closed_and_late(pages: Iterable[Tuple[Page, Optional[set]]], url: str) -> b
     return False
 
 
+_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
+_SEASON_END = {"spring": 5, "summer": 8, "autumn": 11, "fall": 11, "winter": 2}
+_WHEN = (r"(?P<part>early|mid|late|the\s+(?:beginning|start|middle|end)\s+of)?[\s-]*(?P<month>" + "|".join(_MONTH_NAMES)
+         + r"|spring|summer|autumn|fall|winter|the\s+new\s+year|the\s+year)?,?\s*(?P<year>20\d\d)?")
+_OPENS_WHEN = re.compile(r"\bopen(?:s|ing|ed)?\b(?:\s+up)?\s+(?:for\s+(?:abstract\s+)?submissions?\s+)?(?P<prep>in|from|during|at|by|towards?|around)?\s*" + _WHEN, re.I)
+
+
+def opens_words(line: str, start: Optional[date], today: date) -> str:
+    """The organiser's own "when" of a call that is not open yet and has no date: "in early 2027", "in the New Year", "soon";
+    "later" when the line gives none. '' when the time it names has passed (an old sentence nobody took down)."""
+    for m in _OPENS_WHEN.finditer(line):
+        part, month, year = (m.group(k) for k in ("part", "month", "year"))
+        if not (month or year) or (not month and not part and not m.group("prep")):
+            continue
+        name = re.sub(r"\s+", " ", month or "").lower()
+        if name in _MONTH_NAMES or name in _SEASON_END:
+            mo = _MONTH_NAMES.index(name) + 1 if name in _MONTH_NAMES else _SEASON_END[name]
+            years = [int(year)] if year else [y for y in ((start.year, start.year - 1) if start else (today.year, today.year + 1))
+                                              if not start or 0 < (start - date(y, mo, 1)).days <= MAX_LEAD_DAYS]
+            if not any((y, mo) >= (today.year, today.month) for y in years):
+                return ""
+        elif name == "the new year":
+            if 4 <= today.month <= 9:
+                return ""
+        elif int(year or today.year) < today.year or (year and re.search(r"early|begin|start", part or "", re.I) and today > date(int(year), 6, 30)):
+            return ""
+        if name == "the year":   # "towards the end of the year": which year stops being true on 1 January
+            return "later"
+        words = " ".join(x for x in (m.group("prep") or "in", part, month, year) if x)
+        words = re.sub(r"\s+", " ", words).lower()
+        return re.sub(r"\b(" + "|".join(_MONTH_NAMES) + r"|new year)\b", lambda k: k.group(0).title(), words)
+    return "soon" if re.search(r"\b(?:soon|shortly|in\s+due\s+course)\b", line, re.I) else "later"
+
+
+def _names_other_edition(line: str, name: str) -> bool:
+    """"Abstract submission for UEG Week 2027 opens ..." on the page of UEG Week 2028."""
+    years = set(_YEAR.findall(name))
+    for m in _YEAR.finditer(line):
+        before = re.findall(r"\w+", line[:m.start()])[-2:]
+        if years and m.group(1) not in years and len(before) == 2 and " ".join(before).lower() in name.lower():
+            return True
+    return False
+
+
 def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional[date] = None) -> AbstractRead:
     """`event`: conference_name, start_date, end_date. `pages`: the event's own page first, then the pages linked from it
     (_belongs drops, or cuts down, those that are not this event's)."""
@@ -685,7 +731,8 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         latest = max(m.day for m in mains if m.extended)
         mains = [m for m in mains if m.day == latest]
     days = sorted({m.day for m in mains})
-    opens = sorted(pick(OPENS), key=lambda m: m.day)
+    name = str(event.get("conference_name") or "")
+    opens = sorted((m for m in pick(OPENS) if not _LATE.search(m.line) and not _names_other_edition(m.line, name)), key=lambda m: m.day)
     late = sorted((m for m in pick(LATE) if m.day >= today), key=lambda m: m.day)
     if len(days) > 1:
         # the abstracts page / the line that says "abstract ... deadline" itself beats a looser line; still two -> hold
@@ -717,7 +764,7 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
     if said == "later" and opened and not any(m.kind == OPENS and m.day > today and not m.problem for m in res.mentions):
         said = ""                                                    # "opens on 1 December", and that day has passed
     if opens and (not res.deadline or opens[0].day < res.deadline):
-        res.opens = opens[0].day
+        res.opens, res.opens_line, res.opens_url = opens[0].day, opens[0].line, opens[0].url
     late_opens = {m.day for m in good if m.kind == OTHER and _LATE.search(m.line) and _OPEN.search(m.line) and not _CLOSE.search(m.line)}
     late = [m for m in late if m.day not in late_opens] or late      # "late-breaking submission opens 16 February", said twice
     late = [m for m in late if not res.deadline or m.day > res.deadline]      # "a placeholder is required by the January 26 deadline"
@@ -737,5 +784,7 @@ def read_abstracts(event: Dict[str, Any], pages: Sequence[Page], today: Optional
         res.status, res.line, res.url = said, line, url
     elif said == "later":
         res.status, res.line, res.url = "not_open_yet", line, url
+    if res.status == "not_open_yet" and not res.opens:
+        res.opens_text, res.opens_line, res.opens_url = opens_words(line, start, today), line, url
     return res
 

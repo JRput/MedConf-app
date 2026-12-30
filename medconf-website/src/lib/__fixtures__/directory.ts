@@ -151,6 +151,7 @@ function matches(e: DirectoryEvent, f: DirectoryFilters, skip: keyof DirectoryFi
   if (skip !== 'society' && f.society.length && (!e.society || !f.society.includes(e.society))) return false
   if (skip !== 'cpd' && f.cpd && !e.cpdAccredited) return false
   if (skip !== 'abstractsOpen' && f.abstractsOpen && !e.abstractOpen) return false
+  if (skip !== 'abstractsOpening' && f.abstractsOpening && (e.abstractOpen || !(e.abstractOpens || e.abstractOpensText))) return false
 
   if (skip !== 'price' && f.price !== 'any' && bandOf(e) !== f.price) return false
 
