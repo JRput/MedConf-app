@@ -19,7 +19,7 @@ class Sold(NamedTuple):
     full: str = ""                                                # the line that says these days are fully booked
 
 
-Open = Callable[..., str]                                        # open(url) or open(url, "text that is there once the page is drawn")
+Open = Callable[..., str]                                        # open(url) or open(url, "text that is there once the page is drawn", own_name=True: the browser gives its own name)
 _MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 
@@ -37,7 +37,7 @@ def _on_page(text: str, start: date) -> bool:
 
 def _newcastle_surgical(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
     url = url.split("?")[0]
-    lines = page_lines(open_(url))
+    lines = page_lines(open_(url, 'text="Upcoming Course Dates"', own_name=True))     # drops the connection of any other reader
     fee = next((m[1] for ln in lines for m in [re.fullmatch(r"Course Fees ?: ?(\u00a3[\d,.]+)", ln)] if m), "")
     amount = _price(fee, "GBP")
     for i, ln in enumerate(lines):
@@ -181,7 +181,7 @@ def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Opti
 
 SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...] = (
     (r"https://(?:www\.)?nstcsurg\.org/courses/", _newcastle_surgical),
-    (r"https://www\.sorg-group\.com/en/courses/[a-z0-9]", _sorg),
+    (r"https://www\.sorg-group\.com/en/courses/(?!webschool)[a-z0-9]", _sorg),
     (r"https://eshop\.greatermanchester\.ac\.uk/short-courses/", _greater_manchester),
     (r"https://nationalmedicolegalconference\.com", _medico_legal),
     (r"https://(?:www\.)?surgcompdent\.com", _surgcompdent),

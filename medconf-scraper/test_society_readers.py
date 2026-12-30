@@ -1345,9 +1345,9 @@ def test_another_organisers_price_counts_only_for_the_events_own_days():
     from extractors import sellers
     course = "<p>Course Fees : \u00a31350</p><p>8</p><p>- 9</p><p>th</p><p>Feb</p><p>2027</p><p>Course is full</p>"
     url = "https://nstcsurg.org/courses/fess/?course=register&date=x"
-    got, silent = sellers.ask(lambda *_: course, ["https://example.org/", url], "2027-02-08", "FESS")
+    got, silent = sellers.ask(lambda *_, **__: course, ["https://example.org/", url], "2027-02-08", "FESS")
     assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Course fee", 1350.0)] and got.full and got.url == "https://nstcsurg.org/courses/fess/" and not silent
-    assert sellers.ask(lambda *_: course, [url], "2027-03-08", "FESS") == (None, url)      # other days: no price, and the check names the page
+    assert sellers.ask(lambda *_, **__: course, [url], "2027-03-08", "FESS") == (None, url)      # other days: no price, and the check names the page
     passes = "<p>12th May 2027</p><p>Delegate Pass</p><p>Available to all delegates</p><p>\u00a3315+VAT</p>"
     got, _ = sellers.ask(lambda *_: passes, ["https://nationalmedicolegalconference.com/"], "2027-05-12", "National Medico-Legal Conference")
     assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Delegate Pass \u00b7 incl. 20% VAT", 378.0)]
