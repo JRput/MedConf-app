@@ -1,0 +1,40 @@
+{
+ "282": {
+  "society": "SIR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 32.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "289": {
+  "society": "NCCN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 45.6,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "no price saved, and a registration link was not opened: Register Now (https://cvent.me/ABZen0?utm_source=cvent&utm_campaign=ac+2027+cvent+page&utm_medium=website)"
+   }
+  ]
+ }
+}
