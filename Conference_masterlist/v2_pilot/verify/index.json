@@ -463,6 +463,72 @@ false
 ],
 "status": 200
 },
+"https://actacc.org/asm/abstracts": {
+"at": "2026-12-30T00:05:52Z",
+"file": "0a6ab1752dfd",
+"final": "https://actacc.org/asm/abstracts",
+"plain": [
+200,
+42849,
+false
+],
+"status": 200
+},
+"https://actacc.org/asm/event-information": {
+"at": "2026-12-30T00:05:58Z",
+"file": "5e7057e3cb03",
+"final": "https://actacc.org/asm/event-information",
+"plain": [
+200,
+50058,
+false
+],
+"status": 200
+},
+"https://actacc.org/asm/overview": {
+"at": "2026-12-30T00:05:42Z",
+"file": "1c1a67c15b20",
+"final": "https://actacc.org/asm",
+"plain": [
+200,
+46703,
+false
+],
+"status": 200
+},
+"https://actacc.org/asm/registration": {
+"at": "2026-12-30T00:05:47Z",
+"file": "49ae60d7a6c7",
+"final": "https://actacc.org/asm/registration",
+"plain": [
+200,
+48925,
+false
+],
+"status": 200
+},
+"https://actacc.org/asm/satellite-events": {
+"at": "2026-12-30T00:06:09Z",
+"file": "f12fd373e569",
+"final": "https://actacc.org/asm/satellite-events",
+"plain": [
+200,
+43467,
+false
+],
+"status": 200
+},
+"https://actacc.org/asm/workshops": {
+"at": "2026-12-30T00:06:03Z",
+"file": "d0cbfdec411f",
+"final": "https://actacc.org/asm/workshops",
+"plain": [
+200,
+45347,
+false
+],
+"status": 200
+},
 "https://actacc.org/education/meetings-calendar": {
 "at": "2026-12-30T00:02:03Z",
 "file": "11d345d2ae0d",
@@ -3586,7 +3652,7 @@ false
 "status": 200
 },
 "https://education.nccn.org/node/99474": {
-"at": "2026-12-30T00:02:22Z",
+"at": "2026-12-30T00:05:41Z",
 "file": "d2bb18b7043e",
 "final": "https://education.nccn.org/node/99474",
 "plain": [
@@ -4251,6 +4317,12 @@ false
 false
 ],
 "status": 200
+},
+"https://esraeurope.org/meetings/?meeting_type=affiliated-other-meetings||@scroll": {
+"at": "2026-12-30T00:05:53Z",
+"file": "7448cf9bf8d4",
+"final": "https://esraeurope.org/meetings/?meeting_type=affiliated-other-meetings",
+"status": 404
 },
 "https://esraeurope.org/meetings/?meeting_type=esra-events": {
 "at": "2026-12-29T22:58:54Z",
@@ -7976,6 +8048,28 @@ false
 ],
 "status": 200
 },
+"https://web-eur.cvent.com/event/172bb61e-56a7-4983-a9ad-2aa8d82679a0/register": {
+"at": "2026-12-30T00:05:48Z",
+"file": "2bdd1a435ffa",
+"final": "https://web-eur.cvent.com/event/172bb61e-56a7-4983-a9ad-2aa8d82679a0/register",
+"plain": [
+200,
+580496,
+false
+],
+"status": 200
+},
+"https://web-eur.cvent.com/event/172bb61e-56a7-4983-a9ad-2aa8d82679a0/summary": {
+"at": "2026-12-30T00:05:41Z",
+"file": "bc39e72a8075",
+"final": "https://web-eur.cvent.com/event/172bb61e-56a7-4983-a9ad-2aa8d82679a0/summary",
+"plain": [
+404,
+249208,
+false
+],
+"status": 404
+},
 "https://web-eur.cvent.com/event/265868ba-2f4c-470c-9fcc-ddd45912c392/summary": {
 "at": "2026-12-29T22:14:33Z",
 "file": "0f06addc089c",
@@ -8053,6 +8147,17 @@ false
 ],
 "status": 200
 },
+"https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary": {
+"at": "2026-12-30T00:06:09Z",
+"file": "39f5b6e1e5c7",
+"final": "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary",
+"plain": [
+200,
+661692,
+false
+],
+"status": 200
+},
 "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary": {
 "at": "2026-12-29T23:54:49Z",
 "file": "00c192db1ace",
@@ -8060,6 +8165,29 @@ false
 "plain": [
 200,
 585961,
+false
+],
+"status": 200
+},
+"https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary||Nursing+Program": {
+"at": "2026-12-30T00:05:57Z",
+"file": "c6ed63cc6615",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary",
+"status": 200
+},
+"https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary||Registration+Fees": {
+"at": "2026-12-30T00:05:47Z",
+"file": "1c943b86d4a8",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary",
+"status": 200
+},
+"https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a": {
+"at": "2026-12-30T00:06:03Z",
+"file": "053fc3b34d04",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a",
+"plain": [
+200,
+411840,
 false
 ],
 "status": 200
@@ -9036,6 +9164,39 @@ false
 false
 ],
 "status": 404
+},
+"https://www.acr.org/Education-and-CME": {
+"at": "2026-12-30T00:05:53Z",
+"file": "a1ba6216a205",
+"final": "https://www.acr.org/Education-and-CME",
+"plain": [
+200,
+171772,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology": {
+"at": "2026-12-30T00:05:47Z",
+"file": "71c7a4fe5c0b",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology",
+"plain": [
+200,
+180001,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses": {
+"at": "2026-12-30T00:05:42Z",
+"file": "ef6080d2e488",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses",
+"plain": [
+200,
+146277,
+false
+],
+"status": 200
 },
 "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast": {
 "at": "2026-12-29T23:55:05Z",
@@ -14809,6 +14970,28 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.grappanetwork.org/wp-content/uploads/2025/06/GRAPPA-Legal-Disclaimer-Indemnification-St"
 },
+"https://www.harrogate2027.espr.org/": {
+"at": "2026-12-30T00:05:41Z",
+"file": "e4d7b390fc1b",
+"final": "https://www.harrogate2027.espr.org/",
+"plain": [
+200,
+174435,
+false
+],
+"status": 200
+},
+"https://www.harrogate2027.espr.org/robots.txt": {
+"at": "2026-12-30T00:05:46Z",
+"file": "6214ea0b9592",
+"final": "https://www.harrogate2027.espr.org/robots.txt",
+"plain": [
+200,
+1517,
+false
+],
+"status": 200
+},
 "https://www.iaoms.org/": {
 "at": "2026-12-29T23:27:50Z",
 "file": "efc0d56f6ee5",
@@ -15768,6 +15951,17 @@ false
 "plain": [
 200,
 86625,
+false
+],
+"status": 200
+},
+"https://www.nccn.org/nursing": {
+"at": "2026-12-30T00:05:41Z",
+"file": "f69accb602c8",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a",
+"plain": [
+200,
+411916,
 false
 ],
 "status": 200
