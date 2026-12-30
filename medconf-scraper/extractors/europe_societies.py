@@ -208,6 +208,7 @@ class EHSExtractor(CongressReader):
 class AEPCExtractor(SocietyReader):
     """A calendar with its own meetings and other bodies'. Its courses are booked with the hospital that holds them."""
     SOCIETY, SPECIALTY, ORGANISER = "AEPC", "Cardiology", "Association for European Paediatric and Congenital Cardiology"
+    NO_PRICES_AT = re.compile(r"aepccpetcourse")              # its fees are a picture
     LISTING_URL = "https://www.aepc.org/events"
     ANNUAL = "https://www.aepc.org/aepc-annual-meeting"
     CURRENCY = "EUR"

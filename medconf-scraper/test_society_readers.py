@@ -1303,3 +1303,61 @@ def test_a_new_event_without_a_description_is_read_again_in_the_nightly_run(monk
     assert wanted(187) == [1, 4] and wanted(3) == []          # other sources: as before
     monkeypatch.delenv("DESCRIPTION_AT_SCRAPE")
     assert wanted(187) == []                                  # a run that writes no descriptions gains nothing by it
+
+
+# ---- 30 December 2026: a full price table behind "Register here", on no map (BOMSS) --------------------------------------------
+def test_a_ticket_table_with_group_rows_across_it():
+    from extractors.society_reader import banded_grid
+    row = lambda *c: "<tr>" + "".join(f"<td><p>{x}</p></td>" for x in c) + "</tr>"
+    t = (row("Registration Type", "Early Bird Price", "Late Price") + "<tr><td colspan='3'><b>Member</b></td></tr>" + row("Consultant - Full Conference", "£310.00", "£365.00")
+         + "<tr><td colspan='3'>Non-Member</td></tr>" + row("Student – Day Attendance  *Free membership offer", "£110.00", "£170.00"))
+    got = [(x["tier_label"], x["price_gbp"], x["is_early_bird"]) for x in banded_grid(t, date(2027, 6, 28), "GBP")]
+    assert got == [("Member · Consultant · Full Conference · Early Bird", 310.0, True), ("Member · Consultant · Full Conference · Late", 365.0, False),
+                   ("Non-Member · Student · Day Attendance · Early Bird", 110.0, True), ("Non-Member · Student · Day Attendance · Late", 170.0, False)]
+    assert banded_grid(t.replace("£170.00", "on request"), date(2027, 6, 28), "GBP") == []           # all of it, or nothing
+
+
+def test_a_registration_link_nobody_opened_is_named():
+    from extractors import self_check
+    own = ("<nav><a href='/book'>Book a room</a></nav><main><a href='https://x.eventsair.com/m27/Register'>REGISTER HERE</a>"
+           "<a href='/membership/register'>Become a member</a><a href='/sponsor-rates'>Sponsor rates</a></main>")
+    got = self_check.unopened_fees(own, "https://a.org/asm-2027/", [])
+    assert len(got) == 1 and "https://x.eventsair.com/m27/Register" in got[0]
+    assert not self_check.unopened_fees(own, "https://a.org/asm-2027/", ["https://x.eventsair.com/m27/Register/"])
+    assert not self_check.unopened_fees(own, "https://a.org/asm-2027/", [], __import__("re").compile("eventsair"))
+
+
+# ---- tickets sold on another organiser's page --------------------------------------------------------------------------
+
+def test_a_price_table_under_its_group_name_and_a_list_of_two_columns():
+    from datetime import date
+    from extractors.society_reader import banded_grid, price_list
+    head = "<tr><td>Registration Type</td><td>Early Registration (until 7 May 2027)</td><td>Late Registration</td></tr>"
+    got = banded_grid(f"<tr><td>NON-MEMBER RATES</td><td></td><td></td></tr>{head}<tr><td>Student*</td><td>\u00a3220</td><td>\u00a3275</td></tr>", date(2027, 6, 30), "GBP")
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got] == [
+        ("Non-member \u00b7 Student \u00b7 Early", 220.0, "2027-05-07"), ("Non-member \u00b7 Student \u00b7 Late", 275.0, None)]
+    rows = "<tr><td>Fees</td><td></td></tr><tr><td>BMUS Member-Both Days</td><td>\u00a3324</td></tr>"
+    assert [(t["tier_label"], t["price_gbp"]) for t in price_list(rows, "GBP")] == [("BMUS Member \u00b7 Both Days", 324.0)]
+    assert price_list(rows + "<tr><td>Non-Member</td><td>to be announced</td></tr>", "GBP") == []
+
+
+def test_another_organisers_price_counts_only_for_the_events_own_days():
+    from extractors import sellers
+    course = "<p>Course Fees : \u00a31350</p><p>8</p><p>- 9</p><p>th</p><p>Feb</p><p>2027</p><p>Course is full</p>"
+    url = "https://nstcsurg.org/courses/fess/?course=register&date=x"
+    got, silent = sellers.ask(lambda *_: course, ["https://example.org/", url], "2027-02-08", "FESS")
+    assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Course fee", 1350.0)] and got.full and got.url == "https://nstcsurg.org/courses/fess/" and not silent
+    assert sellers.ask(lambda *_: course, [url], "2027-03-08", "FESS") == (None, url)      # other days: no price, and the check names the page
+    passes = "<p>12th May 2027</p><p>Delegate Pass</p><p>Available to all delegates</p><p>\u00a3315+VAT</p>"
+    got, _ = sellers.ask(lambda *_: passes, ["https://nationalmedicolegalconference.com/"], "2027-05-12", "National Medico-Legal Conference")
+    assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Delegate Pass \u00b7 incl. 20% VAT", 378.0)]
+
+
+def test_a_study_day_is_found_in_its_organisers_list_by_day_and_name():
+    from extractors import sellers
+    pages = {"https://www.royalmarsden.nhs.uk/studydays": '<li> <h2><a href="/palliative">Palliative Care Update for Adults</a></h2> <p><b>Start:</b> 09:00, 11 November 2027</p> <p><b>Price:</b> \u00a30.00</p></li>',
+             "https://www.royalmarsden.nhs.uk/palliative": "<p>Start: 09:00, 11 November 2027</p><p>Price: \u00a30.00</p>"}
+    ask = lambda: sellers.ask(lambda u, *_: pages[u], ["https://www.royalmarsden.nhs.uk/studydays"], "2027-11-11", "Adult Palliative Care Update")
+    assert ask() == (None, "")                                     # "\u00a30.00" is a price not set yet, not a free day
+    pages["https://www.royalmarsden.nhs.uk/palliative"] = "<p>Start: 09:00, 11 November 2027</p><p>Price: \u00a3150.00</p>"
+    assert ask()[0].tiers[0]["price_gbp"] == 150.0

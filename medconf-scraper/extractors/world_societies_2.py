@@ -544,6 +544,7 @@ class ASGEExtractor(SocietyReader):
     """Two pages carry "Upcoming Events" cards (Education: the next three; Practice Management: a year ahead). The event page has
     the place, the fee table and, for a meeting not yet planned, last year's programme and prices below the "Sign up" button."""
     SOCIETY, SPECIALTY, CURRENCY = "ASGE", "Gastroenterology", "USD"
+    NO_PRICES_AT = re.compile(r"public\.asge\.org|passkey")   # its booking system asks for a sign-in before any price; hotel rooms
     ORGANISER = "American Society for Gastrointestinal Endoscopy"
     ROOT = "https://www.asge.org/home"
     LISTING_URL = ROOT + "/education-meetings/education"

@@ -287,6 +287,7 @@ class RCSIExtractor(SocietyReader):
     """The college's events pages, 20 to a page. Kept: scientific meetings and talks. Left out: alumni events, conferrings and
     awards, and the webinars and open days that advertise its own degree courses."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "RCSI", "Surgery", "Royal College of Surgeons in Ireland", "EUR"
+    NO_PRICES_AT = re.compile(r"encoura\.org|rcsi\.eventsair\.com")  # forms without a price (looked at 30 Dec 2026)
     ROOT = "https://www.rcsi.com"
     LISTING_URL = ROOT + "/dublin/news-and-events/events?page=0"
     KNOWN_EVENTS = re.compile(r"(?i)\balumni\b|conferring|awards? ceremony|open (?:day|evening)|\b(?:BSc|MSc|MCh|MPharm|diploma|master)\b|undergraduate")

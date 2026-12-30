@@ -187,6 +187,7 @@ class SIRExtractor(SocietyReader):
     """Its event list. The monthly Industry Insights webinars are the sponsors'. The annual meeting's own site, sirmeeting.org, turns
     readers away, so its prices are not known."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "SIR", "Interventional Radiology", "Society of Interventional Radiology", "USD"
+    NO_PRICES_AT = re.compile(r"sirmeeting\.org|opens soon")  # asks for a human check
     LISTING_URL = "https://www.sirweb.org/education/events/"
     FORBIDDEN_HOSTS = ("sirmeeting.org",)
     KNOWN = re.compile(r"(?i)\(1YR\)|\(PGY|\(MS1\)|EXH_MBR|membership|on-demand|team|\bmember\b.*\$|^\$[\d,]+$|\((?:STD|VIRTUAL|MBR)")
@@ -816,6 +817,7 @@ class PCRSExtractor(SocietyReader):
 class ASiTExtractor(SocietyReader):
     """Cards of events: the yearly conference and courses for its members only (left out). Prices stand on the members' booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "ASiT", "General Surgery", "Association of Surgeons in Training"
+    NO_PRICES_AT = re.compile(r"members\.asit\.org")          # prices show after signing in
     LISTING_URL = "https://asit.org/events"
     KNOWN_EVENTS = re.compile(r"(?i)P4ST3|preparing for ST3|abstract|deadline")
     KNOWN = re.compile(r"(?i)abstract")
@@ -1071,6 +1073,7 @@ class BASSExtractor(SocietyReader):
 class NCCNExtractor(DrawnReader):
     """A calendar that prints for every line whether it earns credit; the meetings' own pages stand on nccn.org or the booking site Cvent."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "NCCN", "Oncology", "National Comprehensive Cancer Network", "USD"
+    NO_PRICES_AT = re.compile(r"education\.nccn\.org")        # prices show after signing in
     LISTING_URL = "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
     CONFERENCE = "https://www.nccn.org/conference"
     DRAWN = re.compile(r"https://(?:cvent\.me|(?:www\.)?nccn\.org/(?:breast-congress|nursing)|web\.cvent\.com)")

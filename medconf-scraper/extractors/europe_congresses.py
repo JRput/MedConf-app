@@ -461,6 +461,9 @@ class ESOExtractor(CongressReader):
         out["description"] = about(lines)
         if "webinar" in shell["title"].lower():
             out["event_format"], out["event_type"] = "online", "workshop"
+            page = self.ROOT + "/educational-webinars/"
+            if "Participation is free and open to all for the live webinars" in plain(self.get(page)):
+                return whole([tier(["All delegates"], 0.0, "EUR")], page)
         elif "Edinburgh Stroke Research Workshop" in shell["title"]:
             out["city"], out["region"] = "Edinburgh", "Scotland"
         return None

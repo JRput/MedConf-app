@@ -10,7 +10,7 @@ import location
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
-from .society_reader import _NOT_ABOUT_RE, SocietyReader, day_in, span, tables, whole
+from .society_reader import _NOT_ABOUT_RE, SocietyReader, day_in, price_list, span, tables, whole
 from .world_societies import DrawnReader, mark, money_of, place
 from .world_societies_2 import after
 
@@ -207,6 +207,7 @@ class BASHHExtractor(LightMediaReader):
     """Left out: the European society's webinars, the joint conference (the site has it from CoSRH) and scientific meetings that
     are held online, which only members may join."""
     SOCIETY, SPECIALTY, ORGANISER = "BASHH", "Genitourinary Medicine", "British Association for Sexual Health and HIV"
+    NO_PRICES_AT = re.compile(r"/webinar$")                   # the joining page of a members' evening
     ROOT, CALENDAR = "https://www.bashh.org", "/professionals/events/calendar/date/{}/"
     LISTING_URL = ROOT + "/professionals/events/"
     KNOWN_EVENTS = re.compile(r"(?i)\bIUSTI|joint BASHH & CoSRH")
@@ -406,7 +407,10 @@ class BMUSExtractor(SocietyReader):
         elif "webinar" in shell["title"].lower():
             out["event_format"] = "online"
         free = next((ln for ln in lines if re.match(r"This free ?, half-day BMUS workshop", ln)), "")
-        return whole([tier(["All delegates"], 0.0, "GBP")], url) if free else None
+        if free:
+            return whole([tier(["All delegates"], 0.0, "GBP")], url)
+        book = next((u for _t, u in links(html, self.ROOT) if "/meeting-booking/" in u), "")      # the only page that prints the prices
+        return whole(next((got for got in (price_list(t, "GBP") for t in tables(self.get(book))) if got), []), book) if book else None
 
 
 class BSHHeartFailureExtractor(DrawnReader):

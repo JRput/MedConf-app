@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ids: ['250']
+        ids: ['216,227','228','231,237','239,240','242,257','298,250','174,176','210,215','226,293','282,289']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
