@@ -1483,6 +1483,17 @@ false
 ],
 "status": 200
 },
+"https://asrmcongress.org/": {
+"at": "2026-12-30T18:59:45Z",
+"file": "4c1d89c80902",
+"final": "https://asrmcongress.org/",
+"plain": [
+200,
+132133,
+false
+],
+"status": 200
+},
 "https://asshprod.assh.org/s/user-agreement": {
 "at": "2026-12-29T23:34:28Z",
 "file": "4700383e4cac",
@@ -3860,6 +3871,17 @@ false
 false
 ],
 "status": 404
+},
+"https://edqualityinstitute.cventevents.com/event/Paris2027/home": {
+"at": "2026-12-30T18:59:40Z",
+"file": "a1aad59fe92f",
+"final": "https://edqualityinstitute.cventevents.com/event/Paris2027/home",
+"plain": [
+403,
+919,
+false
+],
+"status": 403
 },
 "https://education.nccn.org/": {
 "at": "2026-12-30T18:39:17Z",
@@ -7360,6 +7382,17 @@ false
 true
 ],
 "status": 202
+},
+"https://online.royalpapworth.nhs.uk/event/the-cambridge-aortic-isthmus-symposium/": {
+"at": "2026-12-30T18:59:46Z",
+"file": "781b3ba3b03d",
+"final": "https://online.royalpapworth.nhs.uk/event/the-cambridge-aortic-isthmus-symposium/",
+"plain": [
+200,
+216818,
+false
+],
+"status": 200
 },
 "https://pccsuk.org/": {
 "at": "2026-12-29T22:06:34Z",
@@ -11064,6 +11097,24 @@ false
 false
 ],
 "status": 200
+},
+"https://www.bahnomeeting.com/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.bahnomeeting.com/\nCall log:\n  - navigating to \"https://www.bahnomeeting.com/\", waiting until \"domcontentloa"
+},
+"https://www.bahnomeeting.com/bahno-conference/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.bahnomeeting.com/bahno-conference/\nCall log:\n  - navigating to \"https://www.bahnomeeting.com/bahno-conferen"
 },
 "https://www.baoms.org.uk/": {
 "at": "2026-12-29T22:06:34Z",
@@ -16502,6 +16553,17 @@ false
 "status": "TimeoutError",
 "why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Practical info\").first\n    - locator resolved to <span>See all our practical info"
 },
+"https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html": {
+"at": "2026-12-30T18:59:41Z",
+"file": "10f153c26887",
+"final": "https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html",
+"plain": [
+200,
+30001,
+false
+],
+"status": 200
+},
 "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027": {
 "at": "2026-12-30T18:53:10Z",
 "file": "f58a4630101a",
@@ -17575,6 +17637,17 @@ false
 false
 ],
 "status": 404
+},
+"https://www.rami.ie/events/": {
+"at": "2026-12-30T18:59:42Z",
+"file": "c0ff2090bb19",
+"final": "https://www.rami.ie/events/",
+"plain": [
+200,
+358342,
+false
+],
+"status": 200
 },
 "https://www.rcpi.ie/": {
 "at": "2026-12-29T22:06:35Z",
