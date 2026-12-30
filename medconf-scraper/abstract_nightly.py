@@ -315,6 +315,9 @@ def save(a):
             for f in database.ABSTRACT_FIELDS:
                 database.clear_contract_flag(r["id"], f, r["source_id"])
         new, said = {}, []
+        late = haiku_agrees_opens(r, answers[r["id"], abstract_haiku.ask_opens]) if r.get("opens") in OPENS_CHANGES else ""
+        if late and r["what"] in QUIET_CHANGES and "opens" in (r["stored"]["abstract_deadline_note"] or "").lower():
+            r["what"] = "same"      # the opening day is not saved, so the note that gives it stays
         if r["what"] in DATE_CHANGES + QUIET_CHANGES:
             why = ""
             if r["what"] in DATE_CHANGES:
@@ -326,10 +329,9 @@ def save(a):
                 new.update(r["new"])
                 said.append((r["what"], _show))
         if r.get("opens") in (*OPENS_CHANGES, "cleared"):
-            why = haiku_agrees_opens(r, answers[r["id"], abstract_haiku.ask_opens]) if r["opens"] in OPENS_CHANGES else ""
-            if why:
+            if late:
                 done["opens held"] += 1
-                _show_opens("HELD", r, why)
+                _show_opens("HELD", r, late)
             else:
                 new.update(r["new_opens"])
                 said.append((f"opens {r['opens']}", _show_opens))
