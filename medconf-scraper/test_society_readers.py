@@ -1174,3 +1174,74 @@ def test_pages_whose_words_are_not_read_still_lead_to_the_abstracts_page():
     page = "<p>Abstract submission deadline (edits close midnight CET) (see point 16)</p><p>31 October 2026</p><p>Deadline for authors to register</p><p>1 March 2027</p>"
     got = es.EAPCExtractor.abstract_page({"start_date": "2027-05-05"}, "https://eapcnet.eu/congress/2027/abstract-submission-2027/", page)
     assert "Abstract submission deadline: 31 October 2026" in got and "1 March 2027" not in got
+
+
+# ---- approved_societies ----------------------------------------------------------------------------------------------
+import extractors.approved_societies as aps  # noqa: E402
+
+
+def lines_html(*lines):
+    return "".join(f"<p>{ln}</p>" for ln in lines)
+
+
+def test_fee_columns_printed_cell_by_cell():
+    got = aps.heads(["EARLY RATE", "UNTIL 10 March 2027", "REGULAR RATE", "FROM 11 March 2027", "ONSITE RATE", "FROM 24 May 2027"], date(2027, 5, 30), 3)
+    assert [h[1:] for h in got] == [(True, "2027-03-10"), (False, None), (False, None)] and got[0][0] == "Early"
+
+
+def test_cardiothoracic_anaesthetists_fee_lines():
+    r, start = aps.ACTACCExtractor({"id": 300}), date(2027, 4, 10)
+    assert rows(r.prices(["Fee", "£450 to 19 March 2027", "£500 from 20 March 2027", "Lunch and refreshments included."], start)) == [
+        ("Course fee \u00b7 Early", 450.0, "GBP", "2027-03-19"), ("Course fee \u00b7 Later", 500.0, "GBP", None)]
+    assert rows(r.prices(["Course fee", "£400 Doctors (Drawn from NHSE Study Leave Funding)", "£300 Nurses", "Mention that you are a member"], start)) == [
+        ("Doctors", 400.0, "GBP", None), ("Nurses", 300.0, "GBP", None)]
+    assert rows(r.prices(["Fees", "Consultant - £150", "Anaesthetist in Training & SAS - £100", "x"], start))[1] == ("Anaesthetist in Training & SAS", 100.0, "GBP", None)
+    assert [t[:2] for t in rows(r.prices(["Prices", "Standard", "£390", "£290 (for resident doctors and physiologists)", "ACTACC Discounted", "£351", "x"], start))] == [
+        ("Standard \u00b7 Consultants and others", 390.0), ("Standard \u00b7 Resident doctors and physiologists", 290.0), ("ACTACC member \u00b7 Consultants and others", 351.0)]
+    assert rows(r.prices(["£100 discount for ACTACC Members and Residents (standard price £600 for Consultants)", "Key Features"], start)) == [("Consultants \u00b7 Standard price", 600.0, "GBP", None)]
+    assert r.prices(["Course Details", "A hands-on course."], start) == []
+
+
+def test_primary_care_respiratory_prices_are_the_first_of_each_row(monkeypatch):
+    r = aps.PCRSExtractor({"id": 294})
+    page = lines_html("Scientific Meeting Registration", "Meeting Registration", "Dinner", "Registrants", "\u20ac 270 / £ 230", "\u20ac 59 / £ 50", "Commercial**", "\u20ac 550 / £ 475", "\u20ac 59 / £ 50",
+                      "Research School Registration***", "Registrants", "\u20ac 145 / £ 125", "All prices are inclusive of the standard UK VAT at 20%")
+    monkeypatch.setattr(r, "get", lambda u: page if "rates" in u else lines_html("Lady Margaret Hall, Norham Gardens, Oxford, OX2 6QA"))
+    out = {}
+    got = r.read({"title": "9th IPCRG Scientific Meeting", "start_date": "2027-04-19", "main": False}, "", "https://x", out)
+    assert rows(got.tiers) == [("Registrants \u00b7 Meeting registration \u00b7 incl. 20% VAT", 230.0, "GBP", None)]
+    assert (out["venue_name"], out["city"]) == ("Lady Margaret Hall", "Oxford")
+
+
+def test_irish_physicians_points_wait_until_they_are_granted():
+    r = aps.RCPIExtractor({"id": 295})
+    assert r.told("Thu 11 Feb 2027 To: Fri 12 Feb 2027 CPD: 12 Time: 09:00 Location: Number Six Kildare Street and Online") == {
+        "Date": "Thu 11 Feb 2027", "To": "Fri 12 Feb 2027", "CPD": "12", "Time": "09:00", "Location": "Number Six Kildare Street and Online"}
+    shell = {"title": "Masterclass", "at": "Online", "points": "2"}
+    waiting, granted = {}, {}
+    r.read(shell, lines_html("Applying for 2 CPD Points"), "https://x", waiting)
+    r.read(shell, lines_html("Masterclass"), "https://x", granted)
+    assert "cpd_points" not in waiting and granted["cpd_points"] == 2
+
+
+def test_anaesthesia_festival_early_price_ends_the_day_before():
+    got = aps.BritishPainExtractor.festival(lines_html("All rates below are inclusive of VAT", "Registration Type", "Early Bird", "From 10th March 2027", "In-person One Day Registration", "£248", "£275",
+                                                       "REGISTER NOW"), date(2027, 8, 18))
+    assert rows(got) == [("In-person One Day Registration \u00b7 Early bird \u00b7 incl. VAT", 248.0, "GBP", "2027-03-09"), ("In-person One Day Registration \u00b7 Standard \u00b7 incl. VAT", 275.0, "GBP", None)]
+
+
+def test_radiology_courses_run_twice_a_year(monkeypatch):
+    r = aps.ACRRadiologyExtractor({"id": 290})
+    page = lines_html("Date :", "Feb. 5–6, 2027", "Credits :", "x", "Format :", "Virtual", "Additional Dates", "Date", "Oct. 22–23, 2027", "Time", "9am–5pm", "Register", "Fees", "Category", "2026",
+                      "2027/2028", "Nonmember", "$900", "$975", "Military Discount", "x", "x", "x", "x")
+    monkeypatch.setattr(r, "get", lambda u: page)
+    got = r.list_events(f'<a href="{r.ROOT}/Breast">Learn more</a>', date(2026, 12, 30))
+    assert [(e["title"], e["start_date"], e["end_date"], e["at"]) for e in got] == [("AIRP Breast Imaging Categorical Course", "2027-02-05", "2027-02-06", "Virtual"),
+                                                                                        ("AIRP Breast Imaging Categorical Course", "2027-10-22", "2027-10-23", "")]
+    assert rows(r.read(got[0], page, r.ROOT, {}).tiers) == [("Nonmember \u00b7 Course fee", 975.0, "USD", None)] and r.sibling_prices == [900.0]
+
+
+def test_trainees_conference_comes_from_their_own_site():
+    import extractors.main_list_3 as ml3
+    r = ml3.BASOExtractor({"id": 225})
+    assert not r.keep("ASiT Annual Conference 2027", "Brighton") and r.keep("BASO Annual Scientific Conference", "London")

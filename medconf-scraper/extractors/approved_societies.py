@@ -1,7 +1,7 @@
 """Masterlist v2, societies whose site terms restrict reuse; the owner decided on 2026-12-29 to list them. robots.txt is followed as
 everywhere, and a page that asks for a human check is never read."""
 import re
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
@@ -187,7 +187,7 @@ class SIRExtractor(SocietyReader):
     LISTING_URL = "https://www.sirweb.org/education/events/"
     FORBIDDEN_HOSTS = ("sirmeeting.org",)
     KNOWN = re.compile(r"(?i)\(1YR\)|\(PGY|\(MS1\)|EXH_MBR|membership|on-demand|team|\bmember\b.*\$|^\$[\d,]+$|\((?:STD|VIRTUAL|MBR)")
-    KNOWN_EVENTS = re.compile(r"(?i)industry insights|on-demand|JVIR")
+    KNOWN_EVENTS = re.compile(r"(?i)industry insights|industry-sponsored|on-demand|JVIR")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out = []
@@ -811,32 +811,43 @@ class ASiTExtractor(SocietyReader):
     KNOWN_EVENTS = re.compile(r"(?i)P4ST3|preparing for ST3|abstract|deadline")
     KNOWN = re.compile(r"(?i)abstract")
 
+    HOME = "https://asit.org/"                                   # names an event before the events page does
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        lines, out = page_lines(html), []
-        cards = [i for i in range(1, len(lines) - 1) if re.fullmatch(r"\d\d/\d\d/20\d\d", lines[i]) and lines[i + 1] == "Read"]
-        for i in cards:
-            d = lines[i]
-            first = f"{d[6:]}-{d[3:5]}-{d[:2]}"
-            page = next((urljoin(self.LISTING_URL, u) for u, t in re.findall(r'href="(/events/[^"]+)" title="([^"]*)"', html) if t.strip() == lines[i - 1]), "")
-            if "Surgical Conference" not in lines[i - 1]:
+        found, out = {}, []
+        for page in (html, self.get(self.HOME)):
+            lines = page_lines(page)
+            for i in range(1, len(lines) - 1):
+                if re.fullmatch(r"\d\d/\d\d/20\d\d", lines[i]):
+                    d = lines[i]
+                    link = next((urljoin(self.LISTING_URL, u) for u, t in re.findall(r'href="(/events/[^"]+)" title="([^"]*)"', page) if plain(t) == lines[i - 1]), "")
+                    found.setdefault((lines[i - 1], f"{d[6:]}-{d[3:5]}-{d[:2]}"), link)
+        for (title, first), page in found.items():
+            if "P4ST3" in title or not page:                     # for members only
                 self.left_out.append((first, first))
                 continue
-            said = next((m[1] for ln in page_lines(self.get(page)) for m in [re.search(r"taking place from (.+? 20\d\d) at", ln)] if m), "") if page else ""
-            start, end = days(said)
+            start, end = first, first
+            if "Conference" in title:
+                said = next((m[1] for ln in page_lines(self.get(page)) for m in [re.search(r"taking place from (.+? 20\d\d) at", ln)] if m), "")
+                start, end = days(said)
             if start == first:
-                out.append({"title": lines[i - 1], "booking_url": page, "start_date": start, "end_date": end})
+                out.append({"title": title if first[:4] in title else f"{title} {first[:4]}", "booking_url": page, "start_date": start, "end_date": end})
             else:
-                self.unread.append(page or lines[i - 1])
-        return out if cards else None
+                self.unread.append(page)
+        return out if found else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
         out["organiser_name"], out["organiser_url"], out["_location_authoritative"] = self.ORGANISER, url, True
-        at = next((ln.split(", ") for ln in lines if re.search(r", [A-Z]{1,2}\d+ ?\d[A-Z]{2}$", ln)), None)
-        if at:
+        at = next((ln.split(", ") for ln in lines if re.search(r", (?:[A-Z]{1,2}\d+ ?\d[A-Z]{2}|D\d\d [A-Z0-9]{4})$", ln)), None)
+        if at and at[-1].startswith("D"):                        # an Irish postcode; no other town has a D of two figures
+            place(out, at[0], "Dublin", "Ireland")
+        elif at:
             place(out, at[0], at[-2], "United Kingdom")
+        if at:
             out["venue_address"] = ", ".join(at[1:])
-        out["description"] = next((ln for ln in lines if ln.startswith("Bringing together")), "")
+        whom = next((ln.partition(": ")[2] for ln in lines if ln.startswith("Aimed at: ")), "")
+        out["description"] = next((ln for ln in lines if ln.startswith("Bringing together")), "") or (f"{shell['title']}, by the {self.ORGANISER}, for {whom[:1].lower()}{whom[1:]}." if whom else "")
         return None
 
 
@@ -846,6 +857,7 @@ class ITSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ITS", "Respiratory Medicine", "Irish Thoracic Society"
     LISTING_URL = "https://irishthoracicsociety.com/events-list/"
     HOME = "https://irishthoracicsociety.com/"
+    KNOWN = re.compile(r"(?i)pre-sale|both sold out|call for abstracts opens|CPD approval will be")
     ABOUT_ON_PAGE = False                                        # the external events stand on the list only
     KNOWN_EVENTS = re.compile(r"(?i)member gathering|world .*day|awareness|lung month|\bday\b(?<!education day)")
 
@@ -856,6 +868,7 @@ class ITSExtractor(SocietyReader):
             got = {k: plain(v) for k, v in re.findall(r'data-(title|s|e|loc|url)="([^"]*)"', attrs)}
             start, end = got.get("s", "")[:10], got.get("e", "")[:10]
             title = re.sub(r"\s*\(opens in a new tab\)$", "", got.get("title", ""))
+            title = re.sub(r"^(Irish Sleep Society) \d+(?:st|nd|rd|th) (Annual .+)$", rf"\1 \2 {start[:4]}", title)       # the society's own site gives that number to last year's
             if not start or not title or end < today.isoformat():
                 continue
             if re.search(r"(?i)gathering", title) or "Awareness" in card:                   # a dinner for members during another society's congress
@@ -886,7 +899,7 @@ class ITSExtractor(SocietyReader):
             place(out, at[0])
         if not shell["own"]:
             return None
-        said = next((ln for ln in page_lines(html) if ln.startswith("The ") and shell["title"].rsplit(" ", 1)[0] in ln), "")
+        said = next((ln for ln in page_lines(html) if ln.startswith(("An interactive", "Two days of", "One day of"))), "")
         out["description"] = said or f"The {shell['title']} of the {self.ORGANISER}."
         return None
 
@@ -933,9 +946,23 @@ class BritishPainExtractor(SocietyReader):
             at = told["Location"].split(", ")
             place(out, "", at[0], at[-1])
         out["_location_authoritative"] = True
+        out["description"] = next((ln for ln in lines if ln.startswith("As Scotland")), "")
+        if "registration-and-fees" in out["organiser_url"]:
+            return whole(self.festival(self.get(out["organiser_url"]), date.fromisoformat(shell["start_date"])), out["organiser_url"])
         rest = next((ln.partition(": ")[2] for ln in lines if ln.startswith("Organised by the Royal")), "")
-        out["description"] = next((ln for ln in lines if ln.startswith("As Scotland")), "") or (f"{shell['title']}, run by {runs[0]}: {rest}" if rest else about(lines))
+        out["description"] = (f"{shell['title']}, run by {runs[0]}: {rest}" if rest else about(lines))
         return None
+
+    @staticmethod
+    def festival(html: str, start: date) -> List[Dict[str, Any]]:
+        """The Edinburgh Anaesthesia Festival's own fees: "Early Bird" beside "From 10th March 2027"."""
+        lines = page_lines(html)
+        rows = block(lines, "Registration Type", "REGISTER NOW")
+        since = day_in(re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", rows[1]), start) if len(rows) > 1 and rows[0] == "Early Bird" and rows[1].startswith("From ") else None
+        if not since:
+            return []
+        vat = "incl. VAT" if "All rates below are inclusive of VAT" in lines else ""
+        return line_table(rows[2:], [("Early bird", True, (since - timedelta(days=1)).isoformat()), ("Standard", False, None)], "GBP", tail=vat)
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
@@ -1029,3 +1056,138 @@ class BASSExtractor(SocietyReader):
             return None
         give_evidence(out, url, "own_page", free)
         return whole([tier(["All participants", "Free registration"], 0, "GBP")], url)
+
+
+# ---- NCCN -------------------------------------------------------------------------------------------------------------------
+class NCCNExtractor(DrawnReader):
+    """A calendar that prints for every line whether it earns credit; the meetings' own pages stand on nccn.org or the booking site Cvent."""
+    SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "NCCN", "Oncology", "National Comprehensive Cancer Network", "USD"
+    LISTING_URL = "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
+    CONFERENCE = "https://www.nccn.org/conference"
+    DRAWN = re.compile(r"https://(?:cvent\.me|(?:www\.)?nccn\.org/(?:breast-congress|nursing)|web\.cvent\.com)")
+    SELECTORS = (("/21Gywq", 'text="Admission Items"'), ("/breast-congress", 'text="Registration Fees"'), ("/nursing", 'text="Registration Fees"'))
+    SELECTOR = 'text="Registration Fees"'
+    KNOWN = re.compile(r"(?i)^industry|^\$250\.00$|exhibit|half-price|50% discount|AAPA|ACPE|ANCC|CCM|call for abstracts coming soon|poster session")
+    KNOWN_EVENTS = re.compile(r"(?i)policy|advocacy|academy|not a CE-certified|exhibit|fellows program|2026|cervical|EVENT DETAILS|fraudulent|agenda|patient advoca|forum")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        lines, out = page_lines(html), []
+        rows = [i for i in range(len(lines) - 4) if re.fullmatch(r"[A-Z][a-z]+ \d+(?:-\d+)?, 20\d\d", lines[i])]
+        pages = [u for t, u in links(html, self.LISTING_URL) if t.upper() == "EVENT DETAILS"]
+        if not rows or len(rows) != len(pages):
+            return None
+        for i, page in zip(rows, pages):
+            start, end = days(lines[i])
+            if lines[i + 3].startswith("Not a CE-certified"):                             # policy meetings and the business school
+                self.left_out.append((start, end))
+                continue
+            title = re.sub(r"[™®]|^(?:Register Now|Save the Dates?|Enroll Now)!\s*", "", lines[i + 2]).strip()
+            page = page.split("?")[0]
+            nurses = "Nursing" in title                                                   # told on the conference's page
+            home = page.rstrip("/").endswith(("/conference", "/hem", "malignancies"))     # used again for every edition
+            out.append({"title": title, "booking_url": page, "source_url": f"{page}#{'nursing-' if nurses else ''}{start[:4]}" if home else page, "start_date": start, "end_date": end,
+                        "at": lines[i + 1], "online": lines[i + 1] == "Live Webinar", "virtual": "irtual attendance" in lines[i + 3]})
+        lines = page_lines(self.get(self.CONFERENCE))
+        for i in range(after(lines, "Future Conference Dates") or len(lines), len(lines) - 2):
+            m = re.fullmatch(r"NCCN (20\d\d) Annual Conference", lines[i])
+            start, end = days(re.sub(r"\w+day, ", "", lines[i + 1])) if m else (None, None)
+            if start:
+                out.append({"title": lines[i], "booking_url": self.CONFERENCE, "source_url": f"{self.CONFERENCE}#{m[1]}", "start_date": start, "end_date": end, "at": lines[i + 2],
+                            "online": False, "virtual": False, "later": True})
+        return out
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        out["organiser_name"], out["organiser_url"], out["_location_authoritative"] = self.ORGANISER, url, True
+        lines = page_lines(html)
+        if shell["online"]:
+            out["event_format"], out["event_type"] = "online", "workshop"
+            at = next((m for ln in lines for m in [re.fullmatch(r"\d\d/\d\d/20\d\d - (\d+):(\d\d)(am|pm) E[SD]T", ln)] if m), None)
+            if at:
+                out["description"] = next((ln for ln in lines[after(lines, "Register/Take course"):] if len(ln) > 100), "")
+            return None
+        hall = ""
+        if shell.get("later"):
+            hall = shell["at"]
+            out["description"] = f"The {shell['title']}, in National Harbor." if "National Harbor" in hall else ""
+        elif "Annual Con" in shell["title"]:
+            day = next((i for i, ln in enumerate(lines[:-1]) if days(re.sub(r"\w+day, ", "", ln))[0] == shell["start_date"]), None)
+            hall = lines[day + 1].split("! ")[-1] if day is not None else ""
+            out["description"] = next((ln for ln in lines if ln.startswith("Attend the NCCN")), "") or f"The {shell['title']}, in {shell['at']} and online."
+        elif "Nursing" in shell["title"]:
+            out["description"] = f"The {shell['title']}, the day before the NCCN Annual Conference in San Diego. Nurses can attend it in person or online."
+        parts = hall.split(", ")
+        at = shell["at"].split(", ") if ", " in shell["at"] else ["", ""]
+        place(out, parts[0] if len(parts) == 3 else "", parts[1] if len(parts) == 3 else at[0], "United States")
+        if shell["virtual"]:
+            out["event_format"] = "hybrid"
+        return self.congress(lines, html, url, out) if "Breast" in shell["title"] else None
+
+    def congress(self, lines: List[str], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        i = after(lines, "Location")
+        if i:
+            out["venue_name"], out["venue_address"] = lines[i], ", ".join(lines[i + 1:i + 4])
+        out["description"] = next((ln for ln in lines if ln.startswith("Join us for educational sessions")), "")
+        fees = next((u for t, u in links(html, url) if t == "Registration Fees"), "")
+        rows = block(page_lines(self.get(fees)), "In-Person Event Registration", "PLEASE NOTE") if fees else []
+        got = [tier([rows[k], "Registration"], amount(rows[k + 1], "USD"), "USD") for k in range(len(rows) - 1)
+               if amount(rows[k], "USD") is None and amount(rows[k + 1], "USD") is not None and rows[k] != "Industry"]
+        if got:
+            out["organiser_url"] = fees
+        return whole(got, fees)
+
+
+# ---- ACR (radiology) ----------------------------------------------------------------------------------------------------------
+class ACRRadiologyExtractor(SocietyReader):
+    """The six yearly courses of its institute for radiologic pathology: a page each, with the next dates at the top and a second
+    round further down. The fee list has a column for the past year and one for the coming two."""
+    SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ACR Radiology", "Radiology", "American College of Radiology", "USD"
+    ROOT = "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses"
+    LISTING_URL = ROOT
+    KNOWN = re.compile(r"(?i)less a \$100|CPI program|per course\. discounted|military discount|50% discount")
+    KNOWN_EVENTS = re.compile(r"(?i)four-week|additional")
+    DAYS = re.compile(r"([A-Z][a-z]{2,8})\.? (\d+)(?:–([A-Z][a-z]{2,8})?\.? ?(\d+))?, (20\d\d)")
+
+    def when(self, text: str) -> Tuple[Optional[str], Optional[str]]:
+        m = self.DAYS.fullmatch(text)
+        return days(f"{m[2]} {m[1]} {m[5]} - {m[4] or m[2]} {m[3] or m[1]} {m[5]}") if m else (None, None)
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        courses = list(dict.fromkeys(u for _t, u in links(html, self.ROOT) if u.startswith(self.ROOT + "/")))
+        out = []
+        for page in courses:
+            lines = page_lines(self.get(page))
+            i = after(lines, "Date")
+            name = next((ln for ln in lines[:12] if ln.endswith("Imaging") or ln.endswith("Radiology")), "") or page.rsplit("/", 1)[1]
+            rounds = [(lines[i], lines[after(lines, "Format")])] if i and after(lines, "Format") else []
+            a = after(lines, "Additional Dates")
+            for k in range(a, min(a + 24, len(lines) - 5)) if a else ():
+                if lines[k] == "Date":
+                    rounds.append((lines[k + 1], lines[k + 5] if lines[k + 4] == "Location" else ""))
+            for when, at in rounds:
+                start, end = self.when(when)
+                if start:
+                    out.append({"title": f"AIRP {self.name(page, name)} Categorical Course", "booking_url": page, "source_url": f"{page}#{start}", "start_date": start, "end_date": end, "at": at})
+            if not rounds or not self.when(rounds[0][0])[0]:
+                self.unread.append(page)
+        return out if courses else None
+
+    @staticmethod
+    def name(page: str, _title: str) -> str:
+        return {"MSK": "Musculoskeletal Imaging", "Breast": "Breast Imaging", "Abdominal": "Abdominal Imaging", "Neuro": "Neuroradiology", "Pediatric": "Pediatric Radiology",
+                "Thoracic": "Thoracic and Cardiovascular Imaging"}.get(page.rsplit("/", 1)[1], page.rsplit("/", 1)[1])
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        lines = page_lines(html)
+        out["organiser_name"], out["organiser_url"], out["event_type"], out["_location_authoritative"] = self.ORGANISER, url, "course", True
+        if shell["at"] == "Virtual":
+            out["event_format"] = "online"
+        elif shell["at"]:
+            place(out, "", shell["at"].split(", ")[0], "United States")
+        out["description"] = next((ln for ln in lines[after(lines, "Cost"):] if len(ln) > 90), "")
+        rows, year = block(lines, "Category", "Military Discount") or block(lines, "Category", "Cancellation"), shell["start_date"][:4]
+        heads_ = [ln for ln in rows[:3] if re.fullmatch(r"20\d\d(?:/20\d\d)*", ln)]
+        col = next((k for k, h in enumerate(heads_) if year in h.split("/")), None)
+        got = line_table(rows[len(heads_):], [("Course fee", False, None)] * len(heads_), "USD") if col is not None else []
+        kept = got[col::len(heads_)] if got else []
+        self.sibling_prices = [t["price_gbp"] for t in got if t not in kept]               # the column of the other year
+        return whole(kept, url)

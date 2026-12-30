@@ -201,6 +201,12 @@ jobs:
           - group: AA
             source_ids: "269,270,271,272,273,274,275,276,277"
             source_names: "AACPDM AACAP AANP ASRM ASTMH IAOMS IFSSH IHPBA NAME"
+          - group: BB
+            source_ids: "278,279,280,281,282,283,284,285,286,287,288,289,290"
+            source_names: "ESPGHAN ESTS IFSO-EC ASBrS SIR CIS NASS EUPHA CIRSE ESRA ETA NCCN ACR-Radiology"
+          - group: CC
+            source_ids: "292,293,294,295,297,298,299,300"
+            source_names: "IUSTI ASiT PCRS RCPI ITS British-Pain-Society BASS ACTACC"
 
     steps:
       - name: Check out repository

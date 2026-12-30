@@ -158,8 +158,10 @@ class BASOExtractor(LightMediaReader):
     SOCIETY, SPECIALTY, ORGANISER = "BASO", "Surgical Oncology", "BASO ~ The Association for Cancer Surgery"
     ROOT, CALENDAR = "https://www.baso.org.uk", "/events/calendar/date/{}/"
     LISTING_URL = ROOT + "/events"
-    KNOWN_EVENTS = re.compile(r"(?i)association of breast surgery conference")
-    FORBIDDEN_HOSTS = ("asit.org",)                              # the trainees' own site forbids building a database from it; linked, never read
+    KNOWN_EVENTS = re.compile(r"(?i)association of breast surgery conference|^ASiT\b|surgeons in training")
+
+    def keep(self, title: str, at: str) -> bool:
+        return not re.search(r"^ASiT\b|(?i:surgeons in training)", title)                 # the trainees' conference comes from their own site
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, home = super().list_events(html, today), self.get(self.ROOT + "/")
