@@ -2664,7 +2664,7 @@ false
 "status": "robots_disallowed"
 },
 "https://cvent.me/21Gywq": {
-"at": "2026-12-30T00:02:08Z",
+"at": "2026-12-30T00:26:29Z",
 "file": "bdbb259ef898",
 "final": "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/websitePage:f5f1940b-980e-4398-96f6-3b681ef5e4a3",
 "plain": [
@@ -4298,6 +4298,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://esra-congress.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://esrac.co.uk/": {
+"at": "2026-12-30T00:26:29Z",
+"file": "8947b1dd02f1",
+"final": "https://esrac.co.uk/",
+"plain": [
+200,
+202101,
+false
+],
+"status": 200
 },
 "https://esraeurope.org/": {
 "at": "2026-12-29T22:59:07Z",
@@ -7436,6 +7447,28 @@ false
 true
 ],
 "status": 403
+},
+"https://scopeanaesthesia.uk/events/regional-teaching": {
+"at": "2026-12-30T00:26:29Z",
+"file": "b857e2e75109",
+"final": "https://scopeanaesthesia.uk/events/regional-teaching",
+"plain": [
+200,
+51570,
+false
+],
+"status": 200
+},
+"https://scopeanaesthesia.uk/events/regional-teaching/register": {
+"at": "2026-12-30T00:26:36Z",
+"file": "20305efe1eb0",
+"final": "https://scopeanaesthesia.uk/events/regional-teaching/register",
+"plain": [
+200,
+19260,
+false
+],
+"status": 200
 },
 "https://scts.org/": {
 "at": "2026-12-29T21:35:12Z",
