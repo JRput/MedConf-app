@@ -71,11 +71,9 @@ immediately, no extra client fetch) with this shape:
 Every course probed so far is a single flat fee for MDU members vs
 non-members, applied to every session (no per-session pricing seen) — one
 set of `session_id: None` tiers per PLAYBOOK.md. Every course probed is
-"full-day" (duration "8h") and every session so far is "Virtual" (online);
-the extractor still reads the location per-session in case an in-person one
-turns up, but has no address to parse beyond that one word, so venue/city/
-region stay None for anything that isn't literally "Virtual"/"Online" —
-never invented.
+"full-day" (duration "8h"); sessions are "Virtual" or, since December 2026,
+"In-person" followed by the address, which becomes the venue. City and
+region are left to the shared location step.
 
 First <p> of the rich-text block is always the CPD accreditation line
 ("Accredited by the Federation of the Royal Colleges…" / "Awaiting
@@ -164,12 +162,23 @@ def _strip_html(html: Optional[str]) -> str:
     return _WS_RE.sub(" ", html_lib.unescape(text)).strip()
 
 
-def _parse_ddmmyyyy(text: str) -> Optional[str]:
+_MONTHS = {m: i for i, m in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+
+
+def _parse_date(text: str) -> Optional[str]:
+    """The site printed 24/11/2026 until December 2026, and since then "15 Apr 2027" in the search
+    feed and "15 April 2027" on the course page. Anything else is None, never a guess."""
     text = (text or "").strip()
     m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", text)
-    if not m:
-        return None
-    d, mo, y = (int(g) for g in m.groups())
+    if m:
+        d, mo, y = (int(g) for g in m.groups())
+    else:
+        m = re.match(r"^(\d{1,2}) ([A-Za-z]{3,9}) (\d{4})$", text)
+        mo = _MONTHS.get(m.group(2)[:3].lower()) if m else None
+        if not mo:
+            return None
+        d, y = int(m.group(1)), int(m.group(3))
     try:
         return date(y, mo, d).isoformat()
     except ValueError:
@@ -190,6 +199,10 @@ def _location_to_format(location_text: str) -> Dict[str, Any]:
     loc = (location_text or "").strip()
     if not loc:
         return {"event_format": None, "venue_name": None}
+    # "In-person MDU Services Limited, Level 32, …": the first words are the format, not the venue.
+    in_person = re.match(r"^in[- ]person\b[\s:,–-]*", loc, re.I)
+    if in_person:
+        return {"event_format": "in_person", "venue_name": loc[in_person.end():].strip() or None}
     if re.search(r"\b(virtual|online|webinar)\b", loc, re.I):
         return {"event_format": "online", "venue_name": None}
     if "hybrid" in loc.lower():
@@ -290,11 +303,11 @@ class MDUExtractor(BaseExtractor):
 
             upcoming_dates = sorted(
                 d for d in (
-                    _parse_ddmmyyyy(part) for part in dates_raw.split(",")
+                    _parse_date(part) for part in dates_raw.split(",")
                 ) if d and d >= today
             )
             if not upcoming_dates:
-                if not any(_parse_ddmmyyyy(part) for part in dates_raw.split(",")):
+                if not any(_parse_date(part) for part in dates_raw.split(",")):
                     unparsed_dates += 1
                 continue  # every session for this course has already run
 
@@ -364,7 +377,7 @@ class MDUExtractor(BaseExtractor):
         today_iso = date.today().isoformat()
         sessions: List[Dict[str, Any]] = []
         for raw in data.get("sessions") or []:
-            start_date = _parse_ddmmyyyy(raw.get("dateText") or "")
+            start_date = _parse_date(raw.get("dateText") or "")
             if not start_date or start_date < today_iso:
                 continue
             start_time = _parse_start_time(raw.get("timeText") or "")
@@ -402,6 +415,10 @@ class MDUExtractor(BaseExtractor):
         loc = _location_to_format(data.get("locationText") or "")
         result["event_format"] = loc.get("event_format")
         result["venue_name"] = loc.get("venue_name")
+        if loc.get("event_format") == "in_person" and not result["venue_name"]:
+            # The summary only says "In-person"; the address is on the session, used when all agree.
+            places = {s["venue_name"] for s in sessions}
+            result["venue_name"] = places.pop() if len(places) == 1 else None
         result["city"] = None
         result["region"] = None
 

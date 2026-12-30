@@ -55,3 +55,55 @@ def test_missing_dates_key_is_not_verified_empty():
     ex = _ex()
     assert ex.shells_from_results(results) is None
     assert ex.verified_empty is None
+
+
+def test_written_out_dates_are_read():
+    # 2026-12: the feed moved from 24/11/2026 to "15 Apr 2027", so all 11 courses went unread.
+    from extractors.themdu import _parse_date
+    assert _parse_date("15 Apr 2027") == _parse_date("15 April 2027") == _parse_date("15/04/2027") == "2027-04-15"
+    assert _parse_date("23 Sept 2027") == "2027-09-23"
+    assert _parse_date("31 Feb 2027") is _parse_date("Autumn 2027") is _parse_date("5 Foo 2027") is None
+
+
+def test_written_out_dates_are_listed_next_session_first():
+    soon, later = date.today() + timedelta(days=20), date.today() + timedelta(days=200)
+    r = dict(_results()[0], dates=f"{later:%-d %b %Y},{soon:%-d %b %Y}")
+    ex = _ex()
+    assert ex.shells_from_results([r])[0]["start_date"] == soon.isoformat()
+
+
+def test_in_person_is_the_format_not_the_venue():
+    from extractors.themdu import _location_to_format
+    assert _location_to_format("In-person") == {"event_format": "in_person", "venue_name": None}
+    assert _location_to_format("In-person MDU Services Limited, London")["venue_name"] == "MDU Services Limited, London"
+    assert _location_to_format("Virtual") == {"event_format": "online", "venue_name": None}
+
+
+class _Page:
+    def __init__(self, data):
+        self.data = data
+
+    def wait_for_selector(self, *a, **k):
+        pass
+
+    def wait_for_timeout(self, *a):
+        pass
+
+    def evaluate(self, js):
+        return self.data
+
+
+def test_in_person_course_takes_the_address_its_sessions_share():
+    day = date.today() + timedelta(days=30)
+    addr = "MDU Services Limited, Level 32, One Canada Square, Canary Wharf, London, E14 5GS"
+
+    def detail(*addresses):
+        return _ex().extract_detail(_Page({
+            "title": "Essential communication skills", "locationText": "In-person",
+            "sessions": [{"dateText": f"{day + timedelta(days=i):%-d %B %Y}", "timeText": "09:00 to 15:30",
+                          "locationText": f"In-person {a}", "ctaText": "Book now"} for i, a in enumerate(addresses)],
+        }), {"booking_url": "x"}, lambda p: None)
+
+    one = detail(addr, addr)
+    assert (one["event_format"], one["venue_name"], len(one["sessions"])) == ("in_person", addr, 2)
+    assert detail(addr, "Leeds")["venue_name"] is None
