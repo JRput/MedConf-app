@@ -2848,6 +2848,17 @@ false
 ],
 "status": 404
 },
+"https://dentaliceberg.com/prf-course/": {
+"at": "2026-12-30T18:53:09Z",
+"file": "c8b723c2376a",
+"final": "https://dentaliceberg.com/prf-course/",
+"plain": [
+200,
+7135,
+false
+],
+"status": 200
+},
 "https://dentist.ie/": {
 "at": "2026-12-29T22:35:14Z",
 "file": "c14e75d7a174",
@@ -3392,6 +3403,28 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://eapd2028.com/\nCall log:\n  - navigating to \"https://eapd2028.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://eapdinterim2027.com/": {
+"at": "2026-12-30T18:53:10Z",
+"file": "4a97e18a42fa",
+"final": "https://eapdinterim2027.com/",
+"plain": [
+200,
+179975,
+false
+],
+"status": 200
+},
+"https://eapdinterim2027.com/registration/": {
+"at": "2026-12-30T18:53:18Z",
+"file": "ae5146ec0339",
+"final": "https://eapdinterim2027.com/registration/",
+"plain": [
+404,
+110855,
+false
+],
+"status": 404
 },
 "https://eaps.kenes.com/": {
 "at": "2026-12-29T23:41:36Z",
@@ -8332,6 +8365,17 @@ false
 ],
 "status": 200
 },
+"https://surgcompdent.com/register": {
+"at": "2026-12-30T18:53:08Z",
+"file": "2742a78987f7",
+"final": "https://surgcompdent.com/register",
+"plain": [
+200,
+13395,
+false
+],
+"status": 200
+},
 "https://surgicalresearch.org.uk/2027-annual-meeting/": {
 "at": "2026-12-29T22:46:30Z",
 "file": "24df0fcd5b6e",
@@ -9993,6 +10037,17 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.aepc.org/uploads/event/doc/215/aepc-morphology-course-2027-muenster-kurs-pdf-mk-upd.pdf"
+},
+"https://www.amardipkalsi.co.uk/cadavercourse": {
+"at": "2026-12-30T18:53:09Z",
+"file": "df6f1911da54",
+"final": "https://www.amardipkalsi.co.uk/cadavercourse",
+"plain": [
+200,
+373747,
+true
+],
+"status": 200
 },
 "https://www.amssm.org/": {
 "at": "2026-12-29T21:35:03Z",
@@ -15501,6 +15556,28 @@ false
 ],
 "status": 200
 },
+"https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home": {
+"at": "2026-12-30T18:53:10Z",
+"file": "91147e6115c2",
+"final": "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home",
+"plain": [
+200,
+484050,
+false
+],
+"status": 200
+},
+"https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/registration": {
+"at": "2026-12-30T18:53:17Z",
+"file": "597d41835826",
+"final": "https://www.fertilityconference.org/event/6c1361d9-846d-41d6-aad7-23c8d68440d4/home",
+"plain": [
+200,
+484131,
+false
+],
+"status": 200
+},
 "https://www.festmih.eu/": {
 "at": "2026-12-29T22:58:54Z",
 "file": "1647039d2c48",
@@ -16327,9 +16404,14 @@ false
 "why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Practical info\").first\n    - locator resolved to <span>See all our practical info"
 },
 "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027": {
-"at": "2026-12-29T20:00:08Z",
+"at": "2026-12-30T18:53:10Z",
 "file": "f58a4630101a",
 "final": "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027",
+"plain": [
+200,
+902562,
+false
+],
 "status": 200
 },
 "https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fwww.asrm.org%2fnews-and-events%2fasrm-scientific-congress-and-expo%2fasrm-2027-landing-page%2f": {
@@ -18399,6 +18481,17 @@ false
 "plain": [
 200,
 1503853,
+false
+],
+"status": 200
+},
+"https://www.ukpgs.org.uk/": {
+"at": "2026-12-30T18:53:08Z",
+"file": "bb96b3c7f5cc",
+"final": "https://www.ukpgs.org.uk/",
+"plain": [
+200,
+894528,
 false
 ],
 "status": 200
