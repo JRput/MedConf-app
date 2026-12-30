@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 125.4,
+  "seconds": 139.3,
   "refused": null,
   "events": [
    {
@@ -287,7 +287,7 @@
       "https://www.ecipconference.org/submit/abstract-submission/",
       "https://www.ecipconference.org/attend/registration/"
      ],
-     "seconds": 8.5
+     "seconds": 8.4
     }
    },
    {
@@ -705,7 +705,7 @@
       "https://www.ecio.org/submit/abstract-submission/",
       "https://www.ecio.org/attend/registration/"
      ],
-     "seconds": 8.6
+     "seconds": 9.0
     }
    },
    {
@@ -875,7 +875,7 @@
       "https://www.cirse.org/onsite/iccir/registration/",
       "https://www.cirse.org/onsite/iccir/case-submission-2/"
      ],
-     "seconds": 9.0
+     "seconds": 8.7
     }
    },
    {
@@ -951,7 +951,7 @@
      "pages": [
       "https://www.harrogate2027.espr.org/"
      ],
-     "seconds": 4.2
+     "seconds": 3.8
     }
    },
    {
@@ -1275,7 +1275,7 @@
       "https://www.etconference.org/submit/abstract-submission/",
       "https://www.etconference.org/attend/registration-2/"
      ],
-     "seconds": 8.2
+     "seconds": 8.3
     }
    },
    {
@@ -1683,7 +1683,7 @@
       "https://cirsecongress.cirse.org/submit/abstract-submission/",
       "https://cirsecongress.cirse.org/attend/registration/"
      ],
-     "seconds": 8.0
+     "seconds": 8.1
     }
    },
    {
