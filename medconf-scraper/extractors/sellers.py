@@ -167,6 +167,18 @@ def _cardiac_ct(open_: Open, url: str, start: date, title: str) -> Optional[Sold
     return Sold(out, url) if out else None
 
 
+def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """"Registration Rates" are the early ones (its notice calls them so, without a last day); the later ones stand below as "Standard"."""
+    url = "https://www.ukpgs.org.uk/register"
+    text = " ".join(page_lines(open_(url)))
+    now = re.search(r"Registration Rates Trainee Grade = (\u00a3\d+) Consultant Grade = (\u00a3\d+)", text)
+    later = re.search(r"Standard registration rate: Consultant = (\u00a3\d+), Trainee level = (\u00a3\d+)", text)
+    if not now or not later or not _on_page(text, start):
+        return None
+    rows = (("Trainee grade", now[1], later[2]), ("Consultant grade", now[2], later[1]))
+    return Sold([t for who, a, b in rows for t in (tier([who, "Early Bird"], _price(a, "GBP") or 0, "GBP", True), tier([who, "Standard"], _price(b, "GBP") or 0, "GBP"))], url)
+
+
 SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...] = (
     (r"https://(?:www\.)?nstcsurg\.org/courses/", _newcastle_surgical),
     (r"https://www\.sorg-group\.com/en/courses/[a-z0-9]", _sorg),
@@ -175,6 +187,7 @@ SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...
     (r"https://(?:www\.)?surgcompdent\.com", _surgcompdent),
     (r"https://www\.royalmarsden\.nhs\.uk/(?:studydays|HNTOncology)", _royal_marsden),
     (r"https://(?:www\.)?easummit\.org\.uk", _aortic_summit),
+    (r"https://www\.ukpgs\.org\.uk", _paediatric_glaucoma),
     (r"https://cardiacctacademy\.com", _cardiac_ct),
 )
 
