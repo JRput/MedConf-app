@@ -1,0 +1,317 @@
+{
+ "174": {
+  "society": "RA-UK",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 35.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Hull Ultrasound Masterclass",
+    "start_date": "2027-01-15",
+    "end_date": "2027-01-15",
+    "venue_name": "Learning and Innovation Centre, Castle Hill Hospital",
+    "city": "Hull",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "source_url": "https://ra-uk.org/courses/2027/hull-ultrasound-masterclass",
+    "booking_url": "https://ra-uk.org/courses/2027/hull-ultrasound-masterclass",
+    "organiser_url": "https://www.hullultrasoundmasterclass.com/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      250.0,
+      "Early bird",
+      "2026-09-30"
+     ],
+     [
+      "GBP",
+      280.0,
+      "Full price",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "SCOPE Anaesthesia - Regional Anaesthesia Teaching Day",
+    "start_date": "2027-02-11",
+    "end_date": "2027-02-11",
+    "venue_name": "Ashlar House",
+    "city": "Bury St Edmunds",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "source_url": "https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day",
+    "booking_url": "https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day",
+    "organiser_url": "https://scopeanaesthesia.uk/events/regional-teaching",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      200.0,
+      "Candidate",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day",
+      "https://scopeanaesthesia.uk/events/regional-teaching",
+      "https://scopeanaesthesia.uk/events/regional-teaching/register"
+     ],
+     "seconds": 7.1
+    }
+   },
+   {
+    "conference_name": "25th East Surrey Regional Anaesthesia Course (ESRAC)",
+    "start_date": "2027-03-03",
+    "end_date": "2027-03-05",
+    "venue_name": "Anatomy Department King’s College London Guy’s Campus and Holiday Inn London Gatwick",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "source_url": "https://ra-uk.org/courses/2027/25th-east-surrey-regional-anaesthesia-course-esrac",
+    "booking_url": "https://ra-uk.org/courses/2027/25th-east-surrey-regional-anaesthesia-course-esrac",
+    "organiser_url": "https://esrac.co.uk/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      450.0,
+      "Days 2 + 3",
+      null
+     ],
+     [
+      "GBP",
+      600.0,
+      "Days 1 + 2 + 3",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "RAFA Course 2027",
+    "start_date": "2027-03-16",
+    "end_date": "2027-03-16",
+    "city": "Watford",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "source_url": "https://ra-uk.org/courses/2027/rafa-course-2027",
+    "booking_url": "https://ra-uk.org/courses/2027/rafa-course-2027",
+    "organiser_url": "https://ra-uk.org/courses/2027/rafa-course-2027",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "23rd James Cook Regional Anaesthesia and PoCUS Workshop 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-09",
+    "venue_name": "Human Anatomy Resource Centre, University of Liverpool",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "source_url": "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027",
+    "booking_url": "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027",
+    "organiser_url": "https://events.southtees.nhs.uk/events/the-23rd-james-cook-regional-anaesthesia-and-pocus-workshop-thursday-8th-friday-9th-april-2027/",
+    "is_sold_out": true,
+    "tiers": [
+     [
+      "GBP",
+      475.0,
+      "Per candidate · Early",
+      "2027-02-05"
+     ],
+     [
+      "GBP",
+      525.0,
+      "Per candidate · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027"
+     ],
+     "seconds": 4.5
+    }
+   },
+   {
+    "conference_name": "RA-UK Annual Scientific Meeting 2027",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-23",
+    "venue_name": "ICC Belfast",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "cpd_points": 12,
+    "organiser_name": "Regional Anaesthesia UK",
+    "source_url": "https://ra-uk.org/asm#2027",
+    "booking_url": "https://ra-uk.org/asm#2027",
+    "organiser_url": "https://ra-uk.org/asm/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      485.0,
+      "Consultant/Specialist Doctor (RA-UK Member) · Early bird",
+      "2027-02-05"
+     ],
+     [
+      "GBP",
+      565.0,
+      "Consultant/Specialist Doctor (Non-Member) · Early bird",
+      "2027-02-05"
+     ],
+     [
+      "GBP",
+      325.0,
+      "Resident Doctor/Specialty Doctor (RA-UK Member) · Early bird",
+      "2027-02-05"
+     ],
+     [
+      "GBP",
+      385.0,
+      "Resident Doctor/Specialty Doctor (Non-Member) · Early bird",
+      "2027-02-05"
+     ],
+     [
+      "GBP",
+      545.0,
+      "Consultant/Specialist Doctor (RA-UK Member) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      625.0,
+      "Consultant/Specialist Doctor (Non-Member) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "Resident Doctor/Specialty Doctor (RA-UK Member) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      450.0,
+      "Resident Doctor/Specialty Doctor (Non-Member) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      350.0,
+      "Consultant · Online",
+      null
+     ],
+     [
+      "GBP",
+      295.0,
+      "Resident Doctor · Online",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-02-26",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract submission deadline 23:59 on the 26th February 2027.",
+     "line_url": "https://ra-uk.org/asm/abstracts",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline 23:59 on the 26th February 2027."
+      ],
+      [
+       "2026-12-11",
+       "other",
+       true,
+       "",
+       "Abstract submission - 11th December 2026"
+      ],
+      [
+       "2027-02-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission closes - 26th February 2027, 23:59"
+      ],
+      [
+       "2027-03-19",
+       "notification",
+       true,
+       "",
+       "Confirmation of abstract acceptance - 19th March, 2027"
+      ]
+     ],
+     "pages": [
+      "https://ra-uk.org/asm/overview",
+      "https://ra-uk.org/asm/abstracts",
+      "https://emdevents.eventsair.com/AbstractManagementPortal/ra-uk-2027/abstractsubmissions/login",
+      "https://ra-uk.org/asm/register"
+     ],
+     "seconds": 10.8
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

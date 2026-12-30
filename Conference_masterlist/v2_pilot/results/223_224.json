@@ -1,0 +1,716 @@
+{
+ "223": {
+  "society": "IPNA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 60.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IPNA 2027: 21st Congress of the International Pediatric Nephrology Association",
+    "start_date": "2027-03-09",
+    "end_date": "2027-03-13",
+    "venue_name": "ICC Kyoto (International Conference Center Kyoto)",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "International Pediatric Nephrology Association",
+    "source_url": "https://ipna2027.org/#2027",
+    "booking_url": "https://ipna2027.org/#2027",
+    "organiser_url": "https://ipna2027.org/registration-guidelines/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      750.0,
+      "IPNA member · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      900.0,
+      "IPNA member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "IPNA member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      950.0,
+      "IPNA non-member · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      1150.0,
+      "IPNA non-member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1350.0,
+      "IPNA non-member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "IPNA former fellow · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      200.0,
+      "IPNA former fellow · Regular",
+      null
+     ],
+     [
+      "USD",
+      230.0,
+      "IPNA former fellow · Onsite",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Delegate low and lower-middle income countries · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      200.0,
+      "Delegate low and lower-middle income countries · Regular",
+      null
+     ],
+     [
+      "USD",
+      230.0,
+      "Delegate low and lower-middle income countries · Onsite",
+      null
+     ],
+     [
+      "USD",
+      90.0,
+      "Student · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      100.0,
+      "Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      120.0,
+      "Student · Onsite",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Trainee, resident · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      270.0,
+      "Trainee, resident · Regular",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Trainee, resident · Onsite",
+      null
+     ],
+     [
+      "USD",
+      90.0,
+      "Allied health professional · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      100.0,
+      "Allied health professional · Regular",
+      null
+     ],
+     [
+      "USD",
+      120.0,
+      "Allied health professional · Onsite",
+      null
+     ],
+     [
+      "USD",
+      365.0,
+      "IPNA emeritus member · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      400.0,
+      "IPNA emeritus member · Regular",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "IPNA emeritus member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      260.0,
+      "One day registration · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      280.0,
+      "One day registration · Regular",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "One day registration · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1500.0,
+      "Joined fee IPNA main congress + IWDN (for IPNA members only) - participant · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      1700.0,
+      "Joined fee IPNA main congress + IWDN (for IPNA members only) - participant · Regular",
+      null
+     ],
+     [
+      "USD",
+      1950.0,
+      "Joined fee IPNA main congress + IWDN (for IPNA members only) - participant · Onsite",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Joined fee IPNA main congress + IWDN - trainee · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      770.0,
+      "Joined fee IPNA main congress + IWDN - trainee · Regular",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Joined fee IPNA main congress + IWDN - trainee · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-08-06",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Final abstract submission deadline: 6 August 2026",
+     "line_url": "https://ipna2027.org/important-dates/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-08-06",
+       "deadline",
+       true,
+       "",
+       "Final abstract submission deadline: 6 August 2026"
+      ]
+     ],
+     "pages": [
+      "https://ipna2027.org/",
+      "https://ipna2027.org/registration-guidelines/",
+      "https://ipna2027.org/important-dates/"
+     ],
+     "seconds": 17.1
+    }
+   },
+   {
+    "conference_name": "16th International Workshop on Developmental Nephrology (IWDN 2027)",
+    "start_date": "2027-03-13",
+    "end_date": "2027-03-16",
+    "venue_name": "Shirankaikan, Kyoto University",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Paediatrics",
+    "organiser_name": "International Pediatric Nephrology Association",
+    "source_url": "https://ipna2027.org/16th_iwdn/",
+    "booking_url": "https://ipna2027.org/16th_iwdn/",
+    "organiser_url": "https://ipna2027.org/registration-guidelines/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      800.0,
+      "Participant · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      850.0,
+      "Participant · Regular",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Participant · Onsite",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Trainee/students · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      550.0,
+      "Trainee/students · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Trainee/students · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-09-14",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstracts must be submitted electronically via the online submission system by 14 September 2026, 23:59 (UTC−12) according to the instructions below. Abstracts received via e-mail or after the dea",
+     "line_url": "https://ipna2027.org/16th_iwdn/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-09-14",
+       "deadline",
+       true,
+       "",
+       "Abstracts must be submitted electronically via the online submission system by 14 September 2026, 23:59 (UTC−12) according to the instructions below. Abstracts "
+      ],
+      [
+       "2026-09-14",
+       "deadline",
+       true,
+       "",
+       "Once the abstract is submitted, it can be changed until the abstract submission deadline of 14 September 2026, 23:59 (UTC-12)"
+      ],
+      [
+       "2026-10-30",
+       "registration",
+       true,
+       "",
+       "All presenting authors are required to register and pay the registration fee by 30 October 2026 as a condition of presenting the abstract. Authors who are unabl"
+      ]
+     ],
+     "pages": [
+      "https://ipna2027.org/16th_iwdn/",
+      "https://ipna2027.org/abstract-submission-guidelines/",
+      "https://cm.theipna.org/cmPortal/Account/Login?ReturnUrl=%2FcmPortal%2FAbstractSubmission%2FIPNA27%2Fconfig%2Fnormal%2Fredirectconfig%2FIWDN",
+      "https://ipna2027.org/registration-guidelines/",
+      "https://ipna2027.org/important-dates/"
+     ],
+     "seconds": 20.9
+    }
+   },
+   {
+    "conference_name": "IPNA Nursing Symposium 2027: Advancing Pediatric Kidney Care",
+    "start_date": "2027-03-11",
+    "end_date": "2027-03-11",
+    "venue_name": "ICC Kyoto (International Conference Center Kyoto)",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "International Pediatric Nephrology Association",
+    "source_url": "https://ipna2027.org/nursing-symposium/",
+    "booking_url": "https://ipna2027.org/nursing-symposium/",
+    "organiser_url": "https://ipna2027.org/registration-guidelines/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      50.0,
+      "Nursing symposium (in person or online) · Early",
+      "2026-12-14"
+     ],
+     [
+      "USD",
+      55.0,
+      "Nursing symposium (in person or online) · Regular",
+      null
+     ],
+     [
+      "USD",
+      60.0,
+      "Nursing symposium (in person or online) · Onsite",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://ipna2027.org/2026/10/06/nursing-symposium-join-us-in-kyoto-or-online/",
+      "https://ipna2027.org/abstract-submission-guidelines/",
+      "https://ipna2027.org/registration-guidelines/",
+      "https://ipna2027.org/important-dates/"
+     ],
+     "seconds": 8.5
+    }
+   },
+   {
+    "conference_name": "World Congress of Pediatric Nephrology 2029: Joint IPNA-ESPN Meeting",
+    "start_date": "2029-09-10",
+    "end_date": "2029-09-15",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "International Pediatric Nephrology Association",
+    "source_url": "https://ipna2027.org/partner-associations-events/#2029",
+    "booking_url": "https://ipna2027.org/partner-associations-events/#2029",
+    "organiser_url": "https://ipna2027.org/partner-associations-events/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://ipna2027.org/partner-associations-events/",
+      "https://ipna2027.org/abstract-submission-guidelines/",
+      "https://ipna2027.org/important-dates/"
+     ],
+     "seconds": 6.4
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "224": {
+  "society": "SSH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IMSH 2027: International Meeting on Simulation in Healthcare",
+    "start_date": "2027-01-23",
+    "end_date": "2027-01-27",
+    "venue_name": "New Orleans Ernest N. Morial Convention Center",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Society for Simulation in Healthcare",
+    "source_url": "https://imsh2027.org/registration",
+    "booking_url": "https://imsh2027.org/registration",
+    "organiser_url": "https://imsh2027.org/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      850.0,
+      "Member · Early Bird",
+      "2026-10-15"
+     ],
+     [
+      "USD",
+      1005.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1105.0,
+      "Member · Late & On-site",
+      null
+     ],
+     [
+      "USD",
+      1065.0,
+      "Non-Member · Early Bird",
+      "2026-10-15"
+     ],
+     [
+      "USD",
+      1220.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1320.0,
+      "Non-Member · Late & On-site",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Government · Early Bird",
+      "2026-10-15"
+     ],
+     [
+      "USD",
+      850.0,
+      "Government · Regular",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Government · Late & On-site",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Undergraduate Student · Early Bird",
+      "2026-10-15"
+     ],
+     [
+      "USD",
+      750.0,
+      "Undergraduate Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Undergraduate Student · Late & On-site",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "One-Day Pass",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://imsh2027.org/registration",
+      "https://imsh2027.org/imsh-daily",
+      "https://imsh2027.org/sites/default/files/2026-09/IMSH_2027_Justification_Toolkit.pdf",
+      "https://imsh2027.org/imsh-2027-cbe-forum",
+      "https://imsh2027.org/sites/default/files/2026-12/2027%20IMSH%20ONLINE%20PROGRAM.pdf",
+      "https://imsh2027.org/sites/default/files/2026-06/2027_IMSH_EXHIBITOR_PROSPECTUS_0.pdf",
+      "https://imsh2027.org/sites/default/files/2026-06/2027%20IMSH%20Rate%20Guide.pdf",
+      "https://imsh2027.org/sites/default/files/2026-12/IMSH2027_Registration_Term_and_Conditions.pdf"
+     ],
+     "seconds": 31.9
+    }
+   },
+   {
+    "conference_name": "IMSH 2028: International Meeting on Simulation in Healthcare",
+    "start_date": "2028-01-22",
+    "end_date": "2028-01-26",
+    "venue_name": "San Diego Convention Center",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Society for Simulation in Healthcare",
+    "source_url": "https://imsh2027.org/about#2028",
+    "booking_url": "https://imsh2027.org/about#2028",
+    "organiser_url": "https://imsh2027.org/about",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://imsh2027.org/about"
+     ],
+     "seconds": 4.1
+    }
+   },
+   {
+    "conference_name": "IMSH 2029: International Meeting on Simulation in Healthcare",
+    "start_date": "2029-02-02",
+    "end_date": "2029-02-06",
+    "venue_name": "Orange County Convention Center",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Society for Simulation in Healthcare",
+    "source_url": "https://imsh2027.org/about#2029",
+    "booking_url": "https://imsh2027.org/about#2029",
+    "organiser_url": "https://imsh2027.org/about",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://imsh2027.org/about"
+     ],
+     "seconds": 0.0
+    }
+   },
+   {
+    "conference_name": "IMSH 2027 CBE Forum: Consensus Forum on Simulation in Competency-Based Education",
+    "start_date": "2027-01-22",
+    "end_date": "2027-01-23",
+    "venue_name": "New Orleans Ernest N. Morial Convention Center",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Society for Simulation in Healthcare",
+    "source_url": "https://imsh2027.org/imsh-2027-cbe-forum",
+    "booking_url": "https://imsh2027.org/imsh-2027-cbe-forum",
+    "organiser_url": "https://imsh2027.org/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      150.0,
+      "IMSH attendees",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Non-IMSH attendees",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://imsh2027.org/imsh-2027-cbe-forum",
+      "https://imsh2027.org/registration",
+      "https://account.ssih.org/account/login.aspx?RedirectUrl=https://ssih.org/event-login/27"
+     ],
+     "seconds": 11.3
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

@@ -1,0 +1,331 @@
+{
+ "195": {
+  "society": "SMA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 53.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Heat Stress in Sport: Latest Guidelines, Resources and the Sports Heat Tool App",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-03",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
+    "booking_url": "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
+    "organiser_url": "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      0.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      0.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      55.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/HeatStressinSportLatestGuidelinesResourcesandtheSportsHeatToolApp",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 18.1
+    }
+   },
+   {
+    "conference_name": "Sport: The Playground of Regenerative Medicine",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
+    "booking_url": "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
+    "organiser_url": "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      20.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      10.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      75.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/SportThePlaygroundofRegenerativeMedicine",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 5.4
+    }
+   },
+   {
+    "conference_name": "Pelvic Floor Health",
+    "start_date": "2027-03-03",
+    "end_date": "2027-03-03",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/PelvicFloorHealth",
+    "booking_url": "https://events.sma.org.au/PelvicFloorHealth",
+    "organiser_url": "https://events.sma.org.au/PelvicFloorHealth",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      20.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      10.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      75.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/PelvicFloorHealth",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 5.4
+    }
+   },
+   {
+    "conference_name": "What’s new in hip pain in young adults",
+    "start_date": "2027-03-10",
+    "end_date": "2027-03-10",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
+    "booking_url": "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
+    "organiser_url": "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      20.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      10.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      75.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/Whatsnewinhippaininyoungadults",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 5.4
+    }
+   },
+   {
+    "conference_name": "How to become an editor – insights from an established scientific journal for young researchers",
+    "start_date": "2027-03-23",
+    "end_date": "2027-03-23",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/Howtobecomeaneditor",
+    "booking_url": "https://events.sma.org.au/Howtobecomeaneditor",
+    "organiser_url": "https://events.sma.org.au/Howtobecomeaneditor",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      0.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      0.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      40.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/Howtobecomeaneditor",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 6.3
+    }
+   },
+   {
+    "conference_name": "Concussion",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-21",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Sports Medicine Australia",
+    "source_url": "https://events.sma.org.au/Concussion",
+    "booking_url": "https://events.sma.org.au/Concussion",
+    "organiser_url": "https://events.sma.org.au/Concussion",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      0.0,
+      "SMA member ticket",
+      null
+     ],
+     [
+      "AUD",
+      0.0,
+      "SMA student member Ticket",
+      null
+     ],
+     [
+      "AUD",
+      55.0,
+      "Non-member ticket",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://events.sma.org.au/Concussion",
+      "https://sma.org.au/events/cpd-eligibility/"
+     ],
+     "seconds": 6.4
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

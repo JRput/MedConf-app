@@ -1,0 +1,40 @@
+{
+ "177": {
+  "society": "BIHS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 18.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "178": {
+  "society": "EPNS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 48.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 event(s) on the site were not read: EPNS biennial Caucasus Teaching Course 2028 (https://www.epns.info/epns-biennial-caucasus-teaching-course-2028/); Next Course: EPNS biennial Caucasus Teaching Course 2028 (https://www.epns.info/educational-events/)"
+   }
+  ]
+ }
+}

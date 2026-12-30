@@ -1,0 +1,401 @@
+{
+ "243": {
+  "society": "CGDent",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Lilian Lindsay memorial lecture: The development and changing face of implant dentistry (2027)",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "venue_name": "The Court Room, Cutlers’ Hall",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "College of General Dentistry",
+    "source_url": "https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/",
+    "booking_url": "https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/",
+    "organiser_url": "https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All attendees",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cgdent.uk/2026/01/15/lilian-lindsay-memorial-lecture-2027/"
+     ],
+     "seconds": 5.6
+    }
+   },
+   {
+    "conference_name": "Raising quality in postgraduate dental skills training (2027)",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "College of General Dentistry",
+    "source_url": "https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/",
+    "booking_url": "https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/",
+    "organiser_url": "https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cgdent.uk/2026/01/16/raising-quality-in-postgraduate-dental-skills-training/"
+     ],
+     "seconds": 5.0
+    }
+   },
+   {
+    "conference_name": "Dentistry Show London (2027)",
+    "start_date": "2027-10-01",
+    "end_date": "2027-10-02",
+    "venue_name": "ExCeL London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "source_url": "https://cgdent.uk/2026/02/19/dentistry-show-london-3/",
+    "booking_url": "https://cgdent.uk/2026/02/19/dentistry-show-london-3/",
+    "organiser_url": "https://cgdent.uk/2026/02/19/dentistry-show-london-3/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Registration for dental professionals",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://cgdent.uk/2026/02/19/dentistry-show-london-3/"
+     ],
+     "seconds": 4.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "248": {
+  "society": "OOC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "110th Oxford Ophthalmological Congress 2027",
+    "start_date": "2027-07-05",
+    "end_date": "2027-07-07",
+    "venue_name": "Examination Schools",
+    "city": "Oxford",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Oxford Ophthalmological Congress",
+    "source_url": "https://www.ooc.uk.com/#2027",
+    "booking_url": "https://www.ooc.uk.com/#2027",
+    "organiser_url": "https://www.ooc.uk.com/booking",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      380.0,
+      "Consultants and SAS doctors · Full congress registration · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      175.0,
+      "Consultants and SAS doctors · Day registration (Monday or Tuesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      160.0,
+      "Consultants and SAS doctors · Day registration (Wednesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      225.0,
+      "Trainees, medical students and early career researchers · Full congress registration · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      90.0,
+      "Trainees, medical students and early career researchers · Day registration (Monday or Tuesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      75.0,
+      "Trainees, medical students and early career researchers · Day registration (Wednesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      225.0,
+      "Allied health professionals · Full congress registration · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      90.0,
+      "Allied health professionals · Day registration (Monday or Tuesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      75.0,
+      "Allied health professionals · Day registration (Wednesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      225.0,
+      "Retired consultants · Full congress registration · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      90.0,
+      "Retired consultants · Day registration (Monday or Tuesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      75.0,
+      "Retired consultants · Day registration (Wednesday) · Early Bird",
+      "2027-05-01"
+     ],
+     [
+      "GBP",
+      450.0,
+      "Consultants and SAS doctors · Full congress registration · Standard",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Consultants and SAS doctors · Day registration (Monday or Tuesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      170.0,
+      "Consultants and SAS doctors · Day registration (Wednesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      280.0,
+      "Trainees, medical students and early career researchers · Full congress registration · Standard",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Trainees, medical students and early career researchers · Day registration (Monday or Tuesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Trainees, medical students and early career researchers · Day registration (Wednesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      280.0,
+      "Allied health professionals · Full congress registration · Standard",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Allied health professionals · Day registration (Monday or Tuesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Allied health professionals · Day registration (Wednesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      280.0,
+      "Retired consultants · Full congress registration · Standard",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Retired consultants · Day registration (Monday or Tuesday) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Retired consultants · Day registration (Wednesday) · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ooc.uk.com/",
+      "https://www.ooc.uk.com/abstracts",
+      "https://www.ooc.uk.com/booking"
+     ],
+     "seconds": 14.8
+    }
+   },
+   {
+    "conference_name": "Oxford Ophthalmological Congress 2028",
+    "start_date": "2028-07-17",
+    "end_date": "2028-07-19",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Oxford Ophthalmological Congress",
+    "source_url": "https://www.ooc.uk.com/#2028",
+    "booking_url": "https://www.ooc.uk.com/#2028",
+    "organiser_url": "https://www.ooc.uk.com/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ooc.uk.com/"
+     ],
+     "seconds": 0.2
+    }
+   },
+   {
+    "conference_name": "Oxford Ophthalmological Congress 2029",
+    "start_date": "2029-07-02",
+    "end_date": "2029-07-04",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Oxford Ophthalmological Congress",
+    "source_url": "https://www.ooc.uk.com/#2029",
+    "booking_url": "https://www.ooc.uk.com/#2029",
+    "organiser_url": "https://www.ooc.uk.com/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ooc.uk.com/"
+     ],
+     "seconds": 0.2
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

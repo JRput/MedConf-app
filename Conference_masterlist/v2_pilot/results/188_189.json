@@ -1,0 +1,426 @@
+{
+ "188": {
+  "society": "ESBS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "17th Congress of the European Skull Base Society (ESBS 2027)",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-08",
+    "venue_name": "Park Plaza London Westminster Bridge",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurosurgery",
+    "organiser_name": "European Skull Base Society",
+    "source_url": "https://www.esbs2027.eu/home",
+    "booking_url": "https://www.esbs2027.eu/home",
+    "organiser_url": "https://www.esbs2027.eu/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      850.0,
+      "Full congress · ESBS members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Full congress · ESBS members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      950.0,
+      "Full congress · Non-members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Full congress · Non-members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Full congress · Resident, fellow, allied healthcare professional · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Full congress · Resident, fellow, allied healthcare professional · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "Full congress · Invited faculty",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Full congress · Industry staff",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Day ticket · ESBS members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Day ticket · ESBS members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Day ticket · Non-members · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Day ticket · Non-members · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Day ticket · Resident, fellow, allied healthcare professional · Early fee",
+      "2027-03-01"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Day ticket · Resident, fellow, allied healthcare professional · Late fee",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Day ticket · Invited faculty",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-02-01",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract submission deadline: 1 February 2027",
+     "line_url": "https://www.esbs2027.eu/new-page-3",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-01",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: 1 February 2027"
+      ],
+      [
+       "2027-03-15",
+       "notification",
+       true,
+       "",
+       "The ESBS 2027 scientific committee will review the abstracts. The committee will contact authors by 15 March 2027 at the latest with formal acceptance or reject"
+      ],
+      [
+       "2027-03-01",
+       "registration",
+       true,
+       "",
+       "All presenters should preferably register for the conference before the deadline of the early registration 1 March 2027 . Presenters not registered to the congr"
+      ],
+      [
+       "2027-05-08",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Abstracts may not already have been accepted for publication in a peer-reviewed journal. | 17th Congress of the European Skull Base Society, 5 - 8 May 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.esbs2027.eu/home",
+      "https://www.esbs2027.eu/abstract-handling/login?next=https%3A%2F%2Fwww.esbs2027.eu%2Fabstract-handling%2Fcontributions",
+      "https://www.esbs2027.eu/new-page-3",
+      "https://www.esbs2027.eu/new-page-8",
+      "https://www.esbs2027.eu/abstract-handling/support",
+      "https://www.esbs2027.eu/registration"
+     ],
+     "seconds": 37.3
+    }
+   },
+   {
+    "conference_name": "The Queen Square Skull Base Masterclass",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-24",
+    "venue_name": "Science Museum and National Hospital for Neurology and Neurosurgery",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Neurosurgery",
+    "source_url": "https://www.esbs.eu/new-page-7#the-queen-square-skull-base-masterclass-2027",
+    "booking_url": "https://www.esbs.eu/new-page-7#the-queen-square-skull-base-masterclass-2027",
+    "organiser_url": "https://queensquareskullbasemasterclass.com/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1300.0,
+      "Three-day course · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      1500.0,
+      "Three-day course · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "189": {
+  "society": "ISICEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 5,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 47.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "11ème Symposium Infirmier du Service des Soins Intensifs de l’Hôpital Erasme 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "venue_name": "Campus Erasme",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/events#11-me-symposium-infirmier-du-service-des-soins-intensifs-de-l-h-pital-erasme-2027",
+    "booking_url": "https://www.isicem.org/events#11-me-symposium-infirmier-du-service-des-soins-intensifs-de-l-h-pital-erasme-2027",
+    "organiser_url": "https://www.isicem.org/events#11-me-symposium-infirmier-du-service-des-soins-intensifs-de-l-h-pital-erasme-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/events",
+      "https://www2.isicem.org/13/main.asp?ety=7&eventid=1079190705",
+      "https://www2.isicem.org/2/main.asp",
+      "https://www.euroneuro.eu/indexibiza.asp",
+      "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
+      "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
+     ],
+     "seconds": 27.6
+    }
+   },
+   {
+    "conference_name": "Advanced Cardiovascular Management in Critical Care - Vienna",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-19",
+    "venue_name": "Austria Trend Parkhotel Schönbrunn Wien",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/events#advanced-cardiovascular-management-in-critical-care-vienna-2027",
+    "booking_url": "https://www.isicem.org/events#advanced-cardiovascular-management-in-critical-care-vienna-2027",
+    "organiser_url": "https://www.isicem.org/events#advanced-cardiovascular-management-in-critical-care-vienna-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/events",
+      "https://www2.isicem.org/2/main.asp",
+      "https://www.euroneuro.eu/indexibiza.asp",
+      "https://www.visit.brussels/en/visitors.html",
+      "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
+      "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
+     ],
+     "seconds": 2.8
+    }
+   },
+   {
+    "conference_name": "Brain on the beach",
+    "start_date": "2027-05-25",
+    "end_date": "2027-05-27",
+    "venue_name": "Ibiza Gran Hotel",
+    "city": "Ibiza",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/events#brain-on-the-beach-2027",
+    "booking_url": "https://www.isicem.org/events#brain-on-the-beach-2027",
+    "organiser_url": "https://www.isicem.org/events#brain-on-the-beach-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/events",
+      "https://www.euroneuro.eu/indexibiza.asp",
+      "https://www2.isicem.org/2/main.asp",
+      "https://www.visit.brussels/en/visitors.html",
+      "https://www.isicem.org/events/ChallengesRome2026?event=1079190696",
+      "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693"
+     ],
+     "seconds": 1.6
+    }
+   },
+   {
+    "conference_name": "International Symposium on Intensive Cardiovascular Care [ISICARE]",
+    "start_date": "2027-10-19",
+    "end_date": "2027-10-21",
+    "venue_name": "Hôtel Le Plaza",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/events#international-symposium-on-intensive-cardiovascular-care-isicare-2027",
+    "booking_url": "https://www.isicem.org/events#international-symposium-on-intensive-cardiovascular-care-isicare-2027",
+    "organiser_url": "https://www.isicem.org/events#international-symposium-on-intensive-cardiovascular-care-isicare-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/events",
+      "https://www.isicem.org/events/PostRefresherCourse2026?event=1079190693",
+      "https://www.isicare.org/12/home.asp?EventId=1079190708",
+      "https://www.isicare.org/12/home.asp?EventId=1079190686",
+      "https://www2.isicem.org/2/main.asp",
+      "https://www.euroneuro.eu/indexibiza.asp",
+      "https://www.isicem.org/events/ChallengesRome2026?event=1079190696"
+     ],
+     "seconds": 13.5
+    }
+   },
+   {
+    "conference_name": "46th International Symposium on Intensive Care and Emergency Medicine (ISICEM 2027)",
+    "start_date": "2027-03-09",
+    "end_date": "2027-03-12",
+    "venue_name": "Square - Brussels Meeting Center",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "ISICEM",
+    "source_url": "https://www.isicem.org/#2027",
+    "booking_url": "https://www.isicem.org/#2027",
+    "organiser_url": "https://www.isicem.org/register?event=1079190702",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.isicem.org/",
+      "https://www.isicem.org/register?event=1079190702",
+      "https://www.isicem.org/program?event=1079190702",
+      "https://www.visit.brussels/en/visitors.html"
+     ],
+     "seconds": 16.9
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

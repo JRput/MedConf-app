@@ -1,0 +1,343 @@
+{
+ "213": {
+  "society": "BritSpine",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 43.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BritSpine 2027",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-23",
+    "venue_name": "ICC Wales",
+    "city": "Newport",
+    "region": "Wales",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Orthopaedics",
+    "organiser_name": "UK Spine Societies Board",
+    "source_url": "https://www.britspine.com/#2027",
+    "booking_url": "https://www.britspine.com/#2027",
+    "organiser_url": "https://www.britspine.com/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      589.06,
+      "Standard Full Conference Ticket · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      727.66,
+      "Standard Full Conference Ticket · Standard",
+      null
+     ],
+     [
+      "GBP",
+      762.3,
+      "Standard Full Conference Ticket · Late",
+      null
+     ],
+     [
+      "GBP",
+      207.9,
+      "Standard Full Conference Ticket (subsidised category) · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      277.2,
+      "Standard Full Conference Ticket (subsidised category) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      311.86,
+      "Standard Full Conference Ticket (subsidised category) · Late",
+      null
+     ],
+     [
+      "GBP",
+      415.8,
+      "Society Member Full Conference Ticket · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      554.4,
+      "Society Member Full Conference Ticket · Standard",
+      null
+     ],
+     [
+      "GBP",
+      589.06,
+      "Society Member Full Conference Ticket · Late",
+      null
+     ],
+     [
+      "GBP",
+      173.26,
+      "Society Member Full Conference Ticket (subsidised category) · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      242.56,
+      "Society Member Full Conference Ticket (subsidised category) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      277.2,
+      "Society Member Full Conference Ticket (subsidised category) · Late",
+      null
+     ],
+     [
+      "GBP",
+      311.86,
+      "Standard Day Ticket · Standard",
+      null
+     ],
+     [
+      "GBP",
+      138.6,
+      "Standard Day Ticket (subsidised category) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      207.9,
+      "Society Member Day Ticket · Standard",
+      null
+     ],
+     [
+      "GBP",
+      103.96,
+      "Society Member Day Ticket (subsidised category) · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "ion, education and other areas relevant to spinal care. Visit the Abstracts page for full guidance and to submit your abstract before the deadline of Wednesday 20 January 2027 at 23:59 (UK time).",
+     "line_url": "https://www.britspine.com/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-04-23",
+       "side_call",
+       true,
+       "on or after the event's start",
+       "Abstract Submission Portal >> | BritSpine, the UK Spine Societies combined Conference and Exhibition is returning for 2027, and will be held at the Internationa"
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "ion, education and other areas relevant to spinal care. Visit the Abstracts page for full guidance and to submit your abstract before the deadline of Wednesday "
+      ],
+      [
+       "2027-04-23",
+       "opens",
+       true,
+       "on or after the event's start",
+       "BritSpine 2027 will bring together the UK spine community at ICC Wales from 21-23 April 2027, and we are now inviting abstract submissions for consideration as "
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: Wednesday 20 January 2027 at 23:59 (UK time)"
+      ]
+     ],
+     "pages": [
+      "https://www.britspine.com/",
+      "https://www.britspine.com/abstracts",
+      "https://app.oxfordabstracts.com/auth/?redirect=%2Fstages%2F83540%2Fsubmitter",
+      "https://app.oxfordabstracts.com/auth/sign-up",
+      "https://www.britspine.com/registration"
+     ],
+     "seconds": 29.3
+    }
+   },
+   {
+    "conference_name": "BritSpine Masterclasses 2027",
+    "start_date": "2027-04-20",
+    "end_date": "2027-04-20",
+    "venue_name": "ICC Wales",
+    "city": "Newport",
+    "region": "Wales",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Orthopaedics",
+    "organiser_name": "UK Spine Societies Board",
+    "source_url": "https://www.britspine.com/masterclasses#2027",
+    "booking_url": "https://www.britspine.com/masterclasses#2027",
+    "organiser_url": "https://www.britspine.com/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      138.6,
+      "Masterclass (Standard) · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      173.26,
+      "Masterclass (Standard) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      207.9,
+      "Masterclass (Standard) · Late",
+      null
+     ],
+     [
+      "GBP",
+      69.3,
+      "Masterclass (Society Member) · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      103.96,
+      "Masterclass (Society Member) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      138.6,
+      "Masterclass (Society Member) · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.britspine.com/masterclasses",
+      "https://www.britspine.com/abstracts",
+      "https://www.britspine.com/registration"
+     ],
+     "seconds": 3.8
+    }
+   },
+   {
+    "conference_name": "National Spine Network (NSN) Annual Meeting 2027",
+    "start_date": "2027-04-20",
+    "end_date": "2027-04-20",
+    "venue_name": "ICC Wales",
+    "city": "Newport",
+    "region": "Wales",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Orthopaedics",
+    "organiser_name": "National Spine Network",
+    "source_url": "https://www.nationalspinenetwork.co.uk/NSN2027#2027",
+    "booking_url": "https://www.nationalspinenetwork.co.uk/NSN2027#2027",
+    "organiser_url": "https://www.nationalspinenetwork.co.uk/NSN2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      105.0,
+      "NSN Member · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      171.0,
+      "Standard · Early Bird",
+      "2027-03-10"
+     ],
+     [
+      "GBP",
+      131.0,
+      "NSN Member · Regular",
+      null
+     ],
+     [
+      "GBP",
+      197.0,
+      "Standard · Regular",
+      null
+     ],
+     [
+      "GBP",
+      171.0,
+      "NSN Member · Late",
+      null
+     ],
+     [
+      "GBP",
+      237.0,
+      "Standard · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract Submission Deadline: Wednesday 20 January 2027 at 23:59 (UK time)",
+     "line_url": "https://www.nationalspinenetwork.co.uk/NSN2027",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Abstract Submission Deadline: Wednesday 20 January 2027 at 23:59 (UK time)"
+      ]
+     ],
+     "pages": [
+      "https://www.nationalspinenetwork.co.uk/NSN2027",
+      "https://app.oxfordabstracts.com/auth/?redirect=%2Fstages%2F84504%2Fsubmitter",
+      "https://app.oxfordabstracts.com/auth/sign-up"
+     ],
+     "seconds": 15.4
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

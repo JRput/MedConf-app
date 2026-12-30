@@ -1,0 +1,1441 @@
+{
+ "254": {
+  "society": "EFP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "International Perio Master Clinic 2027",
+    "start_date": "2027-04-30",
+    "end_date": "2027-05-01",
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European Federation of Periodontology",
+    "source_url": "https://www.efp.org/news-events/international-perio-master-clinic-2027/",
+    "booking_url": "https://www.efp.org/news-events/international-perio-master-clinic-2027/",
+    "organiser_url": "https://www.efp.org/news-events/international-perio-master-clinic-2027/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      430.0,
+      "EFP Member · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      545.0,
+      "EFP Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      545.0,
+      "Non-Member · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      660.0,
+      "Non-Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      395.0,
+      "EFP Members (>10 delegates) · Early",
+      "2027-01-29"
+     ],
+     [
+      "EUR",
+      505.0,
+      "Non Members (>10 delegates) · Early",
+      "2027-01-29"
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/",
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/registration/",
+      "https://www.efp.org/news-events/event-photo-galleries/perio-master-clinic-2026-baku/",
+      "https://mondial.eventsair.com/ipmc2027/registration/Site/Register",
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/about/",
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/welcome-words/",
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/attendance/",
+      "https://www.efp.org/news-events/international-perio-master-clinic-2027/programme/"
+     ],
+     "seconds": 29.1
+    }
+   },
+   {
+    "conference_name": "EuroPerio12 (2028)",
+    "start_date": "2028-05-10",
+    "end_date": "2028-05-13",
+    "city": "Munich",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European Federation of Periodontology",
+    "source_url": "https://www.efp.org/europerio/europerio12/",
+    "booking_url": "https://www.efp.org/europerio/europerio12/",
+    "organiser_url": "https://www.efp.org/europerio/europerio12/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.efp.org/europerio/europerio12/",
+      "https://www.efp.org/europerio/",
+      "https://www.efp.org/europerio/europerio11/about-europerio/picture-galleries/europerio11/",
+      "https://www.efp.org/europerio/europerio11/about-europerio/picture-galleries/europerio11/",
+      "https://www.efp.org/news-events/news/europerio11-four-unforgettable-days-in-vienna/",
+      "https://www.efp.org/news-events/news/europerio11-charity-run-proceeds-donated-to-who-foundation/",
+      "https://www.efp.org/news-events/news/europerio11-photo-contest-winning-images-announced/",
+      "https://www.efp.org/europerio/europerio11/"
+     ],
+     "seconds": 24.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "255": {
+  "society": "ESPEN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESPEN Congress 2027",
+    "start_date": "2027-09-11",
+    "end_date": "2027-09-14",
+    "venue_name": "Istanbul Lütfi Kırdar International Convention and Exhibition Centre (ICEC)",
+    "city": "Istanbul",
+    "country": "Turkey",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Gastroenterology",
+    "organiser_name": "European Society for Clinical Nutrition and Metabolism",
+    "source_url": "https://espencongress.com/#2027",
+    "booking_url": "https://espencongress.com/#2027",
+    "organiser_url": "https://espencongress.com/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      435.0,
+      "ESPEN Member · Until 5 May 2027 · excl. VAT",
+      "2027-05-05"
+     ],
+     [
+      "EUR",
+      520.0,
+      "ESPEN Member · Until 28 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      635.0,
+      "ESPEN Member · From 29 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      525.0,
+      "Non Member · Until 5 May 2027 · excl. VAT",
+      "2027-05-05"
+     ],
+     [
+      "EUR",
+      610.0,
+      "Non Member · Until 28 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      725.0,
+      "Non Member · From 29 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      310.0,
+      "Healthcare Professional – ESPEN Member · Until 5 May 2027 · excl. VAT",
+      "2027-05-05"
+     ],
+     [
+      "EUR",
+      365.0,
+      "Healthcare Professional – ESPEN Member · Until 28 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      435.0,
+      "Healthcare Professional – ESPEN Member · From 29 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      365.0,
+      "Healthcare Professional – Non Member · Until 5 May 2027 · excl. VAT",
+      "2027-05-05"
+     ],
+     [
+      "EUR",
+      415.0,
+      "Healthcare Professional – Non Member · Until 28 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      490.0,
+      "Healthcare Professional – Non Member · From 29 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      260.0,
+      "Student/PhD · Until 5 May 2027 · excl. VAT",
+      "2027-05-05"
+     ],
+     [
+      "EUR",
+      305.0,
+      "Student/PhD · Until 28 July 2027 · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      380.0,
+      "Student/PhD · From 29 July 2027 · excl. VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2027-04-08",
+      "abstract_deadline_note": "Abstract submission opens 8 January 2027. Late-breaking abstracts close 11 June 2027"
+     },
+     "status": "not_open_yet",
+     "line": "Submission deadline: Thursday, 8 April 2027, 23:59 CEST",
+     "line_url": "https://espencongress.com/call-for-abstracts/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-08",
+       "opens",
+       true,
+       "",
+       "Submission start: Friday, 8 January 2027"
+      ],
+      [
+       "2027-04-08",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: Thursday, 8 April 2027, 23:59 CEST"
+      ],
+      [
+       "2027-05-12",
+       "other",
+       true,
+       "",
+       "Late-breaking submission start: Wednesday, 12 May 2027 (EUR 100)"
+      ],
+      [
+       "2027-06-11",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking submission deadline: Friday, 11 June 2027"
+      ],
+      [
+       "2027-04-08",
+       "deadline",
+       true,
+       "",
+       "Abstracts submitted by the deadline of Thursday, 8 April 2027, 23:59 CEST will be eligible for consideration for the following presentation types:"
+      ],
+      [
+       "2027-04-08",
+       "notification",
+       true,
+       "",
+       "will be performed. No changes to the abstract or the version published in Clinical Nutrition ESPEN will be possible after the submission deadline on Thursday, 8"
+      ],
+      [
+       "2027-04-08",
+       "notification",
+       true,
+       "",
+       "Abstracts may be saved in \"Draft status\" and edited until the submission deadline ( Thursday, 8 April 2027, 23:59 CEST ). Abstracts cannot be edited after the s"
+      ],
+      [
+       "2027-06-05",
+       "notification",
+       true,
+       "",
+       "To withdraw an abstract, a written request stating the reason must be emailed to the ESPEN Secretary ( [email] ) no later than Saturday, 5 J"
+      ],
+      [
+       "2027-06-09",
+       "registration",
+       true,
+       "",
+       "Presenters with accepted abstracts who do not register and confirm their participation by the deadline of 9 June 2027 may not be considered for abstract accepta"
+      ],
+      [
+       "2027-09-11",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Accepted abstracts are under embargo from abstract acceptance until 11 September 2027."
+      ],
+      [
+       "2027-05-12",
+       "other",
+       true,
+       "",
+       "Late-breaking abstracts may be submitted from Wednesday, 12 May until Friday, 11 June 2027, 23:59 CEST . A non-refundable fee of EUR 100 is required at submissi"
+      ],
+      [
+       "2027-06-11",
+       "late_breaking",
+       true,
+       "",
+       "Late-breaking abstracts may be submitted from Wednesday, 12 May until Friday, 11 June 2027, 23:59 CEST . A non-refundable fee of EUR 100 is required at submissi"
+      ],
+      [
+       "2027-06-12",
+       "notification",
+       true,
+       "",
+       "eing programme inclusion cannot be assured. Only abstracts from presenters who confirm participation and complete registration (including payment) by Saturday, "
+      ],
+      [
+       "2027-06-29",
+       "notification",
+       true,
+       "",
+       "Withdrawal requests must be submitted by email to [email] by Tuesday, 29 June 2027 , and must include the reason for withdrawal."
+      ],
+      [
+       "2027-09-12",
+       "side_call",
+       true,
+       "on or after the event's start",
+       "The young investigator must present the abstract and attend the Congress in person to receive the grant (at the speakers' desk, from 12:00 on Sunday 12 Septembe"
+      ],
+      [
+       "2027-01-08",
+       "opens",
+       true,
+       "",
+       "Abstract submissions open 8 January 2027"
+      ],
+      [
+       "2027-01-08",
+       "opens",
+       true,
+       "",
+       "Abstract submissions open 8 January 2027"
+      ]
+     ],
+     "pages": [
+      "https://espencongress.com/",
+      "https://espencongress.com/call-for-abstracts/",
+      "https://espencongress.com/registration/"
+     ],
+     "seconds": 22.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "256": {
+  "society": "ESSO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 77.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Video-Based Workshop on Cytoreductive Surgery (2027)",
+    "start_date": "2027-02-02",
+    "end_date": "2027-02-02",
+    "venue_name": "KARL STORZ Visitor and Training Center Berlin, KARL STORZ SE & Co. KG",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/esso-video-based-workshop-on-cytoreductive-surgery/#2027-02",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/esso-video-based-workshop-on-cytoreductive-surgery/#2027-02",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/esso-video-based-workshop-on-cytoreductive-surgery/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      150.0,
+      "ESSO member · Online",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "ESSO member · In-person",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Non-member · Online",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Non-member · In-person",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Advanced Course on the Management of HIPEC after CRS (2027)",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-05",
+    "venue_name": "KARL STORZ SE & Co. KG, Visitor and Training Center",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-the-management-of-hipec-after-crs/#2027-02",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-the-management-of-hipec-after-crs/#2027-02",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-the-management-of-hipec-after-crs/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1300.0,
+      "ESSO member · Full In-Person · Full course attendance: theory and hands-on",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "ESSO member · Partial In-Person · Partial attendance: theoretical part only",
+      null
+     ],
+     [
+      "EUR",
+      1450.0,
+      "Non-member · Full In-Person · Full course attendance: theory and hands-on",
+      null
+     ],
+     [
+      "EUR",
+      650.0,
+      "Non-member · Partial In-Person · Partial attendance: theoretical part only",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Surgical Anatomy Course on Pancreatic Cancer (2027)",
+    "start_date": "2027-03-22",
+    "end_date": "2027-03-23",
+    "venue_name": "Institute of Anatomy, University Medical Center Hamburg-Eppendorf",
+    "city": "Hamburg",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/esso-surgical-anatomy-course-on-pancreatic-cancer/#2027-03",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/esso-surgical-anatomy-course-on-pancreatic-cancer/#2027-03",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/esso-surgical-anatomy-course-on-pancreatic-cancer/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1150.0,
+      "ESSO member",
+      null
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Hands-on Course on Liver Surgery (2027)",
+    "start_date": "2027-04-06",
+    "end_date": "2027-04-07",
+    "venue_name": "Medical University Innsbruck",
+    "city": "Innsbruck",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-liver-surgery-2/#2027-04",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-liver-surgery-2/#2027-04",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-liver-surgery-2/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1050.0,
+      "ESSO member",
+      null
+     ],
+     [
+      "EUR",
+      1250.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Artificial Intelligence in Healthcare – Interactive Workshop for Surgeons and Radiologists (2027)",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "Humanitas University",
+    "city": "Milan",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/artificial-intelligence-in-healthcare-hands-on-workshop-for-surgeons-and-radiologists/#2027-04",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/artificial-intelligence-in-healthcare-hands-on-workshop-for-surgeons-and-radiologists/#2027-04",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/artificial-intelligence-in-healthcare-hands-on-workshop-for-surgeons-and-radiologists/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      550.0,
+      "ESSO member",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Hands-on Course on Minimally Invasive Colorectal Cancer Surgery (2027)",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-21",
+    "city": "Verona",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-minimally-invasive-colorectal-cancer-surgery/#2027-05",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-minimally-invasive-colorectal-cancer-surgery/#2027-05",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/hands-on-course-on-minimally-invasive-colorectal-cancer-surgery/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1100.0,
+      "ESSO member",
+      null
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Advanced Course on Oncoplastic Breast Surgery (2027)",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-22",
+    "venue_name": "Courtyard by Marriott Budapest City Center (Hotel)",
+    "city": "Budapest",
+    "country": "Hungary",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-oncoplastic-breast-surgery/#2027-05",
+    "booking_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-oncoplastic-breast-surgery/#2027-05",
+    "organiser_url": "https://www.essoweb.org/courses-and-webinars/advanced-course-on-oncoplastic-breast-surgery/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1100.0,
+      "ESSO member",
+      null
+     ],
+     [
+      "EUR",
+      1250.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ESSO Congress 2027",
+    "start_date": "2027-11-10",
+    "end_date": "2027-11-12",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Surgical Oncology",
+    "organiser_name": "European Society of Surgical Oncology",
+    "source_url": "https://esso46.essoweb.org/",
+    "booking_url": "https://esso46.essoweb.org/",
+    "organiser_url": "https://esso46.essoweb.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      560.0,
+      "ESSO member · Physicians · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      390.0,
+      "ESSO member · Physicians, reduced rate · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      330.0,
+      "ESSO member · Residents - Nurses - Students · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      665.0,
+      "ESSO member · Physicians · Standard",
+      null
+     ],
+     [
+      "EUR",
+      420.0,
+      "ESSO member · Physicians, reduced rate · Standard",
+      null
+     ],
+     [
+      "EUR",
+      395.0,
+      "ESSO member · Residents - Nurses - Students · Standard",
+      null
+     ],
+     [
+      "EUR",
+      775.0,
+      "ESSO member · Physicians · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      420.0,
+      "ESSO member · Physicians, reduced rate · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      490.0,
+      "ESSO member · Residents - Nurses - Students · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      460.0,
+      "ESSO member · One day registration",
+      null
+     ],
+     [
+      "EUR",
+      795.0,
+      "Non-member · Physicians · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      475.0,
+      "Non-member · Physicians, reduced rate · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      430.0,
+      "Non-member · Residents - Nurses - Students · Early",
+      "2027-08-26"
+     ],
+     [
+      "EUR",
+      905.0,
+      "Non-member · Physicians · Standard",
+      null
+     ],
+     [
+      "EUR",
+      520.0,
+      "Non-member · Physicians, reduced rate · Standard",
+      null
+     ],
+     [
+      "EUR",
+      470.0,
+      "Non-member · Residents - Nurses - Students · Standard",
+      null
+     ],
+     [
+      "EUR",
+      995.0,
+      "Non-member · Physicians · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      520.0,
+      "Non-member · Physicians, reduced rate · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      545.0,
+      "Non-member · Residents - Nurses - Students · Late and onsite",
+      null
+     ],
+     [
+      "EUR",
+      460.0,
+      "Non-member · One day registration",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2027-05-12",
+      "abstract_deadline_note": "Abstract submission opens 1 March 2027"
+     },
+     "status": "not_open_yet",
+     "line": "Send your abstracts by 12 May 2027 and be part of the leading congress in surgical oncology in Europe.",
+     "line_url": "https://esso46.essoweb.org/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-03-01",
+       "opens",
+       true,
+       "",
+       "Accepted abstracts may be selected for oral presentation, poster in spotlight, e-Poster, or surgical trial proposal. Abstract submission will open on 1 March 20"
+      ],
+      [
+       "2027-05-12",
+       "deadline",
+       true,
+       "",
+       "Send your abstracts by 12 May 2027 and be part of the leading congress in surgical oncology in Europe."
+      ]
+     ],
+     "pages": [
+      "https://esso46.essoweb.org/",
+      "https://esso46.essoweb.org/registration/"
+     ],
+     "seconds": 7.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "257": {
+  "society": "ESO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 34.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESO Webinar - Implementing Factor XIa Inhibition (2027)",
+    "start_date": "2027-01-27",
+    "end_date": "2027-01-27",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Neurology",
+    "organiser_name": "European Stroke Organisation",
+    "source_url": "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/",
+    "booking_url": "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/",
+    "organiser_url": "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/",
+      "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/?s=",
+      "https://eso-stroke.org/events/eso-webinar-implementing-factor-xia-inhibition/ical/"
+     ],
+     "seconds": 21.4
+    }
+   },
+   {
+    "conference_name": "13th ESO Edinburgh Stroke Research Workshop (2027)",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-17",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Neurology",
+    "organiser_name": "European Stroke Organisation",
+    "source_url": "https://eso-stroke.org/events/13th-eso-edinburgh-stroke-research-workshop/",
+    "booking_url": "https://eso-stroke.org/events/13th-eso-edinburgh-stroke-research-workshop/",
+    "organiser_url": "https://eso-stroke.org/events/13th-eso-edinburgh-stroke-research-workshop/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://eso-stroke.org/events/13th-eso-edinburgh-stroke-research-workshop/",
+      "https://eso-stroke.org/meetings/edinburgh-stroke-research-workshop/",
+      "https://eso-stroke.org/events/13th-eso-edinburgh-stroke-research-workshop/?s=",
+      "https://eso-stroke.org/meetings/edinburgh-stroke-research-workshop/?s=",
+      "https://clinical-brain-sciences.ed.ac.uk/postgraduate-training/eso-edinburgh-stroke-research-workshop",
+      "https://clinical-brain-sciences.ed.ac.uk/eso-edinburgh-stroke-research-workshop",
+      "https://eso-stroke.org/highlights-from-the-12th-eso-edinburgh-stroke-research-workshop-esrw/",
+      "https://eso-stroke.org/insights-from-11th-eso-edinburgh-stroke-research-workshop/"
+     ],
+     "seconds": 28.7
+    }
+   },
+   {
+    "conference_name": "Neurological Emergencies 2027",
+    "start_date": "2027-04-15",
+    "end_date": "2027-04-16",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "European Stroke Organisation",
+    "source_url": "https://eso-stroke.org/events/neurological-emergencies-2027/",
+    "booking_url": "https://eso-stroke.org/events/neurological-emergencies-2027/",
+    "organiser_url": "https://eso-stroke.org/events/neurological-emergencies-2027/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://eso-stroke.org/events/neurological-emergencies-2027/",
+      "https://eso-stroke.org/events/neurological-emergencies-2027/?s=",
+      "https://edqualityinstitute.cventevents.com/event/Paris2027/home",
+      "https://edqualityinstitute.cventevents.com/event/Paris2027/neurological-emergencies",
+      "https://edqualityinstitute.cventevents.com/event/Paris2027/neurological-emergencies",
+      "https://www.cvent.com/en/event-marketing-management/event-registration-software",
+      "https://eso-stroke.org/events/neurological-emergencies-2027/ical/"
+     ],
+     "seconds": 32.0
+    }
+   },
+   {
+    "conference_name": "European Stroke Organisation Conference (ESOC) 2027",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-21",
+    "venue_name": "Vienna International Centre (VIC)",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "European Stroke Organisation",
+    "source_url": "https://eso-stroke.org/esoc2027/",
+    "booking_url": "https://eso-stroke.org/esoc2027/",
+    "organiser_url": "https://eso-stroke.org/esoc2027/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      696.0,
+      "ESO Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      912.0,
+      "ESO Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      984.0,
+      "ESO Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      696.0,
+      "Fellow of ESO (FESO) · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      912.0,
+      "Fellow of ESO (FESO) · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      984.0,
+      "Fellow of ESO (FESO) · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      888.0,
+      "Non-Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      1092.0,
+      "Non-Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1164.0,
+      "Non-Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Trainee (Students/Fellows/Junior Researchers) Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      378.0,
+      "Trainee (Students/Fellows/Junior Researchers) Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Trainee (Students/Fellows/Junior Researchers) Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      384.0,
+      "Trainee (Students/Fellows/Junior Researchers) Non-Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Trainee (Students/Fellows/Junior Researchers) Non-Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      528.0,
+      "Trainee (Students/Fellows/Junior Researchers) Non-Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Nurses and AHPs Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      378.0,
+      "Nurses and AHPs Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Nurses and AHPs Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Nurses and AHPs Non-Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      378.0,
+      "Nurses and AHPs Non-Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Nurses and AHPs Non-Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      288.0,
+      "Low & Lower-Middle Economy Countries (Member) · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      342.0,
+      "Low & Lower-Middle Economy Countries (Member) · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      432.0,
+      "Low & Lower-Middle Economy Countries (Member) · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      288.0,
+      "Low & Lower-Middle Economy Countries (Fellow of ESO, FESO) · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      342.0,
+      "Low & Lower-Middle Economy Countries (Fellow of ESO, FESO) · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      432.0,
+      "Low & Lower-Middle Economy Countries (Fellow of ESO, FESO) · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      456.0,
+      "Low & Lower-Middle Economy Countries (Non-Member) · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      540.0,
+      "Low & Lower-Middle Economy Countries (Non-Member) · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      678.0,
+      "Low & Lower-Middle Economy Countries (Non-Member) · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Low & Lower-Middle Economy Countries, Trainee (Students/Fellows/Junior Researchers) Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      180.0,
+      "Low & Lower-Middle Economy Countries, Trainee (Students/Fellows/Junior Researchers) Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      228.0,
+      "Low & Lower-Middle Economy Countries, Trainee (Students/Fellows/Junior Researchers) Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      180.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      228.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Non-Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      180.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Non-Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      228.0,
+      "Low & Lower-Middle Economy Countries, Nurses and AHPs Non-Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      798.0,
+      "ESMINT Member · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      984.0,
+      "ESMINT Member · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1050.0,
+      "ESMINT Member · Late · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      78.0,
+      "Registration for a Stroke Support Organization (SSO) · Early · incl. 20% VAT",
+      "2027-03-24"
+     ],
+     [
+      "EUR",
+      78.0,
+      "Registration for a Stroke Support Organization (SSO) · Regular · incl. 20% VAT",
+      null
+     ],
+     [
+      "EUR",
+      78.0,
+      "Registration for a Stroke Support Organization (SSO) · Late · incl. 20% VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-19",
+      "abstract_deadline_note": "Late-breaking abstracts close 25 February 2027"
+     },
+     "status": "open",
+     "line": "Regular Abstract Submission For completed research or clinical studies addressing all aspects of stroke science and care. | Deadline: 19 January 2027, 17:00 CET",
+     "line_url": "https://eso-stroke.org/esoc2027/abstracts/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-11-19",
+       "notification",
+       true,
+       "",
+       "Abstract submission is temporarily unavailable due to system updates. The submission platform will be available again on 19 November. Thank you for your underst"
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Regular Abstract Submission For completed research or clinical studies addressing all aspects of stroke science and care. | Deadline: 19 January 2027, 17:00 CET"
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Deadline: 19 January 2027, 17:00 CET"
+      ],
+      [
+       "2027-02-25",
+       "deadline",
+       true,
+       "",
+       "Deadline: 25 February 2027, 17:00 CET"
+      ],
+      [
+       "2027-01-20",
+       "other",
+       true,
+       "",
+       "Submission for late breaking science abstracts opens 20 January 2027."
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Regular Abstracts & YSPR Research Workshop Submission Deadline | 19 January 2027"
+      ],
+      [
+       "2027-02-25",
+       "late_breaking",
+       true,
+       "",
+       "Ongoing Trials & Late Breaking Science Submission Deadline | 25 February 2027"
+      ],
+      [
+       "2027-05-19",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Publication Embargo: ESOC 2027 has an embargo policy on all abstracts submitted to the conference. The embargo will be lifted on 19 May 2027 . All accepted abst"
+      ],
+      [
+       "2026-05-08",
+       "side_call",
+       true,
+       "too long before the event (another edition?)",
+       "The European Stroke Organisation welcomes the submission of abstracts for the 12 th European Stroke Organisation Conference (ESOC) held on 6-8 May 2026 in Maast"
+      ],
+      [
+       "2027-03-20",
+       "late_breaking",
+       true,
+       "the printed weekday does not match the date",
+       "Prepare And Submit Your Late Breaking Abstract | Wednesday, 20 March, 23:59 CET"
+      ],
+      [
+       "2025-10-08",
+       "opens",
+       true,
+       "too long before the event (another edition?)",
+       "Opening Regular Abstract Submission | 8 October 2025"
+      ],
+      [
+       "2026-01-07",
+       "deadline",
+       true,
+       "too long before the event (another edition?)",
+       "Abstract Submission Deadline | 7 January 2026"
+      ],
+      [
+       "2026-01-12",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       "Opening Late Breaking Abstract Submission | 12 January 2026"
+      ],
+      [
+       "2026-02-12",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       "Tools | 12 February 2026"
+      ],
+      [
+       "2026-11-19",
+       "notification",
+       true,
+       "",
+       "Abstract submission is temporarily unavailable due to system updates. The submission platform will be available again on 19 November. Thank you for your underst"
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Regular Abstract Submission For completed research or clinical studies addressing all aspects of stroke science and care. | Deadline: 19 January 2027, 17:00 CET"
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Deadline: 19 January 2027, 17:00 CET"
+      ],
+      [
+       "2027-02-25",
+       "deadline",
+       true,
+       "",
+       "Deadline: 25 February 2027, 17:00 CET"
+      ],
+      [
+       "2027-01-20",
+       "other",
+       true,
+       "",
+       "Submission for late breaking science abstracts opens 20 January 2027."
+      ],
+      [
+       "2027-01-19",
+       "deadline",
+       true,
+       "",
+       "Regular Abstracts & YSPR Research Workshop Submission Deadline | 19 January 2027"
+      ],
+      [
+       "2027-02-25",
+       "late_breaking",
+       true,
+       "",
+       "Ongoing Trials & Late Breaking Science Submission Deadline | 25 February 2027"
+      ],
+      [
+       "2027-05-19",
+       "notification",
+       true,
+       "on or after the event's start",
+       "Publication Embargo: ESOC 2027 has an embargo policy on all abstracts submitted to the conference. The embargo will be lifted on 19 May 2027 . All accepted abst"
+      ],
+      [
+       "2026-05-08",
+       "side_call",
+       true,
+       "too long before the event (another edition?)",
+       "The European Stroke Organisation welcomes the submission of abstracts for the 12 th European Stroke Organisation Conference (ESOC) held on 6-8 May 2026 in Maast"
+      ],
+      [
+       "2027-03-20",
+       "late_breaking",
+       true,
+       "the printed weekday does not match the date",
+       "Prepare And Submit Your Late Breaking Abstract | Wednesday, 20 March, 23:59 CET"
+      ],
+      [
+       "2025-10-08",
+       "opens",
+       true,
+       "too long before the event (another edition?)",
+       "Opening Regular Abstract Submission | 8 October 2025"
+      ]
+     ],
+     "pages": [
+      "https://eso-stroke.org/esoc2027/",
+      "https://eso-stroke.org/esoc2027/abstracts/",
+      "https://eso-stroke.org/esoc2027/general-information/abstract-books/",
+      "https://eso-stroke.org/esoc2027/abstracts/?s=",
+      "https://eso-stroke.org/esoc2027/general-information/abstract-books/?s="
+     ],
+     "seconds": 62.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

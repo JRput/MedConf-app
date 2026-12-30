@@ -1,0 +1,218 @@
+{
+ "211": {
+  "society": "BASH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BASH Annual Headache Conference & Guidelines Launch (2027)",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-26",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "British Association for the Study of Headache",
+    "source_url": "https://bash.org.uk/events/#bash-annual-headache-conference-guidelines-launch-2027",
+    "booking_url": "https://bash.org.uk/events/#bash-annual-headache-conference-guidelines-launch-2027",
+    "organiser_url": "https://www.tickettailor.com/events/britishheadachesociety/2269576",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://bash.org.uk/events/",
+      "https://www.tickettailor.com/events/britishheadachesociety/2269576",
+      "https://2xn.co.uk/"
+     ],
+     "seconds": 9.8
+    }
+   },
+   {
+    "conference_name": "11th Biennial Hull-IHS Headache Meeting (2027)",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-23",
+    "venue_name": "Lazaat Hotel and Restaurant",
+    "city": "Cottingham",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "International Headache Society and Department of Neurology Hull University Teaching Hospitals",
+    "source_url": "https://bash.org.uk/events/#11th-biennial-hull-ihs-headache-meeting-2027",
+    "booking_url": "https://bash.org.uk/events/#11th-biennial-hull-ihs-headache-meeting-2027",
+    "organiser_url": "https://bash.org.uk/events/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Delegate",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://bash.org.uk/events/",
+      "https://2xn.co.uk/"
+     ],
+     "seconds": 0.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "212": {
+  "society": "BAOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Sedate Operate & Innovate",
+    "start_date": "2027-04-23",
+    "end_date": "2027-04-23",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oral and Maxillofacial Surgery",
+    "organiser_name": "British Association of Oral Surgeons",
+    "source_url": "https://www.baos.org.uk/events/sedate-operate-innovate/#2027",
+    "booking_url": "https://www.baos.org.uk/events/sedate-operate-innovate/#2027",
+    "organiser_url": "https://www.baos.org.uk/events/sedate-operate-innovate/#2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.baos.org.uk/events/sedate-operate-innovate/",
+      "https://www.baos.org.uk/2027-baos-annual-scientific-conference/open-paper-and-poster-competition-x/",
+      "https://www.baos.org.uk/2026-baos-annual-scientific-conference/open-paper-and-poster-competition-winners-abstract-2025-2026/"
+     ],
+     "seconds": 12.6
+    }
+   },
+   {
+    "conference_name": "BAOS Teaching and Learning Course '27",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-21",
+    "venue_name": "Royal College of Surgeons",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Oral and Maxillofacial Surgery",
+    "organiser_name": "British Association of Oral Surgeons",
+    "source_url": "https://www.baos.org.uk/events/baos-teaching-and-learning-course-26/#2027",
+    "booking_url": "https://www.baos.org.uk/events/baos-teaching-and-learning-course-26/#2027",
+    "organiser_url": "https://www.baos.org.uk/events/baos-teaching-and-learning-course-26/#2027",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "2027 BAOS Annual Scientific Conference",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-19",
+    "venue_name": "Leonardo Royal Hotel London Tower Bridge",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oral and Maxillofacial Surgery",
+    "organiser_name": "British Association of Oral Surgeons",
+    "source_url": "https://www.baos.org.uk/2027-baos-annual-scientific-conference/",
+    "booking_url": "https://www.baos.org.uk/2027-baos-annual-scientific-conference/",
+    "organiser_url": "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-12-06",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Closing Date for Submitting Abstracts will be Sunday 6 December 2026",
+     "line_url": "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-12-06",
+       "deadline",
+       true,
+       "",
+       "Closing Date for Submitting Abstracts will be Sunday 6 December 2026"
+      ]
+     ],
+     "pages": [
+      "https://www.baos.org.uk/2027-baos-annual-scientific-conference/",
+      "https://www.baos.org.uk/2027-baos-annual-scientific-conference/open-paper-and-poster-competition-x/",
+      "https://www.baos.org.uk/2026-baos-annual-scientific-conference/open-paper-and-poster-competition-winners-abstract-2025-2026/",
+      "https://www.eventbrite.co.uk/e/2027-annual-scientific-conference-tickets-1988381166595"
+     ],
+     "seconds": 6.7
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

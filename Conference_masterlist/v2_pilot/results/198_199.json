@@ -1,0 +1,325 @@
+{
+ "198": {
+  "society": "EVRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 73.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Coolest Surgical Videos: “Is This Your Best?” (audience voting)",
+    "start_date": "2027-01-09",
+    "end_date": "2027-01-09",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/",
+    "booking_url": "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/",
+    "organiser_url": "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://evrsglobal.com/event/coolest-surgical-videos-is-this-your-besti-audience-voting/",
+      "https://evrsglobal.com/submit-your-case/",
+      "https://evrsglobal.com/evrs-bank-submission-guidelines/"
+     ],
+     "seconds": 25.1
+    }
+   },
+   {
+    "conference_name": "Young Surgeon Masterclass: How to Build Consistency in Routine Surgery",
+    "start_date": "2027-02-06",
+    "end_date": "2027-02-06",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://evrsglobal.com/event/young-surgeon-masterclass-how-to-build-consistency-in-routine-surgery/",
+    "booking_url": "https://evrsglobal.com/event/young-surgeon-masterclass-how-to-build-consistency-in-routine-surgery/",
+    "organiser_url": "https://evrsglobal.com/event/young-surgeon-masterclass-how-to-build-consistency-in-routine-surgery/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://evrsglobal.com/event/young-surgeon-masterclass-how-to-build-consistency-in-routine-surgery/",
+      "https://evrsglobal.com/submit-your-case/",
+      "https://evrsglobal.com/evrs-bank-submission-guidelines/"
+     ],
+     "seconds": 10.4
+    }
+   },
+   {
+    "conference_name": "EVRS ImageBank – Bridge of Light Awards 2027 – Grand Finale Webinar",
+    "start_date": "2027-02-20",
+    "end_date": "2027-02-20",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+    "booking_url": "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+    "organiser_url": "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://evrsglobal.com/event/evrs-imagebank-bridge-of-light-awards-2027-grand-finale-webinar/",
+      "https://evrsglobal.com/submit-your-case/",
+      "https://evrsglobal.com/evrs-bank-submission-guidelines/"
+     ],
+     "seconds": 10.1
+    }
+   },
+   {
+    "conference_name": "Giant Retinal Tear Detachments: From Nightmare to Mastery",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-20",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://evrsglobal.com/event/giant-retinal-tear-detachments-from-nightmare-to-mastery/",
+    "booking_url": "https://evrsglobal.com/event/giant-retinal-tear-detachments-from-nightmare-to-mastery/",
+    "organiser_url": "https://evrsglobal.com/event/giant-retinal-tear-detachments-from-nightmare-to-mastery/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://evrsglobal.com/event/giant-retinal-tear-detachments-from-nightmare-to-mastery/",
+      "https://evrsglobal.com/submit-your-case/",
+      "https://evrsglobal.com/evrs-bank-submission-guidelines/"
+     ],
+     "seconds": 10.1
+    }
+   },
+   {
+    "conference_name": "Future of VR Surgery: Robotics, Novel Tamponades & Digital Platforms",
+    "start_date": "2027-04-24",
+    "end_date": "2027-04-24",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://evrsglobal.com/event/future-of-vr-surgery-robotics-novel-tamponades-digital-platforms/",
+    "booking_url": "https://evrsglobal.com/event/future-of-vr-surgery-robotics-novel-tamponades-digital-platforms/",
+    "organiser_url": "https://evrsglobal.com/event/future-of-vr-surgery-robotics-novel-tamponades-digital-platforms/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://evrsglobal.com/event/future-of-vr-surgery-robotics-novel-tamponades-digital-platforms/",
+      "https://evrsglobal.com/submit-your-case/",
+      "https://evrsglobal.com/evrs-bank-submission-guidelines/"
+     ],
+     "seconds": 10.1
+    }
+   },
+   {
+    "conference_name": "24th EVRS Meeting “Advancing retina care, shaping the future”",
+    "start_date": "2027-09-02",
+    "end_date": "2027-09-04",
+    "venue_name": "Radisson Blu Hotel & Convention Center",
+    "city": "Tunis",
+    "country": "Tunisia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European VitreoRetinal Society",
+    "source_url": "https://meeting.evrsglobal.com/#2027",
+    "booking_url": "https://meeting.evrsglobal.com/#2027",
+    "organiser_url": "https://meeting.evrsglobal.com/registration/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-02-28",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "We warmly invite you to take part in by submitting your abstract until 28 February .",
+     "line_url": "https://meeting.evrsglobal.com/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-28",
+       "deadline",
+       true,
+       "",
+       "We warmly invite you to take part in by submitting your abstract until 28 February ."
+      ]
+     ],
+     "pages": [
+      "https://meeting.evrsglobal.com/",
+      "https://meeting.evrsglobal.com/abstracts/",
+      "https://meeting.evrsglobal.com/registration/"
+     ],
+     "seconds": 12.0
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "199": {
+  "society": "ICRE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ICRE 2027: International Conference on Residency Education",
+    "start_date": "2027-10-28",
+    "end_date": "2027-10-30",
+    "city": "Halifax",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Royal College of Physicians and Surgeons of Canada",
+    "source_url": "https://icre.royalcollege.ca/en#2027",
+    "booking_url": "https://icre.royalcollege.ca/en#2027",
+    "organiser_url": "https://icre.royalcollege.ca/en/registration",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-01-20",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Submission deadline: January 20, 2027",
+     "line_url": "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: January 20, 2027"
+      ],
+      [
+       "2026-10-29",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       "e provided electronically to the presenter about the session date, time and presentation format. Abstracts will be scheduled for presentation on either Friday, "
+      ],
+      [
+       "2027-10-30",
+       "other",
+       true,
+       "on or after the event's start",
+       "y to the presenter about the session date, time and presentation format. Abstracts will be scheduled for presentation on either Friday, October 29 or Saturday, "
+      ],
+      [
+       "2027-10-30",
+       "notification",
+       true,
+       "on or after the event's start",
+       "The recipient of each award will be announced during the closing remarks on Saturday, October 30, 2027."
+      ],
+      [
+       "2027-01-20",
+       "deadline",
+       true,
+       "",
+       "Submission deadline: January 20, 2027"
+      ]
+     ],
+     "pages": [
+      "https://icre.royalcollege.ca/en",
+      "https://icre.royalcollege.ca/en/program/call-for-abstracts",
+      "https://icre.royalcollege.ca/fr/program/call-for-abstracts",
+      "https://icre.royalcollege.ca/content/dam/document/events/icre-sample-research-abstract-e.pdf",
+      "https://icre.royalcollege.ca/en/registration"
+     ],
+     "seconds": 23.2
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
