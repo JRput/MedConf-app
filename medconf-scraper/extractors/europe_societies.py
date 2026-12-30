@@ -554,7 +554,7 @@ class ESHExtractor(CongressReader):
         at = after(lines, "KEY DATES")
         if not at or str(event.get("start_date"))[:4] not in lines[at - 2]:
             return ""
-        return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{ln}</p>" for ln in lines[at:at + 6] if "sponsored" not in ln)
+        return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{ln.replace('Late Breaker', 'Late-breaking abstract')}</p>" for ln in lines[at:at + 6] if "sponsored" not in ln)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []
