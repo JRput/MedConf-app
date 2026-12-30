@@ -1073,7 +1073,7 @@ class BASSExtractor(SocietyReader):
 class NCCNExtractor(DrawnReader):
     """A calendar that prints for every line whether it earns credit; the meetings' own pages stand on nccn.org or the booking site Cvent."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "NCCN", "Oncology", "National Comprehensive Cancer Network", "USD"
-    NO_PRICES_AT = re.compile(r"education\.nccn\.org")        # prices show after signing in
+    NO_PRICES_AT = re.compile(r"education\.nccn\.org|cvent\.")  # prices show after signing in
     LISTING_URL = "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
     CONFERENCE = "https://www.nccn.org/conference"
     DRAWN = re.compile(r"https://(?:cvent\.me|(?:www\.)?nccn\.org/(?:breast-congress|nursing)|web\.cvent\.com)")

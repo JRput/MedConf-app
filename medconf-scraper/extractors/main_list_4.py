@@ -176,7 +176,7 @@ class BGCSExtractor(SocietyReader):
     LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)\bHIPEC\b|Bristol and RCR")
-    KNOWN = re.compile(r"(?i)surgical video workshop|administration fee|\u00a365\.00 \+ VAT|april 2026|NOW CLOSED|^\w+day \d+\w* \w+ \u2013 \u00a3|per night|occupancy")      # an add-on, the dinner, hotel rooms, and what is left of last year's page
+    KNOWN = re.compile(r"(?i)surgical video workshop|discounted rate of|administration fee|\u00a365\.00 \+ VAT|april 2026|NOW CLOSED|^\w+day \d+\w* \w+ \u2013 \u00a3|per night|occupancy")      # an add-on, the dinner, hotel rooms, and what is left of last year's page
     MENU = re.compile(r"(?i)^(?:in this section|on these pages) you will find")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
