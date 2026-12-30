@@ -87,7 +87,6 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Oncology': 'oncology',
   'Clinical Oncology': 'oncology',
   'Surgical Oncology': 'oncology',
-  'Medical Oncology': 'oncology',
   'Gynaecological Oncology': 'oncology',
   'Cardio-Oncology': 'oncology',
   'Biomarker Research': 'oncology',
@@ -109,7 +108,6 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Minimal Access Surgery': 'surgery-general',
   'Craniofacial Surgery': 'surgery-general',
   'Vascular Surgery': 'surgery-general',
-  'Cardiothoracic Surgery': 'surgery-general',
   'Colorectal Surgery': 'surgery-general',
 
   // Anaesthetics & Critical Care
@@ -160,8 +158,6 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Orthopaedics': 'msk-trauma-orthopaedics',
   'Trauma & Orthopaedics': 'msk-trauma-orthopaedics',
   'Orthopaedic Surgery': 'msk-trauma-orthopaedics',
-  'Sports & Exercise Medicine': 'msk-trauma-orthopaedics',
-  Transplantation: 'surgery-general',
 
   // Haematology
   'Haematology': 'haematology',
@@ -204,7 +200,6 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'Otolaryngology': 'ent-otolaryngology',
   'Otolaryngology (ENT)': 'ent-otolaryngology',
   'ENT Surgery': 'ent-otolaryngology',
-  'Head and Neck Surgery': 'ent-otolaryngology',
 
   // Dermatology
   'Dermatology': 'dermatology',
@@ -229,7 +224,6 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   // Infectious Disease & Immunology
   'Microbiology': 'infectious-disease-immunology',
   'Infectious Disease': 'infectious-disease-immunology',
-  'Genitourinary Medicine': 'infectious-disease-immunology',
   'HIV Medicine': 'infectious-disease-immunology',
   'HIV Prevention Research': 'infectious-disease-immunology',
   'Immunology': 'infectious-disease-immunology',

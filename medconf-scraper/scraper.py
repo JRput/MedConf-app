@@ -21,7 +21,6 @@ import time
 from datetime import datetime, timezone, date, timedelta
 from typing import Dict, Any, List, Optional
 
-import extractors
 from extractors import http_fetch
 from llm_agent import AgentLoop, AIBudget
 from validator import validate_conference
@@ -307,7 +306,6 @@ FRESHNESS_OFFLIST_MAX_DEFAULT = 30         # env FRESHNESS_OFFLIST_MAX: due rows
 AI_CALLS_PER_SOURCE_DEFAULT = 40           # env AI_CALLS_PER_SOURCE
 AI_CALLS_RECHECK_DEFAULT = 500             # env AI_CALLS_RECHECK (--recheck-all: "a generous cap")
 RECHECK_ARCHIVED_DAYS = 90                 # --recheck-all also re-reads rows archived in the last 90 days
-NO_DESCRIPTION_DAYS = 21                   # a society reader's event this new is read again nightly until its description is written
 MISMATCH_LOOKBACK_DAYS = 2                 # accuracy mismatches younger than this are re-read tonight
 
 # Keys that do not describe the event page (bookkeeping / derived / written by another writer) and so never
@@ -857,7 +855,6 @@ class _ContractRun:
         self.sid = source["id"]
         self.agent = agent
         self.recheck_all = recheck_all
-        self.describes = bool(getattr(extractors.EXTRACTOR_REGISTRY.get(source.get("id")), "DESCRIBES_ITS_EVENTS", False))
         self.today = today or date.today()
         ext = getattr(agent, "extractor", None)
         self.extractor = ext
@@ -960,15 +957,6 @@ class _ContractRun:
         return None
 
     # ---- planning
-    def wants_description(self, row: dict) -> bool:
-        """A society reader's event of the last NO_DESCRIPTION_DAYS days that still has no description: read again in the
-        nightly run, the only run that writes descriptions (owner decision 2026-12-06). Its first read is made by
-        scrape-new-sources.yml, without them, and an unchanged event otherwise waits up to a week."""
-        if not self.describes or (row.get("description") or "").strip() or not description_scrape.at_scrape_on():
-            return False
-        made = str(row.get("created_at") or "")[:10]
-        return made >= (self.today - timedelta(days=NO_DESCRIPTION_DAYS)).isoformat()
-
     def build_plan(self) -> None:
         if self.recheck_all:
             live = _source_rows(self.sid)
@@ -997,12 +985,8 @@ class _ContractRun:
             eb = r.get("next_early_bird_deadline")
             reason = freshness.due_reason(r, self.source_type, self.today, near_deadline=eb,
                                           mismatch_ids=self.mismatch_ids)
-            if reason == "weekly_rolling" and self.wants_description(r):
-                reason = freshness.NO_DESCRIPTION
             r[freshness.DUE_KEY] = reason
-            if reason == freshness.NO_DESCRIPTION:
-                n_daily += 1
-            elif freshness.is_far(r, self.source_type, self.today, eb):
+            if freshness.is_far(r, self.source_type, self.today, eb):
                 n_far += 1
             elif reason in freshness.DAILY_REASONS:
                 n_daily += 1

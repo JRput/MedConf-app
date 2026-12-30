@@ -212,26 +212,6 @@ def _looks_blocked(status_code: int, body: Optional[str]) -> Optional[str]:
     return None
 
 
-def body_text(resp: Any) -> str:
-    """The page as text. Old sites send Windows letters without saying so in the reply; read as UTF-8 their "\u00f6" is lost
-    ("Sch\ufffdnbrunn"): then the page's own charset, or Windows-1252, is used."""
-    if getattr(resp, "charset_encoding", None) or not isinstance(getattr(resp, "content", None), (bytes, bytearray)):
-        return resp.text
-    raw = bytes(resp.content)
-    text = raw.decode("utf-8", errors="replace")
-    lost = text.count("\ufffd")
-    if not lost or sum(ord(c) > 127 for c in text) > 2 * lost:
-        return resp.text                                                 # UTF-8, perhaps with a stray broken letter
-    named = re.search(rb"""(?i)<meta[^>]+charset=["']?([\w-]+)""", raw[:4096])
-    code = named[1].decode("ascii").lower() if named else "cp1252"
-    if code in ("utf-8", "utf8"):
-        return resp.text
-    try:
-        return raw.decode("cp1252" if code in ("iso-8859-1", "latin1") else code, errors="replace")
-    except LookupError:
-        return raw.decode("cp1252", errors="replace")
-
-
 def _fetch_httpx(url: str, headers: dict, timeout: float):
     """Returns (status_code, body) or (None, None) on a transport-level failure."""
     try:
@@ -242,7 +222,7 @@ def _fetch_httpx(url: str, headers: dict, timeout: float):
                 _attempt["final_url"] = str(resp.url)
             except Exception:  # noqa: BLE001
                 _attempt["final_url"] = None
-            return resp.status_code, body_text(resp)
+            return resp.status_code, resp.text
     except Exception as e:
         logger.warning(f"http_fetch: httpx GET {url} failed: {e!r}")
         return None, None
@@ -312,11 +292,6 @@ def _poll_stable_body(page: Any, url: str, wait_s: float, expect_selector: Optio
         except Exception:
             body = None
         if body and not looks_like_challenge(body) and _has_expected_content(page, body, expect_selector):
-            if expect_selector:                                          # it may have been drawn after `body` was taken
-                try:
-                    body = page.content() or body
-                except Exception:  # noqa: BLE001
-                    pass
             _landed(page)
             return body
         if time.time() >= deadline:
@@ -343,7 +318,7 @@ def _fetch_via_own_page(url: str, page: Any, wait_s: float = 20.0, expect_select
 
 
 def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selector: Optional[str] = None,
-                       user_agent: Optional[str] = DEFAULT_USER_AGENT, scroll: bool = False) -> Optional[str]:
+                       user_agent: str = DEFAULT_USER_AGENT) -> Optional[str]:
     """Fetch `url` in a brand-new context+page on `page`'s Browser, waiting
     briefly for a challenge interstitial to auto-resolve. Never touches
     `page` itself.
@@ -361,10 +336,6 @@ def _fetch_via_browser(url: str, page: Any, wait_s: float = 20.0, expect_selecto
         new_page = new_context.new_page()
         new_page.set_default_timeout(30000)
         new_page.goto(url, wait_until="load", timeout=30000)
-        if scroll:                                                       # parts of the page that load only when they come into view
-            for _ in range(14):
-                new_page.mouse.wheel(0, 700)
-                new_page.wait_for_timeout(500)
         return _poll_stable_body(new_page, url, wait_s, expect_selector)
     except Exception as e:
         _attempt["nav_error"] = True

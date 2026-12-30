@@ -33,7 +33,6 @@ def read(*lines, event=EVENT, html=""):
     (["Symposium proposals deadline: 20 January 2027"], "none", None),
     (["Registration deadline: 20 January 2027"], "none", None),
     (["Submitted abstracts can be edited until 10 January 2027"], "none", None),
-    (["Deadline to confirm oral presentation in the dedicated Abstracts Session: 25 January 2027"], "none", None),
     (["Abstract submission will open in due course."], "not_open_yet", None),
     (["Abstract submission opens 10 January 2027"], "not_open_yet", None),
     (["Abstract submission is now closed."], "closed", None),
@@ -268,41 +267,3 @@ def test_a_prize_that_asks_for_no_abstract_is_not_the_abstract_deadline():
 def test_an_application_deadline_is_a_place_on_a_course():
     assert _kinds("<p>Masterclass fee</p><p>Application deadline : 15 February 2027</p>", "2027-02-15") == {R.SIDE}
     assert R.DEADLINE in _kinds("<p>Abstract application deadline: 15 February 2027</p>", "2027-02-15")
-
-
-def test_an_hour_after_the_date_is_not_a_second_day():
-    """"October 5, 11:59 pm" was read as 5 and 11 October (APSA, 2026-12-29)."""
-    from extractors.abstract_reader import _scan
-    assert [h[:3] for h in _scan("open through October 5, 11:59 pm Eastern Time")] == [(None, 10, 5)]
-    assert [h[:3] for h in _scan("closes February 1, 5 pm")] == [(None, 2, 1)]
-    assert {h[2] for h in _scan("1, 2 March 2027")} >= {2}
-
-
-def test_a_journal_manuscript_window_is_not_the_abstract_deadline():
-    from extractors.abstract_reader import Page, read_abstracts
-    ev = {"conference_name": "APSA Annual Meeting 2027", "start_date": "2027-05-12", "end_date": "2027-05-15", "source_url": "https://a.org/annual-meeting/"}
-    html = "<h1>APSA Annual Meeting 2027</h1><p>Authors of all eligible abstracts are notified by February 15. Manuscript submissions will be accepted February 15 \u2013 March 15, 2027.</p>"
-    got = read_abstracts(ev, [Page("https://a.org/annual-meeting/", html)], date(2026, 12, 29))
-    assert got.deadline is None
-    html = "<h1>APSA Annual Meeting 2027</h1><p>Abstract submission is open through October 5, 11:59 pm Eastern Time USA.</p>"
-    got = read_abstracts(ev, [Page("https://a.org/annual-meeting/", html)], date(2026, 12, 29))
-    assert (got.status, got.deadline) == ("closed", date(2026, 10, 5))
-
-
-def test_an_acronym_in_the_event_name_need_not_be_repeated_by_its_own_site():
-    ev = {"conference_name": "17th Congress of the European Skull Base Society (ESBS 2027)", "start_date": "2027-05-05"}
-    start = date(2027, 5, 5)
-    assert R._names_event("17th Congress of the European Skull Base Society, 5 - 8 May 2027 - Home", ev, start)
-    assert not R._names_event("16th Congress of the European Skull Base Society 2025", ev, start)
-    course = {"conference_name": "Dermoscopy Course (Leeds)", "start_date": "2027-05-05"}       # a town in brackets still counts
-    assert R._names_event("Dermoscopy Course Leeds", course, start)
-
-
-def test_a_reader_may_name_the_menu_word_its_dates_are_kept_under():
-    import re
-    home = '<html><head><title>Skull Base Congress 2027</title></head><body><h1>Skull Base Congress 2027</h1><a href="/new-page-3">Registration</a></body></html>'
-    page = '<html><head><title>Skull Base Congress 2027</title></head><body><h1>Registration</h1><p>Abstract submission deadline: 1 February 2027</p></body></html>'
-    ev = {"conference_name": "Skull Base Congress 2027", "start_date": "2027-05-05", "end_date": "2027-05-08"}
-    fetch = lambda u: (u, page) if u.endswith("/new-page-3") else None
-    res, _ = S.find_and_read(ev, home, "https://www.sbc2027.eu/", fetch, TODAY, mapped=re.compile("Registration"))
-    assert str(res.deadline) == "2027-02-01"

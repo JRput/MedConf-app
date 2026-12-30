@@ -28,22 +28,6 @@ from .european_societies import EBMTExtractor, EFICExtractor, EPNSExtractor
 from .fallback import FallbackExtractor
 from .ra_uk import RAUKExtractor
 from .tribe_society import AnaesthesiaIrelandExtractor, UKKidneyExtractor
-from .main_list_1 import BAOSExtractor, BASHExtractor, BritSpineExtractor, BSGARExtractor, EPAExtractor, RCSIExtractor, SCTSExtractor
-from .main_list_2 import AAAAIExtractor, AAHPMExtractor, ACPExtractor, ASCPTExtractor, IPNAExtractor, SSHExtractor
-from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOExtractor, BCCAExtractor, BMUSExtractor, BSHHeartFailureExtractor, BSPExtractor,
-                          ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
-from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
-                          IADExtractor, IDAExtractor, ILAEBritishExtractor, OOCExtractor, UKISCRSExtractor)
-from .europe_congresses import (EAHADExtractor, EAHPBAExtractor, ECNPExtractor, EFPExtractor, ESOExtractor, ESPENExtractor, ECCNExtractor, PReSExtractor, EFCSExtractor,
-                                ECTMIHExtractor, ESSOExtractor)
-from .approved_societies import ESPGHANExtractor, ESTSExtractor, IFSOECExtractor, ASBrSExtractor, SIRExtractor, CISExtractor, NASSExtractor, EUPHAExtractor, CIRSEExtractor, ESRAExtractor, ETAExtractor, NCCNExtractor, ACRRadiologyExtractor, IUSTIExtractor, ASiTExtractor, PCRSExtractor, RCPIExtractor, ITSExtractor, BritishPainExtractor, BASSExtractor, ACTACCExtractor
-from .international_societies import (AACAPExtractor, AACPDMExtractor, AANPExtractor, ASRMExtractor, ASTMHExtractor, ICOMSExtractor, IFSSHExtractor,
-                                      IHPBAExtractor, NAMEExtractor)
-from .europe_societies import AEPCExtractor, EAACIExtractor, EAPCExtractor, EAPDExtractor, EASOExtractor, EHSExtractor, ESHExtractor, ESVSExtractor
-from .world_societies_2 import (ACOEMExtractor, ASGEExtractor, ASSHExtractor, ASVSExtractor, EKSExtractor, ESNRExtractor, EurotransplantExtractor, IAPDExtractor,
-                                ISSHPExtractor, UENPSExtractor, UGSAExtractor)
-from .world_societies import (ACTRIMSExtractor, ANZSPEDExtractor, APSAExtractor, CFASExtractor, ESBSExtractor, EVRSExtractor, FMFExtractor, GA2LENExtractor,
-                              GRAPPAExtractor, ICREExtractor, ISICEMExtractor, SMAExtractor)
 from .uk_societies import BOSTAAExtractor, PMHAExtractor, PROSExtractor, PEdSIGExtractor, AssociationOfAnaesthetistsExtractor
 from .rsm import RSMExtractor
 from .rcseng import RCSEngExtractor
@@ -391,93 +375,6 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     185: PROSExtractor,                    # 185: Paediatric Radiation Oncology Society congress + education day (intpros.org -> pros<year>.org)
     186: PEdSIGExtractor,                  # 186: Paediatric Educators SIG (pedsig.co.uk): a short list of meetings
     187: AssociationOfAnaesthetistsExtractor,  # 187: Association of Anaesthetists (anaesthetists.org): conferences, seminars, core topics, webinars
-    188: ESBSExtractor,                    # 188: European Skull Base Society (esbs.eu, esbs<year>.eu): London congress May 2027
-    189: ISICEMExtractor,                  # 189: ISICEM (isicem.org): the Brussels intensive care symposium and the office's smaller meetings
-    190: ACTRIMSExtractor,                 # 190: ACTRIMS Forum (forum.actrims.org)
-    191: GRAPPAExtractor,                  # 191: GRAPPA (grappanetwork.org/events), UK workshop included
-    192: FMFExtractor,                     # 192: The Fetal Medicine Foundation (fetalmedicine.org): courses and world congress
-    193: APSAExtractor,                    # 193: American Pediatric Surgical Association annual meeting (apsapedsurg.org)
-    194: CFASExtractor,                    # 194: Canadian Fertility and Andrology Society (cfas.ca)
-    195: SMAExtractor,                     # 195: Sports Medicine Australia (sma.org.au/events): mostly evening webinars
-    196: GA2LENExtractor,                  # 196: Global Allergy and Asthma Excellence Network (global-allergy.network)
-    197: ANZSPEDExtractor,                 # 197: Australia and New Zealand paediatric endocrinology (anzsped.org)
-    198: EVRSExtractor,                    # 198: European VitreoRetinal Society (evrsglobal.com, meeting.evrsglobal.com)
-    199: ICREExtractor,                    # 199: International Conference on Residency Education (icre.royalcollege.ca)
-    200: ASSHExtractor,                    # 200: American Society for Surgery of the Hand (assh.org): annual meetings and courses
-    201: ASVSExtractor,                    # 201: Asian Society for Vascular Surgery congress (asvs2027.pages.dev)
-    202: ESNRExtractor,                    # 202: European Society of Neuroradiology (esnr.org): courses and annual meeting
-    203: EurotransplantExtractor,          # 203: EuroTransplant Annual Meeting (annualmeeting.eurotransplant.org)
-    204: IAPDExtractor,                    # 204: International Association of Paediatric Dentistry congress (iapd<year>.org)
-    205: ISSHPExtractor,                   # 205: hypertension in pregnancy world congress (isshp.org, mercyperinatal.com)
-    206: ACOEMExtractor,                   # 206: American occupational medicine college (acoem.org): AOHC and live webinars
-    207: UGSAExtractor,                    # 207: Urogynaecological Society of Australasia annual meeting (ugsa.com.au)
-    208: UENPSExtractor,                   # 208: European neonatal societies (uenps.eu): jENS congress
-    209: EKSExtractor,                     # 209: European Knee Society (knee-society.com): World Arthroplasty Congress
-    210: ASGEExtractor,                    # 210: American Society for Gastrointestinal Endoscopy (asge.org)
-    211: BASHExtractor,                    # 211: British Association for the Study of Headache (bash.org.uk)
-    212: BAOSExtractor,                    # 212: British Association of Oral Surgeons (baos.org.uk)
-    213: BritSpineExtractor,               # 213: BritSpine and the National Spine Network meeting (britspine.com)
-    214: BSGARExtractor,                   # 214: gastrointestinal and abdominal radiology (bsgar.org)
-    215: RCSIExtractor,                    # 215: Royal College of Surgeons in Ireland (rcsi.com)
-    216: SCTSExtractor,                    # 216: Society for Cardiothoracic Surgery (scts.org)
-    217: EPAExtractor,                     # 217: European Psychiatric Association (europsy.net, epa-congress.org)
-    218: AAAAIExtractor,                   # 218: American allergy and immunology academy (annualmeeting.aaaai.org)
-    219: AAHPMExtractor,                   # 219: American hospice and palliative medicine academy (aahpm.org)
-    220: ACPExtractor,                     # 220: American College of Physicians, Internal Medicine Meeting (annualmeeting.acponline.org)
-    222: ASCPTExtractor,                   # 222: American clinical pharmacology society (ascpt.org)
-    223: IPNAExtractor,                    # 223: International Pediatric Nephrology Association congress (ipna2027.org)
-    224: SSHExtractor,                     # 224: Society for Simulation in Healthcare, IMSH (imsh<year>.org)
-    225: BASOExtractor,                   # 225: The Association for Cancer Surgery (baso.org.uk)
-    226: BASHHExtractor,                  # 226: British Association for Sexual Health and HIV (bashh.org)
-    227: BAHNOExtractor,                  # 227: British Association of Head and Neck Oncologists (bahno.org.uk)
-    228: BAOMSExtractor,                  # 228: British Association of Oral and Maxillofacial Surgeons (baoms.org.uk)
-    229: PCCSExtractor,                   # 229: Primary Care Cardiovascular Society (pccsuk.org)
-    230: BCCAExtractor,                   # 230: British Congenital Cardiac Association (bcca-uk.org)
-    231: BMUSExtractor,                   # 231: British Medical Ultrasound Society (bmus.org)
-    232: BSHHeartFailureExtractor,        # 232: British Society for Heart Failure (members.bsh.org.uk)
-    233: BSPExtractor,                    # 233: British Society of Periodontology (bsperio.org.uk)
-    234: ICOExtractor,                    # 234: Irish College of Ophthalmologists (eyedoctors.ie)
-    235: PCDSExtractor,                   # 235: Primary Care Dermatology Society (pcds.org.uk)
-    236: UKSMOExtractor,                  # 236: UK Society for Medical Oncology (theacp.org.uk)
-    237: ACAMHExtractor,                  # 237: Association for Child and Adolescent Mental Health (acamh.org)
-    238: BAPSExtractor,                   # 238: British Association of Paediatric Surgeons (baps.org.uk)
-    239: BGCSExtractor,                   # 239: British Gynaecological Cancer Society (bgcs.org.uk)
-    240: BOMSSExtractor,                  # 240: British Obesity and Metabolic Specialist Society (bomss.org)
-    241: BSACIExtractor,                  # 241: British Society for Allergy and Clinical Immunology (bsaci.org)
-    242: BSCIExtractor,                   # 242: British Society of Cardiovascular Imaging (bsci.org.uk)
-    243: CGDentExtractor,                 # 243: College of General Dentistry (cgdent.uk)
-    244: CPsychIExtractor,                # 244: College of Psychiatrists of Ireland (irishpsychiatry.ie)
-    245: ILAEBritishExtractor,            # 245: ILAE British Branch (ilaebritish.org.uk)
-    246: IADExtractor,                    # 246: Irish Association of Dermatologists (irishdermatologists.ie)
-    247: IDAExtractor,                    # 247: Irish Dental Association (dentist.ie)
-    248: OOCExtractor,                    # 248: Oxford Ophthalmological Congress (ooc.uk.com)
-    249: UKISCRSExtractor,                # 249: UK and Ireland Society of Cataract and Refractive Surgeons (ukiscrs.org.uk)
-    252: EAHADExtractor, 253: ECNPExtractor, 254: EFPExtractor, 255: ESPENExtractor, 257: ESOExtractor, 258: EAHPBAExtractor,
-    250: AEPCExtractor, 251: EAPDExtractor, 261: EAACIExtractor, 262: EAPCExtractor, 263: EASOExtractor, 265: EHSExtractor, 266: ESVSExtractor, 267: ESHExtractor,
-    256: ESSOExtractor, 259: ECCNExtractor, 260: PReSExtractor, 264: EFCSExtractor, 268: ECTMIHExtractor,
-    269: AACPDMExtractor, 270: AACAPExtractor, 271: AANPExtractor, 272: ASRMExtractor, 273: ASTMHExtractor, 274: ICOMSExtractor, 275: IFSSHExtractor,
-    276: IHPBAExtractor, 277: NAMEExtractor,
-    278: ESPGHANExtractor,
-    279: ESTSExtractor,
-    280: IFSOECExtractor,
-    281: ASBrSExtractor,
-    282: SIRExtractor,
-    283: CISExtractor,
-    284: NASSExtractor,
-    285: EUPHAExtractor,
-    286: CIRSEExtractor,
-    287: ESRAExtractor,
-    288: ETAExtractor,
-    289: NCCNExtractor,
-    290: ACRRadiologyExtractor,
-    292: IUSTIExtractor,
-    293: ASiTExtractor,
-    294: PCRSExtractor,
-    295: RCPIExtractor,
-    297: ITSExtractor,
-    298: BritishPainExtractor,
-    299: BASSExtractor,
-    300: ACTACCExtractor,
 }
 
 

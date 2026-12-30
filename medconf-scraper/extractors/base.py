@@ -17,10 +17,6 @@ ONCOLOGY_TERMS_RX = re.compile(
     r"chemotherap|radiotherap|immunotherap|nsclc|sclc|\bonco|\bbtog\b|\besmo\b|\baacr\b")
 
 
-# Sites that ask a browser to prove it is not a robot: any source may link to them, nothing may open them, by any route.
-HUMAN_CHECK_HOSTS = ("glueup.com", "tickettailor.com", "bgs.org.uk", "pres.eu", "easo.org")
-
-
 class BaseExtractor(ABC):
     """
     Abstract interface every per-source extractor implements.

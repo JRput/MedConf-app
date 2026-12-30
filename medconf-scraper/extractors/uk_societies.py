@@ -114,7 +114,6 @@ class PMHAExtractor(SocietyReader):
 class PROSExtractor(SocietyReader):
     """The society's calendar names the congress and links its page, which links the congress site. The congress and the education day
     before it are booked apart, at different places and prices, so they are two events."""
-    KNOWN_EVENTS = re.compile(r"PROS 20\d\d Conference")                       # the calendar's name for the congress it reads
     SOCIETY, SPECIALTY, ORGANISER = "PROS", "Clinical Oncology", "Paediatric Radiation Oncology Society"
     LISTING_URL = "https://intpros.org/news-calendar/events/"
 

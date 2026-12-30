@@ -51,10 +51,9 @@ DAILY_DEADLINE_DAYS = 14
 WEEKLY_DAYS = 7
 ROLLING_NIGHTS = 7
 DUE_KEY = "due_reason"
-NO_DESCRIPTION = "no_description"      # a new event still without a description (scraper.build_plan, society readers only)
 DAILY_REASONS = ("daily_near_start", "daily_deadline", "daily_course_hub")
-REASONS = ("new", "mismatch") + DAILY_REASONS + (NO_DESCRIPTION, "weekly_overdue", "weekly_rolling")
-_BUCKET = {"new": 0, "mismatch": 1, "daily_course_hub": 2, "daily_near_start": 2, "daily_deadline": 2, NO_DESCRIPTION: 2,
+REASONS = ("new", "mismatch") + DAILY_REASONS + ("weekly_overdue", "weekly_rolling")
+_BUCKET = {"new": 0, "mismatch": 1, "daily_course_hub": 2, "daily_near_start": 2, "daily_deadline": 2,
            "weekly_overdue": 3, "weekly_rolling": 4}
 
 

@@ -13,18 +13,16 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from .event_site import _DROP_RE, page_lines, plain
-from .wordpress_generic import find_dates
 
 FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
 
-_NUM = r"(?:\d{1,3}(?: \d{3})+|\d+(?:[.,]\d{3})*)(?:[.,]\d\d)?(?!\d)"            # 1,050.00, 1.050,00 and 1 050
-_MONEY = rf"(?:[\u00a3\u20ac$]\s*{_NUM}|\b(?:GBP|EUR|USD|AUD|CAD)\s?{_NUM}|\b{_NUM}\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
+_MONEY = r"(?:[\u00a3\u20ac$]\s?\d[\d,]*(?:\.\d\d)?|\b(?:GBP|EUR|USD)\s?\d[\d,]*(?:\.\d\d)?|\b\d[\d,]*(?:\.\d\d)?\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
 _MONEY_RE = re.compile(_MONEY)
 # an amount on such a line is not the price of a ticket
 _OTHER_MONEY_RE = re.compile(
     r"(?i)\b(?:dinner|lunch|gala|travel|networking event|reception|hotels?|rooms?|night|accommodation|parking|taxi|train|bus|refund|cancel\w*|admin\w*|deposit|"
     r"sponsor\w*|exhibit\w*|stand|prize|award|grants?|bursar\w*|scholarship|fund\w*|donat\w*|raise\w*|join|subscription|member(?:ship)? fees? (?:is|are|to be|of|for)|membership (?:fees?|includes)|substitut\w*|processing|"
-    r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living|cap\. soc|share capital)\b")
+    r"save|saving|discount|off|less|vat (?:number|no)|accompany\w*|guests?|certificate|charity|worth|budget|cost of living)\b")
 _FULL_RE = re.compile(r"(?i)\b(?:fully booked|sold out|no (?:more )?(?:places|spaces|tickets) (?:left|remaining|available)|waiting list|bookings? (?:is|are|has|have)(?: now)? closed)\b")
 _NOT_FULL_RE = re.compile(r"(?i)\b(?:if|once|when|until|unless|before|should|may|workshops?|dinner|hotel|rooms?|early|last year|previous)\b")
 _CPD_RE = re.compile(r"(?i)\b(\d{1,3}(?:\.\d+)?)\s*(?:external |internal |category \d )?(?:CPD|CME|ECMEC)\b|\b(?:CPD|CME)\s*(?:points?|credits?|hours?)\s*[:\-\u2013]\s*(\d{1,3}(?:\.\d+)?)")
@@ -34,9 +32,9 @@ _ABSTRACT_RE = re.compile(r"(?i)\b(?:abstracts?|posters?|e-?posters?)\b")
 _CLOSES_RE = re.compile(r"(?i)\b(?:deadline|clos\w+|submi\w+|by|until|before|due)\b")
 _DATED_RE = re.compile(r"(?i)\b\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}\b")
 _DAY_WORDS = set("monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october "
-                 "november december login available with from book more read welcome next".split())
+                 "november december login available with from book more read".split())
 _EVENT_RE = re.compile(r"(?i)\b(?:conference|congress|annual (?:scientific )?meeting|symposium|spring meeting|autumn meeting|winter meeting|masterclass|study day|course)\b")
-_NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|on.demand|watch now|proceedings|minutes)\b")
+_NOT_EVENT_RE = re.compile(r"(?i)\b(?:past|previous|archive|report|gallery|photos?|abstract book|award|sponsor|exhibit|slides|recording|proceedings|minutes)\b")
 
 
 def body(html: str) -> List[str]:
@@ -45,9 +43,7 @@ def body(html: str) -> List[str]:
 
 
 def _amount(text: str) -> float:
-    m = re.search(r"([\d.,]*\d)", re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "", text))
-    whole, cents = re.fullmatch(r"(.*?)(?:[.,](\d\d))?", m[1]).groups() if m else ("0", None)
-    return float(re.sub(r"\D", "", whole) or 0) + int(cents or 0) / 100
+    return float(re.sub(r"[^\d.]", "", text.replace(",", "")) or 0)
 
 
 def ticket_amounts(lines: List[str]) -> Dict[float, str]:
@@ -119,9 +115,7 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
     for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", html or "")):
         text, url = plain(m[2]), urljoin(base, m[1].strip()).split("#")[0]
         years = [int(y) for y in re.findall(r"\b20[2-4]\d\b", text)]
-        days = [d.get("end") or d["start"] for d in find_dates(text, date(2000, 1, 1))]
-        # an undated link to this year's meeting counts until June: later in the year the meeting has mostly been held
-        if not years or max(years) < today.year + (not days and today.month > 6) or (days and max(days) < today.isoformat()) or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
+        if not years or max(years) <= today.year or len(text) > 160 or not _EVENT_RE.search(text) or _NOT_EVENT_RE.search(text):
             continue
         if url.rstrip("/").lower() in have or (known and known.search(text)):
             continue
@@ -130,67 +124,3 @@ def off_the_list(html: str, base: str, titles: List[str], urls: List[str], today
             continue
         out.setdefault(text.lower(), f"{text} ({url})")
     return list(out.values())
-
-
-_CALENDAR_RE = re.compile(r"(?i)\b(?:events?|calendar|(?:future|upcoming|annual|our|scientific)?[ -]?meetings?|webinars?|courses?|congress(?:es)?|conferences?|lectures?|workshops?|what.?s[ -]on|diary)\b")
-_NOT_CALENDAR_RE = re.compile(r"(?i)past|previous|endorsed|related.events|other.(?:organi[sz]ations|societies)|archive|record|on.?demand|replay|report|galler|photo|abstract|submi|register|registration|login|sign.?in|sponsor|exhibit|grant|award|"
-                              r"privacy|policy|terms|e.?learning|library|20[01]\d|202[0-5]|\.(?:pdf|docx?|ics|jpe?g|png)$|mailto:|\?")
-_NOT_ITS_DATE_RE = re.compile(r"(?i)\b(?:deadlines?|early|registration|register|abstracts?|submi\w+|clos\w+|open(?:s|ing|ed)?|until|by|before|from|since|updated|posted|published|"
-                              r"grants?|awards?|fellowships?|bursar\w*|nominations?|applications?|apply|elections?|terms|membership|expires?|valid|notif\w+|copyright|dinner|copy)\b")
-
-
-def calendar_pages(html: str, base: str, seen: Iterable[str], most: int = 3) -> List[str]:
-    """Other pages of the same site that a menu calls events, meetings, webinars, courses ...: a society may list there what its
-    home page or the reader's own list leaves out."""
-    done = {u.split("#")[0].rstrip("/").lower() for u in seen}
-    host = "/".join(base.split("/")[:3]).replace("://www.", "://")
-    out: List[str] = []
-    for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", html or ""):
-        text, url = plain(m[2]), urljoin(base, plain(m[1]).strip()).split("#")[0]
-        last = re.sub(r"[-_]+", " ", url.rstrip("/").rsplit("/", 1)[-1])
-        if not url.replace("://www.", "://").startswith(host + "/") or url.rstrip("/").lower() in done or _NOT_CALENDAR_RE.search(url + " " + text):
-            continue
-        if len(text) <= 40 and _CALENDAR_RE.search(text) and (_CALENDAR_RE.search(last) or len(text.split()) <= 3):
-            done.add(url.rstrip("/").lower())
-            out.append(url)
-    return out[:most]
-
-
-def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None,
-                left_out: Iterable[Tuple[str, str]] = ()) -> List[str]:
-    """Lines of a page that carry a coming day on which none of the events read takes place, with the line above them, and
-    lines that name a meeting of a later year that was not read. (More than four years off is further than the save step takes.)"""
-    lines = body(html)
-    spans = [(e["start_date"], e.get("end_date") or e["start_date"]) for e in events] + list(left_out)
-    names = [_title_words(f"{e.get('title')} {e['start_date'][:4]}") for e in events]
-    here = url.split("#")[0].rstrip("/").lower()                              # an event's own site: its slogans name it, single days before it are its milestones
-    own = next((e["start_date"] for e in events if str(e.get("page_url") or "").split("#")[0].rstrip("/").lower() == here), "")
-    out: Dict[str, str] = {}
-    for i, ln in enumerate(lines):
-        if len(ln) > 200 or not re.search(r"\b20[2-4]\d\b", ln) or not re.search(r"[A-Za-z]{3}", ln):
-            continue
-        above = lines[i - 1] if i and len(lines[i - 1]) < 160 else ""
-        below = lines[i + 1] if i + 1 < len(lines) and len(lines[i + 1]) < 160 else ""
-        if known and any(known.search(x) for x in (above, ln, below)):
-            continue
-        days = find_dates(ln, date(2000, 1, 1))
-        if days:
-            d = days[0]
-            end = d.get("end") or d["start"]
-            if end <= today.isoformat() or int(d["start"][:4]) > today.year + 4 or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
-                continue
-            if own and end == d["start"] < own:
-                continue
-            out.setdefault(end + d["start"], f"{' | '.join(x for x in (above, ln, below) if x)} ({url})")
-        elif len(ln) < 100 and today.year + 4 >= max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
-                and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln) and (not own or own[:4] not in ln):
-            mine = _title_words(ln)
-            if not any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in names):
-                out.setdefault(ln.lower(), f"{ln} ({url})")
-    return list(out.values())
-
-
-def not_yet_held(missed_events: Iterable[str], past_titles: Iterable[str]) -> List[str]:
-    """`off_the_list` results without the ones this source listed earlier and has since archived: their links stay on the site."""
-    past = [w for w in map(_title_words, past_titles) if w]
-    return [m for m in missed_events if not any(len(_title_words(m.rsplit(" (", 1)[0]) & w) >= max(2, 0.8 * len(w)) for w in past)]

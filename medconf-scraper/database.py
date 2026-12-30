@@ -2961,10 +2961,7 @@ def save_self_checks(ctx, source_id: Any, checks: Dict[str, list], events_missed
     """extractors/self_check.py: {event URL: [(field, what its page says)]} -> one flag per event and field, cleared once the
     read agrees. An abstract line is flagged only when the nightly abstract reader has had its week and stored nothing.
     `events_missed` (events on the site the reader did not list) sit on the source's first event. Returns the open flags."""
-    from extractors.self_check import FIELDS, not_yet_held
-    if events_missed:
-        gone = (supabase.table("conferences").select("conference_name,start_date").eq("source_id", source_id).eq("archived", True).execute()).data or []
-        events_missed = not_yet_held(events_missed, [f"{r.get('conference_name')} {str(r.get('start_date') or '')[:4]}" for r in gone])
+    from extractors.self_check import FIELDS
     rows = (supabase.table("conferences").select("id,source_url,created_at,abstract_deadline,abstract_open,abstract_deadline_note")
             .eq("source_id", source_id).eq("archived", False).order("id").execute()).data or []
     n = 0

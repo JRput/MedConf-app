@@ -257,22 +257,6 @@ def on_detail(conference_id, *, cleaned: Dict[str, Any], existing: Optional[Dict
         logger.warning(f"description_scrape: id={conference_id} skipped: {type(e).__name__}: {e}")
 
 
-def _own_words(page, row, cleaned, previous, source):
-    """The words a source's own reader took for THIS event (extractors with DESCRIBES_ITS_EVENTS: they know where on a page shared by
-    several events each one is described), for when the page as a whole is refused or has no running text. A page of
-    a forbidden host stays refused."""
-    if getattr(page, "outcome", None) not in ("refused", "no_usable_text") or getattr(page, "detail", None) == "forbidden_host":
-        return page
-    from description_pages import MIN_HOOK_CHARS, PageResult, clean_plain_text, extractor_class
-    sid = row.get("source_id") if row.get("source_id") is not None else (source or {}).get("id")
-    if not getattr(extractor_class(sid), "DESCRIBES_ITS_EVENTS", False):
-        return page
-    said = clean_plain_text((cleaned or {}).get("description") or getattr(previous, "source_text", None) or "")
-    if len(said) < MIN_HOOK_CHARS:
-        return page
-    return PageResult("ok", said, page.url, "scrape:own_words", None)
-
-
 def _on_detail(conference_id, cleaned, existing, html, url, source, prices, stats, client, llm) -> None:
     if not page_store_on():
         return
@@ -301,7 +285,6 @@ def _on_detail(conference_id, cleaned, existing, html, url, source, prices, stat
         logger.warning(f"description_scrape: id={cid} stored row not loaded ({type(e).__name__}); page not saved this run")
         stats.page_failed += 1
         return
-    page = _own_words(page, row, cleaned, previous, source)
     saved = save_page(client, cid, page, previous=previous)
     page_ok = getattr(page, "outcome", None) == "ok" and bool((getattr(page, "text", "") or "").strip())
     if saved is not None and page_ok:

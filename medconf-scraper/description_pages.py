@@ -717,8 +717,7 @@ def extractor_class(source_id) -> Optional[type]:
 
 
 def is_forbidden_host(url: str, ext: Optional[type]) -> bool:
-    from extractors.base import HUMAN_CHECK_HOSTS
-    forbidden = (*(h.lower() for h in (getattr(ext, "FORBIDDEN_HOSTS", ()) or ())), *HUMAN_CHECK_HOSTS)
+    forbidden = tuple(h.lower() for h in (getattr(ext, "FORBIDDEN_HOSTS", ()) or ()))
     h = (urlparse(url or "").hostname or "").lower()
     return bool(forbidden) and any(h == f or h.endswith("." + f) for f in forbidden)
 
