@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
-from .society_reader import SocietyReader, day_in, fee_grid, span, tables, whole
+from .society_reader import SocietyReader, day_in, fee_grid, span, tables, whole, see_also
 from .world_societies import DrawnReader, mark, money_of, place
 
 
@@ -54,7 +54,12 @@ class ASSHExtractor(DrawnReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        return "" if other_year(event, html, r"ASSH Annual Meeting|Annual Meeting|Abstract") else html
+        """A table of closing days by kind of proposal: only the row for papers and posters is the call for abstracts."""
+        if other_year(event, html, r"ASSH Annual Meeting|Annual Meeting|Abstract"):
+            return ""
+        lines = page_lines(html)
+        row = next((b for a, b in zip(lines, lines[1:]) if a == "Information on Scientific Paper and Scientific ePoster Abstracts" and re.search(r"20\d\d$", b)), "")
+        return f"<h1>{event.get('conference_name')}</h1><p>Abstract submission deadline: {row}</p>" if row else html
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER
@@ -501,7 +506,9 @@ class EKSExtractor(DrawnReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        return "" if other_year(event, re.sub(r"WAC (20\d\d)", r"\1 WAC", html), "WAC") else html
+        if other_year(event, re.sub(r"WAC (20\d\d)", r"\1 WAC", html), "WAC"):
+            return ""
+        return html if "Closes:" in html else see_also(html, "https://www.worldarthroplastycongress.com/meeting-information")
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"] = self.ORGANISER

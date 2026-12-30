@@ -353,5 +353,20 @@ def tables(html: str) -> List[str]:
     return out
 
 
+def see_also(html: str, url: str) -> str:
+    """The page, with a link to where this society keeps its abstract dates: for `abstract_page`, when no link of the page says so."""
+    return f'<p><a href="{url}">Abstract submission deadline</a></p>{html}'
+
+
+def day_first(html: str, event: Dict[str, Any], heading: str) -> str:
+    """Key dates written with the day above its meaning ("1 Apr 2027" / "Abstract - Call for Abstracts - CLOSE"), turned round so
+    that a day is not taken for the line before it. No such list on the page: the page as it is."""
+    lines = page_lines(html)
+    at = next((n for n, ln in enumerate(lines) if re.search(heading, ln)), None)
+    day = re.compile(r"(?:\d{1,2} [A-Z][a-z]+|[A-Z][a-z]+ \d{1,2}), ?20\d\d|\d{1,2} [A-Z][a-z]+ 20\d\d")
+    pairs = [(a, b) for a, b in zip(lines[at:], lines[at + 1:]) if day.fullmatch(a) and not day.fullmatch(b)] if at is not None else []
+    return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{what}: {when}</p>" for when, what in pairs) if pairs else html
+
+
 def whole(tiers: List[Dict[str, Any]], url: str = "") -> FeeRead:
     return event_site._whole(tiers)._replace(url=url)

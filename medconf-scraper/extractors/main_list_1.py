@@ -467,7 +467,9 @@ class SCTSExtractor(SocietyReader):
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """The meetings page gives the abstract dates of the next meeting only."""
         shown = re.search(r"access to the SCTS Annual Meeting (20\d\d)", plain(html))
-        return "" if shown and shown[1] != str(event.get("start_date"))[:4] else html
+        if shown and shown[1] != str(event.get("start_date"))[:4]:
+            return ""
+        return re.sub(r"(Abstract submissions: )[^.<]*\. (?=Deadline: )", r"\1", html)
 
 
 class EPAExtractor(SocietyReader):
@@ -480,6 +482,11 @@ class EPAExtractor(SocietyReader):
     KNOWN = re.compile(r"(?i)euros? (?:off|discount)|over \u20ac150 off|urban ticket|ten-journey|\bfare\b|taxi")
     OTHER_FEES = re.compile(r"Courses \(on-site only\)")
     KNOWN_EVENTS = re.compile(r"\bEPA 20\d\d\b")                      # links to the congress, which is read from the list of coming congresses
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """"Abstracts must be received by the extended deadline on 7 October 2026": said as a deadline."""
+        return re.sub(r"Abstracts must be received by the (?:<strong>)?(extended )?deadline (?:on|of) ", lambda m: f"Abstract submission deadline {m[1] or ''}: ", html)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []

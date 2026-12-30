@@ -1,7 +1,7 @@
 """Masterlist v2, main list, UK and Ireland: ACAMH, BAPS, BGCS, BOMSS, BSACI, BSCI, CGDent, CPsychI, ILAE British Branch, IAD, IDA,
 the Oxford Ophthalmological Congress and UKISCRS."""
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import location
@@ -9,7 +9,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events, links
 from .main_list_3 import _POSTCODE, about, days, spot
-from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole
+from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole, see_also
 from .world_societies import mark, money_of, place
 from .world_societies_2 import after
 
@@ -117,6 +117,23 @@ class BAPSExtractor(SocietyReader):
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)\bSRS annual|RCSEd|international symposium of pa?ediatric surgery")
     FORBIDDEN_HOSTS = ("surgicalresearch.org.uk",)               # asks visitors for a human check
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The home page gives the closing day of the coming congress, without its year; the congress page does not."""
+        home, first = "https://www.baps.org.uk/", date.fromisoformat(str(event.get("start_date")))
+        if "Congress" not in str(event.get("conference_name")):
+            return html
+        if url.rstrip("/") != home.rstrip("/"):
+            return see_also(html, home)
+        lines = page_lines(html)
+        dates = re.compile(rf"{first.day}(?:st|nd|rd|th)\b.* {first:%B} {first.year}$")
+        at = next((n for n, ln in enumerate(lines) if dates.match(ln) and lines[n + 1:n + 2] and lines[n + 1].startswith("Abstract submission")), None)
+        row = re.match(r"Abstract submission is OPEN and closes at .*?((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day), (\d+)(?:st|nd|rd|th) ([A-Z][a-z]+)\.?$", lines[at + 1]) if at is not None else None
+        if not row:
+            return ""
+        year = next((y for y in (first.year, first.year - 1) if f"{datetime.strptime(f'{row[2]} {row[3]} {y}', '%d %B %Y'):%A}" == row[1]), None)
+        return f"<h1>{event.get('conference_name')}</h1><p>Abstract submission deadline: {row[2]} {row[3]} {year}</p>" if year else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: Dict[str, Dict[str, Any]] = {}

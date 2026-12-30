@@ -10,7 +10,7 @@ from .event_site import FeeRead, give_evidence, page_lines, plain, tier
 from .europe_congresses import CongressReader, amount, line_table
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, whole
+from .society_reader import SocietyReader, day_in, whole, see_also
 from .world_societies import DrawnReader, mark, place
 from .world_societies_2 import after
 
@@ -247,6 +247,15 @@ class NASSExtractor(CongressReader):
     TITLE = "NASS Annual Meeting {year}"
     KNOWN_EVENTS = re.compile(r"(?i)anytime|coding update|course|exhibit")
     COURSES = "https://www.spine.org/Education/Courses-Conferences"
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The course list names every NASS meeting; Spine Across the Sea keeps its deadline on a page of its own."""
+        if "Across the Sea" not in str(event.get("conference_name")):
+            return html
+        if url.rstrip("/").endswith("/sats"):
+            return html
+        return see_also(f"<h1>{event.get('conference_name')}</h1>", "https://www.spine.org/sats") if "Courses-Conferences" in url else ""
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         """The society's other meetings, from its page of courses and conferences: name, days, town."""

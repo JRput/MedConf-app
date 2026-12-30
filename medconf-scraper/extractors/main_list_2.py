@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events
-from .society_reader import SocietyReader, day_in, in_reach, span, tables, whole
+from .society_reader import day_first, SocietyReader, day_in, in_reach, span, tables, whole
 from .world_societies import mark, money_of, place
 from .world_societies_2 import after
 
@@ -230,6 +230,10 @@ class ACPExtractor(EditionsReader):
     FEES = LISTING_URL + "registration/internal-medicine-meeting-rates"
     OTHER_FEES = re.compile(r"Single Course Rates")
     KNOWN = re.compile(r"through Jan 31|^\$(?:305|1,099|3,010)$")
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        return day_first(html, event, rf"Meeting {str(event.get('start_date'))[:4]} Key Dates")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         for ln in page_lines(html):

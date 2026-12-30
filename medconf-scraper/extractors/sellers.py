@@ -165,6 +165,22 @@ def _kalsi(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
     return None
 
 
+def _papworth(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """The tickets on sale now: a name, then its price ("\u00a3 160.00"). The day stands without its year, which the page gives elsewhere."""
+    lines = page_lines(open_(url))
+    if f"{start:%d. %B} @ " not in " ".join(lines) + " " or f"{start.year}" not in " ".join(lines) or "Tickets" not in lines:
+        return None
+    out = []
+    for name, fee in zip(lines[lines.index("Tickets") + 1:], lines[lines.index("Tickets") + 2:]):
+        if name == "Event Cost":
+            break
+        amount = _price(fee, "GBP") if re.fullmatch(r"\u00a3 ?[\d,.]+", fee) else None
+        if amount:
+            kind, _, who = name.partition(" \u2013 ")
+            out.append(tier([who or kind, kind.capitalize() if who else ""], amount, "GBP"))
+    return Sold(out, url) if out else None
+
+
 def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
     """"Registration Rates" are the early ones (its notice calls them so, without a last day); the later ones stand below as "Standard"."""
     url = "https://www.ukpgs.org.uk/register"
@@ -186,6 +202,7 @@ SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...
     (r"https://(?:www\.)?easummit\.org\.uk", _aortic_summit),
     (r"https://www\.ukpgs\.org\.uk", _paediatric_glaucoma),
     (r"https://www\.amardipkalsi\.co\.uk/", _kalsi),
+    (r"https://online\.royalpapworth\.nhs\.uk/event/", _papworth),
     (r"https://cardiacctacademy\.com", _cardiac_ct),
 )
 

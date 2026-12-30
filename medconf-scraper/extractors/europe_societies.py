@@ -9,7 +9,7 @@ from .europe_congresses import CongressReader, amount, line_table, one_year, rat
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole
+from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole, see_also
 from .world_societies import mark, place
 from .world_societies_2 import after
 
@@ -330,6 +330,11 @@ class EAPDExtractor(CongressReader):
     ABOUT_ON_PAGE = False
     LINE = re.compile(r"The (\d+\w\w) (EAPD (?:Interim Seminar|Congress)[\w ]*?) ?, (\w+) (\d+-\d+),? (20\d\d) ?,? (\w+), (\w+)")
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        site = re.search(rf"https://(?:www\.)?eapd\w*{str(event.get('start_date'))[:4]}\.\w+/", html)
+        return see_also(html, site[0] + "abstract-submission-2/") if site and "eapd.eu" in url else html
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: Dict[str, Dict[str, Any]] = {}
         for text, url in links(html, self.LISTING_URL):
@@ -543,6 +548,8 @@ class ESHExtractor(CongressReader):
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """The page also gives the closing day for sponsored sessions and for the meetings after this one."""
+        if "eshannualmeetings.eu" in url:                                        # its own list of dates mixes both calls in one line
+            return see_also(f"<h1>{event.get('conference_name')}</h1>", "https://www.eshonline.org/meetingsevents/annual-meeting/")
         lines = page_lines(html)
         at = after(lines, "KEY DATES")
         if not at or str(event.get("start_date"))[:4] not in lines[at - 2]:
