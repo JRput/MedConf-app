@@ -1,0 +1,56 @@
+{
+ "242": {
+  "society": "BSCI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 64.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "London CT Academy 2027",
+    "start_date": "2027-06-07",
+    "end_date": "2027-06-12",
+    "venue_name": "Canary Wharf Hilton",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "cpd_points": 50,
+    "source_url": "https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-ct/#london-ct-academy-2027",
+    "booking_url": "https://bsci.org.uk/meetings-and-courses/courses-on-cardiac-ct/#london-ct-academy-2027",
+    "organiser_url": "https://cardiacctacademy.com",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      2900.0,
+      "Radiologist / Cardiologist",
+      null
+     ],
+     [
+      "GBP",
+      2650.0,
+      "Trainee / Resident or Technician",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "Venue: Canary Wharf Hilton, London, United Kingdom"
+   }
+  ]
+ }
+}
