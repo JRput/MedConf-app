@@ -69,6 +69,9 @@ class ESTSExtractor(KenesCongress):
     TITLE, FEES, VENUE = "ESTS Annual Meeting {year}", LISTING_URL + "register/", LISTING_URL + "general-information/"
     CATEGORY = ("Registration Category", "ONSITE RATE", "* Country Income")
 
+    def words(self, lines: List[str]) -> str:
+        return next((ln for ln in lines if " we invite you to the " in ln), "")
+
     def hall(self, lines: List[str]) -> Tuple[str, str]:
         i = after(lines, "Venue")
         while i and not re.search(r"(?i)cent(?:er|re)|hall|hotel", lines[i]) and not re.search(r"\d", lines[i]):
@@ -336,6 +339,10 @@ class CIRSEExtractor(SocietyReader):
             hall = (self.SITES[shell["site"]][0] + self.SITES[shell["site"]][2]) if shell["site"] in self.SITES else self.ICCIR + "venue-and-transportation/"
             out["organiser_url"] = fees
             self.hall(page_lines(self.get(hall)), out, start)
+            # their front pages open with "Read the welcome address" and "Submit your abstract", not with what the meeting is
+            if "Paediatric Radiology" in shell["title"]:
+                out["specialty"] = "Radiology"
+            out["description"] = next((ln for ln in page_lines(html) if ln.startswith("For the first time")), "") or f"{shell['title']}, in {town}: a meeting of the {self.ORGANISER}."
             page = page_lines(self.get(fees))
             return whole(self.fees(page, start), fees)
         lines = page_lines(html)
@@ -545,6 +552,7 @@ class EUPHAExtractor(SocietyReader):
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
         if shell["online"]:
             out["event_format"], out["event_type"] = "online", "workshop"
+            out["description"] = next((ln for ln in page_lines(html) if re.match(r"This (?:[\w-]+ )?webinar will", ln)), "") or f"{shell['title']}: a webinar of the {self.ORGANISER}."
             return None
         place(out, shell["venue"], shell["city"], shell["country"])
         out["_location_authoritative"] = True
@@ -689,7 +697,8 @@ class ACTACCExtractor(SocietyReader):
             at = shell["at"].split(", ")
             place(out, at[0], next((town for has, town in self.TOWNS if re.search(rf"(?i){has}", shell["at"])), ""), "United Kingdom")
             out["venue_address"], out["_location_authoritative"] = ", ".join(at[1:]), True
-        out["description"] = next((ln for ln in lines if len(ln) > 90 and "discount" not in ln.lower() and "event you would like" not in ln and ln != shell["at"]), "")
+        out["description"] = next((ln for ln in lines if len(ln) > 90 and "discount" not in ln.lower() and "event you would like" not in ln and ln != shell["at"]
+                                   and not re.search(r"\b[A-Z]{1,2}\d{1,2}[A-Z]? \d[A-Z]{2}\b", ln)), "")
         if shell["main"]:
             fees = self.ASM + "registration"
             page = page_lines(self.get(fees))
