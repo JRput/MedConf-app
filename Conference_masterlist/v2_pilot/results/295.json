@@ -1,0 +1,232 @@
+{
+ "295": {
+  "society": "RCPI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 53.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Masterclass: Values, Value & Valued",
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-12",
+    "start_time": "18:00",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "General Medicine",
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/106ef734-def9-485d-b2ae-0d8f8d9839db/summary",
+    "booking_url": "https://web-eur.cvent.com/event/106ef734-def9-485d-b2ae-0d8f8d9839db/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/106ef734-def9-485d-b2ae-0d8f8d9839db/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/106ef734-def9-485d-b2ae-0d8f8d9839db/summary",
+      "https://iam.rcpi.ie/200f1668-2e88-437b-862f-f5c2e298d2fd/b2c_1a_rcpioidc_signupsignin/oauth2/v2.0/authorize?client_id=05b24031-2c40-48e5-8f73-17890777116d&scope=openid&nonce=z6RtRQxmwC&response_type=id_token&response_mode=form_post&redirect_uri=https://www.rcpi.ie/DesktopModules/MVC/oauthclientsso/Callback.aspx&state=LaVOJRQce5SFQE6DanB//w_YXp1cmUgYjJj"
+     ],
+     "seconds": 13.3
+    }
+   },
+   {
+    "conference_name": "Faculty of Paediatrics Webinar: Paediatric Neurology",
+    "start_date": "2027-01-19",
+    "end_date": "2027-01-19",
+    "start_time": "17:00",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Paediatrics",
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/8a0414ca-a2f3-4442-baa2-df8ef24efde8/summary",
+    "booking_url": "https://web-eur.cvent.com/event/8a0414ca-a2f3-4442-baa2-df8ef24efde8/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/8a0414ca-a2f3-4442-baa2-df8ef24efde8/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/8a0414ca-a2f3-4442-baa2-df8ef24efde8/summary"
+     ],
+     "seconds": 6.1
+    }
+   },
+   {
+    "conference_name": "Institute of Obstetricians and Gynaecologists - Changing Maternal demographics in Ireland and its implications for delivery of maternity care - Webinar",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-03",
+    "start_time": "17:00",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Obstetrics & Gynaecology",
+    "cpd_points": 2,
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/265868ba-2f4c-470c-9fcc-ddd45912c392/summary",
+    "booking_url": "https://web-eur.cvent.com/event/265868ba-2f4c-470c-9fcc-ddd45912c392/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/265868ba-2f4c-470c-9fcc-ddd45912c392/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/265868ba-2f4c-470c-9fcc-ddd45912c392/summary",
+      "https://iam.rcpi.ie/200f1668-2e88-437b-862f-f5c2e298d2fd/b2c_1a_rcpioidc_signupsignin/oauth2/v2.0/authorize?client_id=05b24031-2c40-48e5-8f73-17890777116d&scope=openid&nonce=z6RtRQxmwC&response_type=id_token&response_mode=form_post&redirect_uri=https://www.rcpi.ie/DesktopModules/MVC/oauthclientsso/Callback.aspx&state=LaVOJRQce5SFQE6DanB//w_YXp1cmUgYjJj"
+     ],
+     "seconds": 6.3
+    }
+   },
+   {
+    "conference_name": "Faculty of Pathology Annual Symposium 2027",
+    "start_date": "2027-02-11",
+    "end_date": "2027-02-12",
+    "start_time": "09:00",
+    "venue_name": "No. 6 Kildare Street",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "cpd_points": 12,
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/01f67ee1-85d1-4115-8231-2a1e490ed7b3/summary",
+    "booking_url": "https://web-eur.cvent.com/event/01f67ee1-85d1-4115-8231-2a1e490ed7b3/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/01f67ee1-85d1-4115-8231-2a1e490ed7b3/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/01f67ee1-85d1-4115-8231-2a1e490ed7b3/summary"
+     ],
+     "seconds": 5.6
+    }
+   },
+   {
+    "conference_name": "General Internal Medicine Update 2027",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-26",
+    "start_time": "09:00",
+    "venue_name": "No. 6 Kildare Street",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "General Medicine",
+    "cpd_points": 12,
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/a1f25ede-17d9-469d-a006-6e1cdcb131b1/summary",
+    "booking_url": "https://web-eur.cvent.com/event/a1f25ede-17d9-469d-a006-6e1cdcb131b1/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/a1f25ede-17d9-469d-a006-6e1cdcb131b1/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/a1f25ede-17d9-469d-a006-6e1cdcb131b1/summary"
+     ],
+     "seconds": 6.8
+    }
+   },
+   {
+    "conference_name": "Institute of Obstetricians and Gynaecologists Spring Conference 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-05",
+    "start_time": "09:00",
+    "venue_name": "No. 6 Kildare Street",
+    "city": "Dublin",
+    "country": "Ireland",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "cpd_points": 6,
+    "organiser_name": "Royal College of Physicians of Ireland",
+    "source_url": "https://web-eur.cvent.com/event/5b5c5e3e-95fd-4626-9db7-25c5faef6996/summary",
+    "booking_url": "https://web-eur.cvent.com/event/5b5c5e3e-95fd-4626-9db7-25c5faef6996/summary",
+    "organiser_url": "https://web-eur.cvent.com/event/5b5c5e3e-95fd-4626-9db7-25c5faef6996/summary",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web-eur.cvent.com/event/5b5c5e3e-95fd-4626-9db7-25c5faef6996/summary"
+     ],
+     "seconds": 7.3
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
