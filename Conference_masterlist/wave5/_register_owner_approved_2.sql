@@ -19,6 +19,6 @@ INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_
   (295, 'RCPI CPD Events', 'RCPI', 'https://www.rcpi.ie/Calendar/calendar?Type=CPDEvents', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'CPD events calendar; booking pages on Cvent.'),
   (297, 'Irish Thoracic Society Events', 'ITS', 'https://irishthoracicsociety.com/events-list/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Event cards, own and external.'),
   (298, 'British Pain Society Events Calendar', 'British Pain Society', 'https://www.britishpainsociety.org/mediacentre/events/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Events of others in the UK and Ireland.'),
-  (299, 'BASS Webinars', 'BASS', 'https://spinesurgeons.ac.uk/Events', 'webinar', 'single_page', NULL, 1, FALSE, TRUE, 'Upcoming events; BritSpine comes from its own site.'),
+  (299, 'BASS Webinars', 'BASS', 'https://spinesurgeons.ac.uk/Events', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Upcoming events; BritSpine comes from its own site.'),
   (300, 'ACTACC Annual Meeting and Courses', 'ACTACC', 'https://actacc.org/education/meetings-calendar', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Meetings calendar and the annual meeting''s pages.')
 ON CONFLICT (id) DO NOTHING;
