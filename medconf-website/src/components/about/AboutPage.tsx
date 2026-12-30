@@ -1,7 +1,7 @@
 // src/components/about/AboutPage.tsx
 //
 // "About": who built it, the story, what it does, what it isn't, how to get in touch. Type, buttons and column come
-// from the homepage's stylesheet. The one picture sets loose notes above the same kind of events as an ordered list.
+// from the homepage's stylesheet. The one picture is the noticeboard.
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -10,7 +10,8 @@ import { signUpHref } from '@/lib/auth/urls'
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
 import s from '@/components/home/home.module.css'
 import a from './about.module.css'
-import { EVENTS, FACTS, NOTES, STORY, TOOLS } from './copy'
+import { FACTS, STORY, TOOLS } from './copy'
+import { Noticeboard } from './Noticeboard'
 
 export function AboutPage() {
   return (
@@ -34,7 +35,7 @@ export function AboutPage() {
               </Link>
             </div>
           </div>
-          <Sorted />
+          <Noticeboard />
         </div>
       </section>
 
@@ -57,7 +58,6 @@ export function AboutPage() {
             <p className={`${s.poster} ${a.so}`}>
               So I built the place <span className={a.acc}>I&rsquo;d been looking for</span>
             </p>
-            <p className={a.sign}>NHS specialty registrar and founder of {SITE_NAME}</p>
           </div>
         </div>
       </section>
@@ -70,8 +70,18 @@ export function AboutPage() {
           <dl className={a.toolList}>
             {TOOLS.map((t) => (
               <div key={t.term} className={a.tool}>
-                <dt>{t.term}</dt>
-                <dd>{t.detail}</dd>
+                <dt>
+                  {t.term}
+                  {t.soon && <span className={a.soon}>Coming soon</span>}
+                </dt>
+                <dd>
+                  {t.detail}
+                  {t.soon && (
+                    <Link className={a.more} href={t.soon.href}>
+                      {t.soon.label}
+                    </Link>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
@@ -113,45 +123,5 @@ export function AboutPage() {
         </div>
       </section>
     </>
-  )
-}
-
-function Sorted() {
-  return (
-    <figure className={a.sorted}>
-      <figcaption className={a.srOnly}>
-        Illustration with invented events: loose notes about conferences, then the same kind of events as one list in date order.
-      </figcaption>
-      <div aria-hidden="true">
-        <p className={s.exLabel}>How you hear about events</p>
-        <ul className={a.notes}>
-          {NOTES.map((n) => (
-            <li key={n.text}>
-              <small>{n.from}</small>
-              {n.text}
-            </li>
-          ))}
-        </ul>
-        <div className={a.listHead}>
-          <span className={s.exLabel}>On {SITE_NAME}</span>
-          <span className={s.exLabel}>Illustration</span>
-        </div>
-        <ul className={a.list}>
-          {EVENTS.map((e) => (
-            <li key={e.name}>
-              <span className={a.date}>
-                {e.day}
-                <small>{e.month}</small>
-              </span>
-              <span className={a.ev}>
-                <b>{e.name}</b>
-                <span>{e.place}</span>
-              </span>
-              <span className={a.tag}>{e.tag}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </figure>
   )
 }

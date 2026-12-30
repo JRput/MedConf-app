@@ -12,21 +12,35 @@ export const STORY = [
   {
     when: 'Starting work as a doctor',
     text: [
-      'After that it was Google. The results came in no useful order, and every society had its own website. Comparing dates, fees and abstract deadlines meant opening them one by one.',
+      'Now I had study leave to plan and a portfolio to build. I was looking for conferences where I could submit an abstract or present a poster, because those count towards portfolio points.',
+      'So I turned to Google. The results came in no useful order, and every society had its own website. Finding out who was taking abstracts, and by when, meant opening them one by one. It was easy to miss a deadline.',
     ],
   },
   {
     when: 'Specialty registrar',
     text: [
-      'By now I had study leave to plan and a portfolio to keep up to date. The events were out there, but there was still no simple way to see them together, keep track of the ones I liked and record the ones I’d been to.',
+      'Conferences became about people too. I wanted to get to the ones in my specialty, meet colleagues and keep up with everything going on, while still keeping track of my CPD points.',
+      'There was no simple way to see it all together, and no easy way to connect with colleagues who shared my interests.',
     ],
   },
 ]
 
-export const TOOLS = [
+export interface Tool {
+  term: string
+  detail: string
+  /** Not open yet: shows "Coming soon" and a link to the page about it. */
+  soon?: { href: string; label: string }
+}
+
+export const TOOLS: readonly Tool[] = [
   { term: 'Find', detail: 'Search conferences, courses and workshops by specialty, date, place and price, in the UK and abroad.' },
   { term: 'Plan', detail: 'Save the ones you like. You’ll get reminders before key dates, and you can add them to your own calendar.' },
   { term: 'Record', detail: 'Log what you attended with your CPD points and reflections, then export it for your portfolio or appraisal.' },
+  {
+    term: 'Connect',
+    detail: 'See which colleagues are going to the same event, find the ones in your specialty and say hello before you get there.',
+    soon: { href: '/mediconnect', label: 'See what’s coming in MediConnect' },
+  },
 ]
 
 export const FACTS = [
@@ -36,16 +50,9 @@ export const FACTS = [
   { term: 'Your record stays yours', detail: 'Your saved events and CPD log are private to you, and we don’t sell your personal information.' },
 ]
 
-/** The picture's loose notes and list: invented, labelled "Illustration". */
-export const NOTES = [
-  { from: 'In the mess', text: '“Isn’t there a good course in March?”' },
-  { from: 'Poster by the lift', text: 'Abstracts closed last week' },
-  { from: 'Google', text: 'Page 4, last year’s dates' },
-  { from: 'Group chat', text: '“Anyone got the link?”' },
-]
-
+/** The list under the noticeboard: invented, labelled "Illustration". It answers what the board leaves open. */
 export const EVENTS = [
-  { day: '18', month: 'Mar', name: 'Oncology Congress', place: 'London, in person', tag: 'Abstracts close in 3 days' },
-  { day: '09', month: 'Apr', name: 'Lung Cancer Study Day', place: 'Salford, hybrid', tag: 'Early bird ends 6 Feb' },
-  { day: '14', month: 'May', name: 'Radiotherapy Masterclass', place: 'Online', tag: 'Saved' },
+  { day: '18', month: 'Mar', name: 'Acute Medicine Course', place: 'London, in person', tag: 'Saved' },
+  { day: '09', month: 'Apr', name: 'Lung Congress', place: 'Manchester, hybrid', tag: 'Abstracts close in 3 days' },
+  { day: '14', month: 'May', name: 'Radiotherapy Masterclass', place: 'Online', tag: 'Early bird ends 6 Feb' },
 ]

@@ -27,7 +27,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       { q: `What is ${SITE_NAME}?`, a: <p>A directory of medical conferences, courses, workshops and CPD events in the UK and abroad. You can search them in one place, save the ones you like, get reminders and keep a log of what you attended.</p> },
       { q: 'Who is it for?', a: <p>It&rsquo;s built by an NHS doctor for doctors and medical students. Nurses, allied health professionals and anyone else with a professional interest in medical education are welcome too. You need to be 18 or over.</p> },
       { q: 'Does it cost anything?', a: <p>No, {SITE_NAME} is free to use. The events themselves may charge a fee, which you pay to the organiser.</p> },
-      { q: 'Do I need an account?', a: <p>You can look around without one. You need a free account to search the full directory, save events, get reminders and use the CPD log. <Link href="/auth/signup">Create an account</Link>.</p> },
+      { q: 'Do I need an account?', a: <p>You&rsquo;ll need one to explore the full directory and use all the features, but it&rsquo;s free. <Link href="/auth/signup">Create an account</Link>.</p> },
       { q: 'What is MediConnect?', a: <p>A new part of {SITE_NAME} that will let you see which colleagues are going to the same event and say hello before you get there. It isn&rsquo;t open yet. <Link href="/mediconnect">See what&rsquo;s coming</Link>.</p> },
     ],
   },
@@ -36,10 +36,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: 'Listings',
     items: [
       { q: 'Where do the events come from?', a: <p>From the public websites of royal colleges, faculties, specialist societies and international congresses. Members can also send in events we&rsquo;ve missed.</p> },
-      { q: 'How often are listings checked?', a: <p>We look for new events every day. We re-read each event&rsquo;s own page about once a week, and more often when the event or its deadline is close. Some websites can&rsquo;t be checked as often.</p> },
-      { q: 'What if a date or price is wrong?', a: <p>Organisers can change details at any time, and we sometimes get things wrong, so please check the organiser&rsquo;s page before you pay, submit an abstract or book travel. If you spot a mistake, let us know at {mail} and we&rsquo;ll look into it.</p> },
+      { q: 'How often are listings checked?', a: <p>We check for events every day and recheck listings regularly, so they stay as up to date as possible.</p> },
+      { q: 'What if a detail is missing or wrong?', a: <><p>Open the event&rsquo;s page, choose &ldquo;Add missing info&rdquo; and fill in what you know. If something is wrong, tell us in the Note section. A moderator checks everything before it appears. You can also email {mail}.</p><p>Organisers can change details at any time, so please check their page before you pay, submit an abstract or book travel.</p></> },
       { q: 'What does “Community” mean on a listing?', a: <p>A member sent in that event or detail. We review everything before it appears, but the organiser may not have confirmed it.</p> },
-      { q: 'An event is missing. Can I add it?', a: <p>Yes, please do. <Link href="/submit">Submit the event</Link> and we&rsquo;ll review it. If an event is listed but has gaps, use &ldquo;Add missing info&rdquo; on its page. Your name isn&rsquo;t shown.</p> },
+      { q: 'An event is missing. Can I add it?', a: <p>Yes, please do. <Link href="/submit">Submit the event</Link> and we&rsquo;ll review it. Your name isn&rsquo;t shown.</p> },
     ],
   },
   {

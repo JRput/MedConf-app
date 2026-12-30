@@ -1,7 +1,7 @@
 /* src/components/about/about.module.css
  *
  * "About". Type, buttons and column come from the homepage's stylesheet; this file holds the layout and the page's one
- * picture (loose notes, then an ordered list). Tokens only. The picture is still; nothing here loops.
+ * picture (the noticeboard and its list). Tokens only. The strings draw once; nothing here loops.
  */
 .acc {
   color: var(--brand-text);
@@ -32,57 +32,177 @@
   }
 }
 
-/* ---------------------------------------------------------------- the picture */
-.sorted {
+/* ---------------------------------------------------------------- the noticeboard */
+.board {
   width: 100%;
   max-width: 540px;
   margin: 0;
   justify-self: center;
 }
-.notes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 16px;
-  margin: 18px 4px 34px;
-}
-.notes li {
-  padding: 12px 14px 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 3px;
-  background: var(--surface-muted);
-  font-size: 14px;
-  line-height: 1.4;
-  color: var(--fg);
-}
-.notes small {
+.boardArt {
+  position: relative;
+  z-index: 1;
   display: block;
-  margin-bottom: 4px;
+  width: 100%;
+  height: auto;
+}
+.cork {
+  fill: var(--surface-sunken);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.corkEdge {
+  fill: none;
+  stroke: var(--border-strong);
+}
+.string {
+  fill: none;
+  stroke: var(--brand-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .string {
+    animation: string-draw 1000ms var(--ease-in-out) both;
+  }
+}
+@keyframes string-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pins circle {
+  fill: var(--clay);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.boardArt text {
+  font-family: var(--font-sans);
   font-size: 12px;
-  color: var(--fg-muted);
+  fill: var(--fg);
 }
-.notes li:nth-child(1) {
-  transform: rotate(-2.4deg);
+.paper,
+.screen,
+.noteBase {
+  fill: var(--surface);
+  stroke: var(--border-strong);
 }
-.notes li:nth-child(2) {
-  transform: translateY(8px) rotate(1.8deg);
+.poster {
+  fill: var(--brand);
 }
-.notes li:nth-child(3) {
-  transform: rotate(1.4deg);
+.lungs path {
+  fill: var(--fg-onbrand);
 }
-.notes li:nth-child(4) {
-  transform: translateY(6px) rotate(-1.7deg);
+.lungs .airway {
+  fill: none;
+  stroke: var(--fg-onbrand);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.listHead {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+.boardArt .posterTitle {
+  font: 700 27px/1 var(--font-poster);
+  text-transform: uppercase;
+  fill: var(--fg-onbrand);
 }
+.boardArt .posterSmall {
+  font-size: 10.5px;
+  fill: var(--fg-onbrand);
+}
+.lanyard {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.slot {
+  fill: var(--border-strong);
+}
+.head {
+  fill: var(--fg-subtle);
+}
+.boardArt .badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--fg-strong);
+}
+.phone {
+  fill: var(--ink);
+  stroke: var(--border-strong);
+}
+.boardArt .chatName {
+  font-weight: 600;
+  fill: var(--fg-muted);
+}
+.bubble {
+  fill: var(--surface-active);
+}
+.bubbleMine {
+  fill: var(--brand);
+}
+.boardArt .chatMine {
+  fill: var(--fg-onbrand);
+}
+.dots circle {
+  fill: var(--fg-muted);
+}
+.search {
+  fill: var(--surface-muted);
+  stroke: var(--border-strong);
+}
+.lens {
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.boardArt .query {
+  fill: var(--fg-muted);
+}
+.boardArt .result {
+  fill: var(--info-text);
+}
+.boardArt .dead {
+  fill: var(--fg-subtle);
+}
+.note {
+  fill: var(--warn-subtle);
+  stroke: var(--warn-border);
+}
+.boardArt .noteText {
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--fg-strong);
+}
+.scribble {
+  fill: none;
+  stroke: var(--clay-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* the last pin sits on the card's top edge: 8 of the drawing's 400 units */
 .list {
-  margin-top: 12px;
+  margin-top: -2%;
   border: 1px solid var(--border-strong);
   border-radius: 16px;
   background: var(--surface);
   box-shadow: var(--sh-sm);
+}
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 11px;
+  border-bottom: 1px solid var(--border);
+}
+.listName {
+  font: 700 19px/1 var(--font-poster);
+  color: var(--fg-strong);
 }
 .list li {
   display: grid;
@@ -190,11 +310,6 @@
   margin-top: 8px;
   font-size: clamp(34px, 3.8vw, 56px);
 }
-.sign {
-  margin-top: 18px;
-  font-size: 15px;
-  color: var(--fg-muted);
-}
 @media (min-width: 1024px) {
   .storyIn {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -225,6 +340,30 @@
   font: 700 clamp(32px, 3.4vw, 48px) / 0.95 var(--font-poster);
   text-transform: uppercase;
   color: var(--fg-strong);
+}
+.soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  margin-left: 14px;
+  padding: 0 10px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  vertical-align: middle;
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--clay-text);
+}
+.more {
+  display: table;
+  margin-top: 4px;
+  padding-block: 11px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .tool dd {
   max-width: 58ch;
