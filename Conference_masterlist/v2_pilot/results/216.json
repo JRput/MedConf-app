@@ -6,12 +6,62 @@
   "summary": {
    "conferences_found": 6,
    "conferences_inserted": 0,
-   "conferences_updated": 1,
+   "conferences_updated": 2,
    "errors_encountered": 0
   },
-  "seconds": 67.5,
+  "seconds": 83.5,
   "refused": null,
   "events": [
+   {
+    "conference_name": "The Cambridge Aortic Isthmus Symposium (2027)",
+    "start_date": "2027-02-08",
+    "end_date": "2027-02-09",
+    "venue_name": "Trinity Hall",
+    "city": "Cambridge",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiothoracic Surgery",
+    "source_url": "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium",
+    "booking_url": "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium",
+    "organiser_url": "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      160.0,
+      "Consultant · Standard",
+      null
+     ],
+     [
+      "GBP",
+      130.0,
+      "Non-Consultant · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium",
+      "https://www.miceconciergeme.com/scts2027/registration/Site/Register",
+      "https://scts.org/events/485/the_cambridge_aortic_isthmus_symposium/add"
+     ],
+     "seconds": 16.0
+    }
+   },
    {
     "conference_name": "Edinburgh Aortic Summit 2027",
     "start_date": "2027-04-22",
@@ -152,17 +202,11 @@
       "https://easummit.org.uk/",
       "https://easummit.org.uk/abstracts"
      ],
-     "seconds": 10.0
+     "seconds": 11.3
     }
    }
   ],
   "removed_or_refused": [],
-  "self_check": [
-   {
-    "event": null,
-    "field": null,
-    "detail": "the page that sells the tickets gave no price: https://online.royalpapworth.nhs.uk/event/the-cambridge-aortic-isthmus-symposium/"
-   }
-  ]
+  "self_check": []
  }
 }
