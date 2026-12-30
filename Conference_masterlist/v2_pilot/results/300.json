@@ -1,0 +1,545 @@
+{
+ "300": {
+  "society": "ACTACC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 14,
+   "conferences_inserted": 14,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 67.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "One Lung - Thoracic Simulation Course",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-20",
+    "venue_name": "UCLH Education Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/one-lung-thoracic-simulation-course-2027",
+    "booking_url": "https://actacc.org/education/meetings-calendar/one-lung-thoracic-simulation-course-2027",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/one-lung-thoracic-simulation-course-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      300.0,
+      "Consultant",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Resident/Fellow",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "One Lung - Guy's Hospital",
+    "start_date": "2027-01-22",
+    "end_date": "2027-01-22",
+    "venue_name": "Sherman Education Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "cpd_points": 5,
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/one-lung-guys-hospital",
+    "booking_url": "https://actacc.org/education/meetings-calendar/one-lung-guys-hospital",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/one-lung-guys-hospital",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      250.0,
+      "Trainees",
+      null
+     ],
+     [
+      "GBP",
+      300.0,
+      "Consultants",
+      null
+     ],
+     [
+      "GBP",
+      75.0,
+      "ODP / Nurses",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "One Heart Two Day TOE Course",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-29",
+    "venue_name": "Bristol Heart Institute",
+    "city": "Bristol",
+    "region": "South West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/one-heart-two-day-toe-course",
+    "booking_url": "https://actacc.org/education/meetings-calendar/one-heart-two-day-toe-course",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/one-heart-two-day-toe-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      600.0,
+      "Consultants · Standard price",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "The AI Revolution: Are we ready for the Future of Surgery?",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-03",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/the-ai-revolution-are-we-ready-for-the-future-of-surgery",
+    "booking_url": "https://actacc.org/education/meetings-calendar/the-ai-revolution-are-we-ready-for-the-future-of-surgery",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/the-ai-revolution-are-we-ready-for-the-future-of-surgery",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All participants · Free event",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://actacc.org/education/meetings-calendar/the-ai-revolution-are-we-ready-for-the-future-of-surgery"
+     ],
+     "seconds": 4.7
+    }
+   },
+   {
+    "conference_name": "FUSIC Heart and Lung Course",
+    "start_date": "2027-02-22",
+    "end_date": "2027-02-22",
+    "venue_name": "Delta Hotels Peterborough",
+    "city": "Peterborough",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/fusic-heart-and-lung-course",
+    "booking_url": "https://actacc.org/education/meetings-calendar/fusic-heart-and-lung-course",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/fusic-heart-and-lung-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      350.0,
+      "Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "One Lung - Aberdeen",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "venue_name": "Suttie Centre for Teaching & Learning in Healthcare",
+    "city": "Aberdeen",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/one-lung-aberdeen",
+    "booking_url": "https://actacc.org/education/meetings-calendar/one-lung-aberdeen",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/one-lung-aberdeen",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "Consultant",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Anaesthetist in Training & SAS",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Trans-Oesophageal Echocardiography (TOE)",
+    "start_date": "2027-03-08",
+    "end_date": "2027-03-12",
+    "venue_name": "Glenfield Hospital",
+    "city": "Leicester",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "cpd_points": 20,
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-2",
+    "booking_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-2",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-2",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      800.0,
+      "Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CALS Course",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-16",
+    "venue_name": "GAP Simulation Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/cals-course",
+    "booking_url": "https://actacc.org/education/meetings-calendar/cals-course",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/cals-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      400.0,
+      "Doctors",
+      null
+     ],
+     [
+      "GBP",
+      300.0,
+      "Nurses",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Transoesophageal Echocardiography: A Clinical Course",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-19",
+    "venue_name": "Golden Jubilee Conference Hotel",
+    "city": "Clydebank",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/transoesophageal-echocardiography-a-clinical-course",
+    "booking_url": "https://actacc.org/education/meetings-calendar/transoesophageal-echocardiography-a-clinical-course",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/transoesophageal-echocardiography-a-clinical-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      390.0,
+      "Standard · Consultants and others",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Standard · Resident doctors and physiologists",
+      null
+     ],
+     [
+      "GBP",
+      351.0,
+      "ACTACC member · Consultants and others",
+      null
+     ],
+     [
+      "GBP",
+      261.0,
+      "ACTACC member · Resident doctors and physiologists",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BSE Level 1 Echocardiography",
+    "start_date": "2027-04-10",
+    "end_date": "2027-04-10",
+    "venue_name": "Delta Hotels Peterborough",
+    "city": "Peterborough",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/bse-level-1-echocardiography",
+    "booking_url": "https://actacc.org/education/meetings-calendar/bse-level-1-echocardiography",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/bse-level-1-echocardiography",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      450.0,
+      "Course fee · Early",
+      "2027-03-19"
+     ],
+     [
+      "GBP",
+      500.0,
+      "Course fee · Later",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CALS Course",
+    "start_date": "2027-06-08",
+    "end_date": "2027-06-09",
+    "venue_name": "GAP Simulation Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/cals-course-1",
+    "booking_url": "https://actacc.org/education/meetings-calendar/cals-course-1",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/cals-course-1",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      400.0,
+      "Doctors",
+      null
+     ],
+     [
+      "GBP",
+      300.0,
+      "Nurses",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Trans-Oesophageal Echocardiography (TOE)",
+    "start_date": "2027-09-20",
+    "end_date": "2027-09-24",
+    "venue_name": "Glenfield Hospital",
+    "city": "Leicester",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "cpd_points": 20,
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-3",
+    "booking_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-3",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/trans-oesophageal-echocardiography-toe-3",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      800.0,
+      "Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CALS Course",
+    "start_date": "2027-10-26",
+    "end_date": "2027-10-27",
+    "venue_name": "GAP Simulation Centre",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/education/meetings-calendar/cals-course-2",
+    "booking_url": "https://actacc.org/education/meetings-calendar/cals-course-2",
+    "organiser_url": "https://actacc.org/education/meetings-calendar/cals-course-2",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      400.0,
+      "Doctors",
+      null
+     ],
+     [
+      "GBP",
+      300.0,
+      "Nurses",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ACTACC Annual Scientific Meeting 2027",
+    "start_date": "2027-07-01",
+    "end_date": "2027-07-02",
+    "venue_name": "Margaret Fell Lecture Theatre",
+    "city": "Lancaster",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Association for Cardiothoracic Anaesthesia and Critical Care",
+    "source_url": "https://actacc.org/asm/overview#2027",
+    "booking_url": "https://actacc.org/asm/overview#2027",
+    "organiser_url": "https://actacc.org/asm/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      265.0,
+      "Consultant Member · One Day",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Consultant Member · Two Day",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Consultant Non-Member · One Day",
+      null
+     ],
+     [
+      "GBP",
+      460.0,
+      "Consultant Non-Member · Two Day",
+      null
+     ],
+     [
+      "GBP",
+      190.0,
+      "Resident Member · One Day",
+      null
+     ],
+     [
+      "GBP",
+      295.0,
+      "Resident Member · Two Day",
+      null
+     ],
+     [
+      "GBP",
+      230.0,
+      "Resident Non-Member · One Day",
+      null
+     ],
+     [
+      "GBP",
+      335.0,
+      "Resident Non-Member · Two Day",
+      null
+     ],
+     [
+      "GBP",
+      95.0,
+      "Allied Health Professional / Nurse / Perfusionist · One Day",
+      null
+     ],
+     [
+      "GBP",
+      135.0,
+      "Allied Health Professional / Nurse / Perfusionist · Two Day",
+      null
+     ],
+     [
+      "GBP",
+      95.0,
+      "Medical Student / Non-Medical · One Day",
+      null
+     ],
+     [
+      "GBP",
+      135.0,
+      "Medical Student / Non-Medical · Two Day",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-04-25",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstracts Call for Abstracts: submission deadline Sunday 25 April 2027",
+     "line_url": "https://actacc.org/asm/abstracts",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-04-25",
+       "deadline",
+       true,
+       "",
+       "Abstracts Call for Abstracts: submission deadline Sunday 25 April 2027"
+      ]
+     ],
+     "pages": [
+      "https://actacc.org/asm",
+      "https://actacc.org/asm/abstracts",
+      "https://actacc.org/asm/registration"
+     ],
+     "seconds": 9.2
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
