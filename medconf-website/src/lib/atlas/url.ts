@@ -51,6 +51,8 @@ export function parseAtlasUrl(params: URLSearchParams | string): AtlasUrlState {
     sort: DEFAULT_FILTERS.sort,
     page: DEFAULT_FILTERS.page,
     pageSize: DEFAULT_FILTERS.pageSize,
+    // the Atlas payload carries no opening dates, so the map cannot apply this one: never show it as switched on
+    abstractsOpening: false,
   }
   filters.sort = defaultSortFor(filters.q)
 

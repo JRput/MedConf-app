@@ -350,7 +350,8 @@ export function FilterControls({
         <FilterSection id="other" title="Other" {...states.other}>
           <div className="space-y-1">
             <SwitchRow label="CPD accredited" checked={filters.cpd} onToggle={() => onChange({ cpd: !filters.cpd })} />
-            <SwitchRow label="Abstracts open" checked={filters.abstractsOpen} onToggle={() => onChange({ abstractsOpen: !filters.abstractsOpen })} />
+            <SwitchRow label="Abstracts open" checked={filters.abstractsOpen} onToggle={() => onChange({ abstractsOpen: !filters.abstractsOpen, abstractsOpening: false })} />
+            <SwitchRow label="Abstracts opening soon" checked={filters.abstractsOpening} onToggle={() => onChange({ abstractsOpening: !filters.abstractsOpening, abstractsOpen: false })} />
             <SwitchRow
               label={`Non-clinical${typeof facets?.nonClinical === 'number' ? ` (${facets.nonClinical.toLocaleString('en-GB')})` : ''} — leadership, management and society events`}
               checked={filters.nonClinical}

@@ -5,7 +5,8 @@
     "deploymentEnabled": {
       "main": true,
       "**": false,
-      "claude/project-thread-k6we3x": false
+      "claude/project-thread-k6we3x": false,
+      "claude/project-thread-79o5u5": false
     }
   }
 }

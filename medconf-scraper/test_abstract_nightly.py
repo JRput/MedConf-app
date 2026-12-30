@@ -24,7 +24,7 @@ def test_every_event_is_due_once_a_week_and_urgent_ones_nightly():
     assert sum(N.due(ev, d) for d in week) == 1
     assert all(N.due({**ev, "abstract_deadline": "2026-12-31"}, d) for d in week)
     assert sum(N.due({**ev, "abstract_deadline": "2027-06-01"}, d) for d in week) == 1
-    assert all(N.due({**ev, "abstract_deadline_note": "Abstract submission opens 1 March 2027"}, d) for d in week)
+    assert all(N.due({**ev, "abstract_opens": "2027-03-01"}, d) for d in week)
     assert all(N.due({**ev, "created_at": "2026-12-22T09:00:00+00:00"}, d) for d in week[:3])
 
 
@@ -134,7 +134,7 @@ def test_approved_list_is_well_formed():
     rows = json.load(open("abstract_approved.json"))
     assert len({r["id"] for r in rows}) == len(rows)
     for r in rows:
-        assert set(r["new"]) == set(database.ABSTRACT_FIELDS) and "abstract_deadline" in r["stored"]
+        assert set(r["new"]) <= set(database.ABSTRACT_FIELDS) and set(r["stored"]) <= set(database.ABSTRACT_FIELDS)
 
 
 def test_own_page_that_covers_several_years_is_cut_to_this_meeting():
@@ -142,3 +142,22 @@ def test_own_page_that_covers_several_years_is_cut_to_this_meeting():
     import inspect
     src = inspect.getsource(N.run_source)
     assert "own_part(ev, own[0], own[1])" in src and "words(own[1]) >= 30" in src
+
+
+def _opens(rec=None, h=None):
+    return N.haiku_agrees_opens({"new_opens": rec}, h)
+
+
+def test_opening_is_saved_only_when_haiku_says_the_same():
+    day, words = {"abstract_opens": "2027-03-01", "abstract_opens_text": None}, {"abstract_opens": None, "abstract_opens_text": "soon"}
+    assert _opens(day, {"answer": "date", "opens": "2027-03-01"}) == ""
+    assert _opens(words, {"answer": "later", "opens": None}) == ""
+    assert _opens(day, {"answer": "date", "opens": "2027-03-02"}) and _opens(words, {"answer": "none", "opens": None})
+    assert _opens(day, {"answer": "later", "opens": None}) and _opens(day, {"answer": "not_asked", "opens": None})
+
+
+def test_writer_saves_the_opening_alone_and_leaves_the_deadline_as_it_is(db):
+    assert database.write_abstract_fields(1, {"abstract_opens": "2027-01-05", "abstract_opens_text": None}, OLD, opens_line="Opens 5 January", opens_url="https://x.org/o")
+    row, _ = db.wrote[0]
+    assert row["abstract_opens"] == "2027-01-05" and not {"abstract_deadline", "abstract_open", "abstract_evidence_url"} & set(row)
+    assert row["field_evidence"]["abstract_opens"]["text"] == "Opens 5 January" and row["field_evidence"]["abstract_deadline"]

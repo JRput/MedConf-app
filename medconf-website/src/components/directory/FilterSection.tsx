@@ -52,7 +52,7 @@ function locationSummary(f: DirectoryFilters): string {
 /** One entry per filter section: what the folded header says and whether the section holds an active filter. */
 export function sectionStates(f: DirectoryFilters): Record<SectionId, SectionState> {
   const dateActive = !!(f.datePreset || f.dateFrom || f.dateTo)
-  const otherOn = [f.cpd && 'CPD accredited', f.abstractsOpen && 'Abstracts open', f.nonClinical && 'Non-clinical'].filter(Boolean) as string[]
+  const otherOn = [f.cpd && 'CPD accredited', f.abstractsOpen && 'Abstracts open', f.abstractsOpening && 'Abstracts opening soon', f.nonClinical && 'Non-clinical'].filter(Boolean) as string[]
   return {
     date: { summary: f.datePreset ? (DATE_PRESET_LABEL[f.datePreset] ?? 'Any') : dateActive ? 'Custom dates' : 'Any', active: dateActive },
     format: { summary: pick(f.format, (v) => FORMAT_LABEL[v] ?? v), active: f.format.length > 0 },

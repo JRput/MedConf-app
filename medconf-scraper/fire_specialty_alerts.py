@@ -124,7 +124,7 @@ SEARCH_TYPES = {"conference", "course", "workshop", "degree"}
 SEARCH_PRESETS = {"this-month", "next-3-months", "this-year"}
 SEARCH_PRICES = {"free", "under-100", "100-300", "300-500", "over-500"}
 SEARCH_SCOPES = {"uk", "international", "online"}
-SEARCH_FLAGS = {"nonclinical", "cpd", "abstractsOpen", "earlybird"}
+SEARCH_FLAGS = {"nonclinical", "cpd", "abstractsOpen", "abstractsOpening", "earlybird"}
 SEARCH_CSV_KEYS = {"format", "type", "specialty", "region", "countries", "society"}
 SEARCH_ALLOWED_KEYS = {"q", "datePreset", "dateFrom", "dateTo", "scope", "price"} | SEARCH_CSV_KEYS | SEARCH_FLAGS
 SEARCH_QUERY_MAX = 2000
@@ -261,6 +261,8 @@ def directory_filter_spec(query: str, today: date) -> list:
         ops.append(["eq", "cpd_accredited", True])
     if p.get("abstractsOpen") == "1":
         ops.append(["eq", "abstract_open", True])
+    if p.get("abstractsOpening") == "1":
+        ops.append(["eq", "abstract_opening_soon", True])
     if p.get("earlybird") == "1":
         ops.append(["gte", "next_early_bird_deadline", today.isoformat()])
         ops.append(["lte", "next_early_bird_deadline", (today + timedelta(days=14)).isoformat()])

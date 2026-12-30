@@ -223,7 +223,7 @@ export function DirectoryClient({
   }, [nearestInUrl, place])
 
   function clearAll() {
-    navigate({ ...shownFilters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, earlyBirdSoon: false, sort: sortAfterQueryChange(shownFilters, ''), page: 1 })
+    navigate({ ...shownFilters, q: '', dateFrom: null, dateTo: null, datePreset: null, format: [], type: [], specialty: [], region: [], scope: null, countryName: [], nonClinical: false, price: 'any', society: [], cpd: false, abstractsOpen: false, abstractsOpening: false, earlyBirdSoon: false, sort: sortAfterQueryChange(shownFilters, ''), page: 1 })
   }
 
   const activeFilterCount = countActiveFilters(shownFilters)

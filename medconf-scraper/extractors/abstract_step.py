@@ -201,3 +201,26 @@ def decide(stored: Dict[str, Any], res: R.AbstractRead, whole_read: bool, today:
     if old["abstract_deadline_note"] and not new["abstract_deadline_note"] and not res.deadline:
         return "note_removed", new
     return "note", new
+
+
+def decide_opens(stored: Dict[str, Any], res: "R.AbstractRead", whole_read: bool, today: Optional[date] = None) -> Tuple[str, Dict[str, Any]]:
+    """(what happens, {abstract_opens, abstract_opens_text}): the day submissions open (or opened), or the organiser's words
+    for it while no day is given.
+      same     nothing new; a stored day also stays when the pages no longer name it (organisers take it down once open)
+      added    a day or words where none were stored      changed  another day, or a day instead of words
+      cleared  the words are out of date: submissions have opened or closed, or the pages no longer say it"""
+    today = today or date.today()
+    old = {"abstract_opens": str(stored.get("abstract_opens") or "")[:10] or None, "abstract_opens_text": stored.get("abstract_opens_text") or None}
+    if not whole_read:
+        return "same", old
+    if res.opens:
+        new = {"abstract_opens": res.opens.isoformat(), "abstract_opens_text": None}
+    elif old["abstract_opens"]:
+        return "same", old
+    else:
+        new = {"abstract_opens": None, "abstract_opens_text": res.opens_text or None}
+    if new == old:
+        return "same", old
+    if not any(new.values()):
+        return "cleared", new
+    return ("changed" if any(old.values()) else "added"), new

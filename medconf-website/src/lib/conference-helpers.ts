@@ -160,6 +160,11 @@ export function hasAbstractInfo(c: Conference): boolean {
   return !!(c.abstract_deadline || c.abstract_deadline_note)
 }
 
+/** Whether the abstracts section has anything to show: a deadline or note, or only when submissions open. */
+export function hasAbstractSection(c: Conference): boolean {
+  return hasAbstractInfo(c) || !!(c.abstract_opens || c.abstract_opens_text)
+}
+
 /**
  * Filter and sort a course's sessions to surface the ones a user can act on
  * right now (today or later, sorted soonest first).

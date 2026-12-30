@@ -25,11 +25,13 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_compl
 from datetime import date
 
 COLS = ("id,source_id,conference_name,start_date,end_date,event_type,source_url,booking_url,organiser_url,abstract_open,abstract_deadline,"
-        "abstract_deadline_note,created_at")
+        "abstract_deadline_note,abstract_opens,abstract_opens_text,created_at")
+OPENS = ("abstract_opens", "abstract_opens_text")
 SKIP_SOURCES = {90, 105, 1000}          # AUA and DDW refuse automated readers (paused 22 Dec 2026); community entries are not scraped
 SECONDS_PER_EVENT = 90
 DATE_CHANGES = ("added", "changed", "removed")                 # need Haiku's agreement
 QUIET_CHANGES = ("note", "note_removed", "kept_past")          # no date moves
+OPENS_CHANGES = ("added", "changed")                           # an opening day or its wording: Haiku's agreement too
 HAIKU_STOP_USD = 0.50
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 
@@ -78,9 +80,9 @@ def due(ev, today):
             return (date.fromisoformat(str(v)[:10]) - today).days
         except ValueError:
             return None
-    made, left = days(ev.get("created_at")), days(ev.get("abstract_deadline"))
+    made, left, opens = days(ev.get("created_at")), days(ev.get("abstract_deadline")), days(ev.get("abstract_opens"))
     return (ev["id"] % 7 == today.toordinal() % 7 or (made is not None and made >= -3) or (left is not None and -3 <= left <= 14)
-            or str(ev.get("abstract_deadline_note") or "").startswith("Abstract submission opens"))
+            or (opens is not None and opens >= -14 and not ev.get("abstract_open")))
 
 
 def run_source(sid, rows, stop_at):
@@ -152,7 +154,7 @@ def run_source(sid, rows, stop_at):
             url = next((u for u in (ev.get("source_url"), ev.get("booking_url")) if str(u or "").startswith("http")), None)
             rec = {k: ev.get(k) for k in ("id", "source_id", "society", "conference_name", "start_date", "end_date")}
             rec["url"] = url
-            rec["stored"] = {k: ev.get(k) for k in ("abstract_open", "abstract_deadline", "abstract_deadline_note")}
+            rec["stored"] = {k: ev.get(k) for k in ("abstract_open", "abstract_deadline", "abstract_deadline_note", *OPENS)}
             t0 = time.time()
             try:
                 if time.time() > stop_at:
@@ -176,11 +178,12 @@ def run_source(sid, rows, stop_at):
                     res, pages = abstract_step.find_and_read(ev, mine, own[0], fetch, **({"mapped": mapped} if mapped else {}))
                 whole = not why and words(own[1]) >= 30
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
-                rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,
+                opens, days = abstract_step.decide_opens(rec["stored"], res, whole)
+                rec.update(what=what, new=fields, opens=opens, new_opens=days, opens_line=res.opens_line, opens_url=res.opens_url, status=res.status, line=res.line, line_url=res.url, held=res.held,
                            not_read=why or ("" if whole else "page almost empty"), pages=[p.url for p in pages],
                            mentions=[(m.day.isoformat(), m.kind, m.subject, m.problem, m.line[:160]) for m in res.mentions
                                      if m.subject or m.day.isoformat() == str(rec["stored"]["abstract_deadline"])][:25])
-                if rec["what"] in DATE_CHANGES:
+                if rec["what"] in DATE_CHANGES or opens in OPENS_CHANGES:
                     rec["excerpt"] = excerpt(R, pages)
             except Exception as e:  # noqa: BLE001
                 rec.update(what="kept_unread", new=rec["stored"], not_read=f"{type(e).__name__}: {str(e)[:120]}", pages=[])
@@ -253,6 +256,22 @@ def haiku_agrees(rec, h, today):
     return f"Haiku reads {said or h['status']}"
 
 
+def haiku_agrees_opens(rec, h):
+    """The same for the opening: the same day, or "not open yet, no day given" for the organiser's words."""
+    if h.get("answer") in ("error", "not_asked", None):
+        return "Haiku did not answer"
+    want = rec["new_opens"]["abstract_opens"]
+    if (h["opens"] == want) if want else (h["answer"] == "later"):
+        return ""
+    return f"Haiku reads {h['opens'] or h['answer']}"
+
+
+def _show_opens(tag, r, why=""):
+    o, w = (d["abstract_opens"] or d["abstract_opens_text"] for d in (r["stored"], r["new_opens"]))
+    print(f"{tag} opens {r['id']} {r.get('society')} | {r['conference_name']} | {o!r} -> {w!r}{' | ' + why if why else ''} | "
+          f"{r.get('opens_line')!r} {r.get('opens_url') or r.get('url')}", flush=True)
+
+
 def braked(recs):
     """Sources where too many stored dates would be replaced or removed in one run: a misread page layout, not news."""
     n = Counter(r["source_id"] for r in recs if r["what"] in ("changed", "removed"))
@@ -275,17 +294,19 @@ def save(a):
     print(f"{len(recs)} events read: {dict(n)}")
     if not recs:
         sys.exit("nothing was read")
-    ask = [r for r in recs if r["what"] in DATE_CHANGES]
+    ask = [(r, abstract_haiku.ask) for r in recs if r["what"] in DATE_CHANGES]
+    ask += [(r, abstract_haiku.ask_opens) for r in recs if r.get("opens") in OPENS_CHANGES]
     answers, budget = {}, abstract_haiku.Budget(HAIKU_STOP_USD)
     if ask:
         import anthropic
         client = anthropic.Anthropic(max_retries=3)
 
-        def one(r):
+        def one(job):
+            r, fn = job
             try:
-                return r["id"], abstract_haiku.ask(client, budget, R, r, r["excerpt"], today)
+                return (r["id"], fn), fn(client, budget, R, r, r["excerpt"], today)
             except Exception as e:  # noqa: BLE001
-                return r["id"], {"status": "error", "refused": type(e).__name__}
+                return (r["id"], fn), {"status": "error", "answer": "error", "refused": type(e).__name__}
         with ThreadPoolExecutor(6) as ex:
             answers = dict(ex.map(one, ask))
     stop, done = braked(recs), Counter()
@@ -293,19 +314,32 @@ def save(a):
         if not a.dry_run:            # open questions from the readers this step replaced
             for f in database.ABSTRACT_FIELDS:
                 database.clear_contract_flag(r["id"], f, r["source_id"])
-        why = ""
-        if r["what"] in DATE_CHANGES:
-            why = "BRAKE" if r["source_id"] in stop and r["what"] != "added" else haiku_agrees(r, answers[r["id"]], today)
-        elif r["what"] not in QUIET_CHANGES:
-            continue
-        if why:
-            done["held"] += 1
-            _show("HELD", r, why)
-        elif a.dry_run or database.write_abstract_fields(r["id"], r["new"], r["stored"], line=r.get("line") or "", url=r.get("line_url") or r["url"]):
-            done[r["what"]] += 1
-            _show(("WOULD SAVE " if a.dry_run else "SAVED ") + r["what"], r)
-    print(f"\n{dict(done)}; Haiku read {len(ask)} events, ${budget.spent:.3f}")
-    errors = sum(h.get("status") in ("error", "not_asked") for h in answers.values())
+        new, said = {}, []
+        if r["what"] in DATE_CHANGES + QUIET_CHANGES:
+            why = ""
+            if r["what"] in DATE_CHANGES:
+                why = "BRAKE" if r["source_id"] in stop and r["what"] != "added" else haiku_agrees(r, answers[r["id"], abstract_haiku.ask], today)
+            if why:
+                done["held"] += 1
+                _show("HELD", r, why)
+            else:
+                new.update(r["new"])
+                said.append((r["what"], _show))
+        if r.get("opens") in (*OPENS_CHANGES, "cleared"):
+            why = haiku_agrees_opens(r, answers[r["id"], abstract_haiku.ask_opens]) if r["opens"] in OPENS_CHANGES else ""
+            if why:
+                done["opens held"] += 1
+                _show_opens("HELD", r, why)
+            else:
+                new.update(r["new_opens"])
+                said.append((f"opens {r['opens']}", _show_opens))
+        if new and (a.dry_run or database.write_abstract_fields(r["id"], new, r["stored"], line=r.get("line") or "", url=r.get("line_url") or r["url"],
+                                                                opens_line=r.get("opens_line") or "", opens_url=r.get("opens_url") or r["url"])):
+            for what, show in said:
+                done[what] += 1
+                show(("WOULD SAVE " if a.dry_run else "SAVED ") + what.split()[-1], r)
+    print(f"\n{dict(done)}; Haiku read {len(ask)} texts, ${budget.spent:.3f}")
+    errors = sum("error" in h.values() or "not_asked" in h.values() for h in answers.values())
     if stop:
         sys.exit(f"BRAKE: too many deadlines would change in sources {sorted(stop)}; none of those was saved")
     if errors:
@@ -318,9 +352,10 @@ def approved(a):
     for r in json.load(open(a.file)):
         row = database._read_conference(r["id"]) or {}
         stored = {**{k: row.get(k) for k in database.ABSTRACT_FIELDS}, **r["stored"]}
-        ok = a.dry_run or database.write_abstract_fields(r["id"], r["new"], stored, line=r.get("line") or "", url=r.get("url") or "")
+        ok = a.dry_run or database.write_abstract_fields(r["id"], r["new"], stored, line=r.get("line") or "", url=r.get("url") or "",
+                                                         opens_line=r.get("opens_line") or "", opens_url=r.get("opens_url") or "")
         n["saved" if ok else "skipped (already done, or changed since the review)"] += 1
-        _show("SAVED" if ok else "SKIPPED", {**r, "stored": stored})
+        print("SAVED" if ok else "SKIPPED", r["id"], {k: (stored.get(k), v) for k, v in r["new"].items() if stored.get(k) != v}, flush=True)
     print(dict(n))
 
 

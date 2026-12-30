@@ -89,6 +89,7 @@ export function countActiveFilters(f: DirectoryFilters): number {
   if (f.society.length) n++
   if (f.cpd) n++
   if (f.abstractsOpen) n++
+  if (f.abstractsOpening) n++
   if (f.earlyBirdSoon) n++
   if (f.nonClinical) n++
   return n
@@ -117,6 +118,8 @@ export interface DirectoryFilters {
   society: string[]
   cpd: boolean
   abstractsOpen: boolean
+  /** The organiser has announced when submissions open and they are not open yet (view column abstract_opening_soon). */
+  abstractsOpening: boolean
   /** Earliest future early-bird price ends within the next 14 days (view column next_early_bird_deadline). */
   earlyBirdSoon: boolean
   sort: DirectorySort
@@ -140,6 +143,7 @@ export const DEFAULT_FILTERS: DirectoryFilters = {
   society: [],
   cpd: false,
   abstractsOpen: false,
+  abstractsOpening: false,
   earlyBirdSoon: false,
   sort: 'date',
   page: 1,
@@ -342,6 +346,7 @@ function rpcFilterParams(f: DirectoryFilters, rawSpecialty: string[]) {
     p_society: f.society.length ? f.society : null,
     p_cpd: f.cpd ? true : null,
     p_abstracts_open: f.abstractsOpen ? true : null,
+    ...(f.abstractsOpening ? { p_abstracts_opening: true } : {}),
     p_non_clinical: f.nonClinical,
     p_scope: f.scope,
     p_country_name: f.countryName.length ? f.countryName : null,

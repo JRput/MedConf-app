@@ -33,6 +33,10 @@ export interface Conference {
   // When non-null, the detail-page abstract panel renders this in place
   // of the date — e.g. "see event page for details".
   abstract_deadline_note: string | null
+  /** The exact day submissions open (or opened). Optional: absent before migration 20261231000000. */
+  abstract_opens?: string | null
+  /** The organiser's words when there is no exact day ("in June 2027", "soon"). */
+  abstract_opens_text?: string | null
   organiser_url: string | null
   booking_url: string | null
   description: string | null
@@ -156,7 +160,7 @@ export interface NotificationPreferences {
   updated_at: string
 }
 
-export type ReminderType = 'abstract_deadline' | 'conference_start' | 'registration_deadline'
+export type ReminderType = 'abstract_deadline' | 'abstract_opens' | 'conference_start' | 'registration_deadline'
 export type ReminderStatus = 'scheduled' | 'sent' | 'cancelled'
 
 export interface UserReminder {

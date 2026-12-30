@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { DeadlineBadge } from './DeadlineBadge'
 import { daysUntil, isOngoing } from '@/lib/format'
+import { abstractStatus } from '@/lib/event/abstract-status'
 import type { DirectoryEvent } from '@/lib/directory'
 
 /**
@@ -15,7 +16,8 @@ import type { DirectoryEvent } from '@/lib/directory'
  *                            urgent" states below it
  *   4. On-demand expiry    — same urgency logic, different verb
  *   5. Abstracts open      — useful, not urgent
- *   6. nothing
+ *   6. Abstracts open on … — announced, not open yet
+ *   7. nothing
  */
 export function EventStatus({ event, className }: { event: DirectoryEvent; className?: string }) {
   if (event.isSoldOut) {
@@ -53,6 +55,18 @@ export function EventStatus({ event, className }: { event: DirectoryEvent; class
 
   if (event.abstractOpen) {
     return <DeadlineBadge deadline={event.abstractDeadline} note={event.abstractDeadlineNote} open className={className} />
+  }
+
+  const abstracts = abstractStatus({
+    open: false, deadline: event.abstractDeadline, note: event.abstractDeadlineNote,
+    opens: event.abstractOpens, opensText: event.abstractOpensText,
+  })
+  if (abstracts.openingSoon) {
+    return (
+      <Badge variant="neutral" caps={false} className={className}>
+        {event.abstractOpens ? `Abstracts: ${abstracts.opening?.replace(/^./, (c) => c.toLowerCase())}` : 'Abstracts opening soon'}
+      </Badge>
+    )
   }
 
   return null
