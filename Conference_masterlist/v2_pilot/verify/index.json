@@ -90,6 +90,28 @@ false
 ],
 "status": 200
 },
+"http://www.spine.org/am": {
+"at": "2026-12-30T18:39:25Z",
+"file": "13cc0d8ac2ac",
+"final": "https://www.spine.org/am",
+"plain": [
+200,
+74722,
+false
+],
+"status": 200
+},
+"https://100896engagecms.reach.encoura.org/sph-_-tuberculosis-in-victorian-and-edwardian-ireland": {
+"at": "2026-12-30T18:39:19Z",
+"file": "25ea0fa48dc6",
+"final": "https://100896engagecms.reach.encoura.org/sph-_-tuberculosis-in-victorian-and-edwardian-ireland",
+"plain": [
+200,
+116927,
+false
+],
+"status": 200
+},
 "https://2027.aagponline.org/": {
 "plain": [
 null,
@@ -339,6 +361,26 @@ false
 false
 ],
 "status": 200
+},
+"https://aahpm.org/wp-content/uploads/2026/10/2027-Assembly-In-Person-Registration-COI-Disclosures-FINAL-10-9-26.pdf": {
+"file": "fd95cdf3fcc9",
+"plain": [
+200,
+11973,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aahpm.org/wp-content/uploads/2026/10/2027-Assembly-In-Person-Registration-COI-Disclosures-F"
+},
+"https://aahpm.org/wp-content/uploads/2026/10/2027-Assembly-On-Call-Registration-COI-Disclosures-FINAL-10-9-26.pdf": {
+"file": "169a5341207e",
+"plain": [
+200,
+10835,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aahpm.org/wp-content/uploads/2026/10/2027-Assembly-On-Call-Registration-COI-Disclosures-FIN"
 },
 "https://aanp.memberclicks.net/2027aanpannualmeeting": {
 "at": "2026-12-29T23:30:26Z",
@@ -1998,6 +2040,17 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bsci.org.uk/wp-content/uploads/2026/07/BSCI-2027-summary-programme-pages-2-3.pdf\", waiting "
 },
+"https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register": {
+"at": "2026-12-30T18:39:21Z",
+"file": "d1744ca19b1a",
+"final": "https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register",
+"plain": [
+200,
+96388,
+false
+],
+"status": 200
+},
 "https://cardiacctacademy.com/": {
 "at": "2026-12-29T22:46:28Z",
 "file": "7a473e1566da",
@@ -2670,6 +2723,17 @@ false
 "plain": [
 200,
 508165,
+false
+],
+"status": 200
+},
+"https://cvent.me/ABZen0?utm_source=cvent&utm_campaign=ac+2027+cvent+page&utm_medium=website": {
+"at": "2026-12-30T18:39:20Z",
+"file": "811ff88a8544",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/summary?utm_campaign=ac+2027+cvent+page&utm_medium=website&utm_source=cvent",
+"plain": [
+200,
+589385,
 false
 ],
 "status": 200
@@ -3698,6 +3762,17 @@ false
 ],
 "status": 404
 },
+"https://education.nccn.org/": {
+"at": "2026-12-30T18:39:17Z",
+"file": "aa1d44d0f0d6",
+"final": "https://education.nccn.org/",
+"plain": [
+200,
+51491,
+false
+],
+"status": 200
+},
 "https://education.nccn.org/node/99212": {
 "at": "2026-12-30T00:02:12Z",
 "file": "bfc1f731b48e",
@@ -3938,6 +4013,17 @@ false
 ],
 "status": 404
 },
+"https://eshop.greatermanchester.ac.uk/short-courses/school-of-medicine/school-of-medicine-queens/reconstruction-of-facial-defects-with-local-skin-flaps-march-2027": {
+"at": "2026-12-30T18:39:17Z",
+"file": "7170e0ee6465",
+"final": "https://eshop.greatermanchester.ac.uk/short-courses/school-of-medicine/school-of-medicine-queens/reconstruction-of-facial-defects-with-local-skin-flaps-march-2027",
+"plain": [
+200,
+16028,
+false
+],
+"status": 200
+},
 "https://eso-stroke.org/": {
 "at": "2026-12-29T23:38:09Z",
 "file": "0b57913f7687",
@@ -3956,6 +4042,17 @@ false
 "plain": [
 200,
 72918,
+false
+],
+"status": 200
+},
+"https://eso-stroke.org/educational-webinars/": {
+"at": "2026-12-30T18:39:20Z",
+"file": "807a26509b58",
+"final": "https://eso-stroke.org/educational-webinars/",
+"plain": [
+200,
+261287,
 false
 ],
 "status": 200
@@ -4298,6 +4395,9 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://esra-congress.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://esra.multiregistration.com/": {
+"status": "robots_disallowed"
 },
 "https://esrac.co.uk/": {
 "at": "2026-12-30T00:26:29Z",
@@ -6054,6 +6154,17 @@ false
 ],
 "status": 200
 },
+"https://inconference.eventsair.com/bgcs-2027/main-registration": {
+"at": "2026-12-30T18:39:24Z",
+"file": "1256465ccf56",
+"final": "https://inconference.eventsair.com/bgcs-2027/main-registration/Site/Register",
+"plain": [
+200,
+386906,
+false
+],
+"status": 200
+},
 "https://inconference.eventsair.com/robots.txt": {
 "at": "2026-12-29T22:14:22Z",
 "file": "f0a32c0fae69",
@@ -6964,6 +7075,17 @@ false
 ],
 "status": 200
 },
+"https://members.asit.org/Event-Registration/EventId/10000132": {
+"at": "2026-12-30T18:39:20Z",
+"file": "026181bcb5a9",
+"final": "https://members.asit.org/Event-Registration/EventId/10000132",
+"plain": [
+200,
+58285,
+false
+],
+"status": 200
+},
 "https://members.bsh.org.uk/events": {
 "at": "2026-12-29T22:06:33Z",
 "file": "a2b32edb509e",
@@ -7070,6 +7192,39 @@ false
 "plain": [
 200,
 79910,
+false
+],
+"status": 200
+},
+"https://nationalmedicolegalconference.com/delegate-pass": {
+"at": "2026-12-30T18:39:16Z",
+"file": "3248381916a8",
+"final": "https://nationalmedicolegalconference.com/delegate-pass",
+"plain": [
+200,
+4228,
+false
+],
+"status": 200
+},
+"https://nstcsurg.org/courses/fess/?course=register&date=Monday%2008%20February%202027": {
+"at": "2026-12-30T18:39:20Z",
+"file": "c46806870c3a",
+"final": "https://nstcsurg.org/courses/fess/?course=register&date=Monday%2008%20February%202027",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
+"https://nstcsurg.org/courses/robotic-tors/?course=register&date=Wednesday%2019%20May%202027": {
+"at": "2026-12-30T18:39:28Z",
+"file": "9842f98dd119",
+"final": "https://nstcsurg.org/courses/robotic-tors/?course=register&date=Wednesday%2019%20May%202027",
+"plain": [
+null,
+0,
 false
 ],
 "status": 200
@@ -7202,6 +7357,17 @@ false
 "plain": [
 200,
 101335,
+false
+],
+"status": 200
+},
+"https://public.asge.org/Public/Events/Event_Display.aspx?WebsiteKey=fdb869b8-75af-46de-949c-a78efb8d5549&EventKey=AIGISUM26": {
+"at": "2026-12-30T18:39:18Z",
+"file": "15d9568b0e0f",
+"final": "https://public.asge.org/Public/Events/Event_Display.aspx?WebsiteKey=fdb869b8-75af-46de-949c-a78efb8d5549&EventKey=AIGISUM26",
+"plain": [
+200,
+121828,
 false
 ],
 "status": 200
@@ -7447,6 +7613,17 @@ false
 false
 ],
 "status": 200
+},
+"https://scct.org/page/SCCTGlobal2027": {
+"at": "2026-12-30T18:39:16Z",
+"file": "12d286033cb3",
+"final": "https://scct.org/page/SCCTGlobal2027",
+"plain": [
+403,
+5395,
+true
+],
+"status": 403
 },
 "https://scct.org/robots.txt": {
 "at": "2026-12-29T22:46:28Z",
@@ -8463,6 +8640,17 @@ false
 "plain": [
 200,
 411840,
+false
+],
+"status": 200
+},
+"https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a?utm_campaign=ac+2027+cvent+page&utm_medium=website&utm_source=cvent": {
+"at": "2026-12-30T18:39:19Z",
+"file": "d1fe6c10df60",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a?utm_campaign=ac+2027+cvent+page&utm_medium=website&utm_source=cvent",
+"plain": [
+200,
+414053,
 false
 ],
 "status": 200
@@ -11240,6 +11428,17 @@ false
 ],
 "status": 200
 },
+"https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27/webinar": {
+"at": "2026-12-30T18:39:20Z",
+"file": "f8cef53bd138",
+"final": "https://www.bashh.org/professionals/events/261/gum_specialist_trainees_national_training_day_feb_27/book#EventBookingAnchor",
+"plain": [
+200,
+81259,
+false
+],
+"status": 200
+},
 "https://www.bashh.org/professionals/events/264/racial_equity_in_sexual_health_developing_structural_competency": {
 "at": "2026-12-29T22:18:29Z",
 "file": "04f05aaf3973",
@@ -11258,6 +11457,17 @@ false
 "plain": [
 200,
 76190,
+false
+],
+"status": 200
+},
+"https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27/webinar": {
+"at": "2026-12-30T18:39:28Z",
+"file": "4bc5e5194fd8",
+"final": "https://www.bashh.org/professionals/events/268/gum_specialist_trainees_national_training_day_may_27/book#EventBookingAnchor",
+"plain": [
+200,
+81259,
 false
 ],
 "status": 200
@@ -11973,6 +12183,72 @@ false
 "plain": [
 200,
 79018,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/advanced-practice-day/": {
+"at": "2026-12-30T18:39:18Z",
+"file": "b3875494c498",
+"final": "https://www.bmus.org/meeting-booking/advanced-practice-day/",
+"plain": [
+200,
+81926,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/endometriosis-study-day-2027/": {
+"at": "2026-12-30T18:39:25Z",
+"file": "08870d9aae7a",
+"final": "https://www.bmus.org/meeting-booking/endometriosis-study-day-2027/",
+"plain": [
+200,
+81897,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/general-medical-1-leeds/": {
+"at": "2026-12-30T18:39:44Z",
+"file": "de3bec72269f",
+"final": "https://www.bmus.org/meeting-booking/general-medical-1-leeds/",
+"plain": [
+200,
+81665,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/gynaecology-1-newcastle/": {
+"at": "2026-12-30T18:39:31Z",
+"file": "44d548a0221b",
+"final": "https://www.bmus.org/meeting-booking/gynaecology-1-newcastle/",
+"plain": [
+200,
+81779,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/": {
+"at": "2026-12-30T18:39:50Z",
+"file": "c3c6be35b02e",
+"final": "https://www.bmus.org/meeting-booking/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/",
+"plain": [
+200,
+82039,
+false
+],
+"status": 200
+},
+"https://www.bmus.org/meeting-booking/msk-study-weekend-2027/": {
+"at": "2026-12-30T18:39:38Z",
+"file": "0ff0d57cea8d",
+"final": "https://www.bmus.org/meeting-booking/msk-study-weekend-2027/",
+"plain": [
+200,
+82237,
 false
 ],
 "status": 200
@@ -14958,6 +15234,28 @@ false
 ],
 "status": 200
 },
+"https://www.eventbrite.co.uk/e/advanced-laparoscopic-retroperitoneal-neuropelveology-cadaveric-course-tickets-1998132769903?aff=oddtdtcreator&keep_tld=true": {
+"at": "2026-12-30T18:39:25Z",
+"file": "4868062f774b",
+"final": "https://www.eventbrite.co.uk/e/advanced-laparoscopic-retroperitoneal-neuropelveology-cadaveric-course-tickets-1998132769903?aff=oddtdtcreator&keep_tld=true",
+"plain": [
+200,
+236471,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.co.uk/e/bgcs-9th-annual-trainers-and-fellows-meeting-tickets-2002190222854?aff=oddtdtcreator": {
+"at": "2026-12-30T18:39:20Z",
+"file": "47984b357027",
+"final": "https://www.eventbrite.co.uk/e/bgcs-9th-annual-trainers-and-fellows-meeting-tickets-2002190222854?aff=oddtdtcreator",
+"plain": [
+200,
+199316,
+false
+],
+"status": 200
+},
 "https://www.eventbrite.co.uk/e/evelina-paediatric-urodynamics-course-2027-tickets-2003282864976": {
 "at": "2026-12-29T22:46:42Z",
 "file": "cee4103cfd4e",
@@ -16103,6 +16401,28 @@ false
 ],
 "status": 200
 },
+"https://www.millbrook-events.co.uk/event/BSCIBSCCTSciMeeting/summary": {
+"at": "2026-12-30T18:39:22Z",
+"file": "cf338bb9a696",
+"final": "https://www.millbrook-events.co.uk/event/BSCIBSCCTSciMeeting/summary",
+"plain": [
+200,
+364477,
+false
+],
+"status": 200
+},
+"https://www.millbrook-events.co.uk/event/BSCIBSSCT25/regProcessStep1": {
+"at": "2026-12-30T18:39:29Z",
+"file": "2230026ad56b",
+"final": "https://www.millbrook-events.co.uk/event/BSCIBSSCT25/regProcessStep1",
+"plain": [
+200,
+376295,
+false
+],
+"status": 200
+},
 "https://www.movementdisorders.org/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "4cabbc4bbace",
@@ -16756,6 +17076,17 @@ false
 ],
 "status": 200
 },
+"https://www.pcrs-uk.org/registration-rates": {
+"at": "2026-12-30T18:39:21Z",
+"file": "d488f905f9df",
+"final": "https://www.pcrs-uk.org/user/login?destination=/conference/rates",
+"plain": [
+200,
+44243,
+false
+],
+"status": 200
+},
 "https://www.pcrs-uk.org/robots.txt": {
 "at": "2026-12-29T22:06:44Z",
 "file": "bd56b4c3c3b8",
@@ -17158,6 +17489,17 @@ false
 ],
 "status": 404
 },
+"https://www.royalmarsden.nhs.uk/HNTOncology": {
+"at": "2026-12-30T18:39:16Z",
+"file": "8223a33af7f3",
+"final": "https://www.royalmarsden.nhs.uk/HNTOncology",
+"plain": [
+200,
+56589,
+false
+],
+"status": 403
+},
 "https://www.royalmarsden.nhs.uk/robots.txt": {
 "at": "2026-12-30T00:11:30Z",
 "file": "74a1e1167ff2",
@@ -17345,6 +17687,17 @@ false
 ],
 "status": 200
 },
+"https://www.sorg-group.com/en/courses/sorg-liverpool-craniofacial-cleft-hands-on-course/": {
+"at": "2026-12-30T18:39:20Z",
+"file": "b9d285edfe75",
+"final": "https://www.sorg-group.com/en/courses/sorg-liverpool-craniofacial-cleft-hands-on-course/",
+"plain": [
+200,
+77935,
+false
+],
+"status": 200
+},
 "https://www.spine.org/": {
 "at": "2026-12-29T23:27:49Z",
 "file": "01265ef695be",
@@ -17407,6 +17760,17 @@ false
 "plain": [
 200,
 4151,
+false
+],
+"status": 200
+},
+"https://www.spine.org/sats": {
+"at": "2026-12-30T18:39:18Z",
+"file": "26d163f9e7e1",
+"final": "https://www.spine.org/sats",
+"plain": [
+200,
+64331,
 false
 ],
 "status": 200
