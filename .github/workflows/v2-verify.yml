@@ -3,19 +3,21 @@ name: Masterlist v2 accuracy check (read-only)
 on:
   push:
     branches: [claude/project-thread-k6we3x]
-    paths: ['Conference_masterlist/v2_pilot/verify/urls.txt']
+    paths: ['Conference_masterlist/v2_pilot/verify/urls.txt', 'Conference_masterlist/v2_pilot/verify/SURVEY']
 permissions:
   contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11', cache: pip, cache-dependency-path: medconf-scraper/requirements.txt}
       - run: pip install -q -r medconf-scraper/requirements.txt && python -m playwright install --with-deps chromium
-      - run: python Conference_masterlist/v2_pilot/verify/fetch.py
+      - run: |
+          if git diff --name-only HEAD^ HEAD | grep -q verify/SURVEY; then python Conference_masterlist/v2_pilot/verify/survey.py; else python Conference_masterlist/v2_pilot/verify/fetch.py; fi
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
