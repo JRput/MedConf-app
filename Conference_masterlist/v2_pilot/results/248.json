@@ -1,0 +1,56 @@
+{
+ "248": {
+  "society": "OOC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Oxford Ophthalmological Congress 2030",
+    "start_date": "2030-07-01",
+    "end_date": "2030-07-03",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Oxford Ophthalmological Congress",
+    "source_url": "https://www.ooc.uk.com/#2030",
+    "booking_url": "https://www.ooc.uk.com/#2030",
+    "organiser_url": "https://www.ooc.uk.com/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ooc.uk.com/"
+     ],
+     "seconds": 4.0
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "VENUE: Rhodes House ​"
+   }
+  ]
+ }
+}
