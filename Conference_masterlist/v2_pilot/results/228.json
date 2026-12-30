@@ -9,7 +9,7 @@
    "conferences_updated": 6,
    "errors_encountered": 0
   },
-  "seconds": 115.6,
+  "seconds": 108.5,
   "refused": null,
   "events": [
    {
@@ -62,7 +62,7 @@
       "https://app.oxfordabstracts.com/auth/?redirect=%2Fstages%2F83853%2Fsubmitter",
       "https://app.oxfordabstracts.com/auth/sign-up"
      ],
-     "seconds": 25.0
+     "seconds": 25.3
     }
    },
    {
@@ -94,7 +94,7 @@
       "https://www.baoms.org.uk/education/events_and_courses/3091/panfacial_trauma_webinar",
       "https://www.eacmfs.org/event/sorg-trauma-webinar-panfacial-fracture/"
      ],
-     "seconds": 13.7
+     "seconds": 11.5
     }
    },
    {
@@ -137,7 +137,7 @@
       "https://www.baoms.org.uk/education/events_and_courses/3075/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery",
       "https://surgcompdent.com/"
      ],
-     "seconds": 9.3
+     "seconds": 9.0
     }
    },
    {
@@ -254,7 +254,7 @@
       "https://eshop.greatermanchester.ac.uk/short-courses/school-of-medicine/school-of-medicine-queens/reconstruction-of-facial-defects-with-local-skin-flaps-march-2027",
       "https://eshop.greatermanchester.ac.uk/short-courses/school-of-medicine/school-of-medicine-queens/reconstruction-of-facial-defects-with-local-skin-flaps-march-2027?token=6d80d0c1c1f681395a810c0162f583cd"
      ],
-     "seconds": 15.2
+     "seconds": 15.3
     }
    },
    {
@@ -353,7 +353,7 @@
       "https://nationalmedicolegalconference.com/",
       "https://nationalmedicolegalconference.com/delegate-pass"
      ],
-     "seconds": 11.9
+     "seconds": 12.0
     }
    },
    {
@@ -396,7 +396,7 @@
       "https://www.baoms.org.uk/education/events_and_courses/3074/managing_surgical_complications_in_dentoalveolar__dental_implant_surgery",
       "https://surgcompdent.com/"
      ],
-     "seconds": 4.8
+     "seconds": 4.9
     }
    }
   ],
@@ -405,7 +405,7 @@
    {
     "event": null,
     "field": null,
-    "detail": "the page that sells the tickets gave no price: https://www.sorg-group.com/en/courses/webschool-trauma-series/"
+    "detail": "no price saved, and the site of the event was not opened: Further details about this event (https://www.sorg-group.com/en/courses/webschool-trauma-series/)"
    }
   ]
  }
