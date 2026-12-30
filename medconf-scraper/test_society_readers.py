@@ -1343,14 +1343,31 @@ def test_a_price_table_under_its_group_name_and_a_list_of_two_columns():
 
 def test_another_organisers_price_counts_only_for_the_events_own_days():
     from extractors import sellers
-    course = "<p>Course Fees : \u00a31350</p><p>8</p><p>- 9</p><p>th</p><p>Feb</p><p>2027</p><p>Course is full</p>"
-    url = "https://nstcsurg.org/courses/fess/?course=register&date=x"
-    got, silent = sellers.ask(lambda *_, **__: course, ["https://example.org/", url], "2027-02-08", "FESS")
-    assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Course fee", 1350.0)] and got.full and got.url == "https://nstcsurg.org/courses/fess/" and not silent
-    assert sellers.ask(lambda *_, **__: course, [url], "2027-03-08", "FESS") == (None, url)      # other days: no price, and the check names the page
+    course = "<p>\u00a33,700 or 4 monthly payments of \u00a3930</p><p>Advanced Cadaver Course, 8th-10th July 2027</p>"
+    url = "https://www.amardipkalsi.co.uk/cadavercourse"
+    got, silent = sellers.ask(lambda *_: course, ["https://example.org/", url], "2027-07-08", "Cadaver Course")
+    assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Course fee", 3700.0)] and got.url == url and not silent
+    assert sellers.ask(lambda *_: course, [url], "2027-03-08", "Cadaver Course") == (None, url)      # other days: no price, and the check names the page
     passes = "<p>12th May 2027</p><p>Delegate Pass</p><p>Available to all delegates</p><p>\u00a3315+VAT</p>"
     got, _ = sellers.ask(lambda *_: passes, ["https://nationalmedicolegalconference.com/"], "2027-05-12", "National Medico-Legal Conference")
     assert [(t["tier_label"], t["price_gbp"]) for t in got.tiers] == [("Delegate Pass \u00b7 incl. 20% VAT", 378.0)]
+
+
+def test_the_interim_seminar_is_priced_from_its_own_site():
+    from extractors.europe_societies import EAPDExtractor
+    site = "https://eapdinterim2027.com/"
+    pages = {site: "<p>8 - 10 APRIL 2027</p><p>Hyatt Regency Hotel, Belgrade, Serbia</p><p>Early Bird Registration Deadline</p><p>15/1/2027</p>",
+             site + "register/": "<table><tr><th>Category</th><th>Early Registration<br>from 17/7/2026 to<br>03/01/2027</th><th>Regular Registration<br>from 04/01/2027 to 02/04/2027</th></tr>"
+                                 "<tr><td>Non-Members</td><td>280\u20ac</td><td>330\u20ac</td></tr><tr><td>Student EAPD Members*/Local Students*</td><td>120\u20ac</td><td>170\u20ac</td></tr></table>"}
+    r, out = EAPDExtractor({"id": 251, "url": ""}), {}
+    r.get = pages.__getitem__
+    shell = {"title": "15th EAPD Interim Seminar 2027", "start_date": "2027-04-08", "city": "Belgrade", "country": "Serbia"}
+    got = r.other(shell, f'<a href="{site}seminar-programme/"><img></a>', "https://www.eapd.eu/x", out)
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got.tiers] == [
+        ("Non-Members \u00b7 Early", 280.0, "2027-01-15"), ("Non-Members \u00b7 Regular", 330.0, None),
+        ("Student EAPD Members/Local Students \u00b7 Early", 120.0, "2027-01-15"), ("Student EAPD Members/Local Students \u00b7 Regular", 170.0, None)]
+    assert out["venue_name"] == "Hyatt Regency Hotel" and out["organiser_url"] == site + "register/"
+    assert r.other(shell, "<p>no link yet</p>", "https://www.eapd.eu/x", {}) is None
 
 
 def test_a_study_day_is_found_in_its_organisers_list_by_day_and_name():

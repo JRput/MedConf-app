@@ -19,7 +19,7 @@ class Sold(NamedTuple):
     full: str = ""                                                # the line that says these days are fully booked
 
 
-Open = Callable[..., str]                                        # open(url) or open(url, "text that is there once the page is drawn", own_name=True: the browser gives its own name)
+Open = Callable[..., str]                                        # open(url) or open(url, "text that is there once the page is drawn")
 _MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 
@@ -33,18 +33,6 @@ def _on_page(text: str, start: date) -> bool:
     month = start.strftime("%B")
     mon = rf"(?:{month}|{month[:3]})"
     return bool(re.search(rf"(?i)\b{start.day}(?:st|nd|rd|th)?(?: ?[-\u2013] ?\d+)? ?(?:st|nd|rd|th)? {mon} {start.year}\b|\b{mon} {start.day}(?: ?[-\u2013] ?(?:{'|'.join(_MONTHS)})?[a-z]* ?\d+)?, {start.year}\b", text))
-
-
-def _newcastle_surgical(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
-    url = url.split("?")[0]
-    lines = page_lines(open_(url, 'text="Upcoming Course Dates"', own_name=True))     # drops the connection of any other reader
-    fee = next((m[1] for ln in lines for m in [re.fullmatch(r"Course Fees ?: ?(\u00a3[\d,.]+)", ln)] if m), "")
-    amount = _price(fee, "GBP")
-    for i, ln in enumerate(lines):
-        if amount and ln == str(start.year) and _on_page(re.sub(r"(?i) (?=th|st|nd|rd)", "", " ".join(lines[max(0, i - 4):i + 1])), start):
-            full = next((x for x in lines[i + 1:i + 2] if x.upper() == "COURSE IS FULL"), "")
-            return Sold([tier(["Course fee"], amount, "GBP")], url, full)
-    return None
 
 
 def _sorg(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
@@ -190,7 +178,6 @@ def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Opti
 
 
 SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...] = (
-    (r"https://(?:www\.)?nstcsurg\.org/courses/", _newcastle_surgical),
     (r"https://www\.sorg-group\.com/en/courses/(?!webschool)[a-z0-9]", _sorg),
     (r"https://eshop\.greatermanchester\.ac\.uk/short-courses/", _greater_manchester),
     (r"https://nationalmedicolegalconference\.com", _medico_legal),

@@ -173,9 +173,9 @@ class SocietyReader(BaseExtractor):
         if "#" not in (shell.get("source_url") or ""):           # a page of its own: every link on it belongs to this event
             near += [u for _t, u in links(html, url)]
 
-        def open_(at: str, drawn: str = "", own_name: bool = False) -> str:
+        def open_(at: str, drawn: str = "") -> str:
             tab = self.page or getattr(getattr(self, "browser", None), "page", None)
-            page = event_site.shown(at, tab, drawn, **({"user_agent": None} if own_name else {})) if drawn else event_site.get(at, getattr(self, "browser", None)) or ""
+            page = event_site.shown(at, tab, drawn) if drawn else event_site.get(at, getattr(self, "browser", None)) or ""
             self._opened[at] = ""                                # it lists other events too: not part of the self-check
             return page
         got, asked = sellers.ask(open_, [u for u in near if u], shell["start_date"], shell.get("title") or "")
@@ -321,7 +321,7 @@ def banded_grid(table: str, start: date, currency: str) -> List[Dict[str, Any]]:
         if group(words):
             band = named(words[0])
             continue
-        who = re.sub(r"\s*\*.*$", "", words[0]).strip()                       # "*Free membership offer": a note, not part of the ticket
+        who = re.sub(r"\*(?=/)|\s*\*(?!/).*$", "", words[0]).strip()                       # "*Free membership offer": a note, not part of the ticket
         got = [event_site._price(c, currency) for c in words[1:]]
         if not who or not all(got):
             return []

@@ -9,7 +9,7 @@ from .europe_congresses import CongressReader, amount, line_table, one_year, rat
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, in_reach, tables, whole
+from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole
 from .world_societies import mark, place
 from .world_societies_2 import after
 
@@ -342,7 +342,26 @@ class EAPDExtractor(CongressReader):
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["description"] = f"{shell['title']}, {shell['city']}, {shell['country']}: a meeting of the {self.ORGANISER}."
-        return None
+        year = shell["start_date"][:4]
+        site = next((m[0] for _t, u in links(html, url) for m in [re.match(rf"https://(?:www\.)?eapd\w*{year}\.\w+/", u)] if m), "")
+        if not site:
+            return None
+        lines = page_lines(self.get(site))                                       # the meeting's own site, behind a picture in the post
+        first = date.fromisoformat(shell["start_date"])
+        if not any(re.match(rf"{first.day} ?- ?\d+ {first:%B} {year}$", ln, re.I) for ln in lines):
+            return None
+        out["organiser_url"] = site + "register/"
+        hall = next((ln for ln in lines if ln.endswith(f", {shell['city']}, {shell['country']}")), "")
+        if hall:
+            out["venue_name"] = hall.split(",")[0]
+        page = self.get(out["organiser_url"])
+        fees = next((t for t in map(lambda t: banded_grid(t, first, "EUR"), tables(page)) if t), [])
+        # the price table still ends "early" on 3 January; the key dates and the booking form give the later day
+        last = next((m for a, b in zip(lines, lines[1:]) if a.lower() == "early bird registration deadline" for m in [re.fullmatch(r"(\d+)/(\d+)/(20\d\d)", b)] if m), None)
+        for t in fees:
+            if last and t["tier_label"].endswith("Early"):
+                t["early_bird_deadline"] = f"{last[3]}-{int(last[2]):02d}-{int(last[1]):02d}"
+        return whole(fees, out["organiser_url"])
 
 
 # ---- EAPC --------------------------------------------------------------------------------------------------------------------

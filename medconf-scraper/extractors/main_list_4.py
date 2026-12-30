@@ -350,6 +350,7 @@ class BSCIExtractor(SocietyReader):
     from the box's own heading. Courses abroad are left out."""
     SOCIETY, SPECIALTY, ORGANISER = "BSCI", "Cardiology", "British Society of Cardiovascular Imaging"
     ROOT = "https://bsci.org.uk/meetings-and-courses/"
+    NO_PRICES_AT = re.compile(r"scct\.org")                  # asks for a human check
     LISTING_URL = ROOT + "meetings/"
     MORE = ("courses-on-cardiac-ct/", "courses-on-cardiac-mri/", "radiographer-courses/", "other-meetings/", "other-courses/")
     ABOUT_ON_PAGE = False
