@@ -55,6 +55,10 @@ export function PublicDirectory({ preview, today }: { preview: HomePreview | nul
               </li>
             ))}
           </ul>
+          <Link href="/societies" className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-md text-[0.9375rem] font-medium text-brand-text underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:underline">
+            Browse by society
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </section>
         <InkGate className="space-y-3">
           <p className="type-heading text-fg-strong">Search and filter everything with a free account</p>

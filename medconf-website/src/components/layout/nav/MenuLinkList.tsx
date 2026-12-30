@@ -10,7 +10,6 @@ import {
   Bookmark,
   Building2,
   Calendar,
-  CalendarClock,
   CalendarDays,
   Earth,
   Handshake,
@@ -27,7 +26,6 @@ import type { MenuGroup, MenuIcon, MenuLink } from '@/lib/nav/menu'
 const ICONS: Record<MenuIcon, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   directory: Calendar,
   atlas: Earth,
-  deadlines: CalendarClock,
   societies: Building2,
   calendar: CalendarDays,
   mediconnect: Handshake,

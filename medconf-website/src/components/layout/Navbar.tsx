@@ -61,10 +61,9 @@ export function Navbar() {
           </Link>
 
           {/* Desktop links: Directory always; Atlas and MediConnect for everyone once auth has resolved (signed out,
-              Atlas is the public teaser; MediConnect is a public "coming soon" page); Abstract deadlines and Societies only while signed out (signed in, it lives in the menu). */}
+              Atlas is the public teaser; MediConnect is a public "coming soon" page); Societies only while signed out (signed in, it lives in the menu). */}
           <div className="ml-4 hidden items-center gap-1 lg:flex">
             <HeaderLink href="/conferences">Directory</HeaderLink>
-            {!loading && !user && <HeaderLink href="/abstract-deadlines">Abstract deadlines</HeaderLink>}
             {!loading && <HeaderLink href="/atlas">Atlas</HeaderLink>}
             {!loading && <HeaderLink href="/mediconnect">MediConnect</HeaderLink>}
             {!loading && !user && <HeaderLink href="/societies">Societies</HeaderLink>}

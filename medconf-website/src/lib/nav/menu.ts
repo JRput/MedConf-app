@@ -6,7 +6,6 @@
 export type MenuIcon =
   | 'directory'
   | 'atlas'
-  | 'deadlines'
   | 'societies'
   | 'calendar'
   | 'mediconnect'
@@ -84,18 +83,17 @@ const ADMIN: MenuGroup = {
 const SETTINGS: MenuLink = { href: '/settings', label: 'Settings', icon: 'settings' }
 
 /**
- * Signed-out visitors get Directory, Abstract deadlines, Atlas, Societies and MediConnect, all public pages: browse
- * versions of the directory and societies, the Atlas teaser (places and counts) and MediConnect's "coming soon" page.
+ * Signed-out visitors get Directory, Atlas, Societies and MediConnect: the Atlas is a public teaser (places and
+ * counts), MediConnect is a public "coming soon" page, and the directory and societies links open their
+ * public browse pages. Abstract deadlines is reached from those pages, the homepage and the footer (owner, 30 Dec 2026).
  * The rest are signed-in only.
  */
 const SIGNED_OUT_HREFS = ['/conferences', '/atlas', '/societies', '/mediconnect']
-/** The public page; signed in, the directory's "Abstracts open" filter shows the whole list instead. */
-const DEADLINES: MenuLink = { href: '/abstract-deadlines', label: 'Abstract deadlines', icon: 'deadlines' }
 const SIGNED_OUT_GROUPS: MenuGroup[] = [
   {
     id: 'explore',
     label: 'Explore',
-    links: EXPLORE.links.filter((l) => SIGNED_OUT_HREFS.includes(l.href)).flatMap((l) => (l.href === '/conferences' ? [l, DEADLINES] : [l])),
+    links: EXPLORE.links.filter((l) => SIGNED_OUT_HREFS.includes(l.href)),
   },
 ]
 

@@ -69,6 +69,7 @@ describe('the public browse pages', () => {
     expect(html).toContain('href="/specialties/oncology"')
     expect(html).not.toContain('href="/specialties/cardiology"')
     expect(html).toContain('href="/abstract-deadlines"')
+    expect(html).toContain('href="/societies"')
     expect(html).not.toMatch(/href="\/conferences/)
     // Numbers unavailable: every specialty is still linked.
     expect(renderToStaticMarkup(<PublicDirectory preview={null} today={T} />)).toContain('href="/specialties/cardiology"')
