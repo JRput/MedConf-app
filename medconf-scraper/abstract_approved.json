@@ -9,11 +9,11 @@
    "abstract_deadline_note": null
   },
   "new": {
-   "abstract_open": true,
-   "abstract_deadline": "2027-01-20",
-   "abstract_deadline_note": null
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-30",
+   "abstract_deadline_note": "Late-breaking abstracts close 20 January 2027"
   },
-  "line": "ABSTRACT SUBMISSION DEADLINE: 20 January 2027",
+  "line": "#EFIC2027 Abstract Submission: Deadline 30 September 2026 (page title); LATE-BREAKING ABSTRACT SUBMISSION IS NOW OPEN! ABSTRACT SUBMISSION DEADLINE: 20 January 2027",
   "url": "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/"
  },
  {

@@ -1405,3 +1405,10 @@ def test_the_abstract_step_is_led_to_the_page_that_gives_the_date():
     # a table of closing days by kind of proposal
     table = "<h1>82nd ASSH Annual Meeting 2027</h1><p>Information on Video Theater Session Proposals</p><p>Tuesday, January 19th, 2027</p><p>Information on Scientific Paper and Scientific ePoster Abstracts</p><p>Tuesday, January 26th, 2027</p>"
     assert "deadline: Tuesday, January 26th, 2027" in ASSHExtractor.abstract_page({"conference_name": "82nd Annual Meeting of the ASSH", "start_date": "2027-10-07"}, "https://www.assh.org/x", table)
+
+
+def test_the_late_breaking_deadline_is_not_the_main_one():
+    from extractors.european_societies import EFICExtractor
+    page = "<title>#EFIC2027 Abstract Submission: Deadline 30 September 2026 | EFIC</title><p>LATE-BREAKING ABSTRACT SUBMISSION IS NOW OPEN!</p><p>ABSTRACT SUBMISSION DEADLINE: 20 January 2027</p>"
+    got = EFICExtractor.abstract_page({"conference_name": "EFIC Congress 2027"}, "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/", page)
+    assert "<p>Abstract submission deadline: 30 September 2026</p><p>Late-breaking abstract submission deadline: 20 January 2027</p>" in got
