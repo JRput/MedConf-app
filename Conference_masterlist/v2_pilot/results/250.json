@@ -1,0 +1,59 @@
+{
+ "250": {
+  "society": "AEPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 43.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "61st Annual Meeting of the Association for European Paediatric and Congenital Cardiology - AEPC 2028",
+    "start_date": "2028-05-17",
+    "end_date": "2028-05-20",
+    "city": "Málaga",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/aepc-annual-meeting#2028",
+    "booking_url": "https://www.aepc.org/aepc-annual-meeting#2028",
+    "organiser_url": "https://www.aepc.org/aepc-annual-meeting",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "note",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": null,
+      "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+     },
+     "status": "open",
+     "line": "The Call for Bids for the 63rd Annual Meeting of the AEPC - AEPC 2030 is now open.",
+     "line_url": "https://www.aepc.org/aepc-annual-meeting",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.aepc.org/aepc-annual-meeting"
+     ],
+     "seconds": 10.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "1 event(s) on the site were not read: ♦ AEPC Exam in paediatric and congenital cardiology 2027 | SAVE THE DATE : 23 June 2027 | Online (https://www.aepc.org/basic-courses-and-meetings)"
+   }
+  ]
+ }
+}
