@@ -11,13 +11,14 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { rewriteHomeToDashboard, shouldRewriteHomeToDashboard } from '@/lib/auth/home-rewrite'
-import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, onboardingRedirectFor, resolveNext, signedOutRedirectFor } from '@/lib/auth/gate'
+import { logGetUserError, isGatedPath, isProfileGatedPath, isPublicBrowse, isUnder, onboardingRedirectFor, resolveNext, signedOutRedirectFor } from '@/lib/auth/gate'
 
 // Gated surfaces (see lib/auth/gate.ts): the personal pages, the directory
 // list (/conferences exactly), and /societies (the list) all need a signed-in user.
 // /conferences/<id> stays a public teaser; /, /auth/* and the public landing
 // pages /specialties/<slug> and /societies/<code> are public. Signed-out
 // visitors are sent to /auth/login?next=<where they were going>.
+// At their plain address /conferences and /societies show a public browse page instead; a search or filter signs in.
 //
 // /calendar is personal by design. /submit (community event submissions)
 // needs a signed-in user; /admin is additionally restricted to
@@ -61,7 +62,7 @@ export async function middleware(request: NextRequest) {
 
   // Not signed in
   if (!user) {
-    if (isGatedPath(path)) {
+    if (isGatedPath(path) && !isPublicBrowse(path, request.nextUrl.searchParams.keys())) {
       return NextResponse.redirect(signedOutRedirectFor(request.nextUrl))
     }
     return response

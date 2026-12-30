@@ -191,7 +191,7 @@ describe('E5.1 specialty page (signed out)', () => {
     expect(parsed.itemListElement.map((i: { item: { url: string } }) => i.item.url.split('/').pop())).toEqual(['1', '3'])
   })
 
-  it('a real error throws (ISR keeps the last good copy)', async () => {
+  it('a real error throws (never an empty page)', async () => {
     h.mode = 'error'
     await expect(SpecialtyLandingPage(spec('oncology'))).rejects.toThrow('landing_events failed')
   })

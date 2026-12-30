@@ -3,7 +3,7 @@
 // The body of the public specialty and society pages (UX Brief E §5). Server component, no hooks. Built
 // ONLY from LandingEvent (lib/landing.ts: id, name, dates, city, country, format, type, society), so fees,
 // CPD points and deadlines cannot reach the page: they are never fetched. Each row links to the event's
-// public teaser page. Ticket R-T4: at most the next 10 events; when the subject has more, LandingTeaser adds
+// public teaser page. Ticket R-T4: the next events (landingShown: 10 to 20); when the subject has more, LandingTeaser adds
 // five blurred placeholder rows and the sign-in card ("N more … events in the next 12 months — …").
 
 import { SITE_NAME } from '@/lib/site'
@@ -142,7 +142,7 @@ export function LandingView({
                   {/* Month labels stick under the header while their own events scroll past */}
                   <h2 id={`month-${g.key}`} className="sticky top-16 z-10 -mx-1 flex flex-wrap items-baseline gap-x-3 bg-bg px-1 py-2">
                     <span className="type-heading text-fg-strong">{g.label}</span>
-                    {/* A per-month count of the first 10 rows would read as the month's total: only on a full list. */}
+                    {/* A per-month count of the listed rows would read as the month's total: only on a full list. */}
                     {!teaser && (
                       <span className="chip-bracket">
                         {g.events.length} {g.events.length === 1 ? 'event' : 'events'}

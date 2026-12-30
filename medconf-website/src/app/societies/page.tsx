@@ -3,14 +3,18 @@
 // ../../../../reports/website-audit/ux.md #2). Grid of tiles grouped by kind
 // (Royal Colleges & Faculties / International societies / Specialist
 // societies / Medical defence), each linking into the directory pre-filtered
-// to that society. Gated: middleware sends signed-out visitors to
-// /auth/login?next=/societies; the page re-checks the session itself (defence in depth) and is noindex.
+// to that society. Signed out, the plain address lists the same societies linking to their public pages
+// (PublicSocieties); any other query goes to sign-in.
 
+import type { Metadata } from 'next'
 import { SITE_NAME } from '@/lib/site'
+import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
+import { getBrowsePreview } from '@/lib/home-preview-cache'
+import { PublicSocieties } from '@/components/societies/PublicSocieties'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { loginHrefFor, logGetUserError } from '@/lib/auth/gate'
+import { isPublicBrowse, loginHrefFor, logGetUserError } from '@/lib/auth/gate'
 import { resolveDirectory, getSocietyNextDates, wantsFixture } from '@/lib/directory-source'
 import { societiesByKind } from '@/lib/taxonomy/societies'
 import { formatDateRange } from '@/lib/format'
@@ -18,16 +22,26 @@ import { PageHeading } from '@/components/account/PageHeading'
 import { SocietiesBrowser } from '@/components/societies/SocietiesBrowser'
 import { kindGroup, type BrowseSociety } from '@/components/societies/browse'
 
-export const metadata = {
-  title: `Societies — ${SITE_NAME}`,
-  description: 'Browse medical conferences and CPD by royal college, faculty, specialist society or international congress.',
-  robots: { index: false, follow: false },
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const open = isPublicBrowse('/societies', Object.keys(await searchParams))
+  const title = 'Medical societies and royal colleges: conferences and events'
+  const description = 'Browse medical conferences and CPD by royal college, faculty, specialist society or international congress.'
+  if (!open) return { title: `Societies — ${SITE_NAME}`, robots: { index: false, follow: false } }
+  return {
+    title: `${title} — ${SITE_NAME}`,
+    description,
+    alternates: { canonical: '/societies' },
+    openGraph: { title, description, url: '/societies', type: 'website', siteName: SITE_NAME, images: SHARE_OG_IMAGES },
+    twitter: { card: 'summary_large_image', title, description, images: SHARE_TWITTER_IMAGES },
+  }
 }
 
 export default async function SocietiesPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: SearchParams
 }) {
   const rawParams = await searchParams
   const urlParams = new URLSearchParams()
@@ -45,7 +59,10 @@ export default async function SocietiesPage({
 
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   logGetUserError('societies', userError)
-  if (!user) redirect(loginHrefFor('/societies', rawParams))
+  if (!user) {
+    if (!isPublicBrowse('/societies', Object.keys(rawParams))) redirect(loginHrefFor('/societies', rawParams))
+    return <PublicSocieties preview={await getBrowsePreview()} />
+  }
 
   const [{ facets, usedFixture }, nextDates] = await Promise.all([
     resolveDirectory(supabase, {}, { fixture, wantFacets: true }),

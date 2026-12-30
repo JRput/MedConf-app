@@ -846,7 +846,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
   landing_soc AS (
     SELECT society, count(*) AS n FROM landing_live
     WHERE society IS NOT NULL AND society <> ''
-    GROUP BY society ORDER BY n DESC, society ASC LIMIT 200
+    GROUP BY society ORDER BY n DESC, society ASC LIMIT 500
   ),
   -- Migrations 20261223000000 + 20261223000001: the homepage globe's cities (aggregate counts only, no venues):
   -- live, clinical, DATED upcoming or running events that are in person or hybrid, grouped by city AND country (two
@@ -909,8 +909,31 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
       FROM city_rank), '[]'::jsonb)
   );
 $$;
+
 REVOKE ALL ON FUNCTION public.home_preview() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.home_preview() TO anon, authenticated;
+
+-- Public search pages (migration 20261231000001).
+CREATE OR REPLACE FUNCTION public.landing_shown(p_total bigint)
+RETURNS integer LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
+  SELECT GREATEST(10, LEAST(20, round(COALESCE(p_total, 0) / 5.0)))::integer
+$$;
+REVOKE ALL ON FUNCTION public.landing_shown(bigint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.landing_shown(bigint) TO service_role;
+
+-- "Submission opens 1 January 2027; ..." -> 2027-01-01. Anything else -> NULL, never an error.
+CREATE OR REPLACE FUNCTION public.abstract_opens_in_note(p_note text)
+RETURNS date LANGUAGE plpgsql IMMUTABLE SET search_path = pg_catalog AS $$
+DECLARE
+  m text[] := regexp_match(p_note, '^(?:abstract )?submissions? opens? (\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (20\d{2})\M', 'i');
+BEGIN
+  IF m IS NULL THEN RETURN NULL; END IF;
+  RETURN make_date(m[3]::int, extract(month FROM to_date(m[2], 'Month'))::int, m[1]::int);
+EXCEPTION WHEN others THEN
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION public.abstract_opens_in_note(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.abstract_opens_in_note(text) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.event_preview(p_id integer)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -931,7 +954,13 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
     'location_count', c.location_count,
     'location_sample', CASE WHEN c.schedule_type = 'sessions' THEN to_jsonb(c.location_sample) END,
     'description_excerpt', NULLIF(left(btrim(regexp_replace(COALESCE(c.description, ''), '\s+', ' ', 'g')), 300), ''),
-    'may_be_cancelled', (c.cancel_notice IS NOT NULL)   -- 20261213000006: a flag only, never the notice text
+    'may_be_cancelled', (c.cancel_notice IS NOT NULL),   -- 20261213000006: a flag only, never the notice text
+    -- 20261231000001: the public abstract dates, the country, and whether a venue is stored (never which one).
+    'country', c.country,
+    'has_venue', (COALESCE(c.event_format, '') <> 'online' AND NULLIF(btrim(c.venue_name), '') IS NOT NULL),
+    'abstract_deadline', c.abstract_deadline,
+    'abstract_opens', COALESCE(c.abstract_opens, public.abstract_opens_in_note(c.abstract_deadline_note)),
+    'abstract_opens_text', c.abstract_opens_text
   )
   FROM public.conferences c
   LEFT JOIN public.scraper_sources s ON s.id = c.source_id
@@ -940,10 +969,53 @@ $$;
 REVOKE ALL ON FUNCTION public.event_preview(integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.event_preview(integer) TO anon, authenticated;
 
+CREATE OR REPLACE FUNCTION public.public_abstract_deadlines()
+RETURNS TABLE (
+  id                integer,
+  conference_name   text,
+  specialty         text,
+  society           text,
+  start_date        date,
+  end_date          date,
+  city              text,
+  country           text,
+  event_format      text,
+  abstract_deadline date,
+  total_count       integer
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  WITH calls AS (
+    SELECT c.id, c.conference_name, c.specialty, s.society, c.start_date, c.end_date, c.city, c.country,
+           c.event_format, c.abstract_deadline,
+           (count(*) OVER ())::integer AS total_count,
+           row_number() OVER (ORDER BY c.abstract_deadline ASC, c.start_date ASC NULLS LAST, c.id ASC) AS rn
+      FROM public.conferences c
+      LEFT JOIN public.scraper_sources s ON s.id = c.source_id
+     WHERE c.archived = FALSE
+       AND c.is_non_clinical = FALSE
+       AND c.cancel_notice IS NULL
+       AND c.abstract_open IS TRUE
+       AND c.abstract_deadline >= current_date
+       AND (c.start_date IS NULL OR c.start_date >= current_date OR c.end_date >= current_date)
+  )
+  SELECT k.id, k.conference_name, k.specialty, k.society, k.start_date, k.end_date, k.city, k.country,
+         k.event_format, k.abstract_deadline, k.total_count
+    FROM calls k
+   WHERE k.rn <= public.landing_shown(k.total_count)
+   ORDER BY k.rn
+$$;
+REVOKE ALL ON FUNCTION public.public_abstract_deadlines() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.public_abstract_deadlines() TO anon, authenticated, service_role;
+
 CREATE OR REPLACE FUNCTION public.sitemap_events()
 RETURNS TABLE(id integer, updated_at timestamptz) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT c.id, c.updated_at FROM public.conferences c
   WHERE c.archived = FALSE
+    -- 20261231000001: a page with no summary, no abstract dates and no date or place is noindex (lib/event-metadata.ts).
+    AND NOT (NULLIF(btrim(c.description), '') IS NULL
+             AND c.abstract_deadline IS NULL AND c.abstract_opens IS NULL AND NULLIF(btrim(c.abstract_opens_text), '') IS NULL
+             AND c.schedule_type IS NULL
+             AND (c.start_date IS NULL OR (COALESCE(c.event_format, '') <> 'online' AND NULLIF(btrim(c.city), '') IS NULL)))
   ORDER BY c.updated_at DESC NULLS LAST, c.id DESC
   LIMIT 5000;
 $$;
@@ -2776,7 +2848,7 @@ REVOKE ALL ON FUNCTION public.cpd_gone_date(date, text, timestamptz, timestamptz
 -- ============================================================
 DROP FUNCTION IF EXISTS public.landing_events(text, text, text[]);
 
-CREATE FUNCTION public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
+CREATE OR REPLACE FUNCTION public.landing_events(p_kind text, p_key text, p_specialty_raw text[] DEFAULT NULL)
 RETURNS TABLE (
   id               integer,
   conference_name  text,
@@ -2812,20 +2884,25 @@ BEGIN
 
   IF p_kind = 'society' THEN
     RETURN QUERY
-    SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-           c.event_format, c.event_type, s.society,
-           c.schedule_type, c.location_count,
-           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
-           (c.cancel_notice IS NOT NULL),
-           (count(*) OVER ())::integer
-      FROM public.conferences c
-      JOIN public.scraper_sources s ON s.id = c.source_id
-     WHERE s.society = p_key
-       AND c.archived = FALSE
-       AND c.is_non_clinical = FALSE
-       AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
-     ORDER BY c.start_date ASC, c.id ASC
-     LIMIT 10;
+    SELECT x.id, x.conference_name, x.start_date, x.end_date, x.city, x.country, x.event_format, x.event_type,
+           x.society, x.schedule_type, x.location_count, x.location_sample, x.may_be_cancelled, x.total_count
+      FROM (
+      SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
+             c.event_format, c.event_type, s.society,
+             c.schedule_type, c.location_count,
+             CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END AS location_sample,
+             (c.cancel_notice IS NOT NULL) AS may_be_cancelled,
+             (count(*) OVER ())::integer AS total_count,
+             row_number() OVER (ORDER BY c.start_date ASC, c.id ASC) AS rn
+        FROM public.conferences c
+        JOIN public.scraper_sources s ON s.id = c.source_id
+       WHERE s.society = p_key
+         AND c.archived = FALSE
+         AND c.is_non_clinical = FALSE
+         AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
+      ) x
+     WHERE x.rn <= public.landing_shown(x.total_count)
+     ORDER BY x.rn;
     RETURN;
   END IF;
 
@@ -2842,20 +2919,25 @@ BEGIN
   v_leader := (p_key = 'leadership-management');
 
   RETURN QUERY
-  SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
-         c.event_format, c.event_type, s.society,
-         c.schedule_type, c.location_count,
-         CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END,
-         (c.cancel_notice IS NOT NULL),
-         (count(*) OVER ())::integer
-    FROM public.conferences c
-    LEFT JOIN public.scraper_sources s ON s.id = c.source_id
-   WHERE c.specialty = ANY (p_specialty_raw)
-     AND c.archived = FALSE
-     AND (v_leader OR c.is_non_clinical = FALSE)
-     AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
-   ORDER BY c.start_date ASC, c.id ASC
-   LIMIT 10;
+  SELECT x.id, x.conference_name, x.start_date, x.end_date, x.city, x.country, x.event_format, x.event_type,
+         x.society, x.schedule_type, x.location_count, x.location_sample, x.may_be_cancelled, x.total_count
+    FROM (
+    SELECT c.id, c.conference_name, c.start_date, c.end_date, c.city, c.country,
+           c.event_format, c.event_type, s.society,
+           c.schedule_type, c.location_count,
+           CASE WHEN c.schedule_type = 'sessions' THEN c.location_sample END AS location_sample,
+           (c.cancel_notice IS NOT NULL) AS may_be_cancelled,
+           (count(*) OVER ())::integer AS total_count,
+           row_number() OVER (ORDER BY c.start_date ASC, c.id ASC) AS rn
+      FROM public.conferences c
+      LEFT JOIN public.scraper_sources s ON s.id = c.source_id
+     WHERE c.specialty = ANY (p_specialty_raw)
+       AND c.archived = FALSE
+       AND (v_leader OR c.is_non_clinical = FALSE)
+       AND public.landing_window(c.start_date, c.end_date, c.is_on_demand)
+    ) x
+   WHERE x.rn <= public.landing_shown(x.total_count)
+   ORDER BY x.rn;
 END $$;
 
 REVOKE ALL ON FUNCTION public.landing_events(text, text, text[]) FROM PUBLIC;

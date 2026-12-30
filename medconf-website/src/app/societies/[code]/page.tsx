@@ -2,7 +2,7 @@
 //
 // Public society page (UX Brief E §5, owner decision 6): one society's upcoming events for the next 12
 // months, names, dates and places only. Public, unlike /societies (the full list), which stays gated
-// (src/lib/auth/gate.ts isPublicSocietyPage). Static with hourly ISR and a cookieless client: the only read
+// (src/lib/auth/gate.ts isPublicSocietyPage). Rendered on each visit and a cookieless client: the only read
 // is public.landing_events() (lib/landing.ts). A code that is not in src/lib/taxonomy/societies.ts -> 404.
 
 import { cache } from 'react'
@@ -24,12 +24,11 @@ import { FollowButton } from '@/components/societies/FollowButton'
 import { FlagSocietyButton } from '@/components/admin/FlagEventButton'
 import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
 
-export const revalidate = 3600
-
-/** No pages are pre-built; each is rendered on first request and then served from the ISR cache. */
-export async function generateStaticParams(): Promise<Array<{ code: string }>> {
-  return []
-}
+/**
+ * Rendered on each visit (one bounded database read). An hourly cached copy goes out once more after it has expired,
+ * so a quiet page could greet its next visitor with deadlines or events that had passed days ago (owner, 30 Dec 2026).
+ */
+export const dynamic = 'force-dynamic'
 
 const anonClient = cache(() => createSupabaseServerClient())
 
@@ -51,7 +50,7 @@ async function load(rawCode: string) {
   const info = code ? landingSociety(code) : null
   if (!code || !info) return null
   const r = await fetchLandingEventsCached(anonClient(), 'society', code)
-  // A real error must not be cached as an empty page: throw so ISR keeps the last good copy.
+  // A real error must not look like an empty page to search engines: throw.
   if (r.status === 'error') throw new Error('landing_events failed')
   const events: LandingEvent[] = r.status === 'ok' ? r.data : []
   // Ticket R-T4: the function returns at most the next 10 rows plus how many there are in all.
@@ -106,13 +105,13 @@ export default async function SocietyLandingPage({ params }: { params: Promise<{
           {subtitle && <span className="text-fg-muted"> · {subtitle}</span>}
         </p>
       }
-      // Brief E §3: Follow / Unfollow (user_follows). A client component, so this page stays static (ISR, no
+      // Brief E §3: Follow / Unfollow (user_follows). A client component, so this page reads no session (no
       // cookies read on the server): signed in it toggles; signed out it links to sign-in and back here.
       headerSlot={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <FollowButton code={code} name={info.name} next={model.path} />
           <p className="type-small text-fg-muted">Follow to get {info.short}&rsquo;s new events in your daily alerts.</p>
-          {/* Admin-only (client component; renders nothing for everyone else and nothing in the static HTML) */}
+          {/* Admin-only (client component; renders nothing for everyone else and nothing in the server HTML) */}
           <FlagSocietyButton society={code} name={info.name} />
         </div>
       }

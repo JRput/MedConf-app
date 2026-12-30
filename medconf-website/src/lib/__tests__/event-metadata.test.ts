@@ -24,6 +24,20 @@ describe('eventTitle', () => {
 })
 
 describe('eventMetadata', () => {
+  it('says abstract deadline while one is ahead, and not once it has passed', () => {
+    const title = (abstract_deadline: string) => eventMetadata({ ...base, abstract_deadline }, '2026-12-30').title
+    expect(title('2026-12-30')).toBe(`Scottish Orthodontic Conference, 5 Mar 2027, Glasgow: abstract deadline — ${SITE_NAME}`)
+    expect(title('2026-12-29')).not.toContain('abstract')
+  })
+  it('asks search engines to skip a page with nothing on it yet, and only that', () => {
+    const robots = (over: Partial<EventMetaFields>) => eventMetadata({ ...base, ...over }).robots
+    expect(robots({ city: null })).toEqual({ index: false, follow: true })
+    expect(robots({ start_date: null })).toEqual({ index: false, follow: true })
+    expect(robots({})).toBeUndefined()
+    expect(robots({ city: null, event_format: 'online' })).toBeUndefined()
+    expect(robots({ city: null, description: 'About' })).toBeUndefined()
+    expect(robots({ city: null, abstract_opens_text: 'soon' })).toBeUndefined()
+  })
   it('names the main address, whichever address served the page', () => {
     const m = eventMetadata(base)
     expect(m.alternates?.canonical).toBe(`${SITE_URL}/conferences/1755`)

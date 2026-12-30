@@ -84,7 +84,8 @@ const SETTINGS: MenuLink = { href: '/settings', label: 'Settings', icon: 'settin
 
 /**
  * Signed-out visitors get Directory, Atlas, Societies and MediConnect: the Atlas is a public teaser (places and
- * counts), MediConnect is a public "coming soon" page, and the directory and societies links lead to the sign-in gate.
+ * counts), MediConnect is a public "coming soon" page, and the directory and societies links open their
+ * public browse pages. Abstract deadlines is reached from those pages, the homepage and the footer (owner, 30 Dec 2026).
  * The rest are signed-in only.
  */
 const SIGNED_OUT_HREFS = ['/conferences', '/atlas', '/societies', '/mediconnect']
