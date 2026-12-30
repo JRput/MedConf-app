@@ -3740,6 +3740,17 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://ehs2027.eu/\nCall log:\n  - navigating to \"https://ehs2027.eu/\", waiting until \"domcontentloaded\"\n"
 },
+"https://emdevents.eventsair.com/AbstractManagementPortal/ra-uk-2027/abstractsubmissions/login": {
+"at": "2026-12-30T00:19:42Z",
+"file": "7bd2e27c1c32",
+"final": "https://emdevents.eventsair.com/AbstractManagementPortal/ra-uk-2027/abstractsubmissions/login",
+"plain": [
+200,
+681,
+false
+],
+"status": 200
+},
 "https://epa-congress.org/": {
 "at": "2026-12-29T23:38:10Z",
 "file": "f44fac729cd7",
@@ -7261,6 +7272,50 @@ false
 ],
 "status": 200
 },
+"https://ra-uk.org/asm": {
+"at": "2026-12-30T00:20:09Z",
+"file": "931569092b95",
+"final": "https://ra-uk.org/asm/overview",
+"plain": [
+200,
+35347,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/asm/abstracts": {
+"at": "2026-12-30T00:20:25Z",
+"file": "2852597d025d",
+"final": "https://ra-uk.org/asm/abstracts",
+"plain": [
+200,
+34492,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/asm/overview": {
+"at": "2026-12-30T00:20:20Z",
+"file": "4def4f897759",
+"final": "https://ra-uk.org/asm/overview",
+"plain": [
+200,
+35347,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/asm/register": {
+"at": "2026-12-30T00:20:14Z",
+"file": "47f46377517d",
+"final": "https://ra-uk.org/asm/register",
+"plain": [
+200,
+31444,
+false
+],
+"status": 200
+},
 "https://ra-uk.org/courses/": {
 "at": "2026-12-29T23:53:32Z",
 "file": "da98dd46fb64",
@@ -7268,6 +7323,61 @@ false
 "plain": [
 200,
 41912,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027": {
+"at": "2026-12-30T00:20:03Z",
+"file": "489da30359b5",
+"final": "https://ra-uk.org/courses/2027/23rd-james-cook-regional-anaesthesia-and-pocus-workshop-2027",
+"plain": [
+200,
+36566,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/2027/25th-east-surrey-regional-anaesthesia-course-esrac": {
+"at": "2026-12-30T00:19:53Z",
+"file": "e49bb8107317",
+"final": "https://ra-uk.org/courses/2027/25th-east-surrey-regional-anaesthesia-course-esrac",
+"plain": [
+200,
+36050,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/2027/hull-ultrasound-masterclass": {
+"at": "2026-12-30T00:19:42Z",
+"file": "e9383d262f31",
+"final": "https://ra-uk.org/courses/2027/hull-ultrasound-masterclass",
+"plain": [
+200,
+36090,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/2027/rafa-course-2027": {
+"at": "2026-12-30T00:19:58Z",
+"file": "ed981dd7813c",
+"final": "https://ra-uk.org/courses/2027/rafa-course-2027",
+"plain": [
+200,
+35106,
+false
+],
+"status": 200
+},
+"https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day": {
+"at": "2026-12-30T00:19:47Z",
+"file": "facc9c5bf747",
+"final": "https://ra-uk.org/courses/2027/scope-anaesthesia-regional-anaesthesia-teaching-day",
+"plain": [
+200,
+36117,
 false
 ],
 "status": 200
