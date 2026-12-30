@@ -263,6 +263,7 @@ class BAOMSExtractor(LightMediaReader):
     has from their organisers (the Edinburgh, Newcastle and RCS England rows, the trainees' conference from BASO, BAHNO's
     meeting from BAHNO)."""
     SOCIETY, SPECIALTY, ORGANISER = "BAOMS", "Oral and Maxillofacial Surgery", "British Association of Oral and Maxillofacial Surgeons"
+    NO_PRICES_AT = re.compile(r"/webschool-")                # an online series, its page names no price
     ROOT, CALENDAR = "https://www.baoms.org.uk", "/education/events_and_courses/date/{}/"
     LISTING_URL = ROOT + "/education/events_and_courses"
     KNOWN_EVENTS = re.compile(r"(?i)^SAS conference|national microvascular course|edinburgh head and neck course|^RCSEd |^ASiT |^BAHNO ")
