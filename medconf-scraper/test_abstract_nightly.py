@@ -85,6 +85,18 @@ def test_silent_haiku_saves_no_date_and_turns_the_job_red(monkeypatch, tmp_path)
     assert wrote == [] and "did not answer" in code
 
 
+@pytest.mark.parametrize("haiku,kept", [({"answer": "none", "opens": None}, True), ({"answer": "date", "opens": "2027-01-12"}, False)])
+def test_the_opening_note_goes_only_when_the_opening_day_is_saved(monkeypatch, tmp_path, haiku, kept):
+    from extractors import abstract_haiku
+    monkeypatch.setattr(abstract_haiku, "ask_opens", lambda c, b, R, r, t, today: haiku)
+    r = rec("note_removed", None)
+    r["stored"] = {**r["stored"], "abstract_deadline": None, "abstract_deadline_note": "Abstract submission opens 12 January 2027",
+                   "abstract_opens": None, "abstract_opens_text": None}
+    r.update(opens="added", new_opens={"abstract_opens": "2027-01-12", "abstract_opens_text": None})
+    wrote, code = _save(monkeypatch, tmp_path, [r], {"status": "none"})
+    assert (wrote == []) is kept and code is None
+
+
 # ------------------------------------------------------------------ the one writer
 class _Table:
     def __init__(self, log): self.log, self.eqs = log, []
