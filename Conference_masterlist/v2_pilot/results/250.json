@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 43.1,
+  "seconds": 58.8,
   "refused": null,
   "events": [
    {
@@ -28,22 +28,22 @@
     "is_sold_out": false,
     "tiers": [],
     "abstract": {
-     "what": "note",
+     "what": "same",
      "new": {
-      "abstract_open": true,
+      "abstract_open": false,
       "abstract_deadline": null,
-      "abstract_deadline_note": "Abstract submission is open; see the organiser's page for the deadline"
+      "abstract_deadline_note": null
      },
-     "status": "open",
-     "line": "The Call for Bids for the 63rd Annual Meeting of the AEPC - AEPC 2030 is now open.",
-     "line_url": "https://www.aepc.org/aepc-annual-meeting",
+     "status": "none",
+     "line": "",
+     "line_url": "",
      "held": "",
      "not_read": "",
      "mentions": [],
      "pages": [
       "https://www.aepc.org/aepc-annual-meeting"
      ],
-     "seconds": 10.6
+     "seconds": 5.6
     }
    }
   ],
