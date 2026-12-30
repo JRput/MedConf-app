@@ -1131,3 +1131,19 @@ def test_fve2_f3_scrape_batch_and_fill_agree_on_whether_the_retry_is_forced(monk
                                    store=TR._FillStore(sp))
     assert scrape_force is forced and forces == [forced]
     assert seen["force"] is True                                       # the fill always forces (its rows are empty / stubs)
+
+
+# ---------------------------------------------------------------- a page shared by several events: the reader's own words
+def test_the_readers_own_words_stand_in_for_a_shared_page(monkeypatch):
+    from description_pages import PageResult
+    said = "This interactive seminar covers depth of anaesthetic monitors in clinical practice, for anaesthetists in training and consultants."
+    shared, empty = PageResult("refused", None, "https://x/e", "scrape", "weak:shared_page"), PageResult("no_usable_text", None, "https://x/e", "scrape", "no prose")
+    good, barred = PageResult("ok", "page", "https://x/e", "scrape"), PageResult("refused", None, "https://x/e", "scrape", "forbidden_host")
+    row = {"id": 1, "source_id": 187}
+    got = ds._own_words(shared, row, {"description": said}, None, {})
+    assert (got.outcome, got.text, got.how) == ("ok", said, "scrape:own_words")
+    assert ds._own_words(empty, row, {}, type("P", (), {"source_text": said}), {}).text == said          # an insert has already put it with the page
+    assert ds._own_words(good, row, {"description": said}, None, {}) is good
+    assert ds._own_words(barred, row, {"description": said}, None, {}) is barred
+    assert ds._own_words(shared, row, {"description": "Too short."}, None, {}) is shared
+    assert ds._own_words(shared, {"id": 1, "source_id": 3}, {"description": said}, None, {}) is shared    # other sources: as before

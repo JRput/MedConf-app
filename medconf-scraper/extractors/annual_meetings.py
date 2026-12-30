@@ -12,6 +12,7 @@ from .society_reader import SocietyReader, day_in, fee_grid, span, tables, whole
 class BIHSExtractor(SocietyReader):
     """`/events/calendar/date/<year>?view=year` lists a year's events. World congresses of other societies are on it too; only
     BIHS's own are taken. Next year's page keeps saying "check back" until fees open, usually in late January."""
+    KNOWN_EVENTS = re.compile(r"(?i)world hypertension congress")
     SOCIETY, SPECIALTY, ORGANISER = "BIHS", "Cardiology", "British and Irish Hypertension Society"
     ROOT = "https://bihs.org.uk"
 
@@ -56,6 +57,7 @@ class BIHSExtractor(SocietyReader):
 
 class ACNSExtractor(SocietyReader):
     SOURCE_TYPE = "single_congress"
+    KNOWN_EVENTS = re.compile(r"(?i)networking|CNP Discovery")                # evening parts of the meeting
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "ACNS", "Neurology", "American Clinical Neurophysiology Society", "USD"
     ROOT = "https://www.acns.org"
     LISTING_URL = ROOT + "/"

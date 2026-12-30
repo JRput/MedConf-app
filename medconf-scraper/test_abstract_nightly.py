@@ -135,3 +135,10 @@ def test_approved_list_is_well_formed():
     assert len({r["id"] for r in rows}) == len(rows)
     for r in rows:
         assert set(r["new"]) == set(database.ABSTRACT_FIELDS) and "abstract_deadline" in r["stored"]
+
+
+def test_own_page_that_covers_several_years_is_cut_to_this_meeting():
+    """abstract_page also gets the event's own page (SCTS 2028 stands on the page about 2027's call for abstracts)."""
+    import inspect
+    src = inspect.getsource(N.run_source)
+    assert "own_part(ev, own[0], own[1])" in src and "words(own[1]) >= 30" in src

@@ -222,6 +222,10 @@
    "Hungary",
    null
   ],
+  "Busselton": [
+   "Australia",
+   null
+  ],
   "Buenos Aires": [
    "Argentina",
    null
@@ -865,6 +869,10 @@
   "Minneapolis": [
    "United States",
    "Minnesota"
+  ],
+  "Mississauga": [
+   "Canada",
+   null
   ],
   "Monroe": [
    "United States",
@@ -1556,6 +1564,12 @@
   "Andalusia": "Spain"
  },
  "alternates": {
+  "Halifax": [
+   [
+    "Canada",
+    null
+   ]
+  ],
   "Alexandria": [
    [
     "United States",
