@@ -11,7 +11,7 @@ from .europe_congresses import CongressReader, amount, line_table
 from .main_list_1 import links
 from .main_list_3 import about, days
 from .society_reader import SocietyReader, day_in, whole
-from .world_societies import mark, place
+from .world_societies import DrawnReader, mark, place
 from .world_societies_2 import after
 
 Head = Tuple[str, bool, Optional[str]]
@@ -633,3 +633,399 @@ class IUSTIExtractor(SocietyReader):
         last = day_in(site.replace("Deadline \u2013 ", ""), start) if site and until else None
         found = line_table([ln.strip("* ") for ln in lines[a + 3:b]], [("Early", True, last.isoformat() if last else None), ("Regular", False, None), ("Late", False, None)], "USD")
         return whole([t for t in found if not re.match(r"(?i)medical industry|accompanying", t["tier_label"])], fees)
+
+
+# ---- ACTACC -----------------------------------------------------------------------------------------------------------------
+class ACTACCExtractor(SocietyReader):
+    """A calendar of cards (title, days, place), one page an event, and pages of its own for the annual meeting."""
+    SOCIETY, SPECIALTY, ORGANISER = "ACTACC", "Anaesthetics", "Association for Cardiothoracic Anaesthesia and Critical Care"
+    LISTING_URL = "https://actacc.org/education/meetings-calendar"
+    ASM = "https://actacc.org/asm/"
+    KNOWN = re.compile(r"(?i)workshop|dinner|one ticket|cancellation prior|non-refundable|£100 discount|prize of|% discount|^£(?:50|30|80|100|125)$|consultant - £[35]0|drawn from|single fare")
+    KNOWN_EVENTS = re.compile(r"(?i)EACTAIC|abstract|deadline")
+    TOWNS = (("euston|guy's|SW17", "London"), ("bristol", "Bristol"), ("peterborough", "Peterborough"), ("AB25", "Aberdeen"), ("glenfield", "Leicester"), ("G81", "Clydebank"),
+             ("lancaster", "Lancaster"))
+    HEAD = re.compile(r"(?i)(?:course )?(?:fees?|costs?|prices?)")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out, cards = [], re.findall(r'(?is)<a href="(/education/meetings-calendar/[^"]+)"[^>]*>(.*?)</a\s*>', html)
+        for path, card in cards:
+            lines = page_lines(card)
+            when = after(lines, "calendar_month")
+            at = after(lines, "location_on")
+            start, end = days(" ".join(lines[when:at - 1])) if when and at else (None, None)
+            if not start:
+                self.unread.append(urljoin(self.LISTING_URL, path))
+                continue
+            if re.search(r"(?i)\bitaly\b|EACTAIC", " ".join(lines)):                       # the European society's own congress
+                self.left_out.append((start, end))
+                continue
+            out.append({"title": re.sub(r" \(\d\)$", "", lines[0]), "booking_url": urljoin(self.LISTING_URL, path), "start_date": start, "end_date": end, "at": lines[at],
+                        "free": "FREE EVENT" in lines, "main": False})
+        lines = page_lines(self.get(self.ASM + "overview"))
+        when, at = after(lines, "calendar_month"), after(lines, "location_on")
+        start, end = days(lines[when]) if when and at else (None, None)
+        if start:
+            out.append({"title": f"ACTACC Annual Scientific Meeting {start[:4]}", "booking_url": self.ASM + "overview", "source_url": f"{self.ASM}overview#{start[:4]}", "start_date": start,
+                        "end_date": end, "at": lines[at], "free": False, "main": True})
+        else:
+            self.unread.append(self.ASM + "overview")
+        return out if cards else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        own = re.split(r"(?i)>\s*Other Events\s*<", html)[0]                               # below it stand three other events' cards
+        lines = page_lines(own)
+        lines = lines[after(lines, "Meetings Calendar"):]
+        start = date.fromisoformat(shell["start_date"])
+        out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
+        cpd = next((m for ln in lines for m in [re.search(r"(?i)\b(?:approved|recognised) .*?\bfor (\d+) CPD points", ln)] if m), None)
+        if cpd:
+            out["cpd_points"], out["cpd_accredited"] = int(cpd[1]), True
+            give_evidence(out, url, "own_page", cpd[0])
+        out["event_type"] = "conference" if shell["main"] else "course"
+        if shell["at"] == "Webinar":
+            out["event_format"], out["event_type"] = "online", "workshop"
+        else:
+            at = shell["at"].split(", ")
+            place(out, at[0], next((town for has, town in self.TOWNS if re.search(rf"(?i){has}", shell["at"])), ""), "United Kingdom")
+            out["venue_address"], out["_location_authoritative"] = ", ".join(at[1:]), True
+        out["description"] = next((ln for ln in lines if len(ln) > 90 and "discount" not in ln.lower() and "event you would like" not in ln and ln != shell["at"]), "")
+        if shell["main"]:
+            fees = self.ASM + "registration"
+            page = page_lines(self.get(fees))
+            out["organiser_url"] = fees
+            rows = block(page, "Scientific Meeting Fees", "Workshop Fees")
+            return whole([tier([rows[i], name], float(p), "GBP") for i in range(0, len(rows) - 1, 2) for name, p in re.findall(r"(One Day|Two Day) - £(\d+)", rows[i + 1])], fees)
+        if shell["free"]:
+            give_evidence(out, self.LISTING_URL, "own_page", f"{shell['title']}: FREE EVENT")
+            return whole([tier(["All participants", "Free event"], 0, "GBP")], self.LISTING_URL)
+        return whole(self.prices(lines, start), url)
+
+    def prices(self, lines: List[str], start: date) -> List[Dict[str, Any]]:
+        """The lines under the fee heading: "£400 Doctors (…)", "Consultant - £150", "Trainees: £250", "£450 to 19 March 2027", or an amount alone."""
+        said = next((m for ln in lines for m in [re.search(r"standard price £(\d+) for (Consultants)", ln)] if m), None)
+        if said:
+            return [tier([said[2], "Standard price"], float(said[1]), "GBP")]
+        i, out, group = next((i for i, ln in enumerate(lines) if self.HEAD.fullmatch(ln)), None), [], ""
+        for ln in lines[i + 1:] if i is not None else ():
+            first = re.fullmatch(r"£(\d+(?:\.\d\d)?)(?: (.+))?", ln)
+            last = re.fullmatch(r"(.+?)(?: -|:) £(\d+(?:\.\d\d)?)", ln)
+            if not first and not last:
+                if re.fullmatch(r"Standard|ACTACC Discounted", ln):
+                    group = {"Standard": "Standard", "ACTACC Discounted": "ACTACC member"}[ln]
+                    continue
+                break
+            p, name = (float(first[1]), first[2] or "") if first else (float(last[2]), last[1])
+            to, since = re.fullmatch(r"to (.+20\d\d)", name), re.fullmatch(r"from (.+20\d\d)", name)
+            name = re.sub(r"^\(for (.+)\)$", r"\1", re.sub(r"\s*\(Drawn.*\)$", "", name)).replace("resident doctors", "Resident doctors")
+            if to or since:
+                last_day = day_in(name, start) if to else None
+                out.append(tier(["Course fee", "Early" if to else "Later"], p, "GBP", bool(to), last_day.isoformat() if last_day else None))
+            else:
+                out.append(tier([group, name or ("Consultants and others" if group else "Course fee")], p, "GBP"))
+        return out
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """Only the annual meeting takes abstracts; its page prints the label and the day on two lines."""
+        lines = page_lines(html)
+        if "/asm" not in url:
+            return ""
+        i = after(lines, "Submission Deadline")
+        year = str(event.get("start_date"))[:4]
+        said = f"<p>Call for Abstracts: submission deadline {escape(lines[i])}</p>" if i and year in lines[i] else ""
+        return "".join(f'<a href="{escape(u)}">{escape(t)}</a>' for t, u in links(html, url) if t == "Abstracts" and "/asm/abstracts" in u) + said
+
+
+# ---- PCRS -------------------------------------------------------------------------------------------------------------------
+class PCRSExtractor(SocietyReader):
+    """Its yearly conference has a page of its own; the events page names what else it runs (in 2027 the international group's meeting)."""
+    SOCIETY, SPECIALTY, ORGANISER = "PCRS", "Respiratory Medicine", "Primary Care Respiratory Society"
+    LISTING_URL = "https://www.pcrs-uk.org/events"
+    CONFERENCE = "https://www.pcrs-uk.org/conference"
+    IPCRG = "https://www.pcrs-uk.org/ipcrg-{year}"
+    KNOWN = re.compile(r"(?i)dinner|commercial|research school|starting at just|€|^£ ?(?:50|125|75|475|155)$|deadline for submissions|main deadline|bursary|per year")
+    KNOWN_EVENTS = re.compile(r"(?i)abstract|deadline|call opens|notice of|research school|conference 2026")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        lines, out = page_lines(html), []
+        a = after(lines, "Our events")
+        for i in range(a, len(lines) - 2) if a else ():
+            if lines[i] == "Other events":
+                break
+            start, end = days(f"{lines[i + 1]} {lines[i + 2]}" if lines[i + 2].startswith("- ") else lines[i + 1])
+            page = next((u for t, u in links(html, self.LISTING_URL) if "/event/" in u and lines[i] in t), "")
+            if start and page:
+                out.append({"title": lines[i], "booking_url": page, "start_date": start, "end_date": end, "main": False})
+        head = page_lines(self.get(self.CONFERENCE))
+        for ln in head:
+            m = re.fullmatch(r"(\d+)(?:st|nd|rd|th) - (\d+)(?:st|nd|rd|th) (\w+ 20\d\d), (.+)", ln)
+            if m:
+                start, end = days(f"{m[1]} - {m[2]} {m[3]}")
+                out.append({"title": f"PCRS Respiratory Conference {start[:4]}", "booking_url": self.CONFERENCE, "source_url": f"{self.CONFERENCE}#{start[:4]}", "start_date": start,
+                            "end_date": end, "hall": m[4], "main": True})
+                break
+        else:
+            self.unread.append(self.CONFERENCE)
+        return out if a else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        out["organiser_name"], out["organiser_url"], out["_location_authoritative"] = self.ORGANISER, url, True
+        lines = page_lines(html)
+        out["description"] = next((ln for ln in lines if ln.startswith(("The UK's leading", "The International Primary Care"))), "")
+        if shell["main"]:
+            place(out, shell["hall"], next((t for t in ("Telford",) if t in shell["hall"]), ""), "United Kingdom")
+            return None                                          # "starting at just £155" names one ticket of a table that is not up yet
+        root = self.IPCRG.format(year=shell["start_date"][:4])
+        if "IPCRG" not in shell["title"]:
+            return None
+        at = next((ln.split(", ") for ln in page_lines(self.get(root + "/venue")) if re.search(r", [A-Z]{1,2}\d+ ?\d[A-Z]{2}$", ln)), None)
+        if at:
+            place(out, at[0], at[-2], "United Kingdom")
+            out["venue_address"] = ", ".join(at[1:])
+        fees = root + "/registration-rates"
+        lines = page_lines(self.get(fees))
+        rows, vat = block(lines, "Scientific Meeting Registration", "Research School Registration"), any("inclusive of the standard UK VAT at 20%" in ln for ln in lines)
+        out["organiser_url"] = fees
+        got = []
+        for i, ln in enumerate(rows[:-1]):
+            p = re.fullmatch(r"€ ?\d+ / £ ?(\d+)", rows[i + 1])
+            if p and "/" not in ln and not ln.startswith("Commercial"):                    # the second price of each row is the dinner
+                got.append(tier([ln, "Meeting registration", "incl. 20% VAT" if vat else ""], float(p[1]), "GBP"))
+        return whole(got, fees)
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The international meeting's early deadline is for visa cases only; the main one is told on every page of it."""
+        if "IPCRG" not in str(event.get("conference_name")):
+            return ""
+        said = [ln for ln in page_lines(html) if ln.startswith("Deadline for submissions of abstracts")]
+        return "".join(f"<p>{escape(ln)}</p>" for ln in dict.fromkeys(said))
+
+
+# ---- ASiT -------------------------------------------------------------------------------------------------------------------
+class ASiTExtractor(SocietyReader):
+    """Cards of events: the yearly conference and courses for its members only (left out). Prices stand on the members' booking site."""
+    SOCIETY, SPECIALTY, ORGANISER = "ASiT", "General Surgery", "Association of Surgeons in Training"
+    LISTING_URL = "https://asit.org/events"
+    KNOWN_EVENTS = re.compile(r"(?i)P4ST3|preparing for ST3|abstract|deadline")
+    KNOWN = re.compile(r"(?i)abstract")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        lines, out = page_lines(html), []
+        cards = [i for i in range(1, len(lines) - 1) if re.fullmatch(r"\d\d/\d\d/20\d\d", lines[i]) and lines[i + 1] == "Read"]
+        for i in cards:
+            d = lines[i]
+            first = f"{d[6:]}-{d[3:5]}-{d[:2]}"
+            page = next((urljoin(self.LISTING_URL, u) for u, t in re.findall(r'href="(/events/[^"]+)" title="([^"]*)"', html) if t.strip() == lines[i - 1]), "")
+            if "Surgical Conference" not in lines[i - 1]:
+                self.left_out.append((first, first))
+                continue
+            said = next((m[1] for ln in page_lines(self.get(page)) for m in [re.search(r"taking place from (.+? 20\d\d) at", ln)] if m), "") if page else ""
+            start, end = days(said)
+            if start == first:
+                out.append({"title": lines[i - 1], "booking_url": page, "start_date": start, "end_date": end})
+            else:
+                self.unread.append(page or lines[i - 1])
+        return out if cards else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        lines = page_lines(html)
+        out["organiser_name"], out["organiser_url"], out["_location_authoritative"] = self.ORGANISER, url, True
+        at = next((ln.split(", ") for ln in lines if re.search(r", [A-Z]{1,2}\d+ ?\d[A-Z]{2}$", ln)), None)
+        if at:
+            place(out, at[0], at[-2], "United Kingdom")
+            out["venue_address"] = ", ".join(at[1:])
+        out["description"] = next((ln for ln in lines if ln.startswith("Bringing together")), "")
+        return None
+
+
+# ---- Irish Thoracic Society ---------------------------------------------------------------------------------------------------
+class ITSExtractor(SocietyReader):
+    """Cards of its own and of others' events; its home page tells a venue that the event's page does not have yet."""
+    SOCIETY, SPECIALTY, ORGANISER = "ITS", "Respiratory Medicine", "Irish Thoracic Society"
+    LISTING_URL = "https://irishthoracicsociety.com/events-list/"
+    HOME = "https://irishthoracicsociety.com/"
+    ABOUT_ON_PAGE = False                                        # the external events stand on the list only
+    KNOWN_EVENTS = re.compile(r"(?i)member gathering|world .*day|awareness|lung month|\bday\b(?<!education day)")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out, cards = [], re.findall(r'(?is)<li class="card\b([^"]*)"([^>]*)>(.*?)</li\s*>', html)
+        home = page_lines(self.get(self.HOME))
+        for _kind, attrs, card in cards:
+            got = {k: plain(v) for k, v in re.findall(r'data-(title|s|e|loc|url)="([^"]*)"', attrs)}
+            start, end = got.get("s", "")[:10], got.get("e", "")[:10]
+            title = re.sub(r"\s*\(opens in a new tab\)$", "", got.get("title", ""))
+            if not start or not title or end < today.isoformat():
+                continue
+            if re.search(r"(?i)gathering", title) or "Awareness" in card:                   # a dinner for members during another society's congress
+                self.left_out.append((start, end))
+                continue
+            page = got.get("url") or self.LISTING_URL
+            said = next((home[i + 1].partition(" · ")[2] for i in range(len(home) - 1) if home[i] == title and " · " in home[i + 1]), "")
+            shell = {"title": title, "start_date": start, "end_date": end, "at": got.get("loc") or said, "own": "ITS event" in plain(card)}
+            other = page.rstrip("/") == self.LISTING_URL.rstrip("/") or "irishthoracicsociety.com" not in page
+            shell.update({"booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{mark(title, start)}", "site": "" if page.startswith(self.LISTING_URL) else page} if other else
+                         {"booking_url": page, "site": ""})
+            out.append(shell)
+        return out if cards else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        out["organiser_url"], out["_location_authoritative"] = shell["site"] or url, True
+        if shell["own"]:
+            out["organiser_name"] = self.ORGANISER
+        at = shell["at"].split(", ") if shell["at"] else []
+        if at and re.match(r"(?i)online", at[0]):
+            out["event_format"] = "online"
+        elif len(at) == 1 and at[0] in ("Kilkenny", "Dublin", "Cork", "Galway", "Limerick"):
+            place(out, "", at[0], "Ireland")
+        elif at and at[0] != "Royal College of Physicians":
+            place(out, at[0], re.sub(r" \d+$", "", at[-1]) if len(at) > 1 else "", "Ireland")
+            out["venue_address"] = ", ".join(at[1:]) if len(at) > 2 else ""
+        elif at:
+            place(out, at[0])
+        if not shell["own"]:
+            return None
+        said = next((ln for ln in page_lines(html) if ln.startswith("The ") and shell["title"].rsplit(" ", 1)[0] in ln), "")
+        out["description"] = said or f"The {shell['title']} of the {self.ORGANISER}."
+        return None
+
+
+# ---- British Pain Society -----------------------------------------------------------------------------------------------------
+class BritishPainExtractor(SocietyReader):
+    """A list of what others run for its members' field in the UK and Ireland; most pages say no more than who runs it and when."""
+    SOCIETY, SPECIALTY, ORGANISER = "British Pain Society", "Pain Medicine", "The British Pain Society"
+    LISTING_URL = "https://www.britishpainsociety.org/mediacentre/events/"
+    KNOWN = re.compile(r"(?i)early bird|submission deadline|abstract|also attend|^location: ")
+    KNOWN_EVENTS = re.compile(r"(?i)events calendar|proposal|EFIC|deadline")
+    RUN_BY = (("Royal Mar", "The Royal Marsden", "https://www.royalmarsden.nhs.uk/studydays"), ("Edinburgh Anaesthesia Festival", "Edinburgh Anaesthesia Festival", ""))
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        rows = re.findall(r'(?is)<h2>\s*<a href="(/mediacentre/events/[^"]+)">(.*?)</a>\s*</h2>\s*<p class="date">(.*?)</p>', html)
+        out = []
+        for path, title, when in rows:
+            start, end = days(re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", plain(when)).replace(" to ", " - "))
+            title = plain(title).split(" | ")[0]
+            if title == "Events Calendar":                       # one page a year of short notices, brought up to date by hand
+                continue
+            if start:
+                out.append({"title": title, "booking_url": urljoin(self.LISTING_URL, path), "start_date": start, "end_date": end})
+            else:
+                self.unread.append(urljoin(self.LISTING_URL, path))
+        return out if rows else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        lines = page_lines(html)
+        lines = lines[after(lines, "Events"):next((i for i, ln in enumerate(lines) if ln == "Back to Events"), len(lines))]
+        told = {k: next((ln.partition(": ")[2] for ln in lines if ln.startswith(k + ": ")), "") for k in ("Location", "Organiser")}
+        if "Palliative" in shell["title"]:
+            out["specialty"] = "Palliative Medicine"
+        runs = next(((name, site) for has, name, site in self.RUN_BY if any(has in ln for ln in lines)), (told["Organiser"], ""))
+        out["organiser_name"] = runs[0]
+        out["organiser_url"] = runs[1] or next((u for t, u in links(html, url) if "registration-and-fees" in u), url)
+        hall = next((ln.split(" | ")[2] for ln in lines if ln.count(" | ") == 2), "")
+        if hall:
+            hall = re.sub(r" \([A-Z]+\)$", "", hall)
+            place(out, hall, next((t for t in ("Edinburgh", "Glasgow", "London") if t in hall), ""), "United Kingdom")
+            if any("virtual attendance option" in ln for ln in lines):
+                out["event_format"] = "hybrid"
+        elif told["Location"]:
+            at = told["Location"].split(", ")
+            place(out, "", at[0], at[-1])
+        out["_location_authoritative"] = True
+        rest = next((ln.partition(": ")[2] for ln in lines if ln.startswith("Organised by the Royal")), "")
+        out["description"] = next((ln for ln in lines if ln.startswith("As Scotland")), "") or (f"{shell['title']}, run by {runs[0]}: {rest}" if rest else about(lines))
+        return None
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        lines = page_lines(html)
+        a, b = after(lines, "Call for Abstracts"), after(lines, "Back to Events")
+        return "<h2>Call for Abstracts</h2>" + "".join(f"<p>{escape(ln)}</p>" for ln in lines[a:b]) if a and b else ""
+
+
+# ---- RCPI -------------------------------------------------------------------------------------------------------------------
+class RCPIExtractor(DrawnReader):
+    """The college's calendar of CPD events is filled in by scripts; every event has a page on the booking site Cvent, drawn too."""
+    SOCIETY, SPECIALTY, ORGANISER = "RCPI", "General Medicine", "Royal College of Physicians of Ireland"
+    LISTING_URL = "https://www.rcpi.ie/Calendar/calendar?Type=CPDEvents"
+    DRAWN = re.compile(r"https://(?:www\.rcpi\.ie/Calendar/|web-eur\.cvent\.com/)")
+    SELECTORS = (("Type=CPDEvents", 'text="CPD Events"'), ("/summary", 'text="Register By"'))
+    KNOWN = re.compile(r"(?i)black tie dinner|CPD points|CPD credits")
+    KNOWN_EVENTS = re.compile(r"(?i)conferring|exam|ceremony|dinner|-All-")
+    FIELDS = (("Paediatric", "Paediatrics"), ("Patholog", "Pathology"), ("Obstetric", "Obstetrics & Gynaecology"), ("Public Health", "Public Health"), ("Occupational", "Occupational Medicine"))
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out, cards = [], re.findall(r'(?is)<a\b[^>]*href="(https://[^"]+)"[^>]*>((?:(?!</a).)*?CPD Events\s*</span>.*?)</a\s*>', html)
+        for page, card in cards:
+            m = re.search(r"CPD Events (.+?) Date: (.+)", plain(card))
+            told = self.told(m[2]) if m else {}
+            start = days(told.get("Date", ""))[0]
+            if not start:
+                self.unread.append(page)
+                continue
+            out.append({"title": m[1], "booking_url": page.split("?")[0], "start_date": start, "end_date": days(told.get("To", ""))[0] or start, "at": told.get("Location", ""),
+                        "points": told.get("CPD", ""), "start_time": told.get("Time", "")})
+        return out if cards or "Filter calendar" in html else None
+
+    @staticmethod
+    def told(text: str) -> Dict[str, str]:
+        """"Thu 11 Feb 2027 To: Fri 12 Feb 2027 CPD: 12 Time: 09:00 Location: Online" -> its parts by name."""
+        parts = re.split(r"\s*\b(To|CPD|Time|Location):\s*", text)
+        return {"Date": parts[0], **{k: v.strip() for k, v in zip(parts[1::2], parts[2::2])}}
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        lines = page_lines(html)
+        out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
+        out["specialty"] = next((field for has, field in self.FIELDS if has in shell["title"]), self.SPECIALTY)
+        if "Kildare Street" in shell["at"]:
+            place(out, "No. 6 Kildare Street", "Dublin", "Ireland")
+            out["event_format"] = "hybrid" if "Online" in shell["at"] else "in_person"
+            out["venue_address"] = next((ln for ln in lines if ln.startswith("6 Kildare Street")), "")
+        elif shell["at"] == "Online" or "Webinar" in shell["title"]:
+            out["event_format"], out["event_type"] = "online", "workshop"
+        out["_location_authoritative"] = True
+        pending = next((ln for ln in lines if re.search(r"(?i)applying for \d+ CPD|CPD credits pending", ln)), "")
+        if shell["points"].isdigit() and not pending:            # the calendar prints the points before they are granted
+            out["cpd_points"], out["cpd_accredited"] = int(shell["points"]), True
+            give_evidence(out, self.LISTING_URL, "own_page", f"{shell['title']} CPD: {shell['points']}")
+        out["description"] = about(lines[after(lines, "Already registered?") or after(lines, "Already Registered?"):], re.compile(r"(?i)cookie|^summary - "))
+        return None
+
+
+# ---- BASS -------------------------------------------------------------------------------------------------------------------
+class BASSExtractor(SocietyReader):
+    """The spine surgeons' own yearly meeting is BritSpine in 2027 (listed from its own site); what is left are free webinars."""
+    SOCIETY, SPECIALTY, ORGANISER = "BASS", "Orthopaedics", "British Association of Spine Surgeons"
+    LISTING_URL = "https://spinesurgeons.ac.uk/Events"
+    KNOWN_EVENTS = re.compile(r"(?i)britspine")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out, cards = [], list(dict.fromkeys((t, u) for t, u in links(re.split(r"(?i)>\s*Past events\s*<", html)[0], self.LISTING_URL) if re.search(r"/event-\d+$", u) and t != "Show details"))
+        for title, page in cards:
+            if "BritSpine" in title:
+                continue
+            lines = page_lines(self.get(page))
+            i = after(lines, "When")
+            m = re.fullmatch(r"(\d\d)/(\d\d)/(20\d\d)", lines[i]) if i else None
+            if not m:
+                self.unread.append(page)
+                continue
+            day = f"{m[3]}-{m[2]}-{m[1]}"
+            topic = next((lines[k + 1] for k in range(i, len(lines) - 1) if re.match(r"\w+day \d", lines[k])), "")
+            out.append({"title": f"BASS Case of the Month: {topic}" if title.startswith("Case of the Month") and topic else title, "booking_url": page, "start_date": day, "end_date": day,
+                        "start_time": (re.match(r"\d\d:\d\d", lines[i + 1]) or [""])[0]})
+        return out if cards else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        lines = page_lines(html)
+        out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
+        i = after(lines, "Location")
+        if i and re.search(r"(?i)zoom|online|webinar", lines[i]):
+            out["event_format"], out["event_type"], out["_location_authoritative"] = "online", "workshop", True
+        out["description"] = next((ln for ln in lines if ln.startswith(("Join us for", "BASS is pleased"))), "")
+        free = next((ln for ln in lines if re.match(r"(?i)free to attend|registration is free", ln)), "")
+        if not free:
+            return None
+        give_evidence(out, url, "own_page", free)
+        return whole([tier(["All participants", "Free registration"], 0, "GBP")], url)

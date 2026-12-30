@@ -36,7 +36,7 @@ from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExt
                           IADExtractor, IDAExtractor, ILAEBritishExtractor, OOCExtractor, UKISCRSExtractor)
 from .europe_congresses import (EAHADExtractor, EAHPBAExtractor, ECNPExtractor, EFPExtractor, ESOExtractor, ESPENExtractor, ECCNExtractor, PReSExtractor, EFCSExtractor,
                                 ECTMIHExtractor, ESSOExtractor)
-from .approved_societies import ESPGHANExtractor, ESTSExtractor, IFSOECExtractor, ASBrSExtractor, SIRExtractor, CISExtractor, NASSExtractor, EUPHAExtractor, CIRSEExtractor, ESRAExtractor, ETAExtractor, IUSTIExtractor
+from .approved_societies import ESPGHANExtractor, ESTSExtractor, IFSOECExtractor, ASBrSExtractor, SIRExtractor, CISExtractor, NASSExtractor, EUPHAExtractor, CIRSEExtractor, ESRAExtractor, ETAExtractor, IUSTIExtractor, ASiTExtractor, PCRSExtractor, RCPIExtractor, ITSExtractor, BritishPainExtractor, BASSExtractor, ACTACCExtractor
 from .international_societies import (AACAPExtractor, AACPDMExtractor, AANPExtractor, ASRMExtractor, ASTMHExtractor, ICOMSExtractor, IFSSHExtractor,
                                       IHPBAExtractor, NAMEExtractor)
 from .europe_societies import AEPCExtractor, EAACIExtractor, EAPCExtractor, EAPDExtractor, EASOExtractor, EHSExtractor, ESHExtractor, ESVSExtractor
@@ -469,6 +469,13 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     287: ESRAExtractor,
     288: ETAExtractor,
     292: IUSTIExtractor,
+    293: ASiTExtractor,
+    294: PCRSExtractor,
+    295: RCPIExtractor,
+    297: ITSExtractor,
+    298: BritishPainExtractor,
+    299: BASSExtractor,
+    300: ACTACCExtractor,
 }
 
 
