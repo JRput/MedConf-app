@@ -428,6 +428,7 @@ class CFASExtractor(SocietyReader):
     SOCIETY, SPECIALTY, CURRENCY = "CFAS", "Sexual & Reproductive Health", "CAD"
     ORGANISER = "Canadian Fertility and Andrology Society"
     ROOT = "https://cfas.ca"
+    NO_PRICES_AT = re.compile(r"fertilityconference\.org")    # its robots.txt shuts out AI crawlers: linked, never opened
     LISTING_URL = ROOT + "/en-CA/education/events"
     KNOWN_EVENTS = re.compile(r"(?i)president.s dinner|world congress|ESHRE|ASRM 2027|CNS \d+|BFS|\bwebinar")
 

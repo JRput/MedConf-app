@@ -97,10 +97,13 @@ class SocietyReader(BaseExtractor):
     DISCOVERY_ENABLED = False
     PRICING_READER_ONLY = True
     page: Any = None
+    _own_url: str = ""
+    seller_silent: str = ""                       # the page of a known seller that gave no price
     OWN_ABSTRACT_VERDICT = True
     sibling_prices: List[float] = []
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
+    NO_PRICES_AT: Optional[re.Pattern] = None     # self-check: registration links looked at by hand that show no price ("text address")
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
     DESCRIBES_ITS_EVENTS = True                   # its text is about the one event, also where a page is shared by several (description_scrape)
     ABOUT_ON_PAGE = True                          # False: the page lists events and says nothing about one, so no line of it describes one
@@ -162,9 +165,31 @@ class SocietyReader(BaseExtractor):
             logger.warning(f"{self.SOCIETY}: SELF-CHECK on the site but not read: {m}")
         return list(shells.values())
 
+    def elsewhere(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        """The price on the page of whoever sells the tickets, for the sites `sellers` knows."""
+        from . import sellers
+        from .main_list_1 import links
+        near = [out.get("organiser_url") or "", shell.get("book") or ""]
+        if "#" not in (shell.get("source_url") or ""):           # a page of its own: every link on it belongs to this event
+            near += [u for _t, u in links(html, url)]
+
+        def open_(at: str, drawn: str = "") -> str:
+            tab = self.page or getattr(getattr(self, "browser", None), "page", None)
+            page = event_site.shown(at, tab, drawn) if drawn else event_site.get(at, getattr(self, "browser", None)) or ""
+            self._opened[at] = ""                                # it lists other events too: not part of the self-check
+            return page
+        got, asked = sellers.ask(open_, [u for u in near if u], shell["start_date"], shell.get("title") or "")
+        if not got:
+            self.seller_silent = asked
+            return None
+        if got.full:
+            out["is_sold_out"] = True
+            event_site.give_evidence(out, got.url, "strong", got.full)
+        return whole(got.tiers, got.url)
+
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("page_url") or shell.get("booking_url") or ""
-        self._opened = {}
+        self._opened, self._own_url, self.seller_silent = {}, url, ""
         if url.split("#")[0].rstrip("/") != (shell.get("booking_url") or url).split("#")[0].rstrip("/"):       # known by a #mark on the list: the browser is on the list, not on its page
             html = self.get(url)
         else:
@@ -180,6 +205,8 @@ class SocietyReader(BaseExtractor):
         self.sibling_prices = []                                                # prices of another event on the same fees page
         self.page = page                                                        # for a booking page that is drawn by scripts
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
+        if not fees.tiers and not out.get("is_sold_out"):
+            fees = self.elsewhere(shell, html, url, out) or fees
         if fees.tiers:
             event_site.set_tiers(out, fees.tiers, fees.url or url, "own_page" if (fees.url or url) == url else "strong")
         if not out.get("description") and self.ABOUT_ON_PAGE:
@@ -220,6 +247,11 @@ class SocietyReader(BaseExtractor):
         try:
             found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, [*self.sibling_prices, *net])
             line = self_check.abstract_line(own)
+            if not out.get("pricing_tiers") and not out.get("is_sold_out") and not any(f == "check:prices" for f, _t in found):
+                url = self._own_url
+                if self.seller_silent:
+                    found.append(("check:prices", f"the page that sells the tickets gave no price: {self.seller_silent}"[:240]))
+                found += [("check:prices", t[:240]) for t in self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:1]]
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
             logger.warning(f"{self.SOCIETY}: self-check skipped ({type(e).__name__}: {e})")
@@ -265,6 +297,53 @@ def fee_grid(table: str, start: date, currency: str, who: Callable[[str], str] =
     return out
 
 
+def banded_grid(table: str, start: date, currency: str) -> List[Dict[str, Any]]:
+    """A ticket table whose groups ("Member", "Non-member") are rows of their own across the whole table, over the categories of
+    that group: all of it, or nothing. The group may also stand above the headings ("BGCS MEMBER RATES")."""
+    rows, band, out = [[plain(c) for c in r] for r in event_site._grid(table)], "", []
+    rows = [r for r in rows if any(r)]
+    if len(rows) < 3 or any(len(r) != len(rows[0]) for r in rows):
+        return []
+
+    def group(r: List[str]) -> str:
+        return r[0] if r[0] and len({c for c in r if c}) == 1 and (len(r) > 2 or not r[-1]) and not event_site._price(r[0], currency) else ""
+
+    def named(text: str) -> str:
+        text = re.sub(r"(?i)\s*\b(?:rates?|prices?|fees?)$", "", text.strip(" :*"))
+        text = re.sub(r"\b(?:NON-)?MEMBERS?\b", lambda m: m[0].capitalize(), text)
+        return "" if text.lower() == "other" else text
+    if group(rows[0]):
+        band = named(rows.pop(0)[0])
+    heads = [phase(re.sub(r"(?i)\s*\bprices?\b", "", c), start) for c in rows[0][1:]]
+    if not heads or len({h[0].lower() for h in heads}) != len(heads):
+        return []
+    for words in rows[1:]:
+        if group(words):
+            band = named(words[0])
+            continue
+        who = re.sub(r"\*(?=/)|\s*\*(?!/).*$", "", words[0]).strip()                       # "*Free membership offer": a note, not part of the ticket
+        got = [event_site._price(c, currency) for c in words[1:]]
+        if not who or not all(got):
+            return []
+        name = " \u00b7 ".join(x[0].upper() + x[1:] for x in re.split(r"\s+[-\u2013]\s+", who) if x.lower() != band.lower())
+        out += [tier([band, name, h[0]], g[0], g[1], h[1], h[2]) for h, g in zip(heads, got)]
+    return out
+
+
+def price_list(table: str, currency: str) -> List[Dict[str, Any]]:
+    """A table of two columns, ticket and price, under at most one heading row: all of it, or nothing."""
+    out = []
+    for n, r in enumerate(event_site._grid(table)):
+        words = [plain(c) for c in r]
+        if n == 0 and (len(words) < 2 or not words[1]):
+            continue
+        got = event_site._price(r[1], currency) if len(words) == 2 and words[0] else None
+        if not got:
+            return []
+        out.append(tier([re.sub(r"(?i)\s+registration$", "", re.sub(r"\s*(?:-|\s)\s*(?=(?:Single|Both) Days?$)", " \u00b7 ", words[0])).strip(" *")], got[0], got[1]))
+    return out
+
+
 def tables(html: str) -> List[str]:
     """Every table's inside, each row closed: HTML lets "</tr>" be left out, and an open last row would be lost without a word."""
     out = []
@@ -272,6 +351,21 @@ def tables(html: str) -> List[str]:
         parts = re.split(r"(?i)(?=<tr\b)", m.group(1))
         out.append("".join(p if i == 0 or re.search(r"(?i)</tr", p) else re.sub(r"(?is)(?=</t(?:body|head|foot)\b)|\Z", "</tr>", p, count=1) for i, p in enumerate(parts)))
     return out
+
+
+def see_also(html: str, url: str) -> str:
+    """The page, with a link to where this society keeps its abstract dates: for `abstract_page`, when no link of the page says so."""
+    return f'<p><a href="{url}">Abstract submission deadline</a></p>{html}'
+
+
+def day_first(html: str, event: Dict[str, Any], heading: str) -> str:
+    """Key dates written with the day above its meaning ("1 Apr 2027" / "Abstract - Call for Abstracts - CLOSE"), turned round so
+    that a day is not taken for the line before it. No such list on the page: the page as it is."""
+    lines = page_lines(html)
+    at = next((n for n, ln in enumerate(lines) if re.search(heading, ln)), None)
+    day = re.compile(r"(?:\d{1,2} [A-Z][a-z]+|[A-Z][a-z]+ \d{1,2}), ?20\d\d|\d{1,2} [A-Z][a-z]+ 20\d\d")
+    pairs = [(a, b) for a, b in zip(lines[at:], lines[at + 1:]) if day.fullmatch(a) and not day.fullmatch(b)] if at is not None else []
+    return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{what}: {when}</p>" for when, what in pairs) if pairs else html
 
 
 def whole(tiers: List[Dict[str, Any]], url: str = "") -> FeeRead:

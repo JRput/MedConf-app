@@ -146,6 +146,7 @@ class AnaesthesiaIrelandExtractor(_TribeSociety):
     """The calendar holds exam dates, courses and the congress. The SAFE course is sold by the Association of Anaesthetists: the
     course page links that booking page, which carries the venue and the three fees (in pounds)."""
     SOCIETY, SPECIALTY = "CAI", "Anaesthetics"
+    NO_PRICES_AT = re.compile(r"cai\.eventsair\.com")         # a form without a price (looked at 30 Dec 2026)
     API = "https://www.anaesthesia.ie/wp-json/tribe/events/v1/events"
     ROOT = "https://www.anaesthesia.ie/"
 

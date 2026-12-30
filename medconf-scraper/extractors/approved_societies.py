@@ -10,7 +10,7 @@ from .event_site import FeeRead, give_evidence, page_lines, plain, tier
 from .europe_congresses import CongressReader, amount, line_table
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, whole
+from .society_reader import SocietyReader, day_in, whole, see_also
 from .world_societies import DrawnReader, mark, place
 from .world_societies_2 import after
 
@@ -187,6 +187,7 @@ class SIRExtractor(SocietyReader):
     """Its event list. The monthly Industry Insights webinars are the sponsors'. The annual meeting's own site, sirmeeting.org, turns
     readers away, so its prices are not known."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "SIR", "Interventional Radiology", "Society of Interventional Radiology", "USD"
+    NO_PRICES_AT = re.compile(r"sirmeeting\.org|opens soon")  # asks for a human check
     LISTING_URL = "https://www.sirweb.org/education/events/"
     FORBIDDEN_HOSTS = ("sirmeeting.org",)
     KNOWN = re.compile(r"(?i)\(1YR\)|\(PGY|\(MS1\)|EXH_MBR|membership|on-demand|team|\bmember\b.*\$|^\$[\d,]+$|\((?:STD|VIRTUAL|MBR)")
@@ -246,6 +247,15 @@ class NASSExtractor(CongressReader):
     TITLE = "NASS Annual Meeting {year}"
     KNOWN_EVENTS = re.compile(r"(?i)anytime|coding update|course|exhibit")
     COURSES = "https://www.spine.org/Education/Courses-Conferences"
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The course list names every NASS meeting; Spine Across the Sea keeps its deadline on a page of its own."""
+        if "Across the Sea" not in str(event.get("conference_name")):
+            return html
+        if url.rstrip("/").endswith("/sats"):
+            return html
+        return see_also(f"<h1>{event.get('conference_name')}</h1>", "https://www.spine.org/sats") if "Courses-Conferences" in url else ""
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         """The society's other meetings, from its page of courses and conferences: name, days, town."""
@@ -816,6 +826,7 @@ class PCRSExtractor(SocietyReader):
 class ASiTExtractor(SocietyReader):
     """Cards of events: the yearly conference and courses for its members only (left out). Prices stand on the members' booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "ASiT", "General Surgery", "Association of Surgeons in Training"
+    NO_PRICES_AT = re.compile(r"members\.asit\.org")          # prices show after signing in
     LISTING_URL = "https://asit.org/events"
     KNOWN_EVENTS = re.compile(r"(?i)P4ST3|preparing for ST3|abstract|deadline")
     KNOWN = re.compile(r"(?i)abstract")
@@ -1071,6 +1082,7 @@ class BASSExtractor(SocietyReader):
 class NCCNExtractor(DrawnReader):
     """A calendar that prints for every line whether it earns credit; the meetings' own pages stand on nccn.org or the booking site Cvent."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "NCCN", "Oncology", "National Comprehensive Cancer Network", "USD"
+    NO_PRICES_AT = re.compile(r"education\.nccn\.org|cvent\.")  # prices show after signing in
     LISTING_URL = "https://www.nccn.org/education-research/educational-events-and-programs/calendar-of-events"
     CONFERENCE = "https://www.nccn.org/conference"
     DRAWN = re.compile(r"https://(?:cvent\.me|(?:www\.)?nccn\.org/(?:breast-congress|nursing)|web\.cvent\.com)")

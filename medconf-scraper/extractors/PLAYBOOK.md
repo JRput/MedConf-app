@@ -205,6 +205,14 @@ T to CC and are left out of the remediator. Rules and lessons from the pilot:
     `self_check.more_pages()` flags every linked list page that was not opened.
   - *Is there a separate "future meetings" page?* AEPC's 2028 meeting stood only there.
   - *Reach:* take meetings up to four years ahead with `society_reader.in_reach()`, never a limit of your own (three meetings in 2030 were cut).
+- **"No price" is proven on the page that sells the tickets, not on the event page** (owner's flag of 30 Dec: BOMSS had a full table behind
+  "Register here", and the map, the comparison and the self-check had all looked only at the pages on the map). Open EVERY registration,
+  booking and fees link of an event before writing "prices: none". `self_check.unopened_fees()` flags an event without a price whose page
+  has such a link nobody opened; when the link was looked at and shows none, name it in the class's `NO_PRICES_AT` with the reason.
+- **A calendar that only announces others' courses** (BAOMS, BAHNO, British Pain Society): the price is on the organiser's page. Each such
+  site has one small reader in `sellers.py`, used by every society that links to it. It must find the event's own day on that page first.
+  Eventbrite stays linked, not read: it shows the lowest and highest price only, dinners included.
+- **An abstract date is proven missing only on the page that gives it.** `abstract_step` follows links that speak of abstracts from the event's page. Eleven of the new events (30 Dec 2026) kept their date on a home page, a site behind a picture, a table by kind of proposal, or a list with the day above its meaning. Say where it is in the reader's `abstract_page` (`see_also`, `day_first` in `society_reader.py`) and name that page in the map.
 - `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
 - A site that answers with a human check is left out (WFH, EUGA, AMSSM), also when only the browser gets the check and a plain request
   does not: switching route to avoid it is a way around it. A ticket shop that does so (Ticket Tailor) is linked, not read.

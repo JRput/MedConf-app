@@ -110,6 +110,16 @@ class EFICExtractor(SocietyReader):
     OTHER_FEES = re.compile(r"(?i)British Pain Society.{0,40}\bOne-Day Meeting\b.{0,30}")          # sold on the same page
     LISTING_URL = ROOT + "/efic2027/"
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """Once the late-breaking round is open, "ABSTRACT SUBMISSION DEADLINE" is its deadline; the page's title keeps the main one."""
+        if "LATE-BREAKING ABSTRACT SUBMISSION IS NOW OPEN" not in plain(html):
+            return html
+        main = re.search(r"(?i)<title>[^<]*Deadline (\d+ [A-Z][a-z]+ 20\d\d)", html)
+        late = re.search(r"ABSTRACT SUBMISSION DEADLINE: (\d+ [A-Z][a-z]+ 20\d\d)", plain(html))
+        return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{what}: {m[1]}</p>" for what, m in (
+            ("Abstract submission deadline", main), ("Late-breaking abstract submission deadline", late)) if m)
+
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         for year in (date.today().year, date.today().year + 1, date.today().year + 2):
             self.LISTING_URL = f"{self.ROOT}/efic{year}/"

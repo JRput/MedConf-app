@@ -68,6 +68,7 @@ _BOOKING = {"events.southtees.nhs.uk": _southtees, "esrac.co.uk": _esrac, "scope
 
 class RAUKExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "RA-UK", "Anaesthetics", "Regional Anaesthesia UK"
+    NO_PRICES_AT = re.compile(r"ra-uk\.org/courses/")         # other courses, named beside this one
     LISTING_URL = ROOT + "/courses"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

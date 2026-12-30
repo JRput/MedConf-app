@@ -287,6 +287,7 @@ class RCSIExtractor(SocietyReader):
     """The college's events pages, 20 to a page. Kept: scientific meetings and talks. Left out: alumni events, conferrings and
     awards, and the webinars and open days that advertise its own degree courses."""
     SOCIETY, SPECIALTY, ORGANISER, CURRENCY = "RCSI", "Surgery", "Royal College of Surgeons in Ireland", "EUR"
+    NO_PRICES_AT = re.compile(r"encoura\.org|rcsi\.eventsair\.com")  # forms without a price (looked at 30 Dec 2026)
     ROOT = "https://www.rcsi.com"
     LISTING_URL = ROOT + "/dublin/news-and-events/events?page=0"
     KNOWN_EVENTS = re.compile(r"(?i)\balumni\b|conferring|awards? ceremony|open (?:day|evening)|\b(?:BSc|MSc|MCh|MPharm|diploma|master)\b|undergraduate")
@@ -466,7 +467,9 @@ class SCTSExtractor(SocietyReader):
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """The meetings page gives the abstract dates of the next meeting only."""
         shown = re.search(r"access to the SCTS Annual Meeting (20\d\d)", plain(html))
-        return "" if shown and shown[1] != str(event.get("start_date"))[:4] else html
+        if shown and shown[1] != str(event.get("start_date"))[:4]:
+            return ""
+        return re.sub(r"(Abstract submissions: )[^.<]*\. (?=Deadline: )", r"\1", html)
 
 
 class EPAExtractor(SocietyReader):
@@ -479,6 +482,11 @@ class EPAExtractor(SocietyReader):
     KNOWN = re.compile(r"(?i)euros? (?:off|discount)|over \u20ac150 off|urban ticket|ten-journey|\bfare\b|taxi")
     OTHER_FEES = re.compile(r"Courses \(on-site only\)")
     KNOWN_EVENTS = re.compile(r"\bEPA 20\d\d\b")                      # links to the congress, which is read from the list of coming congresses
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """"Abstracts must be received by the extended deadline on 7 October 2026": said as a deadline."""
+        return re.sub(r"Abstracts must be received by the (?:<strong>)?(extended )?deadline (?:on|of) ", lambda m: f"Abstract submission deadline {m[1] or ''}: ", html)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []

@@ -9,7 +9,7 @@ from .europe_congresses import CongressReader, amount, line_table, one_year, rat
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, in_reach, tables, whole
+from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole, see_also
 from .world_societies import mark, place
 from .world_societies_2 import after
 
@@ -208,6 +208,7 @@ class EHSExtractor(CongressReader):
 class AEPCExtractor(SocietyReader):
     """A calendar with its own meetings and other bodies'. Its courses are booked with the hospital that holds them."""
     SOCIETY, SPECIALTY, ORGANISER = "AEPC", "Cardiology", "Association for European Paediatric and Congenital Cardiology"
+    NO_PRICES_AT = re.compile(r"aepccpetcourse")              # its fees are a picture
     LISTING_URL = "https://www.aepc.org/events"
     ANNUAL = "https://www.aepc.org/aepc-annual-meeting"
     CURRENCY = "EUR"
@@ -329,6 +330,11 @@ class EAPDExtractor(CongressReader):
     ABOUT_ON_PAGE = False
     LINE = re.compile(r"The (\d+\w\w) (EAPD (?:Interim Seminar|Congress)[\w ]*?) ?, (\w+) (\d+-\d+),? (20\d\d) ?,? (\w+), (\w+)")
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        site = re.search(rf"https://(?:www\.)?eapd\w*{str(event.get('start_date'))[:4]}\.\w+/", html)
+        return see_also(html, site[0] + "abstract-submission-2/") if site and "eapd.eu" in url else html
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: Dict[str, Dict[str, Any]] = {}
         for text, url in links(html, self.LISTING_URL):
@@ -341,7 +347,26 @@ class EAPDExtractor(CongressReader):
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["description"] = f"{shell['title']}, {shell['city']}, {shell['country']}: a meeting of the {self.ORGANISER}."
-        return None
+        year = shell["start_date"][:4]
+        site = next((m[0] for _t, u in links(html, url) for m in [re.match(rf"https://(?:www\.)?eapd\w*{year}\.\w+/", u)] if m), "")
+        if not site:
+            return None
+        lines = page_lines(self.get(site))                                       # the meeting's own site, behind a picture in the post
+        first = date.fromisoformat(shell["start_date"])
+        if not any(re.match(rf"{first.day} ?- ?\d+ {first:%B} {year}$", ln, re.I) for ln in lines):
+            return None
+        out["organiser_url"] = site + "register/"
+        hall = next((ln for ln in lines if ln.endswith(f", {shell['city']}, {shell['country']}")), "")
+        if hall:
+            out["venue_name"] = hall.split(",")[0]
+        page = self.get(out["organiser_url"])
+        fees = next((t for t in map(lambda t: banded_grid(t, first, "EUR"), tables(page)) if t), [])
+        # the price table still ends "early" on 3 January; the key dates and the booking form give the later day
+        last = next((m for a, b in zip(lines, lines[1:]) if a.lower() == "early bird registration deadline" for m in [re.fullmatch(r"(\d+)/(\d+)/(20\d\d)", b)] if m), None)
+        for t in fees:
+            if last and t["tier_label"].endswith("Early"):
+                t["early_bird_deadline"] = f"{last[3]}-{int(last[2]):02d}-{int(last[1]):02d}"
+        return whole(fees, out["organiser_url"])
 
 
 # ---- EAPC --------------------------------------------------------------------------------------------------------------------
@@ -523,11 +548,13 @@ class ESHExtractor(CongressReader):
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
         """The page also gives the closing day for sponsored sessions and for the meetings after this one."""
+        if "eshannualmeetings.eu" in url:                                        # its own list of dates mixes both calls in one line
+            return see_also(f"<h1>{event.get('conference_name')}</h1>", "https://www.eshonline.org/meetingsevents/annual-meeting/")
         lines = page_lines(html)
         at = after(lines, "KEY DATES")
         if not at or str(event.get("start_date"))[:4] not in lines[at - 2]:
             return ""
-        return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{ln}</p>" for ln in lines[at:at + 6] if "sponsored" not in ln)
+        return f"<h1>{event.get('conference_name')}</h1>" + "".join(f"<p>{ln.replace('Late Breaker', 'Late-breaking abstract')}</p>" for ln in lines[at:at + 6] if "sponsored" not in ln)
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []

@@ -1,7 +1,7 @@
 """Masterlist v2, main list, UK and Ireland: ACAMH, BAPS, BGCS, BOMSS, BSACI, BSCI, CGDent, CPsychI, ILAE British Branch, IAD, IDA,
 the Oxford Ophthalmological Congress and UKISCRS."""
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Tuple
 
 import location
@@ -9,7 +9,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events, links
 from .main_list_3 import _POSTCODE, about, days, spot
-from .society_reader import SocietyReader, day_in, in_reach, tables, whole
+from .society_reader import SocietyReader, banded_grid, day_in, in_reach, tables, whole, see_also
 from .world_societies import mark, money_of, place
 from .world_societies_2 import after
 
@@ -47,7 +47,7 @@ class ACAMHExtractor(SocietyReader):
     ROOT = "https://www.acamh.org"
     LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
-    EARLY = re.compile(r"(?i)early bird \u00a3 ?(\d+)\b.*?(?:\(until (\d\d)/(\d\d) ?/(\d\d),? then \u00a3 ?(\d+)|\u00a3 ?(\d+) after (\d{1,2} [a-z]+ 20\d\d))")
+    EARLY = re.compile(r"(?i)early bird \u00a3 ?(\d+)\b.*?(?:\(until (\d\d)/(\d\d) ?/(\d\d),? then \u00a3 ?(\d+)|\u00a3 ?(\d*) after (\d{1,2} [a-z]+ 20\d\d))")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
@@ -92,8 +92,12 @@ class ACAMHExtractor(SocietyReader):
                 who = re.sub(r"\s*/\s*", " / ", who)
                 early = self.EARLY.search(cell)
                 if early:
-                    last = f"20{early[4]}-{early[3]}-{early[2]}" if early[2] else (day_in(early[7], date.fromisoformat(shell["start_date"])) or "")
-                    tiers += [tier([who, "Early Bird"], float(early[1]), "GBP", True, str(last) or None), tier([who, "Standard"], float(early[5] or early[6]), "GBP")]
+                    said = re.search(r"Book by (\d+)(?:st|nd|rd|th)? ([A-Z][a-z]+ 20\d\d) to secure the early.bird price", plain(html))
+                    until = f"{said[1]} {said[2]}" if said and early[7] and early[7][:-4] == f"{said[1]} {said[2][:-4]}" else early[7]      # last year's year is left in some rows
+                    last = f"20{early[4]}-{early[3]}-{early[2]}" if early[2] else (day_in(until, date.fromisoformat(shell["start_date"])) or "")
+                    tiers.append(tier([who, "Early Bird"], float(early[1]), "GBP", True, str(last) or None))
+                    if early[5] or early[6]:                     # "\u00a3 after 14 April 2027": the later price was forgotten
+                        tiers.append(tier([who, "Standard"], float(early[5] or early[6]), "GBP"))
                     continue
                 flat = re.fullmatch(r"(?:(free)|\u00a3 ?(\d+(?:\.\d\d)?))(?: \(Join now and save\))?", cell, re.I)
                 if not flat:
@@ -113,6 +117,23 @@ class BAPSExtractor(SocietyReader):
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)\bSRS annual|RCSEd|international symposium of pa?ediatric surgery")
     FORBIDDEN_HOSTS = ("surgicalresearch.org.uk",)               # asks visitors for a human check
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The home page gives the closing day of the coming congress, without its year; the congress page does not."""
+        home, first = "https://www.baps.org.uk/", date.fromisoformat(str(event.get("start_date")))
+        if "Congress" not in str(event.get("conference_name")):
+            return html
+        if url.rstrip("/") != home.rstrip("/"):
+            return see_also(html, home)
+        lines = page_lines(html)
+        dates = re.compile(rf"{first.day}(?:st|nd|rd|th)\b.* {first:%B} {first.year}$")
+        at = next((n for n, ln in enumerate(lines) if dates.match(ln) and lines[n + 1:n + 2] and lines[n + 1].startswith("Abstract submission")), None)
+        row = re.match(r"Abstract submission is OPEN and closes at .*?((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day), (\d+)(?:st|nd|rd|th) ([A-Z][a-z]+)\.?$", lines[at + 1]) if at is not None else None
+        if not row:
+            return ""
+        year = next((y for y in (first.year, first.year - 1) if f"{datetime.strptime(f'{row[2]} {row[3]} {y}', '%d %B %Y'):%A}" == row[1]), None)
+        return f"<h1>{event.get('conference_name')}</h1><p>Abstract submission deadline: {row[2]} {row[3]} {year}</p>" if year else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: Dict[str, Dict[str, Any]] = {}
@@ -167,11 +188,12 @@ class BAPSExtractor(SocietyReader):
 class BGCSExtractor(SocietyReader):
     """A block for each event with its page. Left out: the HIPEC course (the site has it from BASO) and the Bristol and RCR course."""
     SOCIETY, SPECIALTY, ORGANISER = "BGCS", "Gynaecological Oncology", "British Gynaecological Cancer Society"
+    NO_PRICES_AT = re.compile(r"eventbrite\.")                # shows the lowest and highest price only
     ROOT = "https://www.bgcs.org.uk"
     LISTING_URL = ROOT + "/events/"
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)\bHIPEC\b|Bristol and RCR")
-    KNOWN = re.compile(r"(?i)surgical video workshop|administration fee|\u00a365\.00 \+ VAT|april 2026|NOW CLOSED|^\w+day \d+\w* \w+ \u2013 \u00a3|per night|occupancy")      # an add-on, the dinner, hotel rooms, and what is left of last year's page
+    KNOWN = re.compile(r"(?i)surgical video workshop|discounted rate of|administration fee|\u00a365\.00 \+ VAT|april 2026|NOW CLOSED|^\w+day \d+\w* \w+ \u2013 \u00a3|per night|occupancy")      # an add-on, the dinner, hotel rooms, and what is left of last year's page
     MENU = re.compile(r"(?i)^(?:in this section|on these pages) you will find")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -214,12 +236,18 @@ class BGCSExtractor(SocietyReader):
             place(out, held[1] if held else name, town, _UK)
             out["venue_address"] = f"{held[2]}, Birmingham" if held else ""
         out["_location_authoritative"] = True
-        return None
+        book = next((u for _t, u in links(html, self.ROOT) if u.endswith("/main-registration")), "")
+        page = self.get(book) if book else ""
+        if f"ASM {shell['start_date'][:4]}" not in plain(page):
+            return None                                          # the courses are booked on Eventbrite, which shows the lowest and highest price only
+        start = date.fromisoformat(shell["start_date"])
+        got = [banded_grid(t, start, "GBP") for t in tables(page) if "Registration Type" in plain(t)]
+        return whole([x for part in got for x in part] if all(got) else [], book)
 
 
 class BOMSSExtractor(SocietyReader):
     """The annual meeting: a page of its own (days, abstracts, registration link), and a calendar entry that names the hall (and
-    gives a wrong last day)."""
+    gives a wrong last day). The prices stand at the top of the registration page only ("REGISTER HERE")."""
     SOURCE_TYPE = "single_congress"
     SOCIETY, SPECIALTY, ORGANISER = "BOMSS", "General Surgery", "British Obesity and Metabolic Specialist Society"
     ROOT = "https://bomss.org"
@@ -247,7 +275,11 @@ class BOMSSExtractor(SocietyReader):
         elif at and not re.search(r"[\u00ab\u00bb]|@", lines[at]):
             name, address, town = hall(lines[at])
             place(out, name, town, _UK)
-        return None
+        book = out["organiser_url"]
+        fees = self.get(book) if book != url else ""
+        if shell["start_date"][:4] not in " ".join(page_lines(fees)[:3]):       # the page names its meeting and the year at the top
+            return None
+        return whole(next((t for t in (banded_grid(x, date.fromisoformat(shell["start_date"]), "GBP") for x in tables(fees)) if t), []), book)
 
 
 # ---- allergy --------------------------------------------------------------------------------------------------------------
@@ -335,6 +367,7 @@ class BSCIExtractor(SocietyReader):
     from the box's own heading. Courses abroad are left out."""
     SOCIETY, SPECIALTY, ORGANISER = "BSCI", "Cardiology", "British Society of Cardiovascular Imaging"
     ROOT = "https://bsci.org.uk/meetings-and-courses/"
+    NO_PRICES_AT = re.compile(r"scct\.org")                  # asks for a human check
     LISTING_URL = ROOT + "meetings/"
     MORE = ("courses-on-cardiac-ct/", "courses-on-cardiac-mri/", "radiographer-courses/", "other-meetings/", "other-courses/")
     ABOUT_ON_PAGE = False

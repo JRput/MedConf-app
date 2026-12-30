@@ -17,5 +17,260 @@
   "url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/",
   "opens_line": "Abstracts opening 12 January 2027 / 16 March 2027",
   "opens_url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/"
+ },
+ {
+  "id": 6204,
+  "society": "EFIC",
+  "conference_name": "EFIC Congress 2027 - Pain in Europe XV",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-09-30",
+   "abstract_deadline_note": "Late-breaking abstracts close 20 January 2027"
+  },
+  "line": "#EFIC2027 Abstract Submission: Deadline 30 September 2026 (page title); LATE-BREAKING ABSTRACT SUBMISSION IS NOW OPEN! ABSTRACT SUBMISSION DEADLINE: 20 January 2027",
+  "url": "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/"
+ },
+ {
+  "id": 6208,
+  "society": "EBMT",
+  "conference_name": "EHA-EBMT 9th European CAR T-cell Meeting",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-14",
+   "abstract_deadline_note": "Late-breaking abstracts close 8 January 2027"
+  },
+  "line": "Deadline submission 14 November 2026",
+  "url": "https://www.ebmt.org/events/eha-ebmt-9th-european-car-t-cell-meeting"
+ },
+ {
+  "id": 6308,
+  "society": "ASSH",
+  "conference_name": "82nd Annual Meeting of the ASSH",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-26",
+   "abstract_deadline_note": null
+  },
+  "line": "Information on Scientific Paper and Scientific ePoster Abstracts: Tuesday, January 26th, 2027",
+  "url": "https://www.assh.org/annualmeeting/program/abstract-submissions"
+ },
+ {
+  "id": 6320,
+  "society": "EKS",
+  "conference_name": "5th World Arthroplasty Congress (WAC 2027)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2026-12-31",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission. Opens: 15th of September 2026. Closes: 31st of December 2026",
+  "url": "https://www.worldarthroplastycongress.com/meeting-information"
+ },
+ {
+  "id": 6350,
+  "society": "EPA",
+  "conference_name": "35th European Congress of Psychiatry (EPA 2027)",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-10-07",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstracts must be received by the extended deadline on 7 October 2026.",
+  "url": "https://epa-congress.org/abstract-submission/"
+ },
+ {
+  "id": 6351,
+  "society": "SCTS",
+  "conference_name": "Edinburgh Aortic Summit 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submissions: Share your research. Deadline: 1 December 2026",
+  "url": "https://scts.org/events/489/edinburgh_aortic_summit_2027"
+ },
+ {
+  "id": 6365,
+  "society": "ACP",
+  "conference_name": "ACP Internal Medicine Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-11-19",
+   "abstract_deadline_note": null
+  },
+  "line": "November 19, 2026: Abstracts Deadline",
+  "url": "https://annualmeeting.acponline.org/"
+ },
+ {
+  "id": 6416,
+  "society": "BOMSS",
+  "conference_name": "BOMSS Annual Scientific Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-01",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract Submission Deadline – Monday 1st February 2027, 10am.",
+  "url": "https://bomss.org/asm-2027/"
+ },
+ {
+  "id": 6481,
+  "society": "BAHNO",
+  "conference_name": "BAHNO Annual Scientific Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-15",
+   "abstract_deadline_note": null
+  },
+  "line": "the deadline is Friday, 15th January 2027 (23:59 BST).",
+  "url": "https://inconference.eventsair.com/PresentationPortal/Account/Login?ReturnUrl=%2FPresentationPortal%2Fbahno-2027-asm%2Fabstract-submission"
+ },
+ {
+  "id": 6503,
+  "society": "BAPS",
+  "conference_name": "BAPS 73rd Congress 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-02-08",
+   "abstract_deadline_note": null
+  },
+  "line": "Abstract submission is OPEN and closes at 9am Monday, 8th February.",
+  "url": "https://www.baps.org.uk/"
+ },
+ {
+  "id": 6615,
+  "society": "ESH",
+  "conference_name": "ESH Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-10",
+   "abstract_deadline_note": "Late-breaking abstracts close 22 February 2027"
+  },
+  "line": "10 January, 2027 – Abstract submission final deadline (no extension)",
+  "url": "https://www.eshonline.org/meetingsevents/annual-meeting/"
+ },
+ {
+  "id": 6645,
+  "society": "EAPD",
+  "conference_name": "15th EAPD Interim Seminar 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2026-12-18",
+   "abstract_deadline_note": null
+  },
+  "line": "Submission deadline: December 18, 2026",
+  "url": "https://eapdinterim2027.com/abstract-submission-2/"
+ },
+ {
+  "id": 6646,
+  "society": "ESTS",
+  "conference_name": "ESTS Annual Meeting 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-13",
+   "abstract_deadline_note": "Late-breaking abstracts close 24 March 2027"
+  },
+  "line": "Abstract Deadline Midnight CET – 13 January 2027",
+  "url": "https://estsmeeting.com/abstract-submission/"
+ },
+ {
+  "id": 6655,
+  "society": "ECCN",
+  "conference_name": "European Congress of Clinical Neurophysiology (ECCN) 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": false,
+   "abstract_deadline": "2027-04-01",
+   "abstract_deadline_note": null
+  },
+  "line": "1 Apr 2027: Abstract - Call for Abstracts - CLOSE",
+  "url": "https://eccn.ifcn.info/"
+ },
+ {
+  "id": 6699,
+  "society": "NASS",
+  "conference_name": "NASS Spine Across the Sea 2027",
+  "stored": {
+   "abstract_open": false,
+   "abstract_deadline": null,
+   "abstract_deadline_note": null
+  },
+  "new": {
+   "abstract_open": true,
+   "abstract_deadline": "2027-01-04",
+   "abstract_deadline_note": null
+  },
+  "line": "Submit your abstracts to be part of this important global meeting of spine professionals. Deadline: Monday, January 4, 2027.",
+  "url": "https://www.spine.org/sats"
  }
 ]

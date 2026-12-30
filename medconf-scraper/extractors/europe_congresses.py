@@ -8,7 +8,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, phase, tables, whole
+from .society_reader import day_first, SocietyReader, day_in, phase, tables, whole
 from .world_societies import mark, place
 from .world_societies_2 import after
 
@@ -461,6 +461,9 @@ class ESOExtractor(CongressReader):
         out["description"] = about(lines)
         if "webinar" in shell["title"].lower():
             out["event_format"], out["event_type"] = "online", "workshop"
+            page = self.ROOT + "/educational-webinars/"
+            if "Participation is free and open to all for the live webinars" in plain(self.get(page)):
+                return whole([tier(["All delegates"], 0.0, "EUR")], page)
         elif "Edinburgh Stroke Research Workshop" in shell["title"]:
             out["city"], out["region"] = "Edinburgh", "Scotland"
         return None
@@ -508,6 +511,10 @@ class ECCNExtractor(CongressReader):
     LISTING_URL = "https://eccn.ifcn.info/"
     TITLE, FEES = "European Congress of Clinical Neurophysiology (ECCN) {year}", LISTING_URL + "registration/register-for-eccn"
     KNOWN = re.compile(r"(?i)^\u20ac (?:60|80|120|160|180|240|360)$|sponsor|exhibitor|gala|teaching course|workshop|cancel|refund|administrat")
+
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        return day_first(html, event, r"Congress Registration OPEN")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         row = next((m for ln in page_lines(html) for m in [re.fullmatch(r"([A-Z]\w+), ([A-Z]\w+) (\d+-\d+ \w+ 20\d\d)", ln)] if m), None)
