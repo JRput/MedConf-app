@@ -1800,12 +1800,12 @@ false
 "status": 200
 },
 "https://bomss.org/asm-2027/": {
-"at": "2026-12-29T22:38:37Z",
+"at": "2026-12-30T18:44:49Z",
 "file": "956ac601a762",
 "final": "https://bomss.org/asm-2027/",
 "plain": [
 200,
-91304,
+91290,
 false
 ],
 "status": 200
@@ -1855,7 +1855,7 @@ false
 "status": 404
 },
 "https://bsaciconference.org/": {
-"at": "2026-12-29T22:46:28Z",
+"at": "2026-12-30T18:44:49Z",
 "file": "9599e8814a22",
 "final": "https://bsaciconference.org/",
 "plain": [
@@ -2052,12 +2052,23 @@ false
 "status": 200
 },
 "https://cardiacctacademy.com/": {
-"at": "2026-12-29T22:46:28Z",
+"at": "2026-12-30T18:44:49Z",
 "file": "7a473e1566da",
 "final": "https://cardiacctacademy.com/",
 "plain": [
 200,
 94673,
+false
+],
+"status": 200
+},
+"https://cardiacctacademy.com/register": {
+"at": "2026-12-30T18:44:55Z",
+"file": "dbb4834d7a4c",
+"final": "https://cardiacctacademy.com/register/",
+"plain": [
+200,
+72196,
 false
 ],
 "status": 200
@@ -3480,6 +3491,17 @@ false
 false
 ],
 "status": 403
+},
+"https://easummit.org.uk/registration": {
+"at": "2026-12-30T18:44:49Z",
+"file": "722cb3501be0",
+"final": "https://easummit.org.uk/registration",
+"plain": [
+200,
+222943,
+false
+],
+"status": 200
 },
 "https://eccn.ifcn.info/": {
 "at": "2026-12-29T23:11:24Z",
@@ -7207,10 +7229,32 @@ false
 ],
 "status": 200
 },
+"https://nstcsurg.org/courses/fess/": {
+"at": "2026-12-30T18:44:51Z",
+"file": "c95deadcbfe7",
+"final": "https://nstcsurg.org/courses/fess/",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
 "https://nstcsurg.org/courses/fess/?course=register&date=Monday%2008%20February%202027": {
 "at": "2026-12-30T18:39:20Z",
 "file": "c46806870c3a",
 "final": "https://nstcsurg.org/courses/fess/?course=register&date=Monday%2008%20February%202027",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
+"https://nstcsurg.org/courses/robotic-tors/": {
+"at": "2026-12-30T18:44:57Z",
+"file": "739638c88862",
+"final": "https://nstcsurg.org/courses/robotic-tors/",
 "plain": [
 null,
 0,
@@ -8277,6 +8321,17 @@ false
 ],
 "status": 404
 },
+"https://surgcompdent.com/": {
+"at": "2026-12-30T18:44:50Z",
+"file": "adc12fafa517",
+"final": "https://surgcompdent.com/",
+"plain": [
+200,
+13291,
+false
+],
+"status": 200
+},
 "https://surgicalresearch.org.uk/2027-annual-meeting/": {
 "at": "2026-12-29T22:46:30Z",
 "file": "24df0fcd5b6e",
@@ -8350,6 +8405,17 @@ false
 "plain": [
 200,
 162950,
+false
+],
+"status": 200
+},
+"https://ti.to/the-royal-marsden/headneckthyroid2027": {
+"at": "2026-12-30T18:44:50Z",
+"file": "c92b85b5e141",
+"final": "https://ti.to/the-royal-marsden/headneckthyroid2027",
+"plain": [
+200,
+6498,
 false
 ],
 "status": 200
@@ -12253,6 +12319,17 @@ false
 ],
 "status": 200
 },
+"https://www.bmus.org/meeting-booking/webinar-physics-frcr-part-1-revision-2027/": {
+"at": "2026-12-30T18:44:52Z",
+"file": "9f38d4e57621",
+"final": "https://www.bmus.org/meeting-booking/webinar-physics-frcr-part-1-revision-2027/",
+"plain": [
+200,
+81112,
+false
+],
+"status": 200
+},
 "https://www.bmus.org/privacy-policy/": {
 "at": "2026-12-29T22:32:01Z",
 "file": "3b27319fdf60",
@@ -15224,12 +15301,12 @@ false
 "why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Get\").first\n    - locator resolved to <span aria-label=\"Get Started\">Get Started<"
 },
 "https://www.eventbrite.co.uk/e/4th-international-anorectal-manometry-endosonography-course-and-workshop-tickets-2003814238328": {
-"at": "2026-12-29T22:46:36Z",
+"at": "2026-12-30T18:44:50Z",
 "file": "7085c5b24eb7",
 "final": "https://www.eventbrite.co.uk/e/4th-international-anorectal-manometry-endosonography-course-and-workshop-tickets-2003814238328",
 "plain": [
 200,
-217870,
+218058,
 false
 ],
 "status": 200
@@ -15257,12 +15334,12 @@ false
 "status": 200
 },
 "https://www.eventbrite.co.uk/e/evelina-paediatric-urodynamics-course-2027-tickets-2003282864976": {
-"at": "2026-12-29T22:46:42Z",
+"at": "2026-12-30T18:44:56Z",
 "file": "cee4103cfd4e",
 "final": "https://www.eventbrite.co.uk/e/evelina-paediatric-urodynamics-course-2027-tickets-2003282864976",
 "plain": [
 200,
-215796,
+215984,
 false
 ],
 "status": 200
@@ -17490,7 +17567,7 @@ false
 "status": 404
 },
 "https://www.royalmarsden.nhs.uk/HNTOncology": {
-"at": "2026-12-30T18:39:16Z",
+"at": "2026-12-30T18:44:48Z",
 "file": "8223a33af7f3",
 "final": "https://www.royalmarsden.nhs.uk/HNTOncology",
 "plain": [
@@ -17512,7 +17589,7 @@ false
 "status": 403
 },
 "https://www.royalmarsden.nhs.uk/studydays": {
-"at": "2026-12-30T00:11:25Z",
+"at": "2026-12-30T18:44:53Z",
 "file": "8d025ac62c90",
 "final": "https://www.royalmarsden.nhs.uk/studydays",
 "plain": [
@@ -17683,6 +17760,17 @@ true
 "plain": [
 200,
 178,
+false
+],
+"status": 200
+},
+"https://www.sorg-group.com/en/courses/a-2-days-uk-principles-in-trauma-course-for-young-residents/": {
+"at": "2026-12-30T18:44:51Z",
+"file": "5b1de02b85f5",
+"final": "https://www.sorg-group.com/en/courses/a-2-days-uk-principles-in-trauma-course-for-young-residents/",
+"plain": [
+200,
+66786,
 false
 ],
 "status": 200
