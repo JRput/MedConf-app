@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { MAX_NEXT_LENGTH, logGetUserError, isGatedPath, isProfileGatedPath, loginHrefFor, landingFor, loginRedirectFor, onboardingRedirectFor, resolveNext } from '@/lib/auth/gate'
+import { MAX_NEXT_LENGTH, logGetUserError, isGatedPath, isProfileGatedPath, loginHrefFor, landingFor, loginRedirectFor, onboardingRedirectFor, resolveNext, signedOutRedirectFor } from '@/lib/auth/gate'
 
 describe('isGatedPath', () => {
   it.each([
@@ -22,6 +22,18 @@ describe('isGatedPath', () => {
     expect(isGatedPath('/societies/ESMO')).toBe(false)
     expect(isProfileGatedPath('/societies/ESMO')).toBe(false)
     expect(isProfileGatedPath('/specialties/oncology')).toBe(false)
+  })
+})
+
+describe('signedOutRedirectFor', () => {
+  const to = (p: string) => signedOutRedirectFor(new URL(`https://x.test${p}`)).href
+  it('sends /cpd to the public page about the log, which is not gated itself', () => {
+    expect(to('/cpd')).toBe('https://x.test/cpd-log')
+    expect(to('/cpd/')).toBe('https://x.test/cpd-log')
+    expect(isGatedPath('/cpd-log')).toBe(false)
+  })
+  it('sends everything else to sign-in with next', () => {
+    for (const p of ['/conferences?q=a', '/saved', '/cpd/x', '/societies']) expect(to(p)).toBe(loginRedirectFor(new URL(`https://x.test${p}`)).href)
   })
 })
 

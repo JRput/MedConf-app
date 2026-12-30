@@ -301,6 +301,14 @@ export function yearsLabel(events: LandingEvent[], today: string, complete = tru
   return yearSpan(lo, hi)
 }
 
+/**
+ * Browser and search title of a society page: the full name first, because that is what people search for, with the short
+ * code after it. Kept to "conferences and courses" so the name and the years both fit in a search result.
+ */
+export function societyTitle(named: string, years: string): string {
+  return `${named} conferences and courses ${years}`
+}
+
 export function landingHeading(subject: string, years: string): string {
   return `${subject} conferences, courses and CPD events ${years}`
 }
@@ -503,7 +511,7 @@ export function buildLandingModel(input: {
     years,
     heading,
     intro,
-    title: `${heading} — ${SITE_NAME}`,
+    title: `${input.kind === 'society' ? societyTitle(input.describe, years) : heading} — ${SITE_NAME}`,
     description,
     index: count >= LANDING_INDEX_MIN,
     total: count,

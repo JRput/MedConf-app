@@ -7,8 +7,8 @@ import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
 import { FaqPage } from '@/components/faq/FaqPage'
 import { SITE_NAME } from '@/lib/site'
 
-const TITLE = `Frequently asked questions — ${SITE_NAME}`
-const DESCRIPTION = `How ${SITE_NAME} works: where listings come from, booking, reminders, the CPD log, your account and your privacy.`
+const TITLE = `Medical conferences, study leave and CPD: your questions answered — ${SITE_NAME}`
+const DESCRIPTION = 'How to find medical conferences and open abstract calls, use study leave, and keep track of your CPD points, plus how reminders, booking and your account work.'
 
 export const metadata: Metadata = {
   title: TITLE,

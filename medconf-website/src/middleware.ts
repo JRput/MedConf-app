@@ -1,6 +1,6 @@
 // src/middleware.ts
 // Route guard for the whole app.
-// - Unauthenticated users hitting a gated route → /auth/login?next=<path>
+// - Unauthenticated users hitting a gated route → /auth/login?next=<path> (/cpd → its public page, /cpd-log)
 // - Signed-in users on /auth/{login,signup} → a valid ?next=, else /dashboard
 // - /auth/forgot-password and /auth/reset-password are reachable signed-out
 //   (and signed-in: a recovery link creates a session before the reset page)
@@ -11,7 +11,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { rewriteHomeToDashboard, shouldRewriteHomeToDashboard } from '@/lib/auth/home-rewrite'
-import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, loginRedirectFor, onboardingRedirectFor, resolveNext } from '@/lib/auth/gate'
+import { logGetUserError, isGatedPath, isProfileGatedPath, isUnder, onboardingRedirectFor, resolveNext, signedOutRedirectFor } from '@/lib/auth/gate'
 
 // Gated surfaces (see lib/auth/gate.ts): the personal pages, the directory
 // list (/conferences exactly), and /societies (the list) all need a signed-in user.
@@ -62,7 +62,7 @@ export async function middleware(request: NextRequest) {
   // Not signed in
   if (!user) {
     if (isGatedPath(path)) {
-      return NextResponse.redirect(loginRedirectFor(request.nextUrl))
+      return NextResponse.redirect(signedOutRedirectFor(request.nextUrl))
     }
     return response
   }

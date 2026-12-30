@@ -1,4 +1,4 @@
-// Home, the public Atlas teaser, the MediConnect "coming soon" page, the two auth entry points, every non-archived event page and every
+// Home, the public Atlas teaser, the MediConnect "coming soon" page, About, FAQ, the CPD log's public page, the two auth entry points, every non-archived event page and every
 // public specialty / society page with at least 3 upcoming events (UX Brief E
 // §5). Event pages are public teasers (header + locked panel), so they are
 // indexable; /conferences and /societies (the list) are members-only and
@@ -50,6 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${BASE}/atlas`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${BASE}/mediconnect`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/faq`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/cpd-log`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/auth/login`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/auth/signup`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${BASE}/terms`, changeFrequency: 'yearly', priority: 0.3 },

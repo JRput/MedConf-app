@@ -5,6 +5,7 @@
 
 import type { ReactNode } from 'react'
 import Link from 'next/link'
+import { signUpHref } from '@/lib/auth/urls'
 import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
 
 export interface Faq {
@@ -32,6 +33,15 @@ export const FAQ_GROUPS: FaqGroup[] = [
     ],
   },
   {
+    id: 'finding-events',
+    title: 'Finding events',
+    items: [
+      { q: 'How do I find medical conferences in the UK?', a: <p>Start with your specialty. Our <Link href="/specialties/haematology">haematology page</Link>, for example, shows the next conferences, courses and continuing education events, and you don&rsquo;t need an account to see it. To search everything by date, place and price, <Link href={signUpHref('/conferences')}>create a free account</Link>.</p> },
+      { q: 'How do I find conferences accepting abstracts or posters?', a: <p>With a <Link href={signUpHref('/conferences?abstractsOpen=1')}>free account</Link>, you can filter the directory to events with abstracts open. Save one and we&rsquo;ll remind you before the deadline, where we have the date.</p> },
+      { q: 'Are there free medical conferences and CPD courses?', a: <p>Yes. With a <Link href={signUpHref('/conferences?price=free')}>free account</Link>, you can filter the directory by price to see the free ones. Some are only free for a society&rsquo;s members.</p> },
+    ],
+  },
+  {
     id: 'listings',
     title: 'Listings',
     items: [
@@ -48,7 +58,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       { q: `Can I book through ${SITE_NAME}?`, a: <p>Not here, but we&rsquo;ll take you to the right place. Each event links to the organiser&rsquo;s own page, where you can book and pay. They can also help with changes, cancellations and refunds.</p> },
       { q: 'What does “Free” mean?', a: <p>The organiser lists the event, or a ticket for it, at no charge. You may still need to register, or be a member of the society.</p> },
-      { q: 'Does it help with study leave?', a: <p>It helps you plan. You can compare dates, places and fees, and see what&rsquo;s coming up in your calendar. You still apply for leave and funding through your employer or training programme.</p> },
+      { q: 'Can I use study leave for a conference?', a: <p>Often, but the rules depend on your region and employer. Some only fund a conference if you&rsquo;re presenting, so check your local study leave policy before you book.</p> },
+      { q: `Does ${SITE_NAME} help with study leave?`, a: <p>It helps you plan. You can compare dates, places and fees, and see what&rsquo;s coming up in your calendar. You still apply for leave and funding through your employer or training programme.</p> },
     ],
   },
   {
@@ -62,8 +73,9 @@ export const FAQ_GROUPS: FaqGroup[] = [
   },
   {
     id: 'cpd',
-    title: 'CPD log',
+    title: 'CPD',
     items: [
+      { q: 'How many CPD points do doctors need each year?', a: <p>The GMC doesn&rsquo;t set a number. Some royal colleges ask for around 50 a year, so check with yours. With a free account, you can keep track in your <Link href="/cpd-log">CPD log</Link>.</p> },
       { q: `Does ${SITE_NAME} award CPD points?`, a: <p>We don&rsquo;t award them ourselves, but we show the points the organiser lists. Whether an event counts is for you, your appraiser and your college or regulator to decide.</p> },
       { q: 'What can I keep in the log?', a: <p>The events you attended, with points, a category, a note about your certificate and your reflections. You can add events that aren&rsquo;t on {SITE_NAME} too. Please don&rsquo;t include patient information.</p> },
       { q: 'Can I use it for my portfolio or appraisal?', a: <p>Yes. Export your log as a PDF or CSV file for the year you choose, then upload it to your portfolio yourself.</p> },
