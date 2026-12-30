@@ -60,13 +60,12 @@ export function Navbar() {
             <Logo />
           </Link>
 
-          {/* Desktop links: Directory always; Atlas and MediConnect for everyone once auth has resolved (signed out,
-              Atlas is the public teaser; MediConnect is a public "coming soon" page); Societies only while signed out (signed in, it lives in the menu). */}
+          {/* Desktop links, the same signed in or out: Directory always; Atlas and MediConnect once auth has resolved.
+              Societies is in the signed-in and phone menus, on the Directory page and in the footer. */}
           <div className="ml-4 hidden items-center gap-1 lg:flex">
             <HeaderLink href="/conferences">Directory</HeaderLink>
             {!loading && <HeaderLink href="/atlas">Atlas</HeaderLink>}
             {!loading && <HeaderLink href="/mediconnect">MediConnect</HeaderLink>}
-            {!loading && !user && <HeaderLink href="/societies">Societies</HeaderLink>}
           </div>
 
           <div className="flex-1" />
