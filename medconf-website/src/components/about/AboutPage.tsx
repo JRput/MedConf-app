@@ -1,7 +1,7 @@
 // src/components/about/AboutPage.tsx
 //
 // "About": who built it, the story, what it does, what it isn't, how to get in touch. Type, buttons and column come
-// from the homepage's stylesheet. The one picture is the noticeboard.
+// from the homepage's stylesheet. The one picture is the desk (Desk.tsx).
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -11,7 +11,7 @@ import { CONTACT_EMAIL, SITE_NAME } from '@/lib/site'
 import s from '@/components/home/home.module.css'
 import a from './about.module.css'
 import { FACTS, STORY, TOOLS } from './copy'
-import { Noticeboard } from './Noticeboard'
+import { Desk } from './Desk'
 
 export function AboutPage() {
   return (
@@ -35,7 +35,7 @@ export function AboutPage() {
               </Link>
             </div>
           </div>
-          <Noticeboard />
+          <Desk />
         </div>
       </section>
 

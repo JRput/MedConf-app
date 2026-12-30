@@ -49,10 +49,3 @@ export const FACTS = [
   { term: 'We’re independent', detail: 'We’re not part of, or endorsed by, any college, society or organiser listed here.' },
   { term: 'Your record stays yours', detail: 'Your saved events and CPD log are private to you, and we don’t sell your personal information.' },
 ]
-
-/** The list under the noticeboard: invented, labelled "Illustration". It answers what the board leaves open. */
-export const EVENTS = [
-  { day: '18', month: 'Mar', name: 'Acute Medicine Course', place: 'London, in person', tag: 'Saved' },
-  { day: '09', month: 'Apr', name: 'Lung Congress', place: 'Manchester, hybrid', tag: 'Abstracts close in 3 days' },
-  { day: '14', month: 'May', name: 'Radiotherapy Masterclass', place: 'Online', tag: 'Early bird ends 6 Feb' },
-]
