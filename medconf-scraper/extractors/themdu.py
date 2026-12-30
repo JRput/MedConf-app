@@ -164,23 +164,12 @@ def _strip_html(html: Optional[str]) -> str:
     return _WS_RE.sub(" ", html_lib.unescape(text)).strip()
 
 
-_MONTHS = {m: i for i, m in enumerate(
-    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
-
-
-def _parse_date(text: str) -> Optional[str]:
-    """The site printed 24/11/2026 until December 2026, and since then "15 Apr 2027" in the search
-    feed and "15 April 2027" on the course page. Anything else is None, never a guess."""
+def _parse_ddmmyyyy(text: str) -> Optional[str]:
     text = (text or "").strip()
     m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", text)
-    if m:
-        d, mo, y = (int(g) for g in m.groups())
-    else:
-        m = re.match(r"^(\d{1,2}) ([A-Za-z]{3,9}) (\d{4})$", text)
-        mo = _MONTHS.get(m.group(2)[:3].lower()) if m else None
-        if not mo:
-            return None
-        d, y = int(m.group(1)), int(m.group(3))
+    if not m:
+        return None
+    d, mo, y = (int(g) for g in m.groups())
     try:
         return date(y, mo, d).isoformat()
     except ValueError:
@@ -201,10 +190,6 @@ def _location_to_format(location_text: str) -> Dict[str, Any]:
     loc = (location_text or "").strip()
     if not loc:
         return {"event_format": None, "venue_name": None}
-    # "In-person MDU Services Limited, Level 32, …": the first words are the format, not the venue.
-    in_person = re.match(r"^in[- ]person\b[\s:,–-]*", loc, re.I)
-    if in_person:
-        return {"event_format": "in_person", "venue_name": loc[in_person.end():].strip() or None}
     if re.search(r"\b(virtual|online|webinar)\b", loc, re.I):
         return {"event_format": "online", "venue_name": None}
     if "hybrid" in loc.lower():
@@ -305,11 +290,11 @@ class MDUExtractor(BaseExtractor):
 
             upcoming_dates = sorted(
                 d for d in (
-                    _parse_date(part) for part in dates_raw.split(",")
+                    _parse_ddmmyyyy(part) for part in dates_raw.split(",")
                 ) if d and d >= today
             )
             if not upcoming_dates:
-                if not any(_parse_date(part) for part in dates_raw.split(",")):
+                if not any(_parse_ddmmyyyy(part) for part in dates_raw.split(",")):
                     unparsed_dates += 1
                 continue  # every session for this course has already run
 
@@ -379,7 +364,7 @@ class MDUExtractor(BaseExtractor):
         today_iso = date.today().isoformat()
         sessions: List[Dict[str, Any]] = []
         for raw in data.get("sessions") or []:
-            start_date = _parse_date(raw.get("dateText") or "")
+            start_date = _parse_ddmmyyyy(raw.get("dateText") or "")
             if not start_date or start_date < today_iso:
                 continue
             start_time = _parse_start_time(raw.get("timeText") or "")
