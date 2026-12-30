@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events
-from .society_reader import SocietyReader, day_in, span, tables, whole
+from .society_reader import SocietyReader, day_in, in_reach, span, tables, whole
 from .world_societies import mark, money_of, place
 from .world_societies_2 import after
 
@@ -39,8 +39,8 @@ class EditionsReader(SocietyReader):
 
     def shells(self, rows: List[Dict[str, Any]], url: str, today: date) -> List[Dict[str, Any]]:
         """Rows of {title, start_date, end_date, hall, city}: the next one has its pages, the others are known by a #year. Those
-        more than about three years ahead wait: the data contract takes no date over four years away."""
-        rows = [r for r in sorted(rows, key=lambda r: r["start_date"]) if today.isoformat() <= (r["end_date"] or r["start_date"]) and int(r["start_date"][:4]) <= today.year + 3]
+        more than four years ahead wait (`in_reach`)."""
+        rows = [r for r in sorted(rows, key=lambda r: r["start_date"]) if today.isoformat() <= (r["end_date"] or r["start_date"]) and in_reach(r["start_date"], today)]
         return [{**r, "booking_url": url, "source_url": f"{url}#{r['start_date'][:4]}", "next": i == 0} for i, r in enumerate(rows)]
 
     def basics(self, shell: Dict[str, Any], url: str, out: Dict[str, Any], about: str) -> str:

@@ -156,6 +156,27 @@ def calendar_pages(html: str, base: str, seen: Iterable[str], most: int = 3) -> 
     return out[:most]
 
 
+_PAGER_RE = re.compile(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#]*(?:[?&](?:amp;)?(?:page|paged)=|/page/)\d+/?)["']""")
+
+
+def more_pages(opened: Dict[str, str]) -> List[str]:
+    """Further pages of a list ("?page=2", "/page/2/") that were linked and not opened: a calendar that filled up overnight moves
+    its later events there (BAOMS, 30 December 2026)."""
+    def key(u: str) -> Tuple[str, str]:                                        # (the list, its page)
+        u = u.split("#")[0].replace("&amp;", "&")
+        n = re.search(r"(?:[?&](?:page|paged)=|/page/)(\d+)", u)
+        return re.sub(r"[?&](?:page|paged)=\d+|/page/\d+", "", u).rstrip("/").lower(), n[1] if n else ""
+    have = {key(u) for u in opened}
+    first = {base: min(int(n or 0) for b, n in have if b == base) for base, _n in have}
+    out: Dict[Tuple[str, str], str] = {}
+    for url, html in opened.items():
+        for m in _PAGER_RE.finditer(html or ""):
+            at = key(urljoin(url, plain(m[1])))
+            if at[0] == key(url)[0] and at not in have and int(at[1]) > max(1, first[at[0]]):
+                out.setdefault(at, f"a further page of the list was not opened: {urljoin(url, plain(m[1]))}")
+    return list(out.values())
+
+
 def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, known: Optional[re.Pattern] = None,
                 left_out: Iterable[Tuple[str, str]] = ()) -> List[str]:
     """Lines of a page that carry a coming day on which none of the events read takes place, with the line above them, and

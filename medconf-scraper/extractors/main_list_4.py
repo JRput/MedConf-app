@@ -9,7 +9,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events, links
 from .main_list_3 import _POSTCODE, about, days, spot
-from .society_reader import SocietyReader, day_in, tables, whole
+from .society_reader import SocietyReader, day_in, in_reach, tables, whole
 from .world_societies import mark, money_of, place
 from .world_societies_2 import after
 
@@ -685,7 +685,7 @@ class OOCExtractor(SocietyReader):
         for m in (re.match(r"\u2022? ?(20\d\d): (\d.*)$", ln) for ln in lines):             # "Save the dates": the days of later congresses, nothing else yet
             first, last = days(m[2]) if m else (None, None)
             if first and first[:4] == m[1] and first > end:
-                if int(m[1]) <= today.year + 3:
+                if in_reach(first, today):
                     out.append({"title": f"Oxford Ophthalmological Congress {m[1]}", "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{m[1]}", "start_date": first, "end_date": last})
                 else:
                     self.left_out.append((first, last))

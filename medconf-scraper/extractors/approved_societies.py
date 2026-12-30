@@ -986,7 +986,7 @@ class RCPIExtractor(DrawnReader):
     SOCIETY, SPECIALTY, ORGANISER = "RCPI", "General Medicine", "Royal College of Physicians of Ireland"
     LISTING_URL = "https://www.rcpi.ie/Calendar/calendar?Type=CPDEvents"
     DRAWN = re.compile(r"https://(?:www\.rcpi\.ie/Calendar/|web-eur\.cvent\.com/)")
-    SELECTORS = (("Type=CPDEvents", 'text="CPD Events"'), ("/summary", 'text="Register By"'))
+    SELECTORS = (("Type=CPDEvents", 'a[href^="https://"]:has-text("Date:")'), ("/summary", 'text="Register By"'))
     KNOWN = re.compile(r"(?i)black tie dinner|CPD points|CPD credits")
     KNOWN_EVENTS = re.compile(r"(?i)conferring|exam|ceremony|dinner|-All-")
     FIELDS = (("Paediatric", "Paediatrics"), ("Patholog", "Pathology"), ("Obstetric", "Obstetrics & Gynaecology"), ("Public Health", "Public Health"), ("Occupational", "Occupational Medicine"))
@@ -1002,7 +1002,7 @@ class RCPIExtractor(DrawnReader):
                 continue
             out.append({"title": m[1], "booking_url": page.split("?")[0], "start_date": start, "end_date": days(told.get("To", ""))[0] or start, "at": told.get("Location", ""),
                         "points": told.get("CPD", ""), "start_time": told.get("Time", "")})
-        return out if cards or "Filter calendar" in html else None
+        return out if cards else None                             # the frame without a card is a calendar not filled in yet, never "no events"
 
     @staticmethod
     def told(text: str) -> Dict[str, str]:
