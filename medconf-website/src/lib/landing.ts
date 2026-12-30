@@ -3,8 +3,8 @@
 // Public specialty and society pages (UX Brief E §5, owner decision 6). Server-safe: no React hooks, no
 // 'use client'. Every anonymous read goes through ONE bounded SECURITY DEFINER function,
 // public.landing_events(p_kind, p_key, p_specialty_raw) (migrations 20261213000008 + 20261214000020), which
-// returns ONLY the public fields below for AT MOST the next 10 events, plus total_count (how many match). The
-// rows after the tenth are never fetched, so they cannot be read from the page source (ticket R-T4).
+// returns ONLY the public fields below for the next events (one fifth of them, 10 to 20: landingShown), plus total_count (how many
+// match). The rows after those are never fetched, so they cannot be read from the page source (ticket R-T4).
 // toLandingEvent() copies exactly the public keys, so a function that ever over-returns (a fee, CPD points, a
 // deadline) still cannot reach the page tree, the RSC payload or the JSON-LD.
 //
@@ -64,8 +64,8 @@ export interface LandingEvent {
   may_be_cancelled: boolean
 }
 
-import { LANDING_CTA_TEXT, LANDING_SHOWN, landingMoreText } from '@/lib/landing-copy'
-export { LANDING_CTA_TEXT, LANDING_SHOWN }
+import { LANDING_CTA_TEXT, LANDING_MAX, landingMoreText, landingShown } from '@/lib/landing-copy'
+export { LANDING_CTA_TEXT, landingShown }
 /** Fewer upcoming events than this: the page is noindex and left out of the sitemap. */
 export const LANDING_INDEX_MIN = 3
 
@@ -160,9 +160,9 @@ export function directoryHrefFor(kind: LandingKind, key: string): string {
 // ---------------------------------------------------------------- data
 
 /**
- * ok: `data` = at most LANDING_SHOWN rows (the next ones); `total` = how many events the page subject has in the
+ * ok: `data` = at most landingShown(total) rows (the next ones); `total` = how many events the page subject has in the
  * window (the function's total_count). A function without total_count (before migration 20261214000020) -> total
- * = the rows it returned, and still only LANDING_SHOWN of them are kept.
+ * = the rows it returned, and still only landingShown of them are kept.
  */
 export type LandingResult = { status: 'ok'; data: LandingEvent[]; total: number } | { status: 'missing' } | { status: 'error' }
 
@@ -197,8 +197,9 @@ async function callLanding(supabase: RpcClient, args: Record<string, unknown>, r
         console.error('[landing] landing_events returned a non-list')
         return { status: 'error' }
       }
-      const rows = data.map(toLandingEvent).filter((r): r is LandingEvent => r !== null).slice(0, LANDING_SHOWN)
-      return { status: 'ok', data: rows, total: landingTotal(data, rows.length) }
+      const rows = data.map(toLandingEvent).filter((r): r is LandingEvent => r !== null)
+      const total = landingTotal(data, Math.min(rows.length, LANDING_MAX))
+      return { status: 'ok', data: rows.slice(0, landingShown(total)), total }
     }
     if (error.code === 'PGRST202') {
       if (!warnedMissing) {
@@ -285,7 +286,7 @@ function yearSpan(a: number, b: number): string {
 
 /**
  * "2026–27" from the data: the first listed month (a running event counts as today) to the last start date.
- * No events, or only the first LANDING_SHOWN of a longer list (`complete` false): the window itself (today to
+ * No events, or only the first rows of a longer list (`complete` false): the window itself (today to
  * 12 months ahead), since the unseen events can start any time in it.
  */
 export function yearsLabel(events: LandingEvent[], today: string, complete = true): string {
@@ -483,7 +484,7 @@ export function buildLandingModel(input: {
   introSubject: string
   /** Words for the meta description: "Oncology" / "Royal College of General Practitioners (RCGP)". */
   describe: string
-  /** The rows shown (at most LANDING_SHOWN). */
+  /** The rows shown (at most landingShown(total)). */
   events: LandingEvent[]
   /** How many events the subject has in the window (the function's total_count); default: the rows given. */
   total?: number
@@ -497,8 +498,8 @@ export function buildLandingModel(input: {
   const heading = landingHeading(input.subject, years)
   const stats = landingStats(input.events)
   const intro = landingIntro(input.introSubject, stats, input.kind, count)
-  // Owner's teaser (ticket R-T4): N = total − 10, only when more exist than the page lists.
-  const hidden = count > LANDING_SHOWN ? count - LANDING_SHOWN : 0
+  // Owner's teaser (ticket R-T4): N = total − the rows listed, only when more exist than the page lists.
+  const hidden = count - input.events.length
   const lead =
     count === 0
       ? `Upcoming ${input.describe} conferences, courses and CPD events on ${SITE_NAME}`

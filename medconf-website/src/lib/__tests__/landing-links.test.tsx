@@ -65,7 +65,7 @@ describe('E5.3 sitemap', () => {
     expect(urls.some((u) => u.endsWith('/societies/Resus%20Council%20UK'))).toBe(true)
     expect(urls.some((u) => u.endsWith('/specialties/cardiology'))).toBe(false)
     expect(urls.some((u) => u.endsWith('/societies/RCGP'))).toBe(false)
-    expect(urls.some((u) => /\/societies\/?$/.test(u))).toBe(false) // the gated list never appears
+    for (const p of ['/conferences', '/societies', '/abstract-deadlines']) expect(urls.filter((u) => u.endsWith(p))).toHaveLength(1) // public browse pages
     expect(h.landingCalls).toBe(allLandingPages().length) // bounded by the taxonomy, one call per page
   })
 

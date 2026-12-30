@@ -33,6 +33,7 @@ export function Footer() {
             <h3 className="type-mono-label mb-3 text-fg-subtle">Platform</h3>
             <ul className="lg:space-y-2.5">
               <FooterLink href="/conferences">Directory</FooterLink>
+              <FooterLink href="/abstract-deadlines">Abstract deadlines</FooterLink>
               <FooterLink href="/societies">Societies</FooterLink>
               <FooterLink href="/mediconnect">MediConnect</FooterLink>
               <FooterLink href="/submit">Submit an event</FooterLink>

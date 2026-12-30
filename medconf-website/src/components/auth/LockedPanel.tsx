@@ -5,9 +5,15 @@
 // It lists what unlocks; it is never handed the locked values themselves.
 
 import { useId } from 'react'
-import { Lock, Check } from 'lucide-react'
+import { Check, Clock, Lock } from 'lucide-react'
 import { InkGate } from './InkGate'
 import { SignInActions } from './SignInPrompt'
+
+/** What the account itself gives, on every locked panel (owner, 30 Dec 2026). */
+export const ACCOUNT_ITEMS = ['Search events on the Atlas map', 'Save events and get reminders', 'Track your events in a calendar', 'Log, track and export your CPD points']
+const COMING_SOON = 'MediConnect: connect with colleagues'
+
+const ITEM = 'flex items-start gap-2 text-[0.875rem] text-fg-muted'
 
 export function LockedPanel({
   items,
@@ -33,16 +39,35 @@ export function LockedPanel({
             {title}
           </h2>
         </div>
-        <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-          {items.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-[0.875rem] text-fg-muted">
-              <Check className="mt-0.5 size-3.5 shrink-0 text-brand-text" strokeWidth={2} aria-hidden />
-              {item}
-            </li>
-          ))}
-        </ul>
+        <ItemGroup label="For this event" items={items} />
+        <ItemGroup label="With your account" items={ACCOUNT_ITEMS}>
+          <li className={`${ITEM} sm:col-span-2`}>
+            <Clock className="mt-0.5 size-3.5 shrink-0" strokeWidth={2} aria-hidden />
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              {COMING_SOON}
+              <span className="type-mono-label inline-flex whitespace-nowrap rounded-full border border-current px-2 py-0.5 text-brand-text">Coming soon</span>
+            </span>
+          </li>
+        </ItemGroup>
         <SignInActions next={next} />
       </InkGate>
     </section>
+  )
+}
+
+function ItemGroup({ label, items, children }: { label: string; items: string[]; children?: React.ReactNode }) {
+  return (
+    <div className="space-y-2.5 pt-2">
+      <h3 className="type-mono-label text-fg-muted">{label}</h3>
+      <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {items.map((item) => (
+          <li key={item} className={ITEM}>
+            <Check className="mt-0.5 size-3.5 shrink-0 text-brand-text" strokeWidth={2} aria-hidden />
+            {item}
+          </li>
+        ))}
+        {children}
+      </ul>
+    </div>
   )
 }

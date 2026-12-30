@@ -38,7 +38,7 @@ async function load(slug: string) {
   // A real error must not be cached as an empty page: throw so ISR keeps the last good copy.
   if (r.status === 'error') throw new Error('landing_events failed')
   const events: LandingEvent[] = r.status === 'ok' ? r.data : []
-  // Ticket R-T4: the function returns at most the next 10 rows plus how many there are in all.
+  // Ticket R-T4: the function returns the next rows (10 to 20) plus how many there are in all.
   const total = r.status === 'ok' ? r.total : 0
   const unavailable = r.status === 'missing'
   const today = todayIso()

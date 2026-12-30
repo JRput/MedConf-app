@@ -25,6 +25,13 @@ describe('EventJsonLd course endDate', () => {
     const j = ld(renderToStaticMarkup(<EventJsonLd conference={{ ...base, event_type: 'course' }} sessions={sessions} />))
     expect(j.endDate).toBe('2099-03-03')
   })
+  it('public page: organiser and country, no fees or venue, never "moved online" for a sold-out event', () => {
+    const j = ld(renderToStaticMarkup(<EventJsonLd anonymous conference={{ ...base, event_type: 'conference', is_sold_out: true, city: 'Leeds', country: 'United Kingdom', society_name: 'Royal College of Physicians', url: 'https://x.test/conferences/1' }} />))
+    expect(j).toMatchObject({ eventStatus: 'https://schema.org/EventScheduled', url: 'https://x.test/conferences/1', organizer: { name: 'Royal College of Physicians' } })
+    expect(JSON.stringify(j)).toContain('United Kingdom')
+    expect(j).not.toHaveProperty('offers')
+    expect(j).not.toHaveProperty('isAccessibleForFree')
+  })
   it('keeps the row end date for a non-course', () => {
     const j = ld(renderToStaticMarkup(<EventJsonLd conference={{ ...base, event_type: 'conference' }} sessions={sessions} />))
     expect(j.endDate).toBe('2100-02-10')

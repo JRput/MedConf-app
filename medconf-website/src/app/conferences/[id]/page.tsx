@@ -3,7 +3,7 @@
 // HTML on first response rather than a client-side fetch. Interactive bits
 // (save, calendar, share, reminders) live in client components underneath.
 
-import { SITE_NAME } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -187,6 +187,9 @@ function renderTeaser(pub: PublicEventFields) {
           is_sold_out: false,
           city: pub.city,
           region: pub.region,
+          country: pub.country,
+          society_name: pub.society && pub.society !== 'Community' ? (societyInfo(pub.society)?.name ?? pub.society) : null,
+          url: `${SITE_URL.replace(/\/+$/, '')}/conferences/${pub.id}`,
         }}
       />
     </div>

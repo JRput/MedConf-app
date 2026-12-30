@@ -12,7 +12,9 @@
 // event page shows Next's error boundary. Error logs carry the code only.
 
 import { cache } from 'react'
+import { LANDING_MAX } from '@/lib/landing-copy'
 import type { PublicEventFields } from '@/lib/event-public'
+import { parseIsoDate } from '@/lib/format'
 import { SCHEDULE_TYPES, type ScheduleType } from '@/lib/courses/schedule'
 
 /** Minimal client surface so tests can pass a stub. */
@@ -133,6 +135,11 @@ const EVENT_KEYS = [
   'location_sample',
   'description_excerpt',
   'may_be_cancelled',
+  'country',
+  'has_venue',
+  'abstract_deadline',
+  'abstract_opens',
+  'abstract_opens_text',
 ] as const satisfies ReadonlyArray<keyof PublicEventFields>
 
 /** Copy ONLY the public keys, so a function that over-returns cannot leak into the tree. */
@@ -145,6 +152,13 @@ export function toEventPreview(raw: unknown): EventPreview {
   out.is_on_demand = src.is_on_demand === true
   // Cancellation-notice flag (migration 20261213000006): strictly boolean; absent (older function) → false.
   out.may_be_cancelled = src.may_be_cancelled === true
+  // Added by migration 20261231000001; absent (older function) -> no venue line, no abstract dates.
+  out.has_venue = src.has_venue === true
+  for (const k of ['abstract_deadline', 'abstract_opens'] as const) {
+    const day = typeof src[k] === 'string' ? (src[k] as string).slice(0, 10) : ''
+    out[k] = parseIsoDate(day) ? day : null
+  }
+  out.abstract_opens_text = typeof src.abstract_opens_text === 'string' ? src.abstract_opens_text.trim().slice(0, 200) || null : null
   // Course-hub display fields: validate shapes, and carry towns only for ordinary multi-session courses.
   const st = SCHEDULE_TYPES.includes(src.schedule_type as ScheduleType) ? (src.schedule_type as ScheduleType) : null
   out.schedule_type = st
@@ -170,6 +184,54 @@ async function eventPreviewImpl(supabase: RpcClient, id: number): Promise<EventP
  * a React server render it is a plain pass-through.
  */
 export const fetchEventPreview = cache(eventPreviewImpl)
+
+export interface PublicDeadline {
+  id: number
+  conference_name: string
+  specialty: string | null
+  society: string | null
+  start_date: string | null
+  end_date: string | null
+  city: string | null
+  country: string | null
+  event_format: string | null
+  abstract_deadline: string
+}
+
+/** Copy only the public keys; null for a row without a usable id, name or deadline. */
+export function toPublicDeadline(raw: unknown): PublicDeadline | null {
+  const src = (raw ?? {}) as Record<string, unknown>
+  const text = (k: string) => (typeof src[k] === 'string' && (src[k] as string).trim() ? (src[k] as string).trim() : null)
+  const day = (k: string) => {
+    const d = text(k)?.slice(0, 10) ?? null
+    return d && parseIsoDate(d) ? d : null
+  }
+  const name = text('conference_name')
+  const deadline = day('abstract_deadline')
+  if (typeof src.id !== 'number' || !name || !deadline) return null
+  return {
+    id: src.id,
+    conference_name: name,
+    specialty: text('specialty'),
+    society: text('society'),
+    start_date: day('start_date'),
+    end_date: day('end_date'),
+    city: text('city'),
+    country: text('country'),
+    event_format: text('event_format'),
+    abstract_deadline: deadline,
+  }
+}
+
+/** The next open calls for abstracts (10 to 20 of them, soonest first) and how many there are. */
+export async function fetchPublicDeadlines(supabase: RpcClient): Promise<PreviewResult<{ rows: PublicDeadline[]; total: number }>> {
+  const r = await call(supabase, 'public_abstract_deadlines')
+  if (r.status !== 'ok') return r
+  if (!Array.isArray(r.data)) return { status: 'error' }
+  const rows = r.data.map(toPublicDeadline).filter((x): x is PublicDeadline => x !== null).slice(0, LANDING_MAX)
+  const count = (r.data[0] as { total_count?: unknown } | undefined)?.total_count
+  return { status: 'ok', data: { rows, total: Math.max(typeof count === 'number' ? count : 0, rows.length) } }
+}
 
 const SITEMAP_PAGE = 1000
 const SITEMAP_MAX_PAGES = 10

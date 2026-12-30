@@ -2,9 +2,9 @@
 
 // src/components/landing/LandingTeaser.tsx
 //
-// Ticket R-T4 (owner, 2026-12-14): under the next 10 events of a public specialty/society page, when the subject
+// Ticket R-T4 (owner, 2026-12-14): under the listed events of a public specialty/society page, when the subject
 // has more, five BLURRED PLACEHOLDER rows (generic text from landing-copy, never event data: the rows after the
-// tenth are never fetched) in the homepage's this-month teaser frame (BlurOverlay + the TeaserRows look), with a
+// last one listed are never fetched) in the homepage's this-month teaser frame (BlurOverlay + the TeaserRows look), with a
 // sign-in card carrying the owner's sentence (an ink gate since ticket S3, the same locked look as the event teaser). The CTA's `next` is the members-only directory view of the same
 // subject. Signed in: nothing (the page's LandingCta already links into the directory).
 

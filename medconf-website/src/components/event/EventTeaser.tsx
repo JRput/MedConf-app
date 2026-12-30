@@ -10,30 +10,35 @@ import { FormatBadge } from '@/components/domain/FormatBadge'
 import { LockedPanel } from '@/components/auth/LockedPanel'
 import { LockedPanelFx } from '@/components/event/LockedPanelFx'
 import { NoSummary, isBlankDescription } from '@/components/event/NoSummary'
+import { AbstractDates } from '@/components/event/AbstractDates'
+import { todayIso } from '@/lib/calendar'
 import { formatDateRange } from '@/lib/format'
 import { isMultiLocation, multiLocationLine, teaserScheduleNotice } from '@/lib/courses/schedule'
 import { ScheduleNoticeBlock } from '@/components/conferences/ScheduleNoticeBlock'
 import { CancelNotice } from '@/components/event/CancelNotice'
+import { canonicalSpecialty } from '@/lib/taxonomy/specialties'
 import { societyInfo } from '@/lib/taxonomy/societies'
 import Link from 'next/link'
 import { societyPageFor, specialtyPageForRaw } from '@/lib/landing'
 import type { PublicEventFields } from '@/lib/event-public'
 
-export const LOCKED_EVENT_ITEMS = [
-  'Fees and early-bird prices',
-  'CPD points',
-  'Abstract deadline and submission details',
-  'Venue and map',
-  'Booking and organiser links',
-  'Sessions and programme',
-  'Save, reminders and calendar export',
-]
+/** What the panel names: the abstract and venue lines only when the event has them (owner, 30 Dec 2026). */
+export function lockedEventItems(event: Pick<PublicEventFields, 'has_venue' | 'abstract_deadline' | 'abstract_opens' | 'abstract_opens_text'>): string[] {
+  const abstracts = event.abstract_deadline || event.abstract_opens || event.abstract_opens_text
+  return [
+    'Fees and early-bird prices',
+    'CPD points',
+    ...(abstracts ? ['How to submit an abstract, with links'] : []),
+    ...(event.has_venue ? ['Venue and map link'] : []),
+    'Booking and organiser links',
+  ]
+}
 
 // inline-flex + min-h-11: a 44 px tap target for the society and specialty links (the text itself stays small).
 const CHIP_LINK =
   'inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:hover)_and_(pointer:fine)]:hover:text-brand-text'
 
-export function EventTeaser({ event }: { event: PublicEventFields }) {
+export function EventTeaser({ event, today = todayIso() }: { event: PublicEventFields; today?: string }) {
   const regionDistinct =
     event.region && event.region.trim().toLowerCase() !== (event.city ?? '').trim().toLowerCase() ? event.region : null
   const place =
@@ -96,6 +101,8 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
         </ul>
       </header>
 
+      <AbstractDates event={event} today={today} />
+
       {isBlankDescription(event.description_excerpt) ? (
         <NoSummary />
       ) : (
@@ -106,8 +113,34 @@ export function EventTeaser({ event }: { event: PublicEventFields }) {
       )}
 
       <LockedPanelFx>
-        <LockedPanel items={LOCKED_EVENT_ITEMS} next={next} />
+        <LockedPanel items={lockedEventItems(event)} next={next} />
       </LockedPanelFx>
+
+      {(specialtyHref || societyHref) && (
+        <nav aria-label="More events" className="space-y-3 border-t border-border-subtle pt-6">
+          <h2 className="chip-bracket">More events</h2>
+          <ul className="flex flex-wrap gap-2">
+            {specialtyHref && (
+              <MoreLink href={specialtyHref}>More in {canonicalSpecialty(event.specialty).label}</MoreLink>
+            )}
+            {societyHref && <MoreLink href={societyHref}>More from {societyInfo(event.society!)?.short ?? event.society}</MoreLink>}
+            <MoreLink href="/abstract-deadlines">Abstract deadlines</MoreLink>
+          </ul>
+        </nav>
+      )}
     </div>
+  )
+}
+
+function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-4 type-small text-fg outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring hover-fine:hover:bg-surface-hover"
+      >
+        {children}
+      </Link>
+    </li>
   )
 }

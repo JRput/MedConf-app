@@ -30,6 +30,8 @@ export interface BrowseSociety {
   count: number
   /** "12–14 Mar 2027", formatted on the server, or null. */
   next: string | null
+  /** The society's public page (signed-out list); without it the card opens the filtered directory. */
+  href?: string
 }
 
 export const OTHER_LETTER = '#'

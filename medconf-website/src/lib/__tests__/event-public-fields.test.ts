@@ -38,7 +38,7 @@ const LOCKED_KEYS = [
   'pricing',
   'cpd_points',
   'cpd_accredited',
-  'abstract_deadline',
+  'abstract_deadline_note',
   'abstract_open',
   'venue_name',
   'booking_url',
@@ -57,9 +57,16 @@ describe('publicEventFields', () => {
 
   it('carries none of the locked values anywhere in its serialisation', () => {
     const json = JSON.stringify(out)
-    for (const v of ['Secret Venue Hall', '2026-12-15', 'organiser.example', '"cpd_points"']) {
+    for (const v of ['Secret Venue Hall', 'see page', 'organiser.example', '"cpd_points"']) {
       expect(json).not.toContain(v)
     }
+  })
+
+  it('the abstract dates are public; the venue is only a yes or no (owner, 30 Dec 2026)', () => {
+    expect(out.abstract_deadline).toBe('2026-12-15')
+    expect(out.has_venue).toBe(true)
+    expect(publicEventFields({ ...FULL, venue_name: ' ' }, 'RCP').has_venue).toBe(false)
+    expect(publicEventFields({ ...FULL, event_format: 'online' }, 'RCP').has_venue).toBe(false)
   })
 
   it('keeps the public header fields', () => {

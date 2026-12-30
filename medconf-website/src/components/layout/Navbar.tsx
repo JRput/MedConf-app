@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { AccountMenu } from './nav/AccountMenu'
 import { MobileMenu } from './nav/MobileMenu'
 import { HeaderSearch } from './nav/HeaderSearch'
+import { signUpHref } from '@/lib/auth/urls'
 import { SITE_NAME } from '@/lib/site'
 
 const ICON_BTN =
@@ -60,9 +61,10 @@ export function Navbar() {
           </Link>
 
           {/* Desktop links: Directory always; Atlas and MediConnect for everyone once auth has resolved (signed out,
-              Atlas is the public teaser; MediConnect is a public "coming soon" page); Societies only while signed out (signed in, it lives in the menu). */}
+              Atlas is the public teaser; MediConnect is a public "coming soon" page); Abstract deadlines and Societies only while signed out (signed in, it lives in the menu). */}
           <div className="ml-4 hidden items-center gap-1 lg:flex">
             <HeaderLink href="/conferences">Directory</HeaderLink>
+            {!loading && !user && <HeaderLink href="/abstract-deadlines">Abstract deadlines</HeaderLink>}
             {!loading && <HeaderLink href="/atlas">Atlas</HeaderLink>}
             {!loading && <HeaderLink href="/mediconnect">MediConnect</HeaderLink>}
             {!loading && !user && <HeaderLink href="/societies">Societies</HeaderLink>}
@@ -81,8 +83,7 @@ export function Navbar() {
             </>
           ) : (
             !loading && (
-              <Link href="/conferences" aria-label="Search the directory (sign in required)" className={cn(ICON_BTN, 'lg:hidden')}>
-                {/* Signed out: the route gate sends /conferences to sign-in and keeps the destination. */}
+              <Link href={signUpHref('/conferences')} aria-label="Search the directory (free account needed)" className={cn(ICON_BTN, 'lg:hidden')}>
                 <Search className="size-5" strokeWidth={1.75} aria-hidden />
               </Link>
             )

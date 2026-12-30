@@ -7,11 +7,11 @@ const hrefs = (m: ReturnType<typeof menuGroups>) => [...m.groups.flatMap((g) => 
 const TODAY = ['/conferences', '/atlas', '/societies', '/dashboard', '/calendar', '/saved', '/cpd', '/settings', '/submit', '/admin/moderation', '/admin/sources', '/admin/flags']
 
 describe('menuGroups', () => {
-  it('signed out: Directory, Atlas, Societies and MediConnect only, no footer', () => {
+  it('signed out: Directory, Abstract deadlines, Atlas, Societies and MediConnect only, no footer', () => {
     const m = menuGroups({ signedIn: false, isAdmin: false })
-    expect(hrefs(m)).toEqual(['/conferences', '/atlas', '/societies', '/mediconnect'])
+    expect(hrefs(m)).toEqual(['/conferences', '/abstract-deadlines', '/atlas', '/societies', '/mediconnect'])
     expect(m.groups.map((g) => g.id)).toEqual(['explore'])
-    expect(m.groups[0].links.map((l) => l.label)).toEqual(['Directory', 'Atlas', 'Societies', 'MediConnect'])
+    expect(m.groups[0].links.map((l) => l.label)).toEqual(['Directory', 'Abstract deadlines', 'Atlas', 'Societies', 'MediConnect'])
     expect(m.footer).toEqual([])
   })
   it('signed out never shows admin, even if the flag is true', () => {

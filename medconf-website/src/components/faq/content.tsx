@@ -37,7 +37,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: 'Finding events',
     items: [
       { q: 'How do I find medical conferences in the UK?', a: <p>Start with your specialty. Our <Link href="/specialties/haematology">haematology page</Link>, for example, shows the next conferences, courses and continuing education events, and you don&rsquo;t need an account to see it. To search everything by date, place and price, <Link href={signUpHref('/conferences')}>create a free account</Link>.</p> },
-      { q: 'How do I find conferences accepting abstracts or posters?', a: <p>With a <Link href={signUpHref('/conferences?abstractsOpen=1')}>free account</Link>, you can filter the directory to events with abstracts open. Save one and we&rsquo;ll remind you before the deadline, where we have the date.</p> },
+      { q: 'How do I find conferences accepting abstracts or posters?', a: <p>Our <Link href="/abstract-deadlines">abstract deadlines</Link> page lists the next ones to close. With a <Link href={signUpHref('/conferences?abstractsOpen=1')}>free account</Link>, you can see them all and filter by specialty. Save one and we&rsquo;ll remind you before the deadline, where we have the date.</p> },
       { q: 'Are there free medical conferences and CPD courses?', a: <p>Yes. With a <Link href={signUpHref('/conferences?price=free')}>free account</Link>, you can filter the directory by price to see the free ones. Some are only free for a society&rsquo;s members.</p> },
     ],
   },
