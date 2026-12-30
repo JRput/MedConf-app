@@ -263,8 +263,8 @@ class ASTMHExtractor(MeetingsAhead):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        """The list of meetings has no link to the page with the next one's abstract dates, which names its year."""
-        return one_year(event, html) + ('<a href="/annual-meeting/abstracts-and-education">Abstracts</a>' if "past-meeting" in url else "")
+        """The list of meetings links to dozens of old abstract books, and not to the page with the next meeting's abstract dates, which names its year."""
+        return one_year(event, re.sub(r'href="[^"]*cloudfront[^"]*"', "", html)) + ('<a href="/annual-meeting/abstracts-and-education">Abstracts</a>' if "past-meeting" in url else "")
 
 
 class ICOMSExtractor(SocietyReader):

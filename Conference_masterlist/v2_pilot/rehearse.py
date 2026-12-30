@@ -83,7 +83,7 @@ SOURCES = {
     260: ("PReS", "https://www.pres.eu/pres2027/"),
     261: ("EAACI", "https://eaaci.org/events/"),
     262: ("EAPC", "https://eapcnet.eu/congress"),
-    263: ("EASO", "https://easo.org/courses-and-events/"),
+    263: ("EASO", "https://eco2027.org/"),
     264: ("EFCS", "https://cytology2027.eu/"),
     265: ("EHS", "https://europeanherniasociety.eu/events/"),
     266: ("ESVS", "https://esvs.org/events-esvs/"),

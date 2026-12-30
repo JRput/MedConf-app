@@ -384,59 +384,23 @@ class EAPCExtractor(CongressReader):
 
 # ---- EASO --------------------------------------------------------------------------------------------------------------------
 class EASOExtractor(CongressReader):
-    """The events page lists news about its events; the day stands in the piece itself. The congress has a site of its own."""
+    """The congress has a site of its own. easo.org asks browsers to prove they are not a robot, so its webinars and courses are not read."""
     SOCIETY, SPECIALTY, ORGANISER = "EASO", "Diabetes & Endocrinology", "European Association for the Study of Obesity"
-    LISTING_URL = "https://easo.org/courses-and-events/"
-    SOURCE_TYPE = "listing"
-    ABOUT_ON_PAGE = False
-    CONGRESS = "https://eco{0}.org/"
+    LISTING_URL = "https://eco2027.org/"
+    FORBIDDEN_HOSTS = ("easo.org",)
+    TITLE = "European Congress on Obesity (ECO) {year}"
     KNOWN = re.compile(r"(?i)handling fee|taxi|exhibitor|cancel|refund|hotel")
-    KNOWN_EVENTS = re.compile(r"(?i)baltic|2026")
-    CLOSED = re.compile(r"(?i)attendance is restricted to professionals based in")
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
-        if "ECO" in str(event.get("conference_name")):
-            return one_year(event, html) if "//eco2" in url else ""
-        return "" if "//eco2" in url else html
+        return one_year(event, html)
 
-    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        lines = page_lines(html)
-        said = next((m for ln in lines for m in [re.search(r"The (\d+\w\w European Congress on Obesity) will take place in (\w+), (\w+), (\w+) (\d+-\d+), (20\d\d)", ln)] if m), None)
-        a, b = html.find("Upcoming Events</h2>"), html.find("Event Archive")
-        if a < 0 or b < a:
-            return None
-        out: List[Dict[str, Any]] = []
-        if said:
-            start, end = days(f"{said[5]} {said[4]} {said[6]}")
-            if start and end >= today.isoformat():
-                out.append({"title": f"European Congress on Obesity (ECO) {said[6]}", "booking_url": self.CONGRESS.format(said[6]), "start_date": start, "end_date": end, "city": said[2], "country": said[3], "main": True})
-        for url in dict.fromkeys(u for _t, u in links(html[a:b], self.LISTING_URL) if "/category/" not in u and u.startswith("https://easo.org/")):
-            page = page_lines(self.get(url))
-            title = page[0].rsplit(" - EASO", 1)[0] if page else ""
-            top = next((i for i, ln in enumerate(page) if ln == "Share via Email"), 0)
-            body = page[top + 1:next((i for i, ln in enumerate(page) if ln == "OTHER ARTICLES OF INTEREST"), len(page))]
-            text = " ".join(body)
-            on = next((ln[5:] for ln in body if ln.startswith("Date:")), "") or title
-            start, end = days(re.sub(r"^\s*\w+day,? ", "", on))
-            if not start:
-                named = re.search(r"\b(\d+-\d+ \w+ 20\d\d)", title)
-                from_to = re.search(r"from (?:\w+day )?(\d+) to (?:\w+day )?(\d+ \w+ 20\d\d)", text)
-                start, end = days(named[1]) if named else days(f"{from_to[1]} - {from_to[2]}") if from_to else (None, None)
-            if not start:
-                if re.search(rf"(?i)register|registration|join us", text) and not self.KNOWN_EVENTS.search(title):
-                    self.unread.append(f"{title}: no day found")
-                continue
-            if end < today.isoformat():
-                continue
-            if self.CLOSED.search(text):
-                self.left_out.append((start, end))
-                continue
-            out.append({"title": title, "booking_url": url, "start_date": start, "end_date": end, "body": body})
-        return out
+    def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
+        m = next((m for ln in page_lines(html) for m in [re.search(r"European Congress on Obesity \| (\d+\W\d+ \w+ 20\d\d) - (\w[\w ]+), (\w[\w ]+)$", ln)] if m), None)
+        return (*days(m[1]), m[2], m[3]) if m else (None, None, "", "")
 
     def congress(self, shell: Dict[str, Any], html: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        url, start = shell["page_url"], date.fromisoformat(shell["start_date"])
+        url, start = self.LISTING_URL, date.fromisoformat(shell["start_date"])
         out["description"] = f"{shell['title']}, {shell['city']}: the yearly congress of the {self.ORGANISER}."
         hall = page_lines(self.get(url + "?p=venue"))
         at = next((i + 1 for i, ln in enumerate(hall) if ln.upper() == "THE VENUE" and i + 3 < len(hall) and re.match(r"\d{5} ", hall[i + 3])), 0)
@@ -447,24 +411,6 @@ class EASOExtractor(CongressReader):
         table = next((t for t in tables(page) if f"ECO{start.year}" in plain(t).replace(" ", "")), "")
         got = rate_table(table, start, skip=re.compile(r"^Exhibitor$")) if "VAT is not applicable" in plain(page) else []
         return whole(got, fees)
-
-    def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        body, text = shell["body"], " ".join(shell["body"])
-        if "webinar" in shell["title"].lower() or "invite you to join our" in text and "Webinar" in text:
-            place(out)
-            out["event_format"], out["event_type"] = "online", "workshop"
-        out["description"] = next((ln for ln in body if len(ln) > 100), "")
-        where = re.search(r"(?:taking place in|20\d\d,) (\w+), (Ireland|[A-Z]\w+)", f"{shell['title']} {text}")
-        ihpac = re.search(r"\(IHPAC\) (20\d\d)", text)
-        if ihpac:
-            shell["title"] = f"IHPAC {ihpac[1]}: Building Tomorrow Together"
-            out["specialty"], out["organiser_name"] = "Paediatrics", "International Health Psychology Association for Children & Youth"
-            out["description"] = next((ln for ln in body if ln.startswith("Join us in")), "")
-        if where and out["event_format"] != "online":
-            out["city"], out["region"] = where[1], where[2]
-        if "There is no registration fee" in text:
-            return whole([tier(["Registration for accepted applicants"], 0.0, "EUR")], url)
-        return None
 
 
 # ---- ESVS --------------------------------------------------------------------------------------------------------------------

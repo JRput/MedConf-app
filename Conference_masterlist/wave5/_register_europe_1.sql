@@ -1,4 +1,4 @@
--- Masterlist v2, main list, Europe, nineteen societies: 250-268, all active. Idempotent.
+-- Masterlist v2, main list, Europe, eighteen societies: 250-268 without 260, all active. Idempotent.
 INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_event_type, pagination_type, pagination_template, max_pages_hint, detail_is_multipage, active, extraction_instructions) VALUES
   (250, 'AEPC Annual Meeting and Courses', 'AEPC', 'https://www.aepc.org/events', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'A page for each event.'),
   (251, 'EAPD Congress and Interim Seminar', 'EAPD', 'https://www.eapd.eu/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Meetings announced as posts.'),
@@ -10,10 +10,9 @@ INSERT INTO public.scraper_sources (id, source_name, society, base_url, default_
   (257, 'ESO Conference and Courses', 'ESO', 'https://eso-stroke.org/events/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'A page for each event; the conference has its own registration page.'),
   (258, 'E-AHPBA Congress', 'E-AHPBA', 'https://www.eahpbacongress.org/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One congress every two years on its own site.'),
   (259, 'European Congress of Clinical Neurophysiology', 'ECCN', 'https://eccn.ifcn.info/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One congress on its own site.'),
-  (260, 'PReS Congress', 'PReS', 'https://www.pres.eu/pres2027/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One congress a year.'),
   (261, 'EAACI Congress and Skin Allergy Meeting', 'EAACI', 'https://eaaci.org/events/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'A small site for each meeting; schools for chosen applicants are left out.'),
   (262, 'EAPC World Congress and Webinars', 'EAPC', 'https://eapcnet.eu/congress', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'Booking site asks for a human check, so it is linked and never read.'),
-  (263, 'EASO Congress on Obesity and Events', 'EASO', 'https://easo.org/courses-and-events/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'Congress on its own site; other events as posts.'),
+  (263, 'EASO European Congress on Obesity', 'EASO', 'https://eco2027.org/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'The congress only: easo.org asks for a human check.'),
   (264, 'European Congress of Cytology', 'EFCS', 'https://cytology2027.eu/', 'conference', 'single_page', NULL, 1, FALSE, TRUE, 'One congress a year on its own site.'),
   (265, 'EHS Congress and Hernia Courses', 'EHS', 'https://europeanherniasociety.eu/events/', 'mixed', 'single_page', NULL, 1, FALSE, TRUE, 'A page for each event; endorsed meetings of other societies are left out.'),
   (266, 'ESVS Workshops and Journal Clubs', 'ESVS', 'https://esvs.org/events-esvs/', 'course', 'single_page', NULL, 1, FALSE, TRUE, 'A page for each event; the annual meeting is listed already.'),
