@@ -2,7 +2,7 @@
 //
 // Public page: conferences whose call for abstracts is open, soonest deadline first (owner, 30 Dec 2026). One fifth of
 // them, 10 to 20 (public.public_abstract_deadlines, migration 20261231000001); the rest need a free account. How to
-// submit stays on the members' event page. Static with hourly ISR, no cookies.
+// submit stays on the members' event page. Rendered on each visit, no cookies.
 
 import { cache } from 'react'
 import type { Metadata } from 'next'
@@ -28,15 +28,18 @@ import { SITE_NAME } from '@/lib/site'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
 
-export const revalidate = 3600
+/**
+ * Rendered on each visit (one bounded database read). An hourly cached copy goes out once more after it has expired,
+ * so a quiet page could greet its next visitor with deadlines or events that had passed days ago (owner, 30 Dec 2026).
+ */
+export const dynamic = 'force-dynamic'
 
 const load = cache(async () => {
   const r = await fetchPublicDeadlines(createSupabaseServerClient())
-  // Thrown so ISR keeps the last good copy instead of caching an empty list.
+  // Thrown: an error page tells search engines to come back, an empty list would not.
   if (r.status === 'error') throw new Error('public_abstract_deadlines failed')
   const today = todayIso()
   const data = r.status === 'ok' ? r.data : { rows: [], total: 0 }
-  // The page can be an hour old: a deadline that passed at midnight drops out.
   return { today, year: deadlinesYear(today), unavailable: r.status !== 'ok', total: data.total, rows: data.rows.filter((x) => x.abstract_deadline >= today) }
 })
 
