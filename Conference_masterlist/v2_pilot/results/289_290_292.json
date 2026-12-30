@@ -1,0 +1,1050 @@
+{
+ "289": {
+  "society": "NCCN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 56.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "NCCN Tumor Boards: Advances in the Management of Early-Stage and Locally Advanced Cervical Cancer",
+    "start_date": "2027-01-14",
+    "end_date": "2027-01-14",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://education.nccn.org/node/99212",
+    "booking_url": "https://education.nccn.org/node/99212",
+    "organiser_url": "https://education.nccn.org/node/99212",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://education.nccn.org/node/99212",
+      "https://www.timeanddate.com/worldclock/converter.html?iso=20270114T180000&p1=198"
+     ],
+     "seconds": 5.1
+    }
+   },
+   {
+    "conference_name": "NCCN Tumor Boards: Evolving Strategies for the Management of Metastatic Prostate Cancer",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-29",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://education.nccn.org/node/99474",
+    "booking_url": "https://education.nccn.org/node/99474",
+    "organiser_url": "https://education.nccn.org/node/99474",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://education.nccn.org/node/99474",
+      "https://www.timeanddate.com/worldclock/converter.html?iso=20270129T170000&p1=198"
+     ],
+     "seconds": 9.4
+    }
+   },
+   {
+    "conference_name": "NCCN 2027 Breast Cancer Congress",
+    "start_date": "2027-02-05",
+    "end_date": "2027-02-05",
+    "venue_name": "Robert H. Lurie Comprehensive Cancer Center",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/breast-congress",
+    "booking_url": "https://www.nccn.org/breast-congress",
+    "organiser_url": "https://cvent.me/21Gywq",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      50.0,
+      "Health Care Professional · Registration",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Non-Health Care Professional · Registration",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Patient Advocate · Registration",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary?utm_campaign=breast%25202027%2520cvent%2520page&utm_medium=website&utm_source=cvent",
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/websitePage:f5f1940b-980e-4398-96f6-3b681ef5e4a3",
+      "http://www.nccn.org/register"
+     ],
+     "seconds": 17.3
+    }
+   },
+   {
+    "conference_name": "NCCN 2027 Nursing Program: Advancing Oncology Nursing",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-18",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/conference#nursing-2027",
+    "booking_url": "https://www.nccn.org/conference#nursing-2027",
+    "organiser_url": "https://www.nccn.org/conference",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.nccn.org/education-research/educational-events-and-programs/annual-conference",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels",
+      "https://www.nccn.org/Login?ReturnURL=/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form",
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary",
+      "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88"
+     ],
+     "seconds": 14.9
+    }
+   },
+   {
+    "conference_name": "NCCN 2027 Annual Conference",
+    "start_date": "2027-03-19",
+    "end_date": "2027-03-21",
+    "venue_name": "Hilton San Diego Bayfront",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/conference#2027",
+    "booking_url": "https://www.nccn.org/conference#2027",
+    "organiser_url": "https://www.nccn.org/conference",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.nccn.org/education-research/educational-events-and-programs/annual-conference",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels",
+      "https://www.nccn.org/Login?ReturnURL=/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form",
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary",
+      "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88"
+     ],
+     "seconds": 1.3
+    }
+   },
+   {
+    "conference_name": "NCCN 2027 Annual Congress: Hematologic Malignancies",
+    "start_date": "2027-09-17",
+    "end_date": "2027-09-18",
+    "venue_name": "Sheraton Boston Hotel",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/hem#2027",
+    "booking_url": "https://www.nccn.org/hem#2027",
+    "organiser_url": "https://www.nccn.org/hem",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.nccn.org/hem",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels",
+      "https://www.nccn.org/Login?ReturnURL=/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form",
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary"
+     ],
+     "seconds": 4.7
+    }
+   },
+   {
+    "conference_name": "NCCN 2028 Annual Conference",
+    "start_date": "2028-03-10",
+    "end_date": "2028-03-12",
+    "venue_name": "Gaylord National Resort & Conference Center",
+    "city": "National Harbor",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/conference#2028",
+    "booking_url": "https://www.nccn.org/conference#2028",
+    "organiser_url": "https://www.nccn.org/conference",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.nccn.org/education-research/educational-events-and-programs/annual-conference",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels",
+      "https://www.nccn.org/Login?ReturnURL=/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form",
+      "https://web.cvent.com/event/0cd8c44c-0be6-4b71-8408-f1f4242870e8/summary",
+      "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88"
+     ],
+     "seconds": 1.2
+    }
+   },
+   {
+    "conference_name": "NCCN 2029 Annual Conference",
+    "start_date": "2029-03-16",
+    "end_date": "2029-03-18",
+    "venue_name": "Gaylord National Resort & Conference Center",
+    "city": "National Harbor",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "National Comprehensive Cancer Network",
+    "source_url": "https://www.nccn.org/conference#2029",
+    "booking_url": "https://www.nccn.org/conference#2029",
+    "organiser_url": "https://www.nccn.org/conference",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.nccn.org/education-research/educational-events-and-programs/annual-conference",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels",
+      "https://www.nccn.org/Login?ReturnURL=/guidelines/submissions-request-to-the-guidelines-panels/my-submission-request",
+      "https://www.nccn.org/guidelines/submissions-request-to-the-guidelines-panels/submission-request-form",
+      "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88",
+      "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:b987f14b-a756-4ac4-afb6-8518e138c26a"
+     ],
+     "seconds": 13.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "290": {
+  "society": "ACR Radiology",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 12,
+   "conferences_inserted": 12,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 68.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AIRP Abdominal Imaging Categorical Course",
+    "start_date": "2027-03-08",
+    "end_date": "2027-03-12",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2027-03-08",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2027-03-08",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1575.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1375.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Abdominal Imaging Categorical Course",
+    "start_date": "2027-11-08",
+    "end_date": "2027-11-12",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2027-11-08",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2027-11-08",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1575.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1375.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Abdominal Imaging Categorical Course",
+    "start_date": "2028-03-20",
+    "end_date": "2028-03-24",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2028-03-20",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal#2028-03-20",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1575.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1375.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Breast Imaging Categorical Course",
+    "start_date": "2027-02-05",
+    "end_date": "2027-02-06",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast#2027-02-05",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast#2027-02-05",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      975.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Breast Imaging Categorical Course",
+    "start_date": "2027-10-22",
+    "end_date": "2027-10-23",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast#2027-10-22",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast#2027-10-22",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      975.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Musculoskeletal Imaging Categorical Course",
+    "start_date": "2027-02-01",
+    "end_date": "2027-02-04",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK#2027-02-01",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK#2027-02-01",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1575.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1375.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Musculoskeletal Imaging Categorical Course",
+    "start_date": "2027-09-13",
+    "end_date": "2027-09-16",
+    "city": "Silver Spring",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK#2027-09-13",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK#2027-09-13",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/MSK",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1575.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1375.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Neuroradiology Categorical Course",
+    "start_date": "2027-08-09",
+    "end_date": "2027-08-12",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro#2027-08-09",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro#2027-08-09",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1375.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1175.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      675.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      775.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Neuroradiology Categorical Course",
+    "start_date": "2027-10-25",
+    "end_date": "2027-10-28",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro#2027-10-25",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro#2027-10-25",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1375.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1175.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      675.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      775.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Pediatric Radiology Categorical Course",
+    "start_date": "2027-08-18",
+    "end_date": "2027-08-20",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Pediatric#2027-08-18",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Pediatric#2027-08-18",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Pediatric",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1325.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Thoracic and Cardiovascular Imaging Categorical Course",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-24",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic#2027-03-18",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic#2027-03-18",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1425.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1225.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      775.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AIRP Thoracic and Cardiovascular Imaging Categorical Course",
+    "start_date": "2028-03-09",
+    "end_date": "2028-03-15",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "American College of Radiology",
+    "source_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic#2028-03-09",
+    "booking_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic#2028-03-09",
+    "organiser_url": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1425.0,
+      "Nonmember · Course fee",
+      null
+     ],
+     [
+      "USD",
+      1225.0,
+      "Member · Course fee",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Member-in-Training · Course fee",
+      null
+     ],
+     [
+      "USD",
+      775.0,
+      "Nonradiologist Resident · Course fee",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "292": {
+  "society": "IUSTI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "STI & HIV 2027 World Congress",
+    "start_date": "2027-10-21",
+    "end_date": "2027-10-24",
+    "venue_name": "Bharat Mandapam",
+    "city": "New Delhi",
+    "country": "India",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sexual & Reproductive Health",
+    "organiser_name": "International Union against Sexually Transmitted Infections",
+    "source_url": "https://iusti.org/events/#2027",
+    "booking_url": "https://iusti.org/events/#2027",
+    "organiser_url": "https://stihiv2027.org/registration.php",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      850.0,
+      "Non-Member · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      1050.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1250.0,
+      "Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      800.0,
+      "Member (IUSTI) · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      1000.0,
+      "Member (IUSTI) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1200.0,
+      "Member (IUSTI) · Late",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "LMIC · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      450.0,
+      "LMIC · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "LMIC · Late",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Indian Section · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      250.0,
+      "Indian Section · Regular",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Indian Section · Late",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Allied Health, Research Assistants & Community Worker · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      450.0,
+      "Allied Health, Research Assistants & Community Worker · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Allied Health, Research Assistants & Community Worker · Late",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Full Time Student · Early",
+      "2027-04-30"
+     ],
+     [
+      "USD",
+      450.0,
+      "Full Time Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Full Time Student · Late",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-04-15",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract submission deadline: 15 April 2027",
+     "line_url": "https://stihiv2027.org/abstract.php",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-04-15",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: 15 April 2027"
+      ],
+      [
+       "2027-04-15",
+       "deadline",
+       true,
+       "",
+       "The deadline for abstract submission is 15 April 2027."
+      ],
+      [
+       "2027-08-01",
+       "registration",
+       true,
+       "",
+       "Each presenting author is required to register for the Congress. Any presenter who is not registered by 1 August 2027 will automatically be withdrawn, and their"
+      ]
+     ],
+     "pages": [
+      "https://iusti.org/events/",
+      "https://iusti.org/events/conference-abstracts-reports/",
+      "https://stihiv2027.org/registration.php",
+      "https://stihiv2027.org/abstract.php"
+     ],
+     "seconds": 12.5
+    }
+   },
+   {
+    "conference_name": "IUSTI World Congress 2028",
+    "start_date": "2028-11-20",
+    "end_date": "2028-11-23",
+    "city": "Cape Town",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sexual & Reproductive Health",
+    "organiser_name": "International Union against Sexually Transmitted Infections",
+    "source_url": "https://iusti.org/events/#2028",
+    "booking_url": "https://iusti.org/events/#2028",
+    "organiser_url": "https://iustisa2028.co.za/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://iusti.org/events/",
+      "https://iusti.org/events/conference-abstracts-reports/",
+      "https://iustisa2028.co.za/",
+      "https://iusti.org/25th-iusti-world-congress/",
+      "https://iusti.org/events/medals-and-awards/",
+      "https://iusti.org/events/conference-recordings/"
+     ],
+     "seconds": 35.8
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

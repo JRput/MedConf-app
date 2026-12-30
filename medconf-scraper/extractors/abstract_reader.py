@@ -89,7 +89,7 @@ _SUBJECT = re.compile(r"\babstracts?\b|\bcalls?\s+for\s+(?:papers|posters|contri
                       r"\b(?:posters?|papers?|case\s+reports?|e-?posters?)\s+(?:submissions?|competition|deadline)|"
                       r"\bsubmi(?:t|ssion|ssions|tted|tting)\b[^.]{0,60}\b(?:posters?|papers?|case\s+reports?|research)\b", re.I)
 _LATE = re.compile(r"\blate[\s-]*break|\bLBAs?\b|\blate\s+abstracts?\b|\bhot[\s-]*topics?\b|\bhotline\b|\bsecond\s+(?:round|call)\b", re.I)
-_SIDE = re.compile(r"\bvolunteer|\bmoderators?\b|\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
+_SIDE = re.compile(r"\bmanuscripts?\s+(?:submissions?|deadline)|\bvolunteer|\bmoderators?\b|\bcalls?\s+for\s+sessions?\b|\btrials?[\s-]+in[\s-]+progress\b|\bsymposi(?:a|um)\b|\bworkshops?\b|\bsession\s+(?:proposals?|submissions?)|"
                    r"\bproposals?\b|\bcourse\s+(?:proposals?|submissions?)|\bvideos?\b|\bawards?\b|\bprizes?\b|\bgrants?\b|"
                    r"\bbursar(?:y|ies)\b|\bfellowships?\b|\bscholarships?\b|\bspecial\s+interest\b|\bsub-?committees?\b|"
                    r"\bpre-?courses?\b|\bspeakers?\b|\bfaculty\b|\breviewers?\b|\bexhibit|\bsponsor", re.I)
@@ -100,14 +100,14 @@ _REG_DEADLINE = re.compile(r"\bregist(?:er|ration)\b[^.]{0,40}\bdeadline\b|\bmus
                            r"\bregistered\s+(?:by|before)\b|\b(?:early|registration)\b[^.]{0,30}\brates?\b", re.I)
 _EDIT = re.compile(r"\b(?:edit(?:ed)?|modif\w+|amend\w*|chang(?:e|es|ed)|correct(?:ed|ions?))\b|\bwill\s+be\s+complete\b|"
                    r"\bposters?\b[^.]{0,60}\bPDFs?\b", re.I)
-_NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced)|"
+_NOTIFY = re.compile(r"\bwill\s+be\s+available\b|\bembargo|\bnotif|\bacceptances?\b|\bdecisions?\b|\boutcomes?\b|\bresults?\b|\bwill\s+be\s+(?:informed|contacted|announced|provided|published|released)|"
                      r"\b(?:accepted|successful)\s+(?:abstracts?|authors?|posters?|presenters?)\b|\bwithdraw|\bupload(?![^.]{0,40}\babstracts?\b)|\bslides?\b|"
-                     r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis", re.I)
+                     r"\bpublish|\bpublication\b|\bembargo|\bpresenters?\b|\brevis|\bconfirm\s+(?:\w+\s+){0,3}(?:presentations?|attendance|participation)\b", re.I)
 _REG = re.compile(r"\bregist(?:er|ration)\b|\bearly[\s-]*bird\b|\bbook(?:ing)?s?\b|\bhotels?\b|\bhousing\b|\baccommodation\b|"
                   r"\btickets?\b|\bfees?\b|\brates?\b|\bcancel", re.I)
-_CLOSE = re.compile(r"\bdeadlines?\b|\bclos(?:e|es|ed|ing)\b|\bdue\b|\buntil\b|\btill\b|\bno\s+later\s+than\b|\blast\s+day\b|"
+_CLOSE = re.compile(r"\bopen\s+(?:through|thru)\b|\bdeadlines?\b|\bclos(?:e|es|ed|ing)\b|\bdue\b|\buntil\b|\btill\b|\bno\s+later\s+than\b|\blast\s+day\b|"
                     r"\b(?:submit\w*|submissions?|sent|received|entries|uploaded?)\b[^.]{0,80}\b(?:by|before)\b|\bends?\b|\bcut-?off\b", re.I)
-_OPEN = re.compile(r"\bopen(?:s|ed|ing)?\b(?!\s+(?:until|till))|\bstarts?\b|\blaunch|\bavailable\s+from\b|\bfrom\b\s*$", re.I)
+_OPEN = re.compile(r"\bopen(?:s|ed|ing)?\b(?!\s+(?:until|till|through|thru)\b)|\bstarts?\b|\blaunch|\bavailable\s+from\b|\bfrom\b\s*$", re.I)
 _EXTEND = re.compile(r"\bextend|\bextension\b|\bnew\s+deadline\b|\bnow\s*:\s*$|\bdeadline\s+is\s+now\s*$", re.I)
 _CLOSED_SAID = re.compile(
     r"\b(?:abstracts?|posters?|papers?|calls?)\b[^.?!]{0,80}\b(?:is|are|has|have)\b[^.?!]{0,12}\bclosed\b|"
@@ -137,8 +137,14 @@ _GENERIC = re.compile(r"(?i)\b(?:deadlines?|clos(?:e|es|ed|ing)|dates?|extended|
 _MONTH_COMMA = re.compile(r"(?i)\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)([a-z]*),(?=\s+\d)")
 
 
+_TIME_COMMA = re.compile(r"(?i),(?=\s+\d{1,2}(?::\d\d|\.\d\d\s*[ap]\.?m\b|\s*[ap]\.?m\b))")
+_BUTTON = re.compile(r"(?i)(?:submit (?:your |an )?)?abstracts?(?: submissions?)?")
+
+
 def _scan(text: str):
-    """evidence.scan_dates, also reading "January, 6th 2027" and "2026-12-31." (same positions in the text)."""
+    """evidence.scan_dates, also reading "January, 6th 2027" and "2026-12-31." (same positions in the text). In "October 5,
+    11:59 pm" the 11 is an hour, not a second day."""
+    text = _TIME_COMMA.sub(";", text)
     return _ev.scan_dates(re.sub(r"(\d{4}-\d\d-\d\d)\.(?!\d)", r"\1 ", _MONTH_COMMA.sub(r"\1\2 ", text)))
 
 
@@ -289,8 +295,10 @@ def _name_words(name: str) -> set:
 def _names_event(text: str, event: Dict[str, Any], start: Optional[date]) -> bool:
     """`text` carries (nearly) all the telling words of the event's name, and no other edition's year."""
     name = str(event.get("conference_name") or "")
-    want, have = _name_words(name), {w.lower() for w in re.findall(r"[^\W\d_]{3,}", text)}
-    full = {w.lower() for w in re.findall(r"[^\W\d_]{3,}", name)} - {"and", "the", "for", "with"}
+    long = re.sub(r"\s*\([A-Z][A-Z0-9]{2,}(?: 20\d\d)?\)", "", name)                    # "European Skull Base Society (ESBS 2027)": the site need not repeat ESBS
+    long = long if len(_name_words(long)) > 1 else name
+    want, have = _name_words(long), {w.lower() for w in re.findall(r"[^\W\d_]{3,}", text)}
+    full = {w.lower() for w in re.findall(r"[^\W\d_]{3,}", long)} - {"and", "the", "for", "with"}
 
     def enough(words: set) -> bool:
         return bool(words) and len(words & have) >= math.ceil(0.75 * len(words))
@@ -601,7 +609,7 @@ def _mentions(page: Page, event: Dict[str, Any], start: Optional[date], today: d
                         kind = SIDE                                  # a place on a course; a prize that asks for no abstract
                 elif kind == DEADLINE and _LATE.search(section) and not _LATE.search(near):
                     kind = LATE
-                subject = bool(_SUBJECT.search(near) or _SUBJECT.search(topic) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
+                subject = bool(_SUBJECT.search(near) or (kind == DEADLINE and i + 1 < len(lines) and _BUTTON.fullmatch(lines[i + 1].strip())) or _SUBJECT.search(topic) or _SUBJECT.search(section) or (page_subject and _page_says_it(near)))
                 try:
                     day = date(y, mo, d) if y else _resolve_year(mo, d, start, today)
                 except ValueError:

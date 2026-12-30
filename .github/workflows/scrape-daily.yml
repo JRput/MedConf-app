@@ -178,8 +178,35 @@ jobs:
             source_names: "ADA DiabetesUK ENTUK BHS"
           # masterlist v2 readers (extractors/society_reader.py): not in the remediator, see remediator-daily.yml
           - group: T
-            source_ids: "175,176,177,178,179,180,181,182,183,184,185,186,187"
-            source_names: "UKKA CAI BIHS EPNS EFIC EBMT ACNS AGS BOSTAA PMHA PROS PEdSIG AoA"
+            source_ids: "174,175,176,177,178,179,180,181,182,183,184,185,186,187"
+            source_names: "BGS RA-UK UKKA CAI BIHS EPNS EFIC EBMT ACNS AGS BOSTAA PMHA PROS PEdSIG AoA"
+          - group: U
+            source_ids: "188,189,190,191,192,193,194,195,196,197,198,199"
+            source_names: "ESBS ISICEM ACTRIMS GRAPPA FMF APSA CFAS SMA GA2LEN ANZSPED EVRS ICRE"
+          - group: V
+            source_ids: "200,201,202,203,204,205,206,207,208,209,210"
+            source_names: "ASSH ASVS ESNR Eurotransplant IAPD ISSHP ACOEM UGSA UENPS EKS ASGE"
+          - group: W
+            source_ids: "211,212,213,214,215,216,217,218,219,220,222,223,224"
+            source_names: "BASH BAOS BritSpine BSGAR RCSI SCTS EPA AAAAI AAHPM ACP ASCPT IPNA SSH"
+          - group: X
+            source_ids: "225,226,227,228,229,230,231,232,233,234,235,236"
+            source_names: "BASO BASHH BAHNO BAOMS PCCS BCCA BMUS BSH-Heart-Failure BSP ICO PCDS UKSMO"
+          - group: Y
+            source_ids: "237,238,239,240,241,242,243,244,245,246,247,248,249"
+            source_names: "ACAMH BAPS BGCS BOMSS BSACI BSCI CGDent CPsychI ILAE-British-Branch IAD IDA OOC UKISCRS"
+          - group: Z
+            source_ids: "250,251,252,253,254,255,256,257,258,259,261,262,263,264,265,266,267,268"
+            source_names: "AEPC EAPD EAHAD ECNP EFP ESPEN ESSO ESO E-AHPBA ECCN PReS EAACI EAPC EASO EFCS EHS ESVS ESH FESTMIH"
+          - group: AA
+            source_ids: "269,270,271,272,273,274,275,276,277"
+            source_names: "AACPDM AACAP AANP ASRM ASTMH IAOMS IFSSH IHPBA NAME"
+          - group: BB
+            source_ids: "278,279,280,281,282,283,284,285,286,287,288,289,290"
+            source_names: "ESPGHAN ESTS IFSO-EC ASBrS SIR CIS NASS EUPHA CIRSE ESRA ETA NCCN ACR-Radiology"
+          - group: CC
+            source_ids: "292,293,294,295,297,298,299,300"
+            source_names: "IUSTI ASiT PCRS RCPI ITS British-Pain-Society BASS ACTACC"
 
     steps:
       - name: Check out repository

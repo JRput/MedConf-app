@@ -1,0 +1,2011 @@
+{
+ "237": {
+  "society": "ACAMH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 26,
+   "conferences_inserted": 26,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 146.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Single-Session Interventions for Children and Young People: Evidence, Clinical Skills, and Best Practice",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-21",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/",
+    "booking_url": "https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/",
+    "organiser_url": "https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/single-session-interventions-clinical-skills-and-best-practice/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 7.4
+    }
+   },
+   {
+    "conference_name": "Neurodevelopment across the spectrum – Joint CAIDPN/RCPsych Paediatric Liaison Network (PLN) conference",
+    "start_date": "2027-01-22",
+    "end_date": "2027-01-22",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/neurodevelopment-across-the-spectrum/",
+    "booking_url": "https://www.acamh.org/event/neurodevelopment-across-the-spectrum/",
+    "organiser_url": "https://www.acamh.org/event/neurodevelopment-across-the-spectrum/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      55.0,
+      "All tickets · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      79.0,
+      "All tickets · Standard",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/neurodevelopment-across-the-spectrum/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.5
+    }
+   },
+   {
+    "conference_name": "Muscle dysmorphia and eating disorders in boys and young men",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/eating-disorders-in-boys/",
+    "booking_url": "https://www.acamh.org/event/eating-disorders-in-boys/",
+    "organiser_url": "https://www.acamh.org/event/eating-disorders-in-boys/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/eating-disorders-in-boys/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.0
+    }
+   },
+   {
+    "conference_name": "From Evidence to Practice: EMDR for Children and Adolescents with PTSD",
+    "start_date": "2027-02-02",
+    "end_date": "2027-02-02",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/",
+    "booking_url": "https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/",
+    "organiser_url": "https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "ACAMH paying Members (Online, Concession)",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "ACAMH Learn Account Holders",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "Non Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/emdr-for-children-and-adolescents-with-ptsd/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.1
+    }
+   },
+   {
+    "conference_name": "Mental Health Assessment and Support for Care-Experienced Children and Young People",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-04",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/",
+    "booking_url": "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/",
+    "organiser_url": "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-01-08"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/mental-health-assessment-and-support-for-care-experienced-cyp/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.2
+    }
+   },
+   {
+    "conference_name": "Supporting and enhancing social communication skills in education context",
+    "start_date": "2027-02-09",
+    "end_date": "2027-02-09",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/social-skills-in-education/",
+    "booking_url": "https://www.acamh.org/event/social-skills-in-education/",
+    "organiser_url": "https://www.acamh.org/event/social-skills-in-education/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      109.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/social-skills-in-education/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.0
+    }
+   },
+   {
+    "conference_name": "OCD and Anxiety in Children and Young People: Assessment, Diagnosis and Treatment",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/ocd-and-anxiety/",
+    "booking_url": "https://www.acamh.org/event/ocd-and-anxiety/",
+    "organiser_url": "https://www.acamh.org/event/ocd-and-anxiety/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/ocd-and-anxiety/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.0
+    }
+   },
+   {
+    "conference_name": "Cognitive Disengagement Syndrome (CDS): Understanding, Assessment and Clinical Considerations",
+    "start_date": "2027-02-22",
+    "end_date": "2027-02-22",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/cognitive-disengagement-syndrome/",
+    "booking_url": "https://www.acamh.org/event/cognitive-disengagement-syndrome/",
+    "organiser_url": "https://www.acamh.org/event/cognitive-disengagement-syndrome/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-15"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-15"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-01-15"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/cognitive-disengagement-syndrome/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.3
+    }
+   },
+   {
+    "conference_name": "Upsetting experiences, shutdown and burnout in neurodivergent young people",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-24",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/",
+    "booking_url": "https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/",
+    "organiser_url": "https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/upsetting-experiences-shutdown-and-burnout-in-neurodivergent-young-people/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.2
+    }
+   },
+   {
+    "conference_name": "Understanding Violent and Mass-Harm Fantasies in Young People",
+    "start_date": "2027-03-02",
+    "end_date": "2027-03-02",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/",
+    "booking_url": "https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/",
+    "organiser_url": "https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "ACAMH paying Members (Online, Concession)",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "ACAMH Learn Account Holders",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "Non Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/understanding-violent-and-mass-harm-fantasies-in-young-people/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "ADHD in Clinical Practice: Navigating Complexity and Clinical Challenges",
+    "start_date": "2027-03-03",
+    "end_date": "2027-03-03",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/adhd-in-clinical-practice/",
+    "booking_url": "https://www.acamh.org/event/adhd-in-clinical-practice/",
+    "organiser_url": "https://www.acamh.org/event/adhd-in-clinical-practice/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      159.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      159.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      189.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      159.0,
+      "Non Members · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      189.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/adhd-in-clinical-practice/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.1
+    }
+   },
+   {
+    "conference_name": "Experts at Hand – A whole system change to meeting needs – SEND",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-04",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/",
+    "booking_url": "https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/",
+    "organiser_url": "https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      5.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-02-12"
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-02-12"
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "Non Members · Early Bird",
+      "2027-02-12"
+     ],
+     [
+      "GBP",
+      20.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/experts-at-hand-a-whole-system-change-to-meeting-needs-send/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Selective Mutism and Autism in Children and Young People: Differential Diagnosis and Clinical Considerations",
+    "start_date": "2027-03-11",
+    "end_date": "2027-03-11",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/",
+    "booking_url": "https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/",
+    "organiser_url": "https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/selective-mutism-and-autism-in-cyp/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.1
+    }
+   },
+   {
+    "conference_name": "Trauma, Risk and Clinical Complexity in Young People: Using Formulation to Guide Intervention",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-15",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/trauma-risk-clinical-complexity/",
+    "booking_url": "https://www.acamh.org/event/trauma-risk-clinical-complexity/",
+    "organiser_url": "https://www.acamh.org/event/trauma-risk-clinical-complexity/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-02-14"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-02-14"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-02-14"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/trauma-risk-clinical-complexity/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.8
+    }
+   },
+   {
+    "conference_name": "Child and Adolescent Depression: From Research Evidence to Clinical Practice- Emanuel Miller International Conference 2027",
+    "start_date": "2027-03-23",
+    "end_date": "2027-03-23",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/child-and-adolescent-depression/",
+    "booking_url": "https://www.acamh.org/event/child-and-adolescent-depression/",
+    "organiser_url": "https://www.acamh.org/event/child-and-adolescent-depression/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      119.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      159.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      209.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      159.0,
+      "Non Members · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      209.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/child-and-adolescent-depression/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 6.3
+    }
+   },
+   {
+    "conference_name": "Neurodevelopmental Assessment: Differentiating Dyslexia, DLD and Related Conditions",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-22",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/",
+    "booking_url": "https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/",
+    "organiser_url": "https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-03-22"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-03-22"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-03-22"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      5.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/diagnosis-of-neurodevelopmental-disorders/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Autism – the transition to adulthood: Understanding and supporting needs of autistic people",
+    "start_date": "2027-04-26",
+    "end_date": "2027-04-26",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/autism-transition-to-adulthood/",
+    "booking_url": "https://www.acamh.org/event/autism-transition-to-adulthood/",
+    "organiser_url": "https://www.acamh.org/event/autism-transition-to-adulthood/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-03-27"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-03-27"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-03-27"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/autism-transition-to-adulthood/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Tics and Tourette Syndrome in Children and Young People: Assessment and Treatment",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-14",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/tics-and-tourettes/",
+    "booking_url": "https://www.acamh.org/event/tics-and-tourettes/",
+    "organiser_url": "https://www.acamh.org/event/tics-and-tourettes/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/tics-and-tourettes/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Adapting DBT-A Skills Training through a Neuroaffirmative Lens",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-18",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/",
+    "booking_url": "https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/",
+    "organiser_url": "https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-03-12"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-03-12"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-03-12"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/dbt-a-through-neuroaffirmative-lens/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "ADHD in Adolescence: Understanding Challenges and Supporting Effective Treatment",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-26",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/adhd-in-adolescence/",
+    "booking_url": "https://www.acamh.org/event/adhd-in-adolescence/",
+    "organiser_url": "https://www.acamh.org/event/adhd-in-adolescence/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-04-23"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-04-23"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-04-23"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/adhd-in-adolescence/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Family Therapy for Adolescent Anorexia Nervosa: Engagement and Early Change",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-27",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "booking_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "organiser_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Dr. Karen Treisman MBE presents ‘Emotional Regulation: Practical strategies to help in children and young people’",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-10",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/karen-treisman-emotional-regulation/",
+    "booking_url": "https://www.acamh.org/event/karen-treisman-emotional-regulation/",
+    "organiser_url": "https://www.acamh.org/event/karen-treisman-emotional-regulation/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-04-30"
+     ],
+     [
+      "GBP",
+      149.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      149.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-04-30"
+     ],
+     [
+      "GBP",
+      169.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      149.0,
+      "Non Members · Early Bird",
+      "2027-04-30"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/karen-treisman-emotional-regulation/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.1
+    }
+   },
+   {
+    "conference_name": "Emotionally Based School Avoidance (EBSA): Assessment, Formulation and Intervention for School Attendance Difficulties",
+    "start_date": "2027-06-15",
+    "end_date": "2027-06-22",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/emotionally-based-school-avoidance-ebsa/",
+    "booking_url": "https://www.acamh.org/event/emotionally-based-school-avoidance-ebsa/",
+    "organiser_url": "https://www.acamh.org/event/emotionally-based-school-avoidance-ebsa/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      89.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-05-09"
+     ],
+     [
+      "GBP",
+      119.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      119.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-05-09"
+     ],
+     [
+      "GBP",
+      149.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      119.0,
+      "Non Members · Early Bird",
+      "2027-05-09"
+     ],
+     [
+      "GBP",
+      149.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Non-Violent Resistance (NVR) in Practice: Working with Trauma and Complex Child Behaviour",
+    "start_date": "2027-06-23",
+    "end_date": "2027-06-23",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/non-violent-resistance-in-practice/",
+    "booking_url": "https://www.acamh.org/event/non-violent-resistance-in-practice/",
+    "organiser_url": "https://www.acamh.org/event/non-violent-resistance-in-practice/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-05-10"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-05-10"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-05-10"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/non-violent-resistance-in-practice/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Body Dysmorphic Disorder in Young People: Recognition, Assessment and Treatment",
+    "start_date": "2027-07-06",
+    "end_date": "2027-07-06",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/body-dysmorphic-disorder-in-young-people/",
+    "booking_url": "https://www.acamh.org/event/body-dysmorphic-disorder-in-young-people/",
+    "organiser_url": "https://www.acamh.org/event/body-dysmorphic-disorder-in-young-people/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-05-06"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-05-06"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-05-06"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/body-dysmorphic-disorder-in-young-people/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "Assessing Personality Disorder in Young People: A Dimensional Approach",
+    "start_date": "2027-07-14",
+    "end_date": "2027-07-14",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/assessing-personality-disorder-a-dimensional-approach/",
+    "booking_url": "https://www.acamh.org/event/assessing-personality-disorder-a-dimensional-approach/",
+    "organiser_url": "https://www.acamh.org/event/assessing-personality-disorder-a-dimensional-approach/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      49.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-05-15"
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-05-15"
+     ],
+     [
+      "GBP",
+      89.0,
+      "ACAMH Learn Account Holders · Standard",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Non Members · Early Bird",
+      "2027-05-15"
+     ],
+     [
+      "GBP",
+      89.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/assessing-personality-disorder-a-dimensional-approach/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 5.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

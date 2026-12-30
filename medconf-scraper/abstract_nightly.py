@@ -89,8 +89,12 @@ def run_source(sid, rows, stop_at):
     from playwright.sync_api import sync_playwright
     import robots_gate
     from extractors import EXTRACTOR_REGISTRY, abstract_reader as R, abstract_step, discovery, http_fetch
-    forbidden = getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ())      # hosts whose terms bar automated reading
+    from extractors.base import HUMAN_CHECK_HOSTS
+    # hosts whose terms bar automated reading, and booking platforms that ask for a human check
+    forbidden = (*getattr(EXTRACTOR_REGISTRY.get(sid), "FORBIDDEN_HOSTS", ()), *HUMAN_CHECK_HOSTS)
     own_part = getattr(EXTRACTOR_REGISTRY.get(sid), "abstract_page", None)              # one page of dates for every meeting of a society
+    mapped = getattr(EXTRACTOR_REGISTRY.get(sid), "ABSTRACT_LINKS", None)               # the menu word its dates are kept under
+    agent = None if getattr(EXTRACTOR_REGISTRY.get(sid), "OWN_NAME", False) else http_fetch.DEFAULT_USER_AGENT       # None = the browser's own name
     out, cache, misses = [], {}, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -102,7 +106,7 @@ def run_source(sid, rows, stop_at):
         def shown_page(url):
             """The page as a visitor sees it: opened in the browser until its text stops growing (esmo.org fills in its
             dates a second or two after loading). (final url, html) or None."""
-            ctx = browser.new_context(user_agent=http_fetch.DEFAULT_USER_AGENT)
+            ctx = browser.new_context(user_agent=agent)
             try:
                 tab = ctx.new_page()
                 tab.goto(url, wait_until="load", timeout=30000)
@@ -168,7 +172,8 @@ def run_source(sid, rows, stop_at):
                         if not g or g[0] == "refused":
                             return None
                         return (g[0], own_part(ev, g[0], g[1]), *g[2:]) if own_part and g[1] else g
-                    res, pages = abstract_step.find_and_read(ev, own[1], own[0], fetch)
+                    mine = own_part(ev, own[0], own[1]) if own_part else own[1]      # several years on one page: only what is about this meeting
+                    res, pages = abstract_step.find_and_read(ev, mine, own[0], fetch, **({"mapped": mapped} if mapped else {}))
                 whole = not why and words(own[1]) >= 30
                 what, fields = abstract_step.decide({**rec["stored"], "start_date": ev["start_date"]}, res, whole)
                 rec.update(what=what, new=fields, status=res.status, line=res.line, line_url=res.url, held=res.held,

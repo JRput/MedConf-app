@@ -1,0 +1,949 @@
+{
+ "250": {
+  "society": "AEPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 51.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AEPC Genetics & Basic Science Teaching Course 2027 - 1st edition",
+    "start_date": "2027-02-18",
+    "end_date": "2027-02-19",
+    "venue_name": "Hospital Sant Joan de Déu",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/aepc-genetics-basic-science-teaching-course-2027-1st-edition",
+    "booking_url": "https://www.aepc.org/events/aepc-genetics-basic-science-teaching-course-2027-1st-edition",
+    "organiser_url": "https://formacion.sjdhospitalbarcelona.org/en/trainings/aepc-genetics-basic-science-teaching-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      250.0,
+      "Full rate · In person",
+      null
+     ],
+     [
+      "EUR",
+      120.0,
+      "Residents · In person",
+      null
+     ],
+     [
+      "EUR",
+      120.0,
+      "AEPC / SECPCC Members · In person",
+      null
+     ],
+     [
+      "EUR",
+      100.0,
+      "Full rate · Online",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AEPC Cardiovascular Morphology Course 2027 - Spectrum of Double Outlet Right Ventricle (DORV) and Tetralogy of Fallot (ToF)",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-05",
+    "venue_name": "UKM Münster",
+    "city": "Münster",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/aepc-cardiovascular-morphology-course-2027-spectrum-of-double-outlet-right-ventricle-dorv-and-tetralogy-of-fallot-tof",
+    "booking_url": "https://www.aepc.org/events/aepc-cardiovascular-morphology-course-2027-spectrum-of-double-outlet-right-ventricle-dorv-and-tetralogy-of-fallot-tof",
+    "organiser_url": "https://www.aepc.org/events/aepc-cardiovascular-morphology-course-2027-spectrum-of-double-outlet-right-ventricle-dorv-and-tetralogy-of-fallot-tof",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      350.0,
+      "Standard fee · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Standard fee · Regular",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Student, AEPC junior member, with abstract · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "EUR",
+      200.0,
+      "Student, AEPC junior member, with abstract · Regular",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "Student, AEPC junior member, without abstract · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "EUR",
+      300.0,
+      "Student, AEPC junior member, without abstract · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AEPC Cardiovascular Intensive Care Training Course 2027",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-19",
+    "venue_name": "SJD Barcelona Children's Hospital",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/aepc-cardiovascular-intensive-care-training-course-2027",
+    "booking_url": "https://www.aepc.org/events/aepc-cardiovascular-intensive-care-training-course-2027",
+    "organiser_url": "https://formacion.sjdhospitalbarcelona.org/en/trainings/aepc-cardiovascular-intensive-care-training-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      750.0,
+      "Full rate · In person",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Juniors (AEPC, ESPNIC) or trainees (residents, fellows) · In person",
+      null
+     ],
+     [
+      "EUR",
+      100.0,
+      "Full rate · Online",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AEPC CPET course - 1st edition (2027)",
+    "start_date": "2027-04-14",
+    "end_date": "2027-04-14",
+    "venue_name": "Oeiras",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/aepc-cpet-course-1st-edition",
+    "booking_url": "https://www.aepc.org/events/aepc-cpet-course-1st-edition",
+    "organiser_url": "https://www.aepc.org/events/aepc-cpet-course-1st-edition",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "60th Annual Meeting of the Association for European Paediatric and Congenital Cardiology - AEPC 2027",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-22",
+    "venue_name": "Prague Congress Centre",
+    "city": "Prague",
+    "country": "Czech Republic",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027",
+    "booking_url": "https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027",
+    "organiser_url": "https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.aepc.org/events/60th-annual-meeting-of-the-association-for-european-paediatric-and-congenital-cardiology-aepc-2027"
+     ],
+     "seconds": 11.8
+    }
+   },
+   {
+    "conference_name": "Joint AEPC/EACVI Echocardiography Course on Paediatric Cardiology and Adult Congenital Heart Disease - 3rd edition (2027)",
+    "start_date": "2027-09-30",
+    "end_date": "2027-10-01",
+    "city": "Pisa",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Association for European Paediatric and Congenital Cardiology",
+    "source_url": "https://www.aepc.org/events/joint-aepc-eacvi-echocardiography-course-on-paediatric-cardiology-and-adult-congenital-heart-disease-3rd-edition",
+    "booking_url": "https://www.aepc.org/events/joint-aepc-eacvi-echocardiography-course-on-paediatric-cardiology-and-adult-congenital-heart-disease-3rd-edition",
+    "organiser_url": "https://www.aepc.org/events/joint-aepc-eacvi-echocardiography-course-on-paediatric-cardiology-and-adult-congenital-heart-disease-3rd-edition",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "251": {
+  "society": "EAPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "19th EAPD Congress 2028",
+    "start_date": "2028-06-14",
+    "end_date": "2028-06-17",
+    "city": "Athens",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European Academy of Paediatric Dentistry",
+    "source_url": "https://www.eapd.eu/posts/item/the-19th-congress-of-eapd-athens-greece",
+    "booking_url": "https://www.eapd.eu/posts/item/the-19th-congress-of-eapd-athens-greece",
+    "organiser_url": "https://www.eapd.eu/posts/item/the-19th-congress-of-eapd-athens-greece",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eapd.eu/posts/item/the-19th-congress-of-eapd-athens-greece"
+     ],
+     "seconds": 6.0
+    }
+   },
+   {
+    "conference_name": "15th EAPD Interim Seminar 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-10",
+    "city": "Belgrade",
+    "country": "Serbia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European Academy of Paediatric Dentistry",
+    "source_url": "https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia",
+    "booking_url": "https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia",
+    "organiser_url": "https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.eapd.eu/posts/item/the-15th-eapd-interim-seminar-8-10-april-belgrade-serbia"
+     ],
+     "seconds": 6.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "252": {
+  "society": "EAHAD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EAHAD Congress 2027",
+    "start_date": "2027-02-02",
+    "end_date": "2027-02-05",
+    "venue_name": "The Sheds, Tour & Taxis",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "European Association for Haemophilia and Allied Disorders",
+    "source_url": "https://eahadcongress.com/#2027",
+    "booking_url": "https://eahadcongress.com/#2027",
+    "organiser_url": "https://eahadcongress.com/register/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      465.85,
+      "Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      544.5,
+      "Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      665.5,
+      "Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      623.15,
+      "Non Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      695.75,
+      "Non Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      816.75,
+      "Non Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      683.65,
+      "NEW Joining Member including 2 years of membership · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      756.25,
+      "NEW Joining Member including 2 years of membership · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      877.25,
+      "NEW Joining Member including 2 years of membership · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      111.32,
+      "Allied Health Professionals Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      145.2,
+      "Allied Health Professionals Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      211.75,
+      "Allied Health Professionals Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      175.45,
+      "Allied Health Professionals Non Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      211.75,
+      "Allied Health Professionals Non Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      272.25,
+      "Allied Health Professionals Non Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      217.8,
+      "Allied Health Professional – NEW Joining Member including 2 years of membership · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      254.1,
+      "Allied Health Professional – NEW Joining Member including 2 years of membership · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      314.6,
+      "Allied Health Professional – NEW Joining Member including 2 years of membership · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      111.32,
+      "Students Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      145.2,
+      "Students Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      211.75,
+      "Students Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      175.45,
+      "Students Non Member · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      211.75,
+      "Students Non Member · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      272.25,
+      "Students Non Member · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      205.7,
+      "Student – NEW Joining Member including 2 years of membership · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      242.0,
+      "Student – NEW Joining Member including 2 years of membership · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      302.5,
+      "Student – NEW Joining Member including 2 years of membership · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      175.45,
+      "Patient Advocate · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      211.75,
+      "Patient Advocate · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      272.25,
+      "Patient Advocate · From 1 February 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      90.75,
+      "Allied Health Professionals Day Only Tuesday, 2 February 2027 · Until 18 November 2026 · incl. 21% VAT",
+      "2026-11-18"
+     ],
+     [
+      "EUR",
+      90.75,
+      "Allied Health Professionals Day Only Tuesday, 2 February 2027 · Until 31 January 2027 · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      90.75,
+      "Allied Health Professionals Day Only Tuesday, 2 February 2027 · From 1 February 2027 · incl. 21% VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": "2026-10-26",
+      "abstract_deadline_note": null
+     },
+     "status": "closed",
+     "line": "Abstract submission deadline: Monday, 26 October 2026, 12:00 noon CET.",
+     "line_url": "https://eahadcongress.com/abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-10-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: Monday, 26 October 2026, 12:00 noon CET."
+      ],
+      [
+       "2026-10-26",
+       "deadline",
+       true,
+       "",
+       "Abstract submission deadline: Extended until Monday, 26 October 2026, 12:00 (Noon) CET ."
+      ]
+     ],
+     "pages": [
+      "https://eahadcongress.com/",
+      "https://eahadcongress.com/abstract-submission/",
+      "https://b-com.mci-group.com/Abstract/EAHAD2027/Submission/Index",
+      "https://eahadcongress.com/register/"
+     ],
+     "seconds": 22.1
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "253": {
+  "society": "ECNP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 35.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "41st ECNP Congress 2028",
+    "start_date": "2028-10-07",
+    "end_date": "2028-10-10",
+    "venue_name": "Bella Center Copenhagen",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "European College of Neuropsychopharmacology",
+    "source_url": "https://www.ecnp.eu/meetings/#ecnp-congress-2028",
+    "booking_url": "https://www.ecnp.eu/meetings/#ecnp-congress-2028",
+    "organiser_url": "https://www.ecnp.eu/meetings/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ecnp.eu/meetings/"
+     ],
+     "seconds": 5.2
+    }
+   },
+   {
+    "conference_name": "40th ECNP Congress 2027",
+    "start_date": "2027-09-25",
+    "end_date": "2027-09-28",
+    "venue_name": "CCIB – International Barcelona Convention Centre",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "European College of Neuropsychopharmacology",
+    "source_url": "https://www.ecnp.eu/congress2027/",
+    "booking_url": "https://www.ecnp.eu/congress2027/",
+    "organiser_url": "https://www.ecnp.eu/congress2027/registration/registration-fees/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1113.2,
+      "Non-member · In person · Regular delegate · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      1300.75,
+      "Non-member · In person · Regular delegate · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1518.55,
+      "Non-member · In person · Regular delegate · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      520.3,
+      "Non-member · In person · CDE resident · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      683.65,
+      "Non-member · In person · CDE resident · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      859.1,
+      "Non-member · In person · CDE resident · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      121.0,
+      "Non-member · In person · Early Career Scientist within Europe · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      133.1,
+      "Non-member · In person · Early Career Scientist within Europe · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      145.2,
+      "Non-member · In person · Early Career Scientist within Europe · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      121.0,
+      "Non-member · In person · Early Career Scientists outside Europe · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      859.1,
+      "ECNP member · In person · Regular delegate · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      1028.5,
+      "ECNP member · In person · Regular delegate · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      1234.2,
+      "ECNP member · In person · Regular delegate · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      387.2,
+      "ECNP member · In person · CDE resident · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      568.7,
+      "ECNP member · In person · CDE resident · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      719.95,
+      "ECNP member · In person · CDE resident · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      96.8,
+      "ECNP member · In person · Early Career Scientist within Europe · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      108.9,
+      "ECNP member · In person · Early Career Scientist within Europe · Standard · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      121.0,
+      "ECNP member · In person · Early Career Scientist within Europe · Onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      96.8,
+      "ECNP member · In person · Early Career Scientist outside Europe · Early · incl. 21% VAT",
+      "2027-05-19"
+     ],
+     [
+      "EUR",
+      595.0,
+      "Non-member · Regular delegate · Virtual · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      305.0,
+      "Non-member · CDE resident · Virtual · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      90.0,
+      "Non-member · Early Career Scientist within Europe · Virtual · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      470.0,
+      "ECNP member · Regular delegate · Virtual · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      235.0,
+      "ECNP member · CDE resident · Virtual · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      70.0,
+      "ECNP member · Early Career Scientist within Europe · Virtual · excl. VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "note",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": "Abstract submission opens 3 February 2027"
+     },
+     "status": "not_open_yet",
+     "line": "Abstract submission for the 40th ECNP Congress will open on 3 February 2027 . Further details, including submission guidelines and deadlines, will be published on this page.",
+     "line_url": "https://www.ecnp.eu/congress2027/abstract/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-02-03",
+       "opens",
+       true,
+       "",
+       "Abstract submission for the 40th ECNP Congress will open on 3 February 2027 . Further details, including submission guidelines and deadlines, will be published "
+      ]
+     ],
+     "pages": [
+      "https://www.ecnp.eu/congress2027/",
+      "https://www.ecnp.eu/congress2027/abstract/",
+      "https://www.ecnp.eu/congress2027/registration/registration-fees/",
+      "https://www.ecnp.eu/congress2027/search/",
+      "https://www.ecnp.eu/congress2027/registration/",
+      "https://www.ecnp.eu/congress2027/programme/",
+      "https://www.ecnp.eu/congress2027/industry/"
+     ],
+     "seconds": 19.2
+    }
+   },
+   {
+    "conference_name": "ECNP Roadmap Meeting 2027: Precision Psychiatry",
+    "start_date": "2027-01-25",
+    "end_date": "2027-01-26",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "European College of Neuropsychopharmacology",
+    "source_url": "https://www.ecnp.eu/meetings/roadmap-meeting-on-precision-psychiatry/#2027",
+    "booking_url": "https://www.ecnp.eu/meetings/roadmap-meeting-on-precision-psychiatry/#2027",
+    "organiser_url": "https://www.ecnp.eu/meetings/roadmap-meeting-on-precision-psychiatry/how-to-attend/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      220.0,
+      "ECNP member · Industry / Corporate · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Non-member · Industry / Corporate · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      120.0,
+      "ECNP member · Academic / Non-profit · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Non-member · Academic / Non-profit · Virtual participation · excl. VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ecnp.eu/meetings/roadmap-meeting-on-precision-psychiatry/"
+     ],
+     "seconds": 12.8
+    }
+   },
+   {
+    "conference_name": "ECNP New Frontiers Meeting 2027: AI in mental health",
+    "start_date": "2027-03-21",
+    "end_date": "2027-03-22",
+    "city": "Nice",
+    "country": "France",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "European College of Neuropsychopharmacology",
+    "source_url": "https://www.ecnp.eu/meetings/new-frontiers-meeting/#2027",
+    "booking_url": "https://www.ecnp.eu/meetings/new-frontiers-meeting/#2027",
+    "organiser_url": "https://www.ecnp.eu/meetings/new-frontiers-meeting/how-to-attend/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      220.0,
+      "ECNP member · Industry / Corporate · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Non-member · Industry / Corporate · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      120.0,
+      "ECNP member · Academic / Non-profit · Virtual participation · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Non-member · Academic / Non-profit · Virtual participation · excl. VAT",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.ecnp.eu/meetings/new-frontiers-meeting/"
+     ],
+     "seconds": 17.8
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

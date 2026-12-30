@@ -1,0 +1,109 @@
+{
+ "208": {
+  "society": "UENPS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 37.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "7th jENS - Congress of joint European Neonatal Societies (2027)",
+    "start_date": "2027-09-21",
+    "end_date": "2027-09-25",
+    "venue_name": "Palacio Euskalduna",
+    "city": "Bilbao",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neonatology",
+    "organiser_name": "Union of European Neonatal and Perinatal Societies",
+    "source_url": "https://www.mcascientificevents.eu/jens/welcome/#2027",
+    "booking_url": "https://www.mcascientificevents.eu/jens/welcome/#2027",
+    "organiser_url": "https://www.mcascientificevents.eu/jens/registration-info/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      847.0,
+      "Full Registration · Regular",
+      null
+     ],
+     [
+      "EUR",
+      303.0,
+      "AHP/Nurse/Student/Early Career Investigator · Regular",
+      null
+     ],
+     [
+      "EUR",
+      363.0,
+      "Low and Lower Middle Income Countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      472.0,
+      "Upper Middle Income Countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      242.0,
+      "Parents Association Representatives · Regular",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "added",
+     "new": {
+      "abstract_open": true,
+      "abstract_deadline": "2027-03-31",
+      "abstract_deadline_note": null
+     },
+     "status": "open",
+     "line": "Abstract submission Closing: 31 March 2027",
+     "line_url": "https://www.mcascientificevents.eu/jens/abstract-submission/",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2027-09-25",
+       "other",
+       true,
+       "on or after the event's start",
+       "8:00 am - 18:00 pm | 21 – 25 September 2027"
+      ],
+      [
+       "2026-07-21",
+       "opens",
+       true,
+       "too long before the event (another edition?)",
+       "Abstract submission opening: 21 July 2026"
+      ],
+      [
+       "2027-03-31",
+       "deadline",
+       true,
+       "",
+       "Abstract submission Closing: 31 March 2027"
+      ]
+     ],
+     "pages": [
+      "https://www.mcascientificevents.eu/jens/welcome/",
+      "https://www.mcascientificevents.eu/jens/abstract-submission/",
+      "https://www.mcascientificevents.eu/jens/registration-info/"
+     ],
+     "seconds": 13.5
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

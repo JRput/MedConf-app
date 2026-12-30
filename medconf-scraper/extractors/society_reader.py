@@ -26,7 +26,7 @@ _DAY_RE = re.compile(r"(?i)\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may
                      r"|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?)\b,?(?:\s+(20\d\d))?")
 
 # a line about fees, sponsors or the running order does not describe the event
-_NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this meeting|^format:|^mission\b"
+_NOT_ABOUT_RE = re.compile(r"(?i)[\u00a3\u20ac$]\s?\d|\bsponsor|support this meeting|technical storage or access|purposes of personali[sz]ation|please log in|event endorsed by|registrations will be taken|signed out in seconds|^format:|^mission\b"
                            r"|^(?-i:(?:[A-Z][\w.\u2019'-]*(?: [\w.\u2019'-]+){1,3}, ){3,})")                      # a list of speakers
 
 
@@ -97,6 +97,10 @@ class SocietyReader(BaseExtractor):
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
+    DESCRIBES_ITS_EVENTS = True                   # its text is about the one event, also where a page is shared by several (description_scrape)
+    ABOUT_ON_PAGE = True                          # False: the page lists events and says nothing about one, so no line of it describes one
+    unread: List[str] = []                        # self-check: a place the map names that gave nothing this time
+    left_out: List[Tuple[str, str]] = []          # self-check: the days of list rows left out on purpose
 
     # ---- hooks -----------------------------------------------------------------------------------------------------
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -114,20 +118,26 @@ class SocietyReader(BaseExtractor):
         return html
 
     def off_the_list(self, html: str, shells: List[Dict[str, Any]], today: date) -> List[str]:
-        """Self-check of the list: events named on the listing or in the home page's menu that were not read."""
+        """Self-check of the list: events named or dated on the listing, the home page or the site's other calendar pages that
+        were not read."""
         home = "/".join(self.LISTING_URL.split("/")[:3]) + "/"
+        pages = [(self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))]
+        read = [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u]
         out: List[str] = []
-        for url, page in ((self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))):
-            try:
-                out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells],
-                                               [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u], today, self.KNOWN_EVENTS)
-            except Exception as e:  # noqa: BLE001 - a check never costs the scrape
-                logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
+        try:
+            more = self_check.calendar_pages(pages[1][1] + html, home, [self.LISTING_URL, home, *read])
+            pages += [(u, self.get(u)) for u in more]
+            for url, page in pages:
+                out += self_check.off_the_list(page, url, [f"{s.get('title')} {s['start_date'][:4]}" for s in shells], read, today, self.KNOWN_EVENTS)
+                out += self_check.other_dates(page, url, shells, today, self.KNOWN_EVENTS, self.left_out)
+        except Exception as e:  # noqa: BLE001 - a check never costs the scrape
+            logger.warning(f"{self.SOCIETY}: list self-check skipped ({type(e).__name__}: {e})")
         return list(dict.fromkeys(out))
 
     def list_shells_override(self) -> Optional[List[Dict[str, Any]]]:
         today = date.today()
         html = self.get(self.LISTING_URL)
+        self.left_out, self.unread = [], []
         found = self.list_events(html, today) if html else None
         if found is None:
             logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL})")
@@ -140,30 +150,34 @@ class SocietyReader(BaseExtractor):
             s["page_url"] = s["booking_url"]
             s["booking_url"] = s.pop("source_url", None) or s["page_url"]
             shells.setdefault(s["booking_url"], s)
-        if not shells:
+        if not shells and not self.unread:                      # events that would not open are not "no events": a failed read
             self.verified_empty = "the listing page was read and shows no upcoming event"
-        self.events_missed = self.off_the_list(html, list(shells.values()), today)
+        self.events_missed = self.unread + self.off_the_list(html, list(shells.values()), today)
         for m in self.events_missed:
             logger.warning(f"{self.SOCIETY}: SELF-CHECK on the site but not read: {m}")
         return list(shells.values())
 
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("page_url") or shell.get("booking_url") or ""
-        try:
-            html = page.content() if page is not None else ""
-        except Exception:  # noqa: BLE001
-            html = ""
+        self._opened = {}
+        if url.split("#")[0].rstrip("/") != (shell.get("booking_url") or url).split("#")[0].rstrip("/"):       # known by a #mark on the list: the browser is on the list, not on its page
+            html = self.get(url)
+        else:
+            try:
+                html = page.content() if page is not None else ""
+            except Exception:  # noqa: BLE001
+                html = ""
         out: Dict[str, Any] = {"society": self.SOCIETY, "specialty": self.SPECIALTY, "_specialty_authoritative": True,
                                "event_type": self.event_type(shell.get("title") or ""), "_evidence": ["event_type"]}
         for k in ("start_date", "end_date", "start_time"):
             if shell.get(k):
                 out[k] = shell[k]
-        self._opened, self.sibling_prices = {}, []                              # prices of another event on the same fees page
+        self.sibling_prices = []                                                # prices of another event on the same fees page
         self.page = page                                                        # for a booking page that is drawn by scripts
         fees = self.read(shell, html, url, out) or FeeRead([], event_site.NONE)
         if fees.tiers:
             event_site.set_tiers(out, fees.tiers, fees.url or url, "own_page" if (fees.url or url) == url else "strong")
-        if not out.get("description"):
+        if not out.get("description") and self.ABOUT_ON_PAGE:
             lines = [ln for ln in page_lines(re.sub(r"(?is)<(header|footer|nav)\b.*?</\1\s*>", " ", html)) if not _NOT_ABOUT_RE.search(ln)]
             desc = pick_description(lines, shell.get("title") or "")
             if desc:
@@ -187,6 +201,8 @@ class SocietyReader(BaseExtractor):
             out["_location_authoritative"] = True                               # read from its fixed place: no second reader
         if place:
             event_site.give_evidence(out, url, "own_page", "Venue: " + place)
+        if out.get("venue_name") and out.get("venue_address"):
+            event_site.give_evidence(out, url, "own_page", "Address: " + out["venue_address"])
         out["_self_check"] = self.check(out, html)
         return {k: v for k, v in out.items() if v not in (None, "", []) or k == "_self_check"}
 
@@ -194,8 +210,10 @@ class SocietyReader(BaseExtractor):
         """What the opened pages show and `out` lacks (self_check.missed); None = not checked, stored flags stay."""
         if not own:
             return None
+        with_vat = [(float(t["price_gbp"]), re.search(r"incl\. (\d+)% VAT", t["tier_label"])) for t in out.get("pricing_tiers") or []]
+        net = [round(p / (1 + int(m[1]) / 100), 2) for p, m in with_vat if m]           # the page prints these without the VAT: known, not missed
         try:
-            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, self.sibling_prices)
+            found = self_check.missed(out, [own, *self._opened.values()], own, self.KNOWN, self.OTHER_FEES, [*self.sibling_prices, *net])
             line = self_check.abstract_line(own)
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
@@ -243,7 +261,12 @@ def fee_grid(table: str, start: date, currency: str, who: Callable[[str], str] =
 
 
 def tables(html: str) -> List[str]:
-    return [m.group(1) for m in event_site._TABLE_RE.finditer(html or "")]
+    """Every table's inside, each row closed: HTML lets "</tr>" be left out, and an open last row would be lost without a word."""
+    out = []
+    for m in event_site._TABLE_RE.finditer(html or ""):
+        parts = re.split(r"(?i)(?=<tr\b)", m.group(1))
+        out.append("".join(p if i == 0 or re.search(r"(?i)</tr", p) else re.sub(r"(?is)(?=</t(?:body|head|foot)\b)|\Z", "</tr>", p, count=1) for i, p in enumerate(parts)))
+    return out
 
 
 def whole(tiers: List[Dict[str, Any]], url: str = "") -> FeeRead:

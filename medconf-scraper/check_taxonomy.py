@@ -85,7 +85,7 @@ def long_codes(rows: list[dict]) -> list[tuple[int, str]]:
 
 # Coverage-run guard (2026-10-27): a source registered in the last 7 days must
 # have a build JSON (Conference_masterlist/wave*/) carrying `coverage_run`, which
-# harness.py writes when coverage checks run (default). Sources registered before
+# harness.py writes when coverage checks run (default); masterlist v2: wave5/coverage_runs.json, from the live tests. Sources registered before
 # the cutoff are grandfathered; one registered after it with NO build JSON fails too.
 COVERAGE_REQUIRED_FROM = "2026-10-28"
 BUILD_GLOB_ROOT = os.path.join(
@@ -131,8 +131,7 @@ def load_build_docs(root: str = BUILD_GLOB_ROOT) -> list[dict]:
                 d = json.load(fh)
         except (OSError, ValueError):
             continue
-        if isinstance(d, dict) and "source_row" in d:
-            docs.append(d)
+        docs += [x for x in (d if isinstance(d, list) else [d]) if isinstance(x, dict) and "source_row" in x]     # a list = one file for a whole set
     return docs
 
 

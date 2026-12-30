@@ -1,0 +1,548 @@
+{
+ "281": {
+  "society": "ASBrS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASBrS Annual Meeting 2027",
+    "start_date": "2027-04-07",
+    "end_date": "2027-04-11",
+    "venue_name": "Orlando World Center Marriott",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Breast Surgery",
+    "organiser_name": "American Society of Breast Surgeons",
+    "source_url": "https://www.breastsurgeons.org/meeting/#2027",
+    "booking_url": "https://www.breastsurgeons.org/meeting/#2027",
+    "organiser_url": "https://www.breastsurgeons.org/meeting/2027/fees",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      695.0,
+      "Member · Early",
+      "2027-01-20"
+     ],
+     [
+      "USD",
+      795.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      895.0,
+      "Member · On site",
+      null
+     ],
+     [
+      "USD",
+      360.0,
+      "Member, Resident/Fellow/Student · Early",
+      "2027-01-20"
+     ],
+     [
+      "USD",
+      400.0,
+      "Member, Resident/Fellow/Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      460.0,
+      "Member, Resident/Fellow/Student · On site",
+      null
+     ],
+     [
+      "USD",
+      1295.0,
+      "Nonmember · Early",
+      "2027-01-20"
+     ],
+     [
+      "USD",
+      1395.0,
+      "Nonmember · Regular",
+      null
+     ],
+     [
+      "USD",
+      1495.0,
+      "Nonmember · On site",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2026-04-09",
+       "notification",
+       true,
+       "too long before the event (another edition?)",
+       "Abstacts with be released in the Official Procedings after the embargo lifts on Friday, April 9, 8:00 AM Eastern Time."
+      ]
+     ],
+     "pages": [
+      "https://www.breastsurgeons.org/meeting/",
+      "https://www.breastsurgeons.org/meeting/2027/abstracts",
+      "https://www.breastsurgeons.org/meeting/2027/fees",
+      "https://www.breastsurgeons.org/resources/survey_submission",
+      "https://www.breastsurgeons.org/meeting/2027/",
+      "https://www.breastsurgeons.org/meeting/2027/meeting_materials",
+      "https://www.breastsurgeons.org/meeting/2027/accommodations",
+      "https://www.breastsurgeons.org/meeting/2027/faq"
+     ],
+     "seconds": 9.4
+    }
+   },
+   {
+    "conference_name": "ASBrS Annual Meeting 2028",
+    "start_date": "2028-04-26",
+    "end_date": "2028-04-30",
+    "venue_name": "Gaylord Texan",
+    "city": "Grapevine",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Breast Surgery",
+    "organiser_name": "American Society of Breast Surgeons",
+    "source_url": "https://www.breastsurgeons.org/meeting/#2028",
+    "booking_url": "https://www.breastsurgeons.org/meeting/#2028",
+    "organiser_url": "https://www.breastsurgeons.org/meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.breastsurgeons.org/meeting/",
+      "https://www.breastsurgeons.org/meeting/2027/abstracts",
+      "https://www.breastsurgeons.org/resources/survey_submission",
+      "https://www.breastsurgeons.org/meeting/2027/",
+      "https://www.breastsurgeons.org/meeting/2027/meeting_materials",
+      "https://www.breastsurgeons.org/meeting/2027/fees",
+      "https://www.breastsurgeons.org/meeting/2027/accommodations",
+      "https://www.breastsurgeons.org/meeting/2027/faq"
+     ],
+     "seconds": 1.5
+    }
+   },
+   {
+    "conference_name": "ASBrS Annual Meeting 2029",
+    "start_date": "2029-04-11",
+    "end_date": "2029-04-15",
+    "venue_name": "Gaylord Pacific",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Breast Surgery",
+    "organiser_name": "American Society of Breast Surgeons",
+    "source_url": "https://www.breastsurgeons.org/meeting/#2029",
+    "booking_url": "https://www.breastsurgeons.org/meeting/#2029",
+    "organiser_url": "https://www.breastsurgeons.org/meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.breastsurgeons.org/meeting/",
+      "https://www.breastsurgeons.org/resources/survey_submission",
+      "https://www.breastsurgeons.org/meeting/online"
+     ],
+     "seconds": 0.4
+    }
+   },
+   {
+    "conference_name": "Benign Breast Lesions on Core Needle Biopsy: Navigating the Gray Zone",
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-12",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Breast Surgery",
+    "organiser_name": "American Society of Breast Surgeons",
+    "source_url": "https://www.breastsurgeons.org/education/webinars/#2027-01-12",
+    "booking_url": "https://www.breastsurgeons.org/education/webinars/#2027-01-12",
+    "organiser_url": "https://www.breastsurgeons.org/education/webinars/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.breastsurgeons.org/education/webinars/",
+      "https://www.breastsurgeons.org/meeting/2027/abstracts",
+      "https://www.breastsurgeons.org/resources/survey_submission",
+      "https://www.breastsurgeons.org/education/webinars/overview?video_id=61",
+      "https://www.breastsurgeons.org/education/webinars/overview?video_id=60",
+      "https://www.breastsurgeons.org/education/webinars/overview?video_id=59",
+      "https://www.breastsurgeons.org/education/webinars/overview?video_id=58",
+      "https://www.breastsurgeons.org/education/webinars/overview?video_id=57"
+     ],
+     "seconds": 5.6
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "282": {
+  "society": "SIR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 33.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SIR Business of IR 2027",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-30",
+    "venue_name": "Emory Conference Center Hotel",
+    "city": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/business-of-ir-2027/",
+    "booking_url": "https://www.sirweb.org/education/events/business-of-ir-2027/",
+    "organiser_url": "https://www.sirweb.org/education/events/business-of-ir-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      950.0,
+      "Member physician · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "USD",
+      1050.0,
+      "Member physician · Standard",
+      null
+     ],
+     [
+      "USD",
+      1695.0,
+      "Nonmember physician · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "USD",
+      1895.0,
+      "Nonmember physician · Standard",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Resident/fellow member · Early bird",
+      "2027-01-07"
+     ],
+     [
+      "USD",
+      550.0,
+      "Resident/fellow member · Standard",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Member · Virtual",
+      null
+     ],
+     [
+      "USD",
+      995.0,
+      "Nonmember · Virtual",
+      null
+     ],
+     [
+      "USD",
+      295.0,
+      "Resident/fellow · Virtual",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.sirweb.org/education/events/business-of-ir-2027/"
+     ],
+     "seconds": 4.9
+    }
+   },
+   {
+    "conference_name": "SIR 2027 Coding Update",
+    "start_date": "2027-02-15",
+    "end_date": "2027-02-15",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/2027-coding-update/",
+    "booking_url": "https://www.sirweb.org/education/events/2027-coding-update/",
+    "organiser_url": "https://www.sirweb.org/education/events/2027-coding-update/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2025-04-21",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       ", pathology and management of venous disease and the latest technologies for diagnosis, triage, and intervention in massive and sub-massive pulmonary embolisms."
+      ]
+     ],
+     "pages": [
+      "https://www.sirweb.org/education/events/2027-coding-update/"
+     ],
+     "seconds": 4.2
+    }
+   },
+   {
+    "conference_name": "SIR 2027 Annual Scientific Meeting",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-24",
+    "venue_name": "Los Angeles Convention Center",
+    "city": "Los Angeles",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/",
+    "booking_url": "https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/",
+    "organiser_url": "https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [
+      [
+       "2025-04-21",
+       "other",
+       true,
+       "too long before the event (another edition?)",
+       ", pathology and management of venous disease and the latest technologies for diagnosis, triage, and intervention in massive and sub-massive pulmonary embolisms."
+      ]
+     ],
+     "pages": [
+      "https://www.sirweb.org/education/events/sir-2027-annual-scientific-meeting/",
+      "https://www.sirweb.org/search/?topic=SIR%20Annual%20Scientific%20Meeting"
+     ],
+     "seconds": 8.6
+    }
+   },
+   {
+    "conference_name": "SIR 2028 Annual Scientific Meeting",
+    "start_date": "2028-03-18",
+    "end_date": "2028-03-22",
+    "venue_name": "Pennsylvania Convention Center",
+    "city": "Philadelphia",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/",
+    "booking_url": "https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/",
+    "organiser_url": "https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.sirweb.org/education/events/sir-2028-annual-scientific-meeting/",
+      "https://www.sirweb.org/search/?topic=SIR%20Annual%20Scientific%20Meeting"
+     ],
+     "seconds": 10.8
+    }
+   },
+   {
+    "conference_name": "SIR 2029 Annual Scientific Meeting",
+    "start_date": "2029-04-07",
+    "end_date": "2029-04-11",
+    "venue_name": "Anaheim Convention Center",
+    "city": "Anaheim",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/sir-2029-annual-scientific-meeting/",
+    "booking_url": "https://www.sirweb.org/education/events/sir-2029-annual-scientific-meeting/",
+    "organiser_url": "https://www.sirweb.org/education/events/sir-2029-annual-scientific-meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.sirweb.org/education/events/sir-2029-annual-scientific-meeting/",
+      "https://www.sirweb.org/search/?topic=SIR%20Annual%20Scientific%20Meeting"
+     ],
+     "seconds": 10.3
+    }
+   },
+   {
+    "conference_name": "SIR 2030 Annual Scientific Meeting",
+    "start_date": "2030-03-23",
+    "end_date": "2030-03-27",
+    "venue_name": "Austin Convention Center",
+    "city": "Austin",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Interventional Radiology",
+    "organiser_name": "Society of Interventional Radiology",
+    "source_url": "https://www.sirweb.org/education/events/sir-2030-annual-scientific-meeting/",
+    "booking_url": "https://www.sirweb.org/education/events/sir-2030-annual-scientific-meeting/",
+    "organiser_url": "https://www.sirweb.org/education/events/sir-2030-annual-scientific-meeting/",
+    "is_sold_out": false,
+    "tiers": [],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.sirweb.org/education/events/sir-2030-annual-scientific-meeting/",
+      "https://www.sirweb.org/search/?topic=SIR%20Annual%20Scientific%20Meeting"
+     ],
+     "seconds": 13.9
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

@@ -189,6 +189,35 @@ and are left out of the remediator. Rules and lessons from the pilot:
   and, when another source could miss it the same way, the shared step; if the line is rightly left out, name it in the class's `KNOWN`.
 - `COURSE_ABSTRACTS = True` lets the nightly abstract reader read a society's courses too; `abstract_page()` hands it one page's dates
   in a form it reads.
+- **Read the FULL calendar, not the home page's selection** (EVRS showed 2 of its 6 webinars and meetings on the home page), and look under
+  every heading of the page the reader opens (the Fetal Medicine Foundation's lectures stood below its congress cards).
+- **Try a reader on the plain page** (what `event_site.get` receives), not on a browser copy: ISICEM, ICRE and the ESBS congress site
+  are empty without scripts. Those pages go through `world_societies.DrawnReader`; its selector must name the CONTENT that is read (a
+  card, the price), never a heading that is there before it.
+- **A site that answers the browser only under its own name** (the congress site of UENPS, 208): set `OWN_NAME = True`. The reader and the
+  nightly abstract reader then send Playwright's own user agent. Never a borrowed bot name, never a way around a human check.
+- **Events on the list whose pages do not open** go into `self.unread`; with nothing read at all the run is a failure, never "verified empty".
+- An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
+- `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
+- A site that answers with a human check is left out (WFH, EUGA, AMSSM), also when only the browser gets the check and a plain request
+  does not: switching route to avoid it is a way around it. A ticket shop that does so (Ticket Tailor) is linked, not read.
+- **Several years on one page** (`main_list_2.EditionsReader`): the next meeting gets its pages; later ones get days, town and hall only,
+  never the next one's fees, abstract dates or notes. `MEETING` is how the pages name an edition.
+- **One fee table for several events** (BritSpine, IPNA): every row belongs to one event; the others' amounts go to `sibling_prices`.
+- **Prices printed without VAT** are stored with the VAT the page names, labelled "incl. N% VAT" (`ESNR`, `EPA`); the self-check knows both.
+- **A leaflet** (a .pdf address) can be read with `self.get(url)`: one line of the PDF, one line of the page.
+- **One website system, several societies** (`main_list_3.LightMediaReader`: BASO, BASHH, BAHNO, BAOMS, PCCS): a new society on it needs its
+  address, its calendar path and the words above its calendar, then its own exceptions. Look for the same page shape before writing a reader.
+- **The society's own annual meeting is often NOT in its calendar** (BASO, BAHNO: home page only). Compare the home page with the list each time.
+- **Two dates on one page** (PCCS autumn meeting: heading 28-29, text 29-30 September): the event waits, with a flag, until the page agrees.
+- **`ABOUT_ON_PAGE = False`** when the rest of the page is menus, cookies or notices: no description is better than a wrong one.
+- **Last year's notice used again** keeps last year's year in its title; the dated row decides the year, never the title.
+- **The big annual meeting is often missing from the events list** (IDA, BASO, BAHNO, CAI): always look on the home page and in the news for it.
+- **Two dates for one meeting on one site** (BSCI's home page kept an old "save the date"): the programme decides. With no programme the event
+  waits (PCCS). The older line goes into `KNOWN_EVENTS`.
+- **Shortened days** ("30 - 2 July", BGCS): the last day's month is not the first day's. Read the event's own page; add the wrong reading to `left_out`.
+- **A page's description** starts after its own heading; text before it is the site's menu (IDA, BGCS).
+- **Hands-on courses of the day before, golf, dinners, hotel rooms and donation buttons** on a ticket page are not tickets: name them in `KNOWN`.
 
 ---
 
