@@ -18,7 +18,7 @@ import { canonicalSpecialty } from '@/lib/taxonomy/specialties'
 import type { Conference, PricingTier, CourseSession, SourceSummary } from '@/lib/types'
 import type { CommunityFact, CommunityTier } from '@/lib/community/types'
 import { overlayConference, pickTiers } from '@/lib/community/overlay'
-import { hasAbstractInfo, isAbstractEffectivelyOpen, isCourseLike } from '@/lib/conference-helpers'
+import { hasAbstractInfo, hasAbstractSection, isAbstractEffectivelyOpen, isCourseLike } from '@/lib/conference-helpers'
 import { formatDateRange } from '@/lib/format'
 import { excerpt, publicEventFields, type PublicEventFields } from '@/lib/event-public'
 import { fetchEventPreview } from '@/lib/preview'
@@ -293,6 +293,7 @@ export default async function ConferenceDetailPage({
   const startsOn = notice || c.is_on_demand ? null : (nextCourseSession(c, sessions, today)?.start_date ?? c.start_date)
   const keyDates = selectKeyDates({
     today,
+    abstractOpens: c.abstract_opens,
     abstractDeadline: c.abstract_deadline,
     abstractOpen: hasAbstractInfo(c) && isAbstractEffectivelyOpen(c),
     tiers,
@@ -304,12 +305,12 @@ export default async function ConferenceDetailPage({
     ...(keyDates.length > 0 ? [{ id: 'ev-dates', label: 'Key dates' }] : []),
     { id: 'ev-overview', label: 'Overview' },
     hasSessionsSection ? { id: 'ev-sessions', label: 'Sessions' } : { id: 'ev-fees', label: 'Fees' },
-    ...(hasAbstractInfo(c) ? [{ id: 'ev-abstracts', label: 'Abstracts' }] : []),
+    ...(hasAbstractSection(c) ? [{ id: 'ev-abstracts', label: 'Abstracts' }] : []),
     { id: 'ev-organiser', label: 'Organiser' },
     { id: 'ev-reminders', label: 'Reminders' },
     ...(related.length > 0 ? [{ id: 'ev-related', label: 'Related' }] : []),
   ]
-  const abstractsMissing = !hasAbstractInfo(c) && !isCourseLike(c.event_type) && !c.is_on_demand
+  const abstractsMissing = !hasAbstractSection(c) && !isCourseLike(c.event_type) && !c.is_on_demand
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-bg">
@@ -391,7 +392,7 @@ export default async function ConferenceDetailPage({
               </section>
             )}
 
-            {hasAbstractInfo(c) ? (
+            {hasAbstractSection(c) ? (
               <AbstractsBlock conference={c} communityFields={communityFieldList} />
             ) : (
               abstractsMissing && (

@@ -39,6 +39,9 @@ export interface DirectoryEvent {
   abstractDeadline: string | null
   abstractDeadlineNote: string | null
   abstractOpen: boolean
+  /** The exact day submissions open, and the organiser's words when there is no exact day. */
+  abstractOpens?: string | null
+  abstractOpensText?: string | null
   // Added in W2a for the server-side directory query layer (directory-query.ts).
   // Optional because toDirectoryEvent() (the original W1 builder, still used
   // by code that already has full Conference + PricingTier[] in hand) doesn't
@@ -124,6 +127,8 @@ export function toDirectoryEvent(
     abstractDeadline: c.abstract_deadline,
     abstractDeadlineNote: c.abstract_deadline_note,
     abstractOpen: isAbstractEffectivelyOpen(c),
+    ...(c.abstract_opens ? { abstractOpens: c.abstract_opens } : {}),
+    ...(c.abstract_opens_text ? { abstractOpensText: c.abstract_opens_text } : {}),
     organiserUrl: c.organiser_url ?? c.booking_url ?? null,
     ...(hasCancelNotice(c.cancel_notice) ? { mayBeCancelled: true } : {}),
   }
@@ -163,6 +168,8 @@ export function directoryEventFromRow(row: DirectoryEventRow): DirectoryEvent {
     abstractDeadline: row.abstract_deadline,
     abstractDeadlineNote: row.abstract_deadline_note,
     abstractOpen: row.abstract_open && (!row.abstract_deadline || row.abstract_deadline >= new Date().toISOString().slice(0, 10)),
+    ...(row.abstract_opens ? { abstractOpens: row.abstract_opens } : {}),
+    ...(row.abstract_opens_text ? { abstractOpensText: row.abstract_opens_text } : {}),
     country: row.place_scope ?? row.country_guess,
     priceFromGbp: row.price_from_gbp == null || !Number.isFinite(Number(row.price_from_gbp)) ? null : Number(row.price_from_gbp),
     sourceShortName: row.source_short_name,
@@ -248,6 +255,10 @@ export interface DirectoryEventRow {
   location_region_counts?: Record<string, number> | null
   // Added by 20261213000006 (D3-T2): cancel_notice IS NOT NULL. Optional: absent before the migration.
   may_be_cancelled?: boolean | null
+  // Added by 20261231000000 (abstract opening dates)
+  abstract_opens?: string | null
+  abstract_opens_text?: string | null
+  abstract_opening_soon?: boolean | null
 }
 
 /** "Bristol" / "Bristol, South West" / "Online" — one place line, never blank. */

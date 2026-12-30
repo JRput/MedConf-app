@@ -14,6 +14,7 @@ export type AbstractKind =
   | 'closed'
   | 'dated-unconfirmed'
   | 'call-listed'
+  | 'opening'
   | 'none'
 
 export type PillVariant = 'danger' | 'warning' | 'info' | 'neutral'
@@ -45,12 +46,20 @@ export interface AbstractStatus {
   noteIsGeneric: boolean
   /** Small muted line for a dated call whose opening is not confirmed. */
   hint: string | null
+  /** "Opens 1 Mar 2027", "Opens in June 2027", "Opening soon", "Was due to open on 1 Mar 2027", "Opened 1 Mar 2027". */
+  opening: string | null
+  /** True while the organiser has announced an opening that has not happened yet (today counts). */
+  openingSoon: boolean
 }
 
 export interface AbstractInput {
   open: boolean
   deadline: string | null | undefined
   note: string | null | undefined
+  /** The exact day submissions open (or opened), YYYY-MM-DD. */
+  opens?: string | null
+  /** The organiser's words when there is no exact day: "in June 2027", "soon", "later". */
+  opensText?: string | null
 }
 
 /**
@@ -130,7 +139,43 @@ export function closedPill(label = 'Abstracts'): AbstractPill {
   return { text: `${label} closed`, variant: 'neutral', struck: true }
 }
 
+/** When submissions open, in words, next to the state worked out from the deadline and the flag. */
+function openingOf(kind: AbstractKind, input: AbstractInput, today: string): Pick<AbstractStatus, 'opening' | 'openingSoon'> {
+  const nothing = { opening: null, openingSoon: false }
+  if (kind === 'closed') return nothing
+  const days = input.opens ? daysBetween(today, input.opens) : null
+  const date = days === null ? null : formatDateRange(input.opens as string, null)
+  if (input.open) return days !== null && days <= 0 ? { opening: `Opened ${date}`, openingSoon: false } : nothing
+  if (days !== null) {
+    if (days > 0) return { opening: `Opens ${date}`, openingSoon: true }
+    if (days === 0) return { opening: 'Due to open today', openingSoon: true }
+    return { opening: `Was due to open on ${date}`, openingSoon: false }
+  }
+  const words = input.opensText?.trim()
+  if (!words) return nothing
+  if (/^soon$/i.test(words)) return { opening: 'Opening soon', openingSoon: true }
+  if (/^later$/i.test(words)) return { opening: 'Opening date to be announced', openingSoon: true }
+  return { opening: `Opens ${words}`, openingSoon: true }
+}
+
 export function abstractStatus(input: AbstractInput, today: string = localTodayIso()): AbstractStatus {
+  const s = deadlineStatus(input, today)
+  const o = openingOf(s.kind, input, today)
+  if (!o.opening || input.open) return { ...s, ...o }
+  return {
+    ...s,
+    ...o,
+    kind: s.kind === 'none' ? 'opening' : s.kind,
+    word: o.openingSoon ? 'Not open yet' : s.word,
+    deadlineLine: s.kind === 'dated-unconfirmed' ? `Closes ${s.dateText}` : s.deadlineLine,
+    // "Check the organiser's site for when submissions open" only while the opening is not known
+    hint: o.openingSoon ? null : "Check the organiser's site to see if submissions are open.",
+    // the reader's old note said the same thing before the opening date had its own place
+    note: s.note && /^abstract submissions? opens?\b/i.test(s.note) ? null : s.note,
+  }
+}
+
+function deadlineStatus(input: AbstractInput, today: string): Omit<AbstractStatus, 'opening' | 'openingSoon'> {
   const note = input.note?.trim() ? input.note.trim() : null
   const days = input.deadline ? daysBetween(today, input.deadline) : null
   const deadline = days === null ? null : (input.deadline as string)

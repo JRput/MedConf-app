@@ -26,6 +26,7 @@ describe('directory-url round-trip', () => {
       society: ['ASCO', 'ESMO'],
       cpd: true,
       abstractsOpen: true,
+      abstractsOpening: true,
       earlyBirdSoon: true,
       sort: 'deadline',
       page: 3,

@@ -87,6 +87,11 @@
       "spec": [["eq", "is_non_clinical", false], ["eq", "cpd_accredited", true], ["eq", "abstract_open", true]]
     },
     {
+      "name": "abstracts opening soon",
+      "query": "cpd=1&abstractsOpening=1",
+      "spec": [["eq", "is_non_clinical", false], ["eq", "cpd_accredited", true], ["eq", "abstract_opening_soon", true]]
+    },
+    {
       "name": "early bird ending soon (14-day window from today)",
       "query": "specialty=cardiology&earlybird=1",
       "spec": [["in", "specialty", {"$parents": ["cardiology"]}], ["eq", "is_non_clinical", false], ["gte", "next_early_bird_deadline", "2026-12-14"], ["lte", "next_early_bird_deadline", "2026-12-28"]]

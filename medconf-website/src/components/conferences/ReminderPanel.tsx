@@ -461,6 +461,7 @@ export function ReminderPanel({ conference, sessions }: Props) {
 
 const TYPE_LABEL: Record<ReminderType, string> = {
   abstract_deadline: 'Abstract deadline',
+  abstract_opens: 'Abstracts open',
   conference_start: 'Conference start',
   registration_deadline: 'Early-bird price ends',
 }

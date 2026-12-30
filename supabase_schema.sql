@@ -80,6 +80,9 @@ CREATE TABLE IF NOT EXISTS conferences (
     -- confirms abstract submissions are open but hasn't published a deadline
     -- (e.g. "see event page for details"). When NULL, the date governs.
     abstract_deadline_note TEXT,
+    -- When submissions open (20261231000000): the exact day, or the organiser's words when there is no exact day.
+    abstract_opens DATE,
+    abstract_opens_text TEXT CONSTRAINT conferences_abstract_opens_text_len CHECK (abstract_opens_text IS NULL OR char_length(abstract_opens_text) BETWEEN 1 AND 200),
     abstract_deadline DATE,
     -- Evidence provenance (2026-10-31, migration 20261031000000): which page a venue /
     -- abstract fact came from; identity is own_page | strong | legacy, NULL = unknown.
@@ -306,7 +309,7 @@ CREATE TABLE IF NOT EXISTS user_reminders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     conference_id INTEGER NOT NULL REFERENCES conferences(id) ON DELETE CASCADE,
-    reminder_type TEXT NOT NULL CHECK (reminder_type IN ('abstract_deadline','conference_start','registration_deadline')),
+    reminder_type TEXT NOT NULL CHECK (reminder_type IN ('abstract_deadline','abstract_opens','conference_start','registration_deadline')),
     lead_time_days INTEGER NOT NULL,
     target_date DATE NOT NULL,
     scheduled_for DATE NOT NULL,
@@ -1253,7 +1256,16 @@ SELECT
   c.location_sample,
   c.location_region_counts,
   -- appended by 20261213000006 (D3-T2) ----------------------------------------
-  (c.cancel_notice IS NOT NULL) AS may_be_cancelled
+  (c.cancel_notice IS NOT NULL) AS may_be_cancelled,
+  -- appended by 20261231000000 ------------------------------------------------
+  c.abstract_opens,
+  c.abstract_opens_text,
+  COALESCE(
+    c.abstract_open IS NOT TRUE
+    AND (c.abstract_opens >= current_date OR (c.abstract_opens IS NULL AND c.abstract_opens_text IS NOT NULL))
+    AND (c.abstract_deadline IS NULL OR c.abstract_deadline >= current_date)
+    AND (c.start_date IS NULL OR c.start_date > current_date),
+    FALSE) AS abstract_opening_soon
 FROM public.conferences c
 LEFT JOIN public.scraper_sources s ON s.id = c.source_id
 LEFT JOIN LATERAL (
@@ -1322,7 +1334,8 @@ CREATE OR REPLACE FUNCTION public.directory_facets(
   p_scope text DEFAULT NULL,
   p_country_name text[] DEFAULT NULL,
   p_band text DEFAULT NULL,
-  p_early_bird_soon boolean DEFAULT false
+  p_early_bird_soon boolean DEFAULT false,
+  p_abstracts_opening boolean DEFAULT false
 )
 RETURNS jsonb
 LANGUAGE sql
@@ -1356,6 +1369,7 @@ AS $$
       AND (p_date_to IS NULL OR d.start_date <= p_date_to)
       AND (p_specialty_raw IS NULL OR d.specialty = ANY(p_specialty_raw))
       AND (p_abstracts_open IS NULL OR d.abstract_open = p_abstracts_open)
+      AND (p_abstracts_opening IS NOT TRUE OR d.abstract_opening_soon)
   ),
   by_format AS (
     SELECT coalesce(jsonb_object_agg(k, cnt), '{}'::jsonb) AS j FROM (
@@ -1492,11 +1506,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.directory_facets(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, boolean
+  boolean, text, text[], text, boolean, boolean
 ) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.directory_facets(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, boolean
+  boolean, text, text[], text, boolean, boolean
 ) TO authenticated, service_role;
 
 -- ------------------------------------------------------------
@@ -1531,7 +1545,8 @@ CREATE OR REPLACE FUNCTION public.directory_relevance_ids(
   p_band text DEFAULT NULL,
   p_limit integer DEFAULT 30,
   p_offset integer DEFAULT 0,
-  p_early_bird_soon boolean DEFAULT false
+  p_early_bird_soon boolean DEFAULT false,
+  p_abstracts_opening boolean DEFAULT false
 )
 RETURNS TABLE(id integer, total bigint)
 LANGUAGE sql
@@ -1554,6 +1569,7 @@ AS $$
       AND (p_date_to IS NULL OR d.start_date <= p_date_to)
       AND (p_specialty_raw IS NULL OR d.specialty = ANY(p_specialty_raw))
       AND (p_abstracts_open IS NULL OR d.abstract_open = p_abstracts_open)
+      AND (p_abstracts_opening IS NOT TRUE OR d.abstract_opening_soon)
       AND (p_format IS NULL OR d.event_format = ANY(p_format))
       AND (p_type IS NULL OR d.event_type = ANY(p_type))
       AND (p_region IS NULL OR d.region = ANY(p_region) OR d.location_regions && p_region)
@@ -1582,11 +1598,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.directory_relevance_ids(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, integer, integer, boolean
+  boolean, text, text[], text, integer, integer, boolean, boolean
 ) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.directory_relevance_ids(
   text, date, date, text[], text[], text[], text[], text, text, text[], boolean, boolean,
-  boolean, text, text[], text, integer, integer, boolean
+  boolean, text, text[], text, integer, integer, boolean, boolean
 ) TO authenticated, service_role;
 
 -- ============================================
@@ -1614,6 +1630,11 @@ AS $$
     WHEN 'abstract_deadline' THEN
       CASE WHEN c.abstract_open IS TRUE AND c.abstract_deadline >= current_date
            THEN c.abstract_deadline END
+    -- The day submissions open. On the day itself the page may already say "open", so today counts either way.
+    WHEN 'abstract_opens' THEN
+      CASE WHEN c.abstract_opens = current_date
+             OR (c.abstract_opens > current_date AND c.abstract_open IS NOT TRUE)
+           THEN c.abstract_opens END
     WHEN 'registration_deadline' THEN
       (SELECT MIN(pt.early_bird_deadline) FROM public.pricing_tiers pt
         WHERE pt.conference_id = c.id AND pt.early_bird_deadline >= current_date)
@@ -1661,6 +1682,7 @@ BEGIN
   FOR r IN
     SELECT * FROM (VALUES
       ('abstract_deadline',     7, v_abs),
+      ('abstract_opens',        0, v_abs),
       ('registration_deadline', 7, v_eb),
       ('conference_start',      3, v_st)
     ) AS t(rtype, lead, enabled)
@@ -1678,7 +1700,7 @@ BEGIN
           scheduled_for = EXCLUDED.scheduled_for,
           status        = CASE WHEN ur.status = 'cancelled' THEN 'scheduled' ELSE ur.status END,
           updated_at    = now()
-      WHERE ur.source = 'auto'
+      WHERE ur.source = 'auto' AND ur.status IN ('scheduled','cancelled')
         AND (ur.target_date IS DISTINCT FROM EXCLUDED.target_date OR ur.status = 'cancelled');
     GET DIAGNOSTICS v_n = ROW_COUNT;
     v_total := v_total + v_n;
@@ -1694,7 +1716,7 @@ GRANT EXECUTE ON FUNCTION public.auto_reminders_for_save(uuid, integer) TO servi
 -- Same rules through reminder_target. Scheduled auto rows only. Target changed -> target_date and
 -- scheduled_for move; target gone (date removed, call closed, event archived) -> cancelled.
 CREATE OR REPLACE FUNCTION public.resync_auto_reminders()
-RETURNS TABLE(updated integer, cancelled integer)
+RETURNS TABLE(updated integer, cancelled integer, created integer)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, pg_catalog
@@ -1702,6 +1724,7 @@ AS $$
 DECLARE
   v_updated integer := 0;
   v_cancelled integer := 0;
+  v_created integer := 0;
 BEGIN
   WITH cur AS (
     SELECT ur.id, ur.lead_time_days, ur.target_date AS old_target,
@@ -1726,7 +1749,34 @@ BEGIN
     RETURNING 1
   )
   SELECT (SELECT count(*) FROM upd), (SELECT count(*) FROM can) INTO v_updated, v_cancelled;
-  RETURN QUERY SELECT v_updated, v_cancelled;
+
+  -- Abstract dates are often published after the event was saved: give those saves their two abstract reminders
+  -- now. A row the user made or switched off (source 'manual') and a sent one are never touched; a cancelled
+  -- auto row comes back when its date does.
+  WITH wanted AS (
+    SELECT sc.user_id, sc.conference_id, k.rtype, k.lead,
+           public.reminder_target(sc.conference_id, k.rtype) AS target
+    FROM public.saved_conferences sc
+    JOIN public.conferences c ON c.id = sc.conference_id AND c.archived = FALSE
+     AND (c.abstract_deadline >= current_date OR c.abstract_opens >= current_date)
+    LEFT JOIN public.notification_preferences np ON np.id = sc.user_id
+    CROSS JOIN (VALUES ('abstract_deadline', 7), ('abstract_opens', 0)) AS k(rtype, lead)
+    WHERE COALESCE(np.auto_remind_abstract, true)
+  ),
+  ins AS (
+    INSERT INTO public.user_reminders AS ur
+      (user_id, conference_id, reminder_type, lead_time_days, target_date, scheduled_for, status, source)
+    SELECT w.user_id, w.conference_id, w.rtype, w.lead, w.target, GREATEST(w.target - w.lead, current_date),
+           'scheduled', 'auto'
+    FROM wanted w WHERE w.target IS NOT NULL
+    ON CONFLICT (user_id, conference_id, reminder_type, lead_time_days) DO UPDATE
+      SET target_date = EXCLUDED.target_date, scheduled_for = EXCLUDED.scheduled_for,
+          status = 'scheduled', updated_at = now()
+      WHERE ur.source = 'auto' AND ur.status = 'cancelled'
+    RETURNING 1
+  )
+  SELECT count(*) FROM ins INTO v_created;
+  RETURN QUERY SELECT v_updated, v_cancelled, v_created;
 END $$;
 REVOKE ALL ON FUNCTION public.resync_auto_reminders() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.resync_auto_reminders() TO service_role;

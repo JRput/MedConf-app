@@ -32,7 +32,7 @@ describe('saveAutoRemindPref', () => {
 describe('labels', () => {
   it('match the owner copy', () => {
     expect(Object.values(AUTO_REMIND_LABELS)).toEqual([
-      '7 days before an abstract deadline',
+      'The day abstracts open, and 7 days before the deadline',
       '7 days before early-bird prices end',
       '3 days before the event starts',
     ])

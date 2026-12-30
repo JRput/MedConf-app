@@ -44,8 +44,8 @@ export function feesCheckedDate(c: CheckedFields, tiers: readonly Pick<PricingTi
   return best === null ? null : formatCheckedDate(new Date(best).toISOString())
 }
 
-/** When the abstract deadline was last seen on the organiser's page (`field_evidence.abstract_deadline.at`). */
+/** When the abstract deadline (or, without one, the opening date) was last seen on the organiser's page. */
 export function abstractCheckedDate(c: CheckedFields & Pick<Conference, 'field_evidence'>): string | null {
   if (lastReadFailed(c)) return null
-  return formatCheckedDate(c.field_evidence?.abstract_deadline?.at)
+  return formatCheckedDate(c.field_evidence?.abstract_deadline?.at ?? c.field_evidence?.abstract_opens?.at)
 }
