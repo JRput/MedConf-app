@@ -1,4 +1,40 @@
 {
+"&": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"&\", waiting until \"domcontentloaded\"\n"
+},
+"All": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"All\", waiting until \"domcontentloaded\"\n"
+},
+"Courses": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"Courses\", waiting until \"domcontentloaded\"\n"
+},
+"Events": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\nCall log:\n  - navigating to \"Events\", waiting until \"domcontentloaded\"\n"
+},
 "http://fetalmedicine.org/": {
 "at": "2026-12-29T20:35:08Z",
 "file": "ca16a37f86a8",
@@ -1372,6 +1408,17 @@ false
 ],
 "status": 200
 },
+"https://asit.org/events/2027/cst-interview-skills-course-ireland": {
+"at": "2026-12-30T00:11:25Z",
+"file": "3725eb614086",
+"final": "https://asit.org/events/2027/cst-interview-skills-course-ireland",
+"plain": [
+200,
+40493,
+false
+],
+"status": 200
+},
 "https://asit.org/robots.txt": {
 "at": "2026-12-29T23:54:41Z",
 "file": "66634a1e1b2e",
@@ -2623,6 +2670,17 @@ false
 "plain": [
 200,
 508165,
+false
+],
+"status": 200
+},
+"https://cvent.me/GRY12b": {
+"at": "2026-12-30T00:11:27Z",
+"file": "18dfcfcab0d6",
+"final": "https://web.cvent.com/event/f4a8910a-8b7e-4a15-80a3-c9ca291edf88/websitePage:7eeb9d53-deb4-421c-adb8-ecebc8543dbf",
+"plain": [
+200,
+402893,
 false
 ],
 "status": 200
@@ -5056,6 +5114,36 @@ false
 "final": "https://fetalmedicine.org/robots.txt",
 "status": 404
 },
+"https://fitwise-eaf2027.eventsairsite.com/": {
+"file": "c9a9b30eaad7",
+"plain": [
+200,
+188606,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://fitwise-eaf2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://fitwise-eaf2027.eventsairsite.com/\","
+},
+"https://fitwise-eaf2027.eventsairsite.com/registration-and-fees": {
+"file": "61b2ec55fafa",
+"plain": [
+200,
+229086,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://fitwise-eaf2027.eventsairsite.com/registration-and-fees\nCall log:\n  - navigating to \"https://fitwise-eaf2027"
+},
+"https://fitwise-eaf2027.eventsairsite.com/robots.txt": {
+"file": "5a6299a8ae1b",
+"plain": [
+200,
+25,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://fitwise-eaf2027.eventsairsite.com/robots.txt\nCall log:\n  - navigating to \"https://fitwise-eaf2027.eventsairs"
+},
 "https://fondazioneior.com/": {
 "at": "2026-12-29T22:59:18Z",
 "file": "5622a2002258",
@@ -6428,6 +6516,17 @@ false
 ],
 "status": 404
 },
+"https://irishsleepsociety.ie/": {
+"at": "2026-12-30T00:11:25Z",
+"file": "5442e22968cd",
+"final": "https://irishsleepsociety.ie/",
+"plain": [
+200,
+100090,
+false
+],
+"status": 200
+},
 "https://irishthoracicsociety.com/": {
 "at": "2026-12-29T22:35:11Z",
 "file": "3969bbdcc676",
@@ -6435,6 +6534,17 @@ false
 "plain": [
 200,
 121456,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/asm-2027/": {
+"at": "2026-12-30T00:11:30Z",
+"file": "093c5220088a",
+"final": "https://irishthoracicsociety.com/asm-2027/",
+"plain": [
+200,
+109418,
 false
 ],
 "status": 200
@@ -6523,6 +6633,17 @@ false
 "plain": [
 200,
 106257,
+false
+],
+"status": 200
+},
+"https://irishthoracicsociety.com/ild-education-day-2027/": {
+"at": "2026-12-30T00:11:25Z",
+"file": "e05438372add",
+"final": "https://irishthoracicsociety.com/ild-education-day-2027/",
+"plain": [
+200,
+121645,
 false
 ],
 "status": 200
@@ -9198,6 +9319,17 @@ false
 ],
 "status": 200
 },
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal": {
+"at": "2026-12-30T00:11:46Z",
+"file": "0d46eafd6a56",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Abdominal",
+"plain": [
+200,
+286260,
+false
+],
+"status": 200
+},
 "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Breast": {
 "at": "2026-12-29T23:55:05Z",
 "file": "f6ddbfc54d66",
@@ -9220,10 +9352,54 @@ false
 ],
 "status": 200
 },
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro": {
+"at": "2026-12-30T00:11:51Z",
+"file": "868ef4852667",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Neuro",
+"plain": [
+200,
+225560,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Pediatric": {
+"at": "2026-12-30T00:11:56Z",
+"file": "5d9fb8165269",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Pediatric",
+"plain": [
+200,
+204478,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic": {
+"at": "2026-12-30T00:12:02Z",
+"file": "393d1bcc87a1",
+"final": "https://www.acr.org/Education-and-CME/ACR-Institute-for-Radiologic-Pathology/Categorical-Courses/Thoracic",
+"plain": [
+200,
+272439,
+false
+],
+"status": 200
+},
 "https://www.acr.org/Education-and-CME/Calendar": {
 "at": "2026-12-29T21:04:37Z",
 "file": "a6ef0e0d9acb",
 "final": "https://www.acr.org/Education-and-CME/Calendar",
+"plain": [
+200,
+133298,
+false
+],
+"status": 200
+},
+"https://www.acr.org/Education-and-CME/Calendar?page=2": {
+"at": "2026-12-30T00:11:25Z",
+"file": "c8fd4b6e647d",
+"final": "https://www.acr.org/Education-and-CME/Calendar?page=2",
 "plain": [
 200,
 133298,
@@ -9236,6 +9412,16 @@ false
 "file": "c64417cecc33",
 "final": "https://www.acr.org/Education-and-CME/Calendar",
 "status": 200
+},
+"https://www.acr.org/Education-and-CME/Calendar||Search": {
+"file": "30e34a6eb83e",
+"plain": [
+404,
+106623,
+false
+],
+"status": "TimeoutError",
+"why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Search\").first\n    - locator resolved to <button aria-expanded=\"false\" aria-contr"
 },
 "https://www.acr.org/Legal": {
 "at": "2026-12-29T21:04:43Z",
@@ -16784,6 +16970,28 @@ false
 false
 ],
 "status": 404
+},
+"https://www.royalmarsden.nhs.uk/robots.txt": {
+"at": "2026-12-30T00:11:30Z",
+"file": "74a1e1167ff2",
+"final": "https://www.royalmarsden.nhs.uk/robots.txt",
+"plain": [
+200,
+1633,
+false
+],
+"status": 403
+},
+"https://www.royalmarsden.nhs.uk/studydays": {
+"at": "2026-12-30T00:11:25Z",
+"file": "8d025ac62c90",
+"final": "https://www.royalmarsden.nhs.uk/studydays",
+"plain": [
+200,
+75624,
+false
+],
+"status": 403
 },
 "https://www.scts.org/robots.txt": {
 "at": "2026-12-29T21:54:54Z",
