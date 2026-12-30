@@ -76,6 +76,14 @@ class LightMediaReader(SocietyReader):
                     self.unread.append(f"calendar page of {year} not read")
                 continue
             read = True
+            for n in range(2, 9):                                 # 25 rows a page: "date/2027/?page=2"
+                if not re.search(rf'href="[^"]*[?&]page={n}"', page):
+                    break
+                more = self.get(f"{url}?page={n}")
+                if f"{self.HEADING} {year}" not in plain(more):
+                    self.unread.append(f"calendar page {n} of {year} not read")
+                    break
+                page += more
             for row in re.split(r'(?=<div class="date_row)', page)[1:]:
                 cells = [plain(c) for c in re.findall(r'(?s)<div class="col-sm-4">(.*?)</div>', row)]
                 link = re.search(r'<a href="([^"]+)"', row)
