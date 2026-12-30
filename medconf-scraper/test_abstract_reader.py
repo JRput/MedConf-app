@@ -310,10 +310,10 @@ def test_a_reader_may_name_the_menu_word_its_dates_are_kept_under():
 
 def test_opening_words_are_the_organisers_own_and_expire():
     w = lambda line, start=date(2027, 9, 14), today=TODAY: R.opens_words(line, start, today)
+    assert w("calls for abstracts will open towards the end of the year") == "later"  # which year stops being true on 1 January
     assert w("Abstract submissions will open in the New Year.") == "in the New Year"
     assert w("Abstract submissions will open in early 2027.") == "in early 2027"
     assert w("Call for oral abstract submissions will open in June 2027.") == "in June 2027"
-    assert w("the calls for abstract submissions will open towards the end of the year") == "towards the end of the year"
     assert w("The ESMO Congress 2027 abstract submission will open soon.") == "soon" == w("Abstract submissions will open in due course.")
     assert w("Abstract submissions will open once the programme is final.") == "later"
     assert w("Abstract submissions will open in January.", today=date(2027, 3, 2)) == ""

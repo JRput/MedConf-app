@@ -694,6 +694,8 @@ def opens_words(line: str, start: Optional[date], today: date) -> str:
                 return ""
         elif int(year or today.year) < today.year or (year and re.search(r"early|begin|start", part or "", re.I) and today > date(int(year), 6, 30)):
             return ""
+        if name == "the year":   # "towards the end of the year": which year stops being true on 1 January
+            return "later"
         words = " ".join(x for x in (m.group("prep") or "in", part, month, year) if x)
         words = re.sub(r"\s+", " ", words).lower()
         return re.sub(r"\b(" + "|".join(_MONTH_NAMES) + r"|new year)\b", lambda k: k.group(0).title(), words)
