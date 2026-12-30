@@ -217,6 +217,8 @@ class AEPCExtractor(SocietyReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        if "/aepc-annual-meeting" in url:                          # its "Call for Bids ... is now open" is for towns, not for abstracts
+            return ""
         return html if url.split("#")[0].rstrip("/") == str(event.get("booking_url")).split("#")[0].rstrip("/") else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

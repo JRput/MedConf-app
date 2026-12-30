@@ -1101,6 +1101,7 @@ def test_aepc_later_annual_meetings_with_days_only(site):
     got = r.later_meetings(date(2026, 12, 30), {"2027-05-19"})
     assert [(e["title"], e["start_date"], e["end_date"], e["city"], e["source_url"]) for e in got] == [
         ("61st Annual Meeting of the Association for European Paediatric and Congenital Cardiology - AEPC 2028", "2028-05-17", "2028-05-20", "Malaga", r.ANNUAL + "#2028")]
+    assert r.abstract_page({"booking_url": r.ANNUAL + "#2028"}, r.ANNUAL, "<p>The Call for Bids for the 63rd Annual Meeting of the AEPC - AEPC 2030 is now open.</p>") == ""
 
 
 def test_calendar_with_a_second_page(site):
