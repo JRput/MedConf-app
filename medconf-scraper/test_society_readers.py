@@ -1245,3 +1245,27 @@ def test_trainees_conference_comes_from_their_own_site():
     import extractors.main_list_3 as ml3
     r = ml3.BASOExtractor({"id": 225})
     assert not r.keep("ASiT Annual Conference 2027", "Brighton") and r.keep("BASO Annual Scientific Conference", "London")
+
+
+def test_a_new_event_without_a_description_is_read_again_in_the_nightly_run(monkeypatch):
+    from datetime import date
+    from types import SimpleNamespace
+    import freshness
+    import scraper
+    monkeypatch.setattr(scraper, "_db", lambda name: (lambda *a, **k: {}))
+    monkeypatch.setattr(scraper, "_mismatch_ids", lambda sid: set())
+    base = {"start_date": "2027-09-01", "last_detail_at": "2026-12-30T20:00:00+00:00", "archived": False}
+    rows = [{**base, "id": 1, "description": None, "created_at": "2026-12-30T20:00:00+00:00"},
+            {**base, "id": 2, "description": "Written.", "created_at": "2026-12-30T20:00:00+00:00"},
+            {**base, "id": 3, "description": "", "created_at": "2026-11-01T20:00:00+00:00"},
+            {**base, "id": 4, "description": None, "created_at": "2026-12-30T20:00:00+00:00"}]
+    monkeypatch.setattr(scraper, "_source_rows", lambda sid, **k: [dict(r) for r in rows])
+
+    def wanted(sid):
+        run = scraper._ContractRun({"id": sid, "base_url": "https://x.org/"}, SimpleNamespace(), today=date(2026, 12, 31))
+        run.build_plan()
+        return sorted(i for i, why in run.reasons.items() if why == freshness.NO_DESCRIPTION)
+    monkeypatch.setenv("DESCRIPTION_AT_SCRAPE", "1")
+    assert wanted(187) == [1, 4] and wanted(3) == []          # other sources: as before
+    monkeypatch.delenv("DESCRIPTION_AT_SCRAPE")
+    assert wanted(187) == []                                  # a run that writes no descriptions gains nothing by it

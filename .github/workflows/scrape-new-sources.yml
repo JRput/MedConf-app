@@ -2,7 +2,7 @@ name: First scrape of new sources
 
 # When medconf-scraper/new_sources.txt (one line of source ids) reaches main, those sources are scraped once, straight away, exactly
 # as in the nightly run, so their stored rows can be checked against the live pages the same day. Descriptions follow in the
-# nightly run. No AI key is passed: this run costs nothing.
+# nightly run (scraper._ContractRun.wants_description). No AI key is passed: this run costs nothing.
 on:
   push:
     branches: [main]
@@ -20,6 +20,10 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]                       # every fourth source, so that a long list ends within the hour
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,4 +50,7 @@ jobs:
           PRICING_FALLBACK_SOURCES: ${{ vars.PRICING_FALLBACK_SOURCES }}
           PRICING_AI_READER: 'off'
           QUARANTINE_DAYS: '90'
-        run: python main.py --run-now --sources "$(cat new_sources.txt)"
+        run: |
+          IDS=$(tr -d ' \n' < new_sources.txt | tr ',' '\n' | awk 'NR % 4 == ${{ matrix.part }}' | paste -sd,)
+          if [ -z "$IDS" ]; then echo "nothing for this part"; exit 0; fi
+          python main.py --run-now --sources "$IDS"
