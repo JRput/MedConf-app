@@ -1,0 +1,476 @@
+{
+ "231": {
+  "society": "BMUS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 0,
+   "conferences_updated": 6,
+   "errors_encountered": 0
+  },
+  "seconds": 66.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Advanced Practice Day 2027",
+    "start_date": "2027-03-12",
+    "end_date": "2027-03-12",
+    "city": "Milton Keynes",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/advanced-practice-day/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/advanced-practice-day/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/advanced-practice-day/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      165.0,
+      "BMUS Member",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      108.0,
+      "BMUS Student & Trainee Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/advanced-practice-day/",
+      "https://www.bmus.org/meeting-booking/advanced-practice-day/"
+     ],
+     "seconds": 11.5
+    }
+   },
+   {
+    "conference_name": "Endometriosis Study day 2027",
+    "start_date": "2027-03-16",
+    "end_date": "2027-03-16",
+    "city": "Southampton",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/endometriosis-study-day-2027/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/endometriosis-study-day-2027/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/endometriosis-study-day-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      200.0,
+      "BMUS Member",
+      null
+     ],
+     [
+      "GBP",
+      320.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "BMUS Student & Trainee Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/endometriosis-study-day-2027/",
+      "https://www.bmus.org/meeting-booking/endometriosis-study-day-2027/"
+     ],
+     "seconds": 10.2
+    }
+   },
+   {
+    "conference_name": "Gynaecology (1) Newcastle 2027",
+    "start_date": "2027-04-14",
+    "end_date": "2027-04-14",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/gynaecology-1-newcastle/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/gynaecology-1-newcastle/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/gynaecology-1-newcastle/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      165.0,
+      "BMUS Member",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      108.0,
+      "BMUS Student & Trainee Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/gynaecology-1-newcastle/",
+      "https://www.bmus.org/meeting-booking/gynaecology-1-newcastle/"
+     ],
+     "seconds": 10.7
+    }
+   },
+   {
+    "conference_name": "MSK Study Weekend 2027",
+    "start_date": "2027-05-08",
+    "end_date": "2027-05-09",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/msk-study-weekend-2027/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/msk-study-weekend-2027/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/msk-study-weekend-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      180.0,
+      "BMUS Member · Single Day",
+      null
+     ],
+     [
+      "GBP",
+      324.0,
+      "BMUS Member · Both Days",
+      null
+     ],
+     [
+      "GBP",
+      305.0,
+      "Non-Member · Single Day",
+      null
+     ],
+     [
+      "GBP",
+      549.0,
+      "Non-Member · Both Days",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/msk-study-weekend-2027/",
+      "https://www.bmus.org/meeting-booking/msk-study-weekend-2027/"
+     ],
+     "seconds": 10.2
+    }
+   },
+   {
+    "conference_name": "General Medical (1) Leeds 2027",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-13",
+    "city": "Leeds",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/general-medical-1-leeds/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/general-medical-1-leeds/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/general-medical-1-leeds/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      165.0,
+      "BMUS Member",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      108.0,
+      "BMUS Student & Trainee Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/general-medical-1-leeds/",
+      "https://www.bmus.org/meeting-booking/general-medical-1-leeds/"
+     ],
+     "seconds": 11.7
+    }
+   },
+   {
+    "conference_name": "Hepatocellular Carcinoma Ultrasound Surveillance Study Day 2027",
+    "start_date": "2027-06-21",
+    "end_date": "2027-06-21",
+    "city": "Milton Keynes",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "British Medical Ultrasound Society",
+    "source_url": "https://www.bmus.org/mediacentre/events/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/",
+    "booking_url": "https://www.bmus.org/mediacentre/events/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/",
+    "organiser_url": "https://www.bmus.org/mediacentre/events/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      180.0,
+      "BMUS Member",
+      null
+     ],
+     [
+      "GBP",
+      305.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      115.0,
+      "BMUS Student & Trainee Member",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.bmus.org/mediacentre/events/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/",
+      "https://www.bmus.org/meeting-booking/hepatocellular-carcinoma-ultrasound-surveillance-study-day-2027/"
+     ],
+     "seconds": 10.5
+    }
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   }
+  ],
+  "self_check": []
+ },
+ "237": {
+  "society": "ACAMH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 26,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 140.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Family Therapy for Adolescent Anorexia Nervosa: Engagement and Early Change",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-27",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Child and Adolescent Psychiatry",
+    "organiser_name": "Association for Child and Adolescent Mental Health",
+    "source_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "booking_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "organiser_url": "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      99.0,
+      "ACAMH paying Members (Online, Concession) · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      129.0,
+      "ACAMH paying Members (Online, Concession) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "ACAMH Learn Account Holders · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      139.0,
+      "Non Members · Early Bird",
+      "2027-04-14"
+     ],
+     [
+      "GBP",
+      169.0,
+      "Non Members · Standard",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "ACAMH Undergraduate / Postgraduate Members",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "LMIC Members",
+      null
+     ]
+    ],
+    "abstract": {
+     "what": "same",
+     "new": {
+      "abstract_open": false,
+      "abstract_deadline": null,
+      "abstract_deadline_note": null
+     },
+     "status": "none",
+     "line": "",
+     "line_url": "",
+     "held": "",
+     "not_read": "",
+     "mentions": [],
+     "pages": [
+      "https://www.acamh.org/event/family-therapy-for-adolescent-anorexia/",
+      "https://membership.acamh.org/Acamh-learn-sign-up"
+     ],
+     "seconds": 7.9
+    }
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
