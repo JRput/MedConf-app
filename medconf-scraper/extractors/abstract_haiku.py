@@ -68,3 +68,39 @@ def ask(client, budget, R, ev, text, today):
     if day:
         status = "closed" if day < today else ("open" if status in ("closed", "none") else status)
     return {"status": status, "deadline": day and day.isoformat(), "line": line}
+
+
+OPENS_PROMPT = """You read a medical event's web pages and report when its MAIN abstract submission opens (or opened).
+Event: {name}
+Event dates: {start} to {end}. Today: {today}.
+
+Rules:
+- Only this event and this edition. Pages may list other events or other years: ignore those.
+- The main submission is the one for ordinary abstracts / posters / papers. The opening of late-breaking abstracts, awards,
+  session proposals, registration or the congress itself is NOT it.
+- Copy `line` exactly from the text: the line that carries the date (or, with no date, the line that says it will open).
+- If the text does not say, answer "none". Never guess.
+
+Answer: "date" (the text gives the day it opens or opened), "later" (it is not open yet and the text gives no exact day), "none".
+Answer with JSON only: {{"answer": "...", "opens": "YYYY-MM-DD" or null, "line": "..."}}
+
+TEXT:
+{text}"""
+
+
+def ask_opens(client, budget, R, ev, text, today):
+    """{"answer": "date" | "later" | "none" | "error" | "not_asked", "opens": ISO day or None}"""
+    if not budget.ok():
+        return {"answer": "not_asked", "opens": None}
+    r = client.messages.create(model=MODEL, max_tokens=4000, output_config={"effort": "low"}, messages=[{"role": "user", "content": OPENS_PROMPT.format(
+        name=ev["conference_name"], start=ev["start_date"], end=ev.get("end_date"), today=today, text=text)}])
+    budget.add(r.usage)
+    raw = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
+    try:
+        a = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
+    except ValueError:
+        return {"answer": "none", "opens": None}
+    day = R._ev._as_date(a.get("opens"))
+    if a.get("answer") not in ("date", "later") or _norm(a.get("line")) not in _norm(text) or not a.get("line"):
+        return {"answer": "none", "opens": None}
+    return {"answer": "date" if day else "later", "opens": day and day.isoformat()}

@@ -306,3 +306,38 @@ def test_a_reader_may_name_the_menu_word_its_dates_are_kept_under():
     fetch = lambda u: (u, page) if u.endswith("/new-page-3") else None
     res, _ = S.find_and_read(ev, home, "https://www.sbc2027.eu/", fetch, TODAY, mapped=re.compile("Registration"))
     assert str(res.deadline) == "2027-02-01"
+
+
+def test_opening_words_are_the_organisers_own_and_expire():
+    w = lambda line, start=date(2027, 9, 14), today=TODAY: R.opens_words(line, start, today)
+    assert w("Abstract submissions will open in the New Year.") == "in the New Year"
+    assert w("Abstract submissions will open in early 2027.") == "in early 2027"
+    assert w("Call for oral abstract submissions will open in June 2027.") == "in June 2027"
+    assert w("the calls for abstract submissions will open towards the end of the year") == "towards the end of the year"
+    assert w("The ESMO Congress 2027 abstract submission will open soon.") == "soon" == w("Abstract submissions will open in due course.")
+    assert w("Abstract submissions will open once the programme is final.") == "later"
+    assert w("Abstract submissions will open in January.", today=date(2027, 3, 2)) == ""
+    assert w("Abstract submissions will open in January 2027.", today=date(2027, 1, 20)) == "in January 2027"
+
+
+def test_opening_day_is_kept_beside_the_deadline_also_once_it_has_passed():
+    r = _listed("Abstract Submission Opens", "13 October 2026", "Abstract Submission Deadline", "19 January 2027")
+    assert (r.opens, r.deadline) == (date(2026, 10, 13), date(2027, 1, 19))
+    assert S.decide_opens({}, r, True, TODAY) == ("added", {"abstract_opens": "2026-10-13", "abstract_opens_text": None})
+
+
+def test_opening_of_another_edition_or_of_late_breaking_is_not_ours():
+    r = _listed("Abstract submissions for UEG Week 2027 will open on February 22, 10:00 CET", name="UEG Week 2028", start="2028-10-07", url="https://ueg.eu/week")
+    assert r.opens is None
+    assert _listed("Late breaking abstracts will open on 6 January 2027.").opens is None
+    r = _listed("Have your abstract open on your own computer to enable you to cut and paste it.")
+    assert (r.status, r.opens_text) == ("none", "")
+
+
+def test_stored_opening_changes_only_on_news():
+    day = {"abstract_opens": "2027-03-01", "abstract_opens_text": None}
+    none, soon = R.AbstractRead(), R.AbstractRead(status="not_open_yet", opens_text="soon")
+    assert S.decide_opens(day, none, True, TODAY) == ("same", day) == S.decide_opens(day, soon, True, TODAY)
+    words = {"abstract_opens": None, "abstract_opens_text": "soon"}
+    assert S.decide_opens(words, none, False, TODAY)[0] == "same" and S.decide_opens(words, none, True, TODAY)[0] == "cleared"
+    assert S.decide_opens(words, R.AbstractRead(opens=date(2027, 3, 1)), True, TODAY) == ("changed", day)
