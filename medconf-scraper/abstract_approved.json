@@ -1,24 +1,5 @@
 [
  {
-  "id": 2769,
-  "society": "ESICM",
-  "conference_name": "40th Annual Congress – Copenhagen",
-  "stored": {
-   "abstract_open": false,
-   "abstract_deadline": null,
-   "abstract_deadline_note": null,
-   "abstract_opens": null,
-   "abstract_opens_text": null
-  },
-  "new": {
-   "abstract_opens": "2027-01-12"
-  },
-  "line": "",
-  "url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/",
-  "opens_line": "Abstracts opening 12 January 2027 / 16 March 2027",
-  "opens_url": "https://www.esicm.org/events/40th-annual-congress-copenhagen/"
- },
- {
   "id": 6204,
   "society": "EFIC",
   "conference_name": "EFIC Congress 2027 - Pain in Europe XV",
