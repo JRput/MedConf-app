@@ -171,10 +171,11 @@ def _papworth(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
     if f"{start:%d. %B} @ " not in " ".join(lines) + " " or f"{start.year}" not in " ".join(lines) or "Tickets" not in lines:
         return None
     out = []
-    for name, fee in zip(lines[lines.index("Tickets") + 1:], lines[lines.index("Tickets") + 2:]):
+    rest = lines[lines.index("Tickets") + 1:]
+    for name, sign, fee in zip(rest, rest[1:], rest[2:]):
         if name == "Event Cost":
             break
-        amount = _price(fee, "GBP") if re.fullmatch(r"\u00a3 ?[\d,.]+", fee) else None
+        amount = _price("\u00a3" + fee, "GBP") if sign == "\u00a3" else None
         if amount:
             kind, _, who = name.partition(" \u2013 ")
             out.append(tier([who or kind, kind.capitalize() if who else ""], amount, "GBP"))

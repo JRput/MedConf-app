@@ -1378,3 +1378,30 @@ def test_a_study_day_is_found_in_its_organisers_list_by_day_and_name():
     assert ask() == (None, "")                                     # "\u00a30.00" is a price not set yet, not a free day
     pages["https://www.royalmarsden.nhs.uk/palliative"] = "<p>Start: 09:00, 11 November 2027</p><p>Price: \u00a3150.00</p>"
     assert ask()[0].tiers[0]["price_gbp"] == 150.0
+
+
+def test_the_abstract_step_is_led_to_the_page_that_gives_the_date():
+    from datetime import date
+    from extractors import abstract_step
+    from extractors.europe_congresses import ECCNExtractor
+    from extractors.main_list_4 import BAPSExtractor
+    from extractors.world_societies_2 import ASSHExtractor
+
+    def read(reader, event, pages):
+        event = {"source_url": next(iter(pages)), "end_date": event["start_date"], **event}
+        fetch = lambda u: (u, reader.abstract_page(event, u, pages[u])) if u in pages else None
+        own = event["source_url"]
+        got, _ = abstract_step.find_and_read(event, reader.abstract_page(event, own, pages[own]), own, fetch, today=date(2026, 12, 30))
+        return got.deadline and got.deadline.isoformat()
+    # the congress page has no date; the home page gives it without its year
+    home = '<p>Glasgow, 7th July 2027 - 9th July 2027</p><h2>73rd BAPS Congress, Glasgow</h2><p>7th-9th July 2027</p><p>Abstract submission is OPEN and closes at 9am {}, 8th February.</p>'
+    congress = {"conference_name": "BAPS 73rd Congress 2027", "start_date": "2027-07-07"}
+    own = {"https://www.baps.org.uk/events/73rd-congress-glasgow/": '<a href="https://www.baps.org.uk/"><img></a><p>7th July 2027</p>'}
+    assert read(BAPSExtractor, congress, {**own, "https://www.baps.org.uk/": home.format("Monday")}) == "2027-02-08"
+    assert read(BAPSExtractor, congress, {**own, "https://www.baps.org.uk/": home.format("Friday")}) is None        # the weekday fits neither year
+    # the day stands above its meaning
+    dates = "<p>1 Oct 2026</p><p>Congress Registration OPEN</p><p>1 Feb 2027</p><p>Abstract - Call for Abstracts - OPEN</p><p>1 Apr 2027</p><p>Abstract - Call for Abstracts - CLOSE</p><p>19 July 2027</p><p>Early Bird Registration DEADLINE</p>"
+    assert read(ECCNExtractor, {"conference_name": "European Congress of Clinical Neurophysiology (ECCN) 2027", "start_date": "2027-10-19"}, {"https://eccn.ifcn.info/": dates}) == "2027-04-01"
+    # a table of closing days by kind of proposal
+    table = "<h1>82nd ASSH Annual Meeting 2027</h1><p>Information on Video Theater Session Proposals</p><p>Tuesday, January 19th, 2027</p><p>Information on Scientific Paper and Scientific ePoster Abstracts</p><p>Tuesday, January 26th, 2027</p>"
+    assert "deadline: Tuesday, January 26th, 2027" in ASSHExtractor.abstract_page({"conference_name": "82nd Annual Meeting of the ASSH", "start_date": "2027-10-07"}, "https://www.assh.org/x", table)

@@ -211,6 +211,7 @@ T to CC and are left out of the remediator. Rules and lessons from the pilot:
   has such a link nobody opened; when the link was looked at and shows none, name it in the class's `NO_PRICES_AT` with the reason.
 - **A calendar that only announces others' courses** (BAOMS, BAHNO, British Pain Society): the price is on the organiser's page. Each such
   site has one small reader in `sellers.py`, used by every society that links to it. It must find the event's own day on that page first.
+- **An abstract date is proven missing only on the page that gives it.** `abstract_step` follows links that speak of abstracts from the event's page. Eleven of the new events (30 Dec 2026) kept their date on a home page, a site behind a picture, a table by kind of proposal, or a list with the day above its meaning. Say where it is in the reader's `abstract_page` (`see_also`, `day_first` in `society_reader.py`) and name that page in the map.
   Eventbrite stays linked, not read: it shows the lowest and highest price only, dinners included.
 - `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
 - A site that answers with a human check is left out (WFH, EUGA, AMSSM), also when only the browser gets the check and a plain request
