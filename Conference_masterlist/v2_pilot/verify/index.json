@@ -8410,7 +8410,7 @@ false
 "status": 200
 },
 "https://ti.to/the-royal-marsden/headneckthyroid2027": {
-"at": "2026-12-30T18:44:50Z",
+"at": "2026-12-30T18:50:11Z",
 "file": "c92b85b5e141",
 "final": "https://ti.to/the-royal-marsden/headneckthyroid2027",
 "plain": [
@@ -8884,6 +8884,17 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-anzsped2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-anzsped2027.ev"
+},
+"https://willorganise.eventsair.com/2027-general-paediatrician-update-meeting/registration": {
+"at": "2026-12-30T18:50:17Z",
+"file": "ab5ae76ed470",
+"final": "https://willorganise.eventsair.com/2027-general-paediatrician-update-meeting/registration/Site/Register",
+"plain": [
+200,
+239216,
+false
+],
+"status": 200
 },
 "https://www-britspine-com.filesusr.com/html/dd7c8a_472d2240d7bb6eea85623021a950e6a0.html": {
 "at": "2026-12-29T21:52:04Z",
@@ -17577,6 +17588,17 @@ false
 ],
 "status": 403
 },
+"https://www.royalmarsden.nhs.uk/palliative-haematology": {
+"at": "2026-12-30T18:50:10Z",
+"file": "45199778b896",
+"final": "https://www.royalmarsden.nhs.uk/palliative-haematology",
+"plain": [
+200,
+57666,
+false
+],
+"status": 403
+},
 "https://www.royalmarsden.nhs.uk/robots.txt": {
 "at": "2026-12-30T00:11:30Z",
 "file": "74a1e1167ff2",
@@ -18377,6 +18399,17 @@ false
 "plain": [
 200,
 1503853,
+false
+],
+"status": 200
+},
+"https://www.ukpgs.org.uk/register": {
+"at": "2026-12-30T18:50:11Z",
+"file": "051b7f7ed86a",
+"final": "https://www.ukpgs.org.uk/register",
+"plain": [
+200,
+976979,
 false
 ],
 "status": 200
