@@ -742,7 +742,7 @@ class ACTACCExtractor(SocietyReader):
             return ""
         i = after(lines, "Submission Deadline")
         year = str(event.get("start_date"))[:4]
-        said = f"<p>Call for Abstracts: submission deadline {escape(lines[i])}</p>" if i and year in lines[i] else ""
+        said = f"<title>{escape(str(event.get('conference_name')))}</title><p>Call for Abstracts: submission deadline {escape(lines[i])}</p>" if i and year in lines[i] else ""
         return "".join(f'<a href="{escape(u)}">{escape(t)}</a>' for t, u in links(html, url) if t == "Abstracts" and "/asm/abstracts" in u) + said
 
 
