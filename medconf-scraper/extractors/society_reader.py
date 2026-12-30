@@ -43,6 +43,11 @@ def points(lines: List[str]) -> Optional[Tuple[int, str]]:
     return next(iter(found.items())) if len(found) == 1 else None
 
 
+def in_reach(start: str, today: date) -> bool:
+    """The save step takes no date more than four years away (data_contract.WINDOW_YEARS_AHEAD): a later meeting waits."""
+    return start <= f"{today.year + 4}{today.isoformat()[4:]}"
+
+
 def fully_booked(lines: List[str]) -> str:
     """The line that says the whole event is full, else ""."""
     return next((ln for ln in lines if _FULL_RE.search(ln) and not _MAYBE_RE.search(ln)), "")
@@ -123,7 +128,7 @@ class SocietyReader(BaseExtractor):
         home = "/".join(self.LISTING_URL.split("/")[:3]) + "/"
         pages = [(self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))]
         read = [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u]
-        out: List[str] = []
+        out = self_check.more_pages({self.LISTING_URL: html, **getattr(self, "_opened", {})})
         try:
             more = self_check.calendar_pages(pages[1][1] + html, home, [self.LISTING_URL, home, *read])
             pages += [(u, self.get(u)) for u in more]

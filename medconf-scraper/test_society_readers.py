@@ -1093,6 +1093,40 @@ def test_aepc_list_months_and_other_bodies(site):
     assert r.left_out == [("2027-03-04", "2027-03-05")]
 
 
+def test_aepc_later_annual_meetings_with_days_only(site):
+    r = es.AEPCExtractor({"id": 250})
+    r.left_out, r.unread = [], []
+    name = "AEPC {} - {} Annual Meeting of the Association for European Paediatric and Congenital Cardiology"
+    site[r.ANNUAL] = "".join(f"<p>{ln}</p>" for ln in (name.format(2027, "60th"), "19-22 May 2027", "Prague, Czech Republic", name.format(2028, "61st"), "17-20 May 2028", "Malaga, Spain", name.format(2029, "62nd"), "May 2029", "Antwerp, Belgium"))
+    got = r.later_meetings(date(2026, 12, 30), {"2027-05-19"})
+    assert [(e["title"], e["start_date"], e["end_date"], e["city"], e["source_url"]) for e in got] == [
+        ("61st Annual Meeting of the Association for European Paediatric and Congenital Cardiology - AEPC 2028", "2028-05-17", "2028-05-20", "Malaga", r.ANNUAL + "#2028")]
+    assert r.abstract_page({"booking_url": r.ANNUAL + "#2028"}, r.ANNUAL, "<p>The Call for Bids for the 63rd Annual Meeting of the AEPC - AEPC 2030 is now open.</p>") == ""
+
+
+def test_calendar_with_a_second_page(site):
+    r = m3.BAOMSExtractor({"id": 228})
+    r.left_out, r.unread = [], []
+    row = '<div class="date_row"><div class="col-sm-4">{}</div><div class="col-sm-4"><a href="/e/{}">{}</a></div><div class="col-sm-4">{}</div></div>'
+    year = r.ROOT + r.CALENDAR.format(2027)
+    site[year] = "<h1>Events in 2027</h1>" + row.format("17 Jun 2027", 1, "NOE Fractures Webinar", "Online") + '<a href="/education/events_and_courses/date/2027/?page=2">2</a>'
+    site[year + "?page=2"] = "<h1>Events in 2027</h1>" + row.format("23 - 25 Jun 2027", 2, "BAOMS Annual Scientific Meeting 2027", "EICC, Edinburgh EH3 8EE") + '<a href="/education/events_and_courses/date/2027/?page=1">1</a>'
+    assert [e["title"] for e in r.list_events("", date(2027, 1, 5))] == ["NOE Fractures Webinar (2027)", "BAOMS Annual Scientific Meeting 2027"]
+
+
+def test_self_check_names_a_list_page_that_was_not_opened():
+    url = "https://x.org/events/date/2027/"
+    first = '<a href="/events/date/2027/?page=1">1</a><a href="/events/date/2027/?page=2">2</a><a href="/news?page=2">2</a>'
+    assert self_check.more_pages({url: first}) == ["a further page of the list was not opened: https://x.org/events/date/2027/?page=2"]
+    assert self_check.more_pages({url: first, url + "?page=2": first}) == []
+
+
+def test_rcpi_frame_without_cards_is_not_an_empty_calendar():
+    r = aps.RCPIExtractor({"id": 295})
+    r.left_out, r.unread = [], []
+    assert r.list_events("<h1>CPD Events Calendar</h1><p>Filter calendar</p>", date(2026, 12, 30)) is None
+
+
 def test_ehs_study_days_single_price_and_code_required():
     lines = ["Registration fees", "Category", "Early bird", "(Until 1 December 2026 23:59 CEST)", "Regular fee", "(From 2 December 2026)", "Conference, 2 March 2027", "EHS member", "\u20ac 200", "\u20ac 250",
              "Speaker", "\u20ac 0 (Code required)", "Definition of category"]

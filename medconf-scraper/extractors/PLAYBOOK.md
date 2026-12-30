@@ -164,12 +164,12 @@ Registration touches four places. Step 4 was missed on waves 2a–2d, so the new
 ## Masterlist v2 readers (2026-12-29)
 
 Sources 173 onwards are small subclasses of `society_reader.SocietyReader`: every field comes from a fixed place on the society's own
-pages, nothing searches other pages, a listing that no longer looks as expected fails instead of reading as empty. They are CI group T
-and are left out of the remediator. Rules and lessons from the pilot:
+pages, nothing searches other pages, a listing that no longer looks as expected fails instead of reading as empty. They are CI groups
+T to CC and are left out of the remediator. Rules and lessons from the pilot:
 
 - **Which events:** the society's own, plus UK and Irish events on its calendar. Not: overseas events of other bodies, exams, add-on
-  sessions, events of a society that has its own source. 173 BGS and 174 RA-UK have readers but are NOT registered: their site rules
-  (links only to the home page; no database built from the site) need the owner's decision.
+  sessions, events of a society that has its own source. 173 BGS and 260 PReS have readers but are NOT registered: their sites ask
+  for a human check (`HUMAN_CHECK_HOSTS`).
 - **Check before go-live, without the readers:** open every event, fee, abstract and booking page in a browser and compare each stored
   value with the page. The pilot's prices, dates and venues were all right; what was missing sat OUTSIDE the event page: a conference
   only in the site's menu (CAI), a course full on its booking page (UKKA), a town on another page (EPNS), UK events on a calendar
@@ -198,6 +198,13 @@ and are left out of the remediator. Rules and lessons from the pilot:
   nightly abstract reader then send Playwright's own user agent. Never a borrowed bot name, never a way around a human check.
 - **Events on the list whose pages do not open** go into `self.unread`; with nothing read at all the run is a failure, never "verified empty".
 - An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
+- **What the first live read of 110 sources missed (30 Dec: 13 events of 490, no wrong value).** Check these before a source goes live:
+  - *The wait selector must match event cards only.* RCPI's matched words in the menu, the page was read before the calendar filled, and
+    six events became "verified empty". A frame without cards is a FAILED read (`None`), never "no events".
+  - *Is there a second page?* BAOMS grew past 25 rows overnight. Follow `?page=2` and onwards even when today's list fits on one page;
+    `self_check.more_pages()` flags every linked list page that was not opened.
+  - *Is there a separate "future meetings" page?* AEPC's 2028 meeting stood only there.
+  - *Reach:* take meetings up to four years ahead with `society_reader.in_reach()`, never a limit of your own (three meetings in 2030 were cut).
 - `ABSTRACT_LINKS` names the menu word under which a site keeps its abstract dates when the link itself does not say so (ESBS: "Registration").
 - A site that answers with a human check is left out (WFH, EUGA, AMSSM), also when only the browser gets the check and a plain request
   does not: switching route to avoid it is a way around it. A ticket shop that does so (Ticket Tailor) is linked, not read.

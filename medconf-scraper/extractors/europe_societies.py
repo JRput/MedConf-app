@@ -9,7 +9,7 @@ from .europe_congresses import CongressReader, amount, line_table, one_year, rat
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, tables, whole
+from .society_reader import SocietyReader, day_in, in_reach, tables, whole
 from .world_societies import mark, place
 from .world_societies_2 import after
 
@@ -209,6 +209,7 @@ class AEPCExtractor(SocietyReader):
     """A calendar with its own meetings and other bodies'. Its courses are booked with the hospital that holds them."""
     SOCIETY, SPECIALTY, ORGANISER = "AEPC", "Cardiology", "Association for European Paediatric and Congenital Cardiology"
     LISTING_URL = "https://www.aepc.org/events"
+    ANNUAL = "https://www.aepc.org/aepc-annual-meeting"
     CURRENCY = "EUR"
     KNOWN = re.compile(r"(?i)dinner|cancel|refund")
     KNOWN_EVENTS = re.compile(r"(?i)utrecht|vienna|japanese|UFCE|webinar")
@@ -216,6 +217,8 @@ class AEPCExtractor(SocietyReader):
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        if "/aepc-annual-meeting" in url:                          # its "Call for Bids ... is now open" is for towns, not for abstracts
+            return ""
         return html if url.split("#")[0].rstrip("/") == str(event.get("booking_url")).split("#")[0].rstrip("/") else ""
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -241,10 +244,29 @@ class AEPCExtractor(SocietyReader):
         for s in out:
             if s["start_date"][:4] not in s["title"]:
                 s["title"] += f" ({s['start_date'][:4]})"
-        return out if rows else None
+        return out + self.later_meetings(today, {s["start_date"] for s in out}) if rows else None
+
+    def later_meetings(self, today: date, have: set) -> List[Dict[str, Any]]:
+        """The annual meetings the calendar does not list yet: name, days and place stand under each other on a page of their
+        own. One with a month only ("May 2029") waits for its days."""
+        lines, out = page_lines(self.get(self.ANNUAL)), []
+        if not any(ln.startswith("AEPC 20") for ln in lines):
+            self.unread.append(f"annual meetings not read ({self.ANNUAL})")
+        for name, when, where in zip(lines, lines[1:], lines[2:]):
+            m = re.match(r"AEPC (20\d\d) - (\d+\w\w Annual Meeting of the Association for European Paediatric and Congenital Cardiology)$", name)
+            start, end = days(when) if m else (None, None)
+            if start and start[:4] == m[1] and start not in have and end >= today.isoformat() and in_reach(start, today):
+                city, country = _town(where)
+                out.append({"title": f"{m[2]} - AEPC {m[1]}", "booking_url": self.ANNUAL, "source_url": f"{self.ANNUAL}#{m[1]}", "start_date": start, "end_date": end,
+                            "city": city, "country": country, "later": True})
+        return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["organiser_name"], out["organiser_url"], out["_location_authoritative"] = self.ORGANISER, url, True
+        if shell.get("later"):
+            place(out, "", shell["city"], shell["country"])
+            out["description"] = f"The {shell['start_date'][:4]} annual meeting of the {self.ORGANISER}, in {shell['city']}."
+            return None
         name, _, rest = shell["venue"].partition(", ")
         place(out, name if name != shell["city"] else "", shell["city"], shell["country"])
         if rest:
@@ -514,7 +536,7 @@ class ESHExtractor(CongressReader):
             if not m:
                 continue
             start, end = days(f"{m[4]}-{m[5]} {m[3]} {m[6]}")
-            if not start or end < today.isoformat() or int(m[6]) > today.year + 3:
+            if not start or end < today.isoformat() or not in_reach(start, today):
                 continue
             now = f"{m[3]} {m[4]} \u2013 {m[5]}, {m[6]} \u2013 {m[7]}" in " ".join(lines)
             out.append({"title": f"Joint ISH-ESH Meeting {m[6]}" if m[2] else f"ESH Annual Meeting {m[6]}", "booking_url": self.CONGRESS if now else self.LISTING_URL,
