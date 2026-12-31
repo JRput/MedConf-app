@@ -1,0 +1,360 @@
+{
+ "333": {
+  "society": "BES",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 32.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "FREE Webinar: Managing the Irreversible Pulpitis with a Pulpotomy! (2027)",
+    "start_date": "2027-01-26",
+    "end_date": "2027-01-26",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Dentistry",
+    "organiser_name": "British Endodontic Society",
+    "source_url": "https://britishendodonticsociety.org.uk/events/65/free_webinar_managing_the_irreversible_pulpitis_with_a_pulpotomy",
+    "booking_url": "https://britishendodonticsociety.org.uk/events/65/free_webinar_managing_the_irreversible_pulpitis_with_a_pulpotomy",
+    "organiser_url": "https://britishendodonticsociety.org.uk/events/65/free_webinar_managing_the_irreversible_pulpitis_with_a_pulpotomy",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "334": {
+  "society": "BSGM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 5,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 45.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Precision Medicine and Personalised Healthcare Workshop, Hosted by MDPI (2027)",
+    "start_date": "2027-01-08",
+    "end_date": "2027-01-08",
+    "venue_name": "The Great Hall, King's College London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "MDPI",
+    "source_url": "https://bsgm.org.uk/events/precision-medicine-and-personalised-healthcare-workshop-hosted-by-mdpi/",
+    "booking_url": "https://bsgm.org.uk/events/precision-medicine-and-personalised-healthcare-workshop-hosted-by-mdpi/",
+    "organiser_url": "https://www.eventbrite.co.uk/e/mdpi-subject-workshop-precision-medicine-and-personalised-healthcare-tickets-2003817076818",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      5.0,
+      "Registration fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "The Pan-London Inherited Cardiac Conditions Education Event: ‘ICC Genomics and Novel Therapies’ (2027)",
+    "start_date": "2027-01-25",
+    "end_date": "2027-01-25",
+    "venue_name": "Royal College of Physicians London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "Guy's and St Thomas' NHS Foundation Trust",
+    "source_url": "https://www.agnc.org.uk/events/the-pan-london-inherited-cardiac-conditions-education-event-icc-genomics-and-novel-therapies/",
+    "booking_url": "https://www.agnc.org.uk/events/the-pan-london-inherited-cardiac-conditions-education-event-icc-genomics-and-novel-therapies/",
+    "organiser_url": "https://www.guysandstthomasevents.co.uk/courses/the-pan-london-inherited-cardiac-conditions-education-event-icc-genomics-and-novel-therapies-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Prenatal Genomics in Practice – Challenges and Opportunities (2027)",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-25",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "Prenatal Genomics Group",
+    "source_url": "https://bsgm.org.uk/events/prenatal-genomics-in-practice-challenges-and-opportunities/",
+    "booking_url": "https://bsgm.org.uk/events/prenatal-genomics-in-practice-challenges-and-opportunities/",
+    "organiser_url": "https://my.bsgm.org.uk/item.php?eventid=1134",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      15.0,
+      "PGG members",
+      null
+     ],
+     [
+      "GBP",
+      35.0,
+      "Non-members",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Organoids and Beyond: From Development to Disease (2027)",
+    "start_date": "2027-03-01",
+    "end_date": "2027-03-03",
+    "venue_name": "Hinxton Hall Conference Centre",
+    "city": "Hinxton",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "Wellcome Sanger Institute",
+    "source_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
+    "booking_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
+    "organiser_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "UK Clinical Genetics Society Meeting & Dysmorphology (2027)",
+    "start_date": "2027-03-02",
+    "end_date": "2027-03-03",
+    "venue_name": "voco Hotel",
+    "city": "Sheffield",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "Clinical Genetics Society",
+    "source_url": "https://www.clingensoc.org/events/uk-clinical-genetics-society-meeting-dysmorphology/",
+    "booking_url": "https://www.clingensoc.org/events/uk-clinical-genetics-society-meeting-dysmorphology/",
+    "organiser_url": "https://www.clingensoc.org/events/uk-clinical-genetics-society-meeting-dysmorphology/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "CGS Main Meeting · Member · Early Bird",
+      "2027-01-10"
+     ],
+     [
+      "GBP",
+      175.0,
+      "CGS Main Meeting · Non-member · Early Bird",
+      "2027-01-10"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Both days · Member · Early Bird",
+      "2027-01-10"
+     ],
+     [
+      "GBP",
+      225.0,
+      "Both days · Non-member · Early Bird",
+      "2027-01-10"
+     ],
+     [
+      "GBP",
+      175.0,
+      "CGS Main Meeting · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      200.0,
+      "CGS Main Meeting · Non-member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Dysmorphology Meeting · All delegates",
+      null
+     ],
+     [
+      "GBP",
+      225.0,
+      "Both days · Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Both days · Non-member · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "335": {
+  "society": "BSACP",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 1.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "336": {
+  "society": "BACPR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BACPR Seminar: Exercise Guidance in Cardiomyopathy (2027)",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/low-volume-hiit-evidence-theory-and-key-concepts-for-practice-24w79-4d8t8",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/low-volume-hiit-evidence-theory-and-key-concepts-for-practice-24w79-4d8t8",
+    "organiser_url": "https://members.bacpr.org/events/6a6b6a99ad39370008b22631/description?ticket=6a6b6a99ad39370008b2262f",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      60.0,
+      "Non-Member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BACPR EPG Study Day 2027",
+    "start_date": "2027-04-23",
+    "end_date": "2027-04-23",
+    "venue_name": "Eastside Rooms",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "organiser_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BACPR 2027 Annual Conference",
+    "start_date": "2027-10-14",
+    "end_date": "2027-10-15",
+    "venue_name": "Hilton Hotel, Lanyon Place",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "organiser_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "337": {
+  "society": "SSM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "UK & Ireland Public Health Science Conference 2027",
+    "start_date": "2027-04-19",
+    "end_date": "2027-04-20",
+    "venue_name": "Radisson Blu Hotel",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "UK & Ireland Public Health Science Conference",
+    "source_url": "https://www.socsocmed.org.uk/DB/futureevents/uk-and-ireland-public-health-science-conference-2027",
+    "booking_url": "https://www.socsocmed.org.uk/DB/futureevents/uk-and-ireland-public-health-science-conference-2027",
+    "organiser_url": "https://ukiphs.org/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "The Society for Social Medicine & Population Health Annual Conference 2027",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-17",
+    "city": "Aberdeen",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "Society for Social Medicine and Population Health",
+    "source_url": "https://www.socsocmed.org.uk/DB/futureevents/the-society-for-social-medicine-and-population-h-3",
+    "booking_url": "https://www.socsocmed.org.uk/DB/futureevents/the-society-for-social-medicine-and-population-h-3",
+    "organiser_url": "https://www.socsocmed.org.uk/DB/futureevents/the-society-for-social-medicine-and-population-h-3",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
