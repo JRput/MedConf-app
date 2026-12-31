@@ -1327,6 +1327,27 @@ def test_a_registration_link_nobody_opened_is_named():
     assert not self_check.unopened_fees(own, "https://a.org/asm-2027/", [], __import__("re").compile("eventsair"))
 
 
+def test_an_unread_link_is_flagged_only_when_it_shows_prices_for_this_event(monkeypatch):
+    from extractors import event_site
+    r = SocietyReader.__new__(SocietyReader)
+    r.page = r.browser = None
+    said = ["no price saved, and a registration link was not opened: REGISTER (https://a.org/fees)"]
+    seen = []
+
+    def page(text):
+        monkeypatch.setattr(event_site, "get", lambda u, b=None: seen.append(u) or f"<main>{text}</main>")
+    page("<h1>ASM 2027</h1><p>Consultant £310.00</p><p>Gala dinner £65</p>")
+    assert r.behind(said, "2027-06-28") == [("check:prices", "no price saved, and 1 amount(s) stand on a page that was not read (310): https://a.org/fees")]
+    assert r.behind(said, "2028-06-28") == []                                       # the fees of another year
+    r.sibling_prices = [310.0]
+    assert r.behind(said, "2027-06-28") == []                                       # another event's price
+    r.sibling_prices = []
+    page("<h1>ASM 2027</h1><p>Registration opens soon</p>")
+    assert r.behind(said, "2027-06-28") == []
+    seen.clear()
+    assert r.behind(["no price saved: Book Online (https://app.glueup.com/event/x)"], "2027-06-28") == [] and not seen      # never opened
+
+
 # ---- tickets sold on another organiser's page --------------------------------------------------------------------------
 
 def test_a_price_table_under_its_group_name_and_a_list_of_two_columns():

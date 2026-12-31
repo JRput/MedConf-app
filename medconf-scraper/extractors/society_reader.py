@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from logger import logger
 
 from . import event_site, self_check
-from .base import BaseExtractor
+from .base import HUMAN_CHECK_HOSTS, BaseExtractor
 from .event_site import FeeRead, page_lines, plain, tier
 from .tribe_events import pick_description
 from .wordpress_generic import find_dates
@@ -251,11 +251,34 @@ class SocietyReader(BaseExtractor):
                 url = self._own_url
                 if self.seller_silent:
                     found.append(("check:prices", f"the page that sells the tickets gave no price: {self.seller_silent}"[:240]))
-                found += [("check:prices", t[:240]) for t in self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:1]]
+                found += self.behind(self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:2],
+                                     out.get("start_date") or "")
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
             logger.warning(f"{self.SOCIETY}: self-check skipped ({type(e).__name__}: {e})")
             return None
+
+    def behind(self, unopened: List[str], start: str) -> List[Tuple[str, str]]:
+        """Opens the registration links the reader did not follow and flags the first that shows ticket prices. Many show none (a
+        form, a sign-in, a page still to be filled): those are only logged, and looked at again on the next read, so
+        that prices published later are noticed."""
+        tab = self.page or getattr(getattr(self, "browser", None), "page", None)
+        for said in unopened:
+            at = said[said.rfind("(") + 1:-1]
+            if any(h in at for h in HUMAN_CHECK_HOSTS):
+                continue
+            try:
+                page = event_site.get(at, getattr(self, "browser", None)) or ""
+                got = self_check.prices_behind(page, start, self.sibling_prices)
+                if not got and tab is not None and re.search(r"eventsair|cvent|eventscloud|/register", at, re.I):
+                    got = self_check.prices_behind(event_site.shown(at, tab, "table, form"), start, self.sibling_prices)
+            except Exception as e:  # noqa: BLE001 - a check never costs the scrape
+                logger.info(f"{self.SOCIETY}: self-check link not opened ({type(e).__name__}): {at}")
+                continue
+            if got:
+                return [("check:prices", f"no price saved, and {len(got)} amount(s) stand on a page that was not read ({', '.join(f'{a:g}' for a in got[:5])}): {at}"[:240])]
+            logger.info(f"{self.SOCIETY}: self-check, no price on the unread link {at}")
+        return []
 
     @staticmethod
     def event_type(title: str) -> str:

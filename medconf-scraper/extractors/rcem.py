@@ -1085,6 +1085,8 @@ Respond with valid JSON only, no markdown, no extra text:
 
         # Heuristic specialty fallback — RCEM is an emergency-medicine college,
         # so when nothing else matches we default to Emergency Medicine.
+        if re.search(r"\bACP\b", title or ""):                     # Advanced Clinical Practitioners, not the American College of Physicians
+            result["specialty"] = "Emergency Medicine"
         if not result.get("specialty"):
             heuristic = classify_specialty(title, text)
             result["specialty"] = heuristic or "Emergency Medicine"

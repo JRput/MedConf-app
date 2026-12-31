@@ -876,7 +876,8 @@ class BSSHExtractor(BaseExtractor):
         result["event_type"] = refine_event_type(title, desc_src, shell.get("event_type") or "conference")
         soft = llm_soft_fields(llm_call, title, desc_src, "Hand Surgery, Orthopaedics, Plastic Surgery")
         result["description"] = soft.get("description") or first_paragraph(desc_src)
-        result["specialty"] = soft.get("specialty") or DEFAULT_SPECIALTY
+        own = re.search(r"(?i)\bBSSH\b.*\bmeeting\b", title or "")           # its own meetings: the whole society's field
+        result["specialty"] = DEFAULT_SPECIALTY if own else soft.get("specialty") or DEFAULT_SPECIALTY
         return result
 
     # ------------------------------------------------------------------ #

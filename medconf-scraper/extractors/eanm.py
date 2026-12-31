@@ -938,6 +938,8 @@ Respond with valid JSON only, no markdown, no extra text:
 
         if own:
             specialty = "Nuclear Medicine"      # EANM's own events: the whole society's field
+        elif re.search(r"(?i)\bradiological society\b|\bRSNA\b", title):
+            specialty = "Radiology"             # RSNA 2027 to 2030 were filed under Cardiology, the first example in the AI's question
         # Backstops are TITLE-only: these bodies are promotional boilerplate
         # (accreditation blurbs, topic lists) that mis-tag when classified.
         if not specialty and re.search(r"(?i)nuclear medicine|theranost|\bPET\b|radioligand|radiopharm|isotope", title):

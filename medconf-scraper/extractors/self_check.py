@@ -135,6 +135,16 @@ def unopened_fees(own: str, base: str, opened: Iterable[str], known: Optional[re
     return list(out.values())
 
 
+def prices_behind(page: str, start: str, saved: Iterable[float] = ()) -> List[float]:
+    """The ticket amounts of a page nobody read, if it is about this event: it names the event's year, and no amount is one that
+    another event of the society was given."""
+    lines = body(page)
+    if not start or not any(start[:4] in ln for ln in lines):
+        return []
+    known = {round(float(x), 2) for x in saved}
+    return [a for a in ticket_amounts(lines) if round(a, 2) not in known]
+
+
 def _title_words(text: str) -> set:
     return set(re.findall(r"[a-z]{4,}|20\d\d", text.lower())) - _DAY_WORDS
 
