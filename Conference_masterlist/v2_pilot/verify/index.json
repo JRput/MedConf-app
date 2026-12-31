@@ -90,6 +90,17 @@ false
 ],
 "status": 200
 },
+"http://www.bsur.org.uk/2027-asm-cardiff-uk/": {
+"at": "2026-12-31T14:51:57Z",
+"file": "214936b7bd19",
+"final": "https://www.bsur.org.uk/2027-asm-cardiff-uk/",
+"plain": [
+200,
+12154,
+false
+],
+"status": 200
+},
 "http://www.spine.org/am": {
 "at": "2026-12-30T18:39:25Z",
 "file": "13cc0d8ac2ac",
@@ -1887,6 +1898,17 @@ false
 ],
 "status": 403
 },
+"https://biposa.org/": {
+"at": "2026-12-31T14:51:57Z",
+"file": "10145477fe84",
+"final": "https://biposa.org/",
+"plain": [
+200,
+237808,
+false
+],
+"status": 200
+},
 "https://bit.ly/BSGAR2027_Registration": {
 "at": "2026-12-29T21:45:24Z",
 "file": "8b6cd2293580",
@@ -2591,7 +2613,7 @@ false
 "status": 200
 },
 "https://bsci.org.uk/": {
-"at": "2026-12-29T22:53:02Z",
+"at": "2026-12-31T14:52:01Z",
 "file": "2cf0cedbe430",
 "final": "https://bsci.org.uk/",
 "plain": [
@@ -2624,7 +2646,7 @@ false
 "status": 200
 },
 "https://bsci.org.uk/meetings-and-courses/": {
-"at": "2026-12-29T22:35:27Z",
+"at": "2026-12-31T14:52:28Z",
 "file": "32447ceada29",
 "final": "https://bsci.org.uk/meetings-and-courses/",
 "plain": [
@@ -2652,6 +2674,17 @@ false
 "plain": [
 200,
 131372,
+false
+],
+"status": 200
+},
+"https://bsci.org.uk/meetings-and-courses/meetings": {
+"at": "2026-12-31T14:52:15Z",
+"file": "349cd0301140",
+"final": "https://bsci.org.uk/meetings-and-courses/meetings/",
+"plain": [
+200,
+657584,
 false
 ],
 "status": 200
@@ -4119,6 +4152,17 @@ false
 "file": "e5d1321e68ee",
 "final": "https://courses.fetalmedicine.com/login/login?locale=en",
 "status": 200
+},
+"https://courses.gosh.org/event/Paediatric-Ultrasound-in-Focus": {
+"at": "2026-12-31T14:51:55Z",
+"file": "ea757e59da30",
+"final": "https://courses.gosh.org/event/Paediatric-Ultrasound-in-Focus",
+"plain": [
+403,
+5484,
+true
+],
+"status": 403
 },
 "https://custom-eur.cvent.com/3e4a650d540e495fb06ba8c1259099bc/files/event/705c70ba43484782be5ea6c3fffb3d1a/77efb13f6ef64d10a9062de33cd9578c.pdf": {
 "status": "robots_disallowed"
@@ -7222,6 +7266,17 @@ false
 "plain": [
 200,
 95287,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/product-category/events/page/5/": {
+"at": "2026-12-31T14:51:58Z",
+"file": "b272ca434bd2",
+"final": "https://fflm.ac.uk/product-category/events/page/5/",
+"plain": [
+200,
+94260,
 false
 ],
 "status": 200
@@ -14828,7 +14883,7 @@ false
 "status": 200
 },
 "https://www.bapo.co.uk/upcoming-events/": {
-"at": "2026-12-31T14:23:02Z",
+"at": "2026-12-31T14:51:59Z",
 "file": "f7a0f9711112",
 "final": "https://www.bapo.co.uk/upcoming-events/",
 "plain": [
@@ -15835,6 +15890,17 @@ false
 "plain": [
 200,
 1212390,
+false
+],
+"status": 200
+},
+"https://www.birminghamneuro-ophthalmology.com/": {
+"at": "2026-12-31T14:51:55Z",
+"file": "96291f847cfb",
+"final": "https://www.birminghamneuro-ophthalmology.com/",
+"plain": [
+200,
+98441,
 false
 ],
 "status": 200
@@ -18242,6 +18308,16 @@ false
 ],
 "status": 200
 },
+"https://www.bspr-asm.co.uk": {
+"file": "d9689fddf512",
+"plain": [
+200,
+161798,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.bspr-asm.co.uk/\nCall log:\n  - navigating to \"https://www.bspr-asm.co.uk/\", waiting until \"domcontentload"
+},
 "https://www.bspr.co.uk/": {
 "at": "2026-12-31T14:23:14Z",
 "file": "c0f097e49ca0",
@@ -18578,6 +18654,17 @@ false
 "plain": [
 200,
 15923,
+false
+],
+"status": 200
+},
+"https://www.cambridge-symposium.org.uk/": {
+"at": "2026-12-31T14:51:55Z",
+"file": "3ce2ce3567bc",
+"final": "https://www.cambridge-symposium.org.uk/",
+"plain": [
+200,
+752838,
 false
 ],
 "status": 200
@@ -22045,6 +22132,17 @@ false
 ],
 "status": 200
 },
+"https://www.mosuk.co.uk/meeting/london-2027/": {
+"at": "2026-12-31T14:51:56Z",
+"file": "88b167801552",
+"final": "https://www.mosuk.co.uk/meeting/london-2027/",
+"plain": [
+200,
+108839,
+false
+],
+"status": 200
+},
 "https://www.movementdisorders.org/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "4cabbc4bbace",
@@ -22096,6 +22194,39 @@ false
 "plain": [
 200,
 771,
+false
+],
+"status": 200
+},
+"https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006OOWMcYAP": {
+"at": "2026-12-31T14:51:58Z",
+"file": "a001f8b84cbe",
+"final": "https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006OOWMcYAP",
+"plain": [
+200,
+628681,
+false
+],
+"status": 200
+},
+"https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006SJaOpYAL": {
+"at": "2026-12-31T14:52:07Z",
+"file": "ce2623080c74",
+"final": "https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006SJaOpYAL",
+"plain": [
+200,
+628681,
+false
+],
+"status": 200
+},
+"https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006c8qkWYAQ": {
+"at": "2026-12-31T14:52:15Z",
+"file": "e5370f0c2b51",
+"final": "https://www.mybir.org.uk/l/s/community-event?language=en_GB&id=a17QC00006c8qkWYAQ",
+"plain": [
+200,
+628681,
 false
 ],
 "status": 200
