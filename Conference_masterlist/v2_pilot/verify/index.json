@@ -4492,6 +4492,17 @@ true
 ],
 "status": 403
 },
+"https://coursesandconferences.wellcomeconnectingscience.org/event/organoids-and-beyond-from-development-to-disease-20270301/": {
+"at": "2026-12-31T20:05:23Z",
+"file": "f08d1d494d35",
+"final": "https://coursesandconferences.wellcomeconnectingscience.org/event/organoids-and-beyond-from-development-to-disease-20270301/",
+"plain": [
+404,
+39877,
+false
+],
+"status": 404
+},
 "https://custom-eur.cvent.com/3e4a650d540e495fb06ba8c1259099bc/files/event/705c70ba43484782be5ea6c3fffb3d1a/77efb13f6ef64d10a9062de33cd9578c.pdf": {
 "status": "robots_disallowed"
 },
@@ -17623,6 +17634,94 @@ false
 ],
 "status": 200
 },
+"https://www.bcig.org.uk/events/268/bcig_webinar_managing_tinnitus_in_children": {
+"at": "2026-12-31T20:05:23Z",
+"file": "b0df28b99dca",
+"final": "https://www.bcig.org.uk/events/268/bcig_webinar_managing_tinnitus_in_children",
+"plain": [
+200,
+66887,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/269/bcig_webinar_all_wales_auditory_implant_quality_standards": {
+"at": "2026-12-31T20:05:31Z",
+"file": "6a26d8898496",
+"final": "https://www.bcig.org.uk/events/269/bcig_webinar_all_wales_auditory_implant_quality_standards",
+"plain": [
+200,
+66856,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/271/bcig_webinar_deafness_and_sensory_integration": {
+"at": "2026-12-31T20:05:38Z",
+"file": "ef05ff182e97",
+"final": "https://www.bcig.org.uk/events/271/bcig_webinar_deafness_and_sensory_integration",
+"plain": [
+200,
+66421,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/272/bcig_webinar_socioeconomic_bias_in_cochlear_implant_research": {
+"at": "2026-12-31T20:05:45Z",
+"file": "4f87c9779687",
+"final": "https://www.bcig.org.uk/events/272/bcig_webinar_socioeconomic_bias_in_cochlear_implant_research",
+"plain": [
+200,
+66772,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/273/bcig_webinar_the_benefits_of_realistic_speech_in_noise_testing": {
+"at": "2026-12-31T20:05:52Z",
+"file": "a6a7e5449274",
+"final": "https://www.bcig.org.uk/events/273/bcig_webinar_the_benefits_of_realistic_speech_in_noise_testing",
+"plain": [
+200,
+67051,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/274/bcig_webinar_revs_testing": {
+"at": "2026-12-31T20:05:58Z",
+"file": "dae7b78736bd",
+"final": "https://www.bcig.org.uk/events/274/bcig_webinar_revs_testing",
+"plain": [
+200,
+66179,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms": {
+"at": "2026-12-31T20:06:06Z",
+"file": "cfeb45e0f129",
+"final": "https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms",
+"plain": [
+200,
+2027204,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events/301/life_with_the_osia_3_sound_processor": {
+"at": "2026-12-31T20:06:14Z",
+"file": "cd73d3d051a9",
+"final": "https://www.bcig.org.uk/events/301/life_with_the_osia_3_sound_processor",
+"plain": [
+200,
+67742,
+false
+],
+"status": 200
+},
 "https://www.bcig.org.uk/events/calendar/date/2027/1/": {
 "at": "2026-12-31T20:00:37Z",
 "file": "fbfbe3cad1fe",
@@ -24636,6 +24735,17 @@ false
 ],
 "status": 200
 },
+"https://www.eventbrite.co.uk/e/mdpi-subject-workshop-precision-medicine-and-personalised-healthcare-tickets-2003817076818": {
+"at": "2026-12-31T20:05:22Z",
+"file": "2055bc5af9ac",
+"final": "https://www.eventbrite.co.uk/e/mdpi-subject-workshop-precision-medicine-and-personalised-healthcare-tickets-2003817076818",
+"plain": [
+200,
+243562,
+false
+],
+"status": 200
+},
 "https://www.eventsforce.net/bad/564/home": {
 "status": "robots_disallowed"
 },
@@ -25084,6 +25194,17 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.grappanetwork.org/wp-content/uploads/2025/06/GRAPPA-Legal-Disclaimer-Indemnification-St"
+},
+"https://www.guysandstthomasevents.co.uk/courses/the-pan-london-inherited-cardiac-conditions-education-event-icc-genomics-and-novel-therapies-2027/": {
+"at": "2026-12-31T20:05:21Z",
+"file": "79b10f0a9a42",
+"final": "https://www.guysandstthomasevents.co.uk/courses/the-pan-london-inherited-cardiac-conditions-education-event-icc-genomics-and-novel-therapies-2027/",
+"plain": [
+200,
+51666,
+false
+],
+"status": 200
 },
 "https://www.harrogate2027.espr.org/": {
 "at": "2026-12-30T00:05:41Z",
