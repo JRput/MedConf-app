@@ -1514,3 +1514,78 @@ def test_the_trainees_list_gives_only_uk_meetings_no_other_source_has(monkeypatc
     kings = {}
     r.read(got["King's PET-CT Imaging Course 2027"], others, r.OTHERS, kings)
     assert got["King's PET-CT Imaging Course 2027"]["end_date"] == "2027-04-28" and kings["event_format"] == "online" and kings["organiser_name"] == "King's College London"
+
+
+# ---- uk_list_4: nine societies whose rules restrict copying; europe_list_1 to 3: the third round ------------------------
+import extractors.europe_list_1 as e1  # noqa: E402
+import extractors.europe_list_2 as e2  # noqa: E402
+import extractors.europe_list_3 as e3  # noqa: E402
+import extractors.uk_list_4 as k4  # noqa: E402
+
+
+def _html(lines):
+    return "".join(f"<p>{ln}</p>" for ln in lines)
+
+
+def test_the_sanger_fees_are_three_columns_and_the_bed_is_an_extra():
+    lines = ["In-person registration fees:", "Early-bird", "(until 28 June)", "Standard", "(until 26 July)", "Late", "(27 July-23 August)", "Student", "\u00a3269", "\u00a3359", "\u00a3429",
+             "Commercial/for-profit organisation", "\u00a3609", "\u00a3609", "\u00a3609", "Onsite accommodation*", "\u00a3240", "\u00a3240", "\u00a3240", "Virtual Registration", "Fee",
+             "Delegates from LMICs*", "Free", "Student/trainee", "\u00a355", "Virtual registration fee includes:"]
+    got = _prices(k4.BSGMExtractor.sanger(lines, "2027-09-20"))
+    assert got[:4] == [("In person \u00b7 Student \u00b7 Early-bird", 269.0, "2027-06-28"), ("In person \u00b7 Student \u00b7 Standard", 359.0, None),
+                       ("In person \u00b7 Student \u00b7 Late", 429.0, None), ("In person \u00b7 Commercial/for-profit organisation", 609.0, None)]
+    assert [p for _l, p, _d in got[4:]] == [0.0, 55.0]
+    assert k4.BSGMExtractor.sanger(lines[:9] + lines[10:], "2027-09-20") == []                        # a price is missing: none
+
+
+def test_rhinology_prices_need_all_five_tickets_in_all_three_periods():
+    who = ["Full Registration", "ERS Members", "Junior ERS Members", "Middle Income Countries", "Junior Middle Income Countries"]
+    rows = lambda *costs: [x for pair in zip(who, costs) for x in pair]                            # noqa: E731
+    lines = ["Early Bird", "28 Feb 2027", "Early Bird Registration Deadline", *rows("945 \u20ac", "745 \u20ac", "495 \u20ac", "590 \u20ac", "440 \u20ac"),
+             "Standard", "01 March 2027 \u2013 30 April 2027", *rows("1.080 \u20ac", "860 \u20ac", "590 \u20ac", "660 \u20ac", "500 \u20ac"),
+             "Late / Onsite", "01 May 2027 \u2013 Congress", *rows("1.150 \u20ac", "910 \u20ac", "620 \u20ac", "730 \u20ac", "600 \u20ac"),
+             "Faculty Registration", "645 \u20ac", "Registration fees include VAT"]
+    got = _prices(e2.ERSRhinologyExtractor.fees(lines, date(2027, 6, 20)))
+    assert len(got) == 15 and got[0] == ("Full Registration \u00b7 Early Bird", 945.0, "2027-02-28") and got[5][1] == 1080.0 and 645.0 not in [p for _l, p, _d in got]
+    assert e2.ERSRhinologyExtractor.fees([ln for ln in lines if ln != "860 \u20ac"], date(2027, 6, 20)) == []
+    assert e2.ERSRhinologyExtractor.fees(lines, date(2029, 6, 20)) == []                              # another edition
+
+
+def test_paediatric_anaesthesia_news_gives_its_symposium_and_the_uk_study_day(monkeypatch):
+    news = ("<p>We are pleased to announce the 3rd European Paediatric Airway Symposium (EPAS), which will take place on 11\u201312 June 2027 in Genoa, Italy, at the Gaslini Academy.</p>"
+            '<a href="/airway/">Save the Date: 3rd European Paediatric Airway Symposium \u2013 Genoa 2027</a>'
+            "<p>Please allow us to share details of the Neuro-Oncology for Children and Young People Study Day, taking place on Thursday, 11 February 2027, at The Royal Marsden Education and Conference Centre in Chelsea, London.</p>"
+            '<a href="/study/">Neuro-Oncology for Children and Young People Study Day 2027</a>')
+    r = e2.ESPAExtractor({"id": 359})
+    own, uk = r.more_events(news, date(2026, 12, 31))
+    assert (own["start_date"], own["end_date"], own["city"], own["hall"], own["own"]) == ("2027-06-11", "2027-06-12", "Genoa", "Gaslini Academy", True)
+    assert (uk["start_date"], uk["city"], uk["country"], uk["own"]) == ("2027-02-11", "London", "United Kingdom", False)
+    out = {}
+    got = r.other(uk, _html(["Venue: The Royal Marsden Education and Conference Centre, Chelsea, London SW3 6JJ", "Registration fee: \u00a3150 standard rate"]), "u", out)
+    assert _prices(got.tiers) == [("Standard rate", 150.0, None)] and out["venue_address"] == "Chelsea, London SW3 6JJ" and not out["organiser_name"]
+
+
+def test_a_sold_out_school_keeps_its_prices(monkeypatch):
+    lines = ["The course is sold out", "Early fees", "Payment latest on", "18 January 2027", "Standard fees", "Payment after", "18 January 2027", "EAA member", "480 EUR", "730 EUR",
+             "Non-EAA member", "680 EUR", "930 EUR", "Payment deadline for standard fees : 23 February 2027"]
+    r = e3.EAAExtractor({"id": 371})
+    monkeypatch.setattr(r, "get", lambda u, **k: _html(lines) if u.endswith("registration.htm") else _html(["Welcome :: 2027 EAA Budapest School"]))
+    out = {}
+    got = _prices(r.budapest({"start_date": "2027-03-02"}, out).tiers)
+    assert got == [("EAA member \u00b7 Early", 480.0, "2027-01-18"), ("EAA member \u00b7 Standard", 730.0, None), ("Non-EAA member \u00b7 Early", 680.0, "2027-01-18"), ("Non-EAA member \u00b7 Standard", 930.0, None)]
+    assert out["is_sold_out"] is True and r.budapest({"start_date": "2029-03-02"}, {}) is None
+
+
+def test_ticket_rows_are_dropped_together_when_one_price_is_missing():
+    lines = ["Member", "100 EUR", "200 EUR", "Student", "50 EUR", "80 EUR"]
+    assert e1.blocks(lines, 2) == [(["Member"], [100.0, 200.0]), (["Student"], [50.0, 80.0])] and e1.blocks(lines[:-1], 2) == []
+    one = e1.grid(e1.blocks(["Member", "100 EUR", "100 EUR"], 2), [("Early", True, "2027-01-31"), ("Late", False, None)])
+    assert _prices(one) == [("Member", 100.0, None)]                                                # one price all along: no booking period
+    assert e1.heading("Early Registration from 30/09/2026 to 08/02/2027", date(2027, 5, 1))[1:] == (True, "2027-02-08")
+
+
+def test_a_congress_in_another_town_is_not_given_this_years():
+    r = e1.EMNExtractor({"id": 341})
+    page = lambda town, days: _html([f"The meeting will take place in {town}, Germany, from {days}"])  # noqa: E731
+    assert r.when(page("W\u00fcrzburg", "15\u201317 April 2027"))[0] == "2027-04-15"
+    assert r.when(page("Berlin", "20\u201322 April 2028"))[0] is None
