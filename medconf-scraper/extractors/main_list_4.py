@@ -605,11 +605,11 @@ class CPsychIExtractor(SocietyReader):
 
 class ILAEBritishExtractor(SocietyReader):
     """The epilepsy society's grid of its own and neighbours' events. "From: Free" on every page is the site's design, not a price. The
-    BPNA conference is left out (the site has it from BPNA); the BSCN course has its fees on BSCN's own page."""
+    BPNA conference and the BSCN course are left out: the site has them from BPNA and BSCN."""
     SOCIETY, SPECIALTY, ORGANISER = "ILAE British Branch", "Neurology", "International League Against Epilepsy, British Branch"
     LISTING_URL = "https://ilaebritish.org.uk/events-grid/"
     ABOUT_ON_PAGE = False
-    KNOWN_EVENTS = re.compile(r"(?i)\bBPNA\b")
+    KNOWN_EVENTS = re.compile(r"(?i)\bBPNA\b|\bBSCN\b")
     KNOWN = re.compile(r"(?i)^from : free$|\bbursary\b|\u20ac(?:5|10|15|20)\.00")                          # the site's donation buttons
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -639,15 +639,6 @@ class ILAEBritishExtractor(SocietyReader):
             out["venue_address"], out["_location_authoritative"] = address, True
         site = next((ln.split(": ", 1)[1].strip() for ln in lines if ln.startswith("Website: http")), "")
         out["organiser_name"], out["organiser_url"] = "" if site else self.ORGANISER, site or url
-        if "bscn.org.uk/event-details" not in site:
-            return None
-        own = page_lines(self.get(site))
-        out["organiser_name"] = "British Society for Clinical Neurophysiology"
-        out["description"], i = about(own), next((i for i, ln in enumerate(own) if ln.startswith("Course Fees (In-person")), 0)
-        fees = [m for ln in own[i + 1:i + 6] for m in [re.fullmatch(r"\u2022? ?([\w -]+): (\u00a3[\d,]+)", ln)] if m] if i else []
-        if fees and shell["start_date"][:4] in " ".join(own):
-            stay = "includes four nights' accommodation" if re.search(r"The course fee includes four nights. accommodation", " ".join(own)) else ""
-            return whole([tier([m[1], stay], money_of(m[2], "GBP"), "GBP") for m in fees], site)
         return None
 
 

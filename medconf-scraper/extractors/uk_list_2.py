@@ -177,7 +177,7 @@ class BAPOExtractor(SocietyReader):
     LISTING_URL = "https://www.bapo.co.uk/upcoming-events/"
     ABOUT_ON_PAGE = False
     KNOWN_EVENTS = re.compile(r"(?i)ASPO|ESPO|American Society|European Society|interim meeting")
-    NO_PRICES_AT = re.compile(r"billetto\.co\.uk")               # the ticket shop turns readers away
+    NO_PRICES_AT = re.compile(r"billetto\.co\.uk|aspo\.us")      # the ticket shop turns readers away; the American meeting's own fees
     KNOWN = re.compile(r"^(?:1 Wimpole Street|Ashridge House|BALTIC Centre)")          # places of the other cards
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
