@@ -1,0 +1,86 @@
+{
+ "179": {
+  "society": "EFIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 228.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "4th Spine, MSK Ultrasound & Interventional Pain Conference",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-15",
+    "venue_name": "Science Gallery & Anatomy Department, Kings College",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pain Management",
+    "organiser_name": "Pain Management, Neuromodulation and Ultrasound Events",
+    "source_url": "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+    "booking_url": "https://europeanpainfederation.eu/event/4th-spine-msk-ultrasound-interventional-pain-conference/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      670.0,
+      "Delegate · Early bird",
+      "2027-02-01"
+     ],
+     [
+      "GBP",
+      750.0,
+      "Delegate · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "211": {
+  "society": "BASH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "219": {
+  "society": "AAHPM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
