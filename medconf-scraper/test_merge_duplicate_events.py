@@ -321,6 +321,19 @@ def test_apply_order_hold_copy_then_archive_then_moves_then_survivor():
     assert kid == 1884 and kpatch == {"source_url": NEW} and kexp == {"source_url": OLD, "archived": False}
 
 
+def test_a_retired_double_is_archived_and_the_survivor_is_not_touched():
+    pair = dict(tool._retire(3622, 1884, 31, "2026-12-15"))
+    db = FakeDB(_row(1884, OLD, city="Leeds"), _row(3622, NEW, city="York"))                        # the place was compared by hand
+    sb = FakeSB(db)
+    plan = tool.plan_pair(db, sb, pair)
+    assert plan["problems"] == [] and tool.apply_pair(db, sb, plan) == "ok"
+    assert [c[0] for c in db.calls] == ["hold", "patch", "moves"]
+    _, did, dpatch, dexp = db.calls[1]
+    assert did == 1884 and dpatch == {"archived": True, "source_url": OLD + "#merged-into-3622"} and dexp == {"source_url": OLD, "archived": False}
+    assert tool.check_pair(db, pair, _row(3622, NEW), _row(1884, OLD, start_date="2026-12-16"))     # another day: refused
+    assert tool.check_pair(db, pair, _row(3622, NEW), _row(1884, OLD, archived=True))
+
+
 def test_apply_stops_when_the_archive_step_does_not_land():
     db = FakeDB(_row(1884, OLD), _row(3622, NEW), patch_results=(False,))
     sb = FakeSB(db)

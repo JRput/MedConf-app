@@ -23,6 +23,7 @@ The data files carry their source and licence (data/README.md). Pure functions, 
 """
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 import unicodedata
@@ -1588,9 +1589,24 @@ def _types(o: dict) -> list:
     return [str(x) for x in (t if isinstance(t, list) else [t]) if x]
 
 
+_LABEL_ONLY = frozenset({"venue", "location", "address", "place", "venue name", "where"})
+
+
+def _label_key(s: str) -> str:
+    """Like _key but keeps a leading "The": "The Place" is a name (a hotel), "Place" is a label."""
+    return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
+
+
 def _txt(v) -> Optional[str]:
     if isinstance(v, dict):
-        v = v.get("name") or v.get("@value")
+        if isinstance(v.get("value"), str) and str(v.get("type") or "").endswith("text"):
+            # A CMS element dumped into the JSON-LD (ESMO/Kontent: {"name": "Venue", "type": "rich_text",
+            # "value": "<p>Palazzo dei Congressi Lugano</p>"}): its "name" is the field's label, the value is the text.
+            v = html_lib.unescape(re.sub(r"<[^>]+>", " ", v["value"]))
+        else:
+            v = v.get("name") or v.get("@value")
+    if isinstance(v, str) and _label_key(v) in _LABEL_ONLY:
+        return None                          # a field label is never a value
     if isinstance(v, list):
         v = next((x for x in v if isinstance(x, str) and x.strip()), None)
     return _clean(v) if isinstance(v, str) else None

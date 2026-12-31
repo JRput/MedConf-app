@@ -197,6 +197,13 @@ def allowed(url: str) -> bool:
     return ok
 
 
+def slow(url: str) -> bool:
+    """The site asks for a longer wait between pages than CRAWL_DELAY_CAP, the longest one we keep."""
+    allowed(url)                                                               # its robots.txt is read
+    rp = _cache.get(_origin(url), (0, None))[1]
+    return (rp.crawl_delay(_user_agents()) or 0) > CRAWL_DELAY_CAP if rp is not None else False
+
+
 def pace(url: str) -> None:
     """Sleep so consecutive fetches to one host respect Crawl-delay (capped)."""
     origin = _origin(url)

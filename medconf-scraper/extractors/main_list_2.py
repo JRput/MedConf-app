@@ -153,6 +153,7 @@ class AAHPMExtractor(EditionsReader):
     CALENDAR = "https://aahpm.org/calendar"
     KNOWN = re.compile(r"(?i)administrative fee|workshop rate|community meeting|\$ ?(?:520|300)$")
     KNOWN_EVENTS = re.compile(r"(?i)community meeting|\bSIG\b|forum meeting")
+    NO_PRICES_AT = re.compile(r"/annual-assembly/reg-info/")  # the assembly's fees, linked from the symposium's page too
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, rows = page_lines(html), []

@@ -326,9 +326,10 @@ class PCCSExtractor(LightMediaReader):
 # ---- one society, one site -----------------------------------------------------------------------------------------
 class BCCAExtractor(SocietyReader):
     """One page: the annual meeting (the home page says "conference") at the top, "Other Events" below. The course's booking site asks readers to wait 20 seconds
-    between pages: linked, not read."""
+    between pages: one page of it is opened in a run, never two."""
     SOCIETY, SPECIALTY, ORGANISER = "BCCA", "Cardiology", "British Congenital Cardiac Association"
     LISTING_URL = "https://www.bcca-uk.org/events"
+    booking_read = False
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []
@@ -354,6 +355,14 @@ class BCCAExtractor(SocietyReader):
         place(out, shell["at"], shell["town"], _UK)
         ours = "Annual Conference" in shell["title"]
         out.update(organiser_name=self.ORGANISER if ours else "", organiser_url=shell["book"] or url, description=shell["about"])
+        if "skillsacademy.newcastle-hospitals.nhs.uk/course/" not in shell["book"] or self.booking_read:
+            return None
+        self.booking_read = True
+        for ln in page_lines(self.get(shell["book"])):
+            m = re.match(r"\u00a3([\d,]+\.\d\d)(?: Places remaining: (\d+))?", ln)
+            if m:
+                out["is_sold_out"] = m[2] == "0"
+                return whole([tier(["Delegate"], float(m[1].replace(",", "")), "GBP")], shell["book"])
         return None
 
 

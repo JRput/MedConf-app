@@ -22,6 +22,7 @@ MERGE (only the REVIEWED pairs below; nothing is matched by free text at apply t
        dismissals, community contributions / facts / tiers; collision rules in plan_reference_moves);
     5. survivor source_url = the new address.
   All conferences writes go through database.patch_conference with a tool ContractContext (single-writer rule).
+  Group 'retire-20261231' skips steps 1's address checks and 5: its survivors already hold the current address.
   Undo: patch the dropped row back (archived FALSE, source_url = the new address after moving the survivor's back); the moved
   reference ids are printed by the run.
 
@@ -94,8 +95,23 @@ REDIRECT_PAIRS: Tuple[Dict[str, Any], ...] = (
         "advisory-appointments-committee-aac-training-day-october", base=_EV),
     _rp(3457, 3634, "2027-02-01", "how-manage-gastroenterology-online", "how-manage-gastroenterology"),
 )
+# Group 'retire-20261231': both rows of each pair were compared with the organiser's pages on 31 Dec 2026. Here the survivor is the row
+# whose address is current and whose values are complete, and it is not touched: only the other row is archived (holding copy first,
+# user references moved). (keep, drop, source, start date)
+def _retire(keep, drop, source, start):
+    return {"keep": keep, "drop": drop, "source_id": source, "start_date": start, "match": "retire", "evidence": "compared with the organiser's page 2026-12-31"}
+
+
+RETIRE_PAIRS: Tuple[Dict[str, Any], ...] = tuple(_retire(*p) for p in (
+    (1435, 6095, 25, "2027-02-18"), (4042, 4106, 25, "2027-03-25"), (4563, 4246, 30, "2027-02-11"), (3128, 2997, 31, "2027-03-10"),
+    (3640, 3458, 31, "2027-02-25"), (1842, 6012, 32, "2027-03-04"), (3659, 3490, 32, "2027-02-25"), (4263, 3759, 32, "2027-02-02"),
+    (6098, 6010, 32, "2027-02-23"), (4427, 1773, 38, "2027-05-21"), (3851, 2361, 52, "2027-03-12"), (2576, 2388, 52, "2027-04-10"),
+    (3561, 3872, 52, "2027-06-17"), (3844, 3744, 52, "2027-01-27"), (3846, 3745, 52, "2027-02-08"), (3849, 3746, 52, "2027-02-23"),
+    (3865, 3747, 52, "2027-03-19"), (3867, 3748, 52, "2027-05-07"), (3873, 3749, 52, "2027-06-17"), (3875, 3750, 52, "2027-07-23"),
+    (3878, 3751, 52, "2027-09-16"), (3884, 3752, 52, "2027-11-19"), (3948, 2943, 80, "2027-10-18"), (4323, 3026, 88, "2027-06-30"),
+    (3035, 4232, 93, "2027-09-16"), (3661, 3303, 116, "2027-02-05"), (3596, 3266, 126, "2027-03-24"), (3979, 3980, 159, "2027-06-06")))
 GROUPS: Dict[str, Tuple[Dict[str, Any], ...]] = {
-    "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
+    "retire-20261231": RETIRE_PAIRS, "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
 
 
 def merged_address(new_url: str, keep_id: int) -> str:
@@ -121,6 +137,15 @@ def check_pair(db, pair: Dict[str, Any], keep: Optional[Dict[str, Any]], drop: O
             out.append(f"{name} #{r.get('id')} belongs to source {r.get('source_id')}, reviewed {pair['source_id']} (OR-FW10)")
         if r.get("archived"):
             out.append(f"{name} #{r.get('id')} is archived")
+    if pair.get("match") == "retire":                 # same event by name and days; the place was compared by hand
+        if db.dedupe_title_key(keep.get("conference_name")) != db.dedupe_title_key(drop.get("conference_name")):
+            out.append(f"titles differ: {keep.get('conference_name')!r} vs {drop.get('conference_name')!r}")
+        for k in ("start_date", "end_date"):
+            if str(keep.get(k) or "")[:10] != str(drop.get(k) or "")[:10]:
+                out.append(f"{k} differs: {keep.get(k)} vs {drop.get(k)}")
+        if str(keep.get("start_date") or "")[:10] != pair["start_date"]:
+            out.append(f"start_date changed: {keep.get('start_date')}")
+        return out
     if keep.get("source_url") != pair["old_url"]:
         out.append(f"keep #{keep.get('id')} source_url changed: {keep.get('source_url')}")
     if drop.get("source_url") != pair["new_url"]:
@@ -171,13 +196,14 @@ def plan_pair(db, sb, pair: Dict[str, Any]) -> Dict[str, Any]:
     keep_refs, drop_refs = db.conference_references(keep["id"], sb), db.conference_references(drop["id"], sb)
     plan.update(keep_refs=keep_refs, drop_refs=drop_refs,
                 ops=db.plan_reference_moves(drop["id"], keep["id"], drop_refs["moved"], keep_refs["moved"]))
-    note = survivor_note(pair, keep, drop, keep_refs, drop_refs)
+    retire = pair.get("match") == "retire"
+    note = None if retire else survivor_note(pair, keep, drop, keep_refs, drop_refs)
     if note:
         plan["problems"].append(note)
     plan["tiers"] = sb.table("pricing_tiers").select("*").eq("conference_id", drop["id"]).execute().data or []
     plan["sessions"] = sb.table("course_sessions").select("*").eq("course_id", drop["id"]).execute().data or []
-    plan["drop_patch"] = {"archived": True, "source_url": merged_address(pair["new_url"], keep["id"])}
-    plan["keep_patch"] = {"source_url": pair["new_url"]}
+    plan["drop_patch"] = {"archived": True, "source_url": merged_address(drop["source_url"] if retire else pair["new_url"], keep["id"])}
+    plan["keep_patch"] = {"source_url": keep["source_url"] if retire else pair["new_url"]}
     plan["contract"] = {"drop": contract_preview(db, drop, plan["drop_patch"]),
                         "keep": contract_preview(db, keep, plan["keep_patch"])}
     return plan
@@ -224,12 +250,12 @@ def apply_pair(db, sb, plan: Dict[str, Any]) -> str:
     ids = db.hold_merged_event_copy(keep["id"], drop, fresh["tiers"], fresh["sessions"], run_id=RUN_ID,
                                     writer=f"tool:{TOOL}", client=sb)                       # step 2
     print(f"  holding copies: {len(ids)}")
-    if not db.patch_conference(drop["id"], fresh["drop_patch"], expected={"source_url": pair["new_url"], "archived": False},
+    if not db.patch_conference(drop["id"], fresh["drop_patch"], expected={"source_url": drop["source_url"], "archived": False},
                                ctx=ctx, existing=drop):                                     # step 3
         return "drop row changed since read (archive / address move not applied)"
     moved = db.apply_reference_moves(fresh["ops"], drop["id"], keep["id"], client=sb)   # step 4
     print(f"  references: {moved or 'none'}")
-    if not db.patch_conference(keep["id"], fresh["keep_patch"], expected={"source_url": pair["old_url"], "archived": False},
+    if pair.get("match") != "retire" and not db.patch_conference(keep["id"], fresh["keep_patch"], expected={"source_url": pair["old_url"], "archived": False},
                                ctx=ctx, existing=keep):                                     # step 5
         return ("survivor changed since read (address not moved, dropped row already archived). On its next read the "
                 "scraper's insert guard folds the new address into the survivor ONLY if the survivor's old address redirects "
@@ -335,6 +361,9 @@ def main(argv=None) -> int:
     ap.add_argument("--source", type=int, help="--scan: one source only")
     ap.add_argument("--probe", action="store_true", help="--scan: one HEAD request per address (200 vs redirect)")
     args = ap.parse_args(argv)
+    if args.group == "retire-20261231":
+        global RUN_ID
+        RUN_ID = "merge-duplicates-20261231"
     import logging
     logging.getLogger("httpx").setLevel(logging.WARNING)       # one line per REST read is noise in the dry-run report
     try:
