@@ -1,0 +1,543 @@
+{
+ "338": {
+  "society": "EACD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 28.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EACD Annual Meeting 2027",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-12",
+    "venue_name": "Megaron Athens International Conference Centre",
+    "city": "Athens",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "European Academy of Childhood-onset Disability",
+    "source_url": "https://eacd2027.com/#2027",
+    "booking_url": "https://eacd2027.com/#2027",
+    "organiser_url": "https://eacd2027.com/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      695.0,
+      "Non Member Physician · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      745.0,
+      "Non Member Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      795.0,
+      "Non Member Physician · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      620.0,
+      "EACD Member Physician · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      670.0,
+      "EACD Member Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      720.0,
+      "EACD Member Physician · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      595.0,
+      "Non Member Delegate · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      645.0,
+      "Non Member Delegate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      695.0,
+      "Non Member Delegate · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      520.0,
+      "EACD Member Delegate · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      570.0,
+      "EACD Member Delegate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      620.0,
+      "EACD Member Delegate · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      380.0,
+      "Non Member (Hinari countries) · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      430.0,
+      "Non Member (Hinari countries) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      480.0,
+      "Non Member (Hinari countries) · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      355.0,
+      "EACD Member (Hinari countries) · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      405.0,
+      "EACD Member (Hinari countries) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      455.0,
+      "EACD Member (Hinari countries) · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Students · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Students · Regular",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Students · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      100.0,
+      "Parents/Families",
+      null
+     ],
+     [
+      "EUR",
+      470.0,
+      "Day Ticket · Non Member · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      520.0,
+      "Day Ticket · Non Member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      570.0,
+      "Day Ticket · Non Member · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Day Ticket · EACD Member · Early",
+      "2027-02-08"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Day Ticket · EACD Member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Day Ticket · EACD Member · Late & Onsite",
+      null
+     ],
+     [
+      "EUR",
+      60.0,
+      "Day Ticket · Parents/Families",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "344": {
+  "society": "ECAS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ECAS Annual Congress 2027",
+    "start_date": "2027-06-19",
+    "end_date": "2027-06-22",
+    "venue_name": "A. Roma Lifestyle Hotel",
+    "city": "Rome",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "European Cardiac Arrhythmia Society",
+    "source_url": "https://ecas-heartrhythm.org/annual-congress/#2027",
+    "booking_url": "https://ecas-heartrhythm.org/annual-congress/#2027",
+    "organiser_url": "https://acx.events/ecas2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      250.0,
+      "ECAS member · Early · excl. VAT",
+      "2027-02-27"
+     ],
+     [
+      "EUR",
+      350.0,
+      "ECAS member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Non ECAS member · Early · excl. VAT",
+      "2027-02-27"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Non ECAS member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Industry · Early · excl. VAT",
+      "2027-02-27"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Industry · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      0.0,
+      "Abstract and poster presenters",
+      null
+     ],
+     [
+      "EUR",
+      0.0,
+      "Attendants under 40 years of age",
+      null
+     ],
+     [
+      "EUR",
+      0.0,
+      "Allied professionals",
+      null
+     ],
+     [
+      "EUR",
+      0.0,
+      "Students and fellows during their training",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "350": {
+  "society": "EACPT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EACPT Congress 2027",
+    "start_date": "2027-06-26",
+    "end_date": "2027-06-29",
+    "venue_name": "Lille Grand Palais",
+    "city": "Lille",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "European Association for Clinical Pharmacology and Therapeutics",
+    "source_url": "https://eacpt.org/category/meetings/upcoming-meetings/#2027",
+    "booking_url": "https://eacpt.org/category/meetings/upcoming-meetings/#2027",
+    "organiser_url": "https://eacpt2027.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "356": {
+  "society": "EPC",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 2.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "362": {
+  "society": "EUNOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Practical Neuro-Ophthalmology Ljubljana (2027)",
+    "start_date": "2027-07-02",
+    "end_date": "2027-07-03",
+    "city": "Ljubljana",
+    "country": "Slovenia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "European Neuro-Ophthalmology Society",
+    "source_url": "https://www.eunos.eu/event-6727937",
+    "booking_url": "https://www.eunos.eu/event-6727937",
+    "organiser_url": "https://www.eunos.eu/event-6727937",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "368": {
+  "society": "ERS Rhinology",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 63.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Manchester–Midlands Sinus, Rhinoplasty & Nasal plastics Dissection Course (2027)",
+    "start_date": "2027-06-07",
+    "end_date": "2027-06-09",
+    "city": "Nottingham",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "source_url": "https://www.europeanrhinologicsociety.org/event/manchester-midlands-sinus-rhinoplasty-nasal-plastics-dissection-course/",
+    "booking_url": "https://www.europeanrhinologicsociety.org/event/manchester-midlands-sinus-rhinoplasty-nasal-plastics-dissection-course/",
+    "organiser_url": "https://www.europeanrhinologicsociety.org/event/manchester-midlands-sinus-rhinoplasty-nasal-plastics-dissection-course/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "European Rhinologic Society Congress (ERS-ISIAN-IRS 2027)",
+    "start_date": "2027-06-20",
+    "end_date": "2027-06-23",
+    "city": "Seville",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "ENT",
+    "organiser_name": "European Rhinologic Society",
+    "source_url": "https://www.europeanrhinologicsociety.org/event/ers2027-congress/",
+    "booking_url": "https://www.europeanrhinologicsociety.org/event/ers2027-congress/",
+    "organiser_url": "https://ers-isian2027.com/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Endoscopic Anterior Skull Base Surgery: Hands-On Cadaveric Course (2027)",
+    "start_date": "2027-06-28",
+    "end_date": "2027-06-29",
+    "venue_name": "University of Leeds",
+    "city": "Leeds",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "source_url": "https://www.europeanrhinologicsociety.org/event/endoscopic-anterior-skull-base-surgery-hands-on-cadaveric-course/",
+    "booking_url": "https://www.europeanrhinologicsociety.org/event/endoscopic-anterior-skull-base-surgery-hands-on-cadaveric-course/",
+    "organiser_url": "https://www.europeanrhinologicsociety.org/event/endoscopic-anterior-skull-base-surgery-hands-on-cadaveric-course/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "374": {
+  "society": "European School of Oncology",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 34.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESO Refresher Course on Pancreatic Cancer 2027",
+    "start_date": "2027-05-10",
+    "end_date": "2027-05-12",
+    "city": "Gothenburg",
+    "country": "Sweden",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Oncology",
+    "organiser_name": "European School of Oncology",
+    "source_url": "https://www.eso.net/catalogue/detail/?id=A121943",
+    "booking_url": "https://www.eso.net/catalogue/detail/?id=A121943",
+    "organiser_url": "https://www.eso.net/catalogue/detail/?id=A121943",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESO Multidisciplinary Masterclass in Oncology - Summer edition 2027",
+    "start_date": "2027-06-26",
+    "end_date": "2027-06-30",
+    "venue_name": "Champalimaud Clinical Centre",
+    "city": "Lisbon",
+    "country": "Portugal",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Oncology",
+    "organiser_name": "European School of Oncology",
+    "source_url": "https://www.eso.net/catalogue/detail/?id=S62",
+    "booking_url": "https://www.eso.net/catalogue/detail/?id=S62",
+    "organiser_url": "https://www.eso.net/catalogue/detail/?id=S62",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      250.0,
+      "Registration fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ESO Refresher course on breast cancer 2027",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-12",
+    "venue_name": "Novotel Malta Sliema",
+    "city": "Sliema",
+    "country": "Malta",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Oncology",
+    "cpd_points": 10,
+    "organiser_name": "European School of Oncology",
+    "source_url": "https://www.eso.net/catalogue/detail/?id=A121938",
+    "booking_url": "https://www.eso.net/catalogue/detail/?id=A121938",
+    "organiser_url": "https://www.eso.net/catalogue/detail/?id=A121938",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   }
+  ],
+  "self_check": []
+ }
+}
