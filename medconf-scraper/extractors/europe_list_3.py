@@ -201,7 +201,7 @@ class ESASOExtractor(SocietyReader):
         return whole([tier([re.sub(r" ?\+ ?", " + ", who), "Early bird" if "Early Bird Tuition Fees" in lines else ""], c, "CHF", "Early Bird Tuition Fees" in lines) for who, c in got], url)
 
 
-class ESHExtractor(SocietyReader):
+class ESHaematologyExtractor(SocietyReader):
     """Cards, newest first; the older conferences follow on the same page. Members of the partner societies get 20% off the prices given."""
     SOCIETY, SPECIALTY, ORGANISER = "ESH Haematology", "Haematology", "European School of Haematology"
     LISTING_URL = "https://www.esh.org/conferences"
