@@ -48,8 +48,8 @@ jobs:
         working-directory: medconf-scraper
         run: |
           pip uninstall -y beautifulsoup4
+          python -c "import importlib.util as u; assert u.find_spec('bs4') is None; print('bs4 absent')"
           sed -i 's/if _hp_check.BeautifulSoup is None:/if False:  # test branch: the earlier runs had no bs4/' tools/haiku_pricing_run.py
-          python -c "import extractors.haiku_pricing as h; assert h.BeautifulSoup is None; print('bs4 absent')"
       - uses: actions/download-artifact@v4
         with:
           name: haiku-pricing-results-${{ matrix.run }}
