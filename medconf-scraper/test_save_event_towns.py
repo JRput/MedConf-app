@@ -12,7 +12,7 @@ ALL = {**T.PRINTED, **T.INFERRED}
 
 def rows():
     out = [{"id": i, "source_id": 1, "conference_name": f"Event {i}", "source_url": f"https://x.org/{i}", "archived": False,
-            "event_type": "course", "event_format": "in_person", "venue_name": None, "city": None, "region": None,
+            "event_type": "course", "event_format": "in_person", "venue_name": T.NOT_A_VENUE.get(i), "city": None, "region": None,
             "country": None, "start_date": "2027-03-01", "field_evidence": None} for i in (*ALL, *T.ONLINE)]
     return out
 
@@ -44,11 +44,12 @@ def test_dry_run_writes_nothing_then_apply_then_undo(sb, capsys):
     for i, v in ALL.items():
         assert tuple(now[i][k] for k in T.PLACE) == v[:3] and now[i]["event_format"] == "in_person"
     assert all(now[i]["event_format"] == "online" and now[i]["city"] is None for i in T.ONLINE)
+    assert all(now[i]["venue_name"] is None for i in T.NOT_A_VENUE)
     assert now[1160]["field_evidence"]["city"]["method"] == "owner"
     T.main(["--undo", "--apply"])
     assert "restored 76 of 76" in capsys.readouterr().out
     back = {r["id"]: r for r in sb.tables["conferences"]}
-    assert all(back[r["id"]][k] == r[k] for r in before for k in (*T.PLACE, "event_format"))
+    assert all(back[r["id"]][k] == r[k] for r in before for k in (*T.PLACE, "event_format", "venue_name"))
 
 
 def test_rows_that_changed_are_left_alone(sb, capsys):

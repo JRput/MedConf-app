@@ -5,8 +5,8 @@ Source of every value: the review of the 120 events that had no town (each page 
   INFERRED  9 towns worked out from a venue name / postcode the page does print. The page does NOT print the town: these
             are the owner's one-off exception to the evidence rule, and their field_evidence says so (method 'owner').
   ONLINE    17 events the organiser holds online that were stored in person / hybrid / blank.
-Only city (with the region / country it stands in) and event_format are written. A stored city, venue, date or price is never
-touched: a row that has a city by now, is archived, or (ONLINE) has a venue is skipped. Events held in two towns keep both
+Only city (with the region / country it stands in) and event_format are written, plus the four stored "venues" of NOT_A_VENUE,
+which are the town itself or no place at all and are emptied. Any other stored city, venue, date or price is never touched: a row that has a city by now, is archived, or (ONLINE) has a venue is skipped. Events held in two towns keep both
 names ("Edinburgh and Birmingham").
 
 Dry run by default: prints stored -> planned and what the data contract says. `--apply` writes through
@@ -73,7 +73,7 @@ PRINTED.update({
     3694: ("Chatham", "South East", UK, "Medway Campus, Canterbury Christ Church University", None),
     6676: ("Orpington", "London", UK, "Princess Royal University Hospital, BR6 8ND", None),
     3600: ("Paris", None, "France", "PANASIM Simulation Centre, 75017", None),
-    5959: ("Cambridge", "East of England", UK, "Victoria House, Fulbourn, CB21 5XB", None),
+    5959: ("Fulbourn", "East of England", UK, "Victoria House, Fulbourn, Cambridge, CB21 5XB", None),
     1399: ("Glasgow", "Scotland", UK, "RCPSG, 232-242 St Vincent Street", None),
     6081: ("Macclesfield", "North West", UK, "Masonic Hall, 1 Riseley Street", None),
     6083: ("Macclesfield", "North West", UK, "Masonic Hall, 1 Riseley Street", None),
@@ -92,6 +92,8 @@ INFERRED = {
     6435: ("Glasson", None, "Ireland", "Glasson Lakehouse", None),
 }
 ONLINE = (489, 968, 1455, 1998, 3553, 3562, 3660, 3920, 4095, 4350, 5967, 6221, 6695, 6697, 6700, 6705, 6708)
+# stored "venues" that are the town itself or no place at all: emptied in the same write
+NOT_A_VENUE = {6069: "Panama City", 6070: "Algiers", 1998: "N/A", 4095: "This event is online via Teams"}
 PLACE = ("city", "region", "country")
 COLS = "id,source_id,conference_name,source_url,archived,event_format,venue_name," + ",".join(PLACE)
 
@@ -103,19 +105,20 @@ def plan(row: dict):
         return None, "archived"
     if row.get("city"):
         return None, f"has a town already: {row['city']!r}"
+    clear = {"venue_name": None} if row.get("venue_name") and row["venue_name"] == NOT_A_VENUE.get(i) else {}
     if i in ONLINE:
         if row.get("event_format") == "online":
             return None, "already online"
-        if row.get("venue_name"):
+        if row.get("venue_name") and not clear:
             return None, f"has a venue: {row['venue_name']!r}"
-        return {"event_format": "online"}, None
+        return {"event_format": "online", **clear}, None
     if row.get("event_format") == "online":
         return None, "stored as online"
     want = dict(zip(PLACE, {**PRINTED, **INFERRED}[i][:3]))
     clash = {k: row[k] for k in ("region", "country") if row.get(k) and want[k] and row[k] != want[k]}
     if clash:
         return None, f"stored {clash} disagrees"
-    return {k: v for k, v in want.items() if v and row.get(k) != v}, None
+    return {**{k: v for k, v in want.items() if v and row.get(k) != v}, **clear}, None
 
 
 def context(db, row: dict):
