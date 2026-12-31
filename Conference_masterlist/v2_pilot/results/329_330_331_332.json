@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 25.2,
+  "seconds": 19.2,
   "refused": null,
   "events": [
    {
@@ -123,7 +123,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 14.7,
+  "seconds": 10.8,
   "refused": null,
   "events": [
    {
@@ -231,7 +231,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 31.2,
+  "seconds": 26.9,
   "refused": null,
   "events": [
    {
@@ -421,7 +421,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 99.4,
+  "seconds": 70.8,
   "refused": null,
   "events": [
    {
@@ -542,6 +542,12 @@
      ],
      [
       "GBP",
+      100.0,
+      "CI Audiology Champion 1 Day Pass only 23rd March",
+      null
+     ],
+     [
+      "GBP",
       250.0,
       "CI Rehab Champion 2 Day Pass 24th March (Dinner Included Night Before)",
       null
@@ -550,6 +556,12 @@
       "GBP",
       170.0,
       "CI Rehab Champion 1 Day Pass 24th March (Dinner Included Night Before)",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "CI Rehab Champion Day Pass only 24th March",
       null
      ]
     ]
@@ -620,7 +632,7 @@
    {
     "conference_name": "International Society of Audiology World Congress of Audiology (2028)",
     "start_date": "2028-04-23",
-    "end_date": "2028-04-23",
+    "end_date": "2028-04-26",
     "city": "Edinburgh",
     "region": "Scotland",
     "country": "United Kingdom",
@@ -634,14 +646,7 @@
     "tiers": []
    }
   ],
-  "removed_or_refused": [
-   {
-    "table_name": "pricing_tiers"
-   },
-   {
-    "table_name": "pricing_tiers"
-   }
-  ],
+  "removed_or_refused": [],
   "self_check": []
  }
 }
