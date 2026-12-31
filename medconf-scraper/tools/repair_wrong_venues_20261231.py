@@ -81,10 +81,29 @@ def plan(rows: List[Dict[str, Any]], sccm_cards: Optional[Dict[str, Dict[str, An
     return out
 
 
+def _page_venue(row: Dict[str, Any]) -> str:
+    """Read-only: the venue the shared reader finds on the row's own page (what the nightly read would fill)."""
+    import location
+    from extractors.http_fetch import fetch_html
+    url = str(row.get("booking_url") or row.get("source_url") or "").split("#", 1)[0]
+    if not url.startswith("http"):
+        return "no page"
+    try:
+        html = fetch_html(url)
+    except Exception as e:  # noqa: BLE001
+        return f"fetch failed ({type(e).__name__})"
+    if not html:
+        return "fetch failed"
+    r = location.read_venue(html=html)
+    return "nothing" if r is None else f"venue {r.venue_name!r}, city {r.city!r}"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--source", type=int, action="append", help="only these sources (repeatable); default every source")
+    ap.add_argument("--preview", action="store_true",
+                    help="dry run only: also read each row's own page and print the venue the nightly reader would fill")
     args = ap.parse_args(argv)
     os.environ.setdefault("QUARANTINE_RUN_ID", RUN_ID)
     import database as db
@@ -122,7 +141,7 @@ def main(argv=None) -> int:
         line = (f"  #{r['id']} src {r['source_id']} [{r['_rule']}] {str(r['conference_name'])[:55]!r}: "
                 f"venue {r['venue_name']!r} -> NULL (city {r.get('city')!r} kept)")
         if not args.apply:
-            print(line)
+            print(line + (f" | page shows: {_page_venue(r)}" if args.preview and r["source_id"] != SCCM else ""))
             continue
         quarantine.record(db.supabase, [quarantine.make_row(
             run_id=RUN_ID, source_id=r["source_id"], table_name="conferences", reason_code="repair_wrong_venue",
