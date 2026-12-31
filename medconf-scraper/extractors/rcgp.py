@@ -188,6 +188,17 @@ class RCGPExtractor(BaseExtractor):
     SOURCE_TYPE = "listing"
     SPECIALTY_V2 = True
 
+    # Owner decision 2026-12-31: invitation-only courses (closed to the public) are not listed. The south-west AKT
+    # SPEX course (conference 4300) says "Attendance is by invitation only" on its page; its card title is matched
+    # too because the card itself may not carry that sentence.
+    _INVITE_ONLY_RE = re.compile(r"\b(?:attendance|places?|registration)\s+(?:is|are)\s+by\s+invitation\s+only\b", re.I)
+    _OWNER_HIDDEN_TITLES = re.compile(r"\bsouth[- ]west\b.*\bAKT\s+SPEX\b", re.I)
+
+    def keep_shell(self, shell: Dict[str, Any]) -> bool:
+        title = str(shell.get("title") or "")
+        hint = str(shell.get("description_hint") or "")
+        return not (self._OWNER_HIDDEN_TITLES.search(title) or self._INVITE_ONLY_RE.search(f"{title} {hint}"))
+
     def extract_detail(
         self,
         page: Page,

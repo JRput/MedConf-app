@@ -99,3 +99,10 @@ def test_parse_nothing(text):
 def test_online_check_only_on_delivery_markers(text, fmt, venue, city):
     r = _ext()._parse_primary_venue(text)
     assert (r["event_format"], r["venue_name"], r["city"]) == (fmt, venue, city)
+
+
+def test_invitation_only_courses_not_listed():
+    ex = _ext()
+    assert not ex.keep_shell({"title": "RCGP south-west 1-Day AKT SPEX preparation course"})
+    assert not ex.keep_shell({"title": "Course", "description_hint": "Attendance is by invitation only."})
+    assert ex.keep_shell({"title": "AKT preparation course", "description_hint": "Book now"})
