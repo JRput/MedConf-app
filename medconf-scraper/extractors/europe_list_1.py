@@ -4,13 +4,12 @@ as expected fails loudly instead of keeping last year's."""
 import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urljoin
 
-from .event_site import FeeRead, page_lines, plain, tier
+from .event_site import FeeRead, page_lines, tier
 from .europe_congresses import CongressReader, amount, period
 from .main_list_1 import links
 from .main_list_3 import days
-from .society_reader import SocietyReader, tables, whole
+from .society_reader import SocietyReader, whole
 from .uk_list_2 import between
 from .world_societies import mark, place
 

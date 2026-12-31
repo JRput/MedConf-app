@@ -1,17 +1,14 @@
 """Masterlist v2, second European round, continued: more yearly congresses on sites of their own, then the societies with a list
 of several events. Overseas events of other bodies on such a list are left out; those held in the UK are kept."""
-import json
 import re
 from datetime import date
 from typing import Any, Dict, List, Optional
-from urllib.parse import urljoin
 
-from .europe_congresses import amount
 from .europe_list_1 import SiteReader, blocks, grid, heading
-from .event_site import FeeRead, page_lines, plain, tier
-from .main_list_1 import day, links
+from .event_site import FeeRead, page_lines, plain
+from .main_list_1 import links
 from .main_list_3 import days, spot
-from .society_reader import SocietyReader, fully_booked, whole
+from .society_reader import SocietyReader, whole
 from .uk_list_2 import between
 from .world_societies import DrawnReader, mark, place
 
@@ -87,13 +84,33 @@ class ESPAExtractor(SiteReader):
     TITLE = "ESPA Congress {year}"
     DAYS = re.compile(r"will take place in Riga, Latvia, from (?P<when>\d+ \w+ to \d+ \w+ 20\d\d)")
     CITY, COUNTRY = "Riga", "Latvia"
-    KNOWN_EVENTS = re.compile(r"(?i)iapa|volt|world critical care|airway symposium|world pediatrics|PREM4|pediatric neurosurgery|full calendar|volt-congress")
+    KNOWN_EVENTS = re.compile(r"(?i)iapa|volt|world critical care|EEG bootcamp|world pediatrics|PREM4|pediatric neurosurgery|full calendar|^(?:Start|End):")
     ABOUT_ON_PAGE = False
 
     def congress(self, shell: Dict[str, Any], html: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         fees = super().congress(shell, html, out)
         out["description"], out["organiser_url"] = "", "https://www.espacongress.com/"
         return fees
+
+    NEWS = re.compile(r"(?:announce the|details of the) (?P<name>.+?)(?: \([A-Z]+\))?, (?:which will take|taking) place on (?:[A-Z][a-z]+day, )?(?P<when>\d.+? 20\d\d),? "
+                      r"(?:in (?P<town>[A-Z]\w+), (?P<country>\w+), at the (?P<hall>[^.,]+)|at (?P<uk>The [^.,]+?)(?: in Chelsea)?, London)\.")
+
+    def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
+        """The news on the home page: a symposium the society announces as its own, and a study day in the UK."""
+        out, at = [], [(t, u) for t, u in links(html, self.LISTING_URL) if t]
+        for ln in page_lines(html):
+            m = self.NEWS.search(ln)
+            start, end = days(m["when"]) if m else (None, None)
+            url = next((u for t, u in at if m["name"] in t), "") if start else ""
+            if url:
+                out.append({"title": f"{m['name']} {start[:4]}", "booking_url": url, "start_date": start, "end_date": end or start, "city": m["town"] or "London",
+                            "country": m["country"] or "United Kingdom", "hall": (m["hall"] or m["uk"]).strip(), "own": bool(m["town"])})
+        return out
+
+    def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        out["venue_name"], out["organiser_name"] = shell["hall"], self.ORGANISER if shell["own"] else ""
+        out["description"] = said(page_lines(html), "Following the success")
+        return None
 
 
 class ICSExtractor(DrawnReader, SiteReader):

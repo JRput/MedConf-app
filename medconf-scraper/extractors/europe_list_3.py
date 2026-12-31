@@ -10,7 +10,7 @@ from .europe_list_2 import said
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import days
-from .society_reader import SocietyReader, fully_booked, whole
+from .society_reader import SocietyReader, whole
 from .uk_list_2 import between
 from .world_societies import mark, place
 
