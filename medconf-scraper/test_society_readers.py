@@ -1606,3 +1606,9 @@ def test_no_two_readers_share_a_class_name():
 def test_another_directory_is_never_opened(monkeypatch):
     monkeypatch.setattr(event_site, "fetch_html", lambda *a, **k: pytest.fail("opened"))
     assert event_site.get("https://www.medicmess.com/courses/x") is None
+
+
+def test_a_fee_table_that_is_a_picture_is_named():
+    page = '<p>REGISTRATION FEES</p><img class="x" src="https://a.org/up/Reg-Fees-ICRS-2027-1-e17.png"><img src="/coffee-break.png">'
+    assert self_check.missed({"pricing_tiers": []}, [page]) == [("check:prices", "the fees are a picture: Reg-Fees-ICRS-2027-1-e17.png")]
+    assert self_check.missed({"pricing_tiers": [{"price_gbp": 5.0}]}, [page]) == [] and self_check.missed({}, ['<img src="/coffee-break.png">']) == []
