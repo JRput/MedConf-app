@@ -1,0 +1,758 @@
+{
+ "304": {
+  "society": "BAPO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 36.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "British Paediatric Otolaryngology Course (BPOC) (2027)",
+    "start_date": "2027-03-08",
+    "end_date": "2027-03-09",
+    "venue_name": "1 Wimpole Street",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#british-paediatric-otolaryngology-course-bpoc-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#british-paediatric-otolaryngology-course-bpoc-2027",
+    "organiser_url": "https://billetto.co.uk/e/british-paediatric-otolaryngology-course-bpoc-tickets-1976945?bref=eyJzIjoib3JnYW5pc2VyIiwibSI6InNoYXJlIiwiYyI6Im1hbmFnZV92aXNpdCIsImNvIjoiMSIsInQiOjE3ODU2MTkxOTd9",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "NIHR GOSH BRC Academic Training Weekend 2027",
+    "start_date": "2027-02-06",
+    "end_date": "2027-02-07",
+    "venue_name": "Ashridge House",
+    "city": "Berkhamsted",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "organiser_name": "NIHR Great Ormond Street Hospital Biomedical Research Centre",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#nihr-gosh-brc-academic-training-weekend-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#nihr-gosh-brc-academic-training-weekend-2027",
+    "organiser_url": "https://www.gosh.nhs.uk/our-research/our-research-infrastructure/nihr-great-ormond-street-hospital-brc/support-researchers/brc-events/nihr-gosh-brc-academic-training-weekend-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      125.0,
+      "Registration, room and meals included",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAPOJ Revision Course (2027)",
+    "start_date": "2027-09-08",
+    "end_date": "2027-09-08",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "organiser_name": "British Association of Paediatric Otorhinolaryngology",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#bapoj-revision-course-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#bapoj-revision-course-2027",
+    "organiser_url": "https://www.bapo.co.uk/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BAPO Annual Meeting 2027",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-10",
+    "venue_name": "BALTIC Centre for Contemporary Art",
+    "city": "Gateshead",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "ENT",
+    "organiser_name": "British Association of Paediatric Otorhinolaryngology",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#bapo-annual-meeting-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#bapo-annual-meeting-2027",
+    "organiser_url": "https://www.bapo.co.uk/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "319": {
+  "society": "FFLM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 13,
+   "conferences_inserted": 13,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 88.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "FFLM Webinar – Courtroom Skills (2027)",
+    "start_date": "2027-01-13",
+    "end_date": "2027-01-13",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-webinar-courtroomskills/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-webinar-courtroomskills/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-webinar-courtroomskills/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "FFLM member",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Webinar – Raising Awareness of Brain Injury Symptoms in Survivors Accessing Domestic Abuse Services in the UK (2027)",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-20",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-webinar-raisingawareness/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-webinar-raisingawareness/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-webinar-raisingawareness/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "FFLM member",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Webinar – The Relationship between Cannabis and Mental Health (2027)",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-03",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-webinarrelationshipcannabis/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-webinarrelationshipcannabis/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-webinarrelationshipcannabis/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "FFLM member",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Course in General Forensic Medicine (February 2027)",
+    "start_date": "2027-02-24",
+    "end_date": "2027-03-04",
+    "venue_name": "The Rabbit Hotel & Retreat",
+    "city": "Templepatrick",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-3/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-3/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-3/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1750.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Virtual Adult Safeguarding Day (2027)",
+    "start_date": "2027-04-13",
+    "end_date": "2027-04-13",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-virtual-adult-safeguarding-day-2027/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-virtual-adult-safeguarding-day-2027/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-virtual-adult-safeguarding-day-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Appraiser Forum (2027)",
+    "start_date": "2027-04-15",
+    "end_date": "2027-04-15",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-appraiser-forum/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-appraiser-forum/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-appraiser-forum/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Saint Mary’s Annual Conference 2027",
+    "start_date": "2027-04-20",
+    "end_date": "2027-04-21",
+    "venue_name": "Bridgewater Hall",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Saint Mary's Sexual Assault Referral Centre",
+    "source_url": "https://fflm.ac.uk/event/stmarys-conf2026/",
+    "booking_url": "https://fflm.ac.uk/event/stmarys-conf2026/",
+    "organiser_url": "https://www.stmaryscentre.org/professionals/sexual-assault-training-courses-and-events/event-details?occurrenceID=343#main",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "FFLM Webinar – Prevention of Future Deaths (2027)",
+    "start_date": "2027-04-26",
+    "end_date": "2027-04-26",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-webinar-preventionoffuturedeaths/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-webinar-preventionoffuturedeaths/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-webinar-preventionoffuturedeaths/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "FFLM member",
+      null
+     ],
+     [
+      "GBP",
+      10.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM 20th Annual Conference 2027",
+    "start_date": "2027-05-07",
+    "end_date": "2027-05-08",
+    "venue_name": "Apex Grassmarket Hotel",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      270.0,
+      "FFLM Member · In person · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Non-member · In person · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      61.0,
+      "FFLM Student Affiliate · In person · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      77.0,
+      "Student Non-Member · In person · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      270.0,
+      "FFLM Member · In person · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Non-member · In person · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      61.0,
+      "FFLM Student Affiliate · In person · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      77.0,
+      "Student Non-Member · In person · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      468.0,
+      "FFLM Member · In person · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      589.0,
+      "Non-member · In person · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      121.0,
+      "FFLM Student Affiliate · In person · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      154.0,
+      "Student Non-Member · In person · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      243.0,
+      "FFLM Member · Virtual · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      297.0,
+      "Non-member · Virtual · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "FFLM Student Affiliate · Virtual · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Student Non-Member · Virtual · Fri 07 May",
+      null
+     ],
+     [
+      "GBP",
+      243.0,
+      "FFLM Member · Virtual · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      297.0,
+      "Non-member · Virtual · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "FFLM Student Affiliate · Virtual · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      69.0,
+      "Student Non-Member · Virtual · Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      421.0,
+      "FFLM Member · Virtual · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      530.0,
+      "Non-member · Virtual · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      109.0,
+      "FFLM Student Affiliate · Virtual · Fri 07 and Sat 08 May",
+      null
+     ],
+     [
+      "GBP",
+      139.0,
+      "Student Non-Member · Virtual · Fri 07 and Sat 08 May",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FMERSA 2027 – Forensic Medical Examinations for Rape and Sexual Assault",
+    "start_date": "2027-05-17",
+    "end_date": "2027-09-23",
+    "venue_name": "The Innovation Centre, Manchester University",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Saint Mary's Sexual Assault Referral Centre",
+    "source_url": "https://fflm.ac.uk/event/fmersa-2027-forensic-medical-examinations-for-rape-and-sexual-assault/",
+    "booking_url": "https://fflm.ac.uk/event/fmersa-2027-forensic-medical-examinations-for-rape-and-sexual-assault/",
+    "organiser_url": "https://www.stmaryscentre.org/professionals/sexual-assault-training-courses-and-events/event-details?occurrenceID=362#main",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1950.0,
+      "All delegates · One module",
+      null
+     ],
+     [
+      "GBP",
+      3500.0,
+      "All delegates · Both modules",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Virtual GFM Best Practice Day (2027)",
+    "start_date": "2027-07-07",
+    "end_date": "2027-07-07",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-virtual-gfm-best-practice-day-2027/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-virtual-gfm-best-practice-day-2027/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-virtual-gfm-best-practice-day-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      36.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      45.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      15.0,
+      "FFLM Student Member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "IFAS Conference – 5th IFAS Annual Conference: Addressing Strangulation in Plain Sight (2027)",
+    "start_date": "2027-09-14",
+    "end_date": "2027-09-14",
+    "venue_name": "Crowne Plaza",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Institute for Addressing Strangulation",
+    "source_url": "https://fflm.ac.uk/event/ifasconference/",
+    "booking_url": "https://fflm.ac.uk/event/ifasconference/",
+    "organiser_url": "https://fflm.ac.uk/event/ifasconference/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      130.0,
+      "Early Bird",
+      null
+     ],
+     [
+      "GBP",
+      130.0,
+      "Charity / student",
+      null
+     ],
+     [
+      "GBP",
+      180.0,
+      "Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "FFLM Course in General Forensic Medicine (September 2027)",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-30",
+    "venue_name": "The Rabbit Hotel & Retreat",
+    "city": "Templepatrick",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Forensic & Legal Medicine",
+    "organiser_name": "Faculty of Forensic & Legal Medicine",
+    "source_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-sep/",
+    "booking_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-sep/",
+    "organiser_url": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-sep/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      1750.0,
+      "All delegates",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "322": {
+  "society": "REaSoN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "REaSoN Neonatal Meeting 2027",
+    "start_date": "2027-06-21",
+    "end_date": "2027-06-22",
+    "venue_name": "Chesford Grange Hotel",
+    "city": "Kenilworth",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Neonatology",
+    "organiser_name": "REaSoN Neonatal Meeting (CFS Events)",
+    "source_url": "https://www.reasonmeeting.co.uk/#2027",
+    "booking_url": "https://www.reasonmeeting.co.uk/#2027",
+    "organiser_url": "https://www.reasonmeeting.co.uk/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      280.0,
+      "Senior Doctors & Consultants · In person · 2 days · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      370.0,
+      "Senior Doctors & Consultants · In person · 2 days · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      195.0,
+      "Senior Doctors & Consultants · In person · 1 day · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      235.0,
+      "Senior Doctors & Consultants · In person · 1 day · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Doctors · In person · 2 days · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      245.0,
+      "Resident Doctors · In person · 2 days · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      120.0,
+      "Resident Doctors · In person · 1 day · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      160.0,
+      "Resident Doctors · In person · 1 day · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Nurses and AHPs · In person · 2 days · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      185.0,
+      "Nurses and AHPs · In person · 2 days · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      90.0,
+      "Nurses and AHPs · In person · 1 day · no accommodation · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      111.0,
+      "Nurses and AHPs · In person · 1 day · no accommodation · Late",
+      null
+     ],
+     [
+      "GBP",
+      280.0,
+      "Senior Doctors & Consultants · Virtual · 2 days · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      370.0,
+      "Senior Doctors & Consultants · Virtual · 2 days · Late",
+      null
+     ],
+     [
+      "GBP",
+      185.0,
+      "Resident Doctors · Virtual · 2 days · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      245.0,
+      "Resident Doctors · Virtual · 2 days · Late",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Nurses and AHPs · Virtual · 2 days · Early Bird",
+      "2027-03-01"
+     ],
+     [
+      "GBP",
+      185.0,
+      "Nurses and AHPs · Virtual · 2 days · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   }
+  ],
+  "self_check": []
+ }
+}
