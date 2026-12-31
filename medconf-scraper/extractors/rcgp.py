@@ -188,6 +188,17 @@ class RCGPExtractor(BaseExtractor):
     SOURCE_TYPE = "listing"
     SPECIALTY_V2 = True
 
+    # Owner decision 2026-12-31: invitation-only courses (closed to the public) are not listed. The south-west AKT
+    # SPEX course (conference 4300) says "Attendance is by invitation only" on its page; its card title is matched
+    # too because the card itself may not carry that sentence.
+    _INVITE_ONLY_RE = re.compile(r"\b(?:attendance|places?|registration)\s+(?:is|are)\s+by\s+invitation\s+only\b", re.I)
+    _OWNER_HIDDEN_TITLES = re.compile(r"\bsouth[- ]west\b.*\bAKT\s+SPEX\b", re.I)
+
+    def keep_shell(self, shell: Dict[str, Any]) -> bool:
+        title = str(shell.get("title") or "")
+        hint = str(shell.get("description_hint") or "")
+        return not (self._OWNER_HIDDEN_TITLES.search(title) or self._INVITE_ONLY_RE.search(f"{title} {hint}"))
+
     def extract_detail(
         self,
         page: Page,
@@ -420,6 +431,7 @@ class RCGPExtractor(BaseExtractor):
     # Primary venue extraction — engage.rcgp.org.uk detail pages
     # ------------------------------------------------------------------ #
     UK_POSTCODE_RE = re.compile(r"^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$", re.I)
+    _POSTCODE_ANY_RE = re.compile(r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
     _COUNTRY_TOKENS = {"gb", "uk", "united kingdom", "england", "scotland", "wales", "northern ireland"}
 
     def _extract_primary_venue(self, page: Page) -> Optional[Dict[str, Any]]:
@@ -512,6 +524,15 @@ class RCGPExtractor(BaseExtractor):
                 if p.strip() and p.strip().lower() not in self._COUNTRY_TOKENS
                 and not self.UK_POSTCODE_RE.match(p.strip())
             ]
+
+        # The college's own name with no address at all is what RCGP's portal prints when a course has no other venue:
+        # it is the organiser, not a place (south-west AKT course 4300, 2026-12-31). With its postcode (NW1 2FB, the
+        # Euston Square building) it is a venue; the town is not printed, so no city is stored.
+        first = _clean_parts(lines[0])
+        if (first and len(_clean_parts(", ".join(lines))) == 1 and not re.search(self._POSTCODE_ANY_RE, " ".join(lines))
+                and re.fullmatch(r"(?:the\s+)?royal college of general practitioners(?:\s*\(rcgp\))?", first[0], re.I)):
+            return {"event_format": "hybrid" if hybrid else "in_person",
+                    "venue_name": None, "city": None, "region": None}
 
         if len(lines) == 1:
             cleaned = _clean_parts(lines[0])

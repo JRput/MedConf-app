@@ -3234,6 +3234,8 @@ CREATE TABLE IF NOT EXISTS public.geo_place_overrides (
   lat      double precision NOT NULL,
   lon      double precision NOT NULL,
   note     text,
+  place_name    text,              -- the town's proper name when the stored one is not (20261231000004)
+  place_country text,              -- its country when the key has none
   PRIMARY KEY (city_key, country)
 );
 
@@ -3338,8 +3340,50 @@ INSERT INTO public.geo_place_overrides (city_key, country, lat, lon, note) VALUE
   ('newcastle', 'United Kingdom', 54.97328, -1.61396, 'Newcastle upon Tyne; the exact name alone is a small town in Northern Ireland'),
   ('glendale', 'United States', 34.14251, -118.25508, 'California; used only when no state is stored (USC Verdugo Hills Hospital event)'),
   ('poertschach', 'Austria', 46.63639, 14.14639, 'Portschach am Worthersee; GeoNames lists the short name without the e'),
-  ('lost pines', 'United States', 30.1399, -97.4661, 'Texas; resort near Bastrop (Hyatt Lost Pines)')
+  ('lost pines', 'United States', 30.1399, -97.4661, 'Texas; resort near Bastrop (Hyatt Lost Pines)'),
+  -- 20261231000003: names the lookup cannot match
+  (public.geo_norm('Salen'), '', 61.15572, 13.26941, 'Salen, Sweden (ski resort); stored without country'),
+  (public.geo_norm('Stonehouse'), '', 51.75, -2.28333, 'Gloucestershire; stored without country (Woodchester Park event)'),
+  (public.geo_norm('Bahgad'), '', 33.34058, 44.40088, 'Baghdad, misspelt on the organiser''s list'),
+  (public.geo_norm('Gujarat'), '', 20.37175, 72.90493, 'Vapi: Meril Academy, Muktanand Marg; the state is stored as the town'),
+  (public.geo_norm('Larissa'), '', 39.62847, 22.42112, 'Larisa, Greece'),
+  (public.geo_norm('CorK City Ireland'), '', 51.89797, -8.47061, 'Cork'),
+  (public.geo_norm('Limerick Ireland'), '', 52.66472, -8.62306, 'Limerick'),
+  (public.geo_norm('Portlaosie Co Laois'), '', 53.03441, -7.29979, 'Portlaoise, misspelt on the organiser''s list'),
+  (public.geo_norm('High Wycome'), '', 51.62907, -0.74934, 'High Wycombe, misspelt on the organiser''s list'),
+  (public.geo_norm('Lambda Medical'), '', 53.79648, -1.54785, 'training company stored as the town; its other dates on the same list are in Leeds'),
+  (public.geo_norm('Barnham Broom Norfolk'), 'United Kingdom', 52.62465, 1.07505, 'Barnham Broom village'),
+  (public.geo_norm('Cosford'), 'United Kingdom', 52.64381, -2.30232, 'Midlands Air Ambulance base'),
+  (public.geo_norm('Gatwick'), 'United Kingdom', 51.15408, -0.18232, 'Gatwick Airport'),
+  (public.geo_norm('Greater London (Chelmsford)'), 'United Kingdom', 51.73575, 0.46958, 'Chelmsford'),
+  (public.geo_norm('West London'), 'United Kingdom', 51.5131, -0.3044, 'area, not a town (Ealing used as its centre); the organiser gives no venue'),
+  (public.geo_norm('Wirral'), 'United Kingdom', 53.36988, -3.09568, 'borough, not a town; Arrowe Park Hospital')
 ON CONFLICT (city_key, country) DO UPDATE SET lat = EXCLUDED.lat, lon = EXCLUDED.lon, note = EXCLUDED.note;
+
+-- 20261231000004: proper names and countries, Keystone and Madeira
+UPDATE public.geo_place_overrides o SET place_name = v.name, place_country = v.country
+  FROM (VALUES
+  (public.geo_norm('Breckenridge'), NULL, 'United States'),
+  (public.geo_norm('East Malling'), NULL, 'United Kingdom'),
+  (public.geo_norm('Salen'), NULL, 'Sweden'),
+  (public.geo_norm('Stonehouse'), NULL, 'United Kingdom'),
+  (public.geo_norm('Bahgad'), 'Baghdad', 'Iraq'),
+  (public.geo_norm('Gujarat'), 'Vapi', 'India'),
+  (public.geo_norm('Larissa'), NULL, 'Greece'),
+  (public.geo_norm('CorK City Ireland'), 'Cork', 'Ireland'),
+  (public.geo_norm('Limerick Ireland'), 'Limerick', 'Ireland'),
+  (public.geo_norm('Portlaosie Co Laois'), 'Portlaoise', 'Ireland'),
+  (public.geo_norm('High Wycome'), 'High Wycombe', 'United Kingdom'),
+  (public.geo_norm('Lambda Medical'), 'Leeds', 'United Kingdom'),
+  (public.geo_norm('Barnham Broom Norfolk'), 'Barnham Broom', 'United Kingdom'),
+  (public.geo_norm('Greater London (Chelmsford)'), 'Chelmsford', 'United Kingdom')
+  ) AS v(key, name, country)
+ WHERE o.city_key = v.key AND o.country IN ('', v.country);
+INSERT INTO public.geo_place_overrides (city_key, country, lat, lon, note, place_name, place_country) VALUES
+  ('keystone', '', 39.6069, -105.9497, 'Colorado ski resort (Keystone Symposia); stored with region United States', NULL, 'United States'),
+  ('madeira', '', 32.66568, -16.92547, 'the Portuguese island (Funchal), not Madeira, Ohio', NULL, 'Portugal')
+ON CONFLICT (city_key, country) DO UPDATE SET lat = EXCLUDED.lat, lon = EXCLUDED.lon, note = EXCLUDED.note,
+  place_name = EXCLUDED.place_name, place_country = EXCLUDED.place_country;
 
 -- ------------------------------------------------------------------ the Atlas payload (signed-in only)
 CREATE OR REPLACE FUNCTION public.atlas_data()
@@ -3503,7 +3547,7 @@ REVOKE ALL ON public.atlas_cache FROM PUBLIC, anon, authenticated;
 
 -- ------------------------------------------------------------------ the live builders (the old bodies, unchanged)
 CREATE OR REPLACE FUNCTION public.atlas_data_live()
-RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp AS $$
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp SET timezone = 'UTC' AS $$
   WITH ev AS (
     SELECT d.* FROM directory_events d
     WHERE d.start_date IS NULL OR d.start_date >= current_date OR d.end_date >= current_date
@@ -3518,16 +3562,45 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_
     UNION
     SELECT DISTINCT city, country, region FROM sess
   ),
-  pos AS (
-    SELECT p.city, p.country, p.region, r.lat, r.lon
+  raw AS (                             -- where each stored place is, and its country when none is stored
+    SELECT p.city, p.country, p.region, r.lat, r.lon, o.place_name,
+           COALESCE(NULLIF(btrim(p.country), ''), o.place_country, gc.our_name, gc.name) AS pin_country
     FROM places p LEFT JOIN LATERAL geo_resolve(p.city, p.country, p.region) r ON true
+    LEFT JOIN LATERAL (SELECT x.place_name, x.place_country FROM geo_place_overrides x
+                        WHERE r.how = 'override' AND x.city_key = geo_norm(p.city) AND x.lat = r.lat AND x.lon = r.lon
+                          AND x.country IN (COALESCE(p.country, ''), '')
+                        ORDER BY x.country DESC LIMIT 1) o ON true
+    LEFT JOIN geo_places g ON g.geonameid = r.geonameid
+    LEFT JOIN geo_countries gc ON gc.iso2 = g.country_code
+  ),
+  uses AS (
+    SELECT city, country, region, count(*) AS n
+    FROM (SELECT btrim(city) AS city, country, region FROM ev WHERE NULLIF(btrim(city), '') IS NOT NULL
+          UNION ALL SELECT city, country, region FROM sess) x GROUP BY 1, 2, 3
+  ),
+  names AS (
+    SELECT raw.lat, raw.lon, raw.pin_country, COALESCE(raw.place_name, raw.city) AS name, sum(uses.n) AS n
+    FROM raw JOIN uses ON uses.city = raw.city AND uses.country IS NOT DISTINCT FROM raw.country
+      AND uses.region IS NOT DISTINCT FROM raw.region
+    WHERE raw.lat IS NOT NULL GROUP BY 1, 2, 3, 4
+  ),
+  best AS (                            -- one name per spot: the one most listings use; a fuller name also counts for its
+    SELECT DISTINCT ON (a.lat, a.lon, a.pin_country) a.lat, a.lon, a.pin_country, a.name   -- short form ('Washington DC')
+    FROM names a JOIN names z ON z.lat = a.lat AND z.lon = a.lon AND z.pin_country IS NOT DISTINCT FROM a.pin_country
+      AND starts_with(lower(a.name), lower(z.name))
+    GROUP BY a.lat, a.lon, a.pin_country, a.name
+    ORDER BY a.lat, a.lon, a.pin_country, sum(z.n) DESC, a.name
+  ),
+  pos AS (
+    SELECT raw.city, raw.country, raw.region, raw.lat, raw.lon, raw.pin_country, COALESCE(best.name, raw.city) AS pin_city
+    FROM raw LEFT JOIN best ON best.lat = raw.lat AND best.lon = raw.lon AND best.pin_country IS NOT DISTINCT FROM raw.pin_country
   )
   SELECT jsonb_build_object(
     'generated', current_date,
     'events', COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'id', ev.id, 'name', ev.conference_name, 'specialty', ev.specialty, 'type', ev.event_type,
         'start', ev.start_date, 'end', ev.end_date, 'format', ev.event_format,
-        'city', NULLIF(btrim(ev.city), ''), 'region', ev.region, 'country', ev.country,
+        'city', COALESCE(pos.pin_city, NULLIF(btrim(ev.city), '')), 'region', ev.region, 'country', COALESCE(pos.pin_country, ev.country),
         'lat', pos.lat, 'lon', pos.lon,
         'society', ev.society, 'sourceShortName', ev.source_short_name,
         'cpd', ev.cpd_accredited, 'cpdPoints', ev.cpd_points,
@@ -3543,7 +3616,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_
         AND pos.region IS NOT DISTINCT FROM ev.region), '[]'::jsonb),
     'sessions', COALESCE((SELECT jsonb_agg(jsonb_build_object(
         'id', sess.id, 'courseId', sess.course_id, 'start', sess.start_date, 'end', sess.end_date,
-        'city', sess.city, 'region', sess.region, 'country', sess.country, 'lat', pos.lat, 'lon', pos.lon)
+        'city', COALESCE(pos.pin_city, sess.city), 'region', sess.region, 'country', COALESCE(pos.pin_country, sess.country), 'lat', pos.lat, 'lon', pos.lon)
       ORDER BY sess.start_date, sess.id)
       FROM sess LEFT JOIN pos ON pos.city = sess.city AND pos.country IS NOT DISTINCT FROM sess.country
         AND pos.region IS NOT DISTINCT FROM sess.region), '[]'::jsonb)

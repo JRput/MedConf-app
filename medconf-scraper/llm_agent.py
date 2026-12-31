@@ -1224,6 +1224,12 @@ class AgentLoop:
             logger.warning(f"DOM card extraction failed: {e}")
             return []
         logger.info(f"Listing phase: {len(shells)} cards extracted across all pages")
+        keep = getattr(self.extractor, "keep_shell", None)
+        if callable(keep):
+            kept = [s for s in shells if keep(s)]
+            if len(kept) != len(shells):
+                logger.info(f"Listing phase: {len(shells) - len(kept)} card(s) not listed by the source's rule")
+            shells = kept
         return shells
 
     # ------------------------------------------------------------------ #

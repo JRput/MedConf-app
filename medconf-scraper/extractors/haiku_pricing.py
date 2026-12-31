@@ -39,6 +39,11 @@ from datetime import date, timedelta
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 
+try:  # table rows, hidden tabs and page links (requirements.txt); the runner refuses to start without it
+    from bs4 import BeautifulSoup
+except ImportError:  # pragma: no cover - checked by tools/haiku_pricing_run.py
+    BeautifulSoup = None
+
 MODEL = "claude-haiku-5-5"
 # Haiku 5.5 prices (USD per token); a request whose prompt is over 100K tokens is charged the long-context rate
 IN_USD, OUT_USD = 0.10 / 1e6, 0.50 / 1e6
@@ -238,7 +243,6 @@ def rows_text(html: str) -> str:
     if not html:
         return ""
     try:
-        from bs4 import BeautifulSoup
         soup = BeautifulSoup(html, "html.parser")
         for bad in soup(["script", "style", "noscript", "template", "svg"]):
             bad.decompose()
@@ -331,7 +335,6 @@ class Browser:
             return err.upper()
         links = []
         try:
-            from bs4 import BeautifulSoup
             from urllib.parse import urljoin
             seen = set()
             for a in BeautifulSoup(html or "", "html.parser").find_all("a", href=True):
@@ -692,8 +695,10 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not stored:
         res.decision = "would_save"
         return res
-    if len(a_new or {}) < len(a_old or {}) and not _extra_stored_gone(a_new, a_old, pages, ev, browser, res):
-        res.notes.append("fewer different amounts than stored")
+    # every stored row must be matched by a new row of the same amount, counted row by row: a set that keeps each
+    # amount but loses one of two £250 rows (ESHRE 4235, 31 Dec 2026) is a loss, not a relabel
+    if ((a_old or Counter()) - (a_new or Counter())) and not _extra_stored_gone(a_new, a_old, pages, ev, browser, res):
+        res.notes.append("fewer rows of a stored amount than stored")
         return res
     res.decision = "would_replace"
     return res
@@ -721,9 +726,10 @@ def _clause_with(quote: str, amount_text: str) -> str:
 
 
 def _extra_stored_gone(a_new, a_old, pages, ev, browser, res) -> bool:
-    """The stored set has amounts the proven answer lacks. True (replace allowed) when none of those amounts is on the
-    pages the answer came from or on the event's own page: they were copied / out of date, not prices Haiku missed."""
-    extra = {amt for (amt, _cur) in (a_old or Counter()) if (amt, _cur) not in (a_new or Counter())}
+    """The stored set has rows the proven answer lacks (amounts counted row by row). True (replace allowed) when none of
+    those amounts is on the pages the answer came from or on the event's own page: they were copied / out of date, not
+    prices Haiku missed."""
+    extra = {amt for (amt, _cur) in ((a_old or Counter()) - (a_new or Counter()))}
     if not extra:
         return False
     texts = [p.text for ps in pages.values() if ps for p in ps]
