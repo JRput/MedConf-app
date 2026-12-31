@@ -1592,6 +1592,11 @@ def _types(o: dict) -> list:
 _LABEL_ONLY = frozenset({"venue", "location", "address", "place", "venue name", "where"})
 
 
+def _label_key(s: str) -> str:
+    """Like _key but keeps a leading "The": "The Place" is a name (a hotel), "Place" is a label."""
+    return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
+
+
 def _txt(v) -> Optional[str]:
     if isinstance(v, dict):
         if isinstance(v.get("value"), str) and str(v.get("type") or "").endswith("text"):
@@ -1600,7 +1605,7 @@ def _txt(v) -> Optional[str]:
             v = html_lib.unescape(re.sub(r"<[^>]+>", " ", v["value"]))
         else:
             v = v.get("name") or v.get("@value")
-    if isinstance(v, str) and _key(v) in _LABEL_ONLY:
+    if isinstance(v, str) and _label_key(v) in _LABEL_ONLY:
         return None                          # a field label is never a value
     if isinstance(v, list):
         v = next((x for x in v if isinstance(x, str) and x.strip()), None)

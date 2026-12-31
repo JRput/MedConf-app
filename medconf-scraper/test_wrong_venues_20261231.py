@@ -36,6 +36,9 @@ def test_repair_rules():
     assert is_other_town("Copenhagen", "Ljubljana") and is_other_town("Copenhagen", "London")
     assert not is_other_town("Copenhagen", "Copenhagen") and not is_other_town("Bella Center Copenhagen", "Ljubljana")
     assert not is_other_town("Copenhagen", None)
+    # real hotels: ASCO/AACR Vail workshop at The Hythe; The Place hotel, Edinburgh
+    assert not is_other_town("The Hythe", "Vail") and not is_label_only("The Place")
+    assert location._txt("The Place") == "The Place" and location._txt("Place") is None
     base = "https://sccm.org/education-center/conference-calendar#evt-"
     cards = {"a": {"title": "FCCS-University of Hawaii", "location": "Honolulu, HI", "description": "Course."},
              "b": {"title": "Pre-Congress", "location": "San Diego Convention Center", "description": ""}}

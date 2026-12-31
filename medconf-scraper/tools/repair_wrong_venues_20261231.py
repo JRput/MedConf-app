@@ -36,7 +36,7 @@ SCCM = 52
 
 def is_label_only(venue: Any) -> bool:
     import location
-    return bool(venue) and location._key(str(venue).strip(" :")) in location._LABEL_ONLY
+    return bool(venue) and location._label_key(str(venue).strip(" :")) in location._LABEL_ONLY
 
 
 def is_other_town(venue: Any, city: Any) -> bool:
@@ -46,6 +46,8 @@ def is_other_town(venue: Any, city: Any) -> bool:
         return False
     if location._key(venue) == location._key(city):
         return False
+    if str(venue).strip().lower().startswith("the "):
+        return False  # "The Hythe" (Vail), "The Place" (Edinburgh): names, not bare towns
     if not location.is_city_as_venue(venue):
         return False
     vw, cw = location.place_words(venue), location.place_words(city)
