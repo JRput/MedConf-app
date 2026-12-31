@@ -290,4 +290,4 @@ class ESOSchoolExtractor(SocietyReader):
         two = re.search(r"receive a place with accommodation with a reservation fee of EUR (\d+)\. .*?reservation fee of EUR (\d+) without accommodation", text)
         if one:
             return whole([tier(["Registration fee"], float(one[1]), "EUR")], url)
-        return whole([tier(["Place with accommodation"], float(two[1]), "EUR"), tier(["Place without accommodation"], float(two[2]), "EUR")], url) if two else None
+        return whole([tier(["Registration fee", "accommodation included (first 30 places)"], float(two[1]), "EUR"), tier(["Registration fee", "accommodation not included (30 more places)"], float(two[2]), "EUR")], url) if two else None

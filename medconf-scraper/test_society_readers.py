@@ -1589,3 +1589,20 @@ def test_a_congress_in_another_town_is_not_given_this_years():
     page = lambda town, days: _html([f"The meeting will take place in {town}, Germany, from {days}"])  # noqa: E731
     assert r.when(page("W\u00fcrzburg", "15\u201317 April 2027"))[0] == "2027-04-15"
     assert r.when(page("Berlin", "20\u201322 April 2028"))[0] is None
+
+
+def test_no_two_readers_share_a_class_name():
+    """The later import silently wins: the haematology school was given the hypertension society's reader."""
+    import re as _re
+    seen = {}
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "extractors", "__init__.py")).read()
+    for m in _re.finditer(r"from (\.\w+) import (\([^)]*\)|[^\n]+)", text):
+        for name in _re.sub(r"#.*", "", m[2]).strip("()").replace("\n", " ").split(","):
+            name = name.split(" as ")[-1].strip()
+            if name:
+                assert seen.setdefault(name, m[1]) == m[1], f"{name}: {seen[name]} and {m[1]}"
+
+
+def test_another_directory_is_never_opened(monkeypatch):
+    monkeypatch.setattr(event_site, "fetch_html", lambda *a, **k: pytest.fail("opened"))
+    assert event_site.get("https://www.medicmess.com/courses/x") is None

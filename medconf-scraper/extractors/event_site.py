@@ -392,7 +392,12 @@ def read_pages(pages: List[Tuple[str, str]], start: date, default_currency: str 
 
 
 # ---- fetching and evidence -----------------------------------------------------------------------------------------
+OTHER_DIRECTORIES = {"medicmess.com"}      # another directory of events is never a source or a proof here, even where an organiser links to it
+
+
 def get(url: str, browser: Any = None) -> Optional[str]:
+    if urlparse(url).netloc.removeprefix("www.") in OTHER_DIRECTORIES:
+        return None
     if not robots_gate.allowed(url):
         logger.info(f"event site: not read, robots.txt disallows it ({url})")
         return None
