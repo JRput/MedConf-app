@@ -695,8 +695,10 @@ def gate(ev: dict, answer: Optional[dict], browser: Browser, stored: List[dict],
     if not stored:
         res.decision = "would_save"
         return res
-    if len(a_new or {}) < len(a_old or {}) and not _extra_stored_gone(a_new, a_old, pages, ev, browser, res):
-        res.notes.append("fewer different amounts than stored")
+    # every stored row must be matched by a new row of the same amount, counted row by row: a set that keeps each
+    # amount but loses one of two £250 rows (ESHRE 4235, 31 Dec 2026) is a loss, not a relabel
+    if ((a_old or Counter()) - (a_new or Counter())) and not _extra_stored_gone(a_new, a_old, pages, ev, browser, res):
+        res.notes.append("fewer rows of a stored amount than stored")
         return res
     res.decision = "would_replace"
     return res
@@ -724,9 +726,10 @@ def _clause_with(quote: str, amount_text: str) -> str:
 
 
 def _extra_stored_gone(a_new, a_old, pages, ev, browser, res) -> bool:
-    """The stored set has amounts the proven answer lacks. True (replace allowed) when none of those amounts is on the
-    pages the answer came from or on the event's own page: they were copied / out of date, not prices Haiku missed."""
-    extra = {amt for (amt, _cur) in (a_old or Counter()) if (amt, _cur) not in (a_new or Counter())}
+    """The stored set has rows the proven answer lacks (amounts counted row by row). True (replace allowed) when none of
+    those amounts is on the pages the answer came from or on the event's own page: they were copied / out of date, not
+    prices Haiku missed."""
+    extra = {amt for (amt, _cur) in ((a_old or Counter()) - (a_new or Counter()))}
     if not extra:
         return False
     texts = [p.text for ps in pages.values() if ps for p in ps]

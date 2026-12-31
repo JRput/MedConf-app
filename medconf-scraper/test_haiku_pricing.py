@@ -142,6 +142,14 @@ def test_gate_fewer_than_stored_replaces_amounts_that_are_on_no_page():
     assert g.decision == "would_replace" and any("not on the event's pages" in n for n in g.notes)
 
 
+def test_gate_never_drops_one_of_two_stored_rows_with_the_same_amount():
+    # ESHRE 4235 (31 Dec 2026): stored Member standard £350... and Allied standard £250 + Member early £250; the answer
+    # kept every amount once, so the old distinct-amount count let a replace lose a £250 row
+    stored = STORED + [{"tier_label": "Retired member", "price_gbp": 395, "currency": "GBP"}]   # two £395 rows
+    g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), FakeBrowser(), stored)
+    assert g.decision == "keep_flag" and "fewer rows" in g.notes[-1]
+
+
 def test_gate_replaces_wrong_stored_set():
     stored = [{"tier_label": "Delegate", "price_gbp": 3450, "currency": "GBP"}]       # BOA-style page code read as a fee
     g = hp.gate(EV, answer(row("Member", 295), row("Non-member", 395)), FakeBrowser(), stored)
