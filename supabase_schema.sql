@@ -3179,7 +3179,7 @@ CREATE TABLE IF NOT EXISTS public.event_flags (
 -- Tables (RLS on; signed-in users may read the public place facts, nobody may write through the API):
 --   geo_places          one row per GeoNames town (name, ascii name, Latin alternate names, country, lat/lon, population)
 --   geo_countries       ISO code -> GeoNames country name -> the country name our data uses
---   geo_admin1          US state name -> GeoNames admin1 code (from location_vocab.json us_states)
+--   geo_admin1          US state or UK region name -> GeoNames admin1 code (UK rows: 20261231000002)
 --   geo_place_overrides hand-made positions that win over GeoNames (key = geo_norm(city) + our country name)
 -- Functions:
 --   geo_norm(text)                 the ONE normaliser (lower case, common accents folded, punctuation -> space, squeezed)
@@ -3277,8 +3277,12 @@ DECLARE
   r2 record;
 BEGIN
   IF k = '' THEN RETURN; END IF;
+  -- A hand-set position wins, unless the region names a state / UK nation that has its own town of that name
+  -- ('Glendale' + Arizona, 'Newcastle' + Northern Ireland): then the normal lookup below finds that town.
   SELECT o.lat, o.lon INTO r FROM geo_place_overrides o
    WHERE o.city_key = k AND o.country IN (coalesce(ctry, ''), '')
+     AND NOT EXISTS (SELECT 1 FROM geo_admin1 a JOIN geo_places g ON g.country_code = a.country_iso AND g.admin1 = a.code
+                      WHERE a.name = p_region AND g.keys @> ARRAY[k])
    ORDER BY (o.country = coalesce(ctry, '')) DESC LIMIT 1;
   IF FOUND THEN lat := r.lat; lon := r.lon; geonameid := NULL; how := 'override'; RETURN NEXT; RETURN; END IF;
 
@@ -3330,7 +3334,11 @@ INSERT INTO public.geo_place_overrides (city_key, country, lat, lon, note) VALUE
   ('hong kong sar', 'Hong Kong', 22.3193, 114.1694, 'name variant'),
   ('rodney bay', 'Saint Lucia', 14.0767, -60.9533, 'resort area'),
   ('messe erfurt', 'Germany', 50.9800, 10.9690, 'venue name stored as city -> Erfurt fairground'),
-  ('east malling', '', 51.2878, 0.4396, 'Kent, UK; stored without country')
+  ('east malling', '', 51.2878, 0.4396, 'Kent, UK; stored without country'),
+  ('newcastle', 'United Kingdom', 54.97328, -1.61396, 'Newcastle upon Tyne; the exact name alone is a small town in Northern Ireland'),
+  ('glendale', 'United States', 34.14251, -118.25508, 'California; used only when no state is stored (USC Verdugo Hills Hospital event)'),
+  ('poertschach', 'Austria', 46.63639, 14.14639, 'Portschach am Worthersee; GeoNames lists the short name without the e'),
+  ('lost pines', 'United States', 30.1399, -97.4661, 'Texas; resort near Bastrop (Hyatt Lost Pines)')
 ON CONFLICT (city_key, country) DO UPDATE SET lat = EXCLUDED.lat, lon = EXCLUDED.lon, note = EXCLUDED.note;
 
 -- ------------------------------------------------------------------ the Atlas payload (signed-in only)
