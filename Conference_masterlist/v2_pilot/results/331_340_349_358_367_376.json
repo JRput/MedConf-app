@@ -1,0 +1,973 @@
+{
+ "331": {
+  "society": "BAGP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "On the Borderline: Morphological Grey Areas in Gynaecological Pathology (2027)",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "booking_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "organiser_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      95.0,
+      "Consultant Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      120.0,
+      "Consultant Non Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      35.0,
+      "Trainee Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      55.0,
+      "Trainee Non Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      120.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      145.0,
+      "Consultant Non Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Trainee Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      75.0,
+      "Trainee Non Member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAGP Masterclass for Consultants in collaboration with ISGyP (Hybrid Event) (2027)",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "venue_name": "Royal College of General Practitioners",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "booking_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "organiser_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "Consultant Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Consultant Non-Member & Industry · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Consultant Non-Member & Industry · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAGP 23rd Annual Meeting in Collaboration with ISGyP (Hybrid Event) (2027)",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-11",
+    "venue_name": "Royal College of General Practitioners",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "booking_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "organiser_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      345.0,
+      "Consultant Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      395.0,
+      "Consultant Non-Member & Industry · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      195.0,
+      "Trainee/BMS Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      245.0,
+      "Trainee/BMS Non-Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      445.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      495.0,
+      "Consultant Non-Member & Industry · Standard",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "Trainee/BMS Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      295.0,
+      "Trainee/BMS Non-Member · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "340": {
+  "society": "EVER",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EVER Congress 2027",
+    "start_date": "2027-11-04",
+    "end_date": "2027-11-06",
+    "venue_name": "Megaron International Conference Centre",
+    "city": "Athens",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European Association for Vision and Eye Research",
+    "source_url": "https://evercongress.org/#2027",
+    "booking_url": "https://evercongress.org/#2027",
+    "organiser_url": "https://evercongress.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      460.0,
+      "Member · Early",
+      "2027-07-01"
+     ],
+     [
+      "EUR",
+      520.0,
+      "Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      635.0,
+      "Member · Late/onsite",
+      null
+     ],
+     [
+      "EUR",
+      825.0,
+      "Non-Member · Early",
+      "2027-07-01"
+     ],
+     [
+      "EUR",
+      890.0,
+      "Non-Member · Standard",
+      null
+     ],
+     [
+      "EUR",
+      980.0,
+      "Non-Member · Late/onsite",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Member Attendees in training / Young attendees (under 35 years) · Early",
+      "2027-07-01"
+     ],
+     [
+      "EUR",
+      275.0,
+      "Member Attendees in training / Young attendees (under 35 years) · Standard",
+      null
+     ],
+     [
+      "EUR",
+      330.0,
+      "Member Attendees in training / Young attendees (under 35 years) · Late/onsite",
+      null
+     ],
+     [
+      "EUR",
+      260.0,
+      "Non-Member Attendees in training / Young attendees (under 35 years) · Early",
+      "2027-07-01"
+     ],
+     [
+      "EUR",
+      335.0,
+      "Non-Member Attendees in training / Young attendees (under 35 years) · Standard",
+      null
+     ],
+     [
+      "EUR",
+      390.0,
+      "Non-Member Attendees in training / Young attendees (under 35 years) · Late/onsite",
+      null
+     ],
+     [
+      "EUR",
+      1100.0,
+      "Industry (Professionals)",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "349": {
+  "society": "EAMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Airway Management Congress 2027",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-12",
+    "venue_name": "DRK Kliniken Berlin Westend",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "European Airway Management Society",
+    "source_url": "https://eac.eamshq.net/#2027",
+    "booking_url": "https://eac.eamshq.net/#2027",
+    "organiser_url": "https://eac.eamshq.net/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      350.0,
+      "EAMS member · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      450.0,
+      "EAMS member · Regular · incl. 19% VAT",
+      null
+     ],
+     [
+      "EUR",
+      425.0,
+      "Non-member · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      525.0,
+      "Non-member · Regular · incl. 19% VAT",
+      null
+     ],
+     [
+      "EUR",
+      270.0,
+      "Resident · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      340.0,
+      "Resident · Regular · incl. 19% VAT",
+      null
+     ],
+     [
+      "EUR",
+      270.0,
+      "Non-physician · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      340.0,
+      "Non-physician · Regular · incl. 19% VAT",
+      null
+     ],
+     [
+      "EUR",
+      270.0,
+      "EAMS member from Low- and middle-income countries · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      300.0,
+      "EAMS member from Low- and middle-income countries · Regular · incl. 19% VAT",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "EAMS non-member from Low- and middle-income countries · Early bird · incl. 19% VAT",
+      "2027-03-03"
+     ],
+     [
+      "EUR",
+      330.0,
+      "EAMS non-member from Low- and middle-income countries · Regular · incl. 19% VAT",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "358": {
+  "society": "EUFEMED",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EUFEMED Conference 2027",
+    "start_date": "2027-05-12",
+    "end_date": "2027-05-14",
+    "venue_name": "Hilton Strasbourg",
+    "city": "Strasbourg",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "European Federation for Exploratory Medicines Development",
+    "source_url": "https://www.eufemed.eu/event/eufemed-conference-2027/#2027",
+    "booking_url": "https://www.eufemed.eu/event/eufemed-conference-2027/#2027",
+    "organiser_url": "https://www.eufemed.eu/event/eufemed-conference-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      790.0,
+      "Conference + workshop · EUFEMED Member · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      860.0,
+      "Conference + workshop · EUFEMED Member · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      1200.0,
+      "Conference + workshop · EUFEMED Member · Onsite fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      960.0,
+      "Conference + workshop · Non-member · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      1050.0,
+      "Conference + workshop · Non-member · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      1300.0,
+      "Conference + workshop · Non-member · Onsite fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      560.0,
+      "Conference + workshop · Junior scientist / clinician · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      590.0,
+      "Conference + workshop · Junior scientist / clinician · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      810.0,
+      "Conference + workshop · Junior scientist / clinician · Onsite fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      550.0,
+      "Conference only · EUFEMED Member · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Conference only · EUFEMED Member · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      900.0,
+      "Conference only · EUFEMED Member · Onsite fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      660.0,
+      "Conference only · Non-member · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      720.0,
+      "Conference only · Non-member · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      980.0,
+      "Conference only · Non-member · Onsite fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Conference only · Junior scientist / clinician · Early fee · incl. VAT",
+      "2026-12-15"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Conference only · Junior scientist / clinician · Regular fee · incl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      590.0,
+      "Conference only · Junior scientist / clinician · Onsite fee · incl. VAT",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "367": {
+  "society": "ESCR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 10,
+   "conferences_inserted": 10,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 111.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESCR Webinar 2027.01 - Multimodality imaging in valvular disease",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-20",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-01-multimodality-imaging-in-valvular-disease/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-01-multimodality-imaging-in-valvular-disease/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-01-multimodality-imaging-in-valvular-disease/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.02 - How to approach inflammatory myocardial diseases?",
+    "start_date": "2027-02-17",
+    "end_date": "2027-02-17",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-02-how-to-approach-inflammatory-myocardial-diseases/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-02-how-to-approach-inflammatory-myocardial-diseases/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-02-how-to-approach-inflammatory-myocardial-diseases/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.03 - Photon-counting CT in clinical practice",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-17",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-03-photon-counting-ct-in-clinical-practice/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-03-photon-counting-ct-in-clinical-practice/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-03-photon-counting-ct-in-clinical-practice/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.04 - Multimodality large vessel imaging",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-21",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-04-multimodality-large-vessel-imaging/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-04-multimodality-large-vessel-imaging/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-04-multimodality-large-vessel-imaging/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.05 - Differential diagnosis of myocardial hypertrophy",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-19",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-05-differential-diagnosis-of-myocardial-hypertrophy/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-05-differential-diagnosis-of-myocardial-hypertrophy/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-05-differential-diagnosis-of-myocardial-hypertrophy/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.06 - How to write a good report?",
+    "start_date": "2027-06-16",
+    "end_date": "2027-06-16",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-06-how-to-write-a-good-report/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-06-how-to-write-a-good-report/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-06-how-to-write-a-good-report/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.07 - Congenital heart made easy",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-15",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-07-congenital-heart-disease/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-07-congenital-heart-disease/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-07-congenital-heart-disease/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.08 - An update on coronary artery disease",
+    "start_date": "2027-10-20",
+    "end_date": "2027-10-20",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-08-an-update-on-coronary-artery-disease/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-08-an-update-on-coronary-artery-disease/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-08-an-update-on-coronary-artery-disease/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESCR Webinar 2027.09 - Navigating AI in cardiovascular imaging",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-17",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology",
+    "source_url": "https://www.escr.org/events/escr-webinar-2027-09-navigating-ai-in-cardiovascular-imaging/",
+    "booking_url": "https://www.escr.org/events/escr-webinar-2027-09-navigating-ai-in-cardiovascular-imaging/",
+    "organiser_url": "https://www.escr.org/events/escr-webinar-2027-09-navigating-ai-in-cardiovascular-imaging/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESTI-ESCR Joint Meeting 2027",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-26",
+    "venue_name": "Eidgenössische Technische Hochschule (ETH)",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Cardiovascular Radiology and European Society of Thoracic Imaging",
+    "source_url": "https://www.escr.org/congress-2027#2027",
+    "booking_url": "https://www.escr.org/congress-2027#2027",
+    "organiser_url": "https://www.escr.org/congress-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      525.0,
+      "Regular Ticket Non-Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      645.0,
+      "Regular Ticket Non-Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      695.0,
+      "Regular Ticket Non-Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      415.0,
+      "Regular Ticket Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      525.0,
+      "Regular Ticket Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      575.0,
+      "Regular Ticket Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      280.0,
+      "Resident/Junior Non-Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Resident/Junior Non-Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Resident/Junior Non-Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      215.0,
+      "Resident/Junior Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      300.0,
+      "Resident/Junior Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Resident/Junior Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      280.0,
+      "Radiographer/Nurse/Physicist Non Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Radiographer/Nurse/Physicist Non Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Radiographer/Nurse/Physicist Non Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      215.0,
+      "Radiographer/Nurse/Physicist Member · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      300.0,
+      "Radiographer/Nurse/Physicist Member · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Radiographer/Nurse/Physicist Member · Onsite · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      50.0,
+      "Student · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      240.0,
+      "Single Day Ticket · Early · excl. VAT",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      280.0,
+      "Single Day Ticket · Late · excl. VAT",
+      null
+     ],
+     [
+      "EUR",
+      330.0,
+      "Single Day Ticket · Onsite · excl. VAT",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "376": {
+  "society": "EuroELSO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EuroELSO Congress 2027",
+    "start_date": "2027-04-28",
+    "end_date": "2027-05-01",
+    "venue_name": "Austria Center Vienna",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "European Extracorporeal Life Support Organization",
+    "source_url": "https://www.euroelso-congress.com/#2027",
+    "booking_url": "https://www.euroelso-congress.com/#2027",
+    "organiser_url": "https://euroelso-congress.com/online-registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      445.0,
+      "Main congress · Member Physician · Early",
+      "2027-03-07"
+     ],
+     [
+      "EUR",
+      530.0,
+      "Main congress · Member Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "Main congress · Member Physician · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      280.0,
+      "Main congress · Member Non Physician · Early",
+      "2027-03-07"
+     ],
+     [
+      "EUR",
+      360.0,
+      "Main congress · Member Non Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      415.0,
+      "Main congress · Member Non Physician · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      580.0,
+      "Main congress · Non Member Physician · Early",
+      "2027-03-07"
+     ],
+     [
+      "EUR",
+      650.0,
+      "Main congress · Non Member Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      755.0,
+      "Main congress · Non Member Physician · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      345.0,
+      "Main congress · Non Member Non Physician · Early",
+      "2027-03-07"
+     ],
+     [
+      "EUR",
+      410.0,
+      "Main congress · Non Member Non Physician · Regular",
+      null
+     ],
+     [
+      "EUR",
+      455.0,
+      "Main congress · Non Member Non Physician · Onsite",
+      null
+     ],
+     [
+      "EUR",
+      170.0,
+      "Main congress · Student · Early",
+      "2027-03-07"
+     ],
+     [
+      "EUR",
+      175.0,
+      "Main congress · Student · Regular",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Main congress · Student · Onsite",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
