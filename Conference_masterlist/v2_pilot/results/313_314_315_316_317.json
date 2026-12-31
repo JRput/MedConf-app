@@ -1,0 +1,342 @@
+{
+ "313": {
+  "society": "BSMD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SJS/TEN Day 2027",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "venue_name": "Willan House",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "British Society for Medical Dermatology",
+    "source_url": "https://www.bsmd.org.uk/events-courses#sjs-ten-day-2027",
+    "booking_url": "https://www.bsmd.org.uk/events-courses#sjs-ten-day-2027",
+    "organiser_url": "https://www.tickettailor.com/events/bsmd/2447293",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "RCP Medical Dermatology Meeting 2027",
+    "start_date": "2027-02-11",
+    "end_date": "2027-02-11",
+    "venue_name": "Royal College of Physicians",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "British Society for Medical Dermatology",
+    "source_url": "https://www.bsmd.org.uk/events-courses#rcp-medical-dermatology-meeting-2027",
+    "booking_url": "https://www.bsmd.org.uk/events-courses#rcp-medical-dermatology-meeting-2027",
+    "organiser_url": "https://www.eventsforce.net/bad/frontend/reg/thome.csp?pageID=180760&eventID=565&CSPCHD=000001000000EWH2Qi4QylNrsgcpkAzaW3br3R5$Nzj$ym0eAf",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Essential Medical Dermatology 2027",
+    "start_date": "2027-03-10",
+    "end_date": "2027-03-12",
+    "city": "Leeds",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "British Society for Medical Dermatology",
+    "source_url": "https://www.bsmd.org.uk/events-courses#essential-medical-dermatology-2027",
+    "booking_url": "https://www.bsmd.org.uk/events-courses#essential-medical-dermatology-2027",
+    "organiser_url": "https://www.bsmd.org.uk/events-courses",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "314": {
+  "society": "BSCMR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSCMR Conference 2027",
+    "start_date": "2027-04-12",
+    "end_date": "2027-04-13",
+    "venue_name": "Sir Alexander Fleming Building, Imperial College London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Society of Cardiovascular Magnetic Resonance",
+    "source_url": "https://bscmr.org/event/bscmr-conference-2027-london-12th-13th-april/",
+    "booking_url": "https://bscmr.org/event/bscmr-conference-2027-london-12th-13th-april/",
+    "organiser_url": "https://bscmr.org/event/bscmr-conference-2027-london-12th-13th-april/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      350.0,
+      "Member · Consultant · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Member · Trainee · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Member · Radiographer, AHP, student · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      200.0,
+      "Member · Consultant · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Member · Trainee · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "Member · Radiographer, AHP, student · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      200.0,
+      "Member · Consultant · Conference Day 2",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Member · Trainee · Conference Day 2",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "Member · Radiographer, AHP, student · Conference Day 2",
+      null
+     ],
+     [
+      "GBP",
+      470.0,
+      "Non-Member · Consultant · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      400.0,
+      "Non-Member · Trainee · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      350.0,
+      "Non-Member · Radiographer, AHP, student · Full Conference",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Non-Member · Consultant · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      210.0,
+      "Non-Member · Trainee · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      190.0,
+      "Non-Member · Radiographer, AHP, student · Level 1 Course",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Non-Member · Consultant · Conference Day 2",
+      null
+     ],
+     [
+      "GBP",
+      210.0,
+      "Non-Member · Trainee · Conference Day 2",
+      null
+     ],
+     [
+      "GBP",
+      190.0,
+      "Non-Member · Radiographer, AHP, student · Conference Day 2",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "315": {
+  "society": "BSE",
+  "status": "unreachable",
+  "error": "source unreachable, no HTTP response or a server error (https://www.bsecho.org/iCore/Events/Events_List.aspx); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 61.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "316": {
+  "society": "BSNR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSNR Grand Round – Belfast (2027)",
+    "start_date": "2027-03-10",
+    "end_date": "2027-03-10",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Society of Neuroradiologists",
+    "source_url": "https://bsnr.org.uk/event/bsnr-grand-round-belfast-northern-ireland/",
+    "booking_url": "https://bsnr.org.uk/event/bsnr-grand-round-belfast-northern-ireland/",
+    "organiser_url": "https://bsnr.org.uk/grandround/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BSNR Grand Round – Manchester (2027)",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Society of Neuroradiologists",
+    "source_url": "https://bsnr.org.uk/event/bsnr-grand-round-manchester-uk/",
+    "booking_url": "https://bsnr.org.uk/event/bsnr-grand-round-manchester-uk/",
+    "organiser_url": "https://bsnr.org.uk/grandround/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BSNR Grand Round – Nottingham (2027)",
+    "start_date": "2027-01-13",
+    "end_date": "2027-01-13",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Society of Neuroradiologists",
+    "source_url": "https://bsnr.org.uk/event/bsnr-grand-round-nottingham-uk/",
+    "booking_url": "https://bsnr.org.uk/event/bsnr-grand-round-nottingham-uk/",
+    "organiser_url": "https://bsnr.org.uk/grandround/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "317": {
+  "society": "BSPR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSPR Annual Scientific Meeting 2027",
+    "start_date": "2027-11-04",
+    "end_date": "2027-11-05",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Society of Paediatric Radiology",
+    "source_url": "https://www.bspr.co.uk/#asm-2027",
+    "booking_url": "https://www.bspr.co.uk/#asm-2027",
+    "organiser_url": "https://www.bspr-asm.co.uk",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Sound Waves at GOSH: Paediatric Ultrasound in Focus (2027)",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-23",
+    "venue_name": "Great Ormond Street Hospital",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "source_url": "https://www.bspr.co.uk/news/sound-waves-at-gosh-paediatric-ultrasound-in-focus-in-person-22-23rd-april-2027/",
+    "booking_url": "https://www.bspr.co.uk/news/sound-waves-at-gosh-paediatric-ultrasound-in-focus-in-person-22-23rd-april-2027/",
+    "organiser_url": "https://courses.gosh.org/event/Paediatric-Ultrasound-in-Focus#init",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
