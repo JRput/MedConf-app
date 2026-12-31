@@ -1810,6 +1810,17 @@ false
 ],
 "status": 200
 },
+"https://bhvs.org/infective-endocarditis-multidisciplinary-medical-education-meeting-26th-february-2027/": {
+"at": "2026-12-31T14:34:47Z",
+"file": "96686097596d",
+"final": "https://bhvs.org/infective-endocarditis-multidisciplinary-medical-education-meeting-26th-february-2027/",
+"plain": [
+200,
+278668,
+false
+],
+"status": 200
+},
 "https://bhvs.org/product/bhvs-membership/": {
 "at": "2026-12-31T14:28:03Z",
 "file": "c9e2e893ba90",
@@ -1833,14 +1844,15 @@ false
 "status": 404
 },
 "https://bhvs.org/upcoming-events/": {
+"at": "2026-12-31T14:34:41Z",
 "file": "62071cfe85ab",
+"final": "https://bhvs.org/upcoming-events/",
 "plain": [
 200,
 292085,
 false
 ],
-"status": "TimeoutError",
-"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://bhvs.org/upcoming-events/\", waiting until \"domcontentloaded\"\n"
+"status": 200
 },
 "https://biargs.org.uk/": {
 "at": "2026-12-31T14:23:25Z",
@@ -1973,6 +1985,17 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bomss.org/wp-content/uploads/2026/11/Abstract-Guidelines-2027.pdf\", waiting until \"domconte"
 },
+"https://bookcpd.com/events/seauk-annual-scientific-meeting": {
+"at": "2026-12-31T14:34:39Z",
+"file": "516c9fc14eb9",
+"final": "https://bookcpd.com/events/seauk-annual-scientific-meeting#/checkout",
+"plain": [
+200,
+162316,
+false
+],
+"status": 200
+},
 "https://boos.org.uk/": {
 "at": "2026-12-31T14:23:28Z",
 "file": "870a9dfa2ea0",
@@ -1991,6 +2014,17 @@ false
 "plain": [
 200,
 103807,
+false
+],
+"status": 200
+},
+"https://bpaiig.org/bpaiig-uk-clinical-parasitology-network-training-day-4-feb-2027": {
+"at": "2026-12-31T14:34:37Z",
+"file": "ff966e99088d",
+"final": "https://bpaiig.org/bpaiig-uk-clinical-parasitology-network-training-day-4-feb-2027",
+"plain": [
+200,
+29091,
 false
 ],
 "status": 200
@@ -5298,6 +5332,17 @@ false
 ],
 "status": 200
 },
+"https://emdevents.eventsair.com/age-anesthesia-association-asm-2027/regpg": {
+"at": "2026-12-31T14:34:39Z",
+"file": "15b664057838",
+"final": "https://emdevents.eventsair.com/age-anesthesia-association-asm-2027/regpg/Site/Register",
+"plain": [
+200,
+467959,
+false
+],
+"status": 200
+},
 "https://epa-congress.org/": {
 "at": "2026-12-29T23:38:10Z",
 "file": "f44fac729cd7",
@@ -6763,6 +6808,17 @@ false
 ],
 "status": 200
 },
+"https://fflm.ac.uk/annual-conference-2027/conference-programme/": {
+"at": "2026-12-31T14:34:38Z",
+"file": "a87b456a9f77",
+"final": "https://fflm.ac.uk/annual-conference-2027/conference-programme/",
+"plain": [
+200,
+94464,
+false
+],
+"status": 200
+},
 "https://fflm.ac.uk/annual-conference-2027/early-career-poster-competition-2027/": {
 "at": "2026-12-31T14:28:15Z",
 "file": "c1e4bc2494ef",
@@ -6862,6 +6918,138 @@ false
 ],
 "status": 200
 },
+"https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/": {
+"at": "2026-12-31T14:36:28Z",
+"file": "7f55b8e43a8c",
+"final": "https://fflm.ac.uk/event/fflm-20th-annual-conference-2027/",
+"plain": [
+200,
+195101,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-appraiser-forum/": {
+"at": "2026-12-31T14:36:14Z",
+"file": "0f96f33bbd22",
+"final": "https://fflm.ac.uk/event/fflm-appraiser-forum/",
+"plain": [
+200,
+162789,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-3/": {
+"at": "2026-12-31T14:36:01Z",
+"file": "7a8f95d054bc",
+"final": "https://fflm.ac.uk/event/fflm-course-in-general-forensic-medicine-3/",
+"plain": [
+200,
+168254,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-virtual-adult-safeguarding-day-2027/": {
+"at": "2026-12-31T14:36:08Z",
+"file": "09d0efff7ea8",
+"final": "https://fflm.ac.uk/event/fflm-virtual-adult-safeguarding-day-2027/",
+"plain": [
+200,
+161681,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-webinar-courtroomskills/": {
+"at": "2026-12-31T14:35:11Z",
+"file": "4c17a1931125",
+"final": "https://fflm.ac.uk/event/fflm-webinar-courtroomskills/",
+"plain": [
+200,
+164751,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-webinar-preventionoffuturedeaths/": {
+"at": "2026-12-31T14:36:22Z",
+"file": "5d87bf0961de",
+"final": "https://fflm.ac.uk/event/fflm-webinar-preventionoffuturedeaths/",
+"plain": [
+200,
+165164,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-webinar-raisingawareness/": {
+"at": "2026-12-31T14:35:18Z",
+"file": "89036a83182e",
+"final": "https://fflm.ac.uk/event/fflm-webinar-raisingawareness/",
+"plain": [
+200,
+165553,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/fflm-webinarrelationshipcannabis/": {
+"at": "2026-12-31T14:35:54Z",
+"file": "198b892527a9",
+"final": "https://fflm.ac.uk/event/fflm-webinarrelationshipcannabis/",
+"plain": [
+200,
+163378,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-commonquestions/": {
+"at": "2026-12-31T14:34:46Z",
+"file": "41d8fab5ca85",
+"final": "https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-commonquestions/",
+"plain": [
+200,
+162711,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-neuropsychological-impact-of-nfs/": {
+"at": "2026-12-31T14:34:54Z",
+"file": "7668a8e55b8c",
+"final": "https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-neuropsychological-impact-of-nfs/",
+"plain": [
+200,
+162613,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-undertaking-expert-work-the-process/": {
+"at": "2026-12-31T14:35:03Z",
+"file": "646090ceedea",
+"final": "https://fflm.ac.uk/event/institute-for-addressing-strangulation-webinar-series-undertaking-expert-work-the-process/",
+"plain": [
+200,
+162216,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/event/managing-diabetes-in-custody-from-insulin-to-innovation/": {
+"at": "2026-12-31T14:35:26Z",
+"file": "c3ef88e5fae6",
+"final": "https://fflm.ac.uk/event/managing-diabetes-in-custody-from-insulin-to-innovation/",
+"plain": [
+200,
+98776,
+false
+],
+"status": 200
+},
 "https://fflm.ac.uk/events-calendar/": {
 "at": "2026-12-31T14:27:18Z",
 "file": "2a68c22a09b1",
@@ -6902,6 +7090,39 @@ false
 "plain": [
 200,
 98914,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/product-category/events/page/2/": {
+"at": "2026-12-31T14:35:33Z",
+"file": "1cad73852bcd",
+"final": "https://fflm.ac.uk/product-category/events/page/2/",
+"plain": [
+200,
+98479,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/product-category/events/page/3/": {
+"at": "2026-12-31T14:35:40Z",
+"file": "10d321165e08",
+"final": "https://fflm.ac.uk/product-category/events/page/3/",
+"plain": [
+200,
+98560,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/product-category/events/page/4/": {
+"at": "2026-12-31T14:35:47Z",
+"file": "e7f23f0b7bae",
+"final": "https://fflm.ac.uk/product-category/events/page/4/",
+"plain": [
+200,
+95287,
 false
 ],
 "status": 200
@@ -8969,6 +9190,72 @@ false
 ],
 "status": 200
 },
+"https://labmed.org.uk/events-and-awards/event-calendar/euromedlab-2027.html": {
+"at": "2026-12-31T14:35:08Z",
+"file": "97cc78868657",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/euromedlab-2027.html",
+"plain": [
+200,
+33922,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar/foundations-of-professional-practice.html": {
+"at": "2026-12-31T14:34:35Z",
+"file": "eab32e3fc255",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/foundations-of-professional-practice.html",
+"plain": [
+200,
+69291,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar/labmed-north-west-ian-ward-scientific-meeting-2027.html": {
+"at": "2026-12-31T14:34:56Z",
+"file": "2884595cdc45",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-north-west-ian-ward-scientific-meeting-2027.html",
+"plain": [
+200,
+30082,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar/labmed-on-demand-enabling-patient-centred-sampling-total-laboratory-automation.html": {
+"at": "2026-12-31T14:34:43Z",
+"file": "bf4d727bd6a5",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-on-demand-enabling-patient-centred-sampling-total-laboratory-automation.html",
+"plain": [
+200,
+43046,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar/labmed-on-demand-national-audit-day-2026.html": {
+"at": "2026-12-31T14:34:49Z",
+"file": "84e145e3a7ea",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-on-demand-national-audit-day-2026.html",
+"plain": [
+200,
+40411,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar/labmed-west-midlands-regional-meeting-and-robert-gaddie-prize-presentations.html": {
+"at": "2026-12-31T14:35:02Z",
+"file": "caad31380aa0",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-west-midlands-regional-meeting-and-robert-gaddie-prize-presentations.html",
+"plain": [
+200,
+33963,
+false
+],
+"status": 200
+},
 "https://labmed.org.uk/join-us/eusplm.html": {
 "at": "2026-12-31T14:27:13Z",
 "file": "c4878d76ee6a",
@@ -9889,6 +10176,9 @@ false
 ],
 "status": 200
 },
+"https://registrations.hg3conferences.co.uk/hg3/390/home": {
+"status": "robots_disallowed"
+},
 "https://scct.org/page/SCCTGlobal2027": {
 "at": "2026-12-30T18:39:16Z",
 "file": "12d286033cb3",
@@ -10136,6 +10426,17 @@ false
 "plain": [
 200,
 283535,
+false
+],
+"status": 200
+},
+"https://seauk.org/": {
+"at": "2026-12-31T14:34:34Z",
+"file": "3b564a921a60",
+"final": "https://www.seauk.org/",
+"plain": [
+200,
+823555,
 false
 ],
 "status": 200
@@ -10761,6 +11062,17 @@ false
 ],
 "status": 200
 },
+"https://ti.to/bssr/bssr-members-meeting-and-refresher-course-2027": {
+"at": "2026-12-31T14:34:37Z",
+"file": "a4ac1ea1d9a7",
+"final": "https://ti.to/bssr/bssr-members-meeting-and-refresher-course-2027",
+"plain": [
+200,
+9216,
+false
+],
+"status": 200
+},
 "https://ti.to/the-royal-marsden": {
 "at": "2026-12-31T14:22:59Z",
 "file": "53c6220c46b8",
@@ -11073,7 +11385,7 @@ false
 "status": 200
 },
 "https://uknos.com/2027_registration/": {
-"at": "2026-12-31T14:27:10Z",
+"at": "2026-12-31T14:34:36Z",
 "file": "2ecc6d38a7d1",
 "final": "https://uknos.com/2027_registration/",
 "plain": [
@@ -12609,6 +12921,16 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ageanaesthesia.com/_files/ugd/185cba_6ced1e9a4b514f2d815cc07a5f9a8243.pdf": {
+"file": "e93689f39b68",
+"plain": [
+200,
+1077,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.ageanaesthesia.com/_files/ugd/185cba_6ced1e9a4b514f2d815cc07a5f9a8243.pdf\", waiting unt"
 },
 "https://www.ageanaesthesia.com/asm2027": {
 "at": "2026-12-31T14:22:45Z",
@@ -15429,6 +15751,17 @@ false
 ],
 "status": 200
 },
+"https://www.blrsbscos.com/": {
+"at": "2026-12-31T14:34:34Z",
+"file": "9a21a7ff3850",
+"final": "https://www.blrsbscos.com/",
+"plain": [
+200,
+1411843,
+false
+],
+"status": 200
+},
 "https://www.bmj.com/company/legal-information/terms-conditions/": {
 "at": "2026-12-31T14:26:56Z",
 "file": "6e90f7fd3da0",
@@ -15755,6 +16088,17 @@ false
 "plain": [
 200,
 144133,
+false
+],
+"status": 200
+},
+"https://www.bopss.co.uk/category/events/": {
+"at": "2026-12-31T14:34:37Z",
+"file": "5f6694e6ebb4",
+"final": "https://www.bopss.co.uk/category/events/",
+"plain": [
+200,
+156287,
 false
 ],
 "status": 200
@@ -17041,6 +17385,39 @@ false
 ],
 "status": 200
 },
+"https://www.bsecho.org/Event.aspx?EventKey=ACH001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:35:21Z",
+"file": "a58441fae996",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=ACH001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+78736,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/Event.aspx?EventKey=ADG014&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:34:46Z",
+"file": "8eeee40a26b5",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=ADG014&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+79836,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/Event.aspx?EventKey=ADG016&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:35:14Z",
+"file": "bc38af80b0bb",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=ADG016&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+80047,
+false
+],
+"status": 200
+},
 "https://www.bsecho.org/Event.aspx?EventKey=CXG010&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
 "at": "2026-12-31T14:28:40Z",
 "file": "652dc2da06b7",
@@ -17074,6 +17451,39 @@ false
 ],
 "status": 200
 },
+"https://www.bsecho.org/Event.aspx?EventKey=ICG001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:34:38Z",
+"file": "9e7bfcf3c232",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=ICG001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+89323,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/Event.aspx?EventKey=PXG007&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:34:53Z",
+"file": "effefe3b79c4",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=PXG007&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+87032,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/Event.aspx?EventKey=PXH001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:35:08Z",
+"file": "1a2769bbdcc0",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=PXH001&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+86605,
+false
+],
+"status": 200
+},
 "https://www.bsecho.org/Event.aspx?EventKey=REG017&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
 "at": "2026-12-31T14:29:01Z",
 "file": "ceb27977c09c",
@@ -17103,6 +17513,17 @@ false
 "plain": [
 200,
 85173,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/Event.aspx?EventKey=WXG002&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4": {
+"at": "2026-12-31T14:35:01Z",
+"file": "84a7a7334b1f",
+"final": "https://www.bsecho.org/iCore/Events/Event_display.aspx?EventKey=WXG002&WebsiteKey=cbc9ffd7-4ee6-4741-9280-d435d6a887f4",
+"plain": [
+200,
+86826,
 false
 ],
 "status": 200
@@ -17492,6 +17913,17 @@ false
 ],
 "status": 200
 },
+"https://www.bsmd.org.uk/past-rcp-day": {
+"at": "2026-12-31T14:34:37Z",
+"file": "74654442bf21",
+"final": "https://www.bsmd.org.uk/past-rcp-day",
+"plain": [
+200,
+714952,
+false
+],
+"status": 200
+},
 "https://www.bspd.co.uk/": {
 "at": "2026-12-31T14:23:20Z",
 "file": "23acf96caa50",
@@ -17785,6 +18217,39 @@ false
 "plain": [
 200,
 40046,
+false
+],
+"status": 200
+},
+"https://www.bspr.co.uk/news/espr-60th-annual-meeting-and-46th-post-graduate-course-june-7-11-2027-harrogate-uk-abstracts-are-open/": {
+"at": "2026-12-31T14:34:42Z",
+"file": "42020590b499",
+"final": "https://www.bspr.co.uk/news/espr-60th-annual-meeting-and-46th-post-graduate-course-june-7-11-2027-harrogate-uk-abstracts-are-open/",
+"plain": [
+200,
+48959,
+false
+],
+"status": 200
+},
+"https://www.bspr.co.uk/news/espr-60th-annual-meeting-and-46th-post-graduate-course-june-7-11-2027-harrogate-uk/": {
+"at": "2026-12-31T14:34:48Z",
+"file": "5d340fe31a45",
+"final": "https://www.bspr.co.uk/news/espr-60th-annual-meeting-and-46th-post-graduate-course-june-7-11-2027-harrogate-uk/",
+"plain": [
+200,
+47117,
+false
+],
+"status": 200
+},
+"https://www.bspr.co.uk/news/sound-waves-at-gosh-paediatric-ultrasound-in-focus-in-person-22-23rd-april-2027/": {
+"at": "2026-12-31T14:34:36Z",
+"file": "b956cb0a53a3",
+"final": "https://www.bspr.co.uk/news/sound-waves-at-gosh-paediatric-ultrasound-in-focus-in-person-22-23rd-april-2027/",
+"plain": [
+200,
+46144,
 false
 ],
 "status": 200
@@ -19855,6 +20320,39 @@ false
 "final": "https://www.eugaoffice.org/robots.txt",
 "status": 200
 },
+"https://www.euromedlab2027london.org/": {
+"at": "2026-12-31T14:34:37Z",
+"file": "a0ad3fe2195f",
+"final": "https://www.euromedlab2027london.org/",
+"plain": [
+200,
+523673,
+false
+],
+"status": 200
+},
+"https://www.euromedlab2027london.org/abstract/": {
+"at": "2026-12-31T14:34:51Z",
+"file": "dde5b34edcc9",
+"final": "https://www.euromedlab2027london.org/abstract/",
+"plain": [
+200,
+498360,
+false
+],
+"status": 200
+},
+"https://www.euromedlab2027london.org/registration/": {
+"at": "2026-12-31T14:34:44Z",
+"file": "fdb6174b8673",
+"final": "https://www.euromedlab2027london.org/registration/",
+"plain": [
+200,
+459309,
+false
+],
+"status": 200
+},
 "https://www.euroneuro.eu/Registration.asp?step=1&event=1079190703&freeRegistrationCode=PACKIBIZA": {
 "at": "2026-12-29T20:11:37Z",
 "file": "f3da7b0fae6d",
@@ -20157,6 +20655,15 @@ false
 false
 ],
 "status": 200
+},
+"https://www.eventsforce.net/bad/564/home": {
+"status": "robots_disallowed"
+},
+"https://www.eventsforce.net/bad/571/home": {
+"status": "robots_disallowed"
+},
+"https://www.eventsforce.net/bad/frontend/reg/thome.csp?pageID=180760&eventID=565&CSPCHD=000001000000EWH2Qi4QylNrsgcpkAzaW3br3R5$Nzj$ym0eAf": {
+"status": "robots_disallowed"
 },
 "https://www.eventsforce.net/robots.txt": {
 "status": "robots_disallowed"
@@ -20489,6 +20996,17 @@ false
 "plain": [
 200,
 191884,
+false
+],
+"status": 200
+},
+"https://www.gosh.nhs.uk/our-research/our-research-infrastructure/nihr-great-ormond-street-hospital-brc/support-researchers/brc-events/nihr-gosh-brc-academic-training-weekend-2027/": {
+"at": "2026-12-31T14:34:37Z",
+"file": "f5c205a6829e",
+"final": "https://www.gosh.nhs.uk/our-research/our-research-infrastructure/nihr-great-ormond-street-hospital-brc/support-researchers/brc-events/nihr-gosh-brc-academic-training-weekend-2027/",
+"plain": [
+200,
+88390,
 false
 ],
 "status": 200
@@ -23840,6 +24358,17 @@ false
 ],
 "status": 403
 },
+"https://www.tickettailor.com/events/bsmd/2447293": {
+"at": "2026-12-31T14:34:33Z",
+"file": "77925caa31bf",
+"final": "https://www.tickettailor.com/events/bsmd/2447293",
+"plain": [
+200,
+44722,
+false
+],
+"status": 403
+},
 "https://www.tickettailor.com/robots.txt": {
 "at": "2026-12-29T21:39:09Z",
 "file": "fc7c031110a9",
@@ -23850,6 +24379,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ucl.ac.uk/brain-sciences/ion/research/research-centres/queen-square-centre-neuromuscular-diseases/conferences-and-events/20th-uk-neuromuscular-translational-research-conference-2027?googsrc=ai-uk": {
+"at": "2026-12-31T14:34:33Z",
+"file": "fad176ff0d69",
+"final": "https://www.ucl.ac.uk/brain-sciences/ion/research/research-centres/queen-square-centre-neuromuscular-diseases/conferences-and-events/20th-uk-neuromuscular-translational-research-conference-2027?googsrc=ai-uk",
+"plain": [
+403,
+6087,
+true
+],
+"status": 403
+},
+"https://www.ucl.ac.uk/centre-for-neuromuscular-diseases/conferences-and-events/update-neuromuscular-disorders-2026": {
+"at": "2026-12-31T14:34:39Z",
+"file": "353075cdeee2",
+"final": "https://www.ucl.ac.uk/centre-for-neuromuscular-diseases/conferences-and-events/update-neuromuscular-disorders-2026",
+"plain": [
+403,
+5718,
+true
+],
+"status": 403
 },
 "https://www.uenps.eu/": {
 "at": "2026-12-29T19:56:59Z",
