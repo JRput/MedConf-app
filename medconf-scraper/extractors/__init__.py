@@ -34,6 +34,9 @@ from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOEx
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
 from .uk_list_2 import (AgeAnaesthesiaExtractor, BAPOExtractor, BHVSExtractor, BOPSSExtractor, BPAIIGExtractor, BPNSExtractor, BSCMRExtractor, BSCNExtractor,
                         BSCOSExtractor, BSDSExtractor, BSMDExtractor, BritishSleepExtractor, LabMedExtractor)
+from .europe_list_1 import (EACDExtractor, EACPTExtractor, EACTAICExtractor, EAMSExtractor, EBJISExtractor, ECASExtractor, ECPCAExtractor, EDAExtractor, EHMSGExtractor, EMNExtractor, ENETSExtractor, ESAExtractor, ESCEOExtractor, ESNMExtractor, ESSRExtractor, EVERExtractor, IALMExtractor)
+from .europe_list_2 import (EBAExtractor, EPCExtractor, EPOSExtractor, ERSRhinologyExtractor, ESCRExtractor, ESPAExtractor, ESPNExtractor, EUFEMEDExtractor, EUNOSExtractor, EUSOBIExtractor, ICRSExtractor, ICSExtractor, VASExtractor, WHSExtractor)
+from .europe_list_3 import (EAAExtractor, EAEDExtractor, EAPExtractor, ESASOExtractor, ESHExtractor, ESOSchoolExtractor)
 from .uk_list_4 import (BACPRExtractor, BADSExtractor, BAGPExtractor, BCIGExtractor, BESExtractor, BSACPExtractor, BSGMExtractor, BSSPDExtractor, SSMExtractor)
 from .uk_list_3 import (BSEchoExtractor, BSNRExtractor, BSPRExtractor, BSSRExtractor, FFLMExtractor, IDSIExtractor, ISEHExtractor, REaSoNExtractor,
                         SEAUKExtractor, SRTExtractor, SSAExtractor, UKBCGExtractor, UKCSExtractor, UKNOSExtractor)
@@ -521,6 +524,44 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     335: BSACPExtractor,
     336: BACPRExtractor,
     337: SSMExtractor,
+    # Third round: Europe
+    338: EACDExtractor,
+    339: ECPCAExtractor,
+    340: EVERExtractor,
+    341: EMNExtractor,
+    342: ENETSExtractor,
+    343: EACTAICExtractor,
+    344: ECASExtractor,
+    345: EDAExtractor,
+    346: IALMExtractor,
+    347: ESSRExtractor,
+    348: ESAExtractor,
+    349: EAMSExtractor,
+    350: EACPTExtractor,
+    351: EHMSGExtractor,
+    352: ESNMExtractor,
+    353: ESCEOExtractor,
+    354: EBJISExtractor,
+    355: VASExtractor,
+    356: EPCExtractor,
+    357: EPOSExtractor,
+    358: EUFEMEDExtractor,
+    359: ESPAExtractor,
+    360: ICSExtractor,
+    361: ESPNExtractor,
+    362: EUNOSExtractor,
+    363: EBAExtractor,
+    364: WHSExtractor,
+    365: ICRSExtractor,
+    366: EUSOBIExtractor,
+    367: ESCRExtractor,
+    368: ERSRhinologyExtractor,
+    369: EAPExtractor,
+    370: EAEDExtractor,
+    371: EAAExtractor,
+    372: ESASOExtractor,
+    373: ESHExtractor,
+    374: ESOSchoolExtractor,
 }
 
 

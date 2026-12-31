@@ -70,7 +70,7 @@ class EPOSExtractor(SiteReader):
 
 
 class EUFEMEDExtractor(SiteReader):
-    SOCIETY, SPECIALTY, ORGANISER = "EUFEMED", "Pharmacology", "European Federation for Exploratory Medicines Development"
+    SOCIETY, SPECIALTY, ORGANISER = "EUFEMED", "Clinical Pharmacology", "European Federation for Exploratory Medicines Development"
     LISTING_URL = "https://www.eufemed.eu/event/eufemed-conference-2027/"
     TITLE, VENUE = "EUFEMED Conference {year}", LISTING_URL
     DAYS = re.compile(r"\n\U0001f4c5 (?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d)\n")
@@ -98,7 +98,7 @@ class ESPAExtractor(SiteReader):
 
 class ICSExtractor(DrawnReader, SiteReader):
     """The ticket prices are filled in by a script."""
-    SOCIETY, SPECIALTY, ORGANISER = "ICS", "Urology", "International Continence Society"
+    SOCIETY, SPECIALTY, ORGANISER = "ICS Continence", "Urology", "International Continence Society"
     LISTING_URL = "https://www.ics.org/2027/about"
     TITLE, FEES = "Annual Meeting of the International Continence Society (ICS {year})", "https://www.ics.org/2027/register"
     DRAWN, SELECTOR = re.compile(r".+/register$"), "td.border-top-1.strong"

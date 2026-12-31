@@ -377,7 +377,7 @@ class EAMSExtractor(SiteReader):
 
 class EACPTExtractor(SiteReader):
     """The congress site names place and month; the society's own page has the days."""
-    SOCIETY, SPECIALTY, ORGANISER = "EACPT", "Pharmacology", "European Association for Clinical Pharmacology and Therapeutics"
+    SOCIETY, SPECIALTY, ORGANISER = "EACPT", "Clinical Pharmacology", "European Association for Clinical Pharmacology and Therapeutics"
     LISTING_URL = "https://eacpt.org/category/meetings/upcoming-meetings/"
     TITLE, VENUE = "EACPT Congress {year}", "https://eacpt2027.org/"
     DAYS = re.compile(r"city of Lille from (?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d)")

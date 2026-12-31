@@ -216,6 +216,15 @@ jobs:
           - group: FF
             source_ids: "329,330,331,332,333,334,335,336,337"
             source_names: "BADS BSSPD BAGP BCIG BES BSGM BSACP BACPR SSM"
+          - group: GG
+            source_ids: "338,339,340,341,342,343,344,345,346,347,348,349,350"
+            source_names: "EACD ECPCA EVER EMN ENETS EACTAIC ECAS EDA IALM ESSR ESA-Surgical EAMS EACPT"
+          - group: HH
+            source_ids: "351,352,353,354,355,356,357,358,359,360,361,362"
+            source_names: "EHMSG ESNM ESCEO EBJIS VAS EPC EPOS EUFEMED ESPA ICS-Continence ESPN EUNOS"
+          - group: II
+            source_ids: "363,364,365,366,367,368,369,370,371,372,373,374"
+            source_names: "EBA WHS ICRS EUSOBI ESCR ERS-Rhinology EAP EAED EAA ESASO ESH-Haematology European-School-of-Oncology"
 
     steps:
       - name: Check out repository
