@@ -37,6 +37,7 @@ from .uk_list_2 import (AgeAnaesthesiaExtractor, BAPOExtractor, BHVSExtractor, B
 from .europe_list_1 import (EACDExtractor, EACPTExtractor, EACTAICExtractor, EAMSExtractor, EBJISExtractor, ECASExtractor, ECPCAExtractor, EDAExtractor, EHMSGExtractor, EMNExtractor, ENETSExtractor, ESAExtractor, ESCEOExtractor, ESNMExtractor, ESSRExtractor, EVERExtractor, IALMExtractor)
 from .europe_list_2 import (EBAExtractor, EPCExtractor, EPOSExtractor, ERSRhinologyExtractor, ESCRExtractor, ESPAExtractor, ESPNExtractor, EUFEMEDExtractor, EUNOSExtractor, EUSOBIExtractor, ICRSExtractor, ICSExtractor, VASExtractor, WHSExtractor)
 from .europe_list_3 import (EAAExtractor, EAEDExtractor, EAPExtractor, ESASOExtractor, ESHaematologyExtractor, ESOSchoolExtractor)
+from .europe_list_4 import (ERASExtractor, ESESExtractor, ESMINTExtractor, ESPUExtractor, EuroELSOExtractor, RIMSExtractor, WFSBPExtractor)
 from .uk_list_4 import (BACPRExtractor, BADSExtractor, BAGPExtractor, BCIGExtractor, BESExtractor, BSACPExtractor, BSGMExtractor, BSSPDExtractor, SSMExtractor)
 from .uk_list_3 import (BSEchoExtractor, BSNRExtractor, BSPRExtractor, BSSRExtractor, FFLMExtractor, IDSIExtractor, ISEHExtractor, REaSoNExtractor,
                         SEAUKExtractor, SRTExtractor, SSAExtractor, UKBCGExtractor, UKCSExtractor, UKNOSExtractor)
@@ -562,6 +563,13 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     372: ESASOExtractor,
     373: ESHaematologyExtractor,
     374: ESOSchoolExtractor,
+    375: ERASExtractor,
+    376: EuroELSOExtractor,
+    377: ESPUExtractor,
+    378: ESMINTExtractor,
+    379: RIMSExtractor,
+    380: WFSBPExtractor,
+    381: ESESExtractor,
 }
 
 

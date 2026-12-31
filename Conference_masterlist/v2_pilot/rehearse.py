@@ -192,6 +192,13 @@ SOURCES = {
     372: ("ESASO", "https://www.esaso.org/cme-courses/"),
     373: ("ESH Haematology", "https://www.esh.org/conferences"),
     374: ("European School of Oncology", "https://www.eso.net/catalogue/"),
+    375: ("ERAS", "https://erassociety.org/events/"),
+    376: ("EuroELSO", "https://www.euroelso-congress.com/"),
+    377: ("ESPU", "https://www.espu.org/events/"),
+    378: ("ESMINT", "https://www.esmint.eu/events/"),
+    379: ("RIMS", "https://www.rehabinms.org/main-menu/education/live-education"),
+    380: ("WFSBP", "https://www.wfsbp-congress.org/"),
+    381: ("ESES", "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery"),
 }
 KEEP = ("conference_name", "start_date", "end_date", "start_time", "venue_name", "city", "region", "country", "event_format", "event_type", "specialty",
         "cpd_points", "society", "organiser_name", "source_url", "booking_url", "organiser_url", "description", "is_sold_out", "cancel_notice",

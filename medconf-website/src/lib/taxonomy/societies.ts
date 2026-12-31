@@ -386,6 +386,13 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ESASO: { short: 'ESASO', name: 'European School for Advanced Studies in Ophthalmology', kind: 'specialist', country: 'EU' },
   'ESH Haematology': { short: 'ESH Haematology', name: 'European School of Haematology', kind: 'specialist', country: 'EU' },
   'European School of Oncology': { short: 'European School of Oncology', name: 'European School of Oncology', kind: 'specialist', country: 'EU' },
+  ERAS: { short: 'ERAS', name: 'Enhanced Recovery After Surgery (ERAS) Society', kind: 'specialist', country: 'EU' },
+  EuroELSO: { short: 'EuroELSO', name: 'European Extracorporeal Life Support Organization', kind: 'specialist', country: 'EU' },
+  ESPU: { short: 'ESPU', name: 'European Society for Paediatric Urology', kind: 'specialist', country: 'EU' },
+  ESMINT: { short: 'ESMINT', name: 'European Society of Minimally Invasive Neurological Therapy', kind: 'specialist', country: 'EU' },
+  RIMS: { short: 'RIMS', name: 'Rehabilitation in Multiple Sclerosis', kind: 'specialist', country: 'EU' },
+  WFSBP: { short: 'WFSBP', name: 'World Federation of Societies of Biological Psychiatry', kind: 'specialist', country: 'INT' },
+  ESES: { short: 'ESES', name: 'European Society of Endocrine Surgeons', kind: 'specialist', country: 'EU' },
   UKCS: { short: 'UKCS', name: 'United Kingdom Continence Society', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23
