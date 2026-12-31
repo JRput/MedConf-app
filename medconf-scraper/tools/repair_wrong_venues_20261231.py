@@ -62,10 +62,19 @@ def sccm_card_text(row: Dict[str, Any], cards: Dict[str, Dict[str, Any]]) -> Opt
     return None
 
 
+def _is_card_row(row: Dict[str, Any]) -> bool:
+    return any("#evt-" in str(row.get(k) or "") for k in ("source_url", "booking_url"))
+
+
 def plan(rows: List[Dict[str, Any]], sccm_cards: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """Rows to clear, each with `_rule`. Pure."""
     import location
     out = []
+    # venue -> cities it is stored with on live SCCM rows (rule D)
+    sccm_cities: Dict[str, set] = {}
+    for r in rows:
+        if r.get("source_id") == SCCM and r.get("venue_name"):
+            sccm_cities.setdefault(location._key(r["venue_name"]), set()).add(location._key(r.get("city") or ""))
     for r in rows:
         v = r.get("venue_name")
         if not v:
@@ -78,6 +87,13 @@ def plan(rows: List[Dict[str, Any]], sccm_cards: Optional[Dict[str, Dict[str, An
             text = sccm_card_text(r, sccm_cards)
             if text is not None and location._key(v) not in location._key(text):
                 out.append({**r, "_rule": "C not on its own SCCM card"})
+            elif text is None and _is_card_row(r):
+                # card gone from the calendar: clear only a venue copied from events in other
+                # towns that does not even name this event's own town
+                city = location._key(r.get("city") or "")
+                others = sccm_cities.get(location._key(v), set()) - {city}
+                if others and (not city or city not in location._key(v)):
+                    out.append({**r, "_rule": "D SCCM card gone, venue from another town's event"})
     return out
 
 

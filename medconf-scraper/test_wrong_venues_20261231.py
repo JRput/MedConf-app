@@ -49,7 +49,15 @@ def test_repair_rules():
         {"id": 5, "source_id": 17, "venue_name": "Venue", "city": "Lugano", "source_url": "u"},
         {"id": 6, "source_id": 86, "venue_name": "Copenhagen", "city": "London", "source_url": "v"},
         {"id": 7, "source_id": 86, "venue_name": "Bella Center Copenhagen", "city": "Copenhagen", "source_url": "w"},
+        # card gone from the calendar (rule D)
+        {"id": 8, "source_id": 52, "venue_name": "FCCS-Medsim Simulation Center-Saint Joseph University",
+         "city": "Wilkes-Barre", "source_url": base + "gone2"},
+        {"id": 9, "source_id": 52, "venue_name": "San Diego Convention Center", "city": "San Diego",
+         "source_url": base + "gone3"},
+        {"id": 10, "source_id": 52, "venue_name": "San Diego Convention Center", "city": "Danville",
+         "source_url": base + "gone4"},
     ]
     got = {r["id"]: r["_rule"] for r in plan(rows, cards)}
-    assert got == {1: "C not on its own SCCM card", 5: "A label only", 6: "B another town"}
+    d = "D SCCM card gone, venue from another town's event"
+    assert got == {1: "C not on its own SCCM card", 5: "A label only", 6: "B another town", 8: d, 10: d}
     assert {r["id"] for r in plan(rows, None)} == {5, 6}         # calendar unreadable: SCCM rule skipped
