@@ -3863,6 +3863,14 @@ false
 ],
 "status": 200
 },
+"https://cartilage.org/wp-content/uploads/2026/04/Reg-Fees-ICRS-2027-1-e1776685268544.png": {
+"file": "ccad18c93ccf.png",
+"status": 200
+},
+"https://cartilage.org/wp-content/uploads/2026/11/Istanbul-Reg-Fee-1.png": {
+"file": "9cf4d13457c4.png",
+"status": 200
+},
 "https://cfas.ca/": {
 "at": "2026-12-29T23:38:03Z",
 "file": "00ddc9e14263",
@@ -24774,6 +24782,10 @@ false
 ],
 "status": 200
 },
+"https://www.eufemed.eu/wp-content/uploads/2026/10/EUFEMED2027_Registration_fees_wide.png": {
+"file": "869abb4090dd.png",
+"status": 200
+},
 "https://www.eugaoffice.org/": {
 "at": "2026-12-29T19:56:57Z",
 "file": "7fb8ceccf079",
@@ -24932,6 +24944,16 @@ false
 false
 ],
 "status": 200
+},
+"https://www.euroburn.org/wp-content/uploads/BBA-2027-Abstract-and-Registration-Flyer-v2.pdf": {
+"file": "78765551d097",
+"plain": [
+200,
+1048,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.euroburn.org/wp-content/uploads/BBA-2027-Abstract-and-Registration-Flyer-v2.pdf\", waiti"
 },
 "https://www.euroelso-congress.com/": {
 "at": "2026-12-31T19:52:24Z",
