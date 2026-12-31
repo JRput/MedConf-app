@@ -28,15 +28,17 @@ class ERASExtractor(SocietyReader):
         for url in sorted(own):
             lines = page_lines(self.get(url))
             title = next((ln for ln in lines if re.match(r"\d+\w\w ERAS World Congress\b", ln)), url)
-            when = next((ln for ln in lines if re.fullmatch(r"\w+ \d+, 20\d\d \u2013 \w+ \d+, 20\d\d", ln)), "")
-            start, end = (days(x)[0] for x in when.split(" \u2013 ")) if when else (None, None)
-            at = re.fullmatch(r"(.+), \d{4,5} (\w+), (\w+)", (between(lines, r"^Location$", r"^View location on map$") or [""])[0])
+            text = " ".join(lines)
+            told = re.search(r"World Congress\.? (\d+(?:\w\w)? ?- ?\d+\w\w \w+ 20\d\d), (\w+)", title)              # "13th ERAS World Congress 2nd-4th June 2027, Berlin."
+            start, end = days(told[1]) if told else (None, None)
             if start and start < today.isoformat():
                 continue
-            if not start or not at:
-                self.unread.append(f"{title}: day or place not read")
-            else:
-                out.append({"title": f"{re.match(r'.+?World Congress', title)[0]} {start[:4]}", "booking_url": url, "start_date": start, "end_date": end, "town": at[2], "country": at[3]})
+            shown = re.search(r"(\w+ \d+, 20\d\d) \W* ?(\w+ \d+, 20\d\d)", text)
+            if not start or shown and (days(shown[1])[0], days(shown[2])[0]) != (start, end):
+                self.unread.append(f"{title}: days not read, or two different ones on its page")
+                continue
+            at = re.search(rf", \d{{4,5}} {told[2]}, (\w+)", text)
+            out.append({"title": f"{re.match(r'.+?World Congress', title)[0]} {start[:4]}", "booking_url": url, "start_date": start, "end_date": end, "town": told[2], "country": at[1] if at else ""})
         return out if "ERAS\u00ae Society Events" in plain(html) else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
