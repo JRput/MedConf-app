@@ -391,7 +391,7 @@ class REaSoNExtractor(OneMeetingReader):
             if not late or not until:
                 return []
             who = box[0].replace("Nurses and AHP\u2019s", "Nurses and AHPs").replace("Nurses & AHP\u2019s", "Nurses and AHPs")
-            stay = "" if "virtual" in text else "with accommodation (Monday)" if "monday night accommodation" in text else "no accommodation"
+            stay = "" if "virtual" in text else "accommodation included (Monday)" if "monday night accommodation" in text else "no accommodation"
             parts = [who, "Virtual" if "virtual" in text else "In person", "2 days" if "both days" in text else "1 day", stay]
             out += [tier([*parts, "Early Bird"], pounds(re.fullmatch(_POUNDS, lines[i])[1]), "GBP", True, until), tier([*parts, "Late"], pounds(late[1]), "GBP")]
         return out if len(out) >= 12 else []
@@ -476,10 +476,11 @@ class SRTExtractor(OneMeetingReader):
     TITLE, VENUE, CITY = "SRT Annual Conference", "Harbour Hotel", "Southampton"
     ABOUT_ON_PAGE = False                                         # so far only the rules for abstracts
     OTHERS = "https://www.thesrt.co.uk/events"
-    # other bodies' meetings on its list that are on the site from their own calendar, or belong to a society with a reader of its own
-    LISTED = re.compile(r"BSIR|VITALS|RCR|RSM|BSSR|BSCI|BSPR|BMUS|BSUR|BSTI|BSHNI|BSER|BSNR")
+    # other bodies' meetings on its list that are on the site from their own calendar, or belong to a society with a reader of its own;
+    # of the BNMS meetings (several days) it gives only the first day
+    LISTED = re.compile(r"BSIR|VITALS|RCR|RSM|BSSR|BSCI|BSPR|BMUS|BSUR|BSTI|BSHNI|BSER|BSNR|BNMS")
     KNOWN_EVENTS = LISTED
-    HOSTS = (("BIR|Artificial Intelligence Congress|SPECT-CT Symposium", "British Institute of Radiology"), ("BNMS", "British Nuclear Medicine Society"), ("King's PET-CT", "King's College London"))
+    HOSTS = (("BIR|Artificial Intelligence Congress|SPECT-CT Symposium", "British Institute of Radiology"), ("King's PET-CT", "King's College London"))
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         """Its own conference, then the UK meetings of others that only this list gives (name, first day, a line about it, a link)."""
@@ -494,7 +495,10 @@ class SRTExtractor(OneMeetingReader):
                 self.left_out.append((start, start))
                 continue
             title = name if start[:4] in name else f"{name} {start[:4]}"
-            out.append({"title": title, "booking_url": self.OTHERS, "source_url": f"{self.OTHERS}#{mark(title, start)}", "start_date": start, "by": host,
+            for_days = re.search(r"\bover (two|three|four|five) days\b", " ".join(rest))
+            last = date.fromisoformat(start).toordinal() + (("two", "three", "four", "five").index(for_days[1]) + 1 if for_days else 0)
+            out.append({"title": title, "booking_url": self.OTHERS, "source_url": f"{self.OTHERS}#{mark(title, start)}", "start_date": start,
+                        "end_date": date.fromordinal(last).isoformat(), "by": host,
                         "book": re.sub(r"&amp;", "&", m[3]), "about": " ".join(rest[1:]), "text": " ".join(rest)})
         return out or None
 

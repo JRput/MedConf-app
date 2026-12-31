@@ -1513,4 +1513,4 @@ def test_the_trainees_list_gives_only_uk_meetings_no_other_source_has(monkeypatc
     assert out["organiser_name"] == "British Institute of Radiology" and "event_format" not in out and "city" not in out
     kings = {}
     r.read(got["King's PET-CT Imaging Course 2027"], others, r.OTHERS, kings)
-    assert kings["event_format"] == "online" and kings["organiser_name"] == "King's College London"
+    assert got["King's PET-CT Imaging Course 2027"]["end_date"] == "2027-04-28" and kings["event_format"] == "online" and kings["organiser_name"] == "King's College London"
