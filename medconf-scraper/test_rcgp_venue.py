@@ -67,9 +67,10 @@ def test_empty_block_is_none(pw_page):
     ("Primary venue\n\nHotel X\n\n1 High Street, Leeds, LS1 4AB, GB", "in_person", "Hotel X", "Leeds"),
     ("Primary venue\n\nHall\n\nPark Lane", "in_person", "Hall", None),   # a street, not the town "Lane"
     ("Primary venue\n\nHall\n\n12 high street", "in_person", "Hall", None),
-    # RCGP's own building: London only with its postcode (AKT courses 1160/4304); no address -> no venue (4300)
+    # RCGP's own building with its postcode is a venue (no town printed -> no city, AKT 1160/4304);
+    # the college's name alone is the organiser, not a place (4300)
     ("Primary venue\n\nRoyal College of General Practitioners , NW1 2FB", "in_person",
-     "Royal College of General Practitioners", "London"),
+     "Royal College of General Practitioners", None),
     ("Primary venue\n\nRoyal College of General Practitioners\n\n30 Euston Square, London, NW1 2FB, GB", "in_person",
      "Royal College of General Practitioners", "London"),
     ("Primary venue\n\nRoyal College of General Practitioners", "in_person", None, None),
