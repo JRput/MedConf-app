@@ -81,6 +81,7 @@ class EAAExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "EAA", "Urology", "European Academy of Andrology"
     LISTING_URL = "https://www.andrologyacademy.net/upcoming-events"
     OWN = re.compile(r"\bEAA\b.*(?:School|Course)|\bEAA-NYRA School")
+    BUDAPEST = "https://eaaschool.eu/"
     GENETICS = "https://andrologyacademy.net/eaa-school-in-genetics"
     KNOWN_EVENTS = re.compile(r".")
 
@@ -103,6 +104,8 @@ class EAAExtractor(SocietyReader):
         place(out, "", shell["town"], shell["country"])
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
         self.ABOUT_ON_PAGE = False
+        if "Budapest School" in shell["title"]:
+            return self.budapest(shell, out)
         if "Genetics" not in shell["title"]:
             return None
         lines = page_lines(self.get(self.GENETICS))
@@ -117,6 +120,22 @@ class EAAExtractor(SocietyReader):
         out["description"] = said(lines, "EAA School in Genetics aims to offer")
         got = [(m[1], amount(m[2], "EUR")) for ln in lines for m in [re.fullmatch(r"((?:Non-)?EAA members): (\d+ EUR)", ln)] if m]
         return whole([tier([who], cost, "EUR") for who, cost in got], self.GENETICS) if len(got) == 2 and start else None
+
+    def budapest(self, shell: Dict[str, Any], out: Dict[str, Any]) -> Optional[FeeRead]:
+        """The school's own site: two columns, "Early fees", "Payment latest on", its last day, and "Standard fees", "Payment after"."""
+        if not any(shell["start_date"][:4] in ln for ln in page_lines(self.get(self.BUDAPEST))[:1]):
+            return None
+        lines = page_lines(self.get(self.BUDAPEST + "registration.htm"))
+        out["organiser_url"] = self.BUDAPEST + "registration.htm"
+        if "The course is sold out" in lines:
+            out["is_sold_out"] = True
+        part = between(lines, r"^Early fees$", r"^Payment deadline")
+        until = days(part[1])[0] if len(part) > 6 and part[0] == "Payment latest on" and part[2] == "Standard fees" else None
+        rows = part[5:]
+        got = [(who, amount(a, "EUR"), amount(b, "EUR")) for who, a, b in zip(rows[::3], rows[1::3], rows[2::3])]
+        if not until or len(rows) % 3 or any(None in r for r in got):
+            return None
+        return whole([t for who, a, b in got for t in (tier([who, "Early"], a, "EUR", True, until), tier([who, "Standard"], b, "EUR"))], self.BUDAPEST + "registration.htm")
 
 
 class ESASOExtractor(SocietyReader):
@@ -153,7 +172,8 @@ class ESASOExtractor(SocietyReader):
                 chunk = html[html.find(card[at + 1][:40]):]
                 hit = next((u for t, u in links(chunk[:chunk.find("Tuition Fee") if "Tuition Fee" in chunk else 9000], self.LISTING_URL) if t.lower() == word), "")
                 page = hit if hit.startswith("https://www.esaso.org/") else ""
-            out.append({"title": f"{re.sub(r'(Uveitis)\..*', r'\1', title)} {start[:4]}" if "Uveitis" not in title else f"Decoding Uveitis {start[:4]}", "booking_url": page or self.LISTING_URL, "source_url": f"{page or self.LISTING_URL}#{mark(title, start)}", "start_date": start, "end_date": end,
+            name = re.sub(r"^(Decoding Uveitis)\b.*", r"\1", title)
+            out.append({"title": f"{name} {start[:4]}", "booking_url": page or self.LISTING_URL, "source_url": f"{page or self.LISTING_URL}#{mark(title, start)}", "start_date": start, "end_date": end,
                         "town": town[0], "country": town[1], "where": where, "fee": card[-1][12:].strip(), "page": page, "full": "Fully booked" in card, "text": next((ln for ln in card[at + 1:] if len(ln) > 60), "")})
         for e in out:                                                                    # the forum's own page has its days: a day more than the card
             if "Forum" in e["title"] and e["page"]:

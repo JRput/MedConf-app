@@ -4,8 +4,9 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
+from .europe_congresses import amount
 from .europe_list_1 import SiteReader, blocks, grid, heading
-from .event_site import FeeRead, page_lines, plain
+from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import days, spot
 from .society_reader import SocietyReader, whole
@@ -109,8 +110,11 @@ class ESPAExtractor(SiteReader):
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         out["venue_name"], out["organiser_name"] = shell["hall"], self.ORGANISER if shell["own"] else ""
-        out["description"] = said(page_lines(html), "Following the success")
-        return None
+        lines = page_lines(html)
+        out["description"] = said(lines, "Following the success") or said(lines, "The study day will")
+        out["venue_address"] = (said(lines, "Venue: ").split(", ", 1) + [""])[1]
+        cost = re.fullmatch(r"Registration fee: \u00a3(\d+) standard rate", said(lines, "Registration fee: "))
+        return whole([tier(["Standard rate"], float(cost[1]), "GBP")], url) if cost else None
 
 
 class ICSExtractor(DrawnReader, SiteReader):
@@ -243,6 +247,11 @@ class WHSExtractor(SocietyReader):
         out["event_format"] = shell["format"]
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
         lines = page_lines(html)
+        site = f"https://whshongkong{shell['start_date'][:4]}.com/en/"
+        if shell["town"] == "Hong Kong" and site in html:
+            top = page_lines(self.get(site))[:20]
+            i = top.index("Hong Kong, China") if "Hong Kong, China" in top else 0
+            out["organiser_url"], out["venue_name"] = site, top[i - 1] if i and "Centre" in top[i - 1] else ""
         out["description"] = said(lines, "The Annual Summit in Berlin is") or said(lines, "The World Health Summit Regional Meeting")
         return None
 
@@ -417,6 +426,7 @@ class ERSRhinologyExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ERS Rhinology", "ENT", "European Rhinologic Society"
     LISTING_URL = "https://www.europeanrhinologicsociety.org/events/"
     CONGRESS = "https://ers-isian2027.com/"
+    KNOWN = re.compile(r"(?i)tourist card|taxi|-term pass|minimum charge|badge|^645|faculty registration|handling fee")            # on the way to the hall
     KNOWN_EVENTS = re.compile(r".")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -440,6 +450,25 @@ class ERSRhinologyExtractor(SocietyReader):
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         place(out, shell["hall"], shell["town"], "United Kingdom" if shell["uk"] else "Spain")
-        if not shell["uk"]:
-            out["organiser_name"], out["organiser_url"] = self.ORGANISER, self.CONGRESS
-        return None
+        if shell["uk"]:
+            return None
+        out["organiser_name"], out["organiser_url"] = self.ORGANISER, self.CONGRESS
+        if any(ln.startswith("FIBES II Sevilla provides") for ln in page_lines(self.get(self.CONGRESS + "venue/"))):
+            out["venue_name"] = "FIBES II Sevilla"
+        lines = page_lines(self.get(self.CONGRESS + "registration-fees/"))
+        return whole(self.fees(lines, date.fromisoformat(shell["start_date"])), self.CONGRESS + "registration-fees/")
+
+    @staticmethod
+    def fees(lines: List[str], start: date) -> List[Dict[str, Any]]:
+        """Three lists of the same five tickets: "Early Bird", its last day; "Standard", its days; "Late / Onsite". VAT is in them."""
+        if start.strftime("%Y") not in " ".join(lines) or "Registration fees include VAT" not in lines:
+            return []
+        out: List[Dict[str, Any]] = []
+        for name, first, stop in (("Early Bird", r"^Early Bird$", r"^Standard$"), ("Standard", r"^Standard$", r"^Late / Onsite$"), ("Late / Onsite", r"^Late / Onsite$", r"^Faculty Registration$")):
+            part = between(lines, first, stop)
+            until = days(part[0])[0] if part and name == "Early Bird" else None
+            rows = [(who, amount(cost, "EUR")) for who, cost in zip(part, part[1:]) if cost.endswith("\u20ac")]
+            if len(rows) != 5 or None in [c for _, c in rows] or (name == "Early Bird" and not until):
+                return []
+            out += [tier([who, name], cost, "EUR", bool(until), until) for who, cost in rows]
+        return out
