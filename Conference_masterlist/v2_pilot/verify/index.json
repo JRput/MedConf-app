@@ -1766,6 +1766,49 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bash.org.uk/wp-content/uploads/2026/10/BASH-Feb-Programme-Final-13.10.26-V3.docx\", waiting "
 },
+"https://bhvs.org/": {
+"at": "2026-12-31T14:23:32Z",
+"file": "d36d329e4a9f",
+"final": "https://bhvs.org/",
+"plain": [
+200,
+298746,
+false
+],
+"status": 200
+},
+"https://bhvs.org/upcoming-events/": {
+"file": "62071cfe85ab",
+"plain": [
+200,
+292085,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://bhvs.org/upcoming-events/\", waiting until \"domcontentloaded\"\n"
+},
+"https://biargs.org.uk/": {
+"at": "2026-12-31T14:23:25Z",
+"file": "c7780c1ef45d",
+"final": "https://biargs.org.uk/",
+"plain": [
+200,
+151020,
+false
+],
+"status": 200
+},
+"https://biargs.org.uk/scientific-meetings/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "e526019e8ad7",
+"final": "https://biargs.org.uk/scientific-meetings/",
+"plain": [
+200,
+160190,
+false
+],
+"status": 200
+},
 "https://bit.ly/BSGAR2027_Registration": {
 "at": "2026-12-29T21:45:24Z",
 "file": "8b6cd2293580",
@@ -1875,6 +1918,94 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bomss.org/wp-content/uploads/2026/11/Abstract-Guidelines-2027.pdf\", waiting until \"domconte"
 },
+"https://boos.org.uk/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "870a9dfa2ea0",
+"final": "https://boos.org.uk/",
+"plain": [
+200,
+93680,
+false
+],
+"status": 200
+},
+"https://boos.org.uk/services/conferences": {
+"at": "2026-12-31T14:22:59Z",
+"file": "c6d2f1121d8a",
+"final": "https://boos.org.uk/services/conferences",
+"plain": [
+200,
+103807,
+false
+],
+"status": 200
+},
+"https://britishendodonticsociety.org.uk/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "8f5469202bf4",
+"final": "https://britishendodonticsociety.org.uk/",
+"plain": [
+200,
+97825,
+false
+],
+"status": 200
+},
+"https://britishendodonticsociety.org.uk/events/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "0711c0a1e55a",
+"final": "https://britishendodonticsociety.org.uk/events/",
+"plain": [
+200,
+101648,
+false
+],
+"status": 200
+},
+"https://britishtrauma.com/": {
+"at": "2026-12-31T14:23:27Z",
+"file": "47f719e12972",
+"final": "https://britishtrauma.com/",
+"plain": [
+200,
+136638,
+false
+],
+"status": 200
+},
+"https://britishtrauma.com/events/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "f90b1c244f3c",
+"final": "https://britishtrauma.com/events/",
+"plain": [
+200,
+182653,
+false
+],
+"status": 200
+},
+"https://britscoliosis.org.uk/": {
+"at": "2026-12-31T14:23:25Z",
+"file": "f2e4da3fb172",
+"final": "https://britscoliosis.org.uk/",
+"plain": [
+200,
+71820,
+false
+],
+"status": 200
+},
+"https://britscoliosis.org.uk/Events": {
+"at": "2026-12-31T14:22:59Z",
+"file": "6678a5d3c5f8",
+"final": "https://britscoliosis.org.uk/Events",
+"plain": [
+200,
+55511,
+false
+],
+"status": 200
+},
 "https://bsaciconference.org/": {
 "at": "2026-12-30T18:44:49Z",
 "file": "9599e8814a22",
@@ -1904,6 +2035,28 @@ false
 "plain": [
 200,
 78191,
+false
+],
+"status": 200
+},
+"https://bsacp.org.uk/": {
+"at": "2026-12-31T14:23:27Z",
+"file": "fd6c944fbfa3",
+"final": "https://bsacp.org.uk/",
+"plain": [
+200,
+122795,
+false
+],
+"status": 200
+},
+"https://bsacp.org.uk/events/": {
+"at": "2026-12-31T14:23:05Z",
+"file": "18fa276a9c73",
+"final": "https://bsacp.org.uk/events/",
+"plain": [
+200,
+132535,
 false
 ],
 "status": 200
@@ -2060,6 +2213,116 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://bsci.org.uk/wp-content/uploads/2026/07/BSCI-2027-summary-programme-pages-2-3.pdf\", waiting "
+},
+"https://bscmr.org/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "a044fcbe7efa",
+"final": "https://bscmr.org/",
+"plain": [
+200,
+240068,
+false
+],
+"status": 200
+},
+"https://bscmr.org/events/": {
+"at": "2026-12-31T14:22:49Z",
+"file": "64ea4e884733",
+"final": "https://bscmr.org/events/",
+"plain": [
+200,
+235960,
+false
+],
+"status": 200
+},
+"https://bsds.org.uk/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "33ac65bd99be",
+"final": "https://bsds.org.uk/",
+"plain": [
+200,
+442835,
+false
+],
+"status": 200
+},
+"https://bsds.org.uk/events/": {
+"at": "2026-12-31T14:22:47Z",
+"file": "b8177b00c85a",
+"final": "https://bsds.org.uk/events/",
+"plain": [
+200,
+430445,
+false
+],
+"status": 200
+},
+"https://bsgm.org.uk/": {
+"at": "2026-12-31T14:23:30Z",
+"file": "d45dc6ed4f81",
+"final": "https://bsgm.org.uk/",
+"plain": [
+200,
+46877,
+false
+],
+"status": 200
+},
+"https://bsgm.org.uk/events/": {
+"at": "2026-12-31T14:23:17Z",
+"file": "5a9179d1a1a3",
+"final": "https://bsgm.org.uk/events/",
+"plain": [
+200,
+173641,
+false
+],
+"status": 200
+},
+"https://bsnr.org.uk/": {
+"at": "2026-12-31T14:23:29Z",
+"file": "04ccd32a9174",
+"final": "https://bsnr.org.uk/",
+"plain": [
+200,
+65610,
+false
+],
+"status": 200
+},
+"https://bsnr.org.uk/events/": {
+"at": "2026-12-31T14:23:11Z",
+"file": "cf69dca1538e",
+"final": "https://bsnr.org.uk/events/",
+"plain": [
+200,
+52718,
+false
+],
+"status": 200
+},
+"https://bssr.org.uk/": {
+"at": "2026-12-31T14:23:07Z",
+"file": "58f4477551c4",
+"final": "https://bssr.org.uk/",
+"plain": [
+200,
+90701,
+false
+],
+"status": 200
+},
+"https://bssr.org.uk/events/": {
+"at": "2026-12-31T14:22:56Z",
+"file": "259ed3e2508c",
+"final": "https://bssr.org.uk/events/",
+"plain": [
+200,
+95458,
+false
+],
+"status": 200
 },
 "https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register": {
 "at": "2026-12-30T18:39:21Z",
@@ -3503,12 +3766,23 @@ false
 "status": 404
 },
 "https://eaps.kenes.com/": {
-"at": "2026-12-29T23:41:36Z",
+"at": "2026-12-31T14:23:11Z",
 "file": "c3d1e29ac40d",
 "final": "https://eaps.kenes.com/",
 "plain": [
 200,
-450977,
+451004,
+false
+],
+"status": 200
+},
+"https://eaps2027.kenes.com/": {
+"at": "2026-12-31T14:23:06Z",
+"file": "21ee17f4fb0d",
+"final": "https://eaps2027.kenes.com/",
+"plain": [
+200,
+188982,
 false
 ],
 "status": 200
@@ -5400,6 +5674,28 @@ false
 "final": "https://fetalmedicine.org/robots.txt",
 "status": 404
 },
+"https://fflm.ac.uk/": {
+"at": "2026-12-31T14:23:25Z",
+"file": "ddaec1cff49e",
+"final": "https://fflm.ac.uk/",
+"plain": [
+200,
+111703,
+false
+],
+"status": 200
+},
+"https://fflm.ac.uk/product-category/events/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "85020673a45a",
+"final": "https://fflm.ac.uk/product-category/events/",
+"plain": [
+200,
+98914,
+false
+],
+"status": 200
+},
 "https://fitwise-eaf2027.eventsairsite.com/": {
 "file": "c9a9b30eaad7",
 "plain": [
@@ -5514,6 +5810,17 @@ false
 "plain": [
 200,
 74126,
+false
+],
+"status": 200
+},
+"https://futurehealth.bmj.com/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "e7cfcb0e0f52",
+"final": "https://futurehealth.bmj.com/",
+"plain": [
+200,
+225463,
 false
 ],
 "status": 200
@@ -5998,6 +6305,28 @@ false
 "file": "5f85982c5a9f",
 "final": "https://icre.royalcollege.ca/robots.txt",
 "status": 404
+},
+"https://idsociety.ie/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "b819a9b41d68",
+"final": "https://idsociety.ie/",
+"plain": [
+200,
+19792,
+false
+],
+"status": 200
+},
+"https://idsociety.ie/meetings/2026-meeting": {
+"at": "2026-12-31T14:23:14Z",
+"file": "b5249a6ed90f",
+"final": "https://idsociety.ie/meetings/2026-meeting",
+"plain": [
+200,
+50160,
+false
+],
+"status": 200
 },
 "https://ifso-ec2027.com/": {
 "at": "2026-12-29T23:02:15Z",
@@ -6978,6 +7307,28 @@ false
 ],
 "status": 200
 },
+"https://iseh.co.uk/": {
+"at": "2026-12-31T14:23:12Z",
+"file": "c71586f8d2a4",
+"final": "https://iseh.co.uk/",
+"plain": [
+200,
+238817,
+false
+],
+"status": 200
+},
+"https://iseh.co.uk/events": {
+"at": "2026-12-31T14:22:49Z",
+"file": "fac12d0ac0e7",
+"final": "https://iseh.co.uk/events",
+"plain": [
+200,
+214871,
+false
+],
+"status": 200
+},
 "https://isshp.org/": {
 "at": "2026-12-29T20:58:09Z",
 "file": "7b08085f5acb",
@@ -7151,6 +7502,28 @@ false
 "plain": [
 200,
 117,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/": {
+"at": "2026-12-31T14:23:21Z",
+"file": "8c2b8aa50774",
+"final": "https://labmed.org.uk/",
+"plain": [
+200,
+70426,
+false
+],
+"status": 200
+},
+"https://labmed.org.uk/events-and-awards/event-calendar.html": {
+"at": "2026-12-31T14:22:59Z",
+"file": "17086c777672",
+"final": "https://labmed.org.uk/events-and-awards/event-calendar.html",
+"plain": [
+200,
+48515,
 false
 ],
 "status": 200
@@ -7591,6 +7964,17 @@ false
 ],
 "status": 200
 },
+"https://portsmouthcolorectal.com/": {
+"at": "2026-12-31T14:22:59Z",
+"file": "89fa366e420d",
+"final": "https://portsmouthcolorectal.com/",
+"plain": [
+200,
+288480,
+false
+],
+"status": 200
+},
 "https://public.asge.org/Public/Events/Event_Display.aspx?WebsiteKey=fdb869b8-75af-46de-949c-a78efb8d5549&EventKey=AIGISUM26": {
 "at": "2026-12-30T18:39:18Z",
 "file": "15d9568b0e0f",
@@ -7807,6 +8191,50 @@ false
 "plain": [
 200,
 176,
+false
+],
+"status": 200
+},
+"https://rcpsg.ac.uk/education/GI-anastomosis-techniques-course": {
+"at": "2026-12-31T14:23:04Z",
+"file": "23664cb0d3bf",
+"final": "https://rcpsg.ac.uk/education/gi-anastomosis-techniques-course",
+"plain": [
+200,
+193370,
+false
+],
+"status": 200
+},
+"https://rcpsg.ac.uk/education/gi-anastomosis-techniques-course": {
+"at": "2026-12-31T14:23:20Z",
+"file": "81a073f44478",
+"final": "https://rcpsg.ac.uk/education/gi-anastomosis-techniques-course",
+"plain": [
+200,
+193370,
+false
+],
+"status": 200
+},
+"https://rcpsg.ac.uk/education/women-in-health": {
+"at": "2026-12-31T14:23:28Z",
+"file": "9457f0b800d3",
+"final": "https://rcpsg.ac.uk/education/women-in-health-conference",
+"plain": [
+200,
+216176,
+false
+],
+"status": 200
+},
+"https://rcpsg.ac.uk/education/women-in-health-conference": {
+"at": "2026-12-31T14:23:35Z",
+"file": "6d2b1b0bb32c",
+"final": "https://rcpsg.ac.uk/education/women-in-health-conference",
+"plain": [
+200,
+216176,
 false
 ],
 "status": 200
@@ -8168,6 +8596,28 @@ false
 "plain": [
 200,
 250,
+false
+],
+"status": 200
+},
+"https://skullbase.co.uk/": {
+"at": "2026-12-31T14:23:17Z",
+"file": "a1efbfae8199",
+"final": "https://skullbase.co.uk/",
+"plain": [
+200,
+229771,
+false
+],
+"status": 200
+},
+"https://skullbase.co.uk/blogs/meetings": {
+"at": "2026-12-31T14:22:59Z",
+"file": "6d6d660af0a5",
+"final": "https://skullbase.co.uk/blogs/meetings",
+"plain": [
+200,
+192841,
 false
 ],
 "status": 200
@@ -8551,6 +9001,17 @@ false
 ],
 "status": 401
 },
+"https://symposium.mndassociation.org/": {
+"at": "2026-12-31T14:22:54Z",
+"file": "f101d2a3cffb",
+"final": "https://symposium.mndassociation.org/",
+"plain": [
+200,
+113860,
+false
+],
+"status": 200
+},
 "https://theipna.org/": {
 "at": "2026-12-29T21:35:05Z",
 "file": "63c10c45dbe6",
@@ -8602,6 +9063,39 @@ false
 "plain": [
 200,
 162950,
+false
+],
+"status": 200
+},
+"https://thepelvicfloorsociety.org.uk/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "9058cb2f1de5",
+"final": "https://thepelvicfloorsociety.org.uk/",
+"plain": [
+200,
+51123,
+false
+],
+"status": 200
+},
+"https://thepelvicfloorsociety.org.uk/events/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "cf7b36c772a1",
+"final": "https://thepelvicfloorsociety.org.uk/events/",
+"plain": [
+200,
+47879,
+false
+],
+"status": 200
+},
+"https://ti.to/the-royal-marsden": {
+"at": "2026-12-31T14:22:59Z",
+"file": "53c6220c46b8",
+"final": "https://ti.to/the-royal-marsden",
+"plain": [
+200,
+1129,
 false
 ],
 "status": 200
@@ -8737,6 +9231,105 @@ false
 "plain": [
 200,
 304698,
+false
+],
+"status": 200
+},
+"https://ukbcg.org/": {
+"at": "2026-12-31T14:23:20Z",
+"file": "726da233bbcd",
+"final": "https://ukbcg.org/",
+"plain": [
+200,
+19655,
+false
+],
+"status": 200
+},
+"https://ukbcg.org/members-area/annual-meeting/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "d16a8d70e299",
+"final": "https://ukbcg.org/members-area/annual-meeting/",
+"plain": [
+200,
+13577,
+false
+],
+"status": 200
+},
+"https://ukiphs.org/": {
+"at": "2026-12-31T14:22:58Z",
+"file": "1c52766a4444",
+"final": "https://ukiphs.org/",
+"plain": [
+403,
+1863,
+true
+],
+"status": 200
+},
+"https://ukmyelomasociety.org.uk/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "8bb39774e264",
+"final": "https://ukmyelomasociety.org.uk/",
+"plain": [
+200,
+280603,
+false
+],
+"status": 200
+},
+"https://ukmyelomasociety.org.uk/upcoming-meetings/": {
+"at": "2026-12-31T14:22:51Z",
+"file": "0c237b0f223f",
+"final": "https://ukmyelomasociety.org.uk/upcoming-meetings/",
+"plain": [
+200,
+292245,
+false
+],
+"status": 200
+},
+"https://ukng.org.uk/": {
+"at": "2026-12-31T14:23:27Z",
+"file": "b929a0480578",
+"final": "https://ukng.org.uk/",
+"plain": [
+200,
+51551,
+false
+],
+"status": 200
+},
+"https://ukng.org.uk/biannual_meeting/past_meetings.aspx": {
+"at": "2026-12-31T14:23:02Z",
+"file": "4c95e343c967",
+"final": "https://ukng.org.uk/biannual_meeting/past_meetings.aspx",
+"plain": [
+200,
+46090,
+false
+],
+"status": 200
+},
+"https://uknos.com/": {
+"at": "2026-12-31T14:23:23Z",
+"file": "33b139a7c65d",
+"final": "https://uknos.com/",
+"plain": [
+200,
+194845,
+false
+],
+"status": 200
+},
+"https://uknos.com/annual-meeting/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "5c865a3caf5e",
+"final": "https://uknos.com/annual-meeting/",
+"plain": [
+200,
+172991,
 false
 ],
 "status": 200
@@ -10061,6 +10654,28 @@ false
 ],
 "status": 200
 },
+"https://www.addiction-ssa.org/": {
+"at": "2026-12-31T14:23:22Z",
+"file": "f7f5626d974d",
+"final": "https://www.addiction-ssa.org/",
+"plain": [
+200,
+242657,
+false
+],
+"status": 200
+},
+"https://www.addiction-ssa.org/events/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "14f77ab27c33",
+"final": "https://www.addiction-ssa.org/events/",
+"plain": [
+200,
+162613,
+false
+],
+"status": 200
+},
 "https://www.aepc.org/": {
 "at": "2026-12-29T22:59:00Z",
 "file": "ece0f38bd4e3",
@@ -10190,6 +10805,28 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.aepc.org/uploads/event/doc/215/aepc-morphology-course-2027-muenster-kurs-pdf-mk-upd.pdf"
+},
+"https://www.ageanaesthesia.com/": {
+"at": "2026-12-31T14:23:09Z",
+"file": "fb35a44ed759",
+"final": "https://www.ageanaesthesia.com/",
+"plain": [
+200,
+634220,
+false
+],
+"status": 200
+},
+"https://www.ageanaesthesia.com/asm2027": {
+"at": "2026-12-31T14:22:45Z",
+"file": "cd3e19091136",
+"final": "https://www.ageanaesthesia.com/asm2027",
+"plain": [
+200,
+615955,
+false
+],
+"status": 200
 },
 "https://www.amardipkalsi.co.uk/cadavercourse": {
 "at": "2026-12-30T18:53:09Z",
@@ -10400,6 +11037,28 @@ false
 ],
 "status": 403
 },
+"https://www.apem.org.uk/": {
+"at": "2026-12-31T14:23:09Z",
+"file": "e674a13f837b",
+"final": "https://www.apem.org.uk/",
+"plain": [
+200,
+967002,
+false
+],
+"status": 200
+},
+"https://www.apem.org.uk/training": {
+"at": "2026-12-31T14:22:45Z",
+"file": "a8f615733d0c",
+"final": "https://www.apem.org.uk/training",
+"plain": [
+200,
+724175,
+false
+],
+"status": 200
+},
 "https://www.apha.org/": {
 "at": "2026-12-29T23:27:41Z",
 "file": "e462b954768c",
@@ -10429,6 +11088,28 @@ false
 "plain": [
 200,
 58,
+false
+],
+"status": 200
+},
+"https://www.appm.org.uk/": {
+"at": "2026-12-31T14:23:14Z",
+"file": "736d86c3c072",
+"final": "https://www.appm.org.uk/",
+"plain": [
+200,
+37000,
+false
+],
+"status": 200
+},
+"https://www.appm.org.uk/events/": {
+"at": "2026-12-31T14:22:58Z",
+"file": "966c87c2761c",
+"final": "https://www.appm.org.uk/events/",
+"plain": [
+200,
+24867,
 false
 ],
 "status": 200
@@ -11042,6 +11723,28 @@ false
 ],
 "status": 200
 },
+"https://www.associationofbreastpathology.com/": {
+"at": "2026-12-31T14:23:09Z",
+"file": "00f80800687a",
+"final": "https://www.associationofbreastpathology.com/",
+"plain": [
+200,
+1018439,
+false
+],
+"status": 200
+},
+"https://www.associationofbreastpathology.com/events": {
+"at": "2026-12-31T14:22:45Z",
+"file": "ae9b7339a9aa",
+"final": "https://www.associationofbreastpathology.com/events",
+"plain": [
+200,
+938667,
+false
+],
+"status": 200
+},
 "https://www.astmh.org/": {
 "at": "2026-12-29T23:27:47Z",
 "file": "6ec86f1cd1a8",
@@ -11148,6 +11851,94 @@ false
 "plain": [
 200,
 118,
+false
+],
+"status": 200
+},
+"https://www.bacch.org.uk/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "b116f99b1671",
+"final": "https://www.bacch.org.uk/?__cf_chl_rt_tk=CkjwtZwDjnXLiy6W0UuJ67ohj7TGICkQhttuzsYP2J4Wa3d5gbqIPvddDqjwIguw6c1FANpoWZleBru4cGKRhB6ZoCWJuCniP5mjgug2A5uoPshKwAWSFloIVmtVDF67hFJLeRKCP6vCqCVcDq4savDINq0xxUWDAms",
+"plain": [
+200,
+23615,
+false
+],
+"status": 403
+},
+"https://www.bacch.org.uk/events": {
+"at": "2026-12-31T14:22:49Z",
+"file": "9e2aef0fea89",
+"final": "https://www.bacch.org.uk/events",
+"plain": [
+200,
+17642,
+false
+],
+"status": 403
+},
+"https://www.bacdis.org.uk/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "30d76604c60f",
+"final": "https://www.bacdis.org.uk/?__cf_chl_rt_tk=CiL1ZDHCKrNaXjFCqQnyg8pyDGaVd7WfL5RTsiG0bbOoYEuoA7LwdAhjVbGEOMQxrtZdkDdjbVTZ7r23PZ8Ozdhfdc2WqhoLH9SUUcutCN5cIdK5jpFTy-1LZz0zKQ4EirM_8Y82xNO0NAsVxphtYUEZKMH4RUMcgqI",
+"plain": [
+200,
+23810,
+false
+],
+"status": 403
+},
+"https://www.bacdis.org.uk/pages/events": {
+"at": "2026-12-31T14:22:46Z",
+"file": "3de364c29a86",
+"final": "https://www.bacdis.org.uk/pages/events",
+"plain": [
+200,
+17123,
+false
+],
+"status": 403
+},
+"https://www.bacpr.org/": {
+"at": "2026-12-31T14:23:23Z",
+"file": "c810c7710305",
+"final": "https://www.bacpr.org/",
+"plain": [
+200,
+230956,
+false
+],
+"status": 200
+},
+"https://www.bacpr.org/forthcoming-events-calendar": {
+"at": "2026-12-31T14:22:53Z",
+"file": "c448cfec64c5",
+"final": "https://www.bacpr.org/forthcoming-events-calendar",
+"plain": [
+200,
+380642,
+false
+],
+"status": 200
+},
+"https://www.bads.co.uk/": {
+"at": "2026-12-31T14:23:19Z",
+"file": "7707ff80afc9",
+"final": "https://www.bads.co.uk/",
+"plain": [
+200,
+36910,
+false
+],
+"status": 200
+},
+"https://www.bads.co.uk/events/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "683eb8a1eb0b",
+"final": "https://www.bads.co.uk/events/",
+"plain": [
+200,
+28505,
 false
 ],
 "status": 200
@@ -11584,6 +12375,50 @@ false
 "plain": [
 200,
 174104,
+false
+],
+"status": 200
+},
+"https://www.bapen.org.uk/": {
+"at": "2026-12-31T14:23:22Z",
+"file": "a2e81062450a",
+"final": "https://www.bapen.org.uk/",
+"plain": [
+200,
+265016,
+false
+],
+"status": 200
+},
+"https://www.bapen.org.uk/events/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "25c74aa98151",
+"final": "https://www.bapen.org.uk/events/",
+"plain": [
+200,
+208159,
+false
+],
+"status": 200
+},
+"https://www.bapo.co.uk/": {
+"at": "2026-12-31T14:23:25Z",
+"file": "7afbedb6c8ca",
+"final": "https://www.bapo.co.uk/",
+"plain": [
+200,
+194156,
+false
+],
+"status": 200
+},
+"https://www.bapo.co.uk/upcoming-events/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "f7a0f9711112",
+"final": "https://www.bapo.co.uk/upcoming-events/",
+"plain": [
+200,
+188695,
 false
 ],
 "status": 200
@@ -12083,6 +12918,28 @@ false
 ],
 "status": 200
 },
+"https://www.baup.org.uk/": {
+"at": "2026-12-31T14:23:06Z",
+"file": "b536d45a3a26",
+"final": "https://www.baup.org.uk/",
+"plain": [
+200,
+13444,
+false
+],
+"status": 200
+},
+"https://www.baup.org.uk/events-calendar": {
+"at": "2026-12-31T14:22:49Z",
+"file": "ac32e9151fea",
+"final": "https://www.baup.org.uk/events-calendar",
+"plain": [
+200,
+19951,
+false
+],
+"status": 200
+},
 "https://www.bcca-uk.org/": {
 "at": "2026-12-29T22:06:32Z",
 "file": "c3090770b35e",
@@ -12112,6 +12969,50 @@ false
 "plain": [
 200,
 1506,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/": {
+"at": "2026-12-31T14:23:29Z",
+"file": "b9e45ed65ce7",
+"final": "https://www.bcig.org.uk/",
+"plain": [
+200,
+96109,
+false
+],
+"status": 200
+},
+"https://www.bcig.org.uk/events": {
+"at": "2026-12-31T14:23:00Z",
+"file": "5bd74d220844",
+"final": "https://www.bcig.org.uk/events",
+"plain": [
+200,
+91739,
+false
+],
+"status": 200
+},
+"https://www.bcs.org/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "7dfac318b473",
+"final": "https://www.bcs.org/",
+"plain": [
+200,
+107153,
+false
+],
+"status": 200
+},
+"https://www.bcs.org/events-calendar/": {
+"at": "2026-12-31T14:22:53Z",
+"file": "0b6d4be20458",
+"final": "https://www.bcs.org/events-calendar/",
+"plain": [
+200,
+104531,
 false
 ],
 "status": 200
@@ -12332,6 +13233,50 @@ false
 "plain": [
 200,
 2459,
+false
+],
+"status": 200
+},
+"https://www.biccs.org.uk/": {
+"at": "2026-12-31T14:23:12Z",
+"file": "9f486789cdbc",
+"final": "https://www.biccs.org.uk/",
+"plain": [
+200,
+1648980,
+false
+],
+"status": 200
+},
+"https://www.biccs.org.uk/upcoming-events": {
+"at": "2026-12-31T14:22:46Z",
+"file": "a5630bc99aa7",
+"final": "https://www.biccs.org.uk/upcoming-events",
+"plain": [
+200,
+1212390,
+false
+],
+"status": 200
+},
+"https://www.bismics.org/": {
+"at": "2026-12-31T14:23:11Z",
+"file": "ca696a912ce2",
+"final": "https://www.bismics.org/",
+"plain": [
+200,
+87210,
+false
+],
+"status": 200
+},
+"https://www.bismics.org/meetings": {
+"at": "2026-12-31T14:22:53Z",
+"file": "5f3bc74038de",
+"final": "https://www.bismics.org/meetings",
+"plain": [
+200,
+151311,
 false
 ],
 "status": 200
@@ -12622,6 +13567,116 @@ false
 ],
 "status": 200
 },
+"https://www.bopss.co.uk/": {
+"at": "2026-12-31T14:23:20Z",
+"file": "2c9d0b2a1196",
+"final": "https://www.bopss.co.uk/",
+"plain": [
+200,
+169991,
+false
+],
+"status": 200
+},
+"https://www.bopss.co.uk/meetings/bopss/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "3b15da983994",
+"final": "https://www.bopss.co.uk/meetings/bopss/",
+"plain": [
+200,
+153226,
+false
+],
+"status": 200
+},
+"https://www.bota.org.uk/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "d65db9a8839a",
+"final": "https://www.bota.org.uk/",
+"plain": [
+200,
+1130752,
+false
+],
+"status": 200
+},
+"https://www.bota.org.uk/events-1": {
+"at": "2026-12-31T14:22:54Z",
+"file": "972b382ed106",
+"final": "https://www.bota.org.uk/events-1",
+"plain": [
+200,
+1185921,
+false
+],
+"status": 200
+},
+"https://www.bpaiig.org/": {
+"at": "2026-12-31T14:23:23Z",
+"file": "d197d624a608",
+"final": "https://www.bpaiig.org/",
+"plain": [
+200,
+24503,
+false
+],
+"status": 200
+},
+"https://www.bpaiig.org/event-list": {
+"at": "2026-12-31T14:23:04Z",
+"file": "02e5c9db570c",
+"final": "https://www.bpaiig.org/event-list",
+"plain": [
+200,
+25712,
+false
+],
+"status": 200
+},
+"https://www.bpns.org.uk/": {
+"at": "2026-12-31T14:23:19Z",
+"file": "0d6571a2294c",
+"final": "https://www.bpns.org.uk/",
+"plain": [
+200,
+19506,
+false
+],
+"status": 200
+},
+"https://www.bpns.org.uk/events.aspx?group=meetings": {
+"at": "2026-12-31T14:23:00Z",
+"file": "f3143aa0942e",
+"final": "https://www.bpns.org.uk/events.aspx?group=meetings",
+"plain": [
+200,
+20338,
+false
+],
+"status": 200
+},
+"https://www.bps.ac.uk/": {
+"at": "2026-12-31T14:23:17Z",
+"file": "da15f2f7db8d",
+"final": "https://www.bps.ac.uk/",
+"plain": [
+200,
+841865,
+false
+],
+"status": 200
+},
+"https://www.bps.ac.uk/events/events-calendar/": {
+"at": "2026-12-31T14:22:50Z",
+"file": "5ac470579a46",
+"final": "https://www.bps.ac.uk/events/events-calendar/",
+"plain": [
+200,
+45680,
+false
+],
+"status": 200
+},
 "https://www.breastsurgeons.org/": {
 "at": "2026-12-29T21:35:07Z",
 "file": "bce789af4311",
@@ -12720,6 +13775,28 @@ false
 false
 ],
 "status": 404
+},
+"https://www.britishherniasociety.org/": {
+"at": "2026-12-31T14:23:26Z",
+"file": "718a516d7a01",
+"final": "https://www.britishherniasociety.org/",
+"plain": [
+200,
+344001,
+false
+],
+"status": 200
+},
+"https://www.britishherniasociety.org/events/": {
+"at": "2026-12-31T14:22:53Z",
+"file": "4a2cf91d9c84",
+"final": "https://www.britishherniasociety.org/events/",
+"plain": [
+200,
+318028,
+false
+],
+"status": 200
 },
 "https://www.britishpainsociety.org/": {
 "at": "2026-12-29T22:35:12Z",
@@ -13156,6 +14233,17 @@ false
 ],
 "status": 404
 },
+"https://www.bscn.org.uk/": {
+"at": "2026-12-31T14:23:31Z",
+"file": "8ff044ab14db",
+"final": "https://www.bscn.org.uk/",
+"plain": [
+200,
+37531,
+false
+],
+"status": 200
+},
 "https://www.bscn.org.uk/event-details.aspx?Group=events&id=103": {
 "at": "2026-12-29T22:46:29Z",
 "file": "689af2c30262",
@@ -13163,6 +14251,17 @@ false
 "plain": [
 200,
 53692,
+false
+],
+"status": 200
+},
+"https://www.bscn.org.uk/events.aspx": {
+"at": "2026-12-31T14:23:00Z",
+"file": "bd38d0074212",
+"final": "https://www.bscn.org.uk/events.aspx",
+"plain": [
+200,
+37613,
 false
 ],
 "status": 200
@@ -13177,6 +14276,72 @@ false
 false
 ],
 "status": 404
+},
+"https://www.bscos.org.uk/": {
+"at": "2026-12-31T14:23:26Z",
+"file": "be412c0aca2c",
+"final": "https://www.bscos.org.uk/",
+"plain": [
+200,
+21349,
+false
+],
+"status": 200
+},
+"https://www.bscos.org.uk/public/events-education/bscos-meetings-and-courses": {
+"at": "2026-12-31T14:22:59Z",
+"file": "d5fb018d9454",
+"final": "https://www.bscos.org.uk/public/events-education/bscos-meetings-and-courses",
+"plain": [
+200,
+36274,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/": {
+"at": "2026-12-31T14:23:28Z",
+"file": "265d5fedba10",
+"final": "https://www.bsecho.org/",
+"plain": [
+200,
+73372,
+false
+],
+"status": 200
+},
+"https://www.bsecho.org/iCore/Events/Events_List.aspx": {
+"at": "2026-12-31T14:23:00Z",
+"file": "3c1e742923a6",
+"final": "https://www.bsecho.org/iCore/Events/Events_List.aspx",
+"plain": [
+200,
+88910,
+false
+],
+"status": 200
+},
+"https://www.bset.co.uk/": {
+"at": "2026-12-31T14:23:12Z",
+"file": "9817d012a9d0",
+"final": "https://www.bset.co.uk/",
+"plain": [
+200,
+28181,
+false
+],
+"status": 200
+},
+"https://www.bset.co.uk/meetings/bset-annual-meeting-2027": {
+"at": "2026-12-31T14:22:59Z",
+"file": "75c736318bf2",
+"final": "https://www.bset.co.uk/meetings/bset-annual-meeting-2027",
+"plain": [
+200,
+32609,
+false
+],
+"status": 200
 },
 "https://www.bsgar.org/": {
 "at": "2026-12-29T21:35:09Z",
@@ -13317,6 +14482,50 @@ false
 "plain": [
 200,
 1505,
+false
+],
+"status": 200
+},
+"https://www.bsmd.org.uk/": {
+"at": "2026-12-31T14:23:12Z",
+"file": "949248410805",
+"final": "https://www.bsmd.org.uk/",
+"plain": [
+200,
+911176,
+false
+],
+"status": 200
+},
+"https://www.bsmd.org.uk/events-courses": {
+"at": "2026-12-31T14:22:55Z",
+"file": "2f9f5acacf22",
+"final": "https://www.bsmd.org.uk/events-courses",
+"plain": [
+200,
+734739,
+false
+],
+"status": 200
+},
+"https://www.bspd.co.uk/": {
+"at": "2026-12-31T14:23:20Z",
+"file": "23acf96caa50",
+"final": "https://www.bspd.co.uk/",
+"plain": [
+200,
+45447,
+false
+],
+"status": 200
+},
+"https://www.bspd.co.uk/Professionals/Annual-Conference": {
+"at": "2026-12-31T14:23:00Z",
+"file": "368fdca86966",
+"final": "https://www.bspd.co.uk/Professionals/Annual-Conference",
+"plain": [
+200,
+43870,
 false
 ],
 "status": 200
@@ -13493,6 +14702,93 @@ false
 "plain": [
 200,
 33021,
+false
+],
+"status": 200
+},
+"https://www.bspr.co.uk/": {
+"at": "2026-12-31T14:23:14Z",
+"file": "c0f097e49ca0",
+"final": "https://www.bspr.co.uk/",
+"plain": [
+200,
+44187,
+false
+],
+"status": 200
+},
+"https://www.bspr.co.uk/annual-scientific-meeting/": {
+"at": "2026-12-31T14:22:54Z",
+"file": "76fa94e82ec3",
+"final": "https://www.bspr.co.uk/annual-scientific-meeting/",
+"plain": [
+200,
+38714,
+false
+],
+"status": 200
+},
+"https://www.bssh.ac.uk/about/events/4714/bssh_instructional_course_nerve_and_tendon": {
+"file": "0767f2869f39",
+"plain": [
+200,
+109406,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.bssh.ac.uk/about/events/4714/bssh_instructional_course_nerve_and_tendon\", waiting "
+},
+"https://www.bssh.ac.uk/about/events/4905/bssh_instructional_course__nerve_and_tendon": {
+"at": "2026-12-31T14:23:31Z",
+"file": "01afe6651ddd",
+"final": "https://www.bssh.ac.uk/about/events/4905/bssh_instructional_course__nerve_and_tendon",
+"plain": [
+200,
+108895,
+false
+],
+"status": 200
+},
+"https://www.bsspd.org/": {
+"at": "2026-12-31T14:23:17Z",
+"file": "8a188d59fd9d",
+"final": "https://www.bsspd.org/Index.aspx",
+"plain": [
+200,
+44374,
+false
+],
+"status": 200
+},
+"https://www.bsspd.org/Events.aspx": {
+"at": "2026-12-31T14:22:59Z",
+"file": "0c8796bb9a3c",
+"final": "https://www.bsspd.org/Events.aspx",
+"plain": [
+200,
+28985,
+false
+],
+"status": 200
+},
+"https://www.bsti.org.uk/": {
+"at": "2026-12-31T14:23:23Z",
+"file": "fb9c8e551675",
+"final": "https://www.bsti.org.uk/",
+"plain": [
+200,
+20213,
+false
+],
+"status": 200
+},
+"https://www.bsti.org.uk/meetings/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "c873e05b5b3d",
+"final": "https://www.bsti.org.uk/meetings/",
+"plain": [
+200,
+15923,
 false
 ],
 "status": 200
@@ -13811,6 +15107,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.critcaresymposium.co.uk/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "5e4d3f787dbe",
+"final": "https://www.critcaresymposium.co.uk/",
+"plain": [
+200,
+434470,
+false
+],
+"status": 200
+},
+"https://www.cxsymposium.com/": {
+"at": "2026-12-31T14:22:43Z",
+"file": "770531f6c2da",
+"final": "https://www.cxsymposium.com/",
+"plain": [
+200,
+1616403,
+false
+],
+"status": 403
 },
 "https://www.eacmfs.org/": {
 "at": "2026-12-29T22:58:57Z",
@@ -16643,6 +17961,17 @@ false
 "https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fwww.asrm.org%2fnews-and-events%2fasrm-scientific-congress-and-expo%2fasrm-2027-landing-page%2f": {
 "status": "robots_disallowed"
 },
+"https://www.londontraumaconference.co.uk/": {
+"at": "2026-12-31T14:22:44Z",
+"file": "4d862c72a0d6",
+"final": "https://www.londontraumaconference.co.uk/",
+"plain": [
+null,
+0,
+false
+],
+"status": 403
+},
 "https://www.mcascientificevents.eu/": {
 "at": "2026-12-29T21:08:11Z",
 "file": "bfbd403327e5",
@@ -17274,6 +18603,16 @@ false
 ],
 "status": 200
 },
+"https://www.pathsoc.org/": {
+"file": "1a0bc821a9dd",
+"plain": [
+200,
+148909,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.pathsoc.org/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.pcds.org.uk/": {
 "at": "2026-12-29T22:21:43Z",
 "file": "151549d0ba48",
@@ -17725,6 +19064,15 @@ false
 ],
 "status": 404
 },
+"https://www.radiology.ie/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://www.radiology.ie/\nCall log:\n  - navigating to \"https://www.radiology.ie/\", waiting until \"domcontentload"
+},
 "https://www.rami.ie/events/": {
 "at": "2026-12-30T18:59:42Z",
 "file": "c0ff2090bb19",
@@ -17732,6 +19080,160 @@ false
 "plain": [
 200,
 358342,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/glaucoma-simulated-surgery-skills-course-2/": {
+"at": "2026-12-31T14:23:31Z",
+"file": "4dbdd33501c0",
+"final": "https://www.rcophth.ac.uk/courses-and-events/glaucoma-simulated-surgery-skills-course/",
+"plain": [
+200,
+200007,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/glaucoma-simulated-surgery-skills-course/": {
+"at": "2026-12-31T14:23:37Z",
+"file": "71d8ec23eb99",
+"final": "https://www.rcophth.ac.uk/courses-and-events/glaucoma-simulated-surgery-skills-course/",
+"plain": [
+200,
+200007,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/human-factors-in-action-simulation-based-training-course-for-cataract-surgery-complication-management-2/": {
+"at": "2026-12-31T14:23:49Z",
+"file": "89ef1972f679",
+"final": "https://www.rcophth.ac.uk/courses-and-events/human-factors-in-action-simulation-based-training-course-for-cataract-surgery-complication-management/",
+"plain": [
+200,
+201959,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/human-factors-in-action-simulation-based-training-course-for-cataract-surgery-complication-management/": {
+"at": "2026-12-31T14:23:43Z",
+"file": "a8388a839596",
+"final": "https://www.rcophth.ac.uk/courses-and-events/human-factors-in-action-simulation-based-training-course-for-cataract-surgery-complication-management/",
+"plain": [
+200,
+201959,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/introduction-to-ophthalmic-surgery-course-4/": {
+"at": "2026-12-31T14:24:02Z",
+"file": "1fac302f16c0",
+"final": "https://www.rcophth.ac.uk/courses-and-events/introduction-to-ophthalmic-surgery-course-4/",
+"plain": [
+200,
+200770,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/introduction-to-ophthalmic-surgery-course-6/": {
+"at": "2026-12-31T14:23:57Z",
+"file": "5245732967c8",
+"final": "https://www.rcophth.ac.uk/?post_type=courses-and-events&p=8858",
+"plain": [
+404,
+127997,
+false
+],
+"status": 404
+},
+"https://www.rcophth.ac.uk/courses-and-events/specialist-registration-via-the-portfolio-pathway-2/": {
+"at": "2026-12-31T14:23:22Z",
+"file": "6b34b0b93a98",
+"final": "https://www.rcophth.ac.uk/courses-and-events/specialist-registration-via-the-portfolio-pathway/",
+"plain": [
+200,
+201215,
+false
+],
+"status": 200
+},
+"https://www.rcophth.ac.uk/courses-and-events/specialist-registration-via-the-portfolio-pathway/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "a7157f728aa4",
+"final": "https://www.rcophth.ac.uk/courses-and-events/specialist-registration-via-the-portfolio-pathway/",
+"plain": [
+200,
+201215,
+false
+],
+"status": 200
+},
+"https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-asthma-masterclass": {
+"at": "2026-12-31T14:23:43Z",
+"file": "05d06dc3913b",
+"final": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-asthma-masterclass",
+"plain": [
+200,
+296019,
+false
+],
+"status": 200
+},
+"https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-asthma-masterclass-online-0": {
+"at": "2026-12-31T14:23:37Z",
+"file": "b487ba1eb986",
+"final": "https://www.rcpch.ac.uk/education-careers/courses/rcpch-course/how-manage-asthma-masterclass-online-0",
+"plain": [
+200,
+296064,
+false
+],
+"status": 200
+},
+"https://www.rcpch.ac.uk/news-events/events/advisory-appointments-committee-aac-training-day-march": {
+"at": "2026-12-31T14:23:30Z",
+"file": "7dd7a33ba5bd",
+"final": "https://www.rcpch.ac.uk/news-events/events/advisory-appointments-committee-aac-training-day-march",
+"plain": [
+200,
+298788,
+false
+],
+"status": 200
+},
+"https://www.rcpch.ac.uk/news-events/events/advisory-appointments-committee-aac-training-days-online": {
+"at": "2026-12-31T14:23:17Z",
+"file": "9fa320ccaacc",
+"final": "https://www.rcpch.ac.uk/news-events/events/advisory-appointments-committee-aac-training-day-march",
+"plain": [
+200,
+298788,
+false
+],
+"status": 200
+},
+"https://www.rcpe.ac.uk/events/burnout-and-wellbeing": {
+"at": "2026-12-31T14:23:22Z",
+"file": "b7221c634f08",
+"final": "https://www.rcpe.ac.uk/events/burnout-and-wellbeing",
+"plain": [
+200,
+128658,
+false
+],
+"status": 200
+},
+"https://www.rcpe.ac.uk/events/burnout-and-wellbeing-webinar": {
+"at": "2026-12-31T14:23:04Z",
+"file": "5d67858e7a78",
+"final": "https://www.rcpe.ac.uk/events/burnout-and-wellbeing",
+"plain": [
+200,
+128658,
 false
 ],
 "status": 200
@@ -17918,6 +19420,28 @@ false
 ],
 "status": 404
 },
+"https://www.reasonmeeting.co.uk/": {
+"at": "2026-12-31T14:23:04Z",
+"file": "02e1c6f43f4b",
+"final": "https://www.reasonmeeting.co.uk/",
+"plain": [
+200,
+128064,
+false
+],
+"status": 200
+},
+"https://www.revive-conference.com/": {
+"at": "2026-12-31T14:23:09Z",
+"file": "45d3497d65ed",
+"final": "https://www.revive-conference.com/",
+"plain": [
+200,
+287128,
+false
+],
+"status": 200
+},
 "https://www.royalmarsden.nhs.uk/HNTOncology": {
 "at": "2026-12-30T18:44:48Z",
 "file": "8223a33af7f3",
@@ -17969,6 +19493,28 @@ false
 "plain": [
 200,
 303727,
+false
+],
+"status": 200
+},
+"https://www.seauk.org/": {
+"at": "2026-12-31T14:23:12Z",
+"file": "83194f7eeafc",
+"final": "https://www.seauk.org/",
+"plain": [
+200,
+823439,
+false
+],
+"status": 200
+},
+"https://www.seauk.org/meetings-submissions": {
+"at": "2026-12-31T14:22:54Z",
+"file": "8157a4c49498",
+"final": "https://www.seauk.org/meetings-submissions",
+"plain": [
+200,
+821062,
 false
 ],
 "status": 200
@@ -18123,6 +19669,50 @@ true
 "plain": [
 200,
 178,
+false
+],
+"status": 200
+},
+"https://www.sleepsociety.org.uk/": {
+"at": "2026-12-31T14:23:21Z",
+"file": "875b0184091f",
+"final": "https://www.sleepsociety.org.uk/",
+"plain": [
+200,
+149375,
+false
+],
+"status": 200
+},
+"https://www.sleepsociety.org.uk/events/": {
+"at": "2026-12-31T14:22:59Z",
+"file": "313a5e69e5b9",
+"final": "https://www.sleepsociety.org.uk/events/",
+"plain": [
+200,
+152594,
+false
+],
+"status": 200
+},
+"https://www.socsocmed.org.uk/": {
+"at": "2026-12-31T14:23:26Z",
+"file": "1be6278a6634",
+"final": "https://www.socsocmed.org.uk/",
+"plain": [
+200,
+63783,
+false
+],
+"status": 200
+},
+"https://www.socsocmed.org.uk/news-and-events/upcoming-events": {
+"at": "2026-12-31T14:23:04Z",
+"file": "42856c02c36e",
+"final": "https://www.socsocmed.org.uk/news-and-events/upcoming-events",
+"plain": [
+200,
+41889,
 false
 ],
 "status": 200
@@ -18353,6 +19943,28 @@ false
 ],
 "status": 200
 },
+"https://www.thebagp.org/": {
+"at": "2026-12-31T14:23:31Z",
+"file": "84ed2ade233d",
+"final": "https://www.thebagp.org/",
+"plain": [
+200,
+56948,
+false
+],
+"status": 200
+},
+"https://www.thebagp.org/events/": {
+"at": "2026-12-31T14:23:02Z",
+"file": "b8435c47db0b",
+"final": "https://www.thebagp.org/events/",
+"plain": [
+200,
+51903,
+false
+],
+"status": 200
+},
 "https://www.theisn.org/": {
 "at": "2026-12-29T21:35:06Z",
 "file": "51be98fcc0be",
@@ -18518,6 +20130,28 @@ false
 ],
 "status": 200
 },
+"https://www.thesrt.co.uk/": {
+"at": "2026-12-31T14:23:15Z",
+"file": "930c0087a516",
+"final": "https://www.thesrt.co.uk/",
+"plain": [
+200,
+920804,
+false
+],
+"status": 200
+},
+"https://www.thesrt.co.uk/events": {
+"at": "2026-12-31T14:22:55Z",
+"file": "4f490cf704b4",
+"final": "https://www.thesrt.co.uk/events",
+"plain": [
+200,
+1131981,
+false
+],
+"status": 200
+},
 "https://www.tickettailor.com/events/britishheadachesociety/2269576": {
 "at": "2026-12-29T21:52:05Z",
 "file": "a6995a1fab14",
@@ -18652,6 +20286,50 @@ false
 "plain": [
 200,
 1822,
+false
+],
+"status": 200
+},
+"https://www.ukcgg.org/": {
+"at": "2026-12-31T14:23:17Z",
+"file": "3de98d8fa012",
+"final": "https://www.ukcgg.org/",
+"plain": [
+200,
+32899,
+false
+],
+"status": 200
+},
+"https://www.ukcs.uk.net/": {
+"at": "2026-12-31T14:23:06Z",
+"file": "029a70c640aa",
+"final": "https://www.ukcs.uk.net/",
+"plain": [
+200,
+2054492,
+false
+],
+"status": 200
+},
+"https://www.ukinets.org/": {
+"at": "2026-12-31T14:23:24Z",
+"file": "91deac343ff4",
+"final": "https://www.ukinets.org/",
+"plain": [
+200,
+63422,
+false
+],
+"status": 200
+},
+"https://www.ukinets.org/uki-nets-2025-annual-conference-general-information/": {
+"at": "2026-12-31T14:23:00Z",
+"file": "2db5341ed659",
+"final": "https://www.ukinets.org/uki-nets-2025-annual-conference-general-information/",
+"plain": [
+200,
+55285,
 false
 ],
 "status": 200
