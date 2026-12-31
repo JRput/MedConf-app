@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 32.0,
+  "seconds": 37.7,
   "refused": null,
   "events": [
    {
@@ -47,7 +47,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 45.5,
+  "seconds": 46.0,
   "refused": null,
   "events": [
    {
@@ -122,21 +122,94 @@
    },
    {
     "conference_name": "Organoids and Beyond: From Development to Disease (2027)",
-    "start_date": "2027-03-01",
-    "end_date": "2027-03-03",
+    "start_date": "2027-09-20",
+    "end_date": "2027-09-22",
     "venue_name": "Hinxton Hall Conference Centre",
     "city": "Hinxton",
     "region": "East of England",
     "country": "United Kingdom",
-    "event_format": "in_person",
+    "event_format": "hybrid",
     "event_type": "conference",
     "specialty": "Clinical Genetics",
     "organiser_name": "Wellcome Sanger Institute",
     "source_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
     "booking_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
-    "organiser_url": "https://bsgm.org.uk/events/organoids-and-beyond-from-development-to-disease/",
+    "organiser_url": "https://coursesandconferences.wellcomeconnectingscience.org/event/organoids-and-beyond-from-development-to-disease-20270920/",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      269.0,
+      "In person · Student · Early-bird",
+      "2027-06-28"
+     ],
+     [
+      "GBP",
+      359.0,
+      "In person · Student · Standard",
+      null
+     ],
+     [
+      "GBP",
+      429.0,
+      "In person · Student · Late",
+      null
+     ],
+     [
+      "GBP",
+      369.0,
+      "In person · Academics/healthcare professionals (non-profit) · Early-bird",
+      "2027-06-28"
+     ],
+     [
+      "GBP",
+      459.0,
+      "In person · Academics/healthcare professionals (non-profit) · Standard",
+      null
+     ],
+     [
+      "GBP",
+      529.0,
+      "In person · Academics/healthcare professionals (non-profit) · Late",
+      null
+     ],
+     [
+      "GBP",
+      609.0,
+      "In person · Commercial/for-profit organisation",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Virtual · Delegates from low- and middle-income countries",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Virtual · Student/trainee",
+      null
+     ],
+     [
+      "GBP",
+      105.0,
+      "Virtual · Academic/non-profit organisation",
+      null
+     ],
+     [
+      "GBP",
+      105.0,
+      "Virtual · Healthcare professional",
+      null
+     ],
+     [
+      "GBP",
+      165.0,
+      "Virtual · Commercial/for-profit organisation",
+      null
+     ]
+    ]
    },
    {
     "conference_name": "UK Clinical Genetics Society Meeting & Dysmorphology (2027)",
@@ -217,17 +290,32 @@
  },
  "335": {
   "society": "BSACP",
-  "status": "failed",
-  "error": "No event cards extracted from listing",
+  "status": "success",
+  "error": null,
   "summary": {
-   "conferences_found": 0,
-   "conferences_inserted": 0,
+   "conferences_found": 1,
+   "conferences_inserted": 1,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 1.9,
+  "seconds": 17.1,
   "refused": null,
-  "events": [],
+  "events": [
+   {
+    "conference_name": "ST3-5 Abortion Care Study Day, January 2027",
+    "start_date": "2027-01-12",
+    "end_date": "2027-01-12",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "British Society of Abortion Care Providers",
+    "source_url": "https://bsacp.org.uk/event/st3-5-abortion-care-study-day-january-2027/",
+    "booking_url": "https://bsacp.org.uk/event/st3-5-abortion-care-study-day-january-2027/",
+    "organiser_url": "https://bsacp.org.uk/event/st3-5-abortion-care-study-day-january-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
   "removed_or_refused": [],
   "self_check": []
  },
@@ -241,7 +329,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 23.9,
+  "seconds": 23.6,
   "refused": null,
   "events": [
    {
@@ -315,7 +403,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 17.7,
+  "seconds": 19.9,
   "refused": null,
   "events": [
    {
