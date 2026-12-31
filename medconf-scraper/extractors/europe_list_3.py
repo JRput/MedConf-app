@@ -51,8 +51,9 @@ class EAEDExtractor(SocietyReader):
             elif near:
                 page = next((u for t, u in links(html, self.LISTING_URL) if re.search(rf"/{m[1].lower()}-{start[:4]}$", u)), "")
                 page = page if page and "Page Not Found" not in plain(self.get(page)) else ""
-                out.append({"title": f"EAED Spring Meeting {m[1]} {start[:4]}", "booking_url": page or self.LISTING_URL, "source_url": page or f"{self.LISTING_URL}#{m[1].lower()}-{start[:4]}", "start_date": start, "end_date": end,
-                            "town": m[1], "country": m[2], "site": page})
+                town = {"Napoli": "Naples"}.get(m[1], m[1])
+                out.append({"title": f"EAED Spring Meeting {town} {start[:4]}", "booking_url": page or self.LISTING_URL, "source_url": page or f"{self.LISTING_URL}#{m[1].lower()}-{start[:4]}", "start_date": start, "end_date": end,
+                            "town": town, "country": m[2], "site": page})
         return out if rows else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:

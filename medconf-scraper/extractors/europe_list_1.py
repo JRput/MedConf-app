@@ -294,7 +294,7 @@ class IALMExtractor(SiteReader):
             return []
         add = 1 + int(vat[1]) / 100
         got = grid(blocks(part[at:], 3), [("Early bird", True, days(early[1])[0]), ("Late", False, None), ("Onsite", False, None)])
-        return [dict(t, tier_label=f"{t['tier_label']} \u00b7 incl. {vat[1]}% VAT", price_gbp=round(t["price_gbp"] * add, 2)) for t in got]
+        return [dict(t, tier_label=f"{t['tier_label']} \u00b7 incl. {vat[1]}% VAT", price_gbp=round(t["price_gbp"] * add, 2), currency=t["currency"]) for t in got]
 
 
 class ESSRExtractor(SiteReader):
