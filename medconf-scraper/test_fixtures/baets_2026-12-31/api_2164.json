@@ -1,0 +1,124 @@
+{
+  "id": 7834,
+  "global_id": "baets.org.uk?id=7834",
+  "global_id_lineage": [
+    "baets.org.uk?id=7834"
+  ],
+  "author": "393",
+  "status": "publish",
+  "date": "2026-10-02 14:57:01",
+  "date_utc": "2026-10-02 13:57:01",
+  "modified": "2026-10-03 06:47:02",
+  "modified_utc": "2026-10-03 05:47:02",
+  "url": "https://baets.org.uk/event/baets-parathyroid-masterclass-2027/",
+  "rest_url": "https://baets.org.uk/wp-json/tribe/events/v1/events/7834",
+  "title": "BAETS Parathyroid Masterclass 2027",
+  "description": "<h3>Royal College of Surgeons of Edinburgh</h3>\n<p>The BAETS Parathyroid Masterclass returns in 2027 and is open for booking through the Royal College of Surgeons of Edinburgh.</p>\n<p class=\"baets-places\"><strong>Places are limited to 25 delegates.</strong></p>\n<h3>Course fees</h3>\n<ul style=\"margin:0 0 30px\">\n<li><strong>BAETS members:</strong> £225*</li>\n<li><strong>Delegates attending both the Thyroid and Parathyroid Masterclasses</strong> can book the second day for <strong>£70**</strong></li>\n</ul>\n<p><strong>*</strong>BAETS members wishing to access the discounted £225 rate should make a booking through the RCSEd website <strong>without making payment</strong>, and then contact Claire Falconer at <a href=\"mailto:user@example.com\">user@example.com</a> directly to arrange payment at the discounted rate.</p>\n<p><strong>**</strong>Delegates wishing to attend both Masterclasses should book and pay for Day 1 as normal, then book Day 2 <strong>without making payment</strong>, and then contact Claire Falconer at <a href=\"mailto:user@example.com\">user@example.com</a> directly to arrange the £70 second-day rate.</p>\n<p><strong>Attending both Masterclasses?</strong><br />\nDelegates attending both the Thyroid and Parathyroid Masterclasses can book the second day for just <strong>£70</strong>.</p>\n<p><a class=\"baets-secondary-button\" href=\"https://baets.org.uk/event/baets-thyroid-masterclass-2027/\">View Thyroid Masterclass</a></p>\n<h3>Book here:</h3>\n<p><a class=\"baets-button\" href=\"https://services.rcsed.ac.uk/events-courses/baets-parathyroid-masterclass\" target=\"_blank\" rel=\"noopener noreferrer\">Book the Parathyroid Masterclass</a></p>",
+  "excerpt": "",
+  "slug": "baets-parathyroid-masterclass-2027",
+  "image": {
+    "url": "https://baets.org.uk/wp-content/uploads/2026/10/BAETS-Parathyroid-Masterclass-2027-new.jpg",
+    "id": 7858,
+    "extension": "jpg",
+    "width": 1000,
+    "height": 367,
+    "filesize": 91088,
+    "sizes": {
+      "medium": {
+        "width": 300,
+        "height": 110,
+        "mime-type": "image/jpeg",
+        "filesize": 13252,
+        "url": "https://baets.org.uk/wp-content/uploads/2026/10/BAETS-Parathyroid-Masterclass-2027-new-300x110.jpg"
+      },
+      "thumbnail": {
+        "width": 150,
+        "height": 150,
+        "mime-type": "image/jpeg",
+        "filesize": 7664,
+        "url": "https://baets.org.uk/wp-content/uploads/2026/10/BAETS-Parathyroid-Masterclass-2027-new-150x150.jpg"
+      },
+      "medium_large": {
+        "width": 768,
+        "height": 282,
+        "mime-type": "image/jpeg",
+        "filesize": 58429,
+        "url": "https://baets.org.uk/wp-content/uploads/2026/10/BAETS-Parathyroid-Masterclass-2027-new-768x282.jpg"
+      }
+    }
+  },
+  "all_day": true,
+  "start_date": "2027-03-02 00:00:00",
+  "start_date_details": {
+    "year": "2027",
+    "month": "03",
+    "day": "02",
+    "hour": "00",
+    "minutes": "00",
+    "seconds": "00"
+  },
+  "end_date": "2027-03-02 23:59:59",
+  "end_date_details": {
+    "year": "2027",
+    "month": "03",
+    "day": "02",
+    "hour": "23",
+    "minutes": "59",
+    "seconds": "59"
+  },
+  "utc_start_date": "2027-03-02 00:00:00",
+  "utc_start_date_details": {
+    "year": "2027",
+    "month": "03",
+    "day": "02",
+    "hour": "00",
+    "minutes": "00",
+    "seconds": "00"
+  },
+  "utc_end_date": "2027-03-02 23:59:59",
+  "utc_end_date_details": {
+    "year": "2027",
+    "month": "03",
+    "day": "02",
+    "hour": "23",
+    "minutes": "59",
+    "seconds": "59"
+  },
+  "timezone": "Europe/London",
+  "timezone_abbr": "GMT",
+  "cost": "",
+  "cost_details": {
+    "currency_symbol": "$",
+    "currency_code": "USD",
+    "currency_position": "prefix",
+    "values": []
+  },
+  "website": "",
+  "show_map": false,
+  "show_map_link": true,
+  "hide_from_listings": false,
+  "sticky": false,
+  "featured": false,
+  "categories": [
+    {
+      "name": "Masterclasses",
+      "slug": "masterclasses",
+      "term_group": 0,
+      "term_taxonomy_id": 295,
+      "taxonomy": "tribe_events_cat",
+      "description": "",
+      "parent": 0,
+      "count": 3,
+      "filter": "raw",
+      "id": 295,
+      "urls": {
+        "self": "https://baets.org.uk/wp-json/tribe/events/v1/categories/295",
+        "collection": "https://baets.org.uk/wp-json/tribe/events/v1/categories"
+      }
+    }
+  ],
+  "tags": [],
+  "venue": [],
+  "organizer": [],
+  "custom_fields": []
+}

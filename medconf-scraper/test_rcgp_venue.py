@@ -51,7 +51,8 @@ def test_address_line_gives_city(pw_page):
 
 def test_college_only_has_no_city(pw_page):
     r = _run(pw_page, "rcgp_venue_2026-12-04_college.html")
-    assert r["venue_name"] == "Royal College of General Practitioners" and r["city"] is None
+    # the college's name with no address is the organiser, not a place (2026-12-31)
+    assert r == {"event_format": "in_person", "venue_name": None, "city": None, "region": None}
 
 
 def test_empty_block_is_none(pw_page):
@@ -66,6 +67,15 @@ def test_empty_block_is_none(pw_page):
     ("Primary venue\n\nHotel X\n\n1 High Street, Leeds, LS1 4AB, GB", "in_person", "Hotel X", "Leeds"),
     ("Primary venue\n\nHall\n\nPark Lane", "in_person", "Hall", None),   # a street, not the town "Lane"
     ("Primary venue\n\nHall\n\n12 high street", "in_person", "Hall", None),
+    # RCGP's own building with its postcode is a venue (no town printed -> no city, AKT 1160/4304);
+    # the college's name alone is the organiser, not a place (4300)
+    ("Primary venue\n\nRoyal College of General Practitioners , NW1 2FB", "in_person",
+     "Royal College of General Practitioners", None),
+    ("Primary venue\n\nRoyal College of General Practitioners\n\n30 Euston Square, London, NW1 2FB, GB", "in_person",
+     "Royal College of General Practitioners", "London"),
+    ("Primary venue\n\nRoyal College of General Practitioners", "in_person", None, None),
+    ("Primary venue\n\nRoyal College of General Practitioners, Leeds", "in_person",
+     "Royal College of General Practitioners", "Leeds"),   # an address given: read as usual
 ])
 def test_parse_primary_venue(text, fmt, venue, city):
     r = _ext()._parse_primary_venue(text)
@@ -89,3 +99,10 @@ def test_parse_nothing(text):
 def test_online_check_only_on_delivery_markers(text, fmt, venue, city):
     r = _ext()._parse_primary_venue(text)
     assert (r["event_format"], r["venue_name"], r["city"]) == (fmt, venue, city)
+
+
+def test_invitation_only_courses_not_listed():
+    ex = _ext()
+    assert not ex.keep_shell({"title": "RCGP south-west 1-Day AKT SPEX preparation course"})
+    assert not ex.keep_shell({"title": "Course", "description_hint": "Attendance is by invitation only."})
+    assert ex.keep_shell({"title": "AKT preparation course", "description_hint": "Book now"})
