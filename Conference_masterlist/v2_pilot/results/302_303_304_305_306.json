@@ -1,0 +1,531 @@
+{
+ "302": {
+  "society": "AAA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Age Anaesthesia Association Annual Scientific Meeting 2027",
+    "start_date": "2027-04-01",
+    "end_date": "2027-04-02",
+    "venue_name": "The Frederick Douglass Centre",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Age Anaesthesia Association",
+    "source_url": "https://www.ageanaesthesia.com/asm2027#2027",
+    "booking_url": "https://www.ageanaesthesia.com/asm2027#2027",
+    "organiser_url": "https://emdevents.eventsair.com/age-anesthesia-association-asm-2027/regpg",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      220.0,
+      "Consultant/Specialist Doctor · AAA Member · 1 day · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      265.0,
+      "Consultant/Specialist Doctor · AAA Member · 1 day · Standard",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Consultant/Specialist Doctor · AAA Member · 2 days · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      310.0,
+      "Consultant/Specialist Doctor · AAA Member · 2 days · Standard",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Consultant/Specialist Doctor · Non-Member · 1 day · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      310.0,
+      "Consultant/Specialist Doctor · Non-Member · 1 day · Standard",
+      null
+     ],
+     [
+      "GBP",
+      310.0,
+      "Consultant/Specialist Doctor · Non-Member · 2 days · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      350.0,
+      "Consultant/Specialist Doctor · Non-Member · 2 days · Standard",
+      null
+     ],
+     [
+      "GBP",
+      135.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · AAA Member · 1 day · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      160.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · AAA Member · 1 day · Standard",
+      null
+     ],
+     [
+      "GBP",
+      195.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · AAA Member · 2 days · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      240.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · AAA Member · 2 days · Standard",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · Non-Member · 1 day · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      195.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · Non-Member · 1 day · Standard",
+      null
+     ],
+     [
+      "GBP",
+      240.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · Non-Member · 2 days · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      285.0,
+      "Resident/Specialty Doctor, AHP, Nurse, Medical Associate Professional · Non-Member · 2 days · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "303": {
+  "society": "LabMed",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Foundations of professional practice (2027)",
+    "start_date": "2027-01-18",
+    "end_date": "2027-01-20",
+    "venue_name": "Social Hub",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "Association for Laboratory Medicine",
+    "source_url": "https://labmed.org.uk/events-and-awards/event-calendar/foundations-of-professional-practice.html",
+    "booking_url": "https://labmed.org.uk/events-and-awards/event-calendar/foundations-of-professional-practice.html",
+    "organiser_url": "https://labmed.org.uk/events-and-awards/event-calendar/foundations-of-professional-practice.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      595.0,
+      "LabMed member",
+      null
+     ],
+     [
+      "GBP",
+      795.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "LabMed North West Ian Ward Scientific Meeting 2027",
+    "start_date": "2027-01-27",
+    "end_date": "2027-01-27",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "Association for Laboratory Medicine",
+    "source_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-north-west-ian-ward-scientific-meeting-2027.html",
+    "booking_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-north-west-ian-ward-scientific-meeting-2027.html",
+    "organiser_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-north-west-ian-ward-scientific-meeting-2027.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "LabMed member",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "LabMed West Midlands Regional Meeting and Robert Gaddie Prize Presentations (2027)",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-09",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "Association for Laboratory Medicine",
+    "source_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-west-midlands-regional-meeting-and-robert-gaddie-prize-presentations.html",
+    "booking_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-west-midlands-regional-meeting-and-robert-gaddie-prize-presentations.html",
+    "organiser_url": "https://labmed.org.uk/events-and-awards/event-calendar/labmed-west-midlands-regional-meeting-and-robert-gaddie-prize-presentations.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "LabMed member",
+      null
+     ],
+     [
+      "GBP",
+      90.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "EuroMedLab 2027",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-20",
+    "venue_name": "ExCeL London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "IFCC, EFLM and the Association for Laboratory Medicine",
+    "source_url": "https://labmed.org.uk/events-and-awards/event-calendar/euromedlab-2027.html",
+    "booking_url": "https://labmed.org.uk/events-and-awards/event-calendar/euromedlab-2027.html",
+    "organiser_url": "https://www.euromedlab2027london.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      615.0,
+      "Full Registration · Early",
+      "2027-03-15"
+     ],
+     [
+      "GBP",
+      790.0,
+      "Full Registration · Until 30 April",
+      null
+     ],
+     [
+      "GBP",
+      840.0,
+      "Full Registration · On site",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Young Registration (≤40 years) · Early",
+      "2027-03-15"
+     ],
+     [
+      "GBP",
+      290.0,
+      "Young Registration (≤40 years) · Until 30 April",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Young Registration (≤40 years) · On site",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Emeritus (≥ 65 years and retired) · Early",
+      "2027-03-15"
+     ],
+     [
+      "GBP",
+      290.0,
+      "Emeritus (≥ 65 years and retired) · Until 30 April",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Emeritus (≥ 65 years and retired) · On site",
+      null
+     ],
+     [
+      "GBP",
+      290.0,
+      "Day Registration · Early",
+      "2027-03-15"
+     ],
+     [
+      "GBP",
+      340.0,
+      "Day Registration · Until 30 April",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "Day Registration · On site",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "304": {
+  "society": "BAPO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "British Paediatric Otolaryngology Course (BPOC) (2027)",
+    "start_date": "2027-03-08",
+    "end_date": "2027-03-09",
+    "venue_name": "1 Wimpole Street",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#british-paediatric-otolaryngology-course-bpoc-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#british-paediatric-otolaryngology-course-bpoc-2027",
+    "organiser_url": "https://billetto.co.uk/e/british-paediatric-otolaryngology-course-bpoc-tickets-1976945?bref=eyJzIjoib3JnYW5pc2VyIiwibSI6InNoYXJlIiwiYyI6Im1hbmFnZV92aXNpdCIsImNvIjoiMSIsInQiOjE3ODU2MTkxOTd9",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "NIHR GOSH BRC Academic Training Weekend 2027",
+    "start_date": "2027-02-06",
+    "end_date": "2027-02-07",
+    "venue_name": "Ashridge House",
+    "city": "Berkhamsted",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "organiser_name": "NIHR Great Ormond Street Hospital Biomedical Research Centre",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#nihr-gosh-brc-academic-training-weekend-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#nihr-gosh-brc-academic-training-weekend-2027",
+    "organiser_url": "https://www.gosh.nhs.uk/our-research/our-research-infrastructure/nihr-great-ormond-street-hospital-brc/support-researchers/brc-events/nihr-gosh-brc-academic-training-weekend-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      125.0,
+      "Registration, room and meals included",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAPOJ Revision Course (2027)",
+    "start_date": "2027-09-08",
+    "end_date": "2027-09-08",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "ENT",
+    "organiser_name": "British Association of Paediatric Otorhinolaryngology",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#bapoj-revision-course-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#bapoj-revision-course-2027",
+    "organiser_url": "https://www.bapo.co.uk/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BAPO Annual Meeting 2027",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-10",
+    "venue_name": "BALTIC Centre for Contemporary Art",
+    "city": "Gateshead",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "ENT",
+    "organiser_name": "British Association of Paediatric Otorhinolaryngology",
+    "source_url": "https://www.bapo.co.uk/upcoming-events/#bapo-annual-meeting-2027",
+    "booking_url": "https://www.bapo.co.uk/upcoming-events/#bapo-annual-meeting-2027",
+    "organiser_url": "https://www.bapo.co.uk/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "305": {
+  "society": "BHVS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Infective Endocarditis (IE) Multidisciplinary Medical Education Meeting (2027)",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "venue_name": "Holiday Inn Kensington High Street",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Heart Valve Society",
+    "source_url": "https://bhvs.org/event/infective-endocarditis-ie-multidisciplinary-medical-education-meeting/",
+    "booking_url": "https://bhvs.org/event/infective-endocarditis-ie-multidisciplinary-medical-education-meeting/",
+    "organiser_url": "https://bhvs.org/infective-endocarditis-multidisciplinary-medical-education-meeting-26th-february-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      50.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      120.0,
+      "Non-member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "306": {
+  "society": "BOPSS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BOPSS Annual Meeting 2027",
+    "start_date": "2027-06-16",
+    "end_date": "2027-06-18",
+    "venue_name": "Hilton Newcastle Tyne Bridge",
+    "city": "Gateshead",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "British Oculoplastic Surgery Society",
+    "source_url": "https://www.bopss.co.uk/meetings/bopss-2027-newcastle/",
+    "booking_url": "https://www.bopss.co.uk/meetings/bopss-2027-newcastle/",
+    "organiser_url": "https://www.bopss.co.uk/meetings/bopss-2027-newcastle/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Advanced Nottingham Oculoplastic Cadaver Course 2027",
+    "start_date": "2027-04-05",
+    "end_date": "2027-04-06",
+    "venue_name": "City Hospital",
+    "city": "Nottingham",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "source_url": "https://www.bopss.co.uk/events/advanced-nottingham-oculoplastic-cadaver-course-2027/",
+    "booking_url": "https://www.bopss.co.uk/events/advanced-nottingham-oculoplastic-cadaver-course-2027/",
+    "organiser_url": "https://www.bopss.co.uk/events/advanced-nottingham-oculoplastic-cadaver-course-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      750.0,
+      "1 day",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
