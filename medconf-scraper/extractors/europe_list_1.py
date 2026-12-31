@@ -264,7 +264,7 @@ class EDAExtractor(SiteReader):
     LISTING_URL = "https://edaconference2027.be/"
     TITLE, FEES, VENUE = "European Delirium Association Conference {year}", LISTING_URL + "registration/", LISTING_URL + "venue/"
     DAYS = re.compile(r"\n(?P<when>\d+ ?- ?\d+ \w+ 20\d\d)\nConference dates\n")
-    CITY, COUNTRY = "Leuven", "Belgium"
+    CITY, COUNTRY, HALL, ADDRESS = "Leuven", "Belgium", "Campus Gasthuisberg", "Herestraat 49, 3001 Leuven"
     KNOWN = re.compile(r"(?i)dinner")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
@@ -350,23 +350,28 @@ class ESAExtractor(SiteReader):
 
 
 class EAMSExtractor(SiteReader):
-    """The congress site is used every year. Tickets go on sale later than announced; the prices are on the home page."""
+    """The congress site is used every year. The booking page shows today's price, the regular one and the last early day."""
     SOCIETY, SPECIALTY, ORGANISER = "EAMS", "Anaesthetics", "European Airway Management Society"
     LISTING_URL = "https://eac.eamshq.net/"
-    TITLE, FEES = "European Airway Management Congress {year}", LISTING_URL
+    TITLE, FEES, VENUE = "European Airway Management Congress {year}", LISTING_URL + "register", LISTING_URL + "venue"
     DAYS = re.compile(r"\n(?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d) Berlin, Germany\n")
-    CITY, COUNTRY = "Berlin", "Germany"
+    CITY, COUNTRY, HALL, ADDRESS = "Berlin", "Germany", "DRK Kliniken Berlin Westend", "Spandauer Damm 130 14050 Berlin"
+    KNOWN_EVENTS = re.compile(r"(?i)workshops & pre-congress")
+    KNOWN = re.compile(r"^(?:Net|VAT 19 %) ")                                                     # the sample booking under the prices
 
     def words(self, lines: List[str]) -> str:
-        return next((ln for ln in lines if ln.startswith("From 10 to 12 June") or re.match(r"From \d+ to \d+ \w+ 20\d\d, ", ln)), "")
+        return next((ln for ln in lines if re.match(r"From \d+ to \d+ \w+ 20\d\d, ", ln)), "")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
-        out = []
-        for ln in between(page_lines(html), r"^Category Early bird Regular$", r"^Registration"):
-            m = re.fullmatch(r"(.+?) (\u20ac ?\d+) (\u20ac ?\d+)", ln)
-            if not m:
-                return []
-            out += [tier([m[1], "Early bird"], amount(m[2], "EUR"), "EUR", True), tier([m[1], "Regular"], amount(m[3], "EUR"), "EUR")]
+        out, lines = [], page_lines(html)
+        vat = re.search(r"All prices include (\d+) % German VAT", " ".join(lines))
+        tail = f"incl. {vat[1]}% VAT" if vat else ""
+        for name, cost, until in zip(lines, lines[1:], lines[2:]):
+            m = re.fullmatch(r"(\u20ac[\d.,]+)(?: Regular: (\u20ac[\d.,]+))?", cost)
+            if m and m[2] and until.startswith("Early bird until "):
+                out += [tier([name, "Early bird", tail], amount(m[1], "EUR"), "EUR", True, until[17:]), tier([name, "Regular", tail], amount(m[2], "EUR"), "EUR")]
+            elif m and not m[2]:
+                out.append(tier([name, tail], amount(m[1], "EUR"), "EUR"))
         return out
 
 
@@ -376,7 +381,9 @@ class EACPTExtractor(SiteReader):
     LISTING_URL = "https://eacpt.org/category/meetings/upcoming-meetings/"
     TITLE, VENUE = "EACPT Congress {year}", "https://eacpt2027.org/"
     DAYS = re.compile(r"city of Lille from (?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d)")
-    CITY, COUNTRY, HALL = "Lille", "France", "Lille Grand Palais"
+    CITY, COUNTRY, HALL, ADDRESS = "Lille", "France", "Lille Grand Palais", "1 Bd des Cit\u00e9s Unies, 59777 Lille"
+    KNOWN_EVENTS = re.compile(r"(?i)EACPT ?202[0-6]")
+    OLDER_PAGES = re.compile(r"eacpt\.org/page/")
 
     def congress(self, shell: Dict[str, Any], html: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         fees = super().congress(shell, html, out)
@@ -389,8 +396,9 @@ class EHMSGExtractor(SiteReader):
     SOCIETY, SPECIALTY, ORGANISER = "EHMSG", "Gastroenterology", "European Helicobacter and Microbiota Study Group"
     LISTING_URL = "https://www.workshop.ehmsg.org/"
     TITLE = "International Workshop of the European Helicobacter and Microbiota Study Group {year}"
+    VENUE = LISTING_URL + "venue"
     DAYS = re.compile(r"\n(?P<when>\w+ \d+ ?- ?\d+, 20\d\d)\nAthens, Greece\n")
-    CITY, COUNTRY = "Athens", "Greece"
+    CITY, COUNTRY, HALL, ADDRESS = "Athens", "Greece", "Eugenides Foundation", "387 Syngrou Avenue, 175 64 Palaio Faliro"
 
     def words(self, lines: List[str]) -> str:
         return next((ln for ln in lines if ln.startswith("The EHMSG Workshop brings together")), "")
@@ -399,9 +407,9 @@ class EHMSGExtractor(SiteReader):
 class ESNMExtractor(SiteReader):
     SOCIETY, SPECIALTY, ORGANISER = "ESNM", "Gastroenterology", "European Society of Neurogastroenterology and Motility"
     LISTING_URL = "https://neurogastro2027.org/"
-    TITLE, VENUE = "NeuroGASTRO {year}", LISTING_URL
+    TITLE, VENUE = "NeuroGASTRO {year}", LISTING_URL + "the-venues/"
     DAYS = re.compile(r"taking place at Campus Gasthuisberg from (?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d)")
-    CITY, COUNTRY, HALL = "Leuven", "Belgium", "Campus Gasthuisberg"
+    CITY, COUNTRY, HALL, ADDRESS = "Leuven", "Belgium", "Campus Gasthuisberg", "Herestraat 49, 3000 Leuven"
 
     def words(self, lines: List[str]) -> str:
         return next((ln for ln in lines if ln.startswith("The scientific programme will feature")), "")
@@ -412,11 +420,35 @@ class ESCEOExtractor(SiteReader):
     ORGANISER = "European Society for Clinical and Economic Aspects of Osteoporosis, Osteoarthritis and Musculoskeletal Diseases"
     LISTING_URL = "https://wco-iof-esceo.org/"
     TITLE = "World Congress on Osteoporosis, Osteoarthritis and Musculoskeletal Diseases (WCO-IOF-ESCEO) {year}"
+    FEES, VENUE = LISTING_URL + "register", LISTING_URL
     DAYS = re.compile(r"will be held in the beautiful city of Vienna, Austria, from (?P<when>\w+ \d+ ?- ?\d+, 20\d\d)")
-    CITY, COUNTRY = "Vienna", "Austria"
+    CITY, COUNTRY, HALL = "Vienna", "Austria", "VIECON Center"
 
     def words(self, lines: List[str]) -> str:
         return next((ln for ln in lines if ln.startswith("We look forward to welcoming you to Vienna")), "")
+
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        """Under each ticket's name three headings, each with its price below. The journalists' free badge is not a ticket."""
+        lines = page_lines(html)
+        part = between(lines, r"^From April 4 th , 2027 and On site$", r"^All registration fees include Tax")
+        vat = next((m[1] for ln in lines for m in [re.search(r"include Tax for all categories \((\d+)% VAT\)", ln)] if m), "")
+        out: List[Dict[str, Any]] = []
+        for at in range(0, len(part), 7):
+            name, *cells = part[at:at + 7]
+            said = [ln.split(" ")[0] for ln in cells[::2]]
+            prices = [0.0 if c == "FREE" else amount(c, "EUR") for c in cells[1::2]]
+            if said != ["Early", "Pre-Registration", "From"] or None in prices:
+                return []
+            if name.startswith("PRESS"):
+                continue
+            early = re.search(r"Until (.+?)\)", cells[0])
+            name = re.sub(r"\*+", "", name)
+            name = {"REGULAR REGISTRATION": "Regular", "STUDENT": "Student", "PRECCO MEMBERS": "PRECCO members"}.get(name, name.replace("ONE-DAY REGISTRATION", "One day").replace("COMMITTEE OF CORPORATE ADVISORS", "Committee of Corporate Advisors")
+                    .replace("COMMITTEE OF SCIENTIFIC ADVISORS", "Committee of Scientific Advisors").replace("SCIENTIFIC ADVISORY BOARD", "Scientific Advisory Board").replace("NON-PRECCO MEMBERS", "non-PRECCO members")
+                    .replace("PRECCO MEMBERS", "PRECCO members").replace("NO ABSTRACT SUBMITTED", "no abstract submitted").replace("WITH ABSTRACT SUBMITTED", "with abstract submitted").replace("CNS MEMBER", "CNS member"))
+            heads = [("Early", True, days(re.sub(r"(?<=\d) (?=th|st|nd|rd)| (?=,)", "", early[1]))[0]), ("Pre-registration", False, None), ("From 4 April and onsite", False, None)]
+            out += [dict(t, tier_label=f"{t['tier_label']} \u00b7 incl. {vat}% VAT") if vat and t["price_gbp"] else t for t in grid([([name], prices)], heads)]
+        return out
 
 
 class EBJISExtractor(SocietyReader):
@@ -425,6 +457,7 @@ class EBJISExtractor(SocietyReader):
     ORGANISER = "European Bone & Joint Infection Society"
     LISTING_URL = "https://ebjis.org/event-calendar/"
     OWN = re.compile(r"The (\d+\w\w) Annual Meeting of the European Bone (?:&|and) Joint Infection Society")
+    KNOWN = re.compile(r"^Price: EUR")                                                            # social evening
     KNOWN_EVENTS = re.compile(r"(?i)infection academy|WCO-IOF|wrocl|FIS international")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -446,6 +479,7 @@ class EBJISExtractor(SocietyReader):
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         hall = address = ""
+        self.ABOUT_ON_PAGE = bool(shell["site"])                                                # the list itself describes no event
         if shell["site"]:
             part = between(page_lines(self.get(shell["site"] + "general-information/")), r"^Venue$", r"^Getting from|^Directions")
             if len(part) >= 3 and re.match(r"\d{4} ", part[2]):
@@ -454,6 +488,4 @@ class EBJISExtractor(SocietyReader):
         out["venue_address"] = address
         if shell["own"]:
             out.update(organiser_name=self.ORGANISER, organiser_url=shell["site"] or self.LISTING_URL)
-        else:
-            out["description"] = ""
         return None
