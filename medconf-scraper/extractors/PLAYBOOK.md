@@ -165,7 +165,7 @@ Registration touches four places. Step 4 was missed on waves 2a–2d, so the new
 
 Sources 173 onwards are small subclasses of `society_reader.SocietyReader`: every field comes from a fixed place on the society's own
 pages, nothing searches other pages, a listing that no longer looks as expected fails instead of reading as empty. They are CI groups
-T to CC and are left out of the remediator. Rules and lessons from the pilot:
+T to EE and are left out of the remediator. Rules and lessons from the pilot:
 
 - **Which events:** the society's own, plus UK and Irish events on its calendar. Not: overseas events of other bodies, exams, add-on
   sessions, events of a society that has its own source. 173 BGS and 260 PReS have readers but are NOT registered: their sites ask

@@ -1461,3 +1461,56 @@ def test_a_full_course_keeps_its_price_and_its_booking_site_is_opened_once(monke
     got = r.read(shell, "", r.LISTING_URL, out)
     assert [t["price_gbp"] for t in got.tiers] == [575.0] and out["is_sold_out"] is True
     assert r.read(shell, "", r.LISTING_URL, {}) is None and len(seen) == 1
+
+
+# ---- uk_list_2 and uk_list_3: the second UK and Ireland round --------------------------------------------------------
+import extractors.uk_list_2 as k2  # noqa: E402
+import extractors.uk_list_3 as k3  # noqa: E402
+
+
+def _prices(tiers):
+    return [(t["tier_label"], t["price_gbp"], t.get("early_bird_deadline")) for t in tiers]
+
+
+def test_the_age_anaesthesia_leaflet_is_read_whole_or_not_at_all():
+    text = ("REGISTRATION TYPE 1 DAY 2 DAYS Consultant/Specialist Doctor (AAA Member) Early Bird Rate - \u00a3220 Standard Rate \u00a3265 Early Bird Rate - \u00a3265 "
+            "Standard Rate -\u00a3310 Early Bird ends: 29th January at 23:59 2027 Registration Fees")
+    got = _prices(k2.AgeAnaesthesiaExtractor.leaflet(text, "2027-04-01"))
+    assert [(p, d) for _l, p, d in got] == [(220.0, "2027-01-29"), (265.0, None), (265.0, "2027-01-29"), (310.0, None)]
+    assert got[2][0] == "Consultant/Specialist Doctor \u00b7 AAA Member \u00b7 2 days \u00b7 Early Bird"
+    assert k2.AgeAnaesthesiaExtractor.leaflet(text, "2028-04-01") == []                             # last year's leaflet
+    assert k2.AgeAnaesthesiaExtractor.leaflet(text + " Dinner \u00a345", "2027-04-01") == []           # an amount it can't place
+
+
+def test_the_birmingham_course_has_a_price_for_each_day_and_for_both():
+    lines = ["Reserve Now 14-15 January 2027 | Birmingham", "Course fees and combined discounted rates"]
+    for box, a, b in (("Afferent Course", 230, 160), ("Efferent Course", 230, 160), ("Combined Discounted Rate", 420, 280)):
+        lines += [box, f"Consultants and non-consultant grade doctors \u00a3{a}", f"Other healthcare professionals (nursing/orthoptists etc) \u00a3{b}", f"Trainees \u00a3{b}"]
+    shell = {"start_date": "2027-01-14", "book": "https://www.birminghamneuro-ophthalmology.com/"}
+    got = _prices(k3.UKNOSExtractor.birmingham(lines, shell).tiers)
+    assert len(got) == 9 and got[0][:2] == ("Consultants and non-consultant grade doctors \u00b7 Afferent Course (day 1)", 230.0)
+    assert got[-1][:2] == ("Trainees \u00b7 Both days", 280.0)
+    assert k3.UKNOSExtractor.birmingham(lines, dict(shell, start_date="2028-01-13")) is None
+    assert k3.UKNOSExtractor.birmingham(lines[:-1], shell) is None                                  # one missing: none
+
+
+def test_the_trainees_list_gives_only_uk_meetings_no_other_source_has(monkeypatch):
+    own = "<p>6th Annual SRT Conference SAVE THE DATE 20-21 May 2027</p>"
+    def row(name, when, about, at):
+        return f'<h2>{name}</h2><p>{when}</p><p>{about}</p><a href="{at}">More info</a>'
+    others = (row("VITALS 2027 (Save the Date)", "11 March 2027", "A residential meeting", "https://www.bsir.org/v")
+              + row("BIR/BSHNI Head and Neck Refresher Course 2027", "12 February 2027", "One-day course", "https://www.mybir.org.uk/e?a=1&amp;id=2")
+              + row("King's PET-CT Imaging Course 2027", "26 April 2027", "running live and online over three days.", "https://www.bnms.org.uk/events/")
+              + row("BSTI Annual Scientific Meeting 2027", "\u200b", "dates not yet announced", "https://www.bsti.org.uk/")
+              + row("Renal Study Day", "26 November 2026", "past", "https://www.bnms.org.uk/events/"))
+    r = k3.SRTExtractor({"id": 325})
+    monkeypatch.setattr(r, "get", lambda u, **k: others)
+    got = {s["title"]: s for s in r.list_events(own, date(2026, 12, 31))}
+    assert "VITALS 2027 (Save the Date)" not in got and not any("BSTI" in t or "Renal" in t for t in got)
+    course, out = got["BIR/BSHNI Head and Neck Refresher Course 2027"], {}
+    assert course["start_date"] == "2027-02-12" and course["book"] == "https://www.mybir.org.uk/e?a=1&id=2"
+    r.read(course, others, r.OTHERS, out)
+    assert out["organiser_name"] == "British Institute of Radiology" and "event_format" not in out and "city" not in out
+    kings = {}
+    r.read(got["King's PET-CT Imaging Course 2027"], others, r.OTHERS, kings)
+    assert kings["event_format"] == "online" and kings["organiser_name"] == "King's College London"

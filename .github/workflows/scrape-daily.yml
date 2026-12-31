@@ -207,6 +207,12 @@ jobs:
           - group: CC
             source_ids: "292,293,294,295,297,298,299,300"
             source_names: "IUSTI ASiT PCRS RCPI ITS British-Pain-Society BASS ACTACC"
+          - group: DD
+            source_ids: "302,303,304,305,306,307,308,309,310,311,312,313,314"
+            source_names: "AAA LabMed BAPO BHVS BOPSS BPAIIG BPNS British-Sleep-Society BSCOS BSCN BSDS BSMD BSCMR"
+          - group: EE
+            source_ids: "315,316,317,318,319,320,321,322,323,324,325,326,327,328"
+            source_names: "BSE BSNR BSPR BSSR FFLM IDSI ISEH REaSoN SEA-UK SSA SRT UKBCG UKNOS UKCS"
 
     steps:
       - name: Check out repository
