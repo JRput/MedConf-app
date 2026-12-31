@@ -1,0 +1,530 @@
+{
+ "336": {
+  "society": "BACPR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 33.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BACPR Seminar: Exercise Guidance in Cardiomyopathy (2027)",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-10",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/low-volume-hiit-evidence-theory-and-key-concepts-for-practice-24w79-4d8t8",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/low-volume-hiit-evidence-theory-and-key-concepts-for-practice-24w79-4d8t8",
+    "organiser_url": "https://members.bacpr.org/events/6a6b6a99ad39370008b22631/description?ticket=6a6b6a99ad39370008b2262f",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      60.0,
+      "Non-Member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BACPR EPG Study Day 2027",
+    "start_date": "2027-04-23",
+    "end_date": "2027-04-23",
+    "venue_name": "Eastside Rooms",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "organiser_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-epg-study-day-2027-1",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BACPR 2027 Annual Conference",
+    "start_date": "2027-10-14",
+    "end_date": "2027-10-15",
+    "venue_name": "Hilton Hotel, Lanyon Place",
+    "city": "Belfast",
+    "region": "Northern Ireland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "British Association for Cardiovascular Prevention and Rehabilitation",
+    "source_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "booking_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "organiser_url": "https://www.bacpr.org/forthcoming-events-calendar/bacpr-annual-conference-27g34",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "345": {
+  "society": "EDA",
+  "status": "unreachable",
+  "error": "source unreachable, no HTTP response or a server error (https://edaconference2027.be/); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 66.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "354": {
+  "society": "EBJIS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 28.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EBJIS Annual Meeting 2027",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "venue_name": "Tivoli Hotel & Congress Center",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Orthopaedics",
+    "organiser_name": "European Bone & Joint Infection Society",
+    "source_url": "https://ebjis.org/ebjis2027/",
+    "booking_url": "https://ebjis.org/ebjis2027/",
+    "organiser_url": "https://ebjis.org/ebjis2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EBJIS Annual Meeting 2028",
+    "start_date": "2028-09-14",
+    "end_date": "2028-09-16",
+    "city": "Bergen",
+    "country": "Norway",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Orthopaedics",
+    "organiser_name": "European Bone & Joint Infection Society",
+    "source_url": "https://ebjis.org/event-calendar/#ebjis-annual-meeting-2028",
+    "booking_url": "https://ebjis.org/event-calendar/#ebjis-annual-meeting-2028",
+    "organiser_url": "https://ebjis.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "363": {
+  "society": "EBA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "British Burn Association Annual Conference (2027)",
+    "start_date": "2027-04-28",
+    "end_date": "2027-04-30",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "British Burn Association",
+    "source_url": "https://www.euroburn.org/event/british-burn-association-annual-conference-3/#british-burn-association-annual-conference-2027",
+    "booking_url": "https://www.euroburn.org/event/british-burn-association-annual-conference-3/#british-burn-association-annual-conference-2027",
+    "organiser_url": "https://www.euroburn.org/event/british-burn-association-annual-conference-3/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EMSB Course (2027)",
+    "start_date": "2027-09-14",
+    "end_date": "2027-09-14",
+    "city": "Antwerp",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "European Burns Association",
+    "source_url": "https://www.euroburn.org/event/emsb-course-3/#emsb-course-2027",
+    "booking_url": "https://www.euroburn.org/event/emsb-course-3/#emsb-course-2027",
+    "organiser_url": "https://www.euroburn.org/event/emsb-course-3/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "22nd EBA Congress (2027)",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-18",
+    "city": "Antwerp",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "European Burns Association",
+    "source_url": "https://www.euroburn.org/event/22nd-eba-congress/#22nd-eba-congress-2027",
+    "booking_url": "https://www.euroburn.org/event/22nd-eba-congress/#22nd-eba-congress-2027",
+    "organiser_url": "https://www.euroburn.org/event/22nd-eba-congress/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "372": {
+  "society": "ESASO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 11,
+   "conferences_inserted": 11,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 107.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESASO Glaucoma Connections Forum 2027",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-06",
+    "city": "Lugano",
+    "country": "Switzerland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/esaso-glaucoma-connections-forum/#esaso-glaucoma-connections-forum-2027",
+    "booking_url": "https://www.esaso.org/esaso-glaucoma-connections-forum/#esaso-glaucoma-connections-forum-2027",
+    "organiser_url": "https://www.esaso.org/esaso-glaucoma-connections-forum/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      50.0,
+      "Only Forum · Early bird",
+      null
+     ],
+     [
+      "CHF",
+      350.0,
+      "Forum + Wet Lab · Early bird",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Orbital, Lacrimal and Ophthalmic Plastic Surgery Course 2027",
+    "start_date": "2027-03-01",
+    "end_date": "2027-03-04",
+    "venue_name": "Improve Human Lab",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/orbital-lacrimal-and-ophthalmic-plastic-surgery-26/#orbital-lacrimal-and-ophthalmic-plastic-surgery-course-2027",
+    "booking_url": "https://www.esaso.org/orbital-lacrimal-and-ophthalmic-plastic-surgery-26/#orbital-lacrimal-and-ophthalmic-plastic-surgery-course-2027",
+    "organiser_url": "https://www.esaso.org/orbital-lacrimal-and-ophthalmic-plastic-surgery-26/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Surgical & Medical Retina Course 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-06",
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#surgical-medical-retina-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#surgical-medical-retina-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": true,
+    "tiers": [
+     [
+      "USD",
+      800.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Medical Retina Course 2027",
+    "start_date": "2027-03-16",
+    "end_date": "2027-03-18",
+    "city": "Modena",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/medical-retina-course/#medical-retina-course-2027",
+    "booking_url": "https://www.esaso.org/medical-retina-course/#medical-retina-course-2027",
+    "organiser_url": "https://www.esaso.org/medical-retina-course/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Full Ophthalmologist",
+      null
+     ],
+     [
+      "CHF",
+      1350.0,
+      "Resident",
+      null
+     ],
+     [
+      "CHF",
+      1350.0,
+      "Optometrist, Orthoptist, Nurse",
+      null
+     ],
+     [
+      "CHF",
+      1850.0,
+      "Corporate",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Glaucoma Course 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-22",
+    "city": "Timisoara",
+    "country": "Romania",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#glaucoma-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#glaucoma-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1200.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Surgical Retina Course 2027",
+    "start_date": "2027-07-07",
+    "end_date": "2027-07-09",
+    "venue_name": "Humanitas University",
+    "city": "Milan",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#surgical-retina-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#surgical-retina-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Decoding Uveitis 2027",
+    "start_date": "2027-09-02",
+    "end_date": "2027-09-03",
+    "city": "Reggio Emilia",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#decoding-uveitis-think-discuss-and-decide-an-interactive-interdisciplinary-journey-from-diagnosis-to-treatment-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#decoding-uveitis-think-discuss-and-decide-an-interactive-interdisciplinary-journey-from-diagnosis-to-treatment-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      150.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Cornea Transplantation Preceptorship Course 2027",
+    "start_date": "2027-09-29",
+    "end_date": "2027-10-01",
+    "city": "Ravenna",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#cornea-transplantation-preceptorship-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#cornea-transplantation-preceptorship-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      3000.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Cataract Surgery Course 2027",
+    "start_date": "2027-11-15",
+    "end_date": "2027-11-17",
+    "city": "Lugano",
+    "country": "Switzerland",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#cataract-surgery-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#cataract-surgery-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Myopia 360° Course 2027",
+    "start_date": "2027-12-09",
+    "end_date": "2027-12-11",
+    "city": "Lugano",
+    "country": "Switzerland",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#myopia-360-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#myopia-360-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Cornea transplantation Course 2027",
+    "start_date": "2027-12-10",
+    "end_date": "2027-12-11",
+    "city": "Timisoara",
+    "country": "Romania",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "European School for Advanced Studies in Ophthalmology",
+    "source_url": "https://www.esaso.org/cme-courses/#cornea-transplantation-course-2027",
+    "booking_url": "https://www.esaso.org/cme-courses/#cornea-transplantation-course-2027",
+    "organiser_url": "https://www.esaso.org/cme-courses/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Tuition fee",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "381": {
+  "society": "ESES",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "12th Conference of the European Society of Endocrine Surgeons (ESES) 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-22",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "European Society of Endocrine Surgeons",
+    "source_url": "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery#eses-conference-2027",
+    "booking_url": "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery#eses-conference-2027",
+    "organiser_url": "https://www.eses2027.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
