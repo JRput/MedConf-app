@@ -513,6 +513,19 @@ class RCGPExtractor(BaseExtractor):
                 and not self.UK_POSTCODE_RE.match(p.strip())
             ]
 
+        # The college's own name is what RCGP's portal prints when a course has no other venue. It is a place
+        # only with the college's postcode (30 Euston Square, NW1 2FB -> London); without an address it is the
+        # organiser, not a venue (south-west AKT course 4300, 2026-12-31).
+        joined = ", ".join(lines)
+        first = _clean_parts(lines[0])
+        if first and re.fullmatch(r"(?:the\s+)?royal college of general practitioners(?:\s*\(rcgp\))?", first[0], re.I):
+            if re.search(r"\bNW1\s*2FB\b", joined, re.I):
+                return {"event_format": "hybrid" if hybrid else "in_person",
+                        "venue_name": first[0][:200], "city": "London", "region": self._infer_uk_region("London")}
+            if len(_clean_parts(joined)) == 1:
+                return {"event_format": "hybrid" if hybrid else "in_person",
+                        "venue_name": None, "city": None, "region": None}
+
         if len(lines) == 1:
             cleaned = _clean_parts(lines[0])
             if not cleaned:

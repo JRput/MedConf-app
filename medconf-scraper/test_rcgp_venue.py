@@ -51,7 +51,8 @@ def test_address_line_gives_city(pw_page):
 
 def test_college_only_has_no_city(pw_page):
     r = _run(pw_page, "rcgp_venue_2026-12-04_college.html")
-    assert r["venue_name"] == "Royal College of General Practitioners" and r["city"] is None
+    # the college's name with no address is the organiser, not a place (2026-12-31)
+    assert r == {"event_format": "in_person", "venue_name": None, "city": None, "region": None}
 
 
 def test_empty_block_is_none(pw_page):
@@ -66,6 +67,14 @@ def test_empty_block_is_none(pw_page):
     ("Primary venue\n\nHotel X\n\n1 High Street, Leeds, LS1 4AB, GB", "in_person", "Hotel X", "Leeds"),
     ("Primary venue\n\nHall\n\nPark Lane", "in_person", "Hall", None),   # a street, not the town "Lane"
     ("Primary venue\n\nHall\n\n12 high street", "in_person", "Hall", None),
+    # RCGP's own building: London only with its postcode (AKT courses 1160/4304); no address -> no venue (4300)
+    ("Primary venue\n\nRoyal College of General Practitioners , NW1 2FB", "in_person",
+     "Royal College of General Practitioners", "London"),
+    ("Primary venue\n\nRoyal College of General Practitioners\n\n30 Euston Square, London, NW1 2FB, GB", "in_person",
+     "Royal College of General Practitioners", "London"),
+    ("Primary venue\n\nRoyal College of General Practitioners", "in_person", None, None),
+    ("Primary venue\n\nRoyal College of General Practitioners, Leeds", "in_person",
+     "Royal College of General Practitioners", "Leeds"),   # an address given: read as usual
 ])
 def test_parse_primary_venue(text, fmt, venue, city):
     r = _ext()._parse_primary_venue(text)
