@@ -1,0 +1,436 @@
+{
+ "323": {
+  "society": "SEA UK",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SEA UK Annual Scientific Meeting 2027",
+    "start_date": "2027-04-19",
+    "end_date": "2027-04-19",
+    "venue_name": "The Grand",
+    "city": "York",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Education in Anaesthesia UK",
+    "source_url": "https://www.seauk.org/york-asm-2027",
+    "booking_url": "https://www.seauk.org/york-asm-2027",
+    "organiser_url": "https://bookcpd.com/events/seauk-annual-scientific-meeting",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      130.0,
+      "Consultant/SAS members",
+      null
+     ],
+     [
+      "GBP",
+      160.0,
+      "Consultant/SAS Non-members",
+      null
+     ],
+     [
+      "GBP",
+      95.0,
+      "Resident doctors and other Allied Health Professionals",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Medical students",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "cpd_points",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "324": {
+  "society": "SSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SSA PhD Symposium 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-17",
+    "event_type": "conference",
+    "specialty": "Addiction Psychiatry",
+    "organiser_name": "Society for the Study of Addiction",
+    "source_url": "https://www.addiction-ssa.org/events/#ssa-phd-symposium-2027",
+    "booking_url": "https://www.addiction-ssa.org/events/#ssa-phd-symposium-2027",
+    "organiser_url": "https://www.addiction-ssa.org/events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SSA Annual Conference 2027",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-19",
+    "event_type": "conference",
+    "specialty": "Addiction Psychiatry",
+    "organiser_name": "Society for the Study of Addiction",
+    "source_url": "https://www.addiction-ssa.org/events/#ssa-annual-conference-2027",
+    "booking_url": "https://www.addiction-ssa.org/events/#ssa-annual-conference-2027",
+    "organiser_url": "https://www.addiction-ssa.org/events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "325": {
+  "society": "SRT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SRT Annual Conference 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-21",
+    "venue_name": "Harbour Hotel",
+    "city": "Southampton",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Society of Radiologists in Training",
+    "source_url": "https://www.thesrt.co.uk/coming-soon#2027",
+    "booking_url": "https://www.thesrt.co.uk/coming-soon#2027",
+    "organiser_url": "https://www.thesrt.co.uk/coming-soon",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "326": {
+  "society": "UKBCG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "UKBCG Annual Meeting 2027",
+    "start_date": "2027-11-19",
+    "end_date": "2027-11-20",
+    "venue_name": "Novotel London West",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Breast Oncology",
+    "organiser_name": "UK Breast Cancer Group",
+    "source_url": "https://ukbcg.org/#2027",
+    "booking_url": "https://ukbcg.org/#2027",
+    "organiser_url": "https://ukbcg.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "327": {
+  "society": "UKNOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 122.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Birmingham Neuro-Ophthalmology Afferent and Efferent Course (2027)",
+    "start_date": "2027-01-14",
+    "end_date": "2027-01-15",
+    "venue_name": "IET Austin Court",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Club de Neuro-Ophtalmologie Francophone (CNOF)",
+    "source_url": "https://uknos.com/events/#birmingham-neuro-ophthalmology-afferent-and-efferent-course-2027",
+    "booking_url": "https://uknos.com/events/#birmingham-neuro-ophthalmology-afferent-and-efferent-course-2027",
+    "organiser_url": "https://www.birminghamneuro-ophthalmology.com/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "MOSUK 28th Annual Meeting (2027)",
+    "start_date": "2027-02-24",
+    "end_date": "2027-02-24",
+    "venue_name": "International Students House",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Medical Ophthalmology Society UK",
+    "source_url": "https://uknos.com/events/#mosuk-28th-annual-meeting-2027",
+    "booking_url": "https://uknos.com/events/#mosuk-28th-annual-meeting-2027",
+    "organiser_url": "https://www.mosuk.co.uk/meeting/london-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "UKNOS Annual Meeting 2027",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-25",
+    "venue_name": "International Students House",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "UK Neuro-Ophthalmology Society",
+    "source_url": "https://uknos.com/annual-meeting/#uknos-annual-meeting-2027",
+    "booking_url": "https://uknos.com/annual-meeting/#uknos-annual-meeting-2027",
+    "organiser_url": "https://uknos.com/2027_registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      185.0,
+      "Consultant/SAS · Conference",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Consultant/SAS · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "Allied/Retired · Conference",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Allied/Retired · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "Trainee · Conference",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Trainee · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      125.0,
+      "Student · Conference",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Student · Conference and training day",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "3rd UKNOS Neuro-Ophthalmology Training Day 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "venue_name": "International Students House",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Ophthalmology",
+    "organiser_name": "UK Neuro-Ophthalmology Society",
+    "source_url": "https://uknos.com/annual-meeting/#3rd-uknos-neuro-ophthalmology-training-day-2027",
+    "booking_url": "https://uknos.com/annual-meeting/#3rd-uknos-neuro-ophthalmology-training-day-2027",
+    "organiser_url": "https://uknos.com/2027_registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "Consultant/SAS · Training day",
+      null
+     ],
+     [
+      "GBP",
+      330.0,
+      "Consultant/SAS · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Allied/Retired · Training day",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Allied/Retired · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Trainee · Training day",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Trainee · Conference and training day",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Student · Training day",
+      null
+     ],
+     [
+      "GBP",
+      265.0,
+      "Student · Conference and training day",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "55th Cambridge Ophthalmological Symposium: Ocular Gene Therapy (2027)",
+    "start_date": "2027-09-02",
+    "end_date": "2027-09-03",
+    "city": "Cambridge",
+    "region": "East of England",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Cambridge Ophthalmological Symposium",
+    "source_url": "https://uknos.com/events/#55th-cambridge-ophthalmological-symposium-ocular-gene-therapy-2027",
+    "booking_url": "https://uknos.com/events/#55th-cambridge-ophthalmological-symposium-ocular-gene-therapy-2027",
+    "organiser_url": "https://www.cambridge-symposium.org.uk/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BIPOSA Manchester 2027",
+    "start_date": "2027-10-06",
+    "end_date": "2027-10-08",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "British & Irish Paediatric Ophthalmology & Strabismus Association",
+    "source_url": "https://uknos.com/events/#biposa-manchester-2027",
+    "booking_url": "https://uknos.com/events/#biposa-manchester-2027",
+    "organiser_url": "https://biposa.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "328": {
+  "society": "UKCS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "UKCS Annual Scientific Meeting 2027",
+    "start_date": "2027-04-21",
+    "end_date": "2027-04-23",
+    "venue_name": "Crowne Plaza Conference Centre",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Urology",
+    "organiser_name": "United Kingdom Continence Society",
+    "source_url": "https://www.ukcs.uk.net/UKCS-2027-Intro",
+    "booking_url": "https://www.ukcs.uk.net/UKCS-2027-Intro",
+    "organiser_url": "https://www.ukcs.uk.net/UKCS-2027-Intro",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
