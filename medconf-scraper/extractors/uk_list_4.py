@@ -2,7 +2,7 @@
 31 December 2026: days, place, prices and a link only): BADS, BSSPD, BAGP, BCIG, BES, BSGM, BSACP, BACPR and the SSM."""
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from . import event_site
@@ -218,6 +218,7 @@ class BSGMExtractor(SocietyReader):
     LISTING_URL = "https://bsgm.org.uk/events/"
     KNOWN_EVENTS = re.compile(r"(?i)festival of genomics|gordon research")
     ABOUT_ON_PAGE = False
+    SANGER = "https://coursesandconferences.wellcomeconnectingscience.org/our-events/conferences/"
     OWN = {"www.clingensoc.org": "Clinical Genetics Society", "www.agnc.org.uk": "Association of Genetic Nurses and Counsellors"}
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -231,10 +232,25 @@ class BSGMExtractor(SocietyReader):
                 page = page_lines(self.get(urljoin(self.LISTING_URL, at)))
                 run = [span(ln)[0] for ln in page if re.fullmatch(r"\d+(?:st|nd|rd|th) [A-Z][a-z]+ 20\d\d", ln)]
                 last = max([d for d in run if d and start <= d <= day_after(start, 14)] or [start])
-                out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": urljoin(self.LISTING_URL, at), "start_date": start, "end_date": last})
+                site, start, last = self.moved(title, next((ln for a, ln in zip(page, page[1:]) if a == "Website link"), ""), start, last)
+                out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": urljoin(self.LISTING_URL, at), "start_date": start, "end_date": last, "site": site})
             else:
                 self.unread.append(f"{title}: day not read")
         return out if cards else None
+
+    def moved(self, title: str, site: str, start: str, last: str) -> Tuple[str, str, str]:
+        """The Sanger Institute keeps its own list of conferences. One it has put off since has a new address there and new days, and
+        the calendar here still shows the old ones: the organiser's own page is right."""
+        if not site.startswith(self.SANGER.split("/our-events")[0]):
+            return site, start, last
+        page = self.get(self.SANGER)
+        at = next((u for t, u in links(page, self.SANGER) if t == title), "")
+        lines = page_lines(page)
+        when = span(lines[lines.index(title) + 1]) if at and title in lines[:-1] else (None, None)
+        if not when[0]:
+            return site, start, last
+        self.left_out += [(start, last)]                                  # the old days, still on the calendar here
+        return at, when[0], when[1]
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
@@ -256,8 +272,8 @@ class BSGMExtractor(SocietyReader):
         rates = self.rates(lines, shell["start_date"])
         if rates:
             return whole(rates, url)
-        site = next((ln for a, ln in zip(lines, lines[1:]) if a == "Website link" and ln.startswith("https://")), "")
-        if site and url == shell["booking_url"]:                       # another body's event: its own page is the way in, and has the fee
+        site = shell.get("site") or ""
+        if site.startswith("https://") and url == shell["booking_url"]:                       # another body's event: its own page is the way in, and has the fee
             site = re.sub(r"[?&]utm.*$|\?aff=.*$", "", site)
             page = self.get(site)
             if page and "404 page not found" not in plain(page):        # a dead link stays out
@@ -300,15 +316,18 @@ class BSACPExtractor(SocietyReader):
     KNOWN_EVENTS = re.compile(r"(?i)annual general meeting")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        out = []
-        for e in ld_events(html):
+        out: List[Dict[str, Any]] = []
+        pages = [html, self.get(self.LISTING_URL + "list/")]             # the first address now and then answers with something else
+        for e in [e for p in pages for e in ld_events(p)]:
+            if any(s["booking_url"] == e.get("url") for s in out):
+                continue
             title, start = re.sub(r"\s*\|\s*", ", ", plain(plain(e.get("name") or ""))), day(e.get("startDate"))
             if self.KNOWN_EVENTS.search(title):
                 self.left_out += [(start, start)] if start else []
             elif start and e.get("url"):
                 out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": e["url"], "start_date": start, "end_date": day(e.get("endDate")) or start,
                             "at": plain(((e.get("location") or {}) if isinstance(e.get("location"), dict) else {}).get("name") or "")})
-        return out if out or "tribe-events-view" in html else None
+        return out if out or any("tribe-events-view" in p for p in pages) else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = page_lines(html)
