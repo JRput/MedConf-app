@@ -1,0 +1,81 @@
+{
+ "230": {
+  "society": "BCCA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 15.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Paediatric Congenital Heart Disease Echocardiography Course 2027",
+    "start_date": "2027-02-03",
+    "end_date": "2027-02-04",
+    "venue_name": "Eldon Court Education Centre",
+    "city": "Newcastle upon Tyne",
+    "region": "North East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "source_url": "https://www.bcca-uk.org/events#paediatric-congenital-heart-disease-echocardiography-course-2027",
+    "booking_url": "https://www.bcca-uk.org/events#paediatric-congenital-heart-disease-echocardiography-course-2027",
+    "organiser_url": "https://skillsacademy.newcastle-hospitals.nhs.uk/course/paediatric-congenital-heart-disease-echocardiography-february-2027/",
+    "description": "The Paediatric Congenital Heart Disease Echocardiography Course 2027 is an interactive programme that enhances understanding of congenital echocardiography. It covers cardiac lesions found in both neonates and children.",
+    "is_sold_out": true,
+    "tiers": [
+     [
+      "GBP",
+      575.0,
+      "Delegate",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "is_sold_out",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "249": {
+  "society": "UKISCRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "253": {
+  "society": "ECNP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 30.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
