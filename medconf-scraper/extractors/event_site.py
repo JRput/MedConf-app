@@ -25,6 +25,7 @@ import money
 import robots_gate
 from logger import logger
 
+from .base import HUMAN_CHECK_HOSTS
 from .http_fetch import DEFAULT_USER_AGENT, _fetch_via_browser, fetch_html
 from .pricing_map import PricingMap
 from .tribe_events import html_to_lines
@@ -397,6 +398,9 @@ def get(url: str, browser: Any = None) -> Optional[str]:
         return None
     if urlparse(url).path.lower().endswith(".pdf"):
         return _pdf(url)
+    if any(h in urlparse(url).netloc for h in HUMAN_CHECK_HOSTS):
+        logger.info(f"event site: not read, the site asks visitors for a human check ({url})")
+        return None
     body = fetch_html(url, browser=browser)
     return body if body and len(body) > 200 else None
 

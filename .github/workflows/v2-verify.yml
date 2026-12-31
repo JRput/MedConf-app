@@ -15,7 +15,7 @@ jobs:
         with: {fetch-depth: 2}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11', cache: pip, cache-dependency-path: medconf-scraper/requirements.txt}
-      - run: pip install -q -r medconf-scraper/requirements.txt && python -m playwright install --with-deps chromium
+      - run: pip install -q -r medconf-scraper/requirements.txt && python -m playwright install chromium
       - run: |
           if git diff --name-only HEAD^ HEAD | grep -q verify/SURVEY; then python Conference_masterlist/v2_pilot/verify/survey.py; else python Conference_masterlist/v2_pilot/verify/fetch.py; fi
       - run: |

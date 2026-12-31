@@ -50,7 +50,10 @@ async def site(b, urls):
             if "||" not in u:                                    # what the scraper's ordinary request gets: no scripts run
                 code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
                 index[u]["plain"] = [code, len(body or ""), bool(http_fetch.looks_like_challenge(body))]
-                if body:
+                if index[u]["plain"][2]:                         # the site asks for a browser check: nothing of it is kept, however the browser got in
+                    for end in (".gz", ".txt.gz"): os.path.exists(os.path.join(out, n + end)) and os.remove(os.path.join(out, n + end))
+                    index[u].update(status="browser_check"); index[u].pop("file", None)
+                elif body:
                     with gzip.GzipFile(os.path.join(out, n + ".plain.gz"), "wb", mtime=0) as f: f.write(slim(body).encode())
             elif r and r.status in (403, 503):                     # does the scraper's ordinary page request get an answer?
                 code, body = await asyncio.to_thread(http_fetch._fetch_httpx, u, dict(http_fetch.DEFAULT_HEADERS), 30)
