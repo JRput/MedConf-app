@@ -289,6 +289,11 @@ def main() -> int:
     if a.apply and a.regate:
         print("--apply works on a fresh read only (never on a re-check of old answers)")
         return 2
+    from extractors import haiku_pricing as _hp_check
+    if _hp_check.BeautifulSoup is None:
+        print("beautifulsoup4 is not installed: table rows, hidden tabs and page links would read as empty. "
+              "Install medconf-scraper/requirements.txt (it lists beautifulsoup4).")
+        return 2
     os.makedirs(a.out, exist_ok=True)
     if a.regate:
         return regate(a.regate, a.out)

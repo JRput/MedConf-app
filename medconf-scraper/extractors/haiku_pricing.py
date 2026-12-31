@@ -39,6 +39,11 @@ from datetime import date, timedelta
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 
+try:  # table rows, hidden tabs and page links (requirements.txt); the runner refuses to start without it
+    from bs4 import BeautifulSoup
+except ImportError:  # pragma: no cover - checked by tools/haiku_pricing_run.py
+    BeautifulSoup = None
+
 MODEL = "claude-haiku-5-5"
 # Haiku 5.5 prices (USD per token); a request whose prompt is over 100K tokens is charged the long-context rate
 IN_USD, OUT_USD = 0.10 / 1e6, 0.50 / 1e6
@@ -238,7 +243,6 @@ def rows_text(html: str) -> str:
     if not html:
         return ""
     try:
-        from bs4 import BeautifulSoup
         soup = BeautifulSoup(html, "html.parser")
         for bad in soup(["script", "style", "noscript", "template", "svg"]):
             bad.decompose()
@@ -331,7 +335,6 @@ class Browser:
             return err.upper()
         links = []
         try:
-            from bs4 import BeautifulSoup
             from urllib.parse import urljoin
             seen = set()
             for a in BeautifulSoup(html or "", "html.parser").find_all("a", href=True):

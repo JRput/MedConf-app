@@ -734,3 +734,22 @@ def test_free_read_with_prices_blocks_a_removal():
     free = NS(tiers=[{"tier_label": "Standard", "price_gbp": 150.0, "currency": "GBP"}], complete=True)
     g = hp.gate(ev, answer(status="none_published"), FakeBrowser({URL: (URL, PLAIN_HTML, PLAIN_TEXT)}), COPIED, free)
     assert g.decision == "keep_flag" and "free map read" in g.notes[-1], g.notes
+
+
+def test_runner_refuses_to_start_without_beautifulsoup(monkeypatch, tmp_path, capsys):
+    """Weekly runs 21-27 Dec 2026 ran without beautifulsoup4: table rows, hidden tabs and page links read as empty with
+    no error. The runner now stops before any database read or Haiku call."""
+    from extractors import haiku_pricing as hp
+    from tools import haiku_pricing_run as run
+    monkeypatch.setattr(hp, "BeautifulSoup", None)
+    monkeypatch.setattr("sys.argv", ["haiku_pricing_run", "--out", str(tmp_path / "out"), "--list-only"])
+    assert run.main() == 2
+    assert "beautifulsoup4 is not installed" in capsys.readouterr().out
+    assert not (tmp_path / "out").exists()
+
+
+def test_rows_text_reads_hidden_tab_tables():
+    from extractors import haiku_pricing as hp
+    html = ('<div style="display:none"><table><tr><th>Ticket</th><th>Fee</th></tr>'
+            '<tr><td>Non-member</td><td>£250</td></tr></table></div>')
+    assert "Non-member\t£250" in hp.rows_text(html)
