@@ -63,6 +63,28 @@ export function loginRedirectFor(url: URL): URL {
   return target
 }
 
+/** Query keys that say where a visitor came from, never what to show: they don't turn a public page into the members' one. */
+const TRACKING_KEY = /^(utm_\w+|gclid|gbraid|wbraid|gad_\w+|fbclid|msclkid|mc_cid|mc_eid)$/i
+
+/**
+ * /conferences and /societies at their plain address have a public browse page for signed-out visitors (owner, 30 Dec
+ * 2026). With a search or a filter they are the members' list, so sign-in keeps the destination as before.
+ */
+export function isPublicBrowse(pathname: string, params: Iterable<string>): boolean {
+  if (!/^\/(conferences|societies)\/?$/.test(pathname)) return false
+  for (const key of params) if (!TRACKING_KEY.test(key)) return false
+  return true
+}
+
+/** The public page about the CPD log; signed-out visitors to /cpd see this instead of a bare sign-in form. */
+export const CPD_INTRO_PATH = '/cpd-log'
+
+/** Where a signed-out visitor to a gated page goes: the CPD log's public page, else sign-in with `next`. */
+export function signedOutRedirectFor(url: URL): URL {
+  if (url.pathname === '/cpd' || url.pathname === '/cpd/') return new URL(CPD_INTRO_PATH, url.origin)
+  return loginRedirectFor(url)
+}
+
 /**
  * Login href for a server page: `next` is built from the page's own pathname
  * and its `searchParams` prop and validated with safeNextPath; unsafe -> no next.

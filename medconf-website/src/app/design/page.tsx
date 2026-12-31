@@ -80,7 +80,7 @@ import { LockedPanel } from '@/components/auth/LockedPanel'
 import { TeaserBlur } from '@/components/auth/TeaserBlur'
 import { GateProvider } from '@/components/auth/GateProvider'
 import { TeaserRows } from '@/components/home/TeaserRows'
-import { LOCKED_EVENT_ITEMS } from '@/components/event/EventTeaser'
+import { lockedEventItems } from '@/components/event/EventTeaser'
 
 import { SAMPLE_EVENTS } from './sample-data'
 
@@ -619,7 +619,7 @@ export default function DesignPage() {
         <SignInPrompt next="/conferences" className="max-w-xl" />
 
         <SubHead className="mt-8">LockedPanel — stands in for locked event details</SubHead>
-        <LockedPanel items={LOCKED_EVENT_ITEMS} next="/conferences/548" className="max-w-3xl" />
+        <LockedPanel items={lockedEventItems({ has_venue: true, abstract_deadline: '2027-01-31' })} next="/conferences/548" className="max-w-3xl" />
 
         <SubHead className="mt-8">TeaserBlur — three dummy rows (signed out: blurred, inert, overlaid CTA)</SubHead>
         <GateProvider>

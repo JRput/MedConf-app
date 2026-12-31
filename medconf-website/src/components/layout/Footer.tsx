@@ -10,7 +10,7 @@ export function Footer() {
     // page above, and on "/" it separates the footer from the closing ink band so the two read as one deliberate block.
     <footer className="band-ink border-t border-border-strong">
       <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-5">
           <div className="col-span-1 md:col-span-2">
             <Logo size="sm" />
             <p className="mt-3 max-w-md text-[0.8125rem] leading-relaxed text-fg-muted">
@@ -33,12 +33,21 @@ export function Footer() {
             <h3 className="type-mono-label mb-3 text-fg-subtle">Platform</h3>
             <ul className="lg:space-y-2.5">
               <FooterLink href="/conferences">Directory</FooterLink>
+              <FooterLink href="/abstract-deadlines">Abstract deadlines</FooterLink>
               <FooterLink href="/societies">Societies</FooterLink>
               <FooterLink href="/mediconnect">MediConnect</FooterLink>
               <FooterLink href="/submit">Submit an event</FooterLink>
               <FooterLink href="/saved">Saved events</FooterLink>
               <FooterLink href="/cpd" prefetch={false}>CPD log</FooterLink>
               <FooterLink href="/settings">Notifications</FooterLink>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="type-mono-label mb-3 text-fg-subtle">Help</h3>
+            <ul className="lg:space-y-2.5">
+              <FooterLink href="/about">About</FooterLink>
+              <FooterLink href="/faq">FAQ</FooterLink>
             </ul>
           </div>
 

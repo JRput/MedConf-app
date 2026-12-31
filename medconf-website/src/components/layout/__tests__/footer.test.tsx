@@ -10,7 +10,7 @@ describe('Footer (ink band)', () => {
     expect(html).toContain('<footer class="band-ink')
   })
   it('keeps every link, in the same columns', () => {
-    for (const href of ['/conferences', '/societies', '/mediconnect', '/submit', '/saved', '/cpd', '/settings', '/privacy', '/terms', '/cookies']) {
+    for (const href of ['/conferences', '/societies', '/mediconnect', '/submit', '/saved', '/cpd', '/settings', '/about', '/faq', '/privacy', '/terms', '/cookies']) {
       expect(html).toContain(`href="${href}"`)
     }
     expect(html).toContain(`href="mailto:${CONTACT_EMAIL}"`)

@@ -118,6 +118,7 @@ describe('metadata and routes', () => {
   it('is public, in the sitemap and not disallowed', async () => {
     expect(isGatedPath('/mediconnect')).toBe(false)
     expect((await sitemap()).filter((e) => e.url.endsWith('/mediconnect'))).toHaveLength(1)
+    for (const p of ['/about', '/faq', '/cpd-log']) expect((await sitemap()).filter((e) => e.url.endsWith(p))).toHaveLength(1)
     const rules = robots().rules
     const disallow = ([] as string[]).concat((Array.isArray(rules) ? rules[0] : rules).disallow ?? [])
     expect(disallow.some((d) => '/mediconnect'.startsWith(d))).toBe(false)

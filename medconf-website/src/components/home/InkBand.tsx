@@ -7,7 +7,7 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { GatedLink } from '@/components/auth/GatedLink'
+import { BrowseTileLink } from '@/components/home/BrowseTileLink'
 import { Reveal } from '@/components/motion/Reveal'
 import type { DeadlineTone } from '@/lib/home-teaser'
 import s from './home.module.css'
@@ -31,7 +31,8 @@ export function InkBand({
   /** The last word is set in the accent colour. */
   title: string
   note?: string
-  link?: { href: string; label: string }
+  /** publicHref: where a signed-out visitor goes. */
+  link?: { href: string; publicHref: string; label: string }
   rows: InkRow[]
 }) {
   if (!rows.length) return null
@@ -48,10 +49,10 @@ export function InkBand({
           </Reveal>
           {note && <p className={s.closingNote}>{note}</p>}
           {link && (
-            <GatedLink href={link.href} className={s.closingLink}>
+            <BrowseTileLink href={link.href} publicHref={link.publicHref} className={s.closingLink}>
               {link.label}
               <ArrowRight aria-hidden="true" />
-            </GatedLink>
+            </BrowseTileLink>
           )}
         </div>
         <Reveal as="ul" stagger className={s.csList}>

@@ -293,3 +293,17 @@ describe('presentation helpers', () => {
     expect(buildLandingModel({ ...base, events: [] }).jsonLd).toBeNull()
   })
 })
+
+describe('society page title', () => {
+  const model = (kind: 'society' | 'specialty', subject: string, describe: string) =>
+    buildLandingModel({ kind, key: 'BSH', subject, introSubject: 'from BSH', describe, events: [], total: 0, today: '2026-12-30', siteUrl: 'https://x.test' })
+  it('leads with the full name people search for; the page heading keeps the short code', () => {
+    const m = model('society', 'BSH', 'British Society for Haematology (BSH)')
+    expect(m.title).toBe(`British Society for Haematology (BSH) conferences and courses 2026–27 — ${SITE_NAME}`)
+    expect(m.heading).toBe('BSH conferences, courses and CPD events 2026–27')
+  })
+  it('specialty titles are unchanged', () => {
+    const m = model('specialty', 'Haematology', 'Haematology')
+    expect(m.title).toBe(`${m.heading} — ${SITE_NAME}`)
+  })
+})

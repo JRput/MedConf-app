@@ -2,7 +2,7 @@
 //
 // The ONLY fields an anonymous visitor's event page may be built from. The
 // detail page renders from this selector when there is no session, so locked
-// values (fees, CPD, deadlines, venue, links, sessions) never enter the
+// values (fees, CPD, how to submit, venue, links, sessions) never enter the
 // anonymous component tree or the RSC payload. Add a key here only if it is
 // fine to show on a public, indexable page.
 
@@ -35,6 +35,14 @@ export interface PublicEventFields {
    * A flag only: the notice text itself is never public. Optional: absent before the migration (→ no notice).
    */
   may_be_cancelled?: boolean
+  country?: string | null
+  /** Whether a venue is stored, never which one: the locked panel names it only when there is one. */
+  has_venue?: boolean
+  /** The abstract dates are public (owner, 30 Dec 2026); the note, how to submit and its links are not. */
+  abstract_deadline?: string | null
+  abstract_opens?: string | null
+  /** The organiser's words when there is no exact day: "in early March", "soon", "later". */
+  abstract_opens_text?: string | null
 }
 
 /** Trim to at most `max` chars on a word boundary, with an ellipsis when cut. */
@@ -66,5 +74,10 @@ export function publicEventFields(row: Conference, society: string | null = null
     location_sample: row.schedule_type === 'sessions' ? (row.location_sample ?? null) : null,
     description_excerpt: excerpt(row.description),
     may_be_cancelled: hasCancelNotice(row.cancel_notice),
+    country: row.country ?? null,
+    has_venue: row.event_format !== 'online' && !!row.venue_name?.trim(),
+    abstract_deadline: row.abstract_deadline,
+    abstract_opens: row.abstract_opens ?? null,
+    abstract_opens_text: row.abstract_opens_text ?? null,
   }
 }

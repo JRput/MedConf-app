@@ -3,7 +3,7 @@
 // HTML on first response rather than a client-side fetch. Interactive bits
 // (save, calendar, share, reminders) live in client components underneath.
 
-import { SITE_NAME } from '@/lib/site'
+import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -19,7 +19,7 @@ import type { Conference, PricingTier, CourseSession, SourceSummary } from '@/li
 import type { CommunityFact, CommunityTier } from '@/lib/community/types'
 import { overlayConference, pickTiers } from '@/lib/community/overlay'
 import { hasAbstractInfo, hasAbstractSection, isAbstractEffectivelyOpen, isCourseLike } from '@/lib/conference-helpers'
-import { formatDateRange } from '@/lib/format'
+import { eventMetadata } from '@/lib/event-metadata'
 import { excerpt, publicEventFields, type PublicEventFields } from '@/lib/event-public'
 import { fetchEventPreview } from '@/lib/preview'
 import { EventTeaser } from '@/components/event/EventTeaser'
@@ -146,29 +146,6 @@ async function fetchRelatedEvents(conference: Conference, supabase: SupabaseClie
   }
 }
 
-function metadataFor(c: { conference_name: string; description: string | null; start_date: string | null; end_date: string | null; event_format: Conference['event_format']; city: string | null; region: string | null }): Metadata {
-  const when = formatDateRange(c.start_date, c.end_date)
-  const where = c.event_format === 'online' ? 'Online' : [c.city, c.region].filter(Boolean).join(', ')
-  const description =
-    c.description?.slice(0, 160) ??
-    [c.conference_name, when, where].filter(Boolean).join(' · ')
-
-  return {
-    title: `${c.conference_name} — ${SITE_NAME}`,
-    description,
-    openGraph: {
-      title: c.conference_name,
-      description,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary',
-      title: c.conference_name,
-      description,
-    },
-  }
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   // Public fields only, through the narrow function (works after anonymous
@@ -177,12 +154,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const preview = await fetchEventPreview(anonClient(), Number(id))
   if (preview.status === 'not_found') return { title: `Event not found — ${SITE_NAME}` }
   if (preview.status === 'error') return { title: SITE_NAME } // the page itself throws; no data here
-  if (preview.status === 'ok') return metadataFor({ ...preview.data, description: preview.data.description_excerpt })
+  if (preview.status === 'ok') return eventMetadata({ ...preview.data, description: preview.data.description_excerpt })
 
   // TODO(access-gate): remove after Phase 2b is applied
   const data = await fetchConferenceData(Number(id), undefined, false)
   if (!data) return { title: `Event not found — ${SITE_NAME}` }
-  return metadataFor(data.conference)
+  return eventMetadata(data.conference)
 }
 
 function renderTeaser(pub: PublicEventFields) {
@@ -210,6 +187,9 @@ function renderTeaser(pub: PublicEventFields) {
           is_sold_out: false,
           city: pub.city,
           region: pub.region,
+          country: pub.country,
+          society_name: pub.society && pub.society !== 'Community' ? (societyInfo(pub.society)?.name ?? pub.society) : null,
+          url: `${SITE_URL.replace(/\/+$/, '')}/conferences/${pub.id}`,
         }}
       />
     </div>

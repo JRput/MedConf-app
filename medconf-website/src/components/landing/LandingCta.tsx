@@ -2,7 +2,7 @@
 
 // src/components/landing/LandingCta.tsx
 //
-// The call to action on the public specialty/society pages. The page is static (ISR, no cookies), so the
+// The call to action on the public specialty/society pages. The page reads no session (no cookies), so the
 // server HTML always carries the sign-up card; once the session is known, a signed-in visitor sees a link
 // into the members-only directory view of the same subject instead. Plain links only: no gate dialog,
 // no analytics event.

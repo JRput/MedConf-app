@@ -1,4 +1,4 @@
-// Ticket R-T4 (owner, 2026-12-14): public specialty/society pages list the next 10 events, then (only when the
+// Ticket R-T4 (owner, 2026-12-14): public specialty/society pages list the next 10 to 20 events (one fifth: owner, 30 Dec 2026), then (only when the
 // subject has more) five blurred PLACEHOLDER rows and a sign-in card with the owner's sentence; JSON-LD lists only
 // the rows shown; the homepage "Browse by" tiles count exactly what those pages total.
 
@@ -55,7 +55,7 @@ vi.mock('@supabase/ssr', () => ({
 import SpecialtyLandingPage, { generateMetadata as specialtyMetadata } from '@/app/specialties/[slug]/page'
 import SocietyLandingPage from '@/app/societies/[code]/page'
 import HomePage from '@/app/page'
-import { LANDING_CTA_TEXT, LANDING_PLACEHOLDERS, LANDING_SHOWN, landingMoreText } from '@/lib/landing-copy'
+import { LANDING_CTA_TEXT, LANDING_PLACEHOLDERS, landingMoreText, landingShown } from '@/lib/landing-copy'
 import { buildLandingModel, fetchLandingEvents, landingTileCounts, type LandingEvent } from '@/lib/landing'
 import { expandSpecialtyFilter } from '@/lib/directory-query'
 import { SPECIALTY_PARENTS, canonicalSpecialty } from '@/lib/taxonomy/specialties'
@@ -66,9 +66,9 @@ import { SOCIETIES } from '@/lib/taxonomy/societies'
 const spec = (slug: string) => ({ params: Promise.resolve({ slug }) })
 const soc = (code: string) => ({ params: Promise.resolve({ code }) })
 
-/** The new function: at most 10 rows, each carrying total_count. */
+/** The function: landingShown(total) rows, each carrying total_count. */
 const page = (total: number, over: Record<string, unknown> = {}) =>
-  Array.from({ length: Math.min(total, LANDING_SHOWN) }, (_, i) => h.row(i + 1, { total_count: total, ...over }))
+  Array.from({ length: Math.min(total, landingShown(total)) }, (_, i) => h.row(i + 1, { total_count: total, ...over }))
 
 const ldOf = (html: string) => JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
 const placeholderBlock = (html: string) => /<ul[^>]*data-testid="placeholder-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(html)?.[1] ?? null
@@ -114,12 +114,18 @@ describe('the owner sentence', () => {
   })
 })
 
-describe('the data path keeps at most 10 rows', () => {
-  it('total_count is read from the rows; never more than 10 rows kept', async () => {
+describe('how many a list shows (owner, 30 Dec 2026)', () => {
+  it.each([[3, 10], [10, 10], [50, 10], [58, 12], [66, 13], [100, 20], [156, 20], [2000, 20]])('%i events -> %i rows at most', (total, n) => {
+    expect(landingShown(total)).toBe(n)
+  })
+})
+
+describe('the data path keeps at most one fifth, 10 to 20 rows', () => {
+  it('total_count is read from the rows; never more than 20 rows kept', async () => {
     const client: RpcClient = { rpc: async () => ({ data: page(137), error: null }) }
     const r = await fetchLandingEvents(client, 'society', 'RCP')
     expect(r).toMatchObject({ status: 'ok', total: 137 })
-    if (r.status === 'ok') expect(r.data).toHaveLength(10)
+    if (r.status === 'ok') expect(r.data).toHaveLength(20)
   })
 
   it('an over-returning (or pre-migration) function is cut to 10; with no total_count the total is the rows returned', async () => {
@@ -131,13 +137,13 @@ describe('the data path keeps at most 10 rows', () => {
 })
 
 describe('specialty page with more than 10 events (signed out)', () => {
-  it('10 real rows, 5 placeholder rows with no real data, the owner sentence, JSON-LD of the 10 shown', async () => {
-    // A function that (wrongly) returned 25 rows: the page must still render 10.
+  it('20 real rows, 5 placeholder rows with no real data, the owner sentence, JSON-LD of the 20 shown', async () => {
+    // A function that (wrongly) returned 25 rows: the page must still render 20.
     h.rows = Array.from({ length: 25 }, (_, i) => h.row(i + 1, { total_count: 137 }))
     const html = renderToStaticMarkup(await SpecialtyLandingPage(spec('oncology')))
-    for (let i = 1; i <= 10; i++) expect(html).toContain(`>Oncology Update ${i}<`)
-    for (let i = 11; i <= 25; i++) expect(html).not.toContain(`Oncology Update ${i}<`)
-    expect(html.match(/href="\/conferences\/\d+"/g)).toHaveLength(10)
+    for (let i = 1; i <= 20; i++) expect(html).toContain(`>Oncology Update ${i}<`)
+    for (let i = 21; i <= 25; i++) expect(html).not.toContain(`Oncology Update ${i}<`)
+    expect(html.match(/href="\/conferences\/\d+"/g)).toHaveLength(20)
 
     const block = placeholderBlock(html)
     expect(block).not.toBeNull()
@@ -149,21 +155,21 @@ describe('specialty page with more than 10 events (signed out)', () => {
   it('carries the sentence, a sign-up/sign-in pair whose next is the directory filter, and no bottom CTA', async () => {
     h.rows = page(137)
     const html = renderToStaticMarkup(await SpecialtyLandingPage(spec('oncology')))
-    expect(html).toContain(landingMoreText(127, 'Oncology'))
+    expect(html).toContain(landingMoreText(117, 'Oncology'))
     expect(html).toContain('href="/auth/signup?next=%2Fconferences%3Fspecialty%3Doncology"')
     expect(html).toContain('href="/auth/login?next=%2Fconferences%3Fspecialty%3Doncology"')
     expect(html).not.toContain(LANDING_CTA_TEXT)
     // the blur frame of the homepage teaser, hidden from assistive tech
     expect(html).toContain('[filter:blur(6px)]')
     expect(html).toMatch(/aria-hidden="true" inert=""[^>]*\[filter:blur\(6px\)\]/)
-    // no per-month count of the first 10 rows (it would read as the month total)
-    expect(html).not.toMatch(/>10 events</)
+    // no per-month count of the first rows (it would read as the month total)
+    expect(html).not.toMatch(/>20 events</)
     // nothing locked, apart from the owner's own sentence
-    const scan = html.split(landingMoreText(127, 'Oncology')).join(' ')
+    const scan = html.split(landingMoreText(117, 'Oncology')).join(' ')
     expect(scan).not.toMatch(/£|\b999\b|cpd[\s_-]*points|deadline|Secret Venue Hall|\bfees?\b/i)
     const ld = ldOf(html)
-    expect(ld.numberOfItems).toBe(10)
-    expect(ld.itemListElement).toHaveLength(10)
+    expect(ld.numberOfItems).toBe(20)
+    expect(ld.itemListElement).toHaveLength(20)
   })
 
   it('exactly 11 events: "1 more … event"', async () => {
@@ -209,12 +215,12 @@ describe('10 or fewer events: no blurred rows, the usual CTA', () => {
 })
 
 describe('society page with more than 10 events', () => {
-  it('"N more RCGP events …", next = the directory society filter, JSON-LD of 10', async () => {
+  it('"N more RCGP events …", next = the directory society filter, JSON-LD of 20', async () => {
     h.rows = page(137, { society: 'RCGP' })
     const html = renderToStaticMarkup(await SocietyLandingPage(soc('RCGP')))
-    expect(html).toContain(landingMoreText(127, 'RCGP'))
+    expect(html).toContain(landingMoreText(117, 'RCGP'))
     expect(html).toContain('href="/auth/signup?next=%2Fconferences%3Fsociety%3DRCGP"')
-    expect(ldOf(html).numberOfItems).toBe(10)
+    expect(ldOf(html).numberOfItems).toBe(20)
     expect(textOf(placeholderBlock(html)!)).toEqual(LANDING_PLACEHOLDERS.flatMap((p) => [p.name, p.meta]))
   })
 

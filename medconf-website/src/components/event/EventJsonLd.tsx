@@ -8,13 +8,15 @@ type JsonLdConference = Pick<
   'conference_name' | 'description' | 'start_date' | 'end_date' | 'event_format' | 'is_sold_out' | 'city' | 'region'
 > &
   Partial<Pick<Conference, 'event_type'>> &
+  // The listing society's full name.
+  { society_name?: string | null; url?: string } &
   Partial<Pick<Conference, 'venue_name' | 'venue_address' | 'country' | 'organiser_url' | 'booking_url'>>
 
 /**
  * schema.org Event JSON-LD for search engines — dates, location, offers.
  * `anonymous` (signed-out render): no Offer, no venue name and no organiser
- * URL, and `isAccessibleForFree: false`, so structured data never carries the
- * values the page itself locks.
+ * URL, so structured data never carries the values the page itself locks. It says nothing about whether the event
+ * is free either way: the page doesn't.
  */
 export function EventJsonLd({
   conference,
@@ -48,7 +50,14 @@ export function EventJsonLd({
                 addressRegion: c.region ?? undefined,
                 addressCountry: c.country ?? undefined,
               }
-            : [c.city, c.region].filter(Boolean).join(', ') || undefined,
+            : c.city || c.region || c.country
+              ? {
+                  '@type': 'PostalAddress',
+                  addressLocality: c.city ?? undefined,
+                  addressRegion: c.region ?? undefined,
+                  addressCountry: c.country ?? undefined,
+                }
+              : undefined,
         }
 
   const json = {
@@ -64,11 +73,11 @@ export function EventJsonLd({
         : c.event_format === 'hybrid'
           ? 'https://schema.org/MixedEventAttendanceMode'
           : 'https://schema.org/OfflineEventAttendanceMode',
-    eventStatus: c.is_sold_out
-      ? 'https://schema.org/EventMovedOnline'
-      : 'https://schema.org/EventScheduled',
+    // Sold out is an offer's availability (below), not an event status.
+    eventStatus: 'https://schema.org/EventScheduled',
     location,
-    ...(anonymous ? { isAccessibleForFree: false } : {}),
+    url: c.url,
+    organizer: c.society_name ? { '@type': 'Organization', name: c.society_name } : undefined,
     offers:
       priceMin !== undefined
         ? {

@@ -11,6 +11,7 @@ export const dynamic = 'force-static'
 export function generateMetadata(): Metadata {
   return {
     title: `${loadLegal('privacy').title} — ${SITE_NAME}`,
+    alternates: { canonical: '/privacy' },
     robots: { index: true, follow: true },
   }
 }

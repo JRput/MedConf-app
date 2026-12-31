@@ -176,7 +176,7 @@ function SocietyCard({ s }: { s: BrowseSociety }) {
         <h3 className="type-heading text-fg-strong">
           {/* The whole tile opens the society's events; the Follow button sits above that link. */}
           <Link
-            href={`/conferences?society=${encodeURIComponent(s.short)}`}
+            href={s.href ?? `/conferences?society=${encodeURIComponent(s.short)}`}
             className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
           >
             {s.name}

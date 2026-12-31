@@ -5,14 +5,19 @@
 // incoming `searchParams`, so the directory is fast and indexable on first
 // load. Every filter/sort/page change after that is handled client-side by
 // DirectoryClient, which re-fetches via /api/directory and keeps the URL in
-// sync. Gated: middleware sends signed-out visitors to /auth/login?next=...,
-// and the page re-checks the session itself (defence in depth) and is noindex (event detail pages stay the public, indexable surface).
+// sync. Signed out, the plain address shows the public browse page (PublicDirectory); with a search or a filter the
+// middleware sends visitors to /auth/login?next=..., and the page re-checks the session itself (defence in depth).
 
+import type { Metadata } from 'next'
 import { SITE_NAME } from '@/lib/site'
+import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
+import { todayIso } from '@/lib/calendar'
+import { getBrowsePreview } from '@/lib/home-preview-cache'
+import { PublicDirectory } from '@/components/directory/PublicDirectory'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { loginHrefFor, logGetUserError } from '@/lib/auth/gate'
+import { isPublicBrowse, loginHrefFor, logGetUserError } from '@/lib/auth/gate'
 import { parseDirectoryUrl } from '@/lib/directory-url'
 import { serverDirectoryFilters } from '@/lib/directory-query'
 import { resolveDirectory, wantsFixture } from '@/lib/directory-source'
@@ -21,16 +26,27 @@ import { resolveForYou } from '@/lib/for-you-query'
 import { DirectoryClient } from '@/components/directory/DirectoryClient'
 import { fetchUserGrade } from '@/lib/user-grade'
 
-export const metadata = {
-  title: `Conference directory — ${SITE_NAME}`,
-  description: 'Search medical conferences, courses and CPD opportunities by specialty, date, format, price and society.',
-  robots: { index: false, follow: false },
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
+/** The plain address is the public browse page (what search engines see); a search or filter is the members' list. */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const open = isPublicBrowse('/conferences', Object.keys(await searchParams))
+  const title = 'Medical conferences, courses and CPD events by specialty'
+  const description = 'Browse upcoming medical conferences, courses and CPD events by specialty, and see which are accepting abstracts now.'
+  if (!open) return { title: `Conference directory — ${SITE_NAME}`, robots: { index: false, follow: false } }
+  return {
+    title: `${title} — ${SITE_NAME}`,
+    description,
+    alternates: { canonical: '/conferences' },
+    openGraph: { title, description, url: '/conferences', type: 'website', siteName: SITE_NAME, images: SHARE_OG_IMAGES },
+    twitter: { card: 'summary_large_image', title, description, images: SHARE_TWITTER_IMAGES },
+  }
 }
 
 export default async function ConferencesPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: SearchParams
 }) {
   const rawParams = await searchParams
   const urlParams = new URLSearchParams()
@@ -57,7 +73,10 @@ export default async function ConferencesPage({
 
   const { data: { user }, error: userError } = await supabase.auth.getUser()
   logGetUserError('conferences', userError)
-  if (!user) redirect(loginHrefFor('/conferences', rawParams))
+  if (!user) {
+    if (!isPublicBrowse('/conferences', Object.keys(rawParams))) redirect(loginHrefFor('/conferences', rawParams))
+    return <PublicDirectory preview={await getBrowsePreview()} today={todayIso()} />
+  }
 
   // UX Brief E §2: the grade read runs alongside the directory query ("from £X for <grade>"); never throws.
   const grade = fetchUserGrade(supabase, user.id)

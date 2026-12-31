@@ -21,7 +21,7 @@ vi.mock('@supabase/ssr', () => ({
   }),
 }))
 
-import { fetchEventPreview, fetchHomePreview, fetchSitemapEvents, resetPreviewWarnings, toEventPreview, type RpcClient } from '../preview'
+import { fetchEventPreview, fetchHomePreview, fetchPublicDeadlines, fetchSitemapEvents, resetPreviewWarnings, toEventPreview, type RpcClient } from '../preview'
 import { canonicalSpecialty } from '../taxonomy/specialties'
 import { pickSocieties, splitTeaser, sumByParent } from '../home-teaser'
 import sitemap from '@/app/sitemap'
@@ -84,12 +84,27 @@ describe('preview wrappers', () => {
     expect(await fetchHomePreview(ok('str'))).toEqual({ status: 'error' })
   })
 
-  it('toEventPreview keeps only the 17 public keys', () => {
+  it('toEventPreview keeps only the 22 public keys', () => {
     const out = toEventPreview({ id: 1, conference_name: 'N', venue_name: 'Secret', price_gbp: 9, organiser_url: 'u', society: 'RCP', cancel_notice: 'Secret notice' })
     expect(Object.keys(out).sort()).toEqual(
-      ['id', 'conference_name', 'specialty', 'event_type', 'event_format', 'is_flagship', 'is_on_demand', 'start_date', 'end_date', 'city', 'region', 'society', 'schedule_type', 'location_count', 'location_sample', 'description_excerpt', 'may_be_cancelled'].sort()
+      ['id', 'conference_name', 'specialty', 'event_type', 'event_format', 'is_flagship', 'is_on_demand', 'start_date', 'end_date', 'city', 'region', 'society', 'schedule_type', 'location_count', 'location_sample', 'description_excerpt', 'may_be_cancelled', 'country', 'has_venue', 'abstract_deadline', 'abstract_opens', 'abstract_opens_text'].sort()
     )
     expect(JSON.stringify(out)).not.toMatch(/Secret|organiser_url|price_gbp/)
+    // An older function without the new keys: no dates, no venue line.
+    expect(out).toMatchObject({ has_venue: false, abstract_deadline: null, abstract_opens: null })
+  })
+
+  it('fetchPublicDeadlines copies the public keys only, drops unusable rows, reads the total and caps at 20', async () => {
+    const row = (id: number, over = {}) => ({ id, conference_name: `E${id}`, abstract_deadline: '2027-01-05', city: 'Leeds', venue_name: 'Secret', abstract_deadline_note: 'Secret', total_count: 196, ...over })
+    const r = await fetchPublicDeadlines(ok([row(1), row(2, { abstract_deadline: 'soon' }), ...Array.from({ length: 30 }, (_, i) => row(i + 3))]))
+    expect(r.status).toBe('ok')
+    if (r.status !== 'ok') return
+    expect(r.data.total).toBe(196)
+    expect(r.data.rows).toHaveLength(20)
+    expect(r.data.rows.map((x) => x.id)).not.toContain(2)
+    expect(JSON.stringify(r.data)).not.toContain('Secret')
+    expect(await fetchPublicDeadlines(ok([]))).toEqual({ status: 'ok', data: { rows: [], total: 0 } })
+    expect(await fetchPublicDeadlines(fail('PGRST202'))).toEqual({ status: 'missing' })
   })
 })
 

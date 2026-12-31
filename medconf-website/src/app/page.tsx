@@ -32,6 +32,7 @@ import { CLOSING_SOON_DAYS, daysBetweenIso, deadlineTone, fillSocieties, homeSta
 import { fetchHomePreview, type HomePreview } from '@/lib/preview'
 import type { BrowseTile } from '@/components/home/BrowseTiles'
 import { societyPageFor, specialtyPagePath, landingSpecialty, landingTileCounts } from '@/lib/landing'
+import { DEADLINES_DIRECTORY_HREF, DEADLINES_PATH } from '@/lib/abstract-deadlines'
 import { selectGlobePlaces, type LiveCity } from '@/lib/home/globe'
 import { HomeHero } from '@/components/home/HomeHero'
 import { HomeMarquee } from '@/components/home/HomeMarquee'
@@ -45,7 +46,7 @@ export const revalidate = 3600
 export const metadata = {
   alternates: { canonical: '/' },
   openGraph: { siteName: SITE_NAME, type: 'website', url: '/' },
-  title: `${SITE_NAME}: medical conferences, courses and CPD in one directory`,
+  title: `${SITE_NAME}: medical conferences, courses and CPD in the UK and worldwide`,
   description:
     'Search medical conferences, courses and CPD events from royal colleges, faculties and international societies. Create a free account to search the full directory by specialty, date, format, price and society.',
 }
@@ -280,7 +281,7 @@ export default async function HomePage() {
             ? `${closingWithin14} deadline${closingWithin14 === 1 ? '' : 's'} in ${CLOSING_SOON_DAYS} days`
             : 'Next abstract deadlines'
         }
-        link={{ href: '/conferences?abstractsOpen=1', label: 'All with abstracts open' }}
+        link={{ href: DEADLINES_DIRECTORY_HREF, publicHref: DEADLINES_PATH, label: 'All abstract deadlines' }}
         rows={closingTeaser}
       />
 

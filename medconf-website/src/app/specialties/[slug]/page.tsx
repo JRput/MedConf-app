@@ -1,7 +1,7 @@
 // src/app/specialties/[slug]/page.tsx
 //
 // Public specialty page (UX Brief E §5, owner decision 6): upcoming events in one taxonomy PARENT for the
-// next 12 months, names, dates and places only. Not gated (src/lib/auth/gate.ts). Static with hourly ISR
+// next 12 months, names, dates and places only. Not gated (src/lib/auth/gate.ts). Rendered on each visit
 // and a cookieless client: the only read is public.landing_events() (lib/landing.ts). Unknown slug -> 404.
 
 import { cache } from 'react'
@@ -22,12 +22,11 @@ import {
 import { LandingView } from '@/components/landing/LandingView'
 import { SHARE_OG_IMAGES, SHARE_TWITTER_IMAGES } from '@/app/share-image'
 
-export const revalidate = 3600
-
-/** No pages are pre-built; each is rendered on first request and then served from the ISR cache. */
-export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
-  return []
-}
+/**
+ * Rendered on each visit (one bounded database read). An hourly cached copy goes out once more after it has expired,
+ * so a quiet page could greet its next visitor with deadlines or events that had passed days ago (owner, 30 Dec 2026).
+ */
+export const dynamic = 'force-dynamic'
 
 const anonClient = cache(() => createSupabaseServerClient())
 
@@ -35,10 +34,10 @@ async function load(slug: string) {
   const parent = landingSpecialty(slug)
   if (!parent) return null
   const r = await fetchLandingEventsCached(anonClient(), 'specialty', parent.slug)
-  // A real error must not be cached as an empty page: throw so ISR keeps the last good copy.
+  // A real error must not look like an empty page to search engines: throw.
   if (r.status === 'error') throw new Error('landing_events failed')
   const events: LandingEvent[] = r.status === 'ok' ? r.data : []
-  // Ticket R-T4: the function returns at most the next 10 rows plus how many there are in all.
+  // Ticket R-T4: the function returns the next rows (10 to 20) plus how many there are in all.
   const total = r.status === 'ok' ? r.total : 0
   const unavailable = r.status === 'missing'
   const today = todayIso()

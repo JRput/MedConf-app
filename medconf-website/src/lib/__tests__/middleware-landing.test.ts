@@ -40,16 +40,17 @@ describe('middleware: public landing pages', () => {
     expect(res.headers.get('location')).toBeNull()
   })
 
-  it('still sends a signed-out visitor on /societies to sign-in with next', async () => {
-    const res = await middleware(req('/societies'))
+  it.each(['/conferences', '/societies', '/conferences?utm_source=x&gclid=1', '/abstract-deadlines'])('shows a signed-out visitor the public browse page at %s', async (path) => {
+    const res = await middleware(req(path))
+    expect(res.headers.get('location')).toBeNull()
+    expect(res.status).toBe(200)
+  })
+
+  it.each(['/conferences?q=stroke', '/conferences?specialty=oncology&utm_source=x', '/conferences?page=2', '/societies?fixture=1'])('still sends a signed-out visitor on %s to sign-in with next', async (path) => {
+    const res = await middleware(req(path))
     expect(res.status).toBe(307)
     const loc = new URL(res.headers.get('location')!)
     expect(loc.pathname).toBe('/auth/login')
-    expect(loc.searchParams.get('next')).toBe('/societies')
-  })
-
-  it('still gates the directory list', async () => {
-    const res = await middleware(req('/conferences'))
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/auth/login')
+    expect(loc.searchParams.get('next')).toBe(path)
   })
 })
