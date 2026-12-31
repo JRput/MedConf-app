@@ -1,0 +1,647 @@
+{
+ "329": {
+  "society": "BADS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BADS Annual Conference 2027",
+    "start_date": "2027-05-24",
+    "end_date": "2027-05-25",
+    "venue_name": "Royal Armouries Museum",
+    "city": "Leeds",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "British Association of Day Surgery",
+    "source_url": "https://www.bads.co.uk/conference/bads-conference-2027/",
+    "booking_url": "https://www.bads.co.uk/conference/bads-conference-2027/",
+    "organiser_url": "https://www.bads.co.uk/conference/register/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      270.0,
+      "Allied Health Professionals / Nurses / Resident Doctors · BADS Members · Early bird",
+      "2027-04-11"
+     ],
+     [
+      "GBP",
+      300.0,
+      "Allied Health Professionals / Nurses / Resident Doctors · BADS Members · Regular",
+      null
+     ],
+     [
+      "GBP",
+      340.0,
+      "Allied Health Professionals / Nurses / Resident Doctors · Non-members · Early bird",
+      "2027-04-11"
+     ],
+     [
+      "GBP",
+      380.0,
+      "Allied Health Professionals / Nurses / Resident Doctors · Non-members · Regular",
+      null
+     ],
+     [
+      "GBP",
+      360.0,
+      "Consultant / SAS Grade Doctors · BADS Members · Early bird",
+      "2027-04-11"
+     ],
+     [
+      "GBP",
+      400.0,
+      "Consultant / SAS Grade Doctors · BADS Members · Regular",
+      null
+     ],
+     [
+      "GBP",
+      495.0,
+      "Consultant / SAS Grade Doctors · Non-members · Early bird",
+      "2027-04-11"
+     ],
+     [
+      "GBP",
+      550.0,
+      "Consultant / SAS Grade Doctors · Non-members · Regular",
+      null
+     ],
+     [
+      "GBP",
+      180.0,
+      "Full-time Students · Early bird",
+      "2027-04-11"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Full-time Students · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Perioperative Association Annual National Conference 2027",
+    "start_date": "2027-03-01",
+    "end_date": "2027-03-01",
+    "venue_name": "The Royal College of Physicians",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "Perioperative Association",
+    "source_url": "https://www.bads.co.uk/events/2027/the-annual-national-conference-2027/",
+    "booking_url": "https://www.bads.co.uk/events/2027/the-annual-national-conference-2027/",
+    "organiser_url": "https://www.bads.co.uk/events/2027/the-annual-national-conference-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "330": {
+  "society": "BSSPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSSPD Annual Conference 2027",
+    "start_date": "2027-04-29",
+    "end_date": "2027-04-30",
+    "venue_name": "East Midlands Conference Centre",
+    "city": "Nottingham",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Prosthodontics",
+    "source_url": "https://www.bsspd.org/Events/Annual+Conference+2027.aspx",
+    "booking_url": "https://www.bsspd.org/Events/Annual+Conference+2027.aspx",
+    "organiser_url": "https://www.bsspd.org/Events/Annual+Conference+2027/Rates+and+book+online.aspx",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      345.0,
+      "BSSPD member · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "BSSPD member · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "BSSPD member · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      490.0,
+      "Non-member · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      310.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "Non-member · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      235.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "Non-member · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      235.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Friday only",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "331": {
+  "society": "BAGP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 31.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "On the Borderline: Morphological Grey Areas in Gynaecological Pathology (2027)",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "booking_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "organiser_url": "https://www.thebagp.org/events/126/on_the_borderline_morphological_grey_areas_in_gynaecological_pathology",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      95.0,
+      "Consultant Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      120.0,
+      "Consultant Non Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      35.0,
+      "Trainee Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      55.0,
+      "Trainee Non Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "GBP",
+      120.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      145.0,
+      "Consultant Non Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "Trainee Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      75.0,
+      "Trainee Non Member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAGP Masterclass for Consultants in collaboration with ISGyP (Hybrid Event) (2027)",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "venue_name": "Royal College of General Practitioners",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "booking_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "organiser_url": "https://www.thebagp.org/events/141/bagp_masterclass_for_consultants_in_collaboration_with_isgyp_hybrid_event",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "Consultant Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Consultant Non-Member & Industry · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      200.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "Consultant Non-Member & Industry · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BAGP 23rd Annual Meeting in Collaboration with ISGyP (Hybrid Event) (2027)",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-11",
+    "venue_name": "Royal College of General Practitioners",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "British Association of Gynaecological Pathologists",
+    "source_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "booking_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "organiser_url": "https://www.thebagp.org/events/142/bagp_23rd_annual_meeting_in_collaboration_with_isgyp_hybrid_event",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      345.0,
+      "Consultant Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      395.0,
+      "Consultant Non-Member & Industry · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      195.0,
+      "Trainee/BMS Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      245.0,
+      "Trainee/BMS Non-Member · Early Bird",
+      "2027-04-16"
+     ],
+     [
+      "GBP",
+      445.0,
+      "Consultant Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      495.0,
+      "Consultant Non-Member & Industry · Standard",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "Trainee/BMS Member · Standard",
+      null
+     ],
+     [
+      "GBP",
+      295.0,
+      "Trainee/BMS Non-Member · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "332": {
+  "society": "BCIG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 99.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BCIG Webinar: Managing Tinnitus in Children (2027)",
+    "start_date": "2027-01-11",
+    "end_date": "2027-01-11",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/268/bcig_webinar_managing_tinnitus_in_children",
+    "booking_url": "https://www.bcig.org.uk/events/268/bcig_webinar_managing_tinnitus_in_children",
+    "organiser_url": "https://www.bcig.org.uk/events/268/bcig_webinar_managing_tinnitus_in_children",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG Webinar: All Wales Auditory Implant Quality Standards (2027)",
+    "start_date": "2027-02-18",
+    "end_date": "2027-02-18",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/269/bcig_webinar_all_wales_auditory_implant_quality_standards",
+    "booking_url": "https://www.bcig.org.uk/events/269/bcig_webinar_all_wales_auditory_implant_quality_standards",
+    "organiser_url": "https://www.bcig.org.uk/events/269/bcig_webinar_all_wales_auditory_implant_quality_standards",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG Webinar: Deafness and Sensory Integration (2027)",
+    "start_date": "2027-03-17",
+    "end_date": "2027-03-17",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/271/bcig_webinar_deafness_and_sensory_integration",
+    "booking_url": "https://www.bcig.org.uk/events/271/bcig_webinar_deafness_and_sensory_integration",
+    "organiser_url": "https://www.bcig.org.uk/events/271/bcig_webinar_deafness_and_sensory_integration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG 2027: Cochlear Implantation: From Genomes to Algorithms",
+    "start_date": "2027-03-23",
+    "end_date": "2027-03-24",
+    "venue_name": "Mathematical Institute",
+    "city": "Oxford",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms",
+    "booking_url": "https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms",
+    "organiser_url": "https://www.bcig.org.uk/events/277/bcig_2027_cochlear_implantation_from_genomes_to_algorithms",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      330.0,
+      "Member: 2 Day conference (Dinner Included) · Early Bird",
+      null
+     ],
+     [
+      "GBP",
+      395.0,
+      "Member: 2 Day conference (Dinner Included) · Late",
+      null
+     ],
+     [
+      "GBP",
+      385.0,
+      "Non-member: 2 Day conference (Dinner Included) · Early Bird",
+      null
+     ],
+     [
+      "GBP",
+      460.0,
+      "Non-member: 2 Day conference (Dinner Included) · Late",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "CI Audiology Champion 2 Day Conference (Dinner Included)",
+      null
+     ],
+     [
+      "GBP",
+      170.0,
+      "CI Audiology Champion 1 Day Pass 23rd March (Dinner Included)",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "CI Rehab Champion 2 Day Pass 24th March (Dinner Included Night Before)",
+      null
+     ],
+     [
+      "GBP",
+      170.0,
+      "CI Rehab Champion 1 Day Pass 24th March (Dinner Included Night Before)",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG Webinar: Socioeconomic Bias in Cochlear Implant Research (2027)",
+    "start_date": "2027-04-12",
+    "end_date": "2027-04-12",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/272/bcig_webinar_socioeconomic_bias_in_cochlear_implant_research",
+    "booking_url": "https://www.bcig.org.uk/events/272/bcig_webinar_socioeconomic_bias_in_cochlear_implant_research",
+    "organiser_url": "https://www.bcig.org.uk/events/272/bcig_webinar_socioeconomic_bias_in_cochlear_implant_research",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG Webinar: The benefits of realistic speech in noise testing (2027)",
+    "start_date": "2027-05-14",
+    "end_date": "2027-05-14",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/273/bcig_webinar_the_benefits_of_realistic_speech_in_noise_testing",
+    "booking_url": "https://www.bcig.org.uk/events/273/bcig_webinar_the_benefits_of_realistic_speech_in_noise_testing",
+    "organiser_url": "https://www.bcig.org.uk/events/273/bcig_webinar_the_benefits_of_realistic_speech_in_noise_testing",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BCIG Webinar: REVs Testing (2027)",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-24",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "ENT",
+    "organiser_name": "British Cochlear Implant Group",
+    "source_url": "https://www.bcig.org.uk/events/274/bcig_webinar_revs_testing",
+    "booking_url": "https://www.bcig.org.uk/events/274/bcig_webinar_revs_testing",
+    "organiser_url": "https://www.bcig.org.uk/events/274/bcig_webinar_revs_testing",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "International Society of Audiology World Congress of Audiology (2028)",
+    "start_date": "2028-04-23",
+    "end_date": "2028-04-23",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "ENT",
+    "source_url": "https://www.bcig.org.uk/events/6/international_society_of_audiology_world_congress_of_audiology",
+    "booking_url": "https://www.bcig.org.uk/events/6/international_society_of_audiology_world_congress_of_audiology",
+    "organiser_url": "https://www.bcig.org.uk/events/6/international_society_of_audiology_world_congress_of_audiology",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "table_name": "pricing_tiers"
+   },
+   {
+    "table_name": "pricing_tiers"
+   }
+  ],
+  "self_check": []
+ }
+}
