@@ -50,7 +50,7 @@ class EPCExtractor(SiteReader):
     DAYS = re.compile(r"taking place from (?P<when>\w+ \d+\w\w to \w+ \d+\w\w, 20\d\d)")
     CITY, COUNTRY, HALL = "Stockholm", "Sweden", "Strawberry Fields Venue at Quality Hotel Strawberry Arena"
     ADDRESS = "R\u00e5sta Strandv\u00e4g 1, 169 79 Solna"
-    KNOWN = re.compile(r"(?i)congress dinner|\brun against|amendment request|re-print")
+    KNOWN = re.compile(r"(?i)congress dinner|\brun against|amendment request|re-print|^€ (?:95|10),00$")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         part = between(page_lines(html), r"^Congress Ticket$", r"^Congress ticket: Extras$")
