@@ -302,7 +302,7 @@ class FFLMExtractor(SocietyReader):
             return whole(tiers, url)
         modules = re.search(rf"{_POUNDS} per individual module\. Booking both modules reduces the fees to {_POUNDS}", text)
         if modules:
-            return whole([tier(["One module"], pounds(modules[1]), "GBP"), tier(["Both modules"], pounds(modules[2]), "GBP")], url)
+            return whole([tier(["All delegates", "One module"], pounds(modules[1]), "GBP"), tier(["All delegates", "Both modules"], pounds(modules[2]), "GBP")], url)
         both = re.search(rf"Non-member Price: {_POUNDS} Member Price: {_POUNDS}", text)
         if both:
             return whole([tier(["FFLM member"], pounds(both[2]), "GBP"), tier(["Non-member"], pounds(both[1]), "GBP")], url)
@@ -391,7 +391,7 @@ class REaSoNExtractor(OneMeetingReader):
             if not late or not until:
                 return []
             who = box[0].replace("Nurses and AHP\u2019s", "Nurses and AHPs").replace("Nurses & AHP\u2019s", "Nurses and AHPs")
-            stay = "" if "virtual" in text else "with Monday night accommodation" if "monday night accommodation" in text else "no accommodation"
+            stay = "" if "virtual" in text else "with accommodation (Monday)" if "monday night accommodation" in text else "no accommodation"
             parts = [who, "Virtual" if "virtual" in text else "In person", "2 days" if "both days" in text else "1 day", stay]
             out += [tier([*parts, "Early Bird"], pounds(re.fullmatch(_POUNDS, lines[i])[1]), "GBP", True, until), tier([*parts, "Late"], pounds(late[1]), "GBP")]
         return out if len(out) >= 12 else []
@@ -432,7 +432,7 @@ class SEAUKExtractor(OneMeetingReader):
         given = next((ln for ln in sold if re.fullmatch(r"\d+ CPD Points", ln)), "")
         if given:
             out["cpd_points"], out["cpd_accredited"] = int(given.split()[0]), True
-            event_site.give_evidence(out, shop, "strong", given)
+            event_site.give_evidence(out, shop, "own_page", given)              # the booking page is for this one meeting (day checked above)
         got = re.findall(r'(?s)class="my-0 ticket-title"[^>]*>(.*?)</h6>.*?ticket-price"[^>]*>(.*?)</p>', page)
         tiers = []
         for who, cost in got:
@@ -475,19 +475,39 @@ class SRTExtractor(OneMeetingReader):
     WHEN = re.compile(r"Annual SRT Conference SAVE THE DATE (\d.{3,25}? 20\d\d)")
     TITLE, VENUE, CITY = "SRT Annual Conference", "Harbour Hotel", "Southampton"
     ABOUT_ON_PAGE = False                                         # so far only the rules for abstracts
-    OTHERS = "https://www.thesrt.co.uk/events"                    # a digest of other bodies' meetings, which come from their own calendars
+    OTHERS = "https://www.thesrt.co.uk/events"
+    # other bodies' meetings on its list that are on the site from their own calendar, or belong to a society with a reader of its own
+    LISTED = re.compile(r"BSIR|VITALS|RCR|RSM|BSSR|BSCI|BSPR|BMUS|BSUR|BSTI|BSHNI|BSER|BSNR")
+    KNOWN_EVENTS = LISTED
+    HOSTS = (("BIR|Artificial Intelligence Congress|SPECT-CT Symposium", "British Institute of Radiology"), ("BNMS", "British Nuclear Medicine Society"), ("King's PET-CT", "King's College London"))
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        out = super().list_events(html, today)
-        lines = page_lines(self.get(self.OTHERS))
-        for name, when in zip(lines, lines[1:]):
-            start, end = days(when) if len(when) < 40 else (None, None)
-            if start:
-                self.left_out.append((start, end or start))
-                self.names = [*getattr(self, "names", []), re.escape(name)]
-        if getattr(self, "names", []):
-            self.KNOWN_EVENTS = re.compile("|".join(self.names))
-        return out
+        """Its own conference, then the UK meetings of others that only this list gives (name, first day, a line about it, a link)."""
+        out = super().list_events(html, today) or []
+        for m in re.finditer(r"(?s)<h2\b[^>]*>(.*?)</h2>(.*?)<a\b[^>]*href=\"(http[^\"]+)\"", self.get(self.OTHERS)):
+            name, rest = plain(m[1]).replace("\u2019", "'"), page_lines(m[2])
+            start, _end = days(rest[0]) if rest else (None, None)
+            if not start or start < today.isoformat():
+                continue
+            host = next((h for rx, h in self.HOSTS if re.search(rx, name)), "")
+            if self.LISTED.search(re.sub(r"BIR/BSHNI", "BIR", name)) or not host:
+                self.left_out.append((start, start))
+                continue
+            title = name if start[:4] in name else f"{name} {start[:4]}"
+            out.append({"title": title, "booking_url": self.OTHERS, "source_url": f"{self.OTHERS}#{mark(title, start)}", "start_date": start, "by": host,
+                        "book": re.sub(r"&amp;", "&", m[3]), "about": " ".join(rest[1:]), "text": " ".join(rest)})
+        return out or None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if not shell.get("by"):
+            return super().read(shell, html, url, out)
+        out.update(organiser_name=shell["by"], organiser_url=shell["book"], description="" if re.match(r"(?i)save the date", shell["about"]) else shell["about"])
+        if "running live and online" in shell["about"]:
+            out["event_format"] = "online"
+        return None
+
+    def check(self, out: Dict[str, Any], own: str) -> Optional[List[Any]]:
+        return super().check(out, own) if out.get("organiser_name") == self.ORGANISER else []      # a line on a list: nothing more to find
 
 
 class UKBCGExtractor(OneMeetingReader):
@@ -504,6 +524,7 @@ class UKNOSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "UKNOS", "Ophthalmology", "UK Neuro-Ophthalmology Society"
     LISTING_URL = "https://uknos.com/events/"
     KNOWN = re.compile(r"(?i)sold out for three years|to a sold-out audience|over-subscribed|^International Students House, 229")
+    NO_PRICES_AT = re.compile(r"eventscribe\.net")                 # the American meeting on the same list; it asks for a human check
     FORM = "https://forms.otocular.com/f/uknos-{}-registration?embed"
     KNOWN_EVENTS = re.compile(r"(?i)ABN Annual Meeting|RCOphth Annual Congress|NANOS|EAN Congress|ISCEV|EUNOS|Japanese|CNOF")
 
@@ -535,7 +556,7 @@ class UKNOSExtractor(SocietyReader):
         self.ABOUT_ON_PAGE = False
         if not shell["own"]:
             out.update(organiser_name=re.sub(r" \([A-Z]+\)$", "", shell["by"]), organiser_url=shell["book"])
-            return None
+            return self.birmingham(page_lines(self.get(shell["book"])), shell) if "birminghamneuro" in shell["book"] else None
         training = "Training Day" in shell["title"]
         lines, form = page_lines(html), self.FORM.format(shell["start_date"][:4])
         out.update(venue_address=address, organiser_name=self.ORGANISER, organiser_url=f"https://uknos.com/{shell['start_date'][:4]}_registration/",
@@ -545,6 +566,19 @@ class UKNOSExtractor(SocietyReader):
             return None
         return whole([tier([who, name], float(cost), "GBP") for who, *costs in rows
                       for name, cost in ((("Training day", costs[1]) if training else ("Conference", costs[0])), ("Conference and training day", costs[2]))], form)
+
+    @staticmethod
+    def birmingham(lines: List[str], shell: Dict[str, Any]) -> Optional[FeeRead]:
+        """Three boxes (each day, both days), each with three lines of who and price. Only while the page is about this year's course."""
+        boxes = {"Afferent Course": "Afferent Course (day 1)", "Efferent Course": "Efferent Course (day 2)", "Combined Discounted Rate": "Both days"}
+        if "Course fees and combined discounted rates" not in lines or not any(re.search(rf"\b{shell['start_date'][:4]}\b", ln) for ln in lines[:12]):
+            return None
+        out, box = [], ""
+        for ln in lines[lines.index("Course fees and combined discounted rates"):]:
+            box, m = boxes.get(ln, box), re.fullmatch(r"(.+?) " + _POUNDS, ln)
+            if box and m:
+                out.append(tier([re.sub(r"^(?:Other h|H)ealthcare professionals \(.*", "Other healthcare professionals", m[1]), box], pounds(m[2]), "GBP"))
+        return whole(out, shell["book"]) if len(out) == 9 else None
 
 
 class UKCSExtractor(OneMeetingReader):
