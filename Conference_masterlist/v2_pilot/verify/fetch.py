@@ -33,6 +33,10 @@ async def site(b, urls):
         try:
             if not await asyncio.to_thread(robots_gate.allowed, u): index[u] = {"status": "robots_disallowed"}; print(index[u], u); continue
             await asyncio.to_thread(robots_gate.pace, u)
+            if re.search(r"(?i)\.(?:png|jpe?g|webp)$", u):         # a fee table published as a picture
+                import urllib.request
+                raw = await asyncio.to_thread(lambda: urllib.request.urlopen(urllib.request.Request(u, headers=dict(http_fetch.DEFAULT_HEADERS, **{"Accept-Encoding": "identity"})), timeout=30).read())
+                n = hashlib.md5(u.encode()).hexdigest()[:12] + u[u.rindex("."):]; open(os.path.join(out, n), "wb").write(raw); index[u] = {"status": 200, "file": n}; print(index[u], u); continue
             c = await b.new_context(viewport={"width": 1300, "height": 1000}); p = await c.new_page()
             r = await p.goto(u.split("||")[0], timeout=40000, wait_until="domcontentloaded"); await p.wait_for_timeout(4500)
             marks = [t for t in u.split("||")[1:] if t.startswith("@")]          # @scroll: to the bottom, embedded frames kept; @raw: scripts kept
