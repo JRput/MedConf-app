@@ -458,7 +458,7 @@ class EBJISExtractor(SocietyReader):
     LISTING_URL = "https://ebjis.org/event-calendar/"
     OWN = re.compile(r"The (\d+\w\w) Annual Meeting of the European Bone (?:&|and) Joint Infection Society")
     KNOWN = re.compile(r"^Price: EUR")                                                            # social evening
-    KNOWN_EVENTS = re.compile(r"(?i)infection academy|WCO-IOF|wrocl|FIS international")
+    KNOWN_EVENTS = re.compile(r"(?i)infection academy|WCO-IOF|wrocl|FIS international|oxford bone infection")                 # Oxford comes from the BIA
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []
@@ -468,7 +468,7 @@ class EBJISExtractor(SocietyReader):
             own, uk = self.OWN.search(name), at.endswith((", UK", ", United Kingdom"))
             if not start:
                 self.unread.append(f"{name}: day not read")
-            elif not (own or uk) or (uk and "FIS " in name):
+            elif not (own or uk) or (uk and re.search(r"FIS |Oxford Bone Infection", name)):
                 self.left_out.append((start, end or start))
             else:
                 title = f"EBJIS Annual Meeting {start[:4]}" if own else re.sub(r"^The ", "", name)

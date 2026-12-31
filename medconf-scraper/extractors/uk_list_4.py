@@ -11,7 +11,7 @@ from .main_list_1 import day, ld_events, links
 from .main_list_3 import LightMediaReader, days, spot
 from .society_reader import SocietyReader, day_in, span, whole
 from .uk_list_2 import _POUNDS, _UK, between, pounds
-from .world_societies import place
+from .world_societies import money_of, place
 
 
 class BADSExtractor(SocietyReader):
@@ -155,6 +155,14 @@ class BCIGExtractor(_LightMedia):
 
     NOT_ABOUT = re.compile(r"(?i)accommodation|accessib|induction hearing|travelling|airport|breastfeed|dinner|parking|breakfast|booking|please (?:note|find)|look forward to welcoming|abstract submissions")
 
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        fees = super().read(shell, html, url, out)
+        said = next((m[1] for ln in self.tab(html) for m in [re.search(r"The dates are (\d[^.]*? 20\d\d)", ln)] if m), "")
+        start, end = days(said) if said else (None, None)        # the calendar row has the first day only
+        if start == shell["start_date"] and end:
+            out["end_date"] = end
+        return fees
+
     def shows(self, page: str, year: int) -> bool:
         return bool(re.search(rf"<h\d[^>]*>\s*{year}\s*</h\d>", page))
 
@@ -218,6 +226,7 @@ class BSGMExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "BSGM", "Clinical Genetics", "British Society for Genetic Medicine"
     LISTING_URL = "https://bsgm.org.uk/events/"
     KNOWN_EVENTS = re.compile(r"(?i)festival of genomics|gordon research")
+    KNOWN = re.compile(r"(?i)accommodation|purchase dinner")
     ABOUT_ON_PAGE = False
     SANGER = "https://coursesandconferences.wellcomeconnectingscience.org/our-events/conferences/"
     OWN = {"www.clingensoc.org": "Clinical Genetics Society", "www.agnc.org.uk": "Association of Genetic Nurses and Counsellors"}
@@ -282,8 +291,43 @@ class BSGMExtractor(SocietyReader):
             fee = next((m[1] for ln in page_lines(page) for m in [re.match(rf"Cost: An? {_POUNDS} registration fee applies", ln)] if m), "")
             if fee:
                 return whole([tier(["Registration fee"], pounds(fee), "GBP")], site)
+            if site.startswith(self.SANGER.split("/our-events")[0]):
+                got = self.sanger(page_lines(page), shell["start_date"])
+                if got:
+                    out["event_format"] = "hybrid" if any("Virtual" in t["tier_label"] for t in got) else out.get("event_format")
+                    return whole(got, site)
         got = [(m[1], m[2]) for ln in lines for m in [re.fullmatch(rf"(.+?) - {_POUNDS}", ln)] if m]
         return whole([tier([who], pounds(cost), "GBP") for who, cost in got], url) if got and len(got) == sum(bool(re.search(r"\u00a3\d", ln)) for ln in lines) else None
+
+    @staticmethod
+    def sanger(lines: List[str], start: str) -> List[Dict[str, Any]]:
+        """In person: names over three amounts, "Early-bird (until 28 June)", "Standard (until 26 July)", "Late (27 July-23 August)"; the bed on
+        campus is an extra. Virtual: name, amount; free for delegates from poorer countries."""
+        part = between(lines, r"^In-person registration fees:$", r"^Onsite accommodation")
+        cols = [(part[i], part[i + 1]) for i in range(0, 6, 2)] if len(part) >= 6 else []
+        if [c[0] for c in cols] != ["Early-bird", "Standard", "Late"]:
+            return []
+        until = day_in(cols[0][1].strip("()").replace("until ", "") + " " + start[:4], date.fromisoformat(start))
+        out: List[Dict[str, Any]] = []
+        rows = part[6:]
+        for i in range(0, len(rows), 4):
+            cost = [money_of(x, "GBP") for x in rows[i + 1:i + 4]]
+            if len(cost) != 3 or None in cost or not until:
+                return []
+            if len(set(cost)) == 1:
+                out.append(tier(["In person", rows[i]], cost[0], "GBP"))
+                continue
+            for (name, _), amount in zip(cols, cost):
+                early = name == "Early-bird"
+                out.append(tier(["In person", rows[i], name], amount, "GBP", early, until.isoformat() if early else None))
+        rows = between(lines, r"^Virtual Registration$", r"^Virtual registration fee includes")
+        rows = rows[1:] if rows[:1] == ["Fee"] else []
+        for who, cost in zip(rows[::2], rows[1::2]):
+            amount = 0.0 if cost == "Free" else money_of(cost, "GBP")
+            if amount is None:
+                return []
+            out.append(tier(["Virtual", who.replace("LMICs*", "low- and middle-income countries")], amount, "GBP"))
+        return out
 
     @staticmethod
     def rates(lines: List[str], start: str) -> List[Dict[str, Any]]:

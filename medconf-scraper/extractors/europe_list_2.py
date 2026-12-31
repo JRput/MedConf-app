@@ -87,7 +87,7 @@ class ESPAExtractor(SiteReader):
     TITLE = "ESPA Congress {year}"
     DAYS = re.compile(r"will take place in Riga, Latvia, from (?P<when>\d+ \w+ to \d+ \w+ 20\d\d)")
     CITY, COUNTRY = "Riga", "Latvia"
-    KNOWN_EVENTS = re.compile(r"(?i)iapa|volt|world critical care|airway symposium")
+    KNOWN_EVENTS = re.compile(r"(?i)iapa|volt|world critical care|airway symposium|world pediatrics|PREM4|pediatric neurosurgery|full calendar|volt-congress")
     ABOUT_ON_PAGE = False
 
     def congress(self, shell: Dict[str, Any], html: str, out: Dict[str, Any]) -> Optional[FeeRead]:
@@ -139,7 +139,7 @@ class EUNOSExtractor(SocietyReader):
     """Its own course and the UK events on its list."""
     SOCIETY, SPECIALTY, ORGANISER = "EUNOS", "Neurology", "European Neuro-Ophthalmology Society"
     LISTING_URL = "https://www.eunos.eu/Upcoming-events"
-    KNOWN_EVENTS = re.compile(r"(?i)NANOS|\bEVER\b")
+    KNOWN_EVENTS = re.compile(r"(?i)NANOS|\bEVER\b|UKNOS|Birmingham Neuro")                   # the British ones come from UKNOS itself
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
@@ -152,6 +152,8 @@ class EUNOSExtractor(SocietyReader):
             own, (name, address, town) = where == "Ljubljana", spot(where)
             if not start or not where:
                 self.unread.append(f"{part[0]}: day or place not read")
+            elif self.KNOWN_EVENTS.search(part[0]):
+                self.left_out.append((start, end or start))
             elif own or re.search(r"\b[A-Z]{1,2}\d\w? ?\d[A-Z]{2}\b", where):
                 town = town or next((t for t in ("Birmingham", "London") if t in where), "")
                 out.append({"title": f"{part[0]} ({start[:4]})", "booking_url": at.get(part[0]) or self.LISTING_URL, "source_url": at.get(part[0]) or f"{self.LISTING_URL}#{mark(part[0], start)}",
