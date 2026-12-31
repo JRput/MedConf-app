@@ -1,6 +1,5 @@
 name: Masterlist v2 corrections
-# Branch-only. The reviewed corrections of stored entries: a dry run, or the real thing when the first line of the CORRECT file is "apply".
-# Both parts were approved by the owner on 31 Dec 2026: the 28 double entries, and the ten specialties by name (a one-off).
+# Branch-only. One reviewed correction of stored entries per change of the CORRECT file. Now: the BSCN teaching course listed twice (6513 and 6797).
 on:
   push:
     branches: [claude/project-thread-k6we3x]
@@ -24,9 +23,5 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: |
           cd medconf-scraper
-          FLAG=""; [ "$(head -1 ../Conference_masterlist/v2_pilot/CORRECT)" = "apply" ] && FLAG="--apply"
-          echo "mode: ${FLAG:-dry run}"
-          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/correct.py $FLAG; A=$?
-          python tools/merge_duplicate_events.py --group retire-20261231 $FLAG; B=$?
-          exit $((A + B))
+          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/retire_bscn.py
         shell: bash {0}
