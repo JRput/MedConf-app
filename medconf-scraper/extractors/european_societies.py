@@ -109,6 +109,7 @@ class EFICExtractor(SocietyReader):
     ROOT = "https://europeanpainfederation.eu"
     OTHER_FEES = re.compile(r"(?i)British Pain Society.{0,40}\bOne-Day Meeting\b.{0,30}")          # sold on the same page
     LISTING_URL = ROOT + "/efic2027/"
+    NO_PRICES_AT = re.compile(r"painandneuromodulationlondon\.com")               # read by organiser_fees; other meetings' fees stand there too
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
@@ -161,13 +162,27 @@ class EFICExtractor(SocietyReader):
                          "end_date": span(m[1])[1], "place": m[2]}]
         return None
 
+    def organiser_fees(self, shell: Dict[str, Any]) -> Optional[FeeRead]:
+        """The London and Aberdeen pain meetings share one long page, one stretch per meeting, each headed by its dates."""
+        site = shell.get("website") or ""
+        lines, ours, tiers = page_lines(self.get(site)) if "painandneuromodulationlondon.com" in site else [], False, []
+        for ln in lines:
+            start = span(ln)[0] if re.match(r"\d{1,2}(?: \w{3,9})? ?[-\u2013] ?\d{1,2} \w{3,9} 20\d\d", ln) else None
+            ours = start == shell["start_date"] if start else ours
+            m = re.match(r"(?i)((?:early bird |regular |late )?registration fee) \((until|from) (\d\d)\.(\d\d)\.(\d\d)\): \u00a3([\d,]+(?:\.\d\d)?)", ln)
+            if ours and m:
+                early = m[2].lower() == "until"
+                tiers.append(tier(["Delegate", "Early bird" if early else "Standard"], float(m[6].replace(",", "")), "GBP", early,
+                                  f"20{m[5]}-{m[4]}-{m[3]}" if early else None))
+        return whole(tiers, site) if tiers else None
+
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         if shell.get("fact"):
             fact = shell["fact"]
             out.update(event_format="in_person", venue_name=fact["tribe-venue"], city=fact["tribe-locality"], region=fact["tribe-country-name"],
                        organiser_url=shell["website"],
                        organiser_name=fact["tribe-organizer"].title().replace(" And ", " and ") if fact["tribe-organizer"].isupper() else fact["tribe-organizer"])
-            return None                                                        # the calendar prints no fees
+            return self.organiser_fees(shell)                                  # the calendar prints no fees
         out["organiser_name"], out["event_format"] = self.ORGANISER, "in_person"
         year = shell["start_date"][:4]
         full = re.search(rf"EFIC Congress {year}\s*[-\u2013]\s*(Pain in Europe [IVXL]+)", plain(html))

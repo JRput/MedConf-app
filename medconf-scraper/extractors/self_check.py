@@ -135,11 +135,15 @@ def unopened_fees(own: str, base: str, opened: Iterable[str], known: Optional[re
     return list(out.values())
 
 
+_MONTH = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
 def prices_behind(page: str, start: str, saved: Iterable[float] = ()) -> List[float]:
-    """The ticket amounts of a page nobody read, if it is about this event: it names the event's year, and no amount is one that
+    """The ticket amounts of a page nobody read, if it is about this event: it names the event's month and year, and no amount is one that
     another event of the society was given."""
     lines = body(page)
-    if not start or not any(start[:4] in ln for ln in lines):
+    when = re.compile(rf"(?i)\b{_MONTH[int(start[5:7]) - 1]}[a-z]*\b.*\b{start[:4]}\b|\b{start[8:10]}[./]{start[5:7]}[./](?:20)?{start[2:4]}\b") if start else None
+    if not when or not any(when.search(ln) for ln in lines):            # another event's price page, or next year's
         return []
     known = {round(float(x), 2) for x in saved}
     return [a for a in ticket_amounts(lines) if round(a, 2) not in known]

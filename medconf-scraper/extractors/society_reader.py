@@ -13,6 +13,7 @@ import re
 from datetime import date
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+import robots_gate
 from logger import logger
 
 from . import event_site, self_check
@@ -268,6 +269,8 @@ class SocietyReader(BaseExtractor):
             if any(h in at for h in HUMAN_CHECK_HOSTS):
                 continue
             try:
+                if robots_gate.slow(at):                                       # asks for a longer wait between pages than we keep
+                    continue
                 page = event_site.get(at, getattr(self, "browser", None)) or ""
                 got = self_check.prices_behind(page, start, self.sibling_prices)
                 if not got and tab is not None and re.search(r"eventsair|cvent|eventscloud|/register", at, re.I):

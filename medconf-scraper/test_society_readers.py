@@ -1331,18 +1331,21 @@ def test_an_unread_link_is_flagged_only_when_it_shows_prices_for_this_event(monk
     from extractors import event_site
     r = SocietyReader.__new__(SocietyReader)
     r.page = r.browser = None
+    monkeypatch.setattr("robots_gate.slow", lambda u: False)
     said = ["no price saved, and a registration link was not opened: REGISTER (https://a.org/fees)"]
     seen = []
 
     def page(text):
         monkeypatch.setattr(event_site, "get", lambda u, b=None: seen.append(u) or f"<main>{text}</main>")
-    page("<h1>ASM 2027</h1><p>Consultant £310.00</p><p>Gala dinner £65</p>")
+    page("<h1>ASM, 28 June 2027</h1><p>Consultant £310.00</p><p>Gala dinner £65</p>")
     assert r.behind(said, "2027-06-28") == [("check:prices", "no price saved, and 1 amount(s) stand on a page that was not read (310): https://a.org/fees")]
     assert r.behind(said, "2028-06-28") == []                                       # the fees of another year
     r.sibling_prices = [310.0]
     assert r.behind(said, "2027-06-28") == []                                       # another event's price
     r.sibling_prices = []
-    page("<h1>ASM 2027</h1><p>Registration opens soon</p>")
+    page("<h1>Study day, 12 April 2027</h1><p>Member £135</p>")                       # the price page of another meeting of that year
+    assert r.behind(said, "2027-06-28") == []
+    page("<h1>ASM June 2027</h1><p>Registration opens soon</p>")
     assert r.behind(said, "2027-06-28") == []
     seen.clear()
     assert r.behind(["no price saved: Book Online (https://app.glueup.com/event/x)"], "2027-06-28") == [] and not seen      # never opened
@@ -1433,3 +1436,28 @@ def test_the_late_breaking_deadline_is_not_the_main_one():
     page = "<title>#EFIC2027 Abstract Submission: Deadline 30 September 2026 | EFIC</title><p>LATE-BREAKING ABSTRACT SUBMISSION IS NOW OPEN!</p><p>ABSTRACT SUBMISSION DEADLINE: 20 January 2027</p>"
     got = EFICExtractor.abstract_page({"conference_name": "EFIC Congress 2027"}, "https://europeanpainfederation.eu/efic2027/efic2027-abstract-submission/", page)
     assert "<p>Abstract submission deadline: 30 September 2026</p><p>Late-breaking abstract submission deadline: 20 January 2027</p>" in got
+
+
+def test_two_pain_meetings_on_one_page_keep_their_own_prices(monkeypatch):
+    page = ("<p>17-22 Jan 2027 - Winter Symposium, Tignes</p><p>Late Registration Fee (from 01.11.26): £500.00 GBP)</p>"
+            "<p>14-15 May 2027 - 4th London Conference, London, UK</p><p>Early Bird Registration Fee (until 01.02.27): £670.00 (GBP)</p>"
+            "<p>Registration Fee (from 01.02.27): £750.00 (GBP)</p><p>27-28 May 2027 - Aberdeen Workshop, Aberdeen</p><p>To register, CLICK HERE</p>")
+    r = EFICExtractor({"id": 179})
+    monkeypatch.setattr(r, "get", lambda u, **k: page)
+    at = "https://www.painandneuromodulationlondon.com/"
+    got = r.organiser_fees({"website": at, "start_date": "2027-05-14"})
+    assert [(t["price_gbp"], t.get("early_bird_deadline")) for t in got.tiers] == [(670.0, "2027-02-01"), (750.0, None)]
+    assert r.organiser_fees({"website": at, "start_date": "2027-05-27"}) is None                    # Aberdeen prints none
+    assert r.organiser_fees({"website": "https://other.org/", "start_date": "2027-05-14"}) is None
+
+
+def test_a_full_course_keeps_its_price_and_its_booking_site_is_opened_once(monkeypatch):
+    from extractors.main_list_3 import BCCAExtractor
+    r, seen = BCCAExtractor({"id": 230}), []
+    monkeypatch.setattr(r, "get", lambda u, **k: seen.append(u) or "<p>£575.00 Places remaining: 0</p>")
+    shell = {"title": "Echo course 2027", "at": "Freeman Hospital", "town": "Newcastle", "about": "",
+             "book": "https://skillsacademy.newcastle-hospitals.nhs.uk/course/echo-2027/"}
+    out = {}
+    got = r.read(shell, "", r.LISTING_URL, out)
+    assert [t["price_gbp"] for t in got.tiers] == [575.0] and out["is_sold_out"] is True
+    assert r.read(shell, "", r.LISTING_URL, {}) is None and len(seen) == 1
