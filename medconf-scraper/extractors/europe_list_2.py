@@ -4,6 +4,8 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
+from logger import logger
+
 from .europe_congresses import amount
 from .europe_list_1 import SiteReader, blocks, grid, heading
 from .event_site import FeeRead, page_lines, plain, tier
@@ -455,7 +457,10 @@ class ERSRhinologyExtractor(SocietyReader):
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, self.CONGRESS
         if any(ln.startswith("FIBES II Sevilla provides") for ln in page_lines(self.get(self.CONGRESS + "venue/"))):
             out["venue_name"] = "FIBES II Sevilla"
-        lines = page_lines(self.get(self.CONGRESS + "registration-fees/"))
+        page = self.get(self.CONGRESS + "registration-fees/")
+        lines = page_lines(page)
+        if "Early Bird" not in lines:
+            logger.warning(f"{self.SOCIETY}: fees not read: {len(page)} characters, begins {' | '.join(lines[:4])[:160]!r}")
         return whole(self.fees(lines, date.fromisoformat(shell["start_date"])), self.CONGRESS + "registration-fees/")
 
     @staticmethod
