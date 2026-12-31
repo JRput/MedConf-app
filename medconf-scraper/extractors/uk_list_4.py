@@ -153,8 +153,28 @@ class BCIGExtractor(_LightMedia):
     LISTING_URL = ROOT + "/events"
     KNOWN_EVENTS = re.compile(r"(?i)osia\b")
 
+    NOT_ABOUT = re.compile(r"(?i)accommodation|accessib|induction hearing|travelling|airport|breastfeed|dinner|parking|breakfast|booking|please (?:note|find)|look forward to welcoming|abstract submissions")
+
     def shows(self, page: str, year: int) -> bool:
         return bool(re.search(rf"<h\d[^>]*>\s*{year}\s*</h\d>", page))
+
+    def fees(self, shell: Dict[str, Any], html: str, url: str, lines: List[str]) -> Optional[FeeRead]:
+        if shell["title"].startswith("BCIG Webinar"):
+            said = any(ln.startswith("BCIG Free Monthly Webinars") for ln in page_lines(self.get(self.ROOT + "/")))
+            return whole([tier(["All delegates"], 0.0, "GBP")], self.ROOT + "/") if said else None
+        out: Dict[Any, Dict[str, Any]] = {}
+        for t in self.tickets(html, shell["start_date"]):          # "DO NOT BOOK Only Host to Book" are the hosts' own places
+            who, _, when = t["tier_label"].rpartition(" \u00b7 ")
+            if who and "DO NOT BOOK" not in who:
+                name = {"Early Bird booking Available now": "Early Bird", "Late booking": "Late"}.get(when, when)
+                same = out.pop((who, "Early Bird"), None) if name == "Late" else None
+                if same and same["price_gbp"] == t["price_gbp"]:
+                    out[(who, "")] = tier([who], t["price_gbp"], "GBP")          # one price all along
+                    continue
+                if same:
+                    out[(who, "Early Bird")] = same
+                out[(who, name)] = tier([who, name], t["price_gbp"], "GBP", name == "Early Bird", None)
+        return whole(list(out.values()), url)
 
 
 class BESExtractor(_LightMedia):
@@ -236,6 +256,15 @@ class BSGMExtractor(SocietyReader):
         rates = self.rates(lines, shell["start_date"])
         if rates:
             return whole(rates, url)
+        site = next((ln for a, ln in zip(lines, lines[1:]) if a == "Website link" and ln.startswith("https://")), "")
+        if site and url == shell["booking_url"]:                       # another body's event: its own page is the way in, and has the fee
+            site = re.sub(r"[?&]utm.*$|\?aff=.*$", "", site)
+            page = self.get(site)
+            if page and "404 page not found" not in plain(page):        # a dead link stays out
+                out["organiser_url"] = site
+            fee = next((m[1] for ln in page_lines(page) for m in [re.match(rf"Cost: An? {_POUNDS} registration fee applies", ln)] if m), "")
+            if fee:
+                return whole([tier(["Registration fee"], pounds(fee), "GBP")], site)
         got = [(m[1], m[2]) for ln in lines for m in [re.fullmatch(rf"(.+?) - {_POUNDS}", ln)] if m]
         return whole([tier([who], pounds(cost), "GBP") for who, cost in got], url) if got and len(got) == sum(bool(re.search(r"\u00a3\d", ln)) for ln in lines) else None
 
