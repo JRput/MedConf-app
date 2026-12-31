@@ -21,7 +21,21 @@ _REG_TEXT_RE = re.compile(r"register|registration|book|here|website|find out mor
 _PROSE_VENUE_RES = [
     re.compile(r"\b(?:at|in)\s+(?:the\s+)?([A-Z][\w&' .-]{2,50}?)\s+in\s+([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b(?= on\b|[.,]| for\b)"),   # at Millennium Point in Birmingham on
     re.compile(r"\bat the\s+([A-Z]{2,}[\w ]*),\s+([A-Z][a-z]+),\s+(UK|United Kingdom)\b"),                                    # at the SEC, Glasgow, UK
+    re.compile(r"\bheld at\s+(?:the\s+)?((?:[\w&'-]+ ){1,4}?(%s))\b(?= by\b| on\b| and\b|[.,])" % "|".join(sorted(_UK_CITIES))),   # held at voco Sheffield by IHG
 ]
+_PIPE_DATE_RE = re.compile(r"^\s*\d{1,2}(?:st|nd|rd|th)?(?:\s*[-\u2013]\s*\d{1,2}(?:st|nd|rd|th)?)?\s+[A-Z][a-z]+\s+20\d\d\s*,?\s*")
+
+
+def _place_segment(line: str, title: str) -> str:
+    """The part of a "date | venue, city | website" line that names the place: '' when the line holds only a date, a title
+    or a link (Dec 2026: the link was stored as the venue of four events)."""
+    for seg in reversed(re.sub(r"\s*\([^)]*\)", "", line).split("|")):
+        if re.search(r"https?://|www\.|\bwebsite\b", seg, re.I) or seg.strip().lower() == title.strip().lower():
+            continue
+        seg = _PIPE_DATE_RE.sub("", seg).strip()
+        if seg and not re.match(r"\d{1,2}[:.]\d{2}", seg):
+            return seg
+    return ""
 
 
 class BiaExtractor(WordPressGenericExtractor):
@@ -41,11 +55,13 @@ class BiaExtractor(WordPressGenericExtractor):
         idx = next((i for i, l in enumerate(lines) if l.strip() == title.strip()), 0)
         body = lines[idx + 1: idx + 14]
         text = " ".join(body)
+        if re.search(r"https?://|www\.|\bwebsite\b", out.get("venue_name") or "", re.I) or (out.get("venue_name") or "").strip().lower() == title.strip().lower():
+            out.pop("venue_name", None)                            # the generic reader took the link or the title for the venue
         if not (out.get("venue_name") or out.get("city")):
             piped = next((l for l in body if "|" in l and re.search(r"20\d\d|\d(?:st|nd|rd|th)", l)), None)
             semi = re.search(r";\s*([A-Z][a-z]+),\s*([A-Z][\w &'-]{3,50}?)\s+(?:In-person|Online|Virtual)", text)
-            if piped:                                              # "... | 12th October 2026 | 8:30am - 4:00pm | Holiday Inn, Birmingham Airport - NEC by IHG"
-                seg = re.sub(r"\s*\([^)]*\)", "", piped.split("|")[-1]).strip()
+            seg = _place_segment(piped, title) if piped else ""
+            if seg:                                                # "... | 12th October 2026 | 8:30am - 4:00pm | Holiday Inn, Birmingham Airport - NEC by IHG"
                 parts = [p.strip() for p in seg.split(",")]
                 out["venue_name"] = clip_venue(parts[0])
                 if len(parts) > 1:
