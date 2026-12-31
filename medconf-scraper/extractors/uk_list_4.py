@@ -143,6 +143,25 @@ class BCIGExtractor(LightMediaReader):
     ROOT, CALENDAR = "https://www.bcig.org.uk", "/events/calendar/date/{}?view=year"
     LISTING_URL = ROOT + "/events"
 
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out = super().list_events(html, today)
+        home = self.get(self.ROOT + "/")
+        lines = page_lines(home)
+        head = next((i for i, ln in enumerate(lines) if re.fullmatch(r"BCIG 20\d\d", ln)), None)
+        if not lines:
+            self.unread.append("home page (yearly meeting) not read")
+        if out is None or head is None:
+            return out
+        n = next((i for i in range(head + 1, min(head + 6, len(lines))) if days(lines[i].title())[0]), None)
+        if n is None:
+            self.unread.append(f"{lines[head]}: day not read")
+            return out
+        start, end = days(lines[n].title())
+        if not any(s["start_date"] == start for s in out):          # once it stands in the calendar too, that row counts
+            news = next((u for t, u in links(home, self.ROOT + "/") if re.search(rf"/news/\d+/bcig_{start[:4]}\b", u)), "")
+            out.append({"title": f"BCIG Annual Meeting {start[:4]}", "booking_url": news or f"{self.ROOT}/", "start_date": start, "end_date": end, "at": lines[n + 1].title()})
+        return out
+
 
 class BESExtractor(LightMediaReader):
     SOCIETY, SPECIALTY, ORGANISER = "BES", "Dentistry", "British Endodontic Society"
