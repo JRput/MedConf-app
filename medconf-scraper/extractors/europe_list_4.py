@@ -153,7 +153,11 @@ class ESMINTExtractor(SocietyReader):
         out["description"] = shell["about"] if len(shell["about"]) > 60 and not shell["about"].startswith("See") else ""
         if not shell["kind"]:                                                                    # the stroke school: a page of the clinic that holds it
             out["event_type"], out["organiser_url"] = "course", shell["site"] or url
-            return None
+            page = " ".join(page_lines(self.get(shell["site"]))) if shell["site"] else ""
+            if "sitem-insel AG Freiburgstrasse 3 3010 Bern" in page:
+                out["venue_name"], out["venue_address"] = "sitem-insel", "Freiburgstrasse 3, 3010 Bern"
+            fee = re.search(r"Participants are required to pay a fee of CHF (\d+) to help cover the costs of accommodation", page) if f"February {shell['start_date'][:4]}" in page else None
+            return whole([tier(["Registration fee", "accommodation included"], float(fee[1]), "CHF")], shell["site"]) if fee else None
         lines, text = page_lines(html), " ".join(page_lines(html))
         code = f"{shell['kind']} {shell['number']}"
         if shell["kind"] == "ECMINT":
@@ -194,7 +198,8 @@ class RIMSExtractor(SocietyReader):
             return None
         at = 0
         for i, url in zip(ends, urls):                                                    # title, place and words, "Read more", then the day in three lines
-            title, (start, end) = part[at], days(" ".join(part[i + 1:i + 4]))
+            title = re.sub(r"^Joint In-between SIG .+? - (.+)$", r"\1 (RiMS joint SIG meeting)", part[at])
+            start, end = days(" ".join(part[i + 1:i + 4]))
             if start:
                 out.append({"title": f"{title} {start[:4]}", "booking_url": url, "start_date": start, "end_date": end, "about": part[at + 1]})
             else:
@@ -226,6 +231,9 @@ class RIMSExtractor(SocietyReader):
         return whole(got, url)
 
     def meeting(self, shell: Dict[str, Any], lines: List[str], out: Dict[str, Any]) -> Optional[FeeRead]:
+        if any(ln.startswith("The meeting location will be announced") for ln in lines):
+            place(out)
+        out["description"] = shell["about"] if len(shell["about"]) > 60 else ""
         return None
 
 

@@ -1625,3 +1625,24 @@ def test_a_fee_picture_gives_its_prices_only_while_it_is_the_same_file(monkeypat
     assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got] == [("Member · Early · incl. VAT", 10.0, "2026-12-15"), ("Member · Late · incl. VAT", 20.0, None)]
     assert fee_pictures.tickets(page, "https://a.org/fees/", date(2028, 5, 12)) == []
     assert all(len(prices) == len(heads) for _y, _d, heads, _t, rows in fee_pictures.PICTURES.values() for _n, prices in rows)
+
+
+def test_prices_headed_for_earlier_courses_are_not_given_to_the_next(monkeypatch):
+    from extractors.europe_list_4 import ESMINTExtractor
+    page = ("<p>ECMINT 7.1: 21-25 June 2027 – Skull base – Preliminary Programme</p><p>Registration fees</p><p>Courses {}</p><p>(fee per course)</p>"
+            "<p>Online Low-income country*</p><p>£400</p><p>* According to the World Bank</p>")
+    shell = {"kind": "ECMINT", "number": "7.1", "start_date": "2027-06-21", "end_date": "2027-06-25", "town": "Oxford", "country": "United Kingdom", "about": "", "site": ""}
+    reader = ESMINTExtractor({"id": 378, "name": "ESMINT", "society": "ESMINT", "url": ESMINTExtractor.LISTING_URL})
+    assert reader.read(shell, page.format("6.3 &amp; 6.4"), "https://www.esmint.eu/ecmint/", {}) is None
+    got = reader.read(shell, page.format("7.1 &amp; 7.2"), "https://www.esmint.eu/ecmint/", {})
+    assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in got.tiers] == [("Registration fee · Online Low-income country", 400.0, "GBP")]
+
+
+def test_rims_tickets_without_the_dinner_and_the_single_course():
+    from extractors.europe_list_4 import RIMSExtractor
+    page = ("<p>Early Bird Prices: Available until Wednesday 14th April 2027 (23:59 CET).</p><p>Ticket type</p><p>Price</p><p>1) Early Bird - Regular</p><p>€ 699.00</p>"
+            "<p>2) Early Bird - Regular + Conference Dinner</p><p>€ 764.00</p><p>3) Teaching course only (+ SIG Meetings optionally)</p><p>€ 60.00</p><p>Live education</p>")
+    reader = RIMSExtractor({"id": 379, "name": "RIMS", "society": "RIMS", "url": RIMSExtractor.LISTING_URL})
+    got = reader.read({"title": "32nd International Conference 2027", "start_date": "2027-06-17", "about": ""}, page, "https://www.rehabinms.org/x", {})
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got.tiers] == [("Regular ticket · Early bird", 699.0, "2027-04-14")]
+    assert reader.sibling_prices == [764.0, 60.0]
