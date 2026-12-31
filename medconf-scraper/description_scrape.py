@@ -387,6 +387,8 @@ def _on_detail(conference_id, cleaned, existing, html, url, source, prices, stat
     res = process_row(row, page=page, llm=llm if needs_ai else None, prices=prices, force=force, source=source,
                       no_ai=not needs_ai)
     _account(stats, res)
+    if res.code == "rejected_by_check":                          # the only trace of why a page with text got no description
+        logger.info(f"description_scrape: id={cid} refused: {'; '.join(res.checks.get('final_issues') or [])[:300]}")
     if needs_ai:
         _track_ai(stats, res)
     _finish(client, cid, row, res, kind, cur_fp, stats, is_new, prev=stored, forced=force)

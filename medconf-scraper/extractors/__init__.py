@@ -32,6 +32,10 @@ from .main_list_1 import BAOSExtractor, BASHExtractor, BritSpineExtractor, BSGAR
 from .main_list_2 import AAAAIExtractor, AAHPMExtractor, ACPExtractor, ASCPTExtractor, IPNAExtractor, SSHExtractor
 from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOExtractor, BCCAExtractor, BMUSExtractor, BSHHeartFailureExtractor, BSPExtractor,
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
+from .uk_list_2 import (AgeAnaesthesiaExtractor, BAPOExtractor, BHVSExtractor, BOPSSExtractor, BPAIIGExtractor, BPNSExtractor, BSCMRExtractor, BSCNExtractor,
+                        BSCOSExtractor, BSDSExtractor, BSMDExtractor, BritishSleepExtractor, LabMedExtractor)
+from .uk_list_3 import (BSEchoExtractor, BSNRExtractor, BSPRExtractor, BSSRExtractor, FFLMExtractor, IDSIExtractor, ISEHExtractor, REaSoNExtractor,
+                        SEAUKExtractor, SRTExtractor, SSAExtractor, UKBCGExtractor, UKCSExtractor, UKNOSExtractor)
 from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
                           IADExtractor, IDAExtractor, ILAEBritishExtractor, OOCExtractor, UKISCRSExtractor)
 from .europe_congresses import (EAHADExtractor, EAHPBAExtractor, ECNPExtractor, EFPExtractor, ESOExtractor, ESPENExtractor, ECCNExtractor, PReSExtractor, EFCSExtractor,
@@ -478,6 +482,34 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     298: BritishPainExtractor,
     299: BASSExtractor,
     300: ACTACCExtractor,
+    # Masterlist v2, second UK and Ireland round (January 2027)
+    302: AgeAnaesthesiaExtractor,
+    303: LabMedExtractor,
+    304: BAPOExtractor,
+    305: BHVSExtractor,
+    306: BOPSSExtractor,
+    307: BPAIIGExtractor,
+    308: BPNSExtractor,
+    309: BritishSleepExtractor,
+    310: BSCOSExtractor,
+    311: BSCNExtractor,
+    312: BSDSExtractor,
+    313: BSMDExtractor,
+    314: BSCMRExtractor,
+    315: BSEchoExtractor,
+    316: BSNRExtractor,
+    317: BSPRExtractor,
+    318: BSSRExtractor,
+    319: FFLMExtractor,
+    320: IDSIExtractor,
+    321: ISEHExtractor,
+    322: REaSoNExtractor,
+    323: SEAUKExtractor,
+    324: SSAExtractor,
+    325: SRTExtractor,
+    326: UKBCGExtractor,
+    327: UKNOSExtractor,
+    328: UKCSExtractor,
 }
 
 

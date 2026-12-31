@@ -272,6 +272,7 @@ export const RAW_TO_CANONICAL: Record<string, string> = {
   'NULL': 'other',
   'Multi-specialty': 'other', // NHS England / society calendars that span every field: no single parent
   'History of Medicine': 'other',
+  'Forensic & Legal Medicine': 'other', // clinical forensic medicine: no parent of its own
 }
 
 // Brief F item 10 (2026-12-08): 148 live rows showed "Other" because their raw label was not a key above (142 raw
@@ -331,6 +332,7 @@ const BRIEF_F_LABELS: Record<string, string> = {
   // Mental health
   'Old Age Psychiatry': 'psychiatry-mental-health',
   'Medical Psychotherapy': 'psychiatry-mental-health',
+  'Addiction Psychiatry': 'psychiatry-mental-health',
   // Anaesthetics, emergency
   'Anaesthesia': 'anaesthetics-critical-care',
   'Anesthesia': 'anaesthetics-critical-care',

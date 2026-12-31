@@ -623,7 +623,10 @@ class ACPGBIExtractor(BaseExtractor):
         # body copy (nav/metadata boilerplate already stripped by the caller).
         fallback_description = (cut_at_sentence(body, 400) or None) if body else None
 
-        specialty = classify_specialty(title, fallback_description)
+        # the title says it, or the meeting is the society's own; only then is it left to the page's words and the AI, which
+        # filed the 2027 Annual Meeting under Mental Health (event 1888, found 31 Dec 2026)
+        from_title = classify_specialty(title) or ("Colorectal Surgery" if re.search(r"(?i)\bACPGBI\b", title or "") else None)
+        specialty = from_title or classify_specialty(title, fallback_description)
         description = fallback_description
 
         if llm_call and body:
@@ -645,7 +648,7 @@ class ACPGBIExtractor(BaseExtractor):
                     data = json.loads(m.group(0) if m else raw)
                     if data.get("description"):
                         description = str(data["description"]).strip()
-                    if data.get("specialty"):
+                    if data.get("specialty") and not from_title:
                         specialty = str(data["specialty"]).strip()
                 except Exception as e:
                     logger.warning(f"ACPGBI: LLM soft-field parse failed: {e}")
