@@ -165,6 +165,7 @@ class BCIGExtractor(_LightMedia):
         out: Dict[Any, Dict[str, Any]] = {}
         for t in self.tickets(html, shell["start_date"]):          # "DO NOT BOOK Only Host to Book" are the hosts' own places
             who, _, when = t["tier_label"].rpartition(" \u00b7 ")
+            who = re.sub(r"\s+", " ", re.sub(r" ?[-\u2013](?= ?\d)|\(No Dinner\)", " ", who)).strip()       # "No Dinner": the plain day ticket, but the word reads as a dinner's price
             if who and "DO NOT BOOK" not in who:
                 name = {"Early Bird booking Available now": "Early Bird", "Late booking": "Late"}.get(when, when)
                 same = out.pop((who, "Early Bird"), None) if name == "Late" else None
