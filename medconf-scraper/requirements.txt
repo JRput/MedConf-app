@@ -14,3 +14,6 @@ Pillow>=10.0.0
 pytesseract>=0.3.10
 pyobjc-framework-Vision>=10.0; sys_platform == "darwin"
 anthropic  # Claude Haiku: abstract_nightly.py, tools/haiku_pricing_run.py
+# extractors/haiku_pricing.py reads table rows, hidden tabs and page links with it; without it those reads came back
+# empty without an error (weekly Haiku runs 21-27 Dec 2026). tools/haiku_pricing_run.py now refuses to start without it.
+beautifulsoup4>=4.12
