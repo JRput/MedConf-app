@@ -192,7 +192,8 @@ class RCGPExtractor(BaseExtractor):
     # SPEX course (conference 4300) says "Attendance is by invitation only" on its page; its card title is matched
     # too because the card itself may not carry that sentence.
     _INVITE_ONLY_RE = re.compile(r"\b(?:attendance|places?|registration)\s+(?:is|are)\s+by\s+invitation\s+only\b", re.I)
-    _OWNER_HIDDEN_TITLES = re.compile(r"\bsouth[- ]west\b.*\bAKT\s+SPEX\b", re.I)
+    # "... test event" is RCGP trying out its booking system (3076 "Genetic Haemochromatosis test event", page empty).
+    _OWNER_HIDDEN_TITLES = re.compile(r"\bsouth[- ]west\b.*\bAKT\s+SPEX\b|\btest\s+event\s*$", re.I)
 
     def keep_shell(self, shell: Dict[str, Any]) -> bool:
         title = str(shell.get("title") or "")

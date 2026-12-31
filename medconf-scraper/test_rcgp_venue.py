@@ -105,4 +105,6 @@ def test_invitation_only_courses_not_listed():
     ex = _ext()
     assert not ex.keep_shell({"title": "RCGP south-west 1-Day AKT SPEX preparation course"})
     assert not ex.keep_shell({"title": "Course", "description_hint": "Attendance is by invitation only."})
+    assert not ex.keep_shell({"title": "Genetic Haemochromatosis test event"})
+    assert ex.keep_shell({"title": "Point of care testing events in primary care"})
     assert ex.keep_shell({"title": "AKT preparation course", "description_hint": "Book now"})
