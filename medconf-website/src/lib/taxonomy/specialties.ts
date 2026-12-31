@@ -332,6 +332,7 @@ const BRIEF_F_LABELS: Record<string, string> = {
   // Mental health
   'Old Age Psychiatry': 'psychiatry-mental-health',
   'Medical Psychotherapy': 'psychiatry-mental-health',
+  'Clinical Genetics': 'other', // no parent of its own
   'Addiction Psychiatry': 'psychiatry-mental-health',
   // Anaesthetics, emergency
   'Anaesthesia': 'anaesthetics-critical-care',

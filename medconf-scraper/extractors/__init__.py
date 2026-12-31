@@ -34,6 +34,11 @@ from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOEx
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
 from .uk_list_2 import (AgeAnaesthesiaExtractor, BAPOExtractor, BHVSExtractor, BOPSSExtractor, BPAIIGExtractor, BPNSExtractor, BSCMRExtractor, BSCNExtractor,
                         BSCOSExtractor, BSDSExtractor, BSMDExtractor, BritishSleepExtractor, LabMedExtractor)
+from .europe_list_1 import (EACDExtractor, EACPTExtractor, EACTAICExtractor, EAMSExtractor, EBJISExtractor, ECASExtractor, ECPCAExtractor, EDAExtractor, EHMSGExtractor, EMNExtractor, ENETSExtractor, ESAExtractor, ESCEOExtractor, ESNMExtractor, ESSRExtractor, EVERExtractor, IALMExtractor)
+from .europe_list_2 import (EBAExtractor, EPCExtractor, EPOSExtractor, ERSRhinologyExtractor, ESCRExtractor, ESPAExtractor, ESPNExtractor, EUFEMEDExtractor, EUNOSExtractor, EUSOBIExtractor, ICRSExtractor, ICSExtractor, VASExtractor, WHSExtractor)
+from .europe_list_3 import (EAAExtractor, EAEDExtractor, EAPExtractor, ESASOExtractor, ESHaematologyExtractor, ESOSchoolExtractor)
+from .europe_list_4 import (ERASExtractor, ESESExtractor, ESMINTExtractor, ESPUExtractor, EuroELSOExtractor, RIMSExtractor, WFSBPExtractor)
+from .uk_list_4 import (BACPRExtractor, BADSExtractor, BAGPExtractor, BCIGExtractor, BESExtractor, BSACPExtractor, BSGMExtractor, BSSPDExtractor, SSMExtractor)
 from .uk_list_3 import (BSEchoExtractor, BSNRExtractor, BSPRExtractor, BSSRExtractor, FFLMExtractor, IDSIExtractor, ISEHExtractor, REaSoNExtractor,
                         SEAUKExtractor, SRTExtractor, SSAExtractor, UKBCGExtractor, UKCSExtractor, UKNOSExtractor)
 from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
@@ -510,6 +515,61 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     326: UKBCGExtractor,
     327: UKNOSExtractor,
     328: UKCSExtractor,
+    # Societies whose site rules restrict copying, added on the owner's decision of 31 December 2026
+    329: BADSExtractor,
+    330: BSSPDExtractor,
+    331: BAGPExtractor,
+    332: BCIGExtractor,
+    333: BESExtractor,
+    334: BSGMExtractor,
+    335: BSACPExtractor,
+    336: BACPRExtractor,
+    337: SSMExtractor,
+    # Third round: Europe
+    338: EACDExtractor,
+    339: ECPCAExtractor,
+    340: EVERExtractor,
+    341: EMNExtractor,
+    342: ENETSExtractor,
+    343: EACTAICExtractor,
+    344: ECASExtractor,
+    345: EDAExtractor,
+    346: IALMExtractor,
+    347: ESSRExtractor,
+    348: ESAExtractor,
+    349: EAMSExtractor,
+    350: EACPTExtractor,
+    351: EHMSGExtractor,
+    352: ESNMExtractor,
+    353: ESCEOExtractor,
+    354: EBJISExtractor,
+    355: VASExtractor,
+    356: EPCExtractor,
+    357: EPOSExtractor,
+    358: EUFEMEDExtractor,
+    359: ESPAExtractor,
+    360: ICSExtractor,
+    361: ESPNExtractor,
+    362: EUNOSExtractor,
+    363: EBAExtractor,
+    364: WHSExtractor,
+    365: ICRSExtractor,
+    366: EUSOBIExtractor,
+    367: ESCRExtractor,
+    368: ERSRhinologyExtractor,
+    369: EAPExtractor,
+    370: EAEDExtractor,
+    371: EAAExtractor,
+    372: ESASOExtractor,
+    373: ESHaematologyExtractor,
+    374: ESOSchoolExtractor,
+    375: ERASExtractor,
+    376: EuroELSOExtractor,
+    377: ESPUExtractor,
+    378: ESMINTExtractor,
+    379: RIMSExtractor,
+    380: WFSBPExtractor,
+    381: ESESExtractor,
 }
 
 

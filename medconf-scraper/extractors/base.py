@@ -18,7 +18,7 @@ ONCOLOGY_TERMS_RX = re.compile(
 
 
 # Sites that ask a browser to prove it is not a robot: any source may link to them, nothing may open them, by any route.
-HUMAN_CHECK_HOSTS = ("glueup.com", "tickettailor.com", "bgs.org.uk", "pres.eu", "easo.org", "nstcsurg.org")
+HUMAN_CHECK_HOSTS = ("glueup.com", "tickettailor.com", "bgs.org.uk", "pres.eu", "easo.org", "nstcsurg.org", "ukiphs.org", "efmi.org", "emsos.org", "soevision.org", "eses2027.com")
 
 
 class BaseExtractor(ABC):

@@ -2,7 +2,7 @@
 BAHNO, BAOMS, PCCS), then BCCA, BMUS, the British Society for Heart Failure, BSP, the Irish College of Ophthalmologists, PCDS and
 UKSMO."""
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
@@ -65,13 +65,16 @@ class LightMediaReader(SocietyReader):
     def keep(self, title: str, at: str) -> bool:
         return True
 
+    def shows(self, page: str, year: int) -> bool:
+        return f"{self.HEADING} {year}" in plain(page)
+
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
         read = False
         for year in (today.year, today.year + 1, today.year + 2):
             url = self.ROOT + self.CALENDAR.format(year)
             page = html if url == self.LISTING_URL else self.get(url)
-            if f"{self.HEADING} {year}" not in plain(page):
+            if not self.shows(page, year):
                 if year < today.year + 2:
                     self.unread.append(f"calendar page of {year} not read")
                 continue
@@ -80,23 +83,28 @@ class LightMediaReader(SocietyReader):
                 if not re.search(rf'href="[^"]*[?&]page={n}"', page):
                     break
                 more = self.get(f"{url}?page={n}")
-                if f"{self.HEADING} {year}" not in plain(more):
+                if not self.shows(more, year):
                     self.unread.append(f"calendar page {n} of {year} not read")
                     break
                 page += more
-            for row in re.split(r'(?=<div class="date_row)', page)[1:]:
-                cells = [plain(c) for c in re.findall(r'(?s)<div class="col-sm-4">(.*?)</div>', row)]
-                link = re.search(r'<a href="([^"]+)"', row)
-                start, end = days(cells[0]) if cells else (None, None)
-                if len(cells) < 3 or not link or not start:
-                    self.unread.append(f"calendar row not read: {' '.join(cells)[:90]}")
-                elif (self.KNOWN_EVENTS and self.KNOWN_EVENTS.search(cells[1])) or not self.keep(cells[1], cells[2]):
-                    self.left_out.append((start, end))
-                else:
-                    title = re.sub(rf"(?:20\d\d|(?<=\b[A-Z][a-z][a-z] ){start[2:4]})$", start[:4], cells[1])       # last year's notice used again; "Feb 27"
-                    out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": urljoin(self.ROOT, link[1]),
-                                "start_date": start, "end_date": end, "at": cells[2]})
+            out += self.rows(page)
         return out if read else None
+
+    def rows(self, page: str) -> List[Dict[str, Any]]:
+        out: List[Dict[str, Any]] = []
+        for row in re.split(r'(?=<div class="date_row)', page)[1:]:
+            cells = [plain(c) for c in re.findall(r'(?s)<div class="col-sm-4">(.*?)</div>', row)]
+            link = re.search(r'<a href="([^"]+)"', row)
+            start, end = days(cells[0]) if cells else (None, None)
+            if len(cells) < 3 or not link or not start:
+                self.unread.append(f"calendar row not read: {' '.join(cells)[:90]}")
+            elif (self.KNOWN_EVENTS and self.KNOWN_EVENTS.search(cells[1])) or not self.keep(cells[1], cells[2]):
+                self.left_out.append((start, end))
+            else:
+                title = re.sub(rf"(?:20\d\d|(?<=\b[A-Z][a-z][a-z] ){start[2:4]})$", start[:4], cells[1])       # last year's notice used again; "Feb 27"
+                out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": urljoin(self.ROOT, link[1]),
+                            "start_date": start, "end_date": end, "at": cells[2]})
+        return out
 
     def tab(self, html: str) -> List[str]:
         """The event page from its title on, without the menus above and the footer below."""
@@ -111,6 +119,8 @@ class LightMediaReader(SocietyReader):
             return []
         if re.search(r"This event is free for all delegates", plain(part[1])):
             return [tier(["All delegates"], 0.0, self.CURRENCY)]
+        if 'hybrid_prices' in part[1]:
+            return self.panels(part[1], start)
         until, out = re.search(r"Earlybird booking is available [^.]*?until ([^.]+)\.", plain(part[1])), []
         for table in tables(part[1])[:1]:
             grid = [[plain(c) for c in row] for row in event_site._grid(table)]
@@ -127,6 +137,21 @@ class LightMediaReader(SocietyReader):
                                     amount, self.CURRENCY, early, last.isoformat() if last else None))
         return out
 
+    def panels(self, part: str, start: str) -> List[Dict[str, Any]]:
+        """The other form of the ticket list: a panel "Early Bird, from ... until ..." and a panel "Standard", each a list of amounts."""
+        out: List[Dict[str, Any]] = []
+        for panel in re.split(r'(?=<div class="panel panel-)', part)[1:]:
+            head = re.sub(r"\s*(?:Current|Expired|Closed)$", "", plain(next(iter(re.findall(r'(?s)<h3 class="panel-title">(.*?)</h3>', panel)), "")))
+            until = re.search(r"until (\d{1,2} \w+ 20\d\d)", plain(panel))
+            early = head.lower().startswith("early")
+            last = day_in(until[1], date.fromisoformat(start)) if until and early else None
+            for cost, who in re.findall(r'(?s)<li[^>]*>\s*<strong[^>]*>(.*?)</strong>(.*?)</li>', panel):
+                amount = money_of(plain(cost), self.CURRENCY)
+                if amount is None or not head or (early and not last):
+                    return []
+                out.append(tier([self.ticket(plain(who)), head], amount, self.CURRENCY, early, last.isoformat() if last else None))
+        return out
+
     @staticmethod
     def ticket(name: str) -> str:
         """The organisers' list sometimes runs several names together ("Non-Member Other HCPNon-Member Resident Dr"): the first one counts."""
@@ -135,6 +160,10 @@ class LightMediaReader(SocietyReader):
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         lines = self.tab(html)
         self.where(shell, lines, out)
+        run = re.findall(r"(\d{1,2} [A-Z][a-z]{2} 20\d\d) \d", lines[0]) if lines and re.search(r"[AP]M, \d", lines[0]) else []
+        last = span(run[-1])[0] if len(run) > 1 else None            # "10 Jun 2027 8:50AM \u2013 5:30PM, 11 Jun 2027 ...": the calendar row has the first day only
+        if last and shell["start_date"] < last <= (date.fromisoformat(shell["start_date"]) + timedelta(days=6)).isoformat():
+            out["end_date"] = last
         by = next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("Organised by:")), "")
         ours = self.SOCIETY in f"{shell['title']} {by}"
         out["organiser_name"], out["organiser_url"] = self.ORGANISER if ours else "", url

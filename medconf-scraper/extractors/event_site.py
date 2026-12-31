@@ -25,6 +25,7 @@ import money
 import robots_gate
 from logger import logger
 
+from .base import HUMAN_CHECK_HOSTS
 from .http_fetch import DEFAULT_USER_AGENT, _fetch_via_browser, fetch_html
 from .pricing_map import PricingMap
 from .tribe_events import html_to_lines
@@ -391,12 +392,20 @@ def read_pages(pages: List[Tuple[str, str]], start: date, default_currency: str 
 
 
 # ---- fetching and evidence -----------------------------------------------------------------------------------------
+OTHER_DIRECTORIES = {"medicmess.com"}      # another directory of events is never a source or a proof here, even where an organiser links to it
+
+
 def get(url: str, browser: Any = None) -> Optional[str]:
+    if urlparse(url).netloc.removeprefix("www.") in OTHER_DIRECTORIES:
+        return None
     if not robots_gate.allowed(url):
         logger.info(f"event site: not read, robots.txt disallows it ({url})")
         return None
     if urlparse(url).path.lower().endswith(".pdf"):
         return _pdf(url)
+    if any(h in urlparse(url).netloc for h in HUMAN_CHECK_HOSTS):
+        logger.info(f"event site: not read, the site asks visitors for a human check ({url})")
+        return None
     body = fetch_html(url, browser=browser)
     return body if body and len(body) > 200 else None
 

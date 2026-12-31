@@ -479,7 +479,7 @@ class SRTExtractor(OneMeetingReader):
     # other bodies' meetings on its list that are on the site from their own calendar, or belong to a society with a reader of its own;
     # of the BNMS meetings (several days) it gives only the first day
     LISTED = re.compile(r"BSIR|VITALS|RCR|RSM|BSSR|BSCI|BSPR|BMUS|BSUR|BSTI|BSHNI|BSER|BSNR|BNMS")
-    KNOWN_EVENTS = LISTED
+    KNOWN_EVENTS = re.compile(LISTED.pattern + r"|\b(?:ESSR|ECR|RSNA|ESR|ESNR|ESPR|EANM|SIR|CIRSE)\b")          # and the congresses overseas
     HOSTS = (("BIR|Artificial Intelligence Congress|SPECT-CT Symposium", "British Institute of Radiology"), ("King's PET-CT", "King's College London"))
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:

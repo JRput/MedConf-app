@@ -150,7 +150,7 @@ class SocietyReader(BaseExtractor):
         self.left_out, self.unread = [], []
         found = self.list_events(html, today) if html else None
         if found is None:
-            logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL})")
+            logger.warning(f"{self.SOCIETY}: listing not read ({self.LISTING_URL}): {len(html)} characters, begins {' | '.join(page_lines(html)[:4])[:160]!r}")
             return []
         shells: Dict[str, Dict[str, Any]] = {}
         for s in found:

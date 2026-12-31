@@ -62,6 +62,9 @@ def ticket_amounts(lines: List[str]) -> Dict[float, str]:
     return out
 
 
+_FEE_PICTURE_RE = re.compile(r"""(?i)<img\b[^>]*\bsrc=["'][^"']*/([^"'/]*(?:\bfees?\b|[-_]fees?[-_.]|tarif|pricing|price[-_]?list)[^"'/]*\.(?:png|jpe?g|webp))""")
+
+
 def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional[re.Pattern] = None,
            until: Optional[re.Pattern] = None, siblings: Iterable[float] = ()) -> List[Tuple[str, str]]:
     """[(field, what the page says)]: details printed on the pages the reader opened for one event and not in `out`.
@@ -86,6 +89,10 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
     if extra:
         some = ", ".join(f"{a:g}" for a in list(extra)[:8])
         add("prices", f"{len(extra)} amount(s) on the page are not among the {len(out.get('pricing_tiers') or [])} saved ({some}): " + next(iter(extra.values())))
+    if not out.get("pricing_tiers"):
+        pic = next((m for p in pages for m in _FEE_PICTURE_RE.findall(p) if not (known and known.search(m))), "")
+        if pic:
+            add("prices", f"the fees are a picture: {pic}")
     if not out.get("is_sold_out"):
         ln = next((x for x in lines if _FULL_RE.search(x) and not _NOT_FULL_RE.search(x)), "")
         if ln:
