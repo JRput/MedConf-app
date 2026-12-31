@@ -129,7 +129,16 @@ class BSSPDExtractor(SocietyReader):
         return out if len(out) == seen else []
 
 
-class BAGPExtractor(LightMediaReader):
+class _LightMedia(LightMediaReader):
+    def where(self, shell: Dict[str, Any], lines: List[str], out: Dict[str, Any]) -> None:
+        super().where(shell, lines, out)
+        if not shell["at"] and re.search(r"(?i)webinar", shell["title"]):
+            out["event_format"] = "online"
+        elif out.get("venue_name") and re.search(r"(?i)hybrid", shell["title"]):
+            out["event_format"] = "hybrid"
+
+
+class BAGPExtractor(_LightMedia):
     """The gynaecological pathologists. Left out: the course the site has from the BSCCP."""
     SOCIETY, SPECIALTY, ORGANISER = "BAGP", "Pathology", "British Association of Gynaecological Pathologists"
     ROOT, CALENDAR = "https://www.thebagp.org", "/events/calendar/date/{}/"
@@ -137,36 +146,49 @@ class BAGPExtractor(LightMediaReader):
     KNOWN_EVENTS = re.compile(r"(?i)basic cervical histopathology")
 
 
-class BCIGExtractor(LightMediaReader):
-    """The calendar holds the monthly webinars; the yearly meeting stands on the home page and in the news."""
+class BCIGExtractor(_LightMedia):
+    """The calendar holds the monthly webinars and the yearly meeting. Left out: makers' product presentations."""
     SOCIETY, SPECIALTY, ORGANISER = "BCIG", "ENT", "British Cochlear Implant Group"
     ROOT, CALENDAR = "https://www.bcig.org.uk", "/events/calendar/date/{}?view=year"
     LISTING_URL = ROOT + "/events"
+    KNOWN_EVENTS = re.compile(r"(?i)osia\b")
+
+    def shows(self, page: str, year: int) -> bool:
+        return bool(re.search(rf"<h\d[^>]*>\s*{year}\s*</h\d>", page))
+
+
+class BESExtractor(_LightMedia):
+    """The robots file closes the calendar pages of other years: read are the events page (it opens on the running year) and the
+    events the home page announces."""
+    SOCIETY, SPECIALTY, ORGANISER = "BES", "Dentistry", "British Endodontic Society"
+    ROOT, CALENDAR = "https://britishendodonticsociety.org.uk", ""
+    LISTING_URL = ROOT + "/events/?yearview=all"
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        fees = super().read(shell, html, url, out)
+        out["organiser_name"] = self.ORGANISER                 # nothing of other bodies on this calendar but notices, which say so
+        return fees
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        out = super().list_events(html, today)
+        if not self.shows(html, today.year):
+            return None
+        out = self.rows(html)
         home = self.get(self.ROOT + "/")
-        lines = page_lines(home)
-        head = next((i for i, ln in enumerate(lines) if re.fullmatch(r"BCIG 20\d\d", ln)), None)
-        if not lines:
-            self.unread.append("home page (yearly meeting) not read")
-        if out is None or head is None:
-            return out
-        n = next((i for i in range(head + 1, min(head + 6, len(lines))) if days(lines[i].title())[0]), None)
-        if n is None:
-            self.unread.append(f"{lines[head]}: day not read")
-            return out
-        start, end = days(lines[n].title())
-        if not any(s["start_date"] == start for s in out):          # once it stands in the calendar too, that row counts
-            news = next((u for t, u in links(home, self.ROOT + "/") if re.search(rf"/news/\d+/bcig_{start[:4]}\b", u)), "")
-            out.append({"title": f"BCIG Annual Meeting {start[:4]}", "booking_url": news or f"{self.ROOT}/", "start_date": start, "end_date": end, "at": lines[n + 1].title()})
+        if not home:
+            self.unread.append("home page not read")
+        for at in dict.fromkeys(re.findall(r"""href=["']((?:https://britishendodonticsociety\.org\.uk)?/events/\d+/[^"'/?#]+)""", home)):
+            url = urljoin(self.ROOT, at)
+            if any(s["booking_url"] == url for s in out):
+                continue
+            page = self.get(url)
+            lines = self.tab(page)
+            start, end = days(lines[0]) if lines else (None, None)
+            title = plain(next(iter(re.findall(r"(?s)<h1[^>]*>(.*?)</h1>", page)), ""))
+            if not start or not title:
+                self.unread.append(f"event on the home page not read: {url}")
+                continue
+            out.append({"title": title if start[:4] in title else f"{title} ({start[:4]})", "booking_url": url, "start_date": start, "end_date": end, "at": lines[1] if re.search(r"\d,|[A-Z]\d+ ?\d[A-Z]{2}\b", lines[1]) else ""})
         return out
-
-
-class BESExtractor(LightMediaReader):
-    SOCIETY, SPECIALTY, ORGANISER = "BES", "Dentistry", "British Endodontic Society"
-    ROOT, CALENDAR = "https://britishendodonticsociety.org.uk", "/events/calendar/date/{}/"
-    LISTING_URL = ROOT + "/events/"
 
 
 class BSGMExtractor(SocietyReader):
@@ -207,10 +229,34 @@ class BSGMExtractor(SocietyReader):
             out["venue_address"] = address
         text = " ".join(lines)
         by = re.search(r"This event is being organised by the ([A-Z][\w ]+?) for the (\w+)", text)
-        out["organiser_name"] = "Prenatal Genomics Group" if by and "Prenatal Genomics Group" in text else ""
+        said = next((ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("Event organiser:")), "")
+        ours = next((name for host, name in self.OWN.items() if host in url), "") if not re.search(r"^Submit an event$", "\n".join(lines), re.M) else ""
+        out["organiser_name"] = said or ("Prenatal Genomics Group" if by and "Prenatal Genomics Group" in text else ours)
         out["organiser_url"] = next((u for t, u in links(html, url) if t == "event page" or "my.bsgm.org.uk/item" in u), url)
+        rates = self.rates(lines, shell["start_date"])
+        if rates:
+            return whole(rates, url)
         got = [(m[1], m[2]) for ln in lines for m in [re.fullmatch(rf"(.+?) - {_POUNDS}", ln)] if m]
         return whole([tier([who], pounds(cost), "GBP") for who, cost in got], url) if got and len(got) == sum(bool(re.search(r"\u00a3\d", ln)) for ln in lines) else None
+
+    @staticmethod
+    def rates(lines: List[str], start: str) -> List[Dict[str, Any]]:
+        """"Early-Bird Rates: Until 10 January 2027", then "CGS Main Meeting: \u00a3150 members | \u00a3175 non-members"; the dinner is an extra."""
+        out: List[Dict[str, Any]] = []
+        name, until = "", None
+        for ln in lines:
+            head = re.match(r"(Early-Bird|Standard) Rates: (?:Until|From) (.+)$", ln)
+            row = re.fullmatch(r"\u2022\s*([^:\u00a3]+): (\u00a3.+)", ln)
+            if head:
+                name, until = head[1].replace("-B", " B").replace("Early bird", "Early Bird"), day_in(head[2], date.fromisoformat(start)) if head[1][0] == "E" else None
+                if name.startswith("Early") and not until:
+                    return []
+            elif row and name:
+                for cost, who in re.findall(rf"{_POUNDS} (members|non-members|for all delegates)", row[2]):
+                    out.append((row[1].strip(), {"members": "Member", "non-members": "Non-member"}.get(who, "All delegates"), name, pounds(cost), until))
+        same = {(m, w) for m, w, n, c, _ in out for m2, w2, n2, c2, _ in out if (m, w, c) == (m2, w2, c2) and n != n2}            # one price all along
+        return [tier([m, w, "" if (m, w) in same else n], c, "GBP", bool(u) and (m, w) not in same, u.isoformat() if u and (m, w) not in same else None)
+                for m, w, n, c, u in out if (m, w) not in same or n == "Standard"]
 
 
 def day_after(start: str, n: int) -> str:
