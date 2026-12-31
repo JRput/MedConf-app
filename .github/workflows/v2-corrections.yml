@@ -1,5 +1,6 @@
 name: Masterlist v2 corrections
-# Branch-only. The reviewed corrections of stored entries: a dry run, or the real thing when the first line of the CORRECT file is "apply".
+# Branch-only. The reviewed corrections of stored entries: a dry run, or, by the first line of the CORRECT file: "apply" = the double entries only.
+# The ten specialties always stay a dry run here: the owner's rule R1 (specialty is fill-only) refuses them until the owner says yes to them by name.
 on:
   push:
     branches: [claude/project-thread-k6we3x]
@@ -25,7 +26,7 @@ jobs:
           cd medconf-scraper
           FLAG=""; [ "$(head -1 ../Conference_masterlist/v2_pilot/CORRECT)" = "apply" ] && FLAG="--apply"
           echo "mode: ${FLAG:-dry run}"
-          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/correct.py $FLAG; A=$?
+          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/correct.py; A=$?
           python tools/merge_duplicate_events.py --group retire-20261231 $FLAG; B=$?
           exit $((A + B))
         shell: bash {0}
