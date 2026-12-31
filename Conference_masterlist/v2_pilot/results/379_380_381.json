@@ -1,0 +1,221 @@
+{
+ "379": {
+  "society": "RIMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "MS & Pregnancy: Navigating the Reproductive Journey (RiMS joint SIG meeting) 2027",
+    "start_date": "2027-03-12",
+    "end_date": "2027-03-13",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rehabilitation Medicine",
+    "organiser_name": "Rehabilitation in Multiple Sclerosis",
+    "source_url": "https://www.rehabinms.org/meetings-detail-page/35/joint-in-between-sig-mood-cognition-and-sig-bladder-bowel-sexuality-ms-pregnancy-navigating-the-reproductive-journey",
+    "booking_url": "https://www.rehabinms.org/meetings-detail-page/35/joint-in-between-sig-mood-cognition-and-sig-bladder-bowel-sexuality-ms-pregnancy-navigating-the-reproductive-journey",
+    "organiser_url": "https://www.rehabinms.org/meetings-detail-page/35/joint-in-between-sig-mood-cognition-and-sig-bladder-bowel-sexuality-ms-pregnancy-navigating-the-reproductive-journey",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "32nd International Conference on Rehabilitation in Multiple Sclerosis 2027",
+    "start_date": "2027-06-17",
+    "end_date": "2027-06-19",
+    "venue_name": "Arts Millennium Building, University of Galway",
+    "city": "Galway",
+    "country": "Ireland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rehabilitation Medicine",
+    "organiser_name": "Rehabilitation in Multiple Sclerosis",
+    "source_url": "https://www.rehabinms.org/meetings-detail-page/34/32nd-international-conference-on-rehabilitation-in-multiple-sclerosis",
+    "booking_url": "https://www.rehabinms.org/meetings-detail-page/34/32nd-international-conference-on-rehabilitation-in-multiple-sclerosis",
+    "organiser_url": "https://www.rehabinms.org/meetings-detail-page/34/32nd-international-conference-on-rehabilitation-in-multiple-sclerosis",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      525.0,
+      "RiMS Member or professional from Ireland · Early bird",
+      "2027-04-14"
+     ],
+     [
+      "EUR",
+      699.0,
+      "Regular ticket · Early bird",
+      "2027-04-14"
+     ],
+     [
+      "EUR",
+      580.0,
+      "RiMS Member or professional from Ireland + teaching course · Early bird",
+      "2027-04-14"
+     ],
+     [
+      "EUR",
+      759.0,
+      "Regular ticket + teaching course · Early bird",
+      "2027-04-14"
+     ],
+     [
+      "EUR",
+      200.0,
+      "PwMS (Person with MS)",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "380": {
+  "society": "WFSBP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "World Congress of Biological Psychiatry (WFSBP 2027)",
+    "start_date": "2027-08-18",
+    "end_date": "2027-08-20",
+    "venue_name": "Prague Congress Centre",
+    "city": "Prague",
+    "country": "Czech Republic",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "World Federation of Societies of Biological Psychiatry",
+    "source_url": "https://www.wfsbp-congress.org/#2027",
+    "booking_url": "https://www.wfsbp-congress.org/#2027",
+    "organiser_url": "https://www.wfsbp-congress.org/registration/individual-registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      850.0,
+      "Non member · Early bird",
+      "2027-04-01"
+     ],
+     [
+      "EUR",
+      950.0,
+      "Non member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      990.0,
+      "Non member · Late",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "WFSBP member · Early bird",
+      "2027-04-01"
+     ],
+     [
+      "EUR",
+      800.0,
+      "WFSBP member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "WFSBP member · Late",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Low/lower middle-income countries · Early bird",
+      "2027-04-01"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Low/lower middle-income countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      550.0,
+      "Low/lower middle-income countries · Late",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Student · Early bird",
+      "2027-04-01"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Student · Regular",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Student · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "381": {
+  "society": "ESES",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "12th Conference of the European Society of Endocrine Surgeons (ESES) 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-22",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "European Society of Endocrine Surgeons",
+    "source_url": "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery#eses-conference-2027",
+    "booking_url": "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery#eses-conference-2027",
+    "organiser_url": "https://www.eses2027.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
