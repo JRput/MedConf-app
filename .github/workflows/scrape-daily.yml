@@ -213,6 +213,9 @@ jobs:
           - group: EE
             source_ids: "315,316,317,318,319,320,321,322,323,324,325,326,327,328"
             source_names: "BSE BSNR BSPR BSSR FFLM IDSI ISEH REaSoN SEA-UK SSA SRT UKBCG UKNOS UKCS"
+          - group: FF
+            source_ids: "329,330,331,332,333,334,335,336,337"
+            source_names: "BADS BSSPD BAGP BCIG BES BSGM BSACP BACPR SSM"
 
     steps:
       - name: Check out repository

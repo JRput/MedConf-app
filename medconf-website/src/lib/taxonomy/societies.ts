@@ -340,6 +340,15 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   SRT: { short: 'SRT', name: 'Society of Radiologists in Training', kind: 'specialist', country: 'UK' },
   UKBCG: { short: 'UKBCG', name: 'UK Breast Cancer Group', kind: 'specialist', country: 'UK' },
   UKNOS: { short: 'UKNOS', name: 'UK Neuro-Ophthalmology Society', kind: 'specialist', country: 'UK' },
+  BADS: { short: 'BADS', name: 'British Association of Day Surgery', kind: 'specialist', country: 'UK' },
+  BSSPD: { short: 'BSSPD', name: 'British Society of Prosthodontics', kind: 'specialist', country: 'UK' },
+  BAGP: { short: 'BAGP', name: 'British Association of Gynaecological Pathologists', kind: 'specialist', country: 'UK' },
+  BCIG: { short: 'BCIG', name: 'British Cochlear Implant Group', kind: 'specialist', country: 'UK' },
+  BES: { short: 'BES', name: 'British Endodontic Society', kind: 'specialist', country: 'UK' },
+  BSGM: { short: 'BSGM', name: 'British Society for Genetic Medicine', kind: 'specialist', country: 'UK' },
+  BSACP: { short: 'BSACP', name: 'British Society of Abortion Care Providers', kind: 'specialist', country: 'UK' },
+  BACPR: { short: 'BACPR', name: 'British Association for Cardiovascular Prevention and Rehabilitation', kind: 'specialist', country: 'UK' },
+  SSM: { short: 'SSM', name: 'Society for Social Medicine and Population Health', kind: 'specialist', country: 'UK' },
   UKCS: { short: 'UKCS', name: 'United Kingdom Continence Society', kind: 'specialist', country: 'UK' },
   // AAN (American Academy of Neurology), AAD (American Academy of Dermatology) and
   // CNS (Congress of Neurological Surgeons) were excluded by the owner on 2026-10-23

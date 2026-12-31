@@ -34,6 +34,7 @@ from .main_list_3 import (BAHNOExtractor, BAOMSExtractor, BASHHExtractor, BASOEx
                           ICOExtractor, PCCSExtractor, PCDSExtractor, UKSMOExtractor)
 from .uk_list_2 import (AgeAnaesthesiaExtractor, BAPOExtractor, BHVSExtractor, BOPSSExtractor, BPAIIGExtractor, BPNSExtractor, BSCMRExtractor, BSCNExtractor,
                         BSCOSExtractor, BSDSExtractor, BSMDExtractor, BritishSleepExtractor, LabMedExtractor)
+from .uk_list_4 import (BACPRExtractor, BADSExtractor, BAGPExtractor, BCIGExtractor, BESExtractor, BSACPExtractor, BSGMExtractor, BSSPDExtractor, SSMExtractor)
 from .uk_list_3 import (BSEchoExtractor, BSNRExtractor, BSPRExtractor, BSSRExtractor, FFLMExtractor, IDSIExtractor, ISEHExtractor, REaSoNExtractor,
                         SEAUKExtractor, SRTExtractor, SSAExtractor, UKBCGExtractor, UKCSExtractor, UKNOSExtractor)
 from .main_list_4 import (ACAMHExtractor, BAPSExtractor, BGCSExtractor, BOMSSExtractor, BSACIExtractor, BSCIExtractor, CGDentExtractor, CPsychIExtractor,
@@ -510,6 +511,16 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     326: UKBCGExtractor,
     327: UKNOSExtractor,
     328: UKCSExtractor,
+    # Societies whose site rules restrict copying, added on the owner's decision of 31 December 2026
+    329: BADSExtractor,
+    330: BSSPDExtractor,
+    331: BAGPExtractor,
+    332: BCIGExtractor,
+    333: BESExtractor,
+    334: BSGMExtractor,
+    335: BSACPExtractor,
+    336: BACPRExtractor,
+    337: SSMExtractor,
 }
 
 
