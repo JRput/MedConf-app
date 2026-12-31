@@ -1,0 +1,84 @@
+{
+ "280": {
+  "society": "IFSO-EC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 amount(s) on the page are not among the 15 saved (30, 120): 30 €"
+   }
+  ]
+ },
+ "281": {
+  "society": "ASBrS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "283": {
+  "society": "CIS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 amount(s) on the page are not among the 21 saved (269, 250): $269*"
+   }
+  ]
+ },
+ "284": {
+  "society": "NASS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "Up to 0.5 CME available."
+   }
+  ]
+ }
+}
