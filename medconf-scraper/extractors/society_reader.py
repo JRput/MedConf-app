@@ -106,6 +106,7 @@ class SocietyReader(BaseExtractor):
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
     NO_PRICES_AT: Optional[re.Pattern] = None     # self-check: registration links looked at by hand that show no price ("text address")
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
+    OLDER_PAGES: Optional[re.Pattern] = None      # self-check: further pages of the list that, looked at by hand, hold past events only
     DESCRIBES_ITS_EVENTS = True                   # its text is about the one event, also where a page is shared by several (description_scrape)
     ABOUT_ON_PAGE = True                          # False: the page lists events and says nothing about one, so no line of it describes one
     unread: List[str] = []                        # self-check: a place the map names that gave nothing this time
@@ -132,7 +133,7 @@ class SocietyReader(BaseExtractor):
         home = "/".join(self.LISTING_URL.split("/")[:3]) + "/"
         pages = [(self.LISTING_URL, html), (home, "" if home == self.LISTING_URL else self.get(home))]
         read = [u for s in shells for u in (s.get("page_url"), s.get("booking_url")) if u]
-        out = self_check.more_pages({self.LISTING_URL: html, **getattr(self, "_opened", {})})
+        out = [m for m in self_check.more_pages({self.LISTING_URL: html, **getattr(self, "_opened", {})}) if not (self.OLDER_PAGES and self.OLDER_PAGES.search(m))]
         try:
             more = self_check.calendar_pages(pages[1][1] + html, home, [self.LISTING_URL, home, *read])
             pages += [(u, self.get(u)) for u in more]
