@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from logger import logger
 
+from . import fee_pictures
 from .europe_congresses import amount
 from .europe_list_1 import SiteReader, blocks, grid, heading
 from .event_site import FeeRead, page_lines, plain, tier
@@ -72,12 +73,15 @@ class EPOSExtractor(SiteReader):
 class EUFEMEDExtractor(SiteReader):
     SOCIETY, SPECIALTY, ORGANISER = "EUFEMED", "Clinical Pharmacology", "European Federation for Exploratory Medicines Development"
     LISTING_URL = "https://www.eufemed.eu/event/eufemed-conference-2027/"
-    TITLE, VENUE = "EUFEMED Conference {year}", LISTING_URL
+    TITLE, FEES, VENUE = "EUFEMED Conference {year}", LISTING_URL, LISTING_URL
     DAYS = re.compile(r"\n\U0001f4c5 (?P<when>\d+ ?\u2013 ?\d+ \w+ 20\d\d)\n")
     CITY, COUNTRY, HALL, ADDRESS = "Strasbourg", "France", "Hilton Strasbourg", "1 Av. Herrenschmidt, 67000 Strasbourg"
 
     def words(self, lines: List[str]) -> str:
         return said(lines, "From a hands-on pre-workshop")
+
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        return fee_pictures.tickets(html, self.FEES, start)                                    # the table is a picture
 
 
 class ESPAExtractor(SiteReader):
@@ -298,7 +302,8 @@ class ICRSExtractor(SocietyReader):
         out["venue_address"] = address
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, url
         out["description"] = said(lines, "We are confident that") or said(lines, "This meeting has been designed as")
-        return None
+        fees = url + "registration/"                                                           # both tables are pictures
+        return whole(fee_pictures.tickets(self.get(fees), fees, date.fromisoformat(shell["start_date"])), fees)
 
 
 class EUSOBIExtractor(SocietyReader):

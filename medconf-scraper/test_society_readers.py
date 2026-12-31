@@ -1,5 +1,6 @@
 """Masterlist v2 pilot readers (society_reader.py and its subclasses): what each layout must give, and what must stay out.
 The pages are cut down to the few tags the readers rely on; prices and dates are the organisers' own."""
+import hashlib
 import os
 from datetime import date
 
@@ -1612,3 +1613,15 @@ def test_a_fee_table_that_is_a_picture_is_named():
     page = '<p>REGISTRATION FEES</p><img class="x" src="https://a.org/up/Reg-Fees-ICRS-2027-1-e17.png"><img src="/coffee-break.png">'
     assert self_check.missed({"pricing_tiers": []}, [page]) == [("check:prices", "the fees are a picture: Reg-Fees-ICRS-2027-1-e17.png")]
     assert self_check.missed({"pricing_tiers": [{"price_gbp": 5.0}]}, [page]) == [] and self_check.missed({}, ['<img src="/coffee-break.png">']) == []
+
+
+def test_a_fee_picture_gives_its_prices_only_while_it_is_the_same_file(monkeypatch):
+    from extractors import fee_pictures
+    page, day = '<img class="a" src="/up/Reg-Fees-X-1.png"><img src="/logo.png">', date(2027, 5, 12)
+    monkeypatch.setattr(fee_pictures, "_bytes", lambda url: b"seen" if url == "https://a.org/up/Reg-Fees-X-1.png" else b"")
+    assert fee_pictures.tickets(page, "https://a.org/fees/", day) == []
+    monkeypatch.setitem(fee_pictures.PICTURES, hashlib.md5(b"seen").hexdigest(), (2027, "2026-12-15", ("Early", "Late"), "incl. VAT", [("Member", (10, 20))]))
+    got = fee_pictures.tickets(page, "https://a.org/fees/", day)
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got] == [("Member · Early · incl. VAT", 10.0, "2026-12-15"), ("Member · Late · incl. VAT", 20.0, None)]
+    assert fee_pictures.tickets(page, "https://a.org/fees/", date(2028, 5, 12)) == []
+    assert all(len(prices) == len(heads) for _y, _d, heads, _t, rows in fee_pictures.PICTURES.values() for _n, prices in rows)
