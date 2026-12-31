@@ -1,0 +1,617 @@
+{
+ "330": {
+  "society": "BSSPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSSPD Annual Conference 2027",
+    "start_date": "2027-04-29",
+    "end_date": "2027-04-30",
+    "venue_name": "East Midlands Conference Centre",
+    "city": "Nottingham",
+    "region": "East Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "British Society of Prosthodontics",
+    "source_url": "https://www.bsspd.org/Events/Annual+Conference+2027.aspx",
+    "booking_url": "https://www.bsspd.org/Events/Annual+Conference+2027.aspx",
+    "organiser_url": "https://www.bsspd.org/Events/Annual+Conference+2027/Rates+and+book+online.aspx",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      345.0,
+      "BSSPD member · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      250.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "BSSPD member · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      245.0,
+      "BSSPD member · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "BSSPD member · DCT/StR/Postgrad/DCP/Retired · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      490.0,
+      "Non-member · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      310.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Full conference",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "Non-member · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      235.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Thursday only",
+      null
+     ],
+     [
+      "GBP",
+      390.0,
+      "Non-member · Friday only",
+      null
+     ],
+     [
+      "GBP",
+      235.0,
+      "Non-member · DCT/StR/Postgrad/DCP · Friday only",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "339": {
+  "society": "ECPCA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ECPCA Congress 2027",
+    "start_date": "2027-06-22",
+    "end_date": "2027-06-25",
+    "venue_name": "Palau de Congressos de Catalunya",
+    "city": "Barcelona",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "European Cleft Palate Craniofacial Association",
+    "source_url": "https://ecpca2027.com/ECPCA2027/welcome#2027",
+    "booking_url": "https://ecpca2027.com/ECPCA2027/welcome#2027",
+    "organiser_url": "https://ecpca2027.com/ECPCA2027/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      725.0,
+      "Full Participant - Specialists - Physicians · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      800.0,
+      "Full Participant - Specialists - Physicians · Regular",
+      null
+     ],
+     [
+      "EUR",
+      875.0,
+      "Full Participant - Specialists - Physicians · Late",
+      null
+     ],
+     [
+      "EUR",
+      525.0,
+      "Full Participant - Specialists - Physicians Upper Middle Income Country · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Full Participant - Specialists - Physicians Upper Middle Income Country · Regular",
+      null
+     ],
+     [
+      "EUR",
+      675.0,
+      "Full Participant - Specialists - Physicians Upper Middle Income Country · Late",
+      null
+     ],
+     [
+      "EUR",
+      475.0,
+      "Full Participant - Specialists - Physicians Lower Middle Income Country · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      525.0,
+      "Full Participant - Specialists - Physicians Lower Middle Income Country · Regular",
+      null
+     ],
+     [
+      "EUR",
+      600.0,
+      "Full Participant - Specialists - Physicians Lower Middle Income Country · Late",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Full Participant - Specialists - Physicians Low Income Country · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      325.0,
+      "Full Participant - Specialists - Physicians Low Income Country · Regular",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Full Participant - Specialists - Physicians Low Income Country · Late",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "Allied professional: nurses, speech therapists, dietitians, audiologists, psychologists · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Allied professional: nurses, speech therapists, dietitians, audiologists, psychologists · Regular",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "Allied professional: nurses, speech therapists, dietitians, audiologists, psychologists · Late",
+      null
+     ],
+     [
+      "EUR",
+      450.0,
+      "Trainees and Students · Early bird",
+      "2027-03-10"
+     ],
+     [
+      "EUR",
+      550.0,
+      "Trainees and Students · Regular",
+      null
+     ],
+     [
+      "EUR",
+      600.0,
+      "Trainees and Students · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "348": {
+  "society": "ESA Surgical",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 6.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Surgical Association Annual Meeting 2027",
+    "start_date": "2027-05-06",
+    "end_date": "2027-05-08",
+    "venue_name": "ADDA, Auditorio de la Diputación de Alicante",
+    "city": "Alicante",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "European Surgical Association",
+    "source_url": "https://alicante2027.europeansurgicalassociation.org/#2027",
+    "booking_url": "https://alicante2027.europeansurgicalassociation.org/#2027",
+    "organiser_url": "https://alicante2027.europeansurgicalassociation.org/register/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      0.0,
+      "Honorary members · Early bird",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      242.0,
+      "Senior members · Early bird · incl. 21% VAT",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      423.5,
+      "ESA Active members / ESA Associate members / ASA members / guests · Early bird · incl. 21% VAT",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      423.5,
+      "Non-member presenters · Early bird · incl. 21% VAT",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      0.0,
+      "Honorary members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      302.5,
+      "Senior members · Regular · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      484.0,
+      "ESA Active members / ESA Associate members / ASA members / guests · Regular · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      544.5,
+      "Non-member presenters · Regular · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      0.0,
+      "Honorary members · Late / onsite",
+      null
+     ],
+     [
+      "EUR",
+      363.0,
+      "Senior members · Late / onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      726.0,
+      "ESA Active members / ESA Associate members / ASA members / guests · Late / onsite · incl. 21% VAT",
+      null
+     ],
+     [
+      "EUR",
+      726.0,
+      "Non-member presenters · Late / onsite · incl. 21% VAT",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "357": {
+  "society": "EPOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EPOS Annual Meeting 2027",
+    "start_date": "2027-04-07",
+    "end_date": "2027-04-09",
+    "city": "Istanbul",
+    "country": "Turkey",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "European Paediatric Orthopaedic Society",
+    "source_url": "https://epos2027.org/#2027",
+    "booking_url": "https://epos2027.org/#2027",
+    "organiser_url": "https://epos2027.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "366": {
+  "society": "EUSOBI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 80.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EUSOBI Annual Scientific Meeting 2027",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "city": "Prague",
+    "country": "Czech Republic",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/events/eusobi-2027/#2027-09-23",
+    "booking_url": "https://www.eusobi.org/events/eusobi-2027/#2027-09-23",
+    "organiser_url": "https://www.eusobi.org/events/eusobi-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EUSOBI Breast Ultrasound Course 2027",
+    "start_date": "2027-03-01",
+    "end_date": "2027-03-02",
+    "venue_name": "Courtyard by Marriott Vienna Prater/Messe",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/us-course/#2027-03-01",
+    "booking_url": "https://www.eusobi.org/us-course/#2027-03-01",
+    "organiser_url": "https://www.eusobi.org/us-course/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      300.0,
+      "EUSOBI Member · Early",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      400.0,
+      "EUSOBI Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Non Member · Early",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Non Member · Late",
+      null
+     ],
+     [
+      "EUR",
+      240.0,
+      "Resident · Early",
+      "2027-02-04"
+     ],
+     [
+      "EUR",
+      340.0,
+      "Resident · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "EUSOBI Breast MRI Training Course (Thessaloniki, June 2027)",
+    "start_date": "2027-06-04",
+    "end_date": "2027-06-05",
+    "city": "Thessaloniki",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/mricourse/#2027-06-04",
+    "booking_url": "https://www.eusobi.org/mricourse/#2027-06-04",
+    "organiser_url": "https://www.eusobi.org/mricourse/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "EUSOBI Breast MRI Training Course (Prague, September 2027)",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-23",
+    "city": "Prague",
+    "country": "Czech Republic",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/mricourse/#2027-09-22",
+    "booking_url": "https://www.eusobi.org/mricourse/#2027-09-22",
+    "organiser_url": "https://www.eusobi.org/mricourse/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Breast Cancer Screening Course (Nijmegen, April 2027)",
+    "start_date": "2027-04-05",
+    "end_date": "2027-04-09",
+    "venue_name": "LRCB",
+    "city": "Nijmegen",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "cpd_points": 30,
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/screening-course/#2027-04-05",
+    "booking_url": "https://www.eusobi.org/screening-course/#2027-04-05",
+    "organiser_url": "https://www.eusobi.org/screening-course/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Breast Cancer Screening Course (Nijmegen, May 2027)",
+    "start_date": "2027-05-10",
+    "end_date": "2027-05-14",
+    "venue_name": "LRCB",
+    "city": "Nijmegen",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "cpd_points": 30,
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/screening-course/#2027-05-10",
+    "booking_url": "https://www.eusobi.org/screening-course/#2027-05-10",
+    "organiser_url": "https://www.eusobi.org/screening-course/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Advanced Breast Cancer Screening Course (Nijmegen, May 2027)",
+    "start_date": "2027-05-31",
+    "end_date": "2027-06-04",
+    "venue_name": "LRCB",
+    "city": "Nijmegen",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "cpd_points": 30,
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/screening-course/#2027-05-31",
+    "booking_url": "https://www.eusobi.org/screening-course/#2027-05-31",
+    "organiser_url": "https://www.eusobi.org/screening-course/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Advanced Breast Cancer Screening Course (Nijmegen, July 2027)",
+    "start_date": "2027-07-05",
+    "end_date": "2027-07-09",
+    "venue_name": "LRCB",
+    "city": "Nijmegen",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "cpd_points": 30,
+    "organiser_name": "European Society of Breast Imaging",
+    "source_url": "https://www.eusobi.org/screening-course/#2027-07-05",
+    "booking_url": "https://www.eusobi.org/screening-course/#2027-07-05",
+    "organiser_url": "https://www.eusobi.org/screening-course/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "375": {
+  "society": "ERAS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "13th ERAS World Congress 2027",
+    "start_date": "2027-06-02",
+    "end_date": "2027-06-04",
+    "city": "Berlin",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Enhanced Recovery After Surgery (ERAS) Society",
+    "source_url": "https://erassociety.org/event/13th-eras-world-congress-2nd-4th-june-2027-berlin/",
+    "booking_url": "https://erassociety.org/event/13th-eras-world-congress-2nd-4th-june-2027-berlin/",
+    "organiser_url": "https://erassociety.org/event/13th-eras-world-congress-2nd-4th-june-2027-berlin/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
