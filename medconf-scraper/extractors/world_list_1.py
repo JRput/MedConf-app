@@ -634,6 +634,7 @@ class SCMRExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "SCMR", "Cardiology", "Society for Cardiovascular Magnetic Resonance"
     LISTING_URL = "https://scmr.org/event-calendar/"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|journal club|endorsed|ASCI")
+    NO_PRICES_AT = re.compile(r"eventscribe\.net|asci2027\.org")      # the menu's big meetings; both ask for a browser check
     REVIEW = "https://scmr.org/cmr-board-review-course-2027/"
     TAIPEI = "https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/"
 

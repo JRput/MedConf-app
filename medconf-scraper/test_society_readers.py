@@ -1350,6 +1350,8 @@ def test_an_unread_link_is_flagged_only_when_it_shows_prices_for_this_event(monk
     assert r.behind(said, "2027-06-28") == []
     seen.clear()
     assert r.behind(["no price saved: Book Online (https://app.glueup.com/event/x)"], "2027-06-28") == [] and not seen      # never opened
+    page("<title>Just a moment...</title>")
+    assert r.behind(said, "2027-06-28") == r.behind(said, "2027-06-28") == [] and len(seen) == 1                            # a browser check: once a run
 
 
 # ---- tickets sold on another organiser's page --------------------------------------------------------------------------

@@ -110,6 +110,7 @@ class SocietyReader(BaseExtractor):
     sibling_prices: List[float] = []
     KNOWN: Optional[re.Pattern] = None            # self-check: lines this reader leaves out on purpose
     OTHER_FEES: Optional[re.Pattern] = None       # self-check: the heading after which a page prices something else
+    _shut: frozenset = frozenset()               # registration links that would not open in this run
     NO_PRICES_AT: Optional[re.Pattern] = None     # self-check: registration links looked at by hand that show no price ("text address")
     KNOWN_EVENTS: Optional[re.Pattern] = None     # self-check: events it leaves out on purpose
     OLDER_PAGES: Optional[re.Pattern] = None      # self-check: further pages of the list that, looked at by hand, hold past events only
@@ -298,12 +299,14 @@ class SocietyReader(BaseExtractor):
         tab = self.page or getattr(getattr(self, "browser", None), "page", None)
         for said in unopened:
             at = said[said.rfind("(") + 1:-1]
-            if any(h in at for h in HUMAN_CHECK_HOSTS):
+            if any(h in at for h in HUMAN_CHECK_HOSTS) or at in self._shut:
                 continue
             try:
                 if robots_gate.slow(at):                                       # asks for a longer wait between pages than we keep
                     continue
                 page = event_site.get(at, getattr(self, "browser", None)) or ""
+                if not page or looks_like_challenge(page):                     # asks for a browser check: once a night is enough
+                    self._shut = self._shut | {at}
                 got = self_check.prices_behind(page, start, self.sibling_prices)
                 if not got and tab is not None and re.search(r"eventsair|cvent|eventscloud|/register", at, re.I):
                     got = self_check.prices_behind(event_site.shown(at, tab, "table, form"), start, self.sibling_prices)
