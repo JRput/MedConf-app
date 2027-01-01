@@ -515,7 +515,7 @@ class ANSExtractor(Meeting):
     LISTING_URL = "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle"
     TITLE, FEES, VENUE = "ANS Spring Meeting at COSM {year}", COSM, "https://www.american-rhinologic.org/upcoming-ars-meetings"
     DAYS = re.compile(r"(?P<when>April \d+[-\u2013]\d+, 20\d\d)")
-    CITY = "Seattle"
+    CITY, HALL = "Seattle", "Seattle Convention Center"
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         return cosm(html, self.SOCIETY, start)
