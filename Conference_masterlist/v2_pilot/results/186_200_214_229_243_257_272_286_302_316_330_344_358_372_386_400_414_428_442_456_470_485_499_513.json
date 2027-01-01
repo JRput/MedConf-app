@@ -1,0 +1,604 @@
+{
+ "186": {
+  "society": "PEdSIG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "200": {
+  "society": "ASSH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 83.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "214": {
+  "society": "BSGAR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "229": {
+  "society": "PCCS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 39.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "Fully booked for the last three years"
+   }
+  ]
+ },
+ "243": {
+  "society": "CGDent",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "257": {
+  "society": "ESO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 58.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "272": {
+  "society": "ASRM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "286": {
+  "society": "CIRSE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 17,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 145.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "3 amount(s) on the page are not among the 44 saved (250, 450, 550): € 250"
+   }
+  ]
+ },
+ "302": {
+  "society": "AAA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "316": {
+  "society": "BSNR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 30.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "330": {
+  "society": "BSSPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "344": {
+  "society": "ECAS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "1 amount(s) on the page are not among the 10 saved (7.5): Not included: City tax € 7.50 per day, per person"
+   }
+  ]
+ },
+ "358": {
+  "society": "EUFEMED",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "372": {
+  "society": "ESASO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 11,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 101.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "386": {
+  "society": "ICOH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "400": {
+  "society": "ISMRM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "414": {
+  "society": "ISSLS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "428": {
+  "society": "ASM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 39.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASM Microbe 2027",
+    "start_date": "2027-06-22",
+    "end_date": "2027-06-25",
+    "venue_name": "McCormick Place Convention Center",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Microbiology",
+    "organiser_name": "American Society for Microbiology",
+    "source_url": "https://asm.org/events#asm-microbe-2027",
+    "booking_url": "https://asm.org/events#asm-microbe-2027",
+    "organiser_url": "https://asm.org/events/asm-microbe/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      695.0,
+      "Premium Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      895.0,
+      "Premium Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1095.0,
+      "Premium Member · Late",
+      null
+     ],
+     [
+      "USD",
+      765.0,
+      "Contributing Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      965.0,
+      "Contributing Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1165.0,
+      "Contributing Member · Late",
+      null
+     ],
+     [
+      "USD",
+      765.0,
+      "Honorary Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      965.0,
+      "Honorary Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1165.0,
+      "Honorary Member · Late",
+      null
+     ],
+     [
+      "USD",
+      535.0,
+      "Postdoc Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      635.0,
+      "Postdoc Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Postdoc Member · Late",
+      null
+     ],
+     [
+      "USD",
+      395.0,
+      "Student Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      495.0,
+      "Student Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      595.0,
+      "Student Member · Late",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Student Poster Presenter · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      535.0,
+      "Medical Lab Specialist Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      635.0,
+      "Medical Lab Specialist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Medical Lab Specialist Member · Late",
+      null
+     ],
+     [
+      "USD",
+      395.0,
+      "Emeritus Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      495.0,
+      "Emeritus Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      595.0,
+      "Emeritus Member · Late",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "Nonmember · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      1300.0,
+      "Nonmember · Standard",
+      null
+     ],
+     [
+      "USD",
+      1500.0,
+      "Nonmember · Late",
+      null
+     ],
+     [
+      "USD",
+      1250.0,
+      "Non-Exhibiting Supplier · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      1500.0,
+      "Non-Exhibiting Supplier · Standard",
+      null
+     ],
+     [
+      "USD",
+      1750.0,
+      "Non-Exhibiting Supplier · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://asm.org/events",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "442": {
+  "society": "SRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "456": {
+  "society": "HSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "470": {
+  "society": "AAOMR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "485": {
+  "society": "ISAPS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 18.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "499": {
+  "society": "AAPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "6 amount(s) on the page are not among the 14 saved (55, 299, 22, 289, 295, 6): $55.00"
+   }
+  ]
+ },
+ "513": {
+  "society": "WSPID",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
