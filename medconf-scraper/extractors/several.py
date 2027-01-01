@@ -99,7 +99,7 @@ def in_english(text: str) -> str:
 
 def tidy(text: str) -> str:
     """Days as written by hand, made readable for `days`: "26 th April", "Saturday 26 and Sunday 27 June 2027", "8.00am, 23rd Sep, 2027 - 5.00pm, 25th Sep, 2027"."""
-    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", in_english(" ".join(text.split())))
+    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", re.sub(r"(?<=\d) (?:al|au|e|y|et) (?=\d)", " - ", in_english(" ".join(text.split()))))
     text = re.sub(r"(?<=\d)(st|nd|rd|th) of (?=[A-Z])", r"\1 ", text)
     text = re.sub(r"(?<=\d) (?=(?:st|nd|rd|th)\b)", "", text)
     text = re.sub(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? ", "", text)
@@ -119,7 +119,7 @@ class Several(DrawnReader):
             page = html if at[k] == self.LISTING_URL else self.get(at[k])
             m = re.search(e.find, "\n".join(page_lines(page)), re.M)
             said = m.groupdict() if m else {}
-            start, end = days(tidy(" ".join(said[k] for k in ("when", "month", "year") if said.get(k)) + (f" - {said['end']}" if said.get("end") else ""))) if m else (None, None)
+            start, end = days(tidy(" ".join([said[k] for k in ("when", "month") if said.get(k)] + [f"- {said.get('end')}"] * bool(said.get("end")) + [str(said.get("year"))] * bool(said.get("year"))))) if m else (None, None)
             if not start:
                 self.unread.append(f"no day read for {e.title} ({at[k]})")
                 continue
@@ -174,5 +174,7 @@ class Several(DrawnReader):
             return in_words("\n".join(page_lines(page)), e.lines, start, e.currency or self.CURRENCY)
         if (e.country or self.COUNTRY) != "United States":
             page = in_english(page)
-        return prices(page, start, e.currency or self.CURRENCY, e.tables or ("",), re.compile(e.skip) if e.skip else None, e.who,
+        got = prices(page, start, e.currency or self.CURRENCY, e.tables or ("",), re.compile(e.skip) if e.skip else None, e.who,
                       re.compile(e.rows, re.M) if e.rows else None, e.periods, e.upto)
+        half = len(got) // 2
+        return got[:half] if half and got[:half] == got[half:] else got                       # a page may carry its price list twice, for wide and narrow screens

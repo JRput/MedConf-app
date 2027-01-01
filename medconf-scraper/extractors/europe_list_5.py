@@ -49,7 +49,12 @@ class ECOSEPExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ECOSEP", "Sport and Exercise Medicine", "European College of Sports & Exercise Physicians", "Portugal", "EUR"
     LISTING_URL = "https://www.ecosep2027.com/"
     EVENTS = (Ev("ECOSEP & EA4SD International Congress of Sports Medicine and Sports Dentistry {year}", r"^Egas Moniz School of Health & Science, Lisbon, Portugal (?P<when>.+20\d\d)$", at=LISTING_URL, city="Caparica",
-    X
+                 hall="Egas Moniz School of Health & Science", where=LISTING_URL + "abstracts.php", lines=(
+                     ("Egas Moniz students | Early bird", r"^Egas Moniz School of Health & Science Students\nFull 2-day fees\nEarly Bird\n([\d.]+ EUR)$"),
+                     ("Students and professionals other than dentists and physicians", r"^Students & Professionals other[^\n]+\nFull 2-day fees\nRegular\n([\d.]+ EUR)$"),
+                     ("SOFTE \u2013 Sports on the Field Trauma & Emergencies", r"^SOFTE[^\n]+\nFull 2-day fees\nRegular\n([\d.]+ EUR)$"),
+                     ("EA4SD & ECOSEP member | Early bird", r"^EA4SD & ECOSEP Members\nFull 2-day fees\nEarly Bird\n([\d.]+ EUR)$"), ("EA4SD & ECOSEP member | Regular", r"^EA4SD & ECOSEP Members\nFull 2-day fees\nEarly Bird\n[^\n]+\nRegular\n([\d.]+ EUR)$"),
+                     ("Non-member | Early bird", r"^EA4SD & ECOSEP Non Members\nFull 2-day fees\nEarly Bird\n([\d.]+ EUR)$"), ("Non-member | Regular", r"^EA4SD & ECOSEP Non Members\nFull 2-day fees\nEarly Bird\n[^\n]+\nRegular\n([\d.]+ EUR)$"))),)
 
 
 class EORSExtractor(Several):
@@ -99,7 +104,7 @@ class EuropeanCancerExtractor(Several):
     LISTING_URL = "https://www.europeancancer.org/summit.html"
     EVENTS = (Ev("European Cancer Summit {year}", r"The European Cancer Summit (?P<year>20\d\d): (?P<when>\d+ & \d+ \w+), in Brussels", city="Brussels", form="hybrid"),
               Ev("Community 365 Roundtable: Multidisciplinary delivery of precision cancer care {year}", r"^(?P<when>\d+ \w+ 20\d\d)\b[^\n]* CET$", form="online", kind="webinar", about="Join ECO",
-                 at="https://www.europeancancer.org/events/481:community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-integrating-expertise-more-effectively"))
+                 at="https://www.europeancancer.org/events/481:community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-integrating-expertise-more-effectively.html"))
 
 
 class EHTGExtractor(Several):
