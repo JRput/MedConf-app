@@ -21,7 +21,7 @@ class ASTSExtractor(Listed):
     COUNTRY = "United States"
     LINK = re.compile(r'href="([^"]*/events-landing/(20\d\d)/(\d\d)/(\d\d)/default-calendar/([^"]+?))\s*"')
     OWN = re.compile(r"winter-symposium|american-transplant-congress|fellows-symposium")
-    PLACE = re.compile(r"at (?:the )?(?P<hall>[^\n]+? Center) in (?P<city>[^\n,]+), [A-Z]{2}$|^(?P<inn>[^\n,]+), (?P<street>\d+ [^\n,]+), (?P<town>[^\n,]+), [A-Z]{2} \d{5}$|^Location: (?P<hotel>[^\n(]+?) \((?P<place>[^\n,]+), [A-Z]{2}\)$", re.M)
+    PLACE = re.compile(r"at (?:the )?(?P<hall>[^\n]+? Center) in (?P<city>[^\n,]+), [A-Z]{2}\.?$|^(?P<inn>[^\n,]+), (?P<street>\d+ [^\n,]+), (?P<town>[^\n,]+), [A-Z]{2} \d{5}$|^Location: (?P<hotel>[^\n(]+?) \((?P<place>[^\n,]+), [A-Z]{2}\)$", re.M)
     SKIP = re.compile(r"Guest Only")
     KNOWN_EVENTS = re.compile(r"IPTA|\b203[12]\b")
 

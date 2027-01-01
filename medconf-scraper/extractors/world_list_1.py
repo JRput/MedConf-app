@@ -703,7 +703,7 @@ class ISTMExtractor(Listed):
             for part, when in ((m[1], "Early Bird"), (m[3], "Regular")) if m else ():
                 last = us_days(m[2], start)[0] - timedelta(days=1)            # "after 01/12/2027 12:59 AM": the 12th is the first dearer day
                 for who, cost in re.findall(r"^(.+?) - \$([\d,]+)$", part, re.M):
-                    got.append(tier([re.sub(r"\s*Healthcare Professionals?", " member", re.sub(r"(?<=Year) ", "", who, count=0)), when], float(cost.replace(",", "")), "USD", when == "Early Bird", last.isoformat() if when == "Early Bird" else None))
+                    got.append(tier([re.sub(r"\s*(?:Healthcare Professionals?(?: Membership)?|Membership)", " member", who), when], float(cost.replace(",", "")), "USD", when == "Early Bird", last.isoformat() if when == "Early Bird" else None))
             return whole(got, at)
         out["description"] = next((ln for ln in page_lines(html) if ln.startswith("CISTM20 will convene")), "")
         for t in tables(page):

@@ -109,6 +109,9 @@ class ISHExtractor(Meeting):
     PERIODS = (("Early Bird", r"Early Bird\nUntil (\d+ \w+,? ?20\d\d)"), ("Regular", ""), ("Late & Onsite", ""))
     KNOWN = re.compile(r"(?i)RMB|accompanying|dinner|^USD 100\b")
 
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        return super().tickets(html.replace("\u2011", "-"), start)                 # its "Non-Exhibitor" has a hyphen of its own, and then reads as an exhibitor
+
 
 class WSPIDExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "WSPID", "Infectious Disease", "World Society for Pediatric Infectious Diseases"
