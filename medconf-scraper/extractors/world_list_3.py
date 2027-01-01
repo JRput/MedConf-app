@@ -601,12 +601,8 @@ class AAPLExtractor(Listed):
             fee = re.search(r"a \$([\d,]+) tuition is due \d+ days prior to the event", plain(page))
             if not fee or not any(days(w)[0] == shell["start_date"] for w in re.findall(r"(\w+ \d+ ?- ?\d+, 20\d\d) Live Online", plain(page))):
                 return None
-            self.KNOWN = re.compile(r"^Application Fee: ")
+            self.KNOWN = re.compile(r"^Application Fee: |AMA PRA")                   # American credits are no CPD points
             out["organiser_url"] = self.CAPSTONE
-            told = re.search(r"Capstone program, you will be awarded (\d+) AMA PRA Category 1 CME Credits", plain(page))
-            if told:
-                out["cpd_points"], out["cpd_accredited"] = int(told[1]), True
-                event_site.give_evidence(out, self.CAPSTONE, "strong", told[0])
             return whole([tier(["Tuition"], float(fee[1].replace(",", "")), "USD")], self.CAPSTONE)
         year, out_tiers = shell["start_date"][:4], []
         t = next((t for t in tables(self.get(self.FEES)) if "Registration Type" in plain(t)), "")
