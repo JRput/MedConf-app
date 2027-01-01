@@ -1,0 +1,11 @@
+{
+  "name": "medicon-social-posts",
+  "private": true,
+  "type": "module",
+  "description": "Renders MediCon social posts from a JSON file. Needs Playwright (pre-installed in the cloud workspace).",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/inter": "6.0.1",
+    "@fontsource/jetbrains-mono": "6.0.1"
+  }
+}

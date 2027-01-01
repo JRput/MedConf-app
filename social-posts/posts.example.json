@@ -1,0 +1,392 @@
+{
+ "posts": [
+  {
+   "id": "2027-01-12-abstracts",
+   "tag": "Abstracts",
+   "hook": "5 abstract calls **close this month.**",
+   "sub": "Still time to send yours. Swipe for the dates.",
+   "listTitle": "Closing in January",
+   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "rows": [
+    {
+     "day": "19",
+     "month": "Jan",
+     "name": "EASL Congress 2027",
+     "detail": "Liver · London and online · 16–19 Jun"
+    },
+    {
+     "day": "21",
+     "month": "Jan",
+     "name": "RCPSG Palliative Care Conference",
+     "detail": "Glasgow and online · 26 Feb"
+    },
+    {
+     "day": "28",
+     "month": "Jan",
+     "name": "RSM: When inflammation becomes an emergency",
+     "detail": "Rheumatology · London · 25 Mar"
+    },
+    {
+     "day": "31",
+     "month": "Jan",
+     "name": "Scottish Bile Duct Stone MDT Summit",
+     "detail": "Gastroenterology · Glasgow · 19 Mar"
+    },
+    {
+     "day": "31",
+     "month": "Jan",
+     "name": "RCPsych Medical Psychotherapy Conference",
+     "detail": "London · 14–16 Apr"
+    }
+   ],
+   "ctaHook": "Save it. We’ll **remind you.**",
+   "ctaSub": "Save an event and we’ll remind you before its abstract deadline.",
+   "closing": "Know someone writing one? Send them this.",
+   "instagram": "Got a project sitting in a folder? These five meetings are taking abstracts until later this month.\n\n19 Jan: EASL Congress 2027\n21 Jan: RCPSG Palliative Care Conference\n28 Jan: RSM, When inflammation becomes an emergency (poster prizes)\n31 Jan: Scottish Bile Duct Stone MDT Summit\n31 Jan: RCPsych Medical Psychotherapy Conference\n\nSave any of them on MediCon and we’ll remind you before the deadline. It’s free. Link in our profile.\n\nDates checked on 28 December. Please confirm with the organiser before you submit.\n\n#MedicalStudent #ResidentDoctor #FoundationDoctor #Abstracts #MedicalConference",
+   "linkedin": "Five abstract calls closing this month, from liver disease to medical psychotherapy.\n\n19 Jan: EASL Congress 2027, London and online\n21 Jan: RCPSG Palliative Care Conference, Glasgow and online\n28 Jan: RSM, When inflammation becomes an emergency, London (poster prizes)\n31 Jan: Scottish Bile Duct Stone MDT Summit, Glasgow\n31 Jan: RCPsych Medical Psychotherapy Conference, London\n\nIf you supervise students or resident doctors, please pass this on.\n\nMediCon is a free directory of medical conferences. Save an event and we’ll remind you before its deadline: https://www.medi-con.co.uk\n\nDates checked on 28 December. Please confirm with the organiser before you submit."
+  },
+  {
+   "id": "2027-01-13-medicine",
+   "tag": "Medicine",
+   "hook": "5 medicine dates for your **study leave.**",
+   "sub": "From trainee talks to a full update day.",
+   "listTitle": "Medicine: Feb and March",
+   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "rows": [
+    {
+     "day": "26",
+     "month": "Feb",
+     "name": "RCPE Medical Trainees Conference",
+     "detail": "Leeds and online"
+    },
+    {
+     "day": "11",
+     "month": "Mar",
+     "name": "RCPE Medicine of Older People",
+     "detail": "Online"
+    },
+    {
+     "day": "11",
+     "month": "Mar",
+     "name": "RCPSG Frailty Conference",
+     "detail": "Glasgow"
+    },
+    {
+     "day": "12",
+     "month": "Mar",
+     "name": "RCPSG Respiratory Conference",
+     "detail": "Glasgow"
+    },
+    {
+     "day": "18",
+     "month": "Mar",
+     "name": "RCP Update in Medicine",
+     "detail": "London"
+    }
+   ],
+   "ctaHook": "See what’s on in **your specialty.**",
+   "ctaSub": "Conferences, courses and CPD from 148 societies, in one free directory.",
+   "closing": "Tag who’s covering your shift.",
+   "instagram": "Study leave to use? Here are five medicine dates for February and March.\n\n26 Feb: RCPE Medical Trainees Conference, Leeds and online\n11 Mar: RCPE Medicine of Older People, online\n11 Mar: RCPSG Frailty Conference, Glasgow\n12 Mar: RCPSG Respiratory Conference, Glasgow\n18 Mar: RCP Update in Medicine, London\n\nFind more on MediCon. Link in our profile.\n\n#InternalMedicine #ResidentDoctor #StudyLeave #CPD #MedicalConference",
+   "linkedin": "Five medicine dates worth a study leave request:\n\n26 Feb: RCPE Medical Trainees Conference, Leeds and online\n11 Mar: RCPE Medicine of Older People, online\n11 Mar: RCPSG Frailty Conference, Glasgow\n12 Mar: RCPSG Respiratory Conference, Glasgow\n18 Mar: RCP Update in Medicine, London\n\nSee more medicine events: https://www.medi-con.co.uk/specialties/medicine-general"
+  },
+  {
+   "id": "2027-01-15-first-abstract",
+   "tag": "Tips",
+   "hook": "First abstract? **Check these 5 things.**",
+   "sub": "Two minutes now can save a rejection later.",
+   "listTitle": "Before you press submit",
+   "foot": "Always follow the organiser’s own rules",
+   "rows": [
+    {
+     "day": "1",
+     "name": "The closing time and its time zone",
+     "detail": "Midnight in Vienna is 11pm in the UK"
+    },
+    {
+     "day": "2",
+     "name": "The word limit",
+     "detail": "Check whether the title and tables count"
+    },
+    {
+     "day": "3",
+     "name": "Every co-author has agreed",
+     "detail": "Send them the final version, not a draft"
+    },
+    {
+     "day": "4",
+     "name": "Whether it’s been presented before",
+     "detail": "Some meetings won’t take repeat work"
+    },
+    {
+     "day": "5",
+     "name": "You have a confirmation email",
+     "detail": "Save it for your portfolio"
+    }
+   ],
+   "ctaHook": "Now find **a meeting.**",
+   "ctaSub": "Browse upcoming conferences and save the ones you like. It’s free.",
+   "closing": "Save this for your next abstract.",
+   "instagram": "Submitting your first abstract? Check these five things before you press send.\n\n1. The closing time, and which time zone it’s in\n2. The word limit, and what counts towards it\n3. Every co-author has agreed the final version\n4. Whether the meeting accepts work that’s been presented before\n5. You’ve saved the confirmation email\n\nWhat would you add? Tell us in the comments.\n\n#MedicalStudent #FoundationDoctor #Abstracts #MedEd #Research",
+   "linkedin": "Most first abstracts trip up on the small things. Before you submit, check:\n\n1. The closing time, and which time zone it’s in\n2. The word limit, and what counts towards it\n3. Every co-author has agreed the final version\n4. Whether the meeting accepts work that’s been presented before\n5. You’ve saved the confirmation email\n\nWhat’s the best tip you were given? Share it below for someone writing their first.\n\nFind a meeting to submit to: https://www.medi-con.co.uk"
+  },
+  {
+   "id": "2027-01-18-abstracts",
+   "tag": "Abstracts",
+   "hook": "Got a project? **5 places to present it.**",
+   "sub": "All five close in early February.",
+   "listTitle": "Closing in February",
+   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "rows": [
+    {
+     "day": "1",
+     "month": "Feb",
+     "name": "EADV Symposium 2027",
+     "detail": "Dermatology · Dresden · 20–22 May"
+    },
+    {
+     "day": "5",
+     "month": "Feb",
+     "name": "RCPSG Interactive Cardiology Conference",
+     "detail": "Glasgow and online · 5 Mar"
+    },
+    {
+     "day": "8",
+     "month": "Feb",
+     "name": "RCPsych Intellectual Disability Conference",
+     "detail": "London and online · 23 Apr"
+    },
+    {
+     "day": "11",
+     "month": "Feb",
+     "name": "RCPSG Frailty Conference",
+     "detail": "Glasgow · 11 Mar"
+    },
+    {
+     "day": "11",
+     "month": "Feb",
+     "name": "RCPSG Respiratory Conference",
+     "detail": "Glasgow · 12 Mar"
+    }
+   ],
+   "ctaHook": "Don’t miss **the deadline.**",
+   "ctaSub": "Save an event on MediCon and we’ll remind you before it closes.",
+   "closing": "Send this to your project group.",
+   "instagram": "Finished an audit or a project? Here are five places to present it. All five close in early February.\n\n1 Feb: EADV Symposium 2027\n5 Feb: RCPSG Interactive Cardiology Conference\n8 Feb: RCPsych Intellectual Disability Conference\n11 Feb: RCPSG Frailty Conference\n11 Feb: RCPSG Respiratory Conference\n\nSave any of them on MediCon and we’ll remind you before the deadline. Link in our profile.\n\nDates checked on 28 December. Please confirm with the organiser before you submit.\n\n#ResidentDoctor #MedicalStudent #ClinicalAudit #Abstracts #MedicalConference",
+   "linkedin": "Five abstract calls closing in early February, four of them in the UK:\n\n1 Feb: EADV Symposium 2027, Dresden\n5 Feb: RCPSG Interactive Cardiology Conference, Glasgow and online\n8 Feb: RCPsych Intellectual Disability Conference, London and online\n11 Feb: RCPSG Frailty Conference, Glasgow\n11 Feb: RCPSG Respiratory Conference, Glasgow\n\nKnow someone with a finished audit and nowhere to show it? Send them this.\n\nSave an event and we’ll remind you before it closes: https://www.medi-con.co.uk\n\nDates checked on 28 December. Please confirm with the organiser before you submit."
+  },
+  {
+   "id": "2027-01-20-cardiology",
+   "tag": "Cardiology",
+   "hook": "Cardiology: **5 dates to book now.**",
+   "sub": "Glasgow, London, Seville, Helsinki and Lisbon.",
+   "listTitle": "Cardiology this spring",
+   "foot": "Checked 28 Dec 2026. Confirm with the organiser",
+   "rows": [
+    {
+     "day": "5",
+     "month": "Mar",
+     "name": "RCPSG Interactive Cardiology Conference",
+     "detail": "Glasgow and online"
+    },
+    {
+     "day": "19",
+     "month": "Mar",
+     "name": "ESC Acute CardioVascular Care 2027",
+     "detail": "Seville · 19–20 Mar"
+    },
+    {
+     "day": "11",
+     "month": "Apr",
+     "name": "EHRA 2027",
+     "detail": "Heart rhythm · Helsinki and online · 11–13 Apr"
+    },
+    {
+     "day": "15",
+     "month": "Apr",
+     "name": "ESC Preventive Cardiology 2027",
+     "detail": "Lisbon · 15–17 Apr"
+    },
+    {
+     "day": "22",
+     "month": "May",
+     "name": "Heart Failure 2027",
+     "detail": "London and online · 22–25 May"
+    }
+   ],
+   "ctaHook": "More cardiology **on MediCon.**",
+   "ctaSub": "See upcoming conferences, courses and CPD, and save the ones you want.",
+   "closing": "Which one are you going to?",
+   "instagram": "Five cardiology dates for your calendar.\n\n5 Mar: RCPSG Interactive Cardiology Conference, Glasgow and online\n19 to 20 Mar: ESC Acute CardioVascular Care, Seville\n11 to 13 Apr: EHRA 2027, Helsinki and online\n15 to 17 Apr: ESC Preventive Cardiology, Lisbon\n22 to 25 May: Heart Failure 2027, London and online\n\nWhich one are you going to? See more on MediCon. Link in our profile.\n\n#Cardiology #CardiologyTrainee #HeartFailure #CPD #MedicalConference",
+   "linkedin": "Planning cardiology study leave for the spring?\n\n5 Mar: RCPSG Interactive Cardiology Conference, Glasgow and online\n19 to 20 Mar: ESC Acute CardioVascular Care, Seville\n11 to 13 Apr: EHRA 2027, Helsinki and online\n15 to 17 Apr: ESC Preventive Cardiology, Lisbon\n22 to 25 May: Heart Failure 2027, London and online\n\nThree of the five can be joined online.\n\nSee more cardiology events: https://www.medi-con.co.uk/specialties/cardiology"
+  },
+  {
+   "id": "2027-01-22-cpd-log",
+   "tag": "CPD",
+   "hook": "Went to a course? **Log it today.**",
+   "sub": "Your appraisal will be easier for it.",
+   "listTitle": "Your CPD log in 4 steps",
+   "foot": "Free with a MediCon account",
+   "rows": [
+    {
+     "day": "1",
+     "name": "Save the events you’re going to",
+     "detail": "MediCon asks if you attended afterwards"
+    },
+    {
+     "day": "2",
+     "name": "Add your CPD points",
+     "detail": "Use the figure on your certificate"
+    },
+    {
+     "day": "3",
+     "name": "Write a short reflection",
+     "detail": "Easier now than in ten months’ time"
+    },
+    {
+     "day": "4",
+     "name": "Export it for your appraisal",
+     "detail": "As a PDF or a spreadsheet file"
+    }
+   ],
+   "ctaHook": "Start your **CPD log.**",
+   "ctaSub": "Points and reflections in one place, totalled for your appraisal year.",
+   "closing": "Appraisal coming up? Save this post.",
+   "instagram": "Been to a course this month? Log it while you still remember it.\n\nOn MediCon you can save the events you’re going to, add your points, write a short reflection and export the lot for your appraisal. It’s free. Link in our profile.\n\n#CPD #Appraisal #ResidentDoctor #GP #MedEd",
+   "linkedin": "The hardest part of appraisal is often remembering what you went to.\n\nMediCon’s free CPD log keeps your points and reflections together, totals them for your appraisal year and exports them as a PDF or a spreadsheet file.\n\nStart with the last event you attended: https://www.medi-con.co.uk"
+  },
+  {
+   "id": "2027-01-13-gastro-march",
+   "instagram": "Planning gastro study leave? Start with these three in March.\n\n1 to 2 Mar, Birmingham: The Gut Microbiota (BSG)\n16 Mar, Birmingham: Disorders of Iron Metabolism (BSG and BSH)\n19 Mar, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG)\n\nWhich one would you put on the form?\n\nThere are many more on MediCon, for every specialty. Create a free account and we’ll suggest events in your field and remind you before the dates you save. Link in our profile.\n\nFollow us for more updates along the way.\n\nDates and prices checked on 29 December. Please confirm with the organiser before you book.\n\n#Gastroenterology #Hepatology #StudyLeave #CPD #MedicalConference",
+   "linkedin": "Planning gastroenterology study leave? Here are three March meetings to start with, all in person.\n\n1 to 2 March, Birmingham: The Gut Microbiota: Mechanisms & Medicine (BSG). Go if patients keep asking about their gut bacteria.\n\n16 March, Birmingham: Disorders of Iron Metabolism (BSG and BSH). Go if you’ve ever looked at a ferritin result and wondered what to do next.\n\n19 March, Glasgow: Scottish Bile Duct Stone MDT Summit (RCPSG). Go if your team still debates ERCP first. Abstracts close on 31 January.\n\nThese are three of the many on MediCon. Create a free account and we’ll suggest events in your field each week and remind you before key dates.\n\nMore gastroenterology events: https://www.medi-con.co.uk/specialties/gastroenterology\n\nFollow us for more updates along the way.\n\nDates and prices checked on 29 December. Please confirm with the organiser before you book.",
+   "tag": "Gastro · March",
+   "hook": "Planning gastro **study leave?**",
+   "sub": "Start with these 3 in March.",
+   "approvedBy": "ask nicely",
+   "foot": "Checked 29 Dec 2026. Confirm with the organiser",
+   "events": [
+    {
+     "art": "gut",
+     "organiser": "BSG",
+     "date": "1–2 Mar",
+     "short": "Gut microbiome",
+     "city": "Birmingham",
+     "name": "The Gut Microbiota: Mechanisms & Medicine",
+     "goIf": "Go if patients keep asking about their gut bacteria and you’d like better answers.",
+     "points": [
+      "Faecal transplant, and what comes next",
+      "Diet as a treatment for Crohn’s disease",
+      "The microbiome in cancer and mental health"
+     ],
+     "strip": [
+      [
+       "Where",
+       "Birmingham",
+       "In person only"
+      ],
+      [
+       "Member price",
+       "£50",
+       "£100 for others"
+      ],
+      [
+       "Time",
+       "1.5 days",
+       "Mon 12:30–Tue 16:00"
+      ]
+     ]
+    },
+    {
+     "art": "iron",
+     "organiser": "BSG and BSH",
+     "date": "16 Mar",
+     "short": "Iron disorders",
+     "city": "Birmingham",
+     "name": "Disorders of Iron Metabolism",
+     "goIf": "Go if you’ve ever looked at a ferritin result and wondered what to do next.",
+     "points": [
+      "Diagnosing and treating haemochromatosis",
+      "When and how to treat iron deficiency",
+      "Using MRI to assess iron overload"
+     ],
+     "strip": [
+      [
+       "Where",
+       "Birmingham",
+       "In person only"
+      ],
+      [
+       "Member price",
+       "£50",
+       "£100 for others"
+      ],
+      [
+       "Time",
+       "1 day",
+       "Tue 08:00 to 17:00"
+      ]
+     ],
+     "bar": "Few tickets left"
+    },
+    {
+     "art": "bileduct",
+     "organiser": "RCPSG",
+     "date": "19 Mar",
+     "short": "Bile duct stones",
+     "city": "Glasgow",
+     "name": "Scottish Bile Duct Stone MDT Summit",
+     "goIf": "Go if your team still debates which bile duct stones need ERCP first.",
+     "points": [
+      "ERCP, surgical and percutaneous routes",
+      "Who suits single-stage treatment",
+      "Training and audit for your service"
+     ],
+     "strip": [
+      [
+       "Where",
+       "Glasgow",
+       "In person"
+      ],
+      [
+       "Member price",
+       "£50",
+       "£55 to £70 for others"
+      ],
+      [
+       "CPD",
+       "6 points",
+       "1 day, Friday"
+      ]
+     ],
+     "bar": "Abstracts close 31 January"
+    }
+   ],
+   "ctaHook": "3 of the many **on MediCon.**",
+   "ctaSub": "Search more gastro events, and every other specialty. Tell us yours and you’ll get:",
+   "timeline": [
+    [
+     "Straight away",
+     "A “For you” list, picked for your interests"
+    ],
+    [
+     "When new events are added",
+     "An alert when you’re on the site"
+    ],
+    [
+     "Every Monday",
+     "An email of what’s new in your field"
+    ],
+    [
+     "Before key dates",
+     "Reminders for the events you save"
+    ],
+    [
+     "After you’ve been",
+     "Your CPD points and reflections, logged"
+    ]
+   ],
+   "button": "Create your free account",
+   "closing": "Follow us for more updates along the way"
+  }
+ ]
+}

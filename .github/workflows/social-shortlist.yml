@@ -1,0 +1,39 @@
+name: Social posts shortlist
+
+# Read-only: lists upcoming abstract deadlines and events for the weekly social posts. Nothing is saved to the
+# database and nothing is posted. This repository is public, so the list holds event facts only and is capped. It is
+# printed as notices on the run.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'social-posts/shortlist-request.txt'   # put today's date in it to ask for a fresh list
+      - 'medconf-scraper/social_shortlist.py'
+      - '.github/workflows/social-shortlist.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  shortlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install httpx pytest
+      - run: python -m pytest -q test_social_shortlist.py
+        working-directory: medconf-scraper
+      - name: List deadlines
+        working-directory: medconf-scraper
+        env: &db
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python social_shortlist.py deadlines
+      - name: List events
+        working-directory: medconf-scraper
+        env: *db
+        run: python social_shortlist.py events
