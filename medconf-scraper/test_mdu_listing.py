@@ -5,6 +5,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
+from data_contract import session_evidence
 from extractors.themdu import MDUExtractor
 
 FIX = Path(__file__).parent / "test_fixtures" / "mdu_search_api_2026-12-04.html"
@@ -106,4 +107,7 @@ def test_in_person_course_takes_the_address_its_sessions_share():
 
     one = detail(addr, addr)
     assert (one["event_format"], one["venue_name"], len(one["sessions"])) == ("in_person", addr, 2)
+    # The town in the address is on each session: the data contract keeps a course's city only when its sessions name it.
+    assert [s["city"] for s in one["sessions"]] == ["London", "London"]
+    assert session_evidence("city", "London", one["sessions"], date.today())
     assert detail(addr, "Leeds")["venue_name"] is None
