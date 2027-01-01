@@ -23,6 +23,7 @@ The data files carry their source and licence (data/README.md). Pure functions, 
 """
 from __future__ import annotations
 
+import functools
 import html as html_lib
 import json
 import re
@@ -683,6 +684,12 @@ def _place_like(text: str) -> bool:
     return True
 
 
+@functools.lru_cache(maxsize=None)
+def names_on_a_page(city: str) -> tuple:
+    """The other names a town goes by, in its own language: "Lisbon" -> ("Lisboa",)."""
+    return tuple(a for a, c in _load("world_cities.json")["aliases"].items() if _key(c) == _key(city) and len(a) > 3)
+
+
 def is_known_place(text: Optional[str]) -> bool:
     """True when `text` as a whole is a city in the UK gazetteer, the world-cities list or the homonym alternates."""
     if not text:
@@ -722,11 +729,19 @@ def _fix_text(s: str) -> str:
 
 
 # ---------------------------------------------------------------- main
+# A hotel named after a town it does not stand in: (hotel, its town). Its name says nothing about the country.
+_HOTELS_NAMED_AFTER_A_TOWN = {("paris hotel", "las vegas"), ("paris las vegas", "las vegas"), ("paris las vegas hotel", "las vegas")}
+
+
 def normalise(venue_name=None, city=None, region=None, address_text=None, event_format=None, title=None,
               prior_country=None) -> LocationResult:
     """`prior_country` is the value already stored (optional): it is kept when the texts give no country, so a
     re-run never erases a country that an earlier pass derived from text that has since been cleaned."""
     d = _get()
+    if (_key(_clean(venue_name) or ""), _key(_clean(city) or "")) in _HOTELS_NAMED_AFTER_A_TOWN:
+        kept = normalise(None, city, region, address_text, event_format, title, prior_country)
+        kept.venue_name = _clean(venue_name)
+        return kept
     vt, ct, rt, at, tt = _clean(venue_name), _clean(city), _clean(region), _clean(address_text), _clean(title)
     reasons: list = []
     if vt and vt.startswith("{"):          # a scraped JSON/dict fragment, not a venue (ESMO 3504)

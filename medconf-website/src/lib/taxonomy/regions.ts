@@ -37,6 +37,7 @@ export const COUNTRIES = [
   "Australia",
   "Austria",
   "Azerbaijan",
+  "Bahamas",
   "Bahrain",
   "Bangladesh",
   "Barbados",

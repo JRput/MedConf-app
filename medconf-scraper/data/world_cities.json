@@ -818,6 +818,38 @@
    "United States",
    "Hawaii"
   ],
+  "Chongqing": [
+   "China",
+   null
+  ],
+  "Foz do Iguaçu": [
+   "Brazil",
+   null
+  ],
+  "Hangzhou": [
+   "China",
+   null
+  ],
+  "Nassau": [
+   "Bahamas",
+   null
+  ],
+  "Panama City": [
+   "Panama",
+   null
+  ],
+  "Port of Spain": [
+   "Trinidad and Tobago",
+   null
+  ],
+  "Umhlanga": [
+   "South Africa",
+   null
+  ],
+  "Viña del Mar": [
+   "Chile",
+   null
+  ],
   "Medellín": [
    "Colombia",
    null
@@ -1555,6 +1587,8 @@
   "St Louis": "St Louis",
   "Dusseldorf": "Düsseldorf",
   "Rio": "Rio de Janeiro",
+  "Cd. de Panamá": "Panama City",
+  "Ciudad de Panamá": "Panama City",
   "St Gallen": "St. Gallen",
   "Saint Gallen": "St. Gallen",
   "St Petersburg": "St. Petersburg",

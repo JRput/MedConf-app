@@ -112,12 +112,13 @@ def rates(table: str, start: date, currency: str = "USD", group: str = "", skip:
     return out
 
 
-def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], start: date, currency: str = "USD") -> List[Dict[str, Any]]:
-    """Tickets laid out as lines instead of a table. `row`: groups "who" (and "group"), then "a", "b", "c" for the prices, one for each
-    of `periods` = (its name, how to find its last day on the page: a pattern with one group, or "")."""
+def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], start: date, currency: str = "USD",
+            who: Optional[Callable[[str], str]] = None) -> List[Dict[str, Any]]:
+    """Tickets laid out as lines instead of a table. `row`: groups "who" (and "group"), then "a", "b", ... for the prices, one for each
+    of `periods` = (its name, how to find its last day on the page: a pattern with one group, or ""). `who`: how its name is written."""
     heads = []
     for k, (name, until) in enumerate(periods):
-        m = re.search(until, text) if until else None
+        m = re.search(until, text, re.M) if until else None
         last = (us_days(m[1], start) or [None])[-1] if m else None
         if until and not last:
             return []
@@ -126,13 +127,13 @@ def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], star
     for m in row.finditer(text):
         g = m.groupdict()
         group = (g.get("group") or "").strip() or group
-        for k, (name, early, last) in zip("abc", heads):
+        for k, (name, early, last) in zip("abcde", heads):
             if g.get(k) is not None:
                 said = re.sub(r"(?i)^free$", "0", g[k].strip())
                 cost = amount(f"{currency} {said}" if re.fullmatch(r"\d[\d,]*(?:\.\d\d)?", said) else said, currency)
                 if cost is None:
                     return []
-                out.append(tier([group, g["who"].strip(" *\u2020:-\u2013"), name], cost, currency, early, last if early else None))
+                out.append(tier([group, (who or str)(g["who"].strip(" *\u2020:-\u2013")), name], cost, currency, early, last if early else None))
     return out
 
 
@@ -153,7 +154,7 @@ def prices(html: str, start: date, currency: str, names: Sequence[Optional[str]]
     """The tickets of a page: laid out as lines (`rows`, see rows_of) or in tables. `names`: a heading for each table with prices, in their
     order; None = not a ticket table. `upto`: where the tickets end and extras begin, inside a table."""
     if rows:
-        return rows_of("\n".join(page_lines(html)), rows, periods or (("", ""),), start, currency)
+        return rows_of("\n".join(page_lines(html)), rows, periods or (("", ""),), start, currency, who if who is not event_site.label else None)
     priced = [t for t in tables(html) if re.search(r"[$\u20ac\u00a3\u00a5]\s?\d|\b(?:USD|CAD|AUD|NZD|EUR|SGD|JPY|CHF)\b", plain(t))]
     out: List[Dict[str, Any]] = []
     for name, t in zip(names, priced):
@@ -634,6 +635,7 @@ class SCMRExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "SCMR", "Cardiology", "Society for Cardiovascular Magnetic Resonance"
     LISTING_URL = "https://scmr.org/event-calendar/"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|journal club|endorsed|ASCI")
+    NO_PRICES_AT = re.compile(r"eventscribe\.net|asci2027\.org")      # the menu's big meetings; both ask for a browser check
     REVIEW = "https://scmr.org/cmr-board-review-course-2027/"
     TAIPEI = "https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/"
 

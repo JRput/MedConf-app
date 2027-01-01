@@ -1,6 +1,6 @@
 // src/lib/admin/restricted-sources.ts
 // The one list of organisers whose site rules (terms of use or robots.txt) do not allow automated readers or AI
-// tools. Shown on /admin/sources, "Not allowed" tab. Add an entry here whenever a source is paused, left out or
+// tools. Shown on /admin/sources, "Site rules" tab. Add an entry here whenever a source is paused, left out or
 // partly skipped for that reason. Sites that merely BLOCK us (Cloudflare, log-in walls) are a different problem and
 // belong in DIFFICULT_SOURCES.md.
 import type { SourceHealthRow } from './source-health'
@@ -86,6 +86,36 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
   {
     sourceId: null, name: 'World Institute of Pain', site: 'worldinstituteofpain.org', scope: 'whole', rule: 'terms',
     reason: 'The terms bar any robot, spider or other automatic means of opening the site.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'SIVA (Society for Intravenous Anaesthesia)', site: 'siva.ac.uk', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow copying for personal use or study only, no commercial use and no links to the site, without written permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'NATA (patient blood management, haemostasis and thrombosis)', site: 'nataonline.com', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow personal, non-commercial use only, and no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'AACB (Australasian Association for Clinical Biochemistry and Laboratory Medicine)', site: 'aacb.asn.au', scope: 'whole', rule: 'terms',
+    reason: 'The terms prohibit reproduction, distribution and any use beyond viewing, and allow no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'SIRS (Schizophrenia International Research Society)', site: 'schizophreniaresearchsociety.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms bar systematic or automated data collection, scraping and data mining named, without written consent.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'Abdominal Wall Reconstruction Europe (Mark Allen Group)', site: 'awreurope.com', scope: 'whole', rule: 'terms',
+    reason: 'Its organiser, Mark Allen Group, reserves all rights, including those for text and data mining and AI training, and bars commercial use.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'International Congress on Peer Review (American Medical Association)', site: 'peerreviewcongress.org', scope: 'whole', rule: 'terms',
+    reason: 'All rights are reserved, including those for text and data mining and AI training; its organiser, the American Medical Association, allows no copying without written consent.',
     action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
   },
   {

@@ -142,7 +142,8 @@ def test_no_cron_on_the_top_of_the_hour_and_the_two_slots_are_unchanged():
 def test_scrape_and_remediator_groups_are_the_same():
     s, r = _groups(SCRAPE, "scrape"), _groups(REMEDIATOR, "remediate")
     assert s.keys() == r.keys() | {"T", "U", "V", "W", "X", "Y", "Z", "AA", "BB", "CC", "DD", "EE", "FF", "GG", "HH", "II", "JJ",
-                                    "KK", "LL", "MM", "NN", "OO", "PP", "QQ", "RR", "SS", "TT", "UU", "VV"}                 # masterlist v2 readers: nothing may search other pages for them
+                                    "KK", "LL", "MM", "NN", "OO", "PP", "QQ", "RR", "SS", "TT", "UU", "VV",
+                                    "WW", "XX", "YY", "ZZ", "AB", "AC", "AD", "AE", "AF", "AG", "AH", "AI", "AJ"}                 # masterlist v2 readers: nothing may search other pages for them
     for g in r:
         # Diabetes UK 169 is deliberately absent from the remediator (its fees live on a site whose terms bar scraping)
         want = [i for i in s[g].split(",") if not (g == "S" and i == "169")]

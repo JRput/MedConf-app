@@ -803,6 +803,12 @@ _PERSON_CTX_RE = re.compile(
     r"(?i)\b(?:MD|PhD|MPH|RN|FRCP|FRCS|ATSF|Prof(?:essor)?|Dr\.?|Associate|Assistant|Chair|Endowed|Department|Dept\.?|Division|Faculty|Fellow|Director|Speakers?|Lecturer|Resident)\b")
 
 
+def _only_town_and_online(venue: Any, town: Any) -> bool:
+    """"Chongqing, China | Online": the event's town, a country and "Online" name no hall."""
+    parts = [p.strip().lower() for p in re.split(r"[,|/&]", str(venue or "")) if p.strip()]
+    return bool(town) and "online" in parts and parts[0] == str(town).strip().lower() and len(parts) <= 3
+
+
 def _venue_line_ok(pl: Dict[str, Any], row: Dict[str, Any], text: str) -> bool:
     """Fail-closed gate for the weakest place method, `venue_keyword_line` (ANY short line that
     contains a venue word). A match is kept only if the page ties it to this event: the row's city
@@ -1507,6 +1513,8 @@ class _Run:
             if pl and not _venue_line_ok(pl, self.row, text):
                 found.append("venue:rejected_uncorroborated_venue_line")
                 pl = None
+            if pl and _only_town_and_online(pl.get("venue_name"), self.row.get("city") or pl.get("city")):
+                pl = {**pl, "venue_name": None}
             if pl:
                 if pl.get("venue_name") and not self.res.venue_name and not self.row.get("venue_name"):
                     self.res.venue_name = pl["venue_name"]
