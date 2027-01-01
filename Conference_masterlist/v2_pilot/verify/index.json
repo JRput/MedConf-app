@@ -26192,6 +26192,17 @@ false
 ],
 "status": 200
 },
+"https://www.asds.net/Education/In-Person-Courses/Resident-Cosmetic-Symposium": {
+"at": "2027-01-01T14:52:53Z",
+"file": "5a62db127755",
+"final": "https://www.asds.net/education/in-person-courses/resident-cosmetic-symposium",
+"plain": [
+200,
+116022,
+false
+],
+"status": 200
+},
 "https://www.asds.net/Education/In-Person-Courses/Resident-Workshop-Energy-Based-Devices": {
 "at": "2027-01-01T14:49:57Z",
 "file": "f71ad7558fad",
@@ -26232,6 +26243,28 @@ false
 "plain": [
 200,
 67172,
+false
+],
+"status": 200
+},
+"https://www.asds.net/education/in-person-courses/resident-cosmetic-symposium": {
+"at": "2027-01-01T14:53:07Z",
+"file": "5e2fa4ecee38",
+"final": "https://www.asds.net/education/in-person-courses/resident-cosmetic-symposium",
+"plain": [
+200,
+116022,
+false
+],
+"status": 200
+},
+"https://www.asds.net/medical-professionals/education/live-courses/advanced-injection-techniques": {
+"at": "2027-01-01T14:53:00Z",
+"file": "616d223768d7",
+"final": "https://www.asds.net/medical-professionals/education/live-courses/advanced-injection-techniques",
+"plain": [
+200,
+113359,
 false
 ],
 "status": 200
@@ -27423,6 +27456,17 @@ false
 ],
 "status": 200
 },
+"https://www.augs.org/fellows-hands-on-course/": {
+"at": "2027-01-01T14:52:52Z",
+"file": "ac8b9f20427c",
+"final": "https://www.augs.org/fellows-hands-on-course/",
+"plain": [
+200,
+148279,
+false
+],
+"status": 200
+},
 "https://www.augs.org/terms-of-use/": {
 "at": "2027-01-01T13:25:05Z",
 "file": "e3fed91e386a",
@@ -27430,6 +27474,28 @@ false
 "plain": [
 200,
 143455,
+false
+],
+"status": 200
+},
+"https://www.augs.org/urogynecology-a-comprehensive-review-course/": {
+"at": "2027-01-01T14:52:58Z",
+"file": "03db3730a70d",
+"final": "https://www.augs.org/urogynecology-a-comprehensive-review-course/",
+"plain": [
+200,
+162187,
+false
+],
+"status": 200
+},
+"https://www.augs.org/urogynecology-for-the-advanced-practice-provider/": {
+"at": "2027-01-01T14:53:03Z",
+"file": "4135617f9418",
+"final": "https://www.augs.org/urogynecology-for-the-advanced-practice-provider/",
+"plain": [
+200,
+170975,
 false
 ],
 "status": 200
