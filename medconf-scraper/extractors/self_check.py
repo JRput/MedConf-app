@@ -168,12 +168,17 @@ def own_page(listing: str, base: str, title: str, opened: Iterable[str]) -> str:
     for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", listing or "")):
         text, url = plain(m[2]), urljoin(base, plain(m[1]).strip()).split("#")[0]
         have = set(words(text)) | set(words(url.split("://")[-1].split("/", 1)[-1]))
-        hit = want & have
-        if len(hit - _COMMON) < 2 and hit != want or _NOT_BOOK_RE.search(url) or (set(re.findall(r"\b20\d\d\b", url)) - want and not re.search(r"\b20\d\d\b", text)):
+        hit = {w for w in want & have if not w.isdigit()}
+        if not hit - _COMMON or _NOT_BOOK_RE.search(url) or (set(re.findall(r"\b20\d\d\b", url)) - want and not re.search(r"\b20\d\d\b", text)):
             continue
-        if len(hit) / max(len(want), 1) > best[0]:
-            best = (len(hit) / len(want), url)
-    return best[1] if best[0] >= 0.6 and key(best[1]) not in done else ""
+        named = {w for w in want if not w.isdigit()}
+        if len(hit) / max(len(named), 1) > best[0]:
+            best = (len(hit) / len(named), url)
+    return best[1] if best[0] >= 0.75 and key(best[1]) not in done else ""
+
+
+def on_this_day(page: str, start: str) -> bool:
+    return any(d["start"] == start for ln in body(page) for d in find_dates(ln, date(2000, 1, 1)))
 
 
 def last_day(page: str, start: str) -> str:

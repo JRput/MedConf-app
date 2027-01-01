@@ -281,6 +281,8 @@ class SocietyReader(BaseExtractor):
         except Exception as e:  # noqa: BLE001 - a check never costs the scrape
             logger.info(f"{self.SOCIETY}: self-check, own page not opened ({type(e).__name__}): {at}")
             return []
+        if not self_check.on_this_day(page, out.get("start_date") or ""):       # another edition, or another event of a like name
+            return []
         more = self_check.missed(out, [page], page, self.KNOWN, self.OTHER_FEES, self.sibling_prices)
         last = self_check.last_day(page, out.get("start_date") or "")
         if last > (out.get("end_date") or out.get("start_date") or ""):

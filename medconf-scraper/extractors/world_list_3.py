@@ -491,8 +491,10 @@ class ICOIExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\nDate: (?P<when>\w+ \d+(?:-\d+)?,? 20\d\d)\nLocation: (?P<city>[^\n,]+), (?P<country>[^\n]+)$", re.M)
     LANDS = {"California": "United States", "CA": "United States", "FL": "United States", "NY": "United States", "NJ": "United States"}
     KNOWN_EVENTS = re.compile(r"(?i)poster presentations|20(?:22|23|24|25)")
-    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Location: Palm Springs|Location: San Jose")
-    PAGES = {"Central America": Page("https://www.icoi.org/central-america-symposium-san-jose-costa-rica/", tables=("",))}
+    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Omni|Location: (?:Palm Springs|San Jose|Orlando)")
+    PAGES = {"Central America": Page("https://www.icoi.org/central-america-symposium-san-jose-costa-rica/", tables=("",)),
+             "Winter Implant": Page("https://www.icoi.org/winter-implant-symposium-palm-springs/", says="Feb 4\u20136, {year}", about="Achieving osseointegration", tables=("",), hall="Omni Rancho Las Palmas Resort & Spa", address="41000 Bob Hope Dr., Rancho Mirage",
+                                    who=lambda cell: re.sub(r" (?:Faculty credentials|Proof of full-time status) required$", "", plain(cell)))}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         name = re.sub(r" with (?:Prof\. )?Dr\. .+$", "", re.sub(r"^\d+\w\w Annual ", "", m["title"]))
@@ -502,7 +504,13 @@ class ICOIExtractor(Listed):
         got = super().read(shell, html, url, out)
         if shell["title"].startswith("ICOI Course"):
             out["event_type"] = "course"
-        return got._replace(tiers=[{**t, "tier_label": t["tier_label"].replace("AFTER", "After").replace("FEB", "Feb")} for t in got.tiers]) if got else got
+        if not got:
+            return got
+        member = "" if any("ICOI Member" in t["tier_label"] for t in got.tiers) else ", ICOI Member"
+        for t in got.tiers:
+            who, _, when = t["tier_label"].partition(" \u00b7 ")
+            t["tier_label"] = who if who == "Non-Member" else f"{who}{member} \u00b7 {when.replace('AFTER', 'After').replace('FEB', 'Feb').replace('DEC', 'Dec')}"
+        return got
 
 
 class IMSExtractor(Listed):
@@ -512,6 +520,9 @@ class IMSExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<when>[A-Z]\w+ \d+ - (?:[A-Z]\w+ )?\d+, 20\d\d)\n- (?P<place>[^\n]+)$", re.M)
     PLACES = {"Boston": "United States", "Beijing": "China", "Brussels": "Belgium", "New Delhi": "India"}
     HALLS = ("Boston Marriott Long Wharf", "Renaissance Beijing Wangfujing Hotel")
+    PAGES = {"Beijing": Page("https://www.myelomasociety.org/events/educational-workshop-in-beijing-china/", about="Join us for a dynamic",
+                             rows=re.compile(r"^(?P<who>Member|Nonmember|Trainee|Industry)\n(?P<a>\d+ USD|Free)\n(?:\d+ USD|Free)$", re.M), periods=(("", ""),)),        # the second price is for the recordings
+             "Immune Effector": Page("https://www.myelomasociety.org/events/8th-immune-effector-cell-therapies-in-multiple-myeloma-workshop/")}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         name = re.sub(r"^\d+\w\w (?:Annual )?", "", m["title"])
