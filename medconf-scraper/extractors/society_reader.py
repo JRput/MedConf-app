@@ -14,6 +14,7 @@ from datetime import date
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import robots_gate
+from browser import looks_like_challenge
 from logger import logger
 
 from . import event_site, self_check
@@ -204,6 +205,8 @@ class SocietyReader(BaseExtractor):
                 html = page.content() if page is not None else ""
             except Exception:  # noqa: BLE001
                 html = ""
+            if len(" ".join(page_lines(html))) < 200 and not looks_like_challenge(html):          # E-AHPBA's site breaks the browser's connection, the plain page comes through
+                html = self.get(url) or html
         out: Dict[str, Any] = {"society": self.SOCIETY, "specialty": self.SPECIALTY, "_specialty_authoritative": True,
                                "event_type": self.event_type(shell.get("title") or ""), "_evidence": ["event_type"]}
         for k in ("start_date", "end_date", "start_time"):

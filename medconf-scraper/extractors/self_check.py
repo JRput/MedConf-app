@@ -259,12 +259,12 @@ def other_dates(html: str, url: str, events: List[Dict[str, Any]], today: date, 
         if days:
             d = days[0]
             end = d.get("end") or d["start"]
-            if end <= today.isoformat() or int(d["start"][:4]) > today.year + 4 or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
+            if end <= today.isoformat() or d["start"] > f"{today.year + 4}{today.isoformat()[4:]}" or _NOT_ITS_DATE_RE.search(ln) or _NOT_ITS_DATE_RE.search(above) or any(a <= end and d["start"] <= b for a, b in spans):
                 continue
             if own and end == d["start"] < own:
                 continue
             out.setdefault(end + d["start"], f"{' | '.join(x for x in (above, ln, below) if x)} ({url})")
-        elif len(ln) < 100 and today.year + 4 >= max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
+        elif len(ln) < 100 and today.year + 4 > max(int(y) for y in re.findall(r"\b(20[2-4]\d)\b", ln)) > today.year and _EVENT_RE.search(ln) \
                 and not _NOT_EVENT_RE.search(ln) and not _NOT_ITS_DATE_RE.search(ln) and (not own or own[:4] not in ln):
             mine = _title_words(ln)
             if not any(len(mine & w) >= max(2, 0.8 * min(len(mine), len(w))) for w in names):
