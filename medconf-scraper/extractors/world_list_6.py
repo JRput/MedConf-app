@@ -278,6 +278,7 @@ class AustralianOrthopaedicExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "AOA Australia", "Trauma & Orthopaedics", "Australian Orthopaedic Association"
     LISTING_URL = "https://www.aoa.org.au/events"
     COUNTRY = "Australia"
+    KNOWN = re.compile(r"^\$(?:235|80|60)\.00$")                            # invited speakers, drinks evenings
     ROW = re.compile(r"^(?P<when>\d+(?:-\d+)? \w+ 20\d\d)\n(?P<place>[^\n]+)\n(?P<title>[^\n]+)$", re.M)
     OWN = re.compile(r"^(?:20\d\d|\d+\w\w) ?AO(?:R)?A\b.*(?:Annual Scientific Meeting|ASM)$|Medico-Legal")
     TOWNS = {"Mantra Lorne": "Lorne", "Peppers Noosa": "Noosa", "Gold Coast": "Gold Coast", "Darling Harbour": "Sydney", "Sydney": "Sydney", "Launceston": "Launceston", "Perth": "Perth", "Adelaide": "Adelaide"}
