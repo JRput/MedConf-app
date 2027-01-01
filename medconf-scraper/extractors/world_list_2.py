@@ -464,7 +464,7 @@ class SOAPExtractor(Meeting):
     CITY, HALL, ABOUT = "Palm Springs", "Westin Rancho Mirage", "As always, our program will feature"
     COURSE = "https://www.soap.org/2027-soap-fundamentals"
     LATER_AT = "https://www.soap.org/future-annual-meetings"
-    LATER = re.compile(r"^20\d\d \d+\w\w Annual Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[A-Z][\w ]+), (?P<land>Puerto Rico)$", re.M)
+    LATER = re.compile(r"^20\d\d \d+\w\w Annual Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[A-Z][\w ]+), Puerto Rico$", re.M)
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         m = re.search(r"SOAP Fundamentals Virtual Event\n(\w+) (\d+) & (\d+), (20\d\d)\n", "\n".join(page_lines(self.get(self.COURSE))))

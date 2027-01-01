@@ -1764,3 +1764,10 @@ def test_trybooking_gives_the_lowest_and_highest_ticket_of_the_right_run():
     sold = _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 12, 1), "ACME")
     assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in sold.tiers] == [("Lowest ticket price", 2825.0, "AUD"), ("Highest ticket price", 3650.0, "AUD")]
     assert _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 6, 1), "ACME") is None
+
+
+def test_a_please_wait_page_is_a_check_not_an_empty_list():
+    """1 January 2027: nine societies' hosts served it for a while; the night must count as blocked, not as a broken reader."""
+    from browser import looks_like_challenge
+    assert looks_like_challenge("<title>One moment, please...</title><h1>Please wait while your request is being verified...</h1>")
+    assert not looks_like_challenge("<p>Please wait for the confirmation of your registration.</p>")
