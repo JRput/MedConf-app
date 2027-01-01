@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
+import location
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events, links
@@ -197,6 +198,15 @@ class BESExtractor(_LightMedia):
         fees = super().read(shell, html, url, out)
         out["organiser_name"] = self.ORGANISER                 # nothing of other bodies on this calendar but notices, which say so
         return fees
+
+    def where(self, shell: Dict[str, Any], lines: List[str], out: Dict[str, Any]) -> None:
+        """A notice without a place in its heading: "Brighton Dome Corn Exchange!", with the days in the next line."""
+        said = next((ln.rstrip("! ") for ln, after in zip(lines, lines[1:]) if re.match(r"(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d", after)
+                     and location.is_known_place(ln.split(" ")[0])), "") if not shell["at"] else ""
+        super().where(shell, lines, out)
+        if said and out.get("event_format") != "online":
+            place(out, said, said.split(" ")[0], _UK)
+            out["_location_authoritative"] = True
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         if not self.shows(html, today.year):

@@ -13,7 +13,7 @@ from .ems_calendar import _UK_PLACES
 from .europe_congresses import amount, one_year, rate_table
 from .main_list_1 import links
 from .main_list_3 import about, days
-from .society_reader import SocietyReader, day_in, tables, whole
+from .society_reader import SocietyReader, day_in, in_reach, tables, whole
 from .world_societies import place
 from .world_societies_2 import after
 
@@ -31,7 +31,7 @@ class MeetingsAhead(SocietyReader):
         out = []
         for r in self.rows(page_lines(html)):
             start, end = days(r["days"])
-            if start and int(start[:4]) > today.year + 4:         # the save step refuses a date that far off
+            if start and not in_reach(start, today):              # the save step refuses a date that far off
                 self.left_out.append((start, end))
             elif start and start[:4] == r.get("year", start[:4]):
                 out.append({"title": self.NAME.format(year=start[:4], nth=r.get("nth", "")), "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}",

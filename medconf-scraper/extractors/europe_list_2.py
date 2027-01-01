@@ -327,6 +327,14 @@ class EUSOBIExtractor(SocietyReader):
                 out.append({"title": f"{name} ({town}, {date.fromisoformat(start):%B} {start[:4]})" if more.pop("twice", False) else f"{name} {start[:4]}", "booking_url": page, "source_url": f"{page}#{start}", "start_date": start, "end_date": end or start,
                             "town": town, "country": country, **more})
         add("EUSOBI Annual Scientific Meeting", self.LISTING_URL, f"{m[1]} {m[2]} {m[3]} - {m[4]} {m[5]} {m[6]}", "Prague" if "Prague" in text else "", "Czech Republic" if "Prague" in text else "")
+        page = self.ROOT + "congress/"
+        for year, when, town in re.findall(r"\nEUSOBI (20\d\d)\n([A-Z]+ \d+ ?- ?\d+, 20\d\d)\n([A-Z ]+, [A-Z]{2})\n", "\n".join(page_lines(self.get(page)))):
+            if year > m[3] and when.endswith(year):
+                country = {"AT": "Austria", "CZ": "Czech Republic", "DE": "Germany", "ES": "Spain", "FR": "France", "IT": "Italy", "NL": "Netherlands", "PT": "Portugal", "UK": "United Kingdom"}.get(town[-2:])
+                if not country:
+                    self.unread.append(f"congress {year}: country not known: {town}")
+                    continue
+                add("EUSOBI Annual Scientific Meeting", page, when.title(), town[:-4].title(), country, later=True)
         page = self.ROOT + "us-course/"
         us = "\n".join(page_lines(self.get(page)))
         m = re.search(r"NEXT COURSE \u2013 (.+20\d\d)\n", us)
@@ -370,7 +378,7 @@ class EUSOBIExtractor(SocietyReader):
             if len(fee) > 2 and fee[0].startswith("until"):
                 rows = [([re.sub(r"^EUSOBI Member registration.*", "EUSOBI Member", re.sub(r"^(Non Member|Resident) registration.*", r"\1", n[-1]))], p) for n, p in blocks(fee[2:], 2)]
                 return whole(grid(rows, [heading("Early " + fee[0], start), ("Late", False, None)]), url)
-        elif url == self.LISTING_URL:
+        elif url == self.LISTING_URL or shell.get("later"):
             self.ABOUT_ON_PAGE = False
         elif "mricourse" in url:
             out["description"] = said(lines, "Over the course of 1,5 days")
@@ -428,6 +436,9 @@ class ESCRExtractor(DrawnReader):
         return whole(with_tail(grid(blocks(fee[6:], 3), heads), "excl. VAT"), url)
 
 
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+
+
 class ERSRhinologyExtractor(SocietyReader):
     """The society's calendar: its congress, and the courses held in the UK. The other courses are held overseas by hospitals."""
     SOCIETY, SPECIALTY, ORGANISER = "ERS Rhinology", "ENT", "European Rhinologic Society"
@@ -439,10 +450,15 @@ class ERSRhinologyExtractor(SocietyReader):
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
         lines, pages = page_lines(html), links(html, self.LISTING_URL)
-        rows = [i for i, ln in enumerate(lines[:-2]) if re.fullmatch(r"[A-Z]\w+ \d+, 20\d\d(?: - [A-Z]\w+ \d+, 20\d\d)?", ln)]
-        for i in rows:
-            first, _, last = lines[i].partition(" - ")
-            start, end = days(first)[0], days(last or first)[0]
+        rows, year = [], ""
+        for i, ln in enumerate(lines[:-2]):                      # the running year is left out of the days: it stands in the month's heading
+            year = ln[-4:] if re.fullmatch(r"(?:%s) 20\d\d" % _MONTHS, ln) else year
+            m = re.fullmatch(r"((?:%s) \d+)(, 20\d\d)?(?: - ((?:%s) \d+)(, 20\d\d)?)?" % (_MONTHS, _MONTHS), ln)
+            if m and (m[2] or year):
+                start = days(f"{m[1]}{m[2] or ', ' + year}")[0]
+                end = days(f"{m[3]}{m[4] or m[2] or ', ' + year}")[0] if m[3] else start
+                rows.append((i, start, end))
+        for i, start, end in rows:
             title, text = lines[i + 1], lines[i + 2]
             uk = re.match(r"(?:(University of \w+) )?(\w+) ?, United Kingdom ", text)
             main = re.match(r"ERS20\d\d Congress$", title)
