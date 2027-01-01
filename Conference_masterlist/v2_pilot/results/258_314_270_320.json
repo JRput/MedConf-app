@@ -1,0 +1,84 @@
+{
+ "258": {
+  "society": "E-AHPBA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 20.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "E-AHPBA Congress 2027",
+    "start_date": "2027-06-02",
+    "end_date": "2027-06-04",
+    "venue_name": "CCH Hamburg",
+    "city": "Hamburg",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "European-African Hepato-Pancreato-Biliary Association",
+    "source_url": "https://www.eahpbacongress.org/#2027",
+    "booking_url": "https://www.eahpbacongress.org/#2027",
+    "organiser_url": "https://www.eahpbacongress.org/registration",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "314": {
+  "society": "BSCMR",
+  "status": "unreachable",
+  "error": "source unreachable, no HTTP response or a server error (https://bscmr.org/events/); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 67.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "270": {
+  "society": "AACAP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "320": {
+  "society": "IDSI",
+  "status": "partial",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
