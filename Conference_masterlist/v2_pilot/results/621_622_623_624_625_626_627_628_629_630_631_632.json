@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 18.7,
+  "seconds": 43.0,
   "refused": null,
   "events": [
    {
@@ -57,7 +57,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.5,
+  "seconds": 27.0,
   "refused": null,
   "events": [
    {
@@ -106,7 +106,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.5,
+  "seconds": 11.6,
   "refused": null,
   "events": [
    {
@@ -135,12 +135,12 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 1,
-   "conferences_inserted": 1,
+   "conferences_found": 2,
+   "conferences_inserted": 2,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.3,
+  "seconds": 35.2,
   "refused": null,
   "events": [
    {
@@ -154,6 +154,22 @@
     "source_url": "https://www.worldsexualhealth.net/#was-webinar-the-future-of-condoms-new-ideas-for-pleasure-access-and-impact-2027",
     "booking_url": "https://www.worldsexualhealth.net/#was-webinar-the-future-of-condoms-new-ideas-for-pleasure-access-and-impact-2027",
     "organiser_url": "https://www.worldsexualhealth.net/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "World Congress of the World Association for Sexual Health (WAS) 2027",
+    "start_date": "2027-12-10",
+    "end_date": "2027-12-12",
+    "city": "Cape Town",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sexual & Reproductive Health",
+    "organiser_name": "World Association for Sexual Health",
+    "source_url": "https://www.worldsexualhealth.net/post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027",
+    "booking_url": "https://www.worldsexualhealth.net/post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027",
+    "organiser_url": "https://www.worldsexualhealth.net/post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027",
     "is_sold_out": false,
     "tiers": []
    }
@@ -171,7 +187,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.6,
+  "seconds": 6.4,
   "refused": null,
   "events": [],
   "removed_or_refused": [],
@@ -187,7 +203,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 13.0,
+  "seconds": 10.2,
   "refused": null,
   "events": [
    {
@@ -324,7 +340,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.2,
+  "seconds": 15.5,
   "refused": null,
   "events": [
    {
@@ -356,7 +372,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 9.4,
+  "seconds": 10.5,
   "refused": null,
   "events": [
    {
@@ -531,7 +547,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.5,
+  "seconds": 10.0,
   "refused": null,
   "events": [
    {
@@ -566,7 +582,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 15.0,
+  "seconds": 12.8,
   "refused": null,
   "events": [
    {
@@ -600,7 +616,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 9.8,
+  "seconds": 10.7,
   "refused": null,
   "events": [
    {
@@ -780,7 +796,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 16.4,
+  "seconds": 18.5,
   "refused": null,
   "events": [
    {

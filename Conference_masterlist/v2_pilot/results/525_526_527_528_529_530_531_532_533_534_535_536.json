@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 17.2,
+  "seconds": 13.0,
   "refused": null,
   "events": [
    {
@@ -44,7 +44,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 13.1,
+  "seconds": 9.6,
   "refused": null,
   "events": [
    {
@@ -115,7 +115,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.7,
+  "seconds": 19.6,
   "refused": null,
   "events": [
    {
@@ -211,7 +211,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.7,
+  "seconds": 6.6,
   "refused": null,
   "events": [
    {
@@ -260,14 +260,28 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 2,
-   "conferences_inserted": 2,
+   "conferences_found": 3,
+   "conferences_inserted": 3,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 19.2,
+  "seconds": 24.2,
   "refused": null,
   "events": [
+   {
+    "conference_name": "Raising the Standard: The Future of Secure Mental Health Transport 2027",
+    "start_date": "2027-01-20",
+    "end_date": "2027-01-20",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "National Association of Psychiatric Intensive Care Units",
+    "source_url": "https://napicu.org.uk/category/events/courses/#raising-the-standard-the-future-of-secure-mental-health-transport-2027",
+    "booking_url": "https://napicu.org.uk/category/events/courses/#raising-the-standard-the-future-of-secure-mental-health-transport-2027",
+    "organiser_url": "https://napicu.org.uk/category/events/courses/",
+    "is_sold_out": false,
+    "tiers": []
+   },
    {
     "conference_name": "NAPICU Annual Conference 2027",
     "start_date": "2027-09-15",
@@ -318,8 +332,14 @@
      [
       "GBP",
       180.0,
-      "Group of 3 · Early bird",
+      "Group of 3 delegates · Early bird",
       "2027-01-31"
+     ],
+     [
+      "GBP",
+      240.0,
+      "Group of 3 delegates",
+      null
      ],
      [
       "GBP",
@@ -336,11 +356,7 @@
     ]
    }
   ],
-  "removed_or_refused": [
-   {
-    "table_name": "pricing_tiers"
-   }
-  ],
+  "removed_or_refused": [],
   "self_check": []
  },
  "530": {
@@ -353,7 +369,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 9.3,
+  "seconds": 8.0,
   "refused": null,
   "events": [
    {
@@ -387,7 +403,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.5,
+  "seconds": 6.6,
   "refused": null,
   "events": [
    {
@@ -422,7 +438,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.1,
+  "seconds": 9.3,
   "refused": null,
   "events": [
    {
@@ -457,7 +473,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.3,
+  "seconds": 6.6,
   "refused": null,
   "events": [
    {
@@ -492,7 +508,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 20.5,
+  "seconds": 18.7,
   "refused": null,
   "events": [
    {
@@ -610,12 +626,12 @@
   "status": "success",
   "error": null,
   "summary": {
-   "conferences_found": 1,
-   "conferences_inserted": 1,
+   "conferences_found": 2,
+   "conferences_inserted": 2,
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.9,
+  "seconds": 12.0,
   "refused": null,
   "events": [
    {
@@ -696,6 +712,20 @@
       null
      ]
     ]
+   },
+   {
+    "conference_name": "BSER Webinar Series 2027: first session",
+    "start_date": "2027-01-25",
+    "end_date": "2027-01-25",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "British Society of Emergency Radiology",
+    "source_url": "https://www.bser.org/#bser-webinar-series-first-session-2027",
+    "booking_url": "https://www.bser.org/#bser-webinar-series-first-session-2027",
+    "organiser_url": "https://www.bser.org/webinars",
+    "is_sold_out": false,
+    "tiers": []
    }
   ],
   "removed_or_refused": [],
@@ -711,7 +741,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.7,
+  "seconds": 21.3,
   "refused": null,
   "events": [
    {
