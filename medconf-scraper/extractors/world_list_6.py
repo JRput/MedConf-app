@@ -358,7 +358,7 @@ class CARExtractor(Meeting):
 
 class ICNExtractor(Meeting):
     """The world congress of the neuropathology societies, every four years or so; its next one is in Edinburgh."""
-    SOCIETY, SPECIALTY, ORGANISER = "International Society of Neuropathology", "Pathology", "International Society of Neuropathology"
+    SOCIETY, SPECIALTY, ORGANISER = "ISN Neuropathology", "Pathology", "International Society of Neuropathology"
     LISTING_URL, VENUE = "https://www.icn2027.com/", "https://www.icn2027.com/venue"
     TITLE, ABOUT = "International Congress of Neuropathology {year}", "The British Neuropathological Society (BNS) is delighted"
     DAYS = re.compile(r"capital from (?P<when>\d+th \u2013 \d+\w\w \w+ 20\d\d)")
