@@ -1,7 +1,7 @@
 """Masterlist v2, fourth round, fourth part: societies outside Europe whose meetings come from October on, or that name no first month. See world_list_1."""
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .europe_congresses import amount
 from .event_site import FeeRead, _grid, page_lines, plain, tier
@@ -33,10 +33,21 @@ class SFPExtractor(Meeting):
 class IAASMExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "IAASM", "Occupational Medicine", "International Academy of Aviation and Space Medicine"
     LISTING_URL = "https://www.iaasm.org/about-us/international-congress"
+    SITE, HALL = "https://www.icasm2027.com/", "Century City Conference Centre"
     ROW = re.compile(r"^(?P<title>ICAS?M) 20\d\d will be held in (?P<city>[^\n,]+), (?P<country>[^\n,]+), (?P<when>\d+ ?- ?\d+ \w+ 20\d\d)", re.M)
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         return {"ICASM": "International Congress of Aviation and Space Medicine", "ICAM": "International Congress of Aerospace Medicine"}[m["title"]]
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        here = shell["start_date"].startswith("2027")
+        super().read({**shell, "hall": self.HALL} if here and self.HALL in plain(self.get(self.SITE)) else shell, html, url, out)
+        if not here:
+            return None
+        out["organiser_url"], text = self.SITE + "registration", "\n".join(page_lines(self.get(self.SITE + "registration")))
+        m = re.search(r"Early Bird Registration\nCloses (\d+ \w+ 20\d\d)\n(\S+)\nStandard Registration\n[^\n]+\n(\S+)\nOn-site Registration\n[^\n]+\n(\S+)\n(Undergraduate medical students)\n[^\n]+\n(\S+)", text)
+        return whole([tier([name], amount(cost, "EUR"), "EUR", name == "Early Bird", days(m[1])[0] if name == "Early Bird" else None) for name, cost in (("Early Bird", m[2]), ("Standard", m[3]), ("On-site", m[4]), (m[5], m[6]))],
+                     self.SITE + "registration") if m else None
 
 
 class ANZSCTSExtractor(Meeting):
@@ -54,6 +65,11 @@ class TOSExtractor(Meeting):
     VENUE = LISTING_URL
     TITLE, CITY, HALL = "ObesityWeek {year}", "Orlando", "Orange County Convention Center"
     DAYS = re.compile(r"\n(?P<when>[A-Z]\w+ \d+\s?[-\u2013]\s?\d+, 20\d\d),? in Orlando, Florida")
+    ABOUT = "The Obesity Society\u2019s annual meeting brings"
+
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        """Until spring the page shows the prices of the meeting just over."""
+        return super().tickets(html, start) if f"ObesityWeek {start.year} Conference Registration" in plain(html) else []
 
 
 class CSSANZExtractor(Meeting):
@@ -303,8 +319,11 @@ class APSSExtractor(Meeting):
     VENUE = LISTING_URL
     FEES = "https://apss-appos2027.org/international.html"
     TITLE = "APSS-APPOS Congress {year}"
-    DAYS = re.compile(r"(?P<when>(?:April \d+ ?[-\u2013] ?\d+,? 20\d\d|\d+ ?[-\u2013] ?\d+ April,? 20\d\d))")
     CITY, COUNTRY, HALL, CURRENCY = "Kyoto", "Japan", "Kyoto International Conference Center", "JPY"
+
+    def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
+        m = re.search(r"Dates\n(\w+ \d+) \(\w+\) \u2013 (\d+) \(\w+\), (20\d\d)", "\n".join(page_lines(html)))
+        return (*days(f"{m[1]}-{m[2]}, {m[3]}"), self.CITY, self.COUNTRY) if m else (None, None, "", "")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         text = "\n".join(page_lines(html))

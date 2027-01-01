@@ -49,6 +49,7 @@ def column(text: str, start: date, last: bool, alone: bool = False) -> Column:
     text = re.sub(r"(?i)^register (?=on |before|from|until|\d)", "", text)
     name = re.sub(r"(?i)\s*\b(?:registration|prices?|pricing|rates?|fees?|deadline|(?:for )?all registrants)\b\.?", "", _ON.sub("", text)).strip(" -\u2013:*") or text[:1].upper() + text[1:]
     name = re.sub(r"(?i)\s+register$", "", name)
+    name = name.title() if name.isupper() and len(name) > 4 else name
     told = us_days(text, start)
     if told and re.search(r"(?i)(?<!or )\bbefore\b", text):
         told[-1] -= timedelta(days=1)
@@ -512,6 +513,8 @@ class ANSExtractor(Meeting):
 class ARSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ARS", "Otolaryngology", "American Rhinologic Society"
     LISTING_URL = "https://www.american-rhinologic.org/upcoming-ars-meetings"
+    WINTER = "https://cvent.me/WEbD1n"
+    KNOWN = re.compile(r"(?i)guest ticket|^\$(?:50|250|300)\.00$")
     CURRENCY = "USD"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -528,6 +531,14 @@ class ARSExtractor(SocietyReader):
         out["organiser_name"], out["organiser_url"], self.ABOUT_ON_PAGE = self.ORGANISER, url, False
         if "COSM" in shell["title"]:
             return whole(cosm(self.get(COSM), "ARS", date.fromisoformat(shell["start_date"])), COSM)
+        if "Winter Sinus" in shell["title"] and shell["start_date"].startswith("2027"):
+            text, start, out["organiser_url"] = "\n".join(page_lines(self.get(self.WINTER))), date.fromisoformat(shell["start_date"]), self.WINTER
+            tiers = []
+            for m in re.finditer(r"^([^\n$]+)\n(\$[\d,.]+)\nChanges to (\$[\d,.]+) after \w+, (\w+ \d+, 20\d\d)$", text, re.M):
+                if m[1] != "Faculty":
+                    tiers += [tier([m[1], "Early"], amount(m[2], "USD"), "USD", True, days(m[4])[0]), tier([m[1], "Regular"], amount(m[3], "USD"), "USD", False, None)]
+            free = re.search(r"^(Residents[^\n]+)\nComplimentary$", text, re.M)
+            return whole(tiers + ([tier([free[1]], 0.0, "USD", False, None)] if free else []), self.WINTER) if len(tiers) == 8 else None
         return None
 
 
