@@ -1,0 +1,1232 @@
+{
+ "486": {
+  "society": "SAEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SAEM Annual Meeting 2027",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-21",
+    "venue_name": "San Francisco Marriott Marquis",
+    "city": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Society for Academic Emergency Medicine",
+    "source_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2027",
+    "booking_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2027",
+    "organiser_url": "https://www.saem.org/annual-meeting/general-information/pricing-and-registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      995.0,
+      "Full Registration · Physician (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1899.0,
+      "Full Registration · Physician (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      475.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      600.0,
+      "Full Registration · Administrator (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1545.0,
+      "Full Registration · Administrator (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      400.0,
+      "Full Registration · Resident/Fellow (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      625.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "Full Registration · Medical Student (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "Full Registration · Medical Student (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      0.0,
+      "Full Registration · Emeritus · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1150.0,
+      "Full Registration · Physician (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1999.0,
+      "Full Registration · Physician (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      650.0,
+      "Full Registration · Administrator (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1595.0,
+      "Full Registration · Administrator (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Full Registration · Resident/Fellow (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "Full Registration · Medical Student (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Full Registration · Medical Student (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Full Registration · Emeritus · Regular",
+      null
+     ],
+     [
+      "USD",
+      1305.0,
+      "Full Registration · Physician (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      2199.0,
+      "Full Registration · Physician (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Full Registration · Administrator (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      1695.0,
+      "Full Registration · Administrator (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Full Registration · Resident/Fellow (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "Full Registration · Medical Student (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "Full Registration · Medical Student (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Full Registration · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      400.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      625.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      0.0,
+      "PharmERgency (AEMP) · Emeritus · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      525.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "PharmERgency (AEMP) · Emeritus · Regular",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "PharmERgency (AEMP) · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      795.0,
+      "One Day · Physician (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1599.0,
+      "One Day · Physician (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      380.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      780.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      480.0,
+      "One Day · Administrator (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      620.0,
+      "One Day · Administrator (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      320.0,
+      "One Day · Resident/Fellow (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      545.0,
+      "One Day · Resident/Fellow (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "One Day · Medical Student (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "One Day · Medical Student (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "One Day · Physician (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1799.0,
+      "One Day · Physician (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      420.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      820.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      520.0,
+      "One Day · Administrator (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      655.0,
+      "One Day · Administrator (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      360.0,
+      "One Day · Resident/Fellow (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      585.0,
+      "One Day · Resident/Fellow (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "One Day · Medical Student (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "One Day · Medical Student (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1305.0,
+      "One Day · Physician (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      2199.0,
+      "One Day · Physician (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "One Day · Administrator (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      1695.0,
+      "One Day · Administrator (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "One Day · Resident/Fellow (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "One Day · Resident/Fellow (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "One Day · Medical Student (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "One Day · Medical Student (Non-Member) · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "SAEM Annual Meeting 2028",
+    "start_date": "2028-05-16",
+    "end_date": "2028-05-19",
+    "venue_name": "JW Marriott Austin",
+    "city": "Austin",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Society for Academic Emergency Medicine",
+    "source_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2028",
+    "booking_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2028",
+    "organiser_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "496": {
+  "society": "ASPHO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 43.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASPHO Conference 2027",
+    "start_date": "2027-05-11",
+    "end_date": "2027-05-14",
+    "venue_name": "Palais des Congrès de Montréal",
+    "city": "Montreal",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "American Society of Pediatric Hematology/Oncology",
+    "source_url": "https://aspho.org/meetings/conference/2027-conference/registration#2027",
+    "booking_url": "https://aspho.org/meetings/conference/2027-conference/registration#2027",
+    "organiser_url": "https://aspho.org/meetings/conference/2027-conference/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      680.0,
+      "Members · Physician, PhD Member · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      815.0,
+      "Members · Physician, PhD Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      399.0,
+      "Members · Allied Member · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      534.0,
+      "Members · Allied Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      325.0,
+      "Members · Trainee Member · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      460.0,
+      "Members · Trainee Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      340.0,
+      "Members · Emeritus Member · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      475.0,
+      "Members · Emeritus Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      110.0,
+      "Members · Medical Student/Resident · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      245.0,
+      "Members · Medical Student/Resident · Regular",
+      null
+     ],
+     [
+      "USD",
+      950.0,
+      "Nonmembers · Nonmember Physicians and PhDs · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      1085.0,
+      "Nonmembers · Nonmember Physicians and PhDs · Regular",
+      null
+     ],
+     [
+      "USD",
+      515.0,
+      "Nonmembers · Allied Nonmember · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      650.0,
+      "Nonmembers · Allied Nonmember · Regular",
+      null
+     ],
+     [
+      "USD",
+      430.0,
+      "Nonmembers · Trainee Nonmember · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      565.0,
+      "Nonmembers · Trainee Nonmember · Regular",
+      null
+     ],
+     [
+      "USD",
+      160.0,
+      "Nonmembers · Medical Student/Resident · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      295.0,
+      "Nonmembers · Medical Student/Resident · Regular",
+      null
+     ],
+     [
+      "USD",
+      680.0,
+      "International · Attendees from Upper-Mid/High economy countries · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      815.0,
+      "International · Attendees from Upper-Mid/High economy countries · Regular",
+      null
+     ],
+     [
+      "USD",
+      273.0,
+      "International · Attendees from Low/Lower-mid economy countries · Early",
+      "2027-04-13"
+     ],
+     [
+      "USD",
+      408.0,
+      "International · Attendees from Low/Lower-mid economy countries · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASPHO Conference 2028",
+    "start_date": "2028-04-25",
+    "end_date": "2028-04-28",
+    "venue_name": "Oregon Convention Center",
+    "city": "Portland",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Haematology",
+    "organiser_name": "American Society of Pediatric Hematology/Oncology",
+    "source_url": "https://aspho.org/meetings/conference/overview",
+    "booking_url": "https://aspho.org/meetings/conference/overview",
+    "organiser_url": "https://aspho.org/meetings/conference/overview",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASPHO Review Course 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-31",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Haematology",
+    "organiser_name": "American Society of Pediatric Hematology/Oncology",
+    "source_url": "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course",
+    "booking_url": "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course",
+    "organiser_url": "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1125.0,
+      "ASPHO Members · Early Bird",
+      "2027-01-07"
+     ],
+     [
+      "USD",
+      1375.0,
+      "ASPHO Members · Regular",
+      null
+     ],
+     [
+      "USD",
+      1450.0,
+      "Nonmembers · Early Bird",
+      "2027-01-07"
+     ],
+     [
+      "USD",
+      1700.0,
+      "Nonmembers · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "497": {
+  "society": "ASRA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 58.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Annual Regional Anesthesiology and Acute Pain Medicine Meeting 2027",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-15",
+    "venue_name": "Marriott Marquis Houston",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "American Society of Regional Anesthesia and Pain Medicine",
+    "source_url": "https://asra.com/events-education/ra-acute-meeting#2027",
+    "booking_url": "https://asra.com/events-education/ra-acute-meeting#2027",
+    "organiser_url": "https://asra.com/events-education/ra-acute-meeting/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      965.0,
+      "Physician Member of ASRA Pain Medicine · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1090.0,
+      "Physician Member of ASRA Pain Medicine · Regular",
+      null
+     ],
+     [
+      "USD",
+      1210.0,
+      "Physician Member of ASRA Pain Medicine · Onsite",
+      null
+     ],
+     [
+      "USD",
+      965.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1090.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Regular",
+      null
+     ],
+     [
+      "USD",
+      1210.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1485.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1680.0,
+      "Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1795.0,
+      "Physician Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      310.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      370.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      430.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      485.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      545.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      605.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      565.0,
+      "Affiliate Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      695.0,
+      "Affiliate Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      815.0,
+      "Affiliate Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      840.0,
+      "Non-Physician, Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      970.0,
+      "Non-Physician, Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1085.0,
+      "Non-Physician, Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      655.0,
+      "Day Rate · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      775.0,
+      "Day Rate · Regular",
+      null
+     ],
+     [
+      "USD",
+      895.0,
+      "Day Rate · Onsite",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASRA Annual Pain Medicine Meeting 2027",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-20",
+    "venue_name": "Atlanta Marriott Marquis",
+    "city": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "American Society of Regional Anesthesia and Pain Medicine",
+    "source_url": "https://asra.com/events-education/pain-medicine-meeting",
+    "booking_url": "https://asra.com/events-education/pain-medicine-meeting",
+    "organiser_url": "https://asra.com/events-education/pain-medicine-meeting",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASRA Ultrasound-Guided Regional Anesthesia Course 2027",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-21",
+    "venue_name": "University of North Carolina at Chapel Hill",
+    "city": "Chapel Hill",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "American Society of Regional Anesthesia and Pain Medicine",
+    "source_url": "https://asra.com/events-education/courses/ugra",
+    "booking_url": "https://asra.com/events-education/courses/ugra",
+    "organiser_url": "https://asra.com/events-education/courses/ugra",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1425.0,
+      "Physician Member of ASRA, AFSRA, ESRA, LASRA, AOSRA · Early-Bird",
+      "2027-01-23"
+     ],
+     [
+      "USD",
+      1540.0,
+      "Physician Member of ASRA, AFSRA, ESRA, LASRA, AOSRA · Regular",
+      null
+     ],
+     [
+      "USD",
+      1880.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-01-23"
+     ],
+     [
+      "USD",
+      1995.0,
+      "Physician Non-Member · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "510": {
+  "society": "AUGS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 41.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AUGS/IUGA Scientific Meeting 2027",
+    "start_date": "2027-10-19",
+    "end_date": "2027-10-22",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/annual-meeting/#2027",
+    "booking_url": "https://www.augs.org/annual-meeting/#2027",
+    "organiser_url": "https://www.augs.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AUGS Annual Meeting 2028",
+    "start_date": "2028-09-26",
+    "end_date": "2028-09-29",
+    "city": "Louisville",
+    "region": "Kentucky",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/annual-meeting/#2028",
+    "booking_url": "https://www.augs.org/annual-meeting/#2028",
+    "organiser_url": "https://www.augs.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AUGS Annual Meeting 2029",
+    "start_date": "2029-10-16",
+    "end_date": "2029-10-19",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/annual-meeting/#2029",
+    "booking_url": "https://www.augs.org/annual-meeting/#2029",
+    "organiser_url": "https://www.augs.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AUGS Urogynecology: A Comprehensive Review Course 2027",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-05",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/urogynecology-a-comprehensive-review-course/",
+    "booking_url": "https://www.augs.org/urogynecology-a-comprehensive-review-course/",
+    "organiser_url": "https://www.augs.org/urogynecology-a-comprehensive-review-course/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      340.0,
+      "Physician · Member",
+      null
+     ],
+     [
+      "USD",
+      460.0,
+      "Physician · Non-Member",
+      null
+     ],
+     [
+      "USD",
+      235.0,
+      "APP and PT · Member",
+      null
+     ],
+     [
+      "USD",
+      305.0,
+      "APP and PT · Non-Member",
+      null
+     ],
+     [
+      "USD",
+      215.0,
+      "Fellow · Member",
+      null
+     ],
+     [
+      "USD",
+      280.0,
+      "Fellow · Non-Member",
+      null
+     ],
+     [
+      "USD",
+      120.0,
+      "Resident/Student · Member",
+      null
+     ],
+     [
+      "USD",
+      120.0,
+      "Resident/Student · Non-Member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AUGS Urogynecology for the Advanced Practice Provider 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-10",
+    "venue_name": "Washington Marriott at Metro Center",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/urogynecology-for-the-advanced-practice-provider/",
+    "booking_url": "https://www.augs.org/urogynecology-for-the-advanced-practice-provider/",
+    "organiser_url": "https://www.augs.org/urogynecology-for-the-advanced-practice-provider/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      590.0,
+      "Member · Early-bird",
+      "2027-02-17"
+     ],
+     [
+      "USD",
+      705.0,
+      "Non-Member · Early-bird",
+      "2027-02-17"
+     ],
+     [
+      "USD",
+      670.0,
+      "Member · Advanced/Onsite",
+      null
+     ],
+     [
+      "USD",
+      790.0,
+      "Non-Member · Advanced/Onsite",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AUGS Fellows Hands-On Course 2027",
+    "start_date": "2027-02-11",
+    "end_date": "2027-02-12",
+    "venue_name": "Center for Advanced Medical Learning and Simulation (CAMLS)",
+    "city": "Tampa",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Urogynecologic Society",
+    "source_url": "https://www.augs.org/fellows-hands-on-course/",
+    "booking_url": "https://www.augs.org/fellows-hands-on-course/",
+    "organiser_url": "https://www.augs.org/fellows-hands-on-course/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
