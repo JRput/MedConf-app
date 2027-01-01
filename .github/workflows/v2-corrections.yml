@@ -1,5 +1,5 @@
 name: Masterlist v2 corrections
-# Branch-only. One reviewed correction of stored entries per change of the CORRECT file. Now: five retired doubles that came back on 1 Jan 2027.
+# Branch-only. One reviewed correction of stored entries per change of the CORRECT file. Now: the country of event 7172.
 on:
   push:
     branches: [claude/project-thread-k6we3x]
@@ -23,7 +23,5 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: |
           cd medconf-scraper
-          python tools/merge_duplicate_events.py --group retire-scts-2028 --apply; A=$?
-          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/archive_undated.py; B=$?
-          exit $((A + B))
+          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/newtown.py --apply
         shell: bash {0}
