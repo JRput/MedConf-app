@@ -272,7 +272,7 @@ class EWMAExtractor(Several):
     """Its calendar lists the meetings of many national societies."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EWMA", "Dermatology", "European Wound Management Association", "Finland", "EUR"
     LISTING_URL = "https://ewma.org/ewma2027/"
-    KNOWN_EVENTS = re.compile(r"(?i)special issue|conference_draft")
+    KNOWN_EVENTS = re.compile(r"(?i)special issue|^EWMA 2028 Conference$")
     KNOWN = re.compile(r"(?i)name change|excl\. VAT|^(?:624|730|810|223|299|109|380|549|190|20|[\d,]+\.\d\d) \u20ac$")      # the same prices without VAT; the masterclasses and the forum "by invitation only" are apart
 
     @staticmethod

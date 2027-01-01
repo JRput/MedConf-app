@@ -855,7 +855,6 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     665: world_list_8.ICCNExtractor,
     666: world_list_8.ASOExtractor,
     667: world_list_8.GNYDMExtractor,
-    668: world_list_8.DiabetesCanadaExtractor,
     669: world_list_8.DigitalHealthCanadaExtractor,
     670: world_list_8.CSPLExtractor,
     671: world_list_8.ACRPExtractor,

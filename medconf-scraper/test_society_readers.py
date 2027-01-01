@@ -1773,3 +1773,24 @@ def test_a_please_wait_page_is_a_check_not_an_empty_list():
     from browser import looks_like_challenge
     assert looks_like_challenge("<title>One moment, please...</title><h1>Please wait while your request is being verified...</h1>")
     assert not looks_like_challenge("<p>Please wait for the confirmation of your registration.</p>")
+
+
+def test_a_town_and_online_is_no_venue():
+    from extractors.discovery import _only_town_and_online as f
+    assert f("Chongqing, China | Online", "Chongqing")
+    assert not f("Chongqing Convention Centre | Online", "Chongqing") and not f("Chongqing, China", "Chongqing") and not f(None, "Chongqing")
+
+
+def test_a_hotel_named_after_another_town_keeps_the_country():
+    import location
+    r = location.normalise(venue_name="Paris Hotel", city="Las Vegas", event_format="in_person")
+    assert (r.venue_name, r.city, r.country) == ("Paris Hotel", "Las Vegas", "United States")
+    assert location.normalise(venue_name="Paris Hotel", city="Paris", event_format="in_person").country != "United States"
+
+
+def test_the_days_named_once_above_the_first_row():
+    from extractors.europe_list_5 import EWMAExtractor
+    f = EWMAExtractor._who
+    assert f("Non-members") == "3 days \u00b7 Non-member"
+    assert f("1 DAY CONFERENCE REGISTRATION\nEWMA members\nNon-members") == "1 day \u00b7 Member or non-member"
+    assert f("2 DAY CONFERENCE REGISTRATION (26-27 MAY)\nSHHY members\nSuomen Sairaanhoitajat members").startswith("2 days (26-27 May)")

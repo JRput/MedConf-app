@@ -685,7 +685,6 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   IFCN: { short: 'IFCN', name: 'International Federation of Clinical Neurophysiology', kind: 'international', country: 'International' },
   ASO: { short: 'ASO', name: 'Australian Society of Orthodontists', kind: 'international', country: 'International' },
   GNYDM: { short: 'GNYDM', name: 'Greater New York Dental Meeting', kind: 'international', country: 'US' },
-  'Diabetes Canada': { short: 'Diabetes Canada', name: 'Diabetes Canada', kind: 'international', country: 'International' },
   'Digital Health Canada': { short: 'Digital Health Canada', name: 'Digital Health Canada', kind: 'international', country: 'International' },
   CSPL: { short: 'CSPL', name: 'Canadian Society of Physician Leaders', kind: 'international', country: 'International' },
   ACRP: { short: 'ACRP', name: 'Association of Clinical Research Professionals', kind: 'international', country: 'US' },

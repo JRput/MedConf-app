@@ -722,11 +722,19 @@ def _fix_text(s: str) -> str:
 
 
 # ---------------------------------------------------------------- main
+# A hotel named after a town it does not stand in: (hotel, its town). Its name says nothing about the country.
+_HOTELS_NAMED_AFTER_A_TOWN = {("paris hotel", "las vegas"), ("paris las vegas", "las vegas"), ("paris las vegas hotel", "las vegas")}
+
+
 def normalise(venue_name=None, city=None, region=None, address_text=None, event_format=None, title=None,
               prior_country=None) -> LocationResult:
     """`prior_country` is the value already stored (optional): it is kept when the texts give no country, so a
     re-run never erases a country that an earlier pass derived from text that has since been cleaned."""
     d = _get()
+    if (_key(_clean(venue_name) or ""), _key(_clean(city) or "")) in _HOTELS_NAMED_AFTER_A_TOWN:
+        kept = normalise(None, city, region, address_text, event_format, title, prior_country)
+        kept.venue_name = _clean(venue_name)
+        return kept
     vt, ct, rt, at, tt = _clean(venue_name), _clean(city), _clean(region), _clean(address_text), _clean(title)
     reasons: list = []
     if vt and vt.startswith("{"):          # a scraped JSON/dict fragment, not a venue (ESMO 3504)

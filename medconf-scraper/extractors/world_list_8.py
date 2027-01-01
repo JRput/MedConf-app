@@ -16,7 +16,7 @@ class CILADExtractor(Several):
     LISTING_URL = "https://cilad.org/eventos/"
     KNOWN_EVENTS = re.compile(r"(?i)pramed|diplomatura|focus 10|curso|radla")
     EVENTS = (Ev("Teracilad {year}", r"^V Teracilad 20\d\d\nBuenos Aires, Argentina\n(?P<when>\d+ a \d+ (?:de )?\w+ de 20\d\d)$", city="Buenos Aires"),
-              Ev("Congreso Ibero-Latinoamericano de Dermatolog\u00eda CILAD {year}", r"^XXVI CILAD\n[^\n]*Panam\u00e1[^\n]*\n(?P<when>\d+ a \d+ (?:de )?\w+ de 20\d\d)$", city="Panam\u00e1", country="Panama"))
+              Ev("Congreso Ibero-Latinoamericano de Dermatolog\u00eda CILAD {year}", r"^XXVI CILAD\n[^\n]*Panam\u00e1[^\n]*\n(?P<when>\d+ a \d+ (?:de )?\w+ de 20\d\d)$", city="Cd. de Panam\u00e1", country="Panama"))
 
 
 class DubaiDermaExtractor(Several):
@@ -163,12 +163,6 @@ class GNYDMExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "GNYDM", "Dentistry", "Greater New York Dental Meeting", "United States", "USD"
     LISTING_URL = "https://www.gnydm.com/about/future-meetings/"
     EVENTS = tuple(Ev("Greater New York Dental Meeting {year}", rf"^(?P<year>{y})\nMeeting Dates: \w+, (?P<when>\w+ \d+\w\w) - \w+, (?P<end>\w+ \d+\w\w)$", city="New York") for y in (2027, 2028, 2029))
-
-
-class DiabetesCanadaExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Diabetes Canada", "Diabetes & Endocrinology", "Diabetes Canada", "Canada", "CAD"
-    LISTING_URL = "https://www.diabetes.ca/community-and-events/programs-and-events/diabetes-canada-csem-professional-conference"
-    EVENTS = (Ev("Diabetes Canada/CSEM Professional Conference {year}", r"^(?P<year>20\d\d) Professional Conference\nOttawa, ON\n(?P<when>\w+ \d+-\d+) ", at=LISTING_URL, city="Ottawa", hall="Rogers Centre Ottawa"),)
 
 
 class DigitalHealthCanadaExtractor(Several):

@@ -392,7 +392,7 @@ class AAFPRSExtractor(_America):
 class ANZAPPLExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ANZAPPL", "Psychiatry", "Australian and New Zealand Association of Psychiatry, Psychology and Law", "", "AUD"
     LISTING_URL = "https://anzapplcongress.com/"
-    EVENTS = (Ev("ANZAPPL Congress {year}", r"at the 20\d\d Congress, being held from (?P<when>\d+ \u2013 \d+ \w+ 20\d\d)", at=LISTING_URL),)
+    EVENTS = (Ev("ANZAPPL Congress {year}", r"at the 20\d\d Congress, being held from (?P<when>\d+ \u2013 \d+ \w+ 20\d\d)", at=LISTING_URL, city="Wellington", country="New Zealand"),)
 
 
 class ALAPEExtractor(Several):
@@ -400,7 +400,7 @@ class ALAPEExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ALAPE", "Paediatrics", "Asociaci\u00f3n Latinoamericana de Pediatr\u00eda", "Chile", "USD"
     LISTING_URL = "https://alape.org/"
     KNOWN_EVENTS = re.compile(r"(?i)kigali|conferencia internacional|IPA|salvador")
-    EVENTS = (Ev("Congreso Latinoamericano de Pediatr\u00eda ALAPE {year}", r"Latinoamericano de Pediatr\u00eda ALAPE[^\n]*\n(?P<when>\d+ al \d+ de \w+ de 20\d\d)$"),)
+    EVENTS = (Ev("Congreso Latinoamericano de Pediatr\u00eda ALAPE {year}", r"Latinoamericano de Pediatr\u00eda ALAPE[^\n]*\n(?P<when>\d+ al \d+ de \w+ de 20\d\d)$", city="Santiago"),)
 
 
 class APPESExtractor(Several):
@@ -409,7 +409,7 @@ class APPESExtractor(Several):
     LISTING_URL = "https://appes.org/"
     _D = r"^(?P<when>\d+ \w+), 20\d\d\n- (?P<end>\d+ \w+, 20\d\d)\n"
     EVENTS = (Ev("APPES Fellows\u2019 School {year}", _D + "APPES Fellows", city="Sanur", hall="Prime Plaza Hotel", where="https://willorganise.eventsair.com/2027-appes-fellows-school", country="Indonesia", kind="course", fees="https://willorganise.eventsair.com/2027-appes-fellows-school", year="17 May", lines=(("Accepted fellows", r"cost to attend of (US\$\d+) per person"),)),
-              Ev("International Meeting of Pediatric Endocrinology (IMPE) {year}", _D + "IMPE", city="Yokohama", country="Japan", book="https://www.impe2027.jp/"), Ev("APPES Scientific Meeting {year}", _D + r"20\d\d APPES Scientific Meeting"))
+              Ev("International Meeting of Pediatric Endocrinology (IMPE) {year}", _D + "IMPE", city="Yokohama", country="Japan", book="https://www.impe2027.jp/"), Ev("APPES Scientific Meeting {year}", _D + r"20\d\d APPES Scientific Meeting", city="Hangzhou", country="China"))
 
 
 class OceaniaAcademyExtractor(Several):

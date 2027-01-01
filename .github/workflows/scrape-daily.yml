@@ -298,7 +298,7 @@ jobs:
             source_ids: "645,646,647,648,649,650,651,652,653,654,655,656"
             source_names: "American-Uveitis-Society AAFPRS ANZAPPL ALAPE APPES Oceania-Academy SIBEN CARRA NAPCRG CILAD Dubai-Derma AAAM"
           - group: AI
-            source_ids: "657,658,659,660,661,662,663,664,665,666,667,668"
+            source_ids: "657,658,659,660,661,662,663,664,665,666,667"
             source_names: "ASCPD HTAi ACTA AAP-ASCI-APSA ASBH ACLM AEEDC AACD IFCN ASO GNYDM Diabetes-Canada"
           - group: AJ
             source_ids: "669,670,671"
