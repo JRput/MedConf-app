@@ -2524,6 +2524,17 @@ false
 ],
 "status": 400
 },
+"https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=ACUFEB27": {
+"at": "2027-01-01T15:35:37Z",
+"file": "3d030fa6a2c4",
+"final": "https://anzspm.org.au/iCore/Events/Event_display.aspx?EventKey=ACUFEB27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+82708,
+false
+],
+"status": 200
+},
 "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx": {
 "at": "2027-01-01T13:17:03Z",
 "file": "4e9f3326da93",
