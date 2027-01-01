@@ -200,6 +200,17 @@ false
 ],
 "status": 200
 },
+"http://www.labyrinthinc.com/charity-resources/annual-charitable-state-registrations/charity-solicitation-registration-white-paper/": {
+"at": "2027-01-01T13:37:30Z",
+"file": "8a377c197fc2",
+"final": "https://landing.labyrinthinc.com/charitable-solicitation-registration-whitepaper-from-labyrinth-inc",
+"plain": [
+200,
+19905,
+false
+],
+"status": 200
+},
 "http://www.soe2027.org/": {
 "plain": [
 null,
@@ -231,6 +242,17 @@ false
 ],
 "status": 200
 },
+"http://www.wofaps.org/register/": {
+"at": "2027-01-01T13:38:02Z",
+"file": "ad65eb1b56ce",
+"final": "http://www.wofaps.org/register/",
+"plain": [
+200,
+73842,
+false
+],
+"status": 200
+},
 "https://100896engagecms.reach.encoura.org/sph-_-tuberculosis-in-victorian-and-edwardian-ireland": {
 "at": "2026-12-30T18:39:19Z",
 "file": "25ea0fa48dc6",
@@ -249,6 +271,17 @@ false
 "plain": [
 200,
 65279,
+false
+],
+"status": 200
+},
+"https://2027.aace.com/pricing": {
+"at": "2027-01-01T13:37:25Z",
+"file": "df02bf36ac6a",
+"final": "https://2027.aace.com/pricing",
+"plain": [
+200,
+20720,
 false
 ],
 "status": 200
@@ -337,6 +370,26 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://2027peds.oa-event.com/\nCall log:\n  - navigating to \"https://2027peds.oa-event.com/\", waiting until \"domconte"
+},
+"https://2027peds.oa-event.com/late-breaking-abstract-guidelines": {
+"file": "5527f6f9fb44",
+"plain": [
+200,
+178764,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://2027peds.oa-event.com/late-breaking-abstract-guidelines\nCall log:\n  - navigating to \"https://2027peds.oa-eve"
+},
+"https://2027peds.oa-event.com/submit": {
+"file": "92b4bb624c22",
+"plain": [
+200,
+273906,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://2027peds.oa-event.com/submit\nCall log:\n  - navigating to \"https://2027peds.oa-event.com/submit\", waiting unt"
 },
 "https://2028.ins-congress.com/": {
 "at": "2027-01-01T13:23:50Z",
@@ -760,6 +813,26 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://accp1.org/Members/ACCP1/3Annual_Meeting/2026-ACCP-Annual-Meeting.aspx\", waiting until "
 },
+"https://acem-acem-2027-aotearoa-new-zealand-em-conference.eventsairsite.com/registration-information": {
+"file": "0857b9086562",
+"plain": [
+200,
+227442,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://acem-acem-2027-aotearoa-new-zealand-em-conference.eventsairsite.com/registration-information\nCall log:\n  - n"
+},
+"https://acem-acememf-research-symposium-2027.eventsairsite.com/": {
+"file": "8e6dcc0f5fad",
+"plain": [
+200,
+295357,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://acem-acememf-research-symposium-2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://acem-acememf-re"
+},
 "https://acem.org.au/": {
 "file": "28ad3c961010",
 "plain": [
@@ -832,6 +905,17 @@ false
 "plain": [
 200,
 326320,
+false
+],
+"status": 200
+},
+"https://acem.org.au/membership/current-members/fees-and-payments/": {
+"at": "2027-01-01T13:37:51Z",
+"file": "4d0a46f878a5",
+"final": "https://acem.org.au/membership/current-members/fees-and-payments/",
+"plain": [
+200,
+336437,
 false
 ],
 "status": 200
@@ -937,6 +1021,17 @@ false
 "plain": [
 200,
 77424,
+false
+],
+"status": 200
+},
+"https://acrrm.eventsair.com/rural-medicine-australia-2027/individualreg": {
+"at": "2027-01-01T13:38:08Z",
+"file": "911e108c0470",
+"final": "https://acrrm.eventsair.com/rural-medicine-australia-2027/individualreg/Site/Register",
+"plain": [
+200,
+545986,
 false
 ],
 "status": 200
@@ -1417,6 +1512,17 @@ false
 ],
 "status": 200
 },
+"https://am2027.perio.org/registration/": {
+"at": "2027-01-01T13:37:38Z",
+"file": "55f4ab0f22fc",
+"final": "https://am2027.perio.org/registration/",
+"plain": [
+200,
+80800,
+false
+],
+"status": 200
+},
 "https://ammi-cacmidconference.ca/": {
 "at": "2027-01-01T13:16:59Z",
 "file": "c5594d94f076",
@@ -1886,6 +1992,17 @@ false
 ],
 "status": 200
 },
+"https://anzscts.org/members/": {
+"at": "2027-01-01T13:38:02Z",
+"file": "568be70cc38d",
+"final": "https://anzscts.org/wp-login.php?redirect_to=https%3A%2F%2Fanzscts.org%2Fmembers%2F",
+"plain": [
+200,
+10329,
+false
+],
+"status": 200
+},
 "https://anzsnevents.com/": {
 "at": "2027-01-01T13:17:03Z",
 "file": "5655f15bbdb1",
@@ -1915,6 +2032,17 @@ false
 "plain": [
 200,
 162715,
+false
+],
+"status": 200
+},
+"https://anzsnevents.com/28160/": {
+"at": "2027-01-01T13:37:56Z",
+"file": "88f14d59b62c",
+"final": "https://anzsnevents.com/28160/",
+"plain": [
+200,
+151568,
 false
 ],
 "status": 200
@@ -2242,6 +2370,17 @@ false
 ],
 "status": 403
 },
+"https://apcec.com.au/registration/": {
+"at": "2027-01-01T13:37:46Z",
+"file": "aa848cca8ea5",
+"final": "https://apcec.com.au/registration/",
+"plain": [
+200,
+66327,
+false
+],
+"status": 200
+},
 "https://aphn.org/": {
 "file": "166263bf5c16",
 "plain": [
@@ -2339,6 +2478,39 @@ false
 ],
 "status": 200
 },
+"https://apoa2027.org/abstracts": {
+"at": "2027-01-01T13:38:21Z",
+"file": "5cb76a613409",
+"final": "https://apoa2027.org/abstracts",
+"plain": [
+200,
+108449,
+false
+],
+"status": 200
+},
+"https://apoa2027.org/host/venue": {
+"at": "2027-01-01T13:38:14Z",
+"file": "2650c0faa5ec",
+"final": "https://apoa2027.org/host/venue",
+"plain": [
+200,
+100310,
+false
+],
+"status": 200
+},
+"https://apoa2027.org/registration/congress": {
+"at": "2027-01-01T13:37:46Z",
+"file": "749a56891f4a",
+"final": "https://apoa2027.org/registration/congress",
+"plain": [
+200,
+104353,
+false
+],
+"status": 200
+},
 "https://apoaonline.com/young-surgeons-forum/2027-video-competition": {
 "at": "2027-01-01T13:24:01Z",
 "file": "8b9b1f303a60",
@@ -2379,6 +2551,17 @@ false
 "plain": [
 200,
 773,
+false
+],
+"status": 200
+},
+"https://app.oxfordabstracts.com/register/event/78018": {
+"at": "2027-01-01T13:37:21Z",
+"file": "4838b513aea1",
+"final": "https://app.oxfordabstracts.com/register/event/78018",
+"plain": [
+200,
+1222,
 false
 ],
 "status": 200
@@ -2494,6 +2677,17 @@ false
 ],
 "status": 403
 },
+"https://apss-appos2027.org/abstracts.html": {
+"at": "2027-01-01T13:37:50Z",
+"file": "3d4fbcf9010d",
+"final": "https://apss-appos2027.org/abstracts.html",
+"plain": [
+200,
+15471,
+false
+],
+"status": 200
+},
 "https://apss-appos2027.org/international.html": {
 "at": "2027-01-01T13:24:00Z",
 "file": "f909245125ee",
@@ -2582,6 +2776,17 @@ false
 "plain": [
 200,
 120792,
+false
+],
+"status": 200
+},
+"https://asansc.com.au/registration/": {
+"at": "2027-01-01T13:37:54Z",
+"file": "ed57f299e5f2",
+"final": "https://asansc.com.au/registration/",
+"plain": [
+200,
+268673,
 false
 ],
 "status": 200
@@ -2811,6 +3016,17 @@ false
 ],
 "status": 200
 },
+"https://asm.cicm.org.au/registration/": {
+"at": "2027-01-01T13:37:29Z",
+"file": "793eaa0d7b0f",
+"final": "https://asm.cicm.org.au/registration/",
+"plain": [
+200,
+164174,
+false
+],
+"status": 200
+},
 "https://asm.org/": {
 "file": "49185871b8ac",
 "plain": [
@@ -2849,6 +3065,17 @@ false
 "plain": [
 200,
 57930,
+false
+],
+"status": 200
+},
+"https://asm.org/events/asm-microbe/registration": {
+"at": "2027-01-01T13:37:29Z",
+"file": "0108a50c0559",
+"final": "https://asm.org/events/asm-microbe/registration",
+"plain": [
+200,
+47182,
 false
 ],
 "status": 200
@@ -2988,6 +3215,17 @@ false
 "plain": [
 200,
 133181,
+false
+],
+"status": 200
+},
+"https://aspneph.app.neoncrm.com/forms/2027-annual-meeting-registration": {
+"at": "2027-01-01T13:37:47Z",
+"file": "44becbb75308",
+"final": "https://aspneph.app.neoncrm.com/forms/76?storeMode=ITEM",
+"plain": [
+200,
+597356,
 false
 ],
 "status": 200
@@ -3256,6 +3494,28 @@ false
 ],
 "status": 200
 },
+"https://attd2027.kenes.com/abstract-submission/": {
+"at": "2027-01-01T13:38:05Z",
+"file": "5d11fc4eef75",
+"final": "https://attd2027.kenes.com/abstract-submission/",
+"plain": [
+200,
+134789,
+false
+],
+"status": 200
+},
+"https://attd2027.kenes.com/register/": {
+"at": "2027-01-01T13:37:18Z",
+"file": "ede16bbfcc46",
+"final": "https://attd2027.kenes.com/register/",
+"plain": [
+200,
+132095,
+false
+],
+"status": 200
+},
 "https://bahno.org.uk/": {
 "at": "2026-12-29T22:23:14Z",
 "file": "8ac5f16ea022",
@@ -3431,6 +3691,17 @@ false
 },
 "https://bcig2027.exordo.com/": {
 "status": "robots_disallowed"
+},
+"https://beyondthebill.com.au/?utm_source=asa&": {
+"at": "2027-01-01T13:37:54Z",
+"file": "3d941a926a91",
+"final": "https://beyondthebill.com.au/?utm_source=asa&",
+"plain": [
+200,
+47755,
+false
+],
+"status": 200
 },
 "https://bhvs.org/": {
 "at": "2026-12-31T14:23:32Z",
@@ -5207,6 +5478,28 @@ false
 ],
 "status": 200
 },
+"https://bstt-madridcourse.com/registration/": {
+"at": "2027-01-01T13:37:46Z",
+"file": "ef16fa4c69f5",
+"final": "https://bstt-madridcourse.com/registration/",
+"plain": [
+200,
+65217,
+false
+],
+"status": 200
+},
+"https://caep.netforumcloud.org/eweb/DynamicPage.aspx?Reg_evt_key=bb6a1256-920f-40fd-a9de-0a7be23bb998&WebCode=EvtRedirectorTL": {
+"at": "2027-01-01T13:37:24Z",
+"file": "f14ae8b71ae6",
+"final": "https://caep.netforumcloud.org/eweb/DynamicPage.aspx?WebCode=LoginRequired&expires=yes&Site=caep",
+"plain": [
+200,
+34812,
+false
+],
+"status": 200
+},
 "https://caep.netforumcloud.org/eweb/DynamicPage.aspx?webcode=EventInfo&Reg_evt_key=bb6a1256-920f-40fd-a9de-0a7be23bb998&RegPath=EventRegFees&FreeEvent=0&Event=CAEP27%20Conference&FundraisingEvent=0&evt_guest_limit=0": {
 "at": "2027-01-01T13:22:47Z",
 "file": "f9ff51886713",
@@ -6133,6 +6426,17 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://clpsychiatry.org/wp-content/uploads/ACLP-Terms-of-Use-2026.docx\", waiting until \"domcontent"
 },
+"https://cmeonline.baptisthealth.net/": {
+"at": "2027-01-01T13:37:39Z",
+"file": "fd83c4dc25ae",
+"final": "https://cmeonline.baptisthealth.net/",
+"plain": [
+200,
+136324,
+false
+],
+"status": 200
+},
 "https://cmeonline.baptisthealth.net/oraloncology": {
 "at": "2027-01-01T13:23:26Z",
 "file": "20259fb7af98",
@@ -6210,6 +6514,17 @@ false
 ],
 "status": 403
 },
+"https://cmscscholar.org/session_type/registration/": {
+"at": "2027-01-01T13:37:26Z",
+"file": "ba73c7a8cc44",
+"final": "https://cmscscholar.org/session_type/registration/",
+"plain": [
+200,
+313494,
+false
+],
+"status": 403
+},
 "https://coa-aco.org/": {
 "file": "f4a920555c9d",
 "plain": [
@@ -6271,6 +6586,17 @@ false
 "plain": [
 200,
 34692,
+false
+],
+"status": 200
+},
+"https://conferences.stjude.org/event/2cb91b20-5e74-4156-bfe9-b162878bc906/register": {
+"at": "2027-01-01T13:37:18Z",
+"file": "43acef8cc3da",
+"final": "https://conferences.stjude.org/event/2cb91b20-5e74-4156-bfe9-b162878bc906/register",
+"plain": [
+200,
+716919,
 false
 ],
 "status": 200
@@ -6451,6 +6777,17 @@ false
 ],
 "status": 200
 },
+"https://cosm.md/registration-information/": {
+"at": "2027-01-01T13:37:16Z",
+"file": "45f60200fbee",
+"final": "https://cosm.md/registration-information/",
+"plain": [
+null,
+0,
+false
+],
+"status": 200
+},
 "https://courses.fetalmedicine.com/fmf/show/861": {
 "at": "2026-12-29T20:06:34Z",
 "file": "e5d1321e68ee",
@@ -6528,6 +6865,17 @@ false
 "plain": [
 200,
 22490,
+false
+],
+"status": 200
+},
+"https://crohnscolitiscongress.org/abstracts-2/submit-an-abstract/": {
+"at": "2027-01-01T13:37:16Z",
+"file": "748981f471d4",
+"final": "https://crohnscolitiscongress.org/abstracts-2/submit-an-abstract/",
+"plain": [
+200,
+190260,
 false
 ],
 "status": 200
@@ -6946,6 +7294,61 @@ false
 "plain": [
 200,
 30789,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/call-for-abstracts": {
+"at": "2027-01-01T13:38:20Z",
+"file": "6ddb9a9ba154",
+"final": "https://diabetescongress.com.au/call-for-abstracts",
+"plain": [
+200,
+26205,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/call-for-abstracts/adea-oral-and-poster-presentation-guidelines": {
+"at": "2027-01-01T13:38:35Z",
+"file": "b003f868455e",
+"final": "https://diabetescongress.com.au/call-for-abstracts/adea-oral-and-poster-presentation-guidelines",
+"plain": [
+200,
+30678,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/call-for-abstracts/call-for-adea-symposia-and-masterclasses": {
+"at": "2027-01-01T13:38:28Z",
+"file": "a34ded4d2702",
+"final": "https://diabetescongress.com.au/call-for-abstracts/call-for-adea-symposia-and-masterclasses",
+"plain": [
+200,
+29712,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/information/venue": {
+"at": "2027-01-01T13:38:11Z",
+"file": "db0168a217c9",
+"final": "https://diabetescongress.com.au/information/venue",
+"plain": [
+200,
+21316,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/registration": {
+"at": "2027-01-01T13:37:35Z",
+"file": "e0f977c32137",
+"final": "https://diabetescongress.com.au/registration",
+"plain": [
+200,
+31131,
 false
 ],
 "status": 200
@@ -10722,6 +11125,17 @@ false
 ],
 "status": 200
 },
+"https://events.digitalhealth.org.au/hic2027/registerhic27": {
+"at": "2027-01-01T13:37:37Z",
+"file": "986dc712bf2d",
+"final": "https://events.digitalhealth.org.au/hic2027/registerhic27/Site/Register",
+"plain": [
+200,
+346618,
+false
+],
+"status": 200
+},
 "https://events.humanitix.com/isshp2027": {
 "at": "2026-12-29T21:08:17Z",
 "file": "8460bd6f813c",
@@ -10814,6 +11228,28 @@ false
 "at": "2026-12-29T20:08:58Z",
 "file": "c008bb11eaab",
 "final": "https://events.sma.org.au/robots.txt",
+"status": 200
+},
+"https://eventstudio.eventsair.com/anzahpe-2027/anzahpe-2027-presentation-portal": {
+"at": "2027-01-01T13:38:13Z",
+"file": "8666cc54f061",
+"final": "https://eventstudio.eventsair.com/PresentationPortal/Account/Login?ReturnUrl=%2FPresentationPortal%2Fanzahpe-2027%2Fanzahpe-2027-presentation-portal",
+"plain": [
+200,
+12260,
+false
+],
+"status": 200
+},
+"https://eventstudio.eventsair.com/anzahpe-2027/anzahpe-2027-registration-form": {
+"at": "2027-01-01T13:37:35Z",
+"file": "c036bec1ed07",
+"final": "https://eventstudio.eventsair.com/anzahpe-2027/anzahpe-2027-registration-form/Site/Register",
+"plain": [
+200,
+492230,
+false
+],
 "status": 200
 },
 "https://evercongress.org/": {
@@ -11489,6 +11925,17 @@ false
 ],
 "status": 200
 },
+"https://fmf.cfpc.ca/hours-location/": {
+"at": "2027-01-01T13:37:57Z",
+"file": "b65a2edb9f6c",
+"final": "https://fmf.cfpc.ca/hours-location/",
+"plain": [
+200,
+182891,
+false
+],
+"status": 200
+},
 "https://fmf.cfpc.ca/registration/": {
 "at": "2027-01-01T13:25:22Z",
 "file": "cfd6ef08dc36",
@@ -11752,6 +12199,17 @@ false
 false
 ],
 "status": 200
+},
+"https://gastriccancerconference.com/abstracts/call-for-abstracts/": {
+"at": "2027-01-01T13:37:58Z",
+"file": "e9b142c3ba15",
+"final": "https://supertotobet1549.com/abstracts/call-for-abstracts/",
+"plain": [
+404,
+1616,
+false
+],
+"status": 404
 },
 "https://gi.org/": {
 "file": "6718bcdcad2a",
@@ -12279,6 +12737,17 @@ false
 ],
 "status": 401
 },
+"https://icmsaust.eventsair.com/anzsn-dialysis-nephrology-and-transplantation-anzsn-dnt/registration-form": {
+"at": "2027-01-01T13:38:11Z",
+"file": "9cee66c76aca",
+"final": "https://icmsaust.eventsair.com/anzsn-dialysis-nephrology-and-transplantation-anzsn-dnt/registration-form/Site/Register",
+"plain": [
+200,
+499269,
+false
+],
+"status": 200
+},
 "https://icohscomturkiye2027.com/en/": {
 "plain": [
 null,
@@ -12755,6 +13224,39 @@ false
 ],
 "status": 200
 },
+"https://ihc2027.org/abstract-submission/": {
+"at": "2027-01-01T13:38:21Z",
+"file": "d262b0d8eac1",
+"final": "https://ihc2027.org/abstract-submission/",
+"plain": [
+200,
+126349,
+false
+],
+"status": 200
+},
+"https://ihc2027.org/registration-2/": {
+"at": "2027-01-01T13:37:37Z",
+"file": "4ca9c9e0b14c",
+"final": "https://ihc2027.org/registration-2/",
+"plain": [
+200,
+90498,
+false
+],
+"status": 200
+},
+"https://ihc2027.org/venue/": {
+"at": "2027-01-01T13:38:12Z",
+"file": "9c8dda099950",
+"final": "https://ihc2027.org/venue/",
+"plain": [
+200,
+113212,
+false
+],
+"status": 200
+},
 "https://ihs-headache.org/": {
 "file": "fac8b694ffe6",
 "plain": [
@@ -12882,6 +13384,17 @@ false
 "plain": [
 200,
 121181,
+false
+],
+"status": 200
+},
+"https://ilts-congress.org/congress-venue/": {
+"at": "2027-01-01T13:37:23Z",
+"file": "450b5fad4faf",
+"final": "https://ilts-congress.org/congress-venue/",
+"plain": [
+200,
+94448,
 false
 ],
 "status": 200
@@ -13213,6 +13726,17 @@ false
 ],
 "status": 200
 },
+"https://internationalskeletalsociety.com/upcoming-meetings/2027-annual-meeting/abstract-submissions/": {
+"at": "2027-01-01T13:37:38Z",
+"file": "067720332023",
+"final": "https://internationalskeletalsociety.com/upcoming-meetings/2027-annual-meeting/abstract-submissions/",
+"plain": [
+200,
+159244,
+false
+],
+"status": 200
+},
 "https://interplan.eventsair.com/15th-euroelso-congress/front-page/Site/Register": {
 "at": "2026-12-31T20:00:55Z",
 "file": "604358b1b840",
@@ -13233,6 +13757,28 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://iois.info/\", waiting until \"domcontentloaded\"\n"
+},
+"https://iois.info/page.php?edi_id=1634": {
+"at": "2027-01-01T13:38:08Z",
+"file": "02996abc0d77",
+"final": "https://iois.info/page.php?edi_id=1634",
+"plain": [
+200,
+21781,
+false
+],
+"status": 200
+},
+"https://iois.info/page.php?edi_id=1699": {
+"at": "2027-01-01T13:37:32Z",
+"file": "6595307b3f98",
+"final": "https://iois.info/page.php?edi_id=1699",
+"plain": [
+200,
+22864,
+false
+],
+"status": 200
 },
 "https://iois.info/view_session.php?ses_id=1518": {
 "at": "2027-01-01T13:23:04Z",
@@ -13295,6 +13841,17 @@ false
 "plain": [
 200,
 129048,
+false
+],
+"status": 200
+},
+"https://ipeg2027naples.com/abstract-guidelines/": {
+"at": "2027-01-01T13:37:28Z",
+"file": "f60bbf56b5e9",
+"final": "https://ipeg2027naples.com/abstract-guidelines/",
+"plain": [
+200,
+98841,
 false
 ],
 "status": 200
@@ -14003,6 +14560,17 @@ false
 ],
 "status": 200
 },
+"https://isde-congress.net/venue-information/": {
+"at": "2027-01-01T13:37:39Z",
+"file": "24e9cbe572d3",
+"final": "https://isde-congress.net/venue-information/",
+"plain": [
+200,
+288731,
+false
+],
+"status": 200
+},
 "https://iseh.co.uk/": {
 "at": "2026-12-31T14:23:12Z",
 "file": "c71586f8d2a4",
@@ -14276,6 +14844,50 @@ false
 ],
 "status": 403
 },
+"https://isprm2027.com/paper-submission": {
+"at": "2027-01-01T13:38:17Z",
+"file": "4347d0d1a3a9",
+"final": "https://isprm2027.com/paper-submission",
+"plain": [
+200,
+27566,
+false
+],
+"status": 403
+},
+"https://isprm2027.com/register": {
+"at": "2027-01-01T13:38:24Z",
+"file": "90bdd69bfc80",
+"final": "https://isprm2027.com/register",
+"plain": [
+200,
+67173,
+false
+],
+"status": 403
+},
+"https://isprm2027.com/registration-fee": {
+"at": "2027-01-01T13:37:28Z",
+"file": "925a9a575b77",
+"final": "https://isprm2027.com/registration-fee",
+"plain": [
+200,
+880936,
+false
+],
+"status": 403
+},
+"https://isprm2027.com/research_competition": {
+"at": "2027-01-01T13:38:06Z",
+"file": "9fdd55fc75ab",
+"final": "https://isprm2027.com/research_competition",
+"plain": [
+200,
+102566,
+false
+],
+"status": 403
+},
 "https://isqua.org/": {
 "at": "2026-12-31T19:52:38Z",
 "file": "a3c5705e59ef",
@@ -14315,6 +14927,28 @@ false
 "plain": [
 200,
 31685,
+false
+],
+"status": 200
+},
+"https://isrs-cns-summit.org/registration": {
+"at": "2027-01-01T13:37:45Z",
+"file": "960603b2af71",
+"final": "https://isrs-cns-summit.org/registration",
+"plain": [
+200,
+21383,
+false
+],
+"status": 200
+},
+"https://isrs-cns-summit.org/venue-information": {
+"at": "2027-01-01T13:38:12Z",
+"file": "9197a7e6a36b",
+"final": "https://isrs-cns-summit.org/venue-information",
+"plain": [
+200,
+29914,
 false
 ],
 "status": 200
@@ -14571,6 +15205,17 @@ false
 ],
 "status": 200
 },
+"https://kzd.event-ope-service.com/type1/user/top.html?event=Qnfdxs1v00263": {
+"at": "2027-01-01T13:37:49Z",
+"file": "bb917fed2aef",
+"final": "https://kzd.event-ope-service.com/type1/user/top.html?event=Qnfdxs1v00263",
+"plain": [
+200,
+3153,
+false
+],
+"status": 200
+},
 "https://l.feathr.co/NANS2027Reg": {
 "at": "2027-01-01T13:22:10Z",
 "file": "5d2143aac779",
@@ -14725,6 +15370,17 @@ false
 ],
 "status": 200
 },
+"https://learn.scmr.org/URL/SCMR2027CMRBoardExamReviewCourse": {
+"at": "2027-01-01T13:37:17Z",
+"file": "254de567388a",
+"final": "https://learn.scmr.org/Public/Catalog/Details.aspx?id=rA%2bkb8FQS0lHNexGnlmeYQ%3d%3d",
+"plain": [
+200,
+251248,
+false
+],
+"status": 200
+},
 "https://learning.istm.org/products/2027-virtual-travel-medicine-review-update-course": {
 "at": "2027-01-01T13:22:36Z",
 "file": "0aa224e90967",
@@ -14856,6 +15512,17 @@ false
 ],
 "status": 200
 },
+"https://mcicanada.swoogo.com/ilts-congress-2027": {
+"at": "2027-01-01T13:38:07Z",
+"file": "a39a8d687631",
+"final": "https://mcicanada.swoogo.com/ilts-congress-2027",
+"plain": [
+200,
+115924,
+false
+],
+"status": 200
+},
 "https://mcicanada.swoogo.com/ilts-consensus-2027": {
 "at": "2027-01-01T13:22:37Z",
 "file": "8e88438ab1bc",
@@ -14863,6 +15530,39 @@ false
 "plain": [
 200,
 114649,
+false
+],
+"status": 200
+},
+"https://mcicanada.swoogo.com/ilts-consensus-2027/register": {
+"at": "2027-01-01T13:38:26Z",
+"file": "9030ece4fabb",
+"final": "https://mcicanada.swoogo.com/ilts-consensus-2027/begin",
+"plain": [
+200,
+146829,
+false
+],
+"status": 200
+},
+"https://mcicanada.swoogo.com/ilts-consensus-2027/registration": {
+"at": "2027-01-01T13:37:22Z",
+"file": "5d715fe3e27a",
+"final": "https://mcicanada.swoogo.com/ilts-consensus-2027/registration",
+"plain": [
+200,
+103164,
+false
+],
+"status": 200
+},
+"https://mcicanada.swoogo.com/ilts-consensus-2027/venue": {
+"at": "2027-01-01T13:38:18Z",
+"file": "a682e7e799b6",
+"final": "https://mcicanada.swoogo.com/ilts-consensus-2027/venue",
+"plain": [
+200,
+104161,
 false
 ],
 "status": 200
@@ -15228,6 +15928,26 @@ false
 ],
 "status": 200
 },
+"https://members.snisonline.org/sniseventscalendar/Details/2027-snis-cerebral-venous-and-csf-disorders-summit-in-person-attendee-registration-1937254?sourceTypeId=EmailInvitation": {
+"at": "2027-01-01T13:37:31Z",
+"final": "https://members.snisonline.org/sniseventscalendar/Details/2027-snis-cerebral-venous-and-csf-disorders-summit-in-person-attendee-registration-1937254?sourceTypeId=EmailInvitation",
+"plain": [
+403,
+6029,
+true
+],
+"status": "browser_check"
+},
+"https://members.snisonline.org/sniseventscalendar/Details/2027-snis-cerebral-venous-and-csf-disorders-summit-virtual-attendee-registration-1937255?sourceTypeId=EmailInvitation": {
+"at": "2027-01-01T13:38:06Z",
+"final": "https://members.snisonline.org/sniseventscalendar/Details/2027-snis-cerebral-venous-and-csf-disorders-summit-virtual-attendee-registration-1937255?sourceTypeId=EmailInvitation",
+"plain": [
+403,
+6024,
+true
+],
+"status": "browser_check"
+},
 "https://mercyperinatal.com/event/isshp2027": {
 "at": "2026-12-29T21:04:37Z",
 "file": "18418a611904",
@@ -15266,6 +15986,15 @@ false
 },
 "https://miami.zoom.us/webinar/register/WN_JYJTcyfjQhOEkFNIHnRAHQ?utm_source=chatgpt.com": {
 "status": "robots_disallowed"
+},
+"https://midwintermeeting.cds.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://midwintermeeting.cds.org/\nCall log:\n  - navigating to \"https://midwintermeeting.cds.org/\", waiting until \"domco"
 },
 "https://midwintermeeting2027.eventscribe.net": {
 "at": "2027-01-01T13:22:14Z",
@@ -15627,6 +16356,17 @@ true
 ],
 "status": 202
 },
+"https://obesityweek.com/registration/": {
+"at": "2027-01-01T13:37:34Z",
+"file": "89ca131dc9d6",
+"final": "https://obesityweek.com/registration/",
+"plain": [
+404,
+0,
+false
+],
+"status": 404
+},
 "https://obesityweek.org/?_gl=1*ualpfy*_gcl_au*ODEwNDk4Mjk0LjE3Nzc0MDIwNTE.*_ga*MTA2MDA4MDIyNC4xNzUzNzk4NDkx*_ga_Y0EZ5ESTHX*czE3ODAxMTI4NzkkbzEyJGcwJHQxNzgwMTEyOTkzJGo2MCRsMCRoMA..": {
 "at": "2027-01-01T13:23:42Z",
 "file": "3d1ed4762762",
@@ -15645,6 +16385,17 @@ false
 "plain": [
 200,
 339247,
+false
+],
+"status": 200
+},
+"https://oic.eventsair.com/gsc2027/registrations/Site/Register": {
+"at": "2027-01-01T13:37:51Z",
+"file": "7134f349143d",
+"final": "https://oic.eventsair.com/gsc2027/registrations/Site/Register",
+"plain": [
+200,
+410210,
 false
 ],
 "status": 200
@@ -15848,14 +16599,15 @@ false
 "status": 200
 },
 "https://pids.org/": {
+"at": "2027-01-01T13:38:01Z",
 "file": "32126fc0d86b",
+"final": "https://pids.org/",
 "plain": [
 200,
 88684,
 false
 ],
-"status": "TimeoutError",
-"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://pids.org/\", waiting until \"domcontentloaded\"\n"
+"status": 200
 },
 "https://pids.org/event/2027-st-jude-pids-pediatric-infectious-diseases-research-conference/": {
 "at": "2027-01-01T13:22:16Z",
@@ -16039,6 +16791,17 @@ false
 "plain": [
 200,
 202496,
+false
+],
+"status": 200
+},
+"https://pro.aace.com/events/2027/annual-meeting/call-for-abstracts": {
+"at": "2027-01-01T13:37:25Z",
+"file": "8cb5cf6f74f7",
+"final": "https://pro.aace.com/events/2027/annual-meeting/call-for-abstracts",
+"plain": [
+200,
+72000,
 false
 ],
 "status": 200
@@ -16263,6 +17026,17 @@ false
 ],
 "status": 200
 },
+"https://rcem.ac.uk/annual-conference-2027/": {
+"at": "2027-01-01T13:37:52Z",
+"file": "d0cca9ac4aff",
+"final": "https://rcem.ac.uk/annual-conference-2027/",
+"plain": [
+200,
+421792,
+false
+],
+"status": 200
+},
 "https://rcpsg.ac.uk/education/GI-anastomosis-techniques-course": {
 "at": "2026-12-31T14:23:04Z",
 "file": "23664cb0d3bf",
@@ -16339,6 +17113,17 @@ true
 ],
 "status": "browser_check"
 },
+"https://reg.medivisionevents.com/icoh2027": {
+"at": "2027-01-01T13:37:16Z",
+"file": "b599d4158cf5",
+"final": "https://reg.medivisionevents.com/icoh2027",
+"plain": [
+200,
+24768,
+false
+],
+"status": 200
+},
 "https://register.oxfordabstracts.com/event/73721?preview=false": {
 "at": "2027-01-01T13:23:17Z",
 "file": "257728b10f03",
@@ -16368,6 +17153,56 @@ false
 "plain": [
 200,
 19462,
+false
+],
+"status": 200
+},
+"https://registration.experientevent.com/ShowTHY271": {
+"status": "robots_disallowed"
+},
+"https://registration.experientevent.com/showper271/flow/ATT": {
+"status": "robots_disallowed"
+},
+"https://registration.gi.org/register/207": {
+"at": "2027-01-01T13:38:13Z",
+"file": "4e624db62544",
+"final": "https://registration.gi.org/register/207",
+"plain": [
+200,
+129479,
+false
+],
+"status": 200
+},
+"https://registration.gi.org/register/208": {
+"at": "2027-01-01T13:37:45Z",
+"file": "c7ffaf642db5",
+"final": "https://registration.gi.org/register/208",
+"plain": [
+200,
+129465,
+false
+],
+"status": 200
+},
+"https://registration.gi.org/register/209": {
+"at": "2027-01-01T13:38:21Z",
+"file": "bfa8280cc140",
+"final": "https://registration.gi.org/register/209",
+"plain": [
+200,
+129776,
+false
+],
+"status": 200
+},
+"https://registration.gi.org/register/210": {
+"at": "2027-01-01T13:38:26Z",
+"file": "345c23223722",
+"final": "https://registration.gi.org/register/210",
+"plain": [
+200,
+129524,
 false
 ],
 "status": 200
@@ -16440,6 +17275,17 @@ false
 ],
 "status": 200
 },
+"https://rheum.ca/venue/hyatt-regency-vancouver/": {
+"at": "2027-01-01T13:37:18Z",
+"file": "de65fec83b00",
+"final": "https://rheum.ca/venue/hyatt-regency-vancouver/",
+"plain": [
+200,
+210013,
+false
+],
+"status": 200
+},
 "https://rma.acrrm.org.au/": {
 "file": "ea73c9cc1658",
 "plain": [
@@ -16457,6 +17303,27 @@ false
 "plain": [
 200,
 237098,
+false
+],
+"status": 200
+},
+"https://rrr-conference-2027.eventsairsite.com/": {
+"file": "5ec0260a0f8d",
+"plain": [
+200,
+386292,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://rrr-conference-2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://rrr-conference-2027.eventsairsit"
+},
+"https://s6.goeshow.com/adlm/annual/2027/poster_submissions.cfm": {
+"at": "2027-01-01T13:37:32Z",
+"file": "5560ab0de996",
+"final": "https://portal.myadlm.org/NC__Login?startURL=%2Fsetup%2Fsecur%2FRemoteAccessAuthorizationPage.apexp%3Fsource%3DCAAAAaLWnpXrMDAwMDAwMDAwMDAwMDAwAAABCNbXU-wzHxcmrhhj2TAd6LYGgak8p6-ZDf3sQ8kv8xRRu7rfTitkRMS_KJv0WZhWp7inhkqzHKwMEv1_rx5VlVSMyYSBLJ5glB_e3ki0beKbZ9mUqEPvn6X1aoRXeMT3KWxoKmAcf3TGVKtIpLwLfWJPC8xe-tohscFKpQ2m2xUIWldHDbDcDEDns5h9tpkMhpUtk5nG5cnL0trXgJvhwSOQZ3ny3-K_yksp-n5PgXpSPaBE1CEJzQbUfta8kKXQEkAqIaWf7pzalCEsWmw0W5-gj7E6fqYEwXctJrZ04XZqZZVwN46-wMELAYK9wXn-S0fludM--tRaY-aeX946SjC6zHHcI8PtoYQNHq2OuFBVYDa6A93692rqirI1bXn1-EkM62QBB77dg3fbr24tcOqC7QgPHoa6svHckyr8LhHpEK5GTFmL45m1Y_oWF7B5xiZa-IXE_k3C37p0kplYFmd6dh8GeAjEsJBov8aJvXy_o8aqrA7yGqrrxbVvZpkQxnMeNqZiPcmsicYCGgdDpgudh7HlP3XvtLravcK-GtsZE7zwDLuaaSsDOgL--XFJs32dw6_gfUyT5M_E50wIDXwUJnSKGRmHa1OmAWXvxpCFarnrkUcbZfSaUZb3KGRxeqoShL_bnj1antkwx2Y49VTs6AANUXKcSkkctPTCjCoglgpUmfpBPSFbg-ra0K2L-zOT32_1VLReGSb5d6YmoMDt0YxKt07iTGVBhyxIjKg9",
+"plain": [
+200,
+52444,
 false
 ],
 "status": 200
@@ -16480,6 +17347,17 @@ true
 true
 ],
 "status": "browser_check"
+},
+"https://sca.landing.showcare.io/2027/": {
+"at": "2027-01-01T13:37:16Z",
+"file": "606b5468e23c",
+"final": "https://sca.landing.showcare.io/2027/",
+"plain": [
+200,
+9176,
+false
+],
+"status": 200
 },
 "https://scahq.org/": {
 "file": "1c2825edec2e",
@@ -16610,6 +17488,17 @@ false
 false
 ],
 "status": 200
+},
+"https://scmr.org/scmr-2027/": {
+"at": "2027-01-01T13:38:05Z",
+"file": "8f51896c6a71",
+"final": "https://scmr.org/scmr-2027/",
+"plain": [
+404,
+407846,
+false
+],
+"status": 404
 },
 "https://scmr.org/scmr-registry/": {
 "at": "2027-01-01T13:22:15Z",
@@ -17003,6 +17892,28 @@ false
 ],
 "status": 200
 },
+"https://sicot-congress.org/abstracts/": {
+"at": "2027-01-01T13:37:35Z",
+"file": "a8d9cc31665a",
+"final": "https://sicot-congress.org/abstracts/",
+"plain": [
+200,
+208166,
+false
+],
+"status": 200
+},
+"https://sicot-congress.org/register/": {
+"at": "2027-01-01T13:38:09Z",
+"file": "4e2e4039e3fe",
+"final": "https://sicot-congress.org/register/",
+"plain": [
+200,
+195074,
+false
+],
+"status": 200
+},
 "https://sicot.eventsair.com/sicot-pioneer-webinars/registration": {
 "at": "2027-01-01T13:23:19Z",
 "file": "6aba52ffeb02",
@@ -17010,6 +17921,28 @@ false
 "plain": [
 200,
 111123,
+false
+],
+"status": 200
+},
+"https://site2.convention.co.jp/ascvts2027/cfa/index.html": {
+"at": "2027-01-01T13:38:07Z",
+"file": "cb32329fd0a0",
+"final": "https://site2.convention.co.jp/ascvts2027/cfa/index.html",
+"plain": [
+200,
+26016,
+false
+],
+"status": 200
+},
+"https://site2.convention.co.jp/ascvts2027/important_dates/index.html": {
+"at": "2027-01-01T13:37:25Z",
+"file": "8424ec56000f",
+"final": "https://site2.convention.co.jp/ascvts2027/important_dates/index.html",
+"plain": [
+200,
+9579,
 false
 ],
 "status": 200
@@ -17348,6 +18281,28 @@ true
 ],
 "status": "browser_check"
 },
+"https://sogc.org/cme-on/content/registration-information.aspx?WebsiteKey=dbaf6fbd-0d37-44ce-adac-cfa999afb4da": {
+"at": "2027-01-01T13:38:01Z",
+"file": "b49f262c149e",
+"final": "https://sogc.org/cme-on/content/registration-information.aspx?WebsiteKey=dbaf6fbd-0d37-44ce-adac-cfa999afb4da",
+"plain": [
+200,
+74755,
+false
+],
+"status": 200
+},
+"https://sogc.org/cme-wc/content/registration-information.aspx": {
+"at": "2027-01-01T13:38:17Z",
+"file": "18fb609281b0",
+"final": "https://sogc.org/cme-wc/content/registration-information.aspx",
+"plain": [
+200,
+73779,
+false
+],
+"status": 200
+},
 "https://spinesurgeons.ac.uk/": {
 "at": "2026-12-29T21:35:11Z",
 "file": "98afb05646fd",
@@ -17587,6 +18542,17 @@ false
 "at": "2026-12-29T23:41:48Z",
 "file": "a86e72c8b6e3",
 "final": "https://studio.m-anage.com/aacap/2027pui/meetinginfo.cgi/ModuleMeetingInfo/Registration",
+"status": 200
+},
+"https://studio.m-anage.com/cmsc/2027/cfp.cgi": {
+"at": "2027-01-01T13:37:28Z",
+"file": "23e273aa1d3d",
+"final": "https://studio.m-anage.com/cmsc/2027/cfp.cgi",
+"plain": [
+200,
+8556,
+false
+],
 "status": 200
 },
 "https://studio.m-anage.com/robots.txt": {
@@ -18405,6 +19371,17 @@ false
 ],
 "status": 200
 },
+"https://wafml.wildapricot.org/event-6450326/Registration": {
+"at": "2027-01-01T13:37:35Z",
+"file": "a8e796541087",
+"final": "https://wafml.wildapricot.org/event-6450326/Registration",
+"plain": [
+200,
+73784,
+false
+],
+"status": 200
+},
 "https://wco-iof-esceo.org/": {
 "at": "2026-12-31T20:12:08Z",
 "file": "3caa7c5ef00d",
@@ -18620,6 +19597,17 @@ false
 "plain": [
 200,
 368448,
+false
+],
+"status": 200
+},
+"https://web.cvent.com/event/32cc42f0-cd8f-49b1-9287-a43a113e00f4/summary": {
+"at": "2027-01-01T13:37:58Z",
+"file": "0a7df6bfb1e3",
+"final": "https://web.cvent.com/event/32cc42f0-cd8f-49b1-9287-a43a113e00f4/summary",
+"plain": [
+200,
+711309,
 false
 ],
 "status": 200
@@ -19714,6 +20702,28 @@ false
 ],
 "status": 200
 },
+"https://www.aafs.org/article/registration-79th-aafs-annual-scientific-conference-now-open": {
+"at": "2027-01-01T13:38:04Z",
+"file": "d21c369e701d",
+"final": "https://www.aafs.org/article/registration-79th-aafs-annual-scientific-conference-now-open",
+"plain": [
+200,
+95799,
+false
+],
+"status": 200
+},
+"https://www.aafs.org/attendees/pricing": {
+"at": "2027-01-01T13:37:16Z",
+"file": "30cfbe5b9f77",
+"final": "https://www.aafs.org/attendees/pricing",
+"plain": [
+200,
+189545,
+false
+],
+"status": 200
+},
 "https://www.aafs.org/meetings-and-conferences": {
 "at": "2027-01-01T13:16:37Z",
 "file": "89e7ac1359fe",
@@ -20164,6 +21174,28 @@ false
 ],
 "status": 200
 },
+"https://www.aassfn2027.com/abstract-submission.php": {
+"at": "2027-01-01T13:38:27Z",
+"file": "835a3953944c",
+"final": "https://www.aassfn2027.com/abstract-submission.php",
+"plain": [
+200,
+16379,
+false
+],
+"status": 200
+},
+"https://www.aassfn2027.com/call-for-abstracts.php": {
+"at": "2027-01-01T13:38:32Z",
+"file": "5d5a89b79e9c",
+"final": "https://www.aassfn2027.com/call-for-abstracts.php",
+"plain": [
+404,
+16,
+false
+],
+"status": 404
+},
 "https://www.aassfn2027.com/index.php": {
 "at": "2027-01-01T13:23:46Z",
 "file": "f4179bd203da",
@@ -20171,6 +21203,39 @@ false
 "plain": [
 200,
 26955,
+false
+],
+"status": 200
+},
+"https://www.aassfn2027.com/offline-registration.php": {
+"at": "2027-01-01T13:38:14Z",
+"file": "7f7e2c592ac3",
+"final": "https://www.aassfn2027.com/offline-registration.php",
+"plain": [
+200,
+14260,
+false
+],
+"status": 200
+},
+"https://www.aassfn2027.com/online-registration.php": {
+"at": "2027-01-01T13:37:45Z",
+"file": "91da7321e82f",
+"final": "https://www.aassfn2027.com/online-registration.php",
+"plain": [
+200,
+15100,
+false
+],
+"status": 200
+},
+"https://www.aassfn2027.com/venue.php": {
+"at": "2027-01-01T13:38:21Z",
+"file": "642747d93705",
+"final": "https://www.aassfn2027.com/venue.php",
+"plain": [
+200,
+13930,
 false
 ],
 "status": 200
@@ -20207,6 +21272,17 @@ false
 ],
 "status": 200
 },
+"https://www.aast.org/education/annual-meeting/online-abstract-submission.html": {
+"at": "2027-01-01T13:37:37Z",
+"file": "be535eccef70",
+"final": "https://www.aast.org/education/annual-meeting/online-abstract-submission.html",
+"plain": [
+200,
+45895,
+false
+],
+"status": 200
+},
 "https://www.aast.org/education/annual-meeting/registration.html": {
 "at": "2027-01-01T13:23:20Z",
 "file": "c2227cf97eb7",
@@ -20214,6 +21290,17 @@ false
 "plain": [
 200,
 49399,
+false
+],
+"status": 200
+},
+"https://www.aast.org/education/pss/registration.html": {
+"at": "2027-01-01T13:38:11Z",
+"file": "6295761ef4d1",
+"final": "https://www.aast.org/education/pss/registration.html",
+"plain": [
+200,
+42063,
 false
 ],
 "status": 200
@@ -20979,6 +22066,17 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.adhd-congress.org/\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.adhd-congress.org/abstract-submission/abstract-submission-guidelines": {
+"at": "2027-01-01T13:38:20Z",
+"file": "652fc3897295",
+"final": "https://www.adhd-congress.org/abstract-submission/abstract-submission-guidelines",
+"plain": [
+200,
+28866,
+false
+],
+"status": 200
+},
 "https://www.adhd-congress.org/congress-2027/cape-town": {
 "at": "2027-01-01T13:25:43Z",
 "file": "4f10067fdcc1",
@@ -21023,6 +22121,17 @@ false
 ],
 "status": 200
 },
+"https://www.adhd-congress.org/my-congress/congress-account/online-registration": {
+"at": "2027-01-01T13:37:30Z",
+"file": "515618de6a57",
+"final": "https://www.adhd-congress.org/my-congress/congress-account/online-registration",
+"plain": [
+200,
+23876,
+false
+],
+"status": 200
+},
 "https://www.adhd-congress.org/registration/individual-registration": {
 "at": "2027-01-01T13:24:49Z",
 "file": "e615a6184d8d",
@@ -21030,6 +22139,17 @@ false
 "plain": [
 200,
 40441,
+false
+],
+"status": 200
+},
+"https://www.adhd-congress.org/registration/registration-information": {
+"at": "2027-01-01T13:38:08Z",
+"file": "ba807c56791d",
+"final": "https://www.adhd-congress.org/registration/registration-information",
+"plain": [
+200,
+28933,
 false
 ],
 "status": 200
@@ -21486,6 +22606,17 @@ false
 ],
 "status": 200
 },
+"https://www.ampa.org/amps-air-medical-physician-symposium": {
+"at": "2027-01-01T13:37:17Z",
+"file": "0630965340d2",
+"final": "https://www.ampa.org/amps-air-medical-physician-symposium",
+"plain": [
+200,
+37675,
+false
+],
+"status": 200
+},
 "https://www.amssm.org/": {
 "at": "2026-12-29T21:35:03Z",
 "file": "27172522b79c",
@@ -21769,6 +22900,16 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.anzahpeconference.com.au/register-here\nCall log:\n  - navigating to \"https://www.anzahpeconference.com.au"
+},
+"https://www.anzahpeconference.com.au/venue": {
+"file": "f7afc48b2230",
+"plain": [
+200,
+262765,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.anzahpeconference.com.au/venue\nCall log:\n  - navigating to \"https://www.anzahpeconference.com.au/venue\","
 },
 "https://www.anzan.org.au/": {
 "file": "b5d3a9e28f38",
@@ -22180,6 +23321,17 @@ false
 ],
 "status": 200
 },
+"https://www.apfcp2027.org/abstract-submission": {
+"at": "2027-01-01T13:37:43Z",
+"file": "7f5a45835f2a",
+"final": "https://www.apfcp2027.org/abstract-submission",
+"plain": [
+200,
+208373,
+false
+],
+"status": 200
+},
 "https://www.apha.org/": {
 "at": "2026-12-29T23:27:41Z",
 "file": "e462b954768c",
@@ -22220,6 +23372,17 @@ false
 "plain": [
 200,
 54751,
+false
+],
+"status": 200
+},
+"https://www.aphpba2027.com/online/abstract_01.html": {
+"at": "2027-01-01T13:37:44Z",
+"file": "14527506038b",
+"final": "https://www.aphpba2027.com/online/login.html",
+"plain": [
+200,
+51,
 false
 ],
 "status": 200
@@ -22974,6 +24137,17 @@ false
 ],
 "status": 200
 },
+"https://www.asnr.org/ashnr-asnr-2027-joint-annual-meeting/ashnr-asnr-2027-joint-annual-meeting-registration/": {
+"at": "2027-01-01T13:37:22Z",
+"file": "b5a94f7acbbf",
+"final": "https://www.asnr.org/ashnr-asnr-2027-joint-annual-meeting/ashnr-asnr-2027-joint-annual-meeting-registration/",
+"plain": [
+200,
+263722,
+false
+],
+"status": 200
+},
 "https://www.asnr.org/events/american-society-of-spine-radiology-assr-2027-annual-symposium/": {
 "at": "2027-01-01T13:26:16Z",
 "file": "84bda1396139",
@@ -23014,6 +24188,17 @@ false
 "plain": [
 200,
 280332,
+false
+],
+"status": 200
+},
+"https://www.asnr.org/neuroradiology-webinar-series/": {
+"at": "2027-01-01T13:38:06Z",
+"file": "3632afe56c95",
+"final": "https://www.asnr.org/neuroradiology-webinar-series/",
+"plain": [
+200,
+224142,
 false
 ],
 "status": 200
@@ -28340,6 +29525,17 @@ false
 ],
 "status": 200
 },
+"https://www.caepconference.ca/call-for-research-abstracts": {
+"at": "2027-01-01T13:37:22Z",
+"file": "ee096917adbe",
+"final": "https://www.caepconference.ca/call-for-research-abstracts",
+"plain": [
+200,
+725031,
+false
+],
+"status": 200
+},
 "https://www.caepconference.ca/registration-2027": {
 "at": "2027-01-01T13:22:44Z",
 "file": "e761769a460a",
@@ -28382,6 +29578,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.canadiangeriatrics.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.canadiangeriatrics.ca/2027-abstracts": {
+"at": "2027-01-01T13:37:55Z",
+"file": "6859168460f3",
+"final": "https://www.canadiangeriatrics.ca/2027-abstracts",
+"plain": [
+200,
+276496,
+false
+],
+"status": 200
 },
 "https://www.canadiangeriatrics.ca/2027-asm": {
 "at": "2027-01-01T13:24:06Z",
@@ -28549,6 +29756,16 @@ false
 ],
 "status": 200
 },
+"https://www.cds.org/midwinter-meeting/": {
+"at": "2027-01-01T13:38:01Z",
+"final": "https://midwintermeeting.eventscribe.net/",
+"plain": [
+403,
+5399,
+true
+],
+"status": "browser_check"
+},
 "https://www.cepas.org/": {
 "at": "2026-12-31T19:52:10Z",
 "file": "0b69a6c26a9d",
@@ -28623,6 +29840,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cicm.org.au/Web/Events/CICM-Courses-and-Events.aspx\", waiting until \"domcontentloa"
+},
+"https://www.cicm.org.au/Web/Web/AboutUs/Fees.aspx?hkey=2145fe6a-4eb8-4773-8ca2-2563957a704f": {
+"at": "2027-01-01T13:37:27Z",
+"file": "ad9577ca88fe",
+"final": "https://www.cicm.org.au/Web/Web/AboutUs/Fees.aspx?hkey=2145fe6a-4eb8-4773-8ca2-2563957a704f",
+"plain": [
+200,
+100028,
+false
+],
+"status": 200
 },
 "https://www.cirse.org/": {
 "at": "2026-12-29T22:59:20Z",
@@ -28956,6 +30184,56 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/2027-congress\nCall log:\n  - navigating to \"https://www.congress.ranzcp.org/2027-cong"
 },
+"https://www.congress.ranzcp.org/REGISTRATION": {
+"file": "3b313a9030ed",
+"plain": [
+200,
+250564,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/REGISTRATION\nCall log:\n  - navigating to \"https://www.congress.ranzcp.org/REGISTRATI"
+},
+"https://www.congress.ranzcp.org/Venue": {
+"file": "8aa1ad860a0e",
+"plain": [
+200,
+266888,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/Venue\nCall log:\n  - navigating to \"https://www.congress.ranzcp.org/Venue\", waiting u"
+},
+"https://www.congress.ranzcp.org/inpersonfeesandinclusions": {
+"file": "755b21287695",
+"plain": [
+200,
+915351,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/inpersonfeesandinclusions\nCall log:\n  - navigating to \"https://www.congress.ranzcp.o"
+},
+"https://www.congress.ranzcp.org/registration": {
+"file": "93aaead38f02",
+"plain": [
+200,
+250564,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/registration\nCall log:\n  - navigating to \"https://www.congress.ranzcp.org/registrati"
+},
+"https://www.congress.ranzcp.org/virtualfeesandinclusions": {
+"file": "5ee6ef255beb",
+"plain": [
+200,
+337717,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.congress.ranzcp.org/virtualfeesandinclusions\nCall log:\n  - navigating to \"https://www.congress.ranzcp.or"
+},
 "https://www.critcaresymposium.co.uk/": {
 "at": "2026-12-31T14:23:15Z",
 "file": "5e4d3f787dbe",
@@ -29129,6 +30407,17 @@ false
 ],
 "status": 200
 },
+"https://www.csanz.edu.au/EventRegistration?EventKey=NPS27": {
+"at": "2027-01-01T13:37:36Z",
+"file": "8210b2a7f0c8",
+"final": "https://www.csanz.edu.au/Shared_Content/Events/Event_Registration.aspx?EventKey=NPS27",
+"plain": [
+200,
+158518,
+false
+],
+"status": 200
+},
 "https://www.csanz.edu.au/Shared_Content/Events/Event-Listing.aspx": {
 "file": "edc29a3a1bff",
 "plain": [
@@ -29200,6 +30489,17 @@ false
 "plain": [
 200,
 103243,
+false
+],
+"status": 200
+},
+"https://www.cssanz.org/Web/Web/Members/About-Membership/Fees.aspx?hkey=44e0b457-de92-4e65-bc44-2ffb70f05046": {
+"at": "2027-01-01T13:37:45Z",
+"file": "ac5c3576789c",
+"final": "https://www.cssanz.org/Web/Web/Members/About-Membership/Fees.aspx?hkey=44e0b457-de92-4e65-bc44-2ffb70f05046",
+"plain": [
+200,
+59835,
 false
 ],
 "status": 200
@@ -29351,6 +30651,17 @@ false
 "plain": [
 200,
 108922,
+false
+],
+"status": 200
+},
+"https://www.cytology-iac.org/members-area/renewal-fee/": {
+"at": "2027-01-01T13:37:59Z",
+"file": "ac7dbd7ebb08",
+"final": "https://www.cytology-iac.org/members-area/renewal-fee/",
+"plain": [
+200,
+162400,
 false
 ],
 "status": 200
@@ -30496,6 +31807,17 @@ false
 "plain": [
 200,
 35480,
+false
+],
+"status": 200
+},
+"https://www.endocrinesurgery.org/2027-annual-meeting-registration": {
+"at": "2027-01-01T13:37:24Z",
+"file": "77e78cedbd35",
+"final": "https://www.endocrinesurgery.org/2027-annual-meeting-registration",
+"plain": [
+200,
+39259,
 false
 ],
 "status": 200
@@ -33267,6 +34589,16 @@ false
 "https://www.eventsforce.net/robots.txt": {
 "status": "robots_disallowed"
 },
+"https://www.exchange-rates.org/": {
+"at": "2027-01-01T13:37:50Z",
+"final": "https://www.exchange-rates.org/",
+"plain": [
+403,
+5372,
+true
+],
+"status": "browser_check"
+},
 "https://www.eyedoctors.ie/": {
 "at": "2026-12-29T22:06:32Z",
 "file": "23434dbcb843",
@@ -33834,6 +35166,17 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.hsanz.org.au/\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.hsanz.org.au/Membership-and-Fees": {
+"at": "2027-01-01T13:37:42Z",
+"file": "ab5515373d1f",
+"final": "https://www.hsanz.org.au/Membership-and-Fees",
+"plain": [
+200,
+63170,
+false
+],
+"status": 200
+},
 "https://www.hsanz.org.au/blood-annual-conference": {
 "file": "40ce9b1a2579",
 "plain": [
@@ -34081,6 +35424,17 @@ false
 ],
 "status": 200
 },
+"https://www.icoh2027.in/venue.html": {
+"at": "2027-01-01T13:37:16Z",
+"file": "09f358a26279",
+"final": "https://www.icoh2027.in/venue.html",
+"plain": [
+200,
+19418,
+false
+],
+"status": 200
+},
 "https://www.icohweb.org/": {
 "file": "f1f9de82edcc",
 "plain": [
@@ -34111,6 +35465,61 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.icoi.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.icoi.org/central-america-symposium-san-jose-costa-rica/": {
+"at": "2027-01-01T13:37:41Z",
+"file": "b43b2b8e1539",
+"final": "https://www.icoi.org/central-america-symposium-san-jose-costa-rica/",
+"plain": [
+200,
+177561,
+false
+],
+"status": 200
+},
+"https://www.icoi.org/course3/": {
+"at": "2027-01-01T13:38:43Z",
+"file": "ebbd7f193694",
+"final": "https://www.icoi.org/course3/",
+"plain": [
+200,
+95074,
+false
+],
+"status": 200
+},
+"https://www.icoi.org/registration-form-1/": {
+"at": "2027-01-01T13:38:13Z",
+"file": "8dbdb960243d",
+"final": "https://www.icoi.org/registration-form-1/",
+"plain": [
+200,
+95608,
+false
+],
+"status": 200
+},
+"https://www.icoi.org/registration-form-2/": {
+"at": "2027-01-01T13:38:33Z",
+"file": "51933405c902",
+"final": "https://www.icoi.org/registration-form-2/",
+"plain": [
+200,
+95377,
+false
+],
+"status": 200
+},
+"https://www.icoi.org/registration-form-4/": {
+"at": "2027-01-01T13:38:23Z",
+"file": "d0c9f1e49958",
+"final": "https://www.icoi.org/registration-form-4/",
+"plain": [
+200,
+95408,
+false
+],
+"status": 200
 },
 "https://www.icoi.org/terms-of-service/": {
 "at": "2027-01-01T13:23:29Z",
@@ -34800,6 +36209,28 @@ false
 ],
 "status": 200
 },
+"https://www.isaps.org/education/events/isaps-courses/face-masters-2027/registration/": {
+"at": "2027-01-01T13:37:59Z",
+"file": "38e283ab008f",
+"final": "https://www.isaps.org/education/events/isaps-courses/face-masters-2027/registration/",
+"plain": [
+200,
+96894,
+false
+],
+"status": 200
+},
+"https://www.isaps.org/education/events/isaps-courses/face-masters-2027/venue/": {
+"at": "2027-01-01T13:38:16Z",
+"file": "fb9998d7f64e",
+"final": "https://www.isaps.org/education/events/isaps-courses/face-masters-2027/venue/",
+"plain": [
+200,
+97074,
+false
+],
+"status": 200
+},
 "https://www.isaps.org/education/events/olympiad-london-2027/": {
 "at": "2027-01-01T13:24:11Z",
 "file": "4d7402bca2c6",
@@ -34807,6 +36238,28 @@ false
 "plain": [
 200,
 122864,
+false
+],
+"status": 200
+},
+"https://www.isaps.org/education/events/olympiad-london-2027/abstracts/": {
+"at": "2027-01-01T13:38:22Z",
+"file": "e09ad7172f8d",
+"final": "https://www.isaps.org/education/events/olympiad-london-2027/abstracts/",
+"plain": [
+200,
+97930,
+false
+],
+"status": 200
+},
+"https://www.isaps.org/education/events/olympiad-london-2027/register-your-interest/": {
+"at": "2027-01-01T13:38:28Z",
+"file": "536bb2ac422e",
+"final": "https://www.isaps.org/education/events/olympiad-london-2027/register-your-interest/",
+"plain": [
+200,
+108837,
 false
 ],
 "status": 200
@@ -35127,6 +36580,48 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ismrm.org/\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.ismrm.org/27/docs/27M-ISMRM-Reg-Form.pdf": {
+"file": "3cd9ac077067",
+"plain": [
+200,
+12744,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.ismrm.org/27/docs/27M-ISMRM-Reg-Form.pdf\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ismrm.org/27/docs/27M-ISMRT-Reg-Form.pdf": {
+"file": "9ce073d5cfc4",
+"plain": [
+200,
+12131,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.ismrm.org/27/docs/27M-ISMRT-Reg-Form.pdf\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ismrm.org/27/docs/27M_ISMRM_Reg_Form.pdf": {
+"at": "2027-01-01T13:38:15Z",
+"file": "1ef90d91e812",
+"final": "https://www.ismrm.org/27/docs/27M_ISMRM_Reg_Form.pdf",
+"plain": [
+404,
+2122,
+false
+],
+"status": 404
+},
+"https://www.ismrm.org/27/docs/27M_ISMRT_Reg_Form.pdf": {
+"at": "2027-01-01T13:38:25Z",
+"file": "934cd7c15dd8",
+"final": "https://www.ismrm.org/27/docs/27M_ISMRT_Reg_Form.pdf",
+"plain": [
+404,
+2122,
+false
+],
+"status": 404
+},
 "https://www.ismrm.org/27m/": {
 "at": "2027-01-01T13:22:42Z",
 "file": "a3e606216f64",
@@ -35288,6 +36783,17 @@ false
 ],
 "status": 200
 },
+"https://www.ivvy.com.au/event/EEG2027/online-registration.html": {
+"at": "2027-01-01T13:37:55Z",
+"file": "60e81c8cb391",
+"final": "https://www.ivvy.com.au/event/EEG2027/online-registration.html",
+"plain": [
+200,
+51990,
+false
+],
+"status": 200
+},
 "https://www.jnjmedicalcloud.co.uk/en-gb/immunology/dermatology/medical-education/grappa-workshop-2027": {
 "at": "2026-12-30T18:53:10Z",
 "file": "f58a4630101a",
@@ -35417,6 +36923,17 @@ false
 "plain": [
 null,
 0,
+false
+],
+"status": 200
+},
+"https://www.mcievents.com/cosm2027/": {
+"at": "2027-01-01T13:37:16Z",
+"file": "01a669df918c",
+"final": "https://www.mcievents.com/cosm2027/",
+"plain": [
+200,
+7248,
 false
 ],
 "status": 200
@@ -35801,6 +37318,16 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nac2027.com.au/registration\nCall log:\n  - navigating to \"https://www.nac2027.com.au/registration\", waiti"
 },
+"https://www.nac2027.com.au/venue": {
+"file": "1cb82a3afa61",
+"plain": [
+200,
+213001,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.nac2027.com.au/venue\nCall log:\n  - navigating to \"https://www.nac2027.com.au/venue\", waiting until \"domc"
+},
 "https://www.nanosweb.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "092e9431daf0",
@@ -36054,6 +37581,39 @@ false
 "plain": [
 200,
 9397,
+false
+],
+"status": 200
+},
+"https://www.neurology-jp.org/neuro2027/en/registration/": {
+"at": "2027-01-01T13:38:24Z",
+"file": "0affb9ec0202",
+"final": "https://www.neurology-jp.org/neuro2027/en/registration/",
+"plain": [
+200,
+16198,
+false
+],
+"status": 200
+},
+"https://www.neurology-jp.org/neuro2027/en/registration/important.html": {
+"at": "2027-01-01T13:38:15Z",
+"file": "90d49ebd3281",
+"final": "https://www.neurology-jp.org/neuro2027/en/registration/important.html",
+"plain": [
+404,
+8990,
+false
+],
+"status": 404
+},
+"https://www.neurology-jp.org/neuro2027/en/registration/index.html": {
+"at": "2027-01-01T13:37:54Z",
+"file": "fdc26d5b186c",
+"final": "https://www.neurology-jp.org/neuro2027/en/registration/index.html",
+"plain": [
+200,
+16198,
 false
 ],
 "status": 200
@@ -36313,6 +37873,17 @@ false
 "plain": [
 200,
 156014,
+false
+],
+"status": 200
+},
+"https://www.pas-meeting.org/2027-registration/": {
+"at": "2027-01-01T13:37:16Z",
+"file": "124e963c2246",
+"final": "https://www.pas-meeting.org/2027-registration/",
+"plain": [
+200,
+133269,
 false
 ],
 "status": 200
@@ -37003,6 +38574,46 @@ false
 ],
 "status": 200
 },
+"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/2027-annual-subscription-exemption-form.pdf?sfvrsn=5941b91a_6": {
+"file": "f2c964334b43",
+"plain": [
+200,
+224519,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/2027-annual-subscription-exem"
+},
+"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/2027-reduced-fee-research.pdf?sfvrsn=7d41b91a_5": {
+"file": "02de2ba45265",
+"plain": [
+200,
+206245,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/2027-reduced-fee-research.pdf"
+},
+"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/fellow-parental-leave-subscription-waiver-eligibility-checklist.pdf?sfvrsn=1140b81a_1": {
+"file": "8b959aad0604",
+"plain": [
+200,
+214237,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.racp.edu.au/docs/default-source/becoming-a-physician/fees/fellow-parental-leave-subscri"
+},
+"https://www.racp.edu.au/docs/default-source/trainees/advanced-training/dermatology/dermatology-domain-2-fee-reduction-for-advanced-trainees-application-form.pdf?sfvrsn=49c2a01a_6": {
+"file": "1d784124928d",
+"plain": [
+200,
+240159,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.racp.edu.au/docs/default-source/trainees/advanced-training/dermatology/dermatology-doma"
+},
 "https://www.racp.edu.au/foundation/terms-and-conditions": {
 "at": "2027-01-01T13:26:48Z",
 "file": "20b80bbbe096",
@@ -37043,6 +38654,17 @@ false
 "plain": [
 200,
 98475,
+false
+],
+"status": 200
+},
+"https://www.racp.edu.au/trainees/fees": {
+"at": "2027-01-01T13:38:21Z",
+"file": "2c3d713e6ce0",
+"final": "https://www.racp.edu.au/become-a-physician/fees",
+"plain": [
+200,
+120658,
 false
 ],
 "status": 200
@@ -37828,6 +39450,28 @@ false
 ],
 "status": 200
 },
+"https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/education": {
+"at": "2027-01-01T13:38:27Z",
+"file": "490f3f1d5a94",
+"final": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/education",
+"plain": [
+200,
+22512,
+false
+],
+"status": 200
+},
+"https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/education/submission-deadlines": {
+"at": "2027-01-01T13:38:01Z",
+"file": "16c034d3f3a8",
+"final": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/education/submission-deadlines",
+"plain": [
+200,
+32143,
+false
+],
+"status": 200
+},
 "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/register-now": {
 "at": "2027-01-01T13:24:13Z",
 "file": "5f44fd35a8e8",
@@ -37835,6 +39479,17 @@ false
 "plain": [
 200,
 394444,
+false
+],
+"status": 200
+},
+"https://www.saem.org/meetings-and-events/annual-meeting/education/submission-deadlines": {
+"at": "2027-01-01T13:38:17Z",
+"file": "0356ac572fd5",
+"final": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/education/submission-deadlines",
+"plain": [
+200,
+32143,
 false
 ],
 "status": 200
@@ -37926,6 +39581,15 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.scdacon.org/\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.scmr2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.scmr2027.org/\nCall log:\n  - navigating to \"https://www.scmr2027.org/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.scts.org/robots.txt": {
 "at": "2026-12-29T21:54:54Z",
 "file": "48b8d2484352",
@@ -37954,6 +39618,17 @@ false
 "plain": [
 200,
 48384,
+false
+],
+"status": 200
+},
+"https://www.sctweb.org/dmcregistry/reg.cfm": {
+"at": "2027-01-01T13:37:24Z",
+"file": "2e4463bc1976",
+"final": "https://www.sctweb.org/dmcregistry/reg.cfm",
+"plain": [
+200,
+74470,
 false
 ],
 "status": 200
@@ -38394,6 +40069,17 @@ false
 ],
 "status": 200
 },
+"https://www.soc-neuro-onc.org/meetings-education/32nd-society-for-neuro-oncology-annual-meeting-education-day": {
+"at": "2027-01-01T13:37:43Z",
+"file": "437b42ace45a",
+"final": "https://www.soc-neuro-onc.org/meetings-education/32nd-society-for-neuro-oncology-annual-meeting-education-day",
+"plain": [
+200,
+17949,
+false
+],
+"status": 200
+},
 "https://www.soc-neuro-onc.org/meetings-education/eano-sno-joint-meeting-on-pediatric-neuro-oncology": {
 "at": "2027-01-01T13:25:08Z",
 "file": "b1fbd57d8d76",
@@ -38763,6 +40449,17 @@ false
 ],
 "status": 200
 },
+"https://www.srs.org/Meetings-Conferences/Regional-Scientific-Meeting/Meetings-Conferences/Regional-Scientific-Meeting/RSM-2027": {
+"at": "2027-01-01T13:37:36Z",
+"file": "9d5c113044ab",
+"final": "https://www.srs.org/Meetings-Conferences/Regional-Scientific-Meeting/Meetings-Conferences/Regional-Scientific-Meeting/RSM-2027",
+"plain": [
+404,
+22771,
+false
+],
+"status": 404
+},
 "https://www.srs.org/Meetings-Conferences/Regional-Scientific-Meeting/RSM-2027": {
 "at": "2027-01-01T13:23:19Z",
 "file": "b094e2ac198b",
@@ -39040,6 +40737,39 @@ false
 "plain": [
 200,
 55331,
+false
+],
+"status": 403
+},
+"https://www.tandemmeetings.com/Registration/Digital-Access": {
+"at": "2027-01-01T13:38:17Z",
+"file": "25e98e426e50",
+"final": "https://www.tandemmeetings.com/Registration/Digital-Access",
+"plain": [
+200,
+31411,
+false
+],
+"status": 403
+},
+"https://www.tandemmeetings.com/Registration/Registration-Categories": {
+"at": "2027-01-01T13:38:03Z",
+"file": "8e4bc6bd4974",
+"final": "https://www.tandemmeetings.com/Registration/Registration-Categories",
+"plain": [
+200,
+36195,
+false
+],
+"status": 403
+},
+"https://www.tandemmeetings.com/Registration/Registration-Information": {
+"at": "2027-01-01T13:37:15Z",
+"file": "ccedabaa8e65",
+"final": "https://www.tandemmeetings.com/Registration/Registration-Information",
+"plain": [
+200,
+39674,
 false
 ],
 "status": 403
@@ -40875,6 +42605,17 @@ false
 "file": "a6c618282de0",
 "final": "https://www2.isicem.org/robots.txt",
 "status": 404
+},
+"https://zibrant.eventsair.com/ihc-2027/abstractsubmission": {
+"at": "2027-01-01T13:37:38Z",
+"file": "f59f9697856e",
+"final": "https://zibrant.eventsair.com/AbstractManagementPortal/ihc-2027/abstractsubmission/login",
+"plain": [
+200,
+678,
+false
+],
+"status": 200
 },
 "tickets||@scroll": {
 "plain": [
