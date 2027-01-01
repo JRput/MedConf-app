@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.5,
+  "seconds": 10.8,
   "refused": null,
   "events": [
    {
@@ -44,7 +44,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.1,
+  "seconds": 6.7,
   "refused": null,
   "events": [
    {
@@ -83,7 +83,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.4,
+  "seconds": 7.7,
   "refused": null,
   "events": [
    {
@@ -117,7 +117,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.9,
+  "seconds": 10.7,
   "refused": null,
   "events": [
    {
@@ -196,7 +196,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.7,
+  "seconds": 6.4,
   "refused": null,
   "events": [
    {
@@ -231,7 +231,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 19.3,
+  "seconds": 16.9,
   "refused": null,
   "events": [
    {
@@ -291,7 +291,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 22.8,
+  "seconds": 17.7,
   "refused": null,
   "events": [
    {
@@ -336,12 +336,20 @@
     "event_format": "in_person",
     "event_type": "conference",
     "specialty": "General Practice",
+    "cpd_points": 12,
     "organiser_name": "CloserStill Media",
-    "source_url": "https://www.bestpracticeshow.co.uk/#best-practice-birmingham-2027",
-    "booking_url": "https://www.bestpracticeshow.co.uk/#best-practice-birmingham-2027",
-    "organiser_url": "https://www.bestpracticeshow.co.uk/",
+    "source_url": "https://www.bestpracticeshow.co.uk/birmingham#best-practice-birmingham-2027",
+    "booking_url": "https://www.bestpracticeshow.co.uk/birmingham#best-practice-birmingham-2027",
+    "organiser_url": "https://www.bestpracticeshow.co.uk/birmingham",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Healthcare professionals in primary care",
+      null
+     ]
+    ]
    }
   ],
   "removed_or_refused": [],
@@ -357,7 +365,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.3,
+  "seconds": 6.6,
   "refused": null,
   "events": [
    {
@@ -392,7 +400,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 114.7,
+  "seconds": 108.0,
   "refused": null,
   "events": [
    {
@@ -1008,7 +1016,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 23.4,
+  "seconds": 23.1,
   "refused": null,
   "events": [
    {
@@ -1027,7 +1035,14 @@
     "booking_url": "https://igpp.org.uk/event/The_Future_of_Surgery_Show_2027",
     "organiser_url": "https://igpp.org.uk/event/The_Future_of_Surgery_Show_2027",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Delegate, public, NHS and voluntary sectors",
+      null
+     ]
+    ]
    },
    {
     "conference_name": "AI in Healthcare Conference 2027",
@@ -1045,7 +1060,14 @@
     "booking_url": "https://igpp.org.uk/event/AI_in_Healthcare_Conference_2027",
     "organiser_url": "https://igpp.org.uk/event/AI_in_Healthcare_Conference_2027",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Delegate, public, NHS and voluntary sectors",
+      null
+     ]
+    ]
    },
    {
     "conference_name": "The National Operating Theatres Show 2027",
@@ -1063,20 +1085,17 @@
     "booking_url": "https://igpp.org.uk/event/The_National_Operating_Theatres_Show_2027",
     "organiser_url": "https://igpp.org.uk/event/The_National_Operating_Theatres_Show_2027",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Delegate, public, NHS and voluntary sectors",
+      null
+     ]
+    ]
    }
   ],
-  "removed_or_refused": [
-   {
-    "table_name": "pricing_tiers"
-   },
-   {
-    "table_name": "pricing_tiers"
-   },
-   {
-    "table_name": "pricing_tiers"
-   }
-  ],
+  "removed_or_refused": [],
   "self_check": []
  },
  "571": {
@@ -1089,7 +1108,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 9.5,
+  "seconds": 8.1,
   "refused": null,
   "events": [
    {
@@ -1123,37 +1142,37 @@
      ],
      [
       "GBP",
-      187.2,
+      120.0,
       "Business · Super early bird · incl. 20% VAT",
       "2027-07-10"
      ],
      [
       "GBP",
-      506.4,
+      242.4,
       "Executive · Super early bird · incl. 20% VAT",
       "2027-07-10"
      ],
      [
       "GBP",
-      252.0,
+      177.6,
       "Business · Early bird · incl. 20% VAT",
       "2027-10-09"
      ],
      [
       "GBP",
-      523.2,
+      442.8,
       "Executive · Early bird · incl. 20% VAT",
       "2027-10-09"
      ],
      [
       "GBP",
-      339.6,
+      222.0,
       "Business · Regular · incl. 20% VAT",
       null
      ],
      [
       "GBP",
-      726.0,
+      483.6,
       "Executive · Regular · incl. 20% VAT",
       null
      ],
@@ -1185,7 +1204,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.7,
+  "seconds": 6.7,
   "refused": null,
   "events": [
    {
