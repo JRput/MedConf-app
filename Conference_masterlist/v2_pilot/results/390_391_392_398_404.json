@@ -1,0 +1,1298 @@
+{
+ "390": {
+  "society": "AHNS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 28.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AHNS Annual Meeting at COSM 2027",
+    "start_date": "2027-04-07",
+    "end_date": "2027-04-08",
+    "venue_name": "Seattle Convention Center",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Head & Neck Society",
+    "source_url": "https://www.ahns.info/meetings/#ahns-annual-meeting-at-cosm-2027",
+    "booking_url": "https://www.ahns.info/meetings/#ahns-annual-meeting-at-cosm-2027",
+    "organiser_url": "https://www.ahns.info/meetings/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      150.0,
+      "All COSM meetings · Medical Student",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Trainees",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "All COSM meetings · Advanced Practice Providers",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Allied Health",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "All COSM meetings · Active Military",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "AHNS · Member · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      500.0,
+      "AHNS · Member · Late",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "AHNS · Senior Member · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      275.0,
+      "AHNS · Senior Member · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "AHNS · Candidate · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      350.0,
+      "AHNS · Candidate · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "AHNS · Nonmember · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      650.0,
+      "AHNS · Nonmember · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AHNS 2027 Fall Meeting",
+    "start_date": "2027-10-28",
+    "end_date": "2027-10-30",
+    "venue_name": "Hyatt Regency Atlanta",
+    "city": "Atlanta",
+    "region": "Georgia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Head & Neck Society",
+    "source_url": "https://www.ahns.info/meetings/#ahns-2027-fall-meeting-2027",
+    "booking_url": "https://www.ahns.info/meetings/#ahns-2027-fall-meeting-2027",
+    "organiser_url": "https://www.ahns.info/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AHNS 2029 International Conference on Head and Neck Cancer",
+    "start_date": "2029-07-21",
+    "end_date": "2029-07-25",
+    "venue_name": "Moscone West",
+    "city": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Head & Neck Society",
+    "source_url": "https://www.ahns.info/meetings/#ahns-2029-international-conference-on-head-and-neck-cancer-2029",
+    "booking_url": "https://www.ahns.info/meetings/#ahns-2029-international-conference-on-head-and-neck-cancer-2029",
+    "organiser_url": "https://www.ahns.info/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AHNS Annual Meeting at COSM 2028",
+    "start_date": "2028-05-03",
+    "end_date": "2028-05-07",
+    "venue_name": "Hyatt Regency Chicago",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Head & Neck Society",
+    "source_url": "https://www.ahns.info/meetings/#ahns-annual-meeting-at-cosm-2028",
+    "booking_url": "https://www.ahns.info/meetings/#ahns-annual-meeting-at-cosm-2028",
+    "organiser_url": "https://www.ahns.info/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "391": {
+  "society": "ANS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANS Spring Meeting at COSM 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "Seattle Convention Center",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Neurotology Society",
+    "source_url": "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle#2027",
+    "booking_url": "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle#2027",
+    "organiser_url": "https://cosm.md/registration-information/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      150.0,
+      "All COSM meetings · Medical Student",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Trainees",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "All COSM meetings · Advanced Practice Providers",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Allied Health",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "All COSM meetings · Active Military",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "ANS · Member · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      300.0,
+      "ANS · Member · Late",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Emeritus · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "ANS · Senior · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      300.0,
+      "ANS · Senior · Late",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Candidate · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Candidate · Late",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Trainee · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      0.0,
+      "ANS · Trainee · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "ANS · Nonmember · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      400.0,
+      "ANS · Nonmember · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "392": {
+  "society": "ARS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 73.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Winter Sinus Symposium 2027",
+    "start_date": "2027-02-12",
+    "end_date": "2027-02-13",
+    "venue_name": "El Conquistador Resort",
+    "city": "Fajardo",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#winter-sinus-symposium-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#winter-sinus-symposium-2027",
+    "organiser_url": "https://cvent.me/WEbD1n",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      125.0,
+      "Allied Health/Affiliate (APP, PA, RN, Techs, etc) · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      150.0,
+      "Allied Health/Affiliate (APP, PA, RN, Techs, etc) · Regular",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "ARS Member · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      400.0,
+      "ARS Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Corporate/Industry · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      550.0,
+      "Corporate/Industry · Regular",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "Non ARS Member · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      525.0,
+      "Non ARS Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Residents/Fellow in Training/Medical Student",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ARS Spring Meeting at COSM 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "Seattle Convention Center",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#ars-spring-meeting-at-cosm-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#ars-spring-meeting-at-cosm-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      150.0,
+      "All COSM meetings · Medical Student",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Trainees",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "All COSM meetings · Advanced Practice Providers",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "All COSM meetings · Allied Health",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "All COSM meetings · Active Military",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "ARS · Member · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      300.0,
+      "ARS · Member · Late",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "ARS · Emeritus · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      0.0,
+      "ARS · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "ARS · Nonmember · Early",
+      "2027-03-01"
+     ],
+     [
+      "USD",
+      350.0,
+      "ARS · Nonmember · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Summer Sinus Symposium 2027",
+    "start_date": "2027-07-16",
+    "end_date": "2027-07-18",
+    "venue_name": "Omni Interlocken Hotel",
+    "city": "Broomfield",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#summer-sinus-symposium-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#summer-sinus-symposium-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "73rd Annual Meeting of the ARS 2027",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-18",
+    "venue_name": "Hyatt Regency New Orleans",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#73rd-annual-meeting-of-the-ars-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#73rd-annual-meeting-of-the-ars-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "398": {
+  "society": "ISTM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Travel Medicine Review & Update Course 2027",
+    "start_date": "2027-02-12",
+    "end_date": "2027-02-13",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Infectious Disease",
+    "organiser_name": "International Society of Travel Medicine",
+    "source_url": "https://www.istm.org/events/#travel-medicine-review-update-course-2027",
+    "booking_url": "https://www.istm.org/events/#travel-medicine-review-update-course-2027",
+    "organiser_url": "https://learning.istm.org/products/2027-virtual-travel-medicine-review-update-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      635.0,
+      "Non-Member · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      460.0,
+      "5 Year member (Medical Doctor, Physician) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      460.0,
+      "5 Year member (Nurse, Nurse Practitioner, Physician's Assistant, Pharmacist, Paramedic, Researchers) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      460.0,
+      "1 Year member (Medical Doctor, Physician) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      275.0,
+      "LMIC member · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      275.0,
+      "Retiree member · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      460.0,
+      "1 Year member (Nurse, Nurse Practitioner, Physician's Assistant, Pharmacist, Paramedic, Researchers) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      275.0,
+      "Student member (Non-degreed/Non-licensed) · Early Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      685.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      510.0,
+      "5 Year member (Medical Doctor, Physician) · Regular",
+      null
+     ],
+     [
+      "USD",
+      510.0,
+      "5 Year member (Nurse, Nurse Practitioner, Physician's Assistant, Pharmacist, Paramedic, Researchers) · Regular",
+      null
+     ],
+     [
+      "USD",
+      510.0,
+      "1 Year member (Medical Doctor, Physician) · Regular",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "LMIC member · Regular",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "Retiree member · Regular",
+      null
+     ],
+     [
+      "USD",
+      510.0,
+      "1 Year member (Nurse, Nurse Practitioner, Physician's Assistant, Pharmacist, Paramedic, Researchers) · Regular",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "Student member (Non-degreed/Non-licensed) · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CISTM20 Congress 2027",
+    "start_date": "2027-05-02",
+    "end_date": "2027-05-05",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "International Society of Travel Medicine",
+    "source_url": "https://www.istm.org/events/#cistm20-congress-2027",
+    "booking_url": "https://www.istm.org/events/#cistm20-congress-2027",
+    "organiser_url": "https://www.istm.org/cistm20/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      725.0,
+      "Member · Medical Doctor, Physician · Tier I · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      543.75,
+      "Member · Medical Doctor, Physician · Tier II · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      435.0,
+      "Member · Medical Doctor, Physician · Tier III · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      362.5,
+      "Member · Medical Doctor, Physician · Tier IV · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      435.0,
+      "Member · Medical Doctor, Physician · Tier V · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      625.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier I · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      468.75,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier II · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      375.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier III · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      312.5,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier IV · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      375.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier V · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      350.0,
+      "Member & Non-Member Retiree · Tier I · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      262.5,
+      "Member & Non-Member Retiree · Tier II · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      210.0,
+      "Member & Non-Member Retiree · Tier III · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      175.0,
+      "Member & Non-Member Retiree · Tier IV · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      210.0,
+      "Member & Non-Member Retiree · Tier V · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      125.0,
+      "Member & Non-Member Trainees · Tier I · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      93.75,
+      "Member & Non-Member Trainees · Tier II · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      75.0,
+      "Member & Non-Member Trainees · Tier III · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      62.5,
+      "Member & Non-Member Trainees · Tier IV · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      75.0,
+      "Member & Non-Member Trainees · Tier V · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      1025.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier I · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      768.75,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier II · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      615.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier III · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      512.5,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier IV · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      615.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier V · Early Bird",
+      "2027-02-01"
+     ],
+     [
+      "USD",
+      825.0,
+      "Member · Medical Doctor, Physician · Tier I · Regular",
+      null
+     ],
+     [
+      "USD",
+      618.75,
+      "Member · Medical Doctor, Physician · Tier II · Regular",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Member · Medical Doctor, Physician · Tier III · Regular",
+      null
+     ],
+     [
+      "USD",
+      412.5,
+      "Member · Medical Doctor, Physician · Tier IV · Regular",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Member · Medical Doctor, Physician · Tier V · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier I · Regular",
+      null
+     ],
+     [
+      "USD",
+      543.75,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier II · Regular",
+      null
+     ],
+     [
+      "USD",
+      435.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier III · Regular",
+      null
+     ],
+     [
+      "USD",
+      362.5,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier IV · Regular",
+      null
+     ],
+     [
+      "USD",
+      435.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier V · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Member & Non-Member · Retiree · Tier I · Regular",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Member & Non-Member · Retiree · Tier II · Regular",
+      null
+     ],
+     [
+      "USD",
+      240.0,
+      "Member & Non-Member · Retiree · Tier III · Regular",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Member & Non-Member · Retiree · Tier IV · Regular",
+      null
+     ],
+     [
+      "USD",
+      240.0,
+      "Member & Non-Member · Retiree · Tier V · Regular",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Member & Non-Member · Trainees · Tier I · Regular",
+      null
+     ],
+     [
+      "USD",
+      131.25,
+      "Member & Non-Member · Trainees · Tier II · Regular",
+      null
+     ],
+     [
+      "USD",
+      105.0,
+      "Member & Non-Member · Trainees · Tier III · Regular",
+      null
+     ],
+     [
+      "USD",
+      87.5,
+      "Member & Non-Member · Trainees · Tier IV · Regular",
+      null
+     ],
+     [
+      "USD",
+      105.0,
+      "Member & Non-Member · Trainees · Tier V · Regular",
+      null
+     ],
+     [
+      "USD",
+      1125.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier I · Regular",
+      null
+     ],
+     [
+      "USD",
+      843.75,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier II · Regular",
+      null
+     ],
+     [
+      "USD",
+      675.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier III · Regular",
+      null
+     ],
+     [
+      "USD",
+      562.5,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier IV · Regular",
+      null
+     ],
+     [
+      "USD",
+      675.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier V · Regular",
+      null
+     ],
+     [
+      "USD",
+      925.0,
+      "Member · Medical Doctor, Physician · Tier I · Onsite",
+      null
+     ],
+     [
+      "USD",
+      693.75,
+      "Member · Medical Doctor, Physician · Tier II · Onsite",
+      null
+     ],
+     [
+      "USD",
+      555.0,
+      "Member · Medical Doctor, Physician · Tier III · Onsite",
+      null
+     ],
+     [
+      "USD",
+      462.5,
+      "Member · Medical Doctor, Physician · Tier IV · Onsite",
+      null
+     ],
+     [
+      "USD",
+      555.0,
+      "Member · Medical Doctor, Physician · Tier V · Onsite",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier I · Onsite",
+      null
+     ],
+     [
+      "USD",
+      618.75,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier II · Onsite",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier III · Onsite",
+      null
+     ],
+     [
+      "USD",
+      412.5,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier IV · Onsite",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Member · Nurses, PA, Pharmacist, Paramedic, Researchers · Tier V · Onsite",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Member & Non-Member · Retiree · Tier I · Onsite",
+      null
+     ],
+     [
+      "USD",
+      337.5,
+      "Member & Non-Member · Retiree · Tier II · Onsite",
+      null
+     ],
+     [
+      "USD",
+      270.0,
+      "Member & Non-Member · Retiree · Tier III · Onsite",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Member & Non-Member · Retiree · Tier IV · Onsite",
+      null
+     ],
+     [
+      "USD",
+      270.0,
+      "Member & Non-Member · Retiree · Tier V · Onsite",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Member & Non-Member Trainees · Tier I · Onsite",
+      null
+     ],
+     [
+      "USD",
+      168.75,
+      "Member & Non-Member Trainees · Tier II · Onsite",
+      null
+     ],
+     [
+      "USD",
+      135.0,
+      "Member & Non-Member Trainees · Tier III · Onsite",
+      null
+     ],
+     [
+      "USD",
+      112.5,
+      "Member & Non-Member Trainees · Tier IV · Onsite",
+      null
+     ],
+     [
+      "USD",
+      135.0,
+      "Member & Non-Member Trainees · Tier V · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1225.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier I · Onsite",
+      null
+     ],
+     [
+      "USD",
+      918.75,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier II · Onsite",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier III · Onsite",
+      null
+     ],
+     [
+      "USD",
+      612.5,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier IV · Onsite",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Non-Member (Practicing Clinician, Academic, Industry, Other) · Tier V · Onsite",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "404": {
+  "society": "CRA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CRA RheumReview 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Canadian Rheumatology Association",
+    "source_url": "https://rheum.ca/events/#rheumreview-2027",
+    "booking_url": "https://rheum.ca/events/#rheumreview-2027",
+    "organiser_url": "https://asm.rheum.ca/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      390.0,
+      "CRA Member · Early Bird",
+      "2026-12-11"
+     ],
+     [
+      "CAD",
+      550.0,
+      "CRA Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      200.0,
+      "CRA Trainee Member · Early Bird",
+      "2026-12-11"
+     ],
+     [
+      "CAD",
+      360.0,
+      "CRA Trainee Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      200.0,
+      "Residents/Students/Post Docs · Early Bird",
+      "2026-12-11"
+     ],
+     [
+      "CAD",
+      330.0,
+      "Residents/Students/Post Docs · Regular",
+      null
+     ],
+     [
+      "CAD",
+      200.0,
+      "AHPA Member · Early Bird",
+      "2026-12-11"
+     ],
+     [
+      "CAD",
+      330.0,
+      "AHPA Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      520.0,
+      "Non-member (non-industry) · Early Bird",
+      "2026-12-11"
+     ],
+     [
+      "CAD",
+      680.0,
+      "Non-member (non-industry) · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CRA Annual Scientific Meeting 2027",
+    "start_date": "2027-04-08",
+    "end_date": "2027-04-11",
+    "venue_name": "Hyatt Regency Vancouver",
+    "city": "Vancouver",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Canadian Rheumatology Association",
+    "source_url": "https://rheum.ca/events/#meeting-2027",
+    "booking_url": "https://rheum.ca/events/#meeting-2027",
+    "organiser_url": "https://asm.rheum.ca/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      700.0,
+      "CRA Member · Early Bird",
+      "2027-02-05"
+     ],
+     [
+      "CAD",
+      850.0,
+      "CRA Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      100.0,
+      "CRA Trainee Member · Early Bird",
+      "2027-02-05"
+     ],
+     [
+      "CAD",
+      100.0,
+      "CRA Trainee Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      450.0,
+      "Residents/Students/Post Docs · Early Bird",
+      "2027-02-05"
+     ],
+     [
+      "CAD",
+      590.0,
+      "Residents/Students/Post Docs · Regular",
+      null
+     ],
+     [
+      "CAD",
+      450.0,
+      "AHPA Member · Early Bird",
+      "2027-02-05"
+     ],
+     [
+      "CAD",
+      590.0,
+      "AHPA Member · Regular",
+      null
+     ],
+     [
+      "CAD",
+      1160.0,
+      "Non-member (non-industry) · Early Bird",
+      "2027-02-05"
+     ],
+     [
+      "CAD",
+      1310.0,
+      "Non-member (non-industry) · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CRA Annual Scientific Meeting 2028",
+    "start_date": "2028-04-20",
+    "end_date": "2028-04-23",
+    "venue_name": "Hotel Bonaventure Montreal",
+    "city": "Montreal",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Canadian Rheumatology Association",
+    "source_url": "https://rheum.ca/events/#meeting-2028",
+    "booking_url": "https://rheum.ca/events/#meeting-2028",
+    "organiser_url": "https://rheum.ca/events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
