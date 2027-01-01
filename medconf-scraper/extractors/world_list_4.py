@@ -14,7 +14,7 @@ STATES = {s: "United States" for s in ("AZ", "CA", "D.C.", "DC", "FL", "KY", "LA
 
 class CTOSExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "CTOS", "Oncology", "Connective Tissue Oncology Society"
-    KNOWN_EVENTS = re.compile(r"Madrid")
+    KNOWN_EVENTS = re.compile(r"Madrid|APMSTS")
     LISTING_URL = "https://www.ctos.org/Meeting/FutureMeetings.aspx"
     ROW = re.compile(r"^(?P<title>CTOS) 20\d\d\n(?P<when>[A-Z]\w+ \d+ - (?:[A-Z]\w+ )?\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[^\n,]+),(?:[^\n,]+,)? (?P<country>[^\n,]+)$", re.M)
     LANDS = STATES
@@ -33,6 +33,7 @@ class SFPExtractor(Meeting):
 
 class IAASMExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "IAASM", "Occupational Medicine", "International Academy of Aviation and Space Medicine"
+    KNOWN_EVENTS = re.compile(r"^\d+ \| \w+day, ")
     LISTING_URL = "https://www.iaasm.org/about-us/international-congress"
     SITE, HALL = "https://www.icasm2027.com/", "Century City Conference Centre"
     ROW = re.compile(r"^(?P<title>ICAS?M) 20\d\d will be held in (?P<city>[^\n,]+), (?P<country>[^\n,]+), (?P<when>\d+ ?- ?\d+ \w+ 20\d\d)", re.M)
@@ -53,7 +54,7 @@ class IAASMExtractor(Listed):
 
 class ANZSCTSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANZSCTS", "Cardiothoracic Surgery", "Australian and New Zealand Society of Cardiac and Thoracic Surgeons"
-    KNOWN_EVENTS = re.compile(r"SCTS|APCEC|STS Annual|ISHLT")
+    KNOWN_EVENTS = re.compile(r"SCTS|APCEC|STS Annual|ISHLT|EACTS|AATS|ESTS|CSANZ|Heart Valve Society|IASLC|ISMICS|RACS|TOGA|Society of Thoracic Surgeons|Aotearoa|ASCVTS")
     LISTING_URL = "https://anzscts.org/events/anzscts-asm-2027/"
     VENUE = LISTING_URL
     TITLE = "ANZSCTS Annual Scientific Meeting {year}"

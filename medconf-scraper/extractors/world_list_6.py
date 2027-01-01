@@ -138,6 +138,7 @@ class WSCExtractor(Meeting):
 class AAHKSExtractor(Meeting):
     """The autumn meeting's site is still that of 2026; it is taken once it names the next one's days."""
     SOCIETY, SPECIALTY, ORGANISER = "AAHKS", "Trauma & Orthopaedics", "American Association of Hip and Knee Surgeons"
+    KNOWN_EVENTS = re.compile(r"Efficiency in Arthroplasty|Journal Club|Traumaplasty|Highlights from the")
     LISTING_URL = FEES = "https://www.aahks.org/aahks-spring-meeting/"
     VENUE = LISTING_URL
     TITLE = "AAHKS Spring Meeting {year}"
@@ -200,7 +201,7 @@ class AAOMSExtractor(Listed):
 
 class AABBExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "AABB", "Haematology", "Association for the Advancement of Blood & Biotherapies"
-    KNOWN_EVENTS = re.compile(r"27EL|On-Demand")
+    KNOWN_EVENTS = re.compile(r"27EL|On-Demand|CE Credits")
     LISTING_URL = "https://www.aabb.org/annual-meeting"
     TITLE, CITY = "AABB Annual Meeting {year}", "Anaheim"
 
@@ -220,6 +221,7 @@ class HotTopicsExtractor(Meeting):
 class RNZCGPExtractor(Meeting):
     """The college's own list holds short evening courses by other providers; its conference is announced on the first page."""
     SOCIETY, SPECIALTY, ORGANISER = "RNZCGP", "General Practice", "Royal New Zealand College of General Practitioners"
+    KNOWN_EVENTS = re.compile(r"Skin Cancer|Red Flags")
     LISTING_URL = "https://www.rnzcgp.org.nz/"
     TITLE, ABOUT = "RNZCGP Conference for General Practice {year}", "GP27: Conference for General Practice"
     DAYS = re.compile(r"Conference for General Practice will take place (?P<when>\d+\u2013\d+ \w+ 20\d\d) in Wellington")

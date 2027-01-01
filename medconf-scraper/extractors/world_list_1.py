@@ -370,7 +370,7 @@ class AAFSExtractor(SocietyReader):
     """The academy names its conferences five years ahead on one page; the coming one has pages of its own."""
     SOCIETY, SPECIALTY, ORGANISER = "AAFS", "Pathology", "American Academy of Forensic Sciences"
     KNOWN = re.compile(r"^(?:US)?\$(?:615|165|300|40)(?:\.00)?\b")
-    KNOWN_EVENTS = re.compile(r"Letters of Invitation")
+    KNOWN_EVENTS = re.compile(r"Letters of Invitation|Eastern Time")
     LISTING_URL = "https://www.aafs.org/meetings-and-conferences"
     FEES = "https://www.aafs.org/attendees/pricing"
     CURRENCY = "USD"
@@ -516,6 +516,7 @@ class AHNSExtractor(AtCosm):
 
 class ANSExtractor(AtCosm, Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANS", "Otolaryngology", "American Neurotology Society"
+    KNOWN_EVENTS = re.compile(r"FAB FRIDAY|COSM 20\d\d")
     KNOWN = re.compile(r"^\$\d+$")
     LISTING_URL = "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle"
     TITLE, FEES, VENUE = "ANS Spring Meeting at COSM {year}", COSM, "https://www.american-rhinologic.org/upcoming-ars-meetings"
@@ -629,13 +630,14 @@ class SCMRExtractor(SocietyReader):
 class ISHLTExtractor(Meeting):
     """The fees page still holds last year's tables below this year's."""
     SOCIETY, SPECIALTY, ORGANISER = "ISHLT", "Transplantation", "International Society for Heart and Lung Transplantation"
+    KNOWN = re.compile(r"Exhibitor|^\$[\d,.]+$")
     LISTING_URL = "https://www.ishlt.org/annual-meeting"
     TITLE, FEES, VENUE = "ISHLT Annual Meeting & Scientific Sessions {year}", LISTING_URL + "/registration", LISTING_URL
     DAYS = re.compile(r"Annual Meeting: (?P<when>\d+ \u2013 \d+ \w+, 20\d\d)")
     CITY, COUNTRY, HALL = "Sydney", "Australia", "International Convention Centre Sydney"
     SKIP = re.compile(r"Exhibit|Friends & Family")
     ABOUT = "Join your international multidisciplinary colleagues"
-    KNOWN_EVENTS = re.compile(r"PVRI|SOMECI|Academy|(?i:webinar)|Preconference")
+    KNOWN_EVENTS = re.compile(r"PVRI|SOMECI|Academy|(?i:webinar)|Preconference|Affiliate Request")
 
 
 class CUGHExtractor(Meeting):
@@ -678,7 +680,7 @@ class ISTMExtractor(Listed):
     """The congress is priced by the income tier of the delegate's country, in three tables: early, regular, on site."""
     SOCIETY, SPECIALTY, ORGANISER = "ISTM", "Infectious Disease", "International Society of Travel Medicine"
     LISTING_URL = "https://www.istm.org/events/"
-    KNOWN_EVENTS = re.compile(r"Examination|(?i:webinar)")
+    KNOWN_EVENTS = re.compile(r"Examination|(?i:webinar)|Register for 20\d\d Course")
     ROW = re.compile(r"^(?P<when>\d+(?:-\d+)? \w+ 20\d\d) \| (?P<city>[^,|\n]+)(?:, (?P<country>\w+))?\n(?P<title>[^\n]+)$", re.M)
     OWN = re.compile(r"CISTM|Course")
     COURSE = "https://learning.istm.org/products/2027-virtual-travel-medicine-review-update-course"

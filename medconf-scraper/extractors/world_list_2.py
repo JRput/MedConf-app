@@ -372,6 +372,7 @@ class RANZCPExtractor(Listed):
 
 class SCTExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "SCT", "Research", "Society for Clinical Trials"
+    KNOWN = re.compile(r"^\$[\d,]+(?:\.00)?$")
     LISTING_URL = "https://www.sctweb.org/meeting/"
     TITLE, VENUE = "SCT Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"\nWhen\n(?P<when>\w+ \d+-\d+, 20\d\d)\nWhere\n")
@@ -452,7 +453,7 @@ class AAESExtractor(Meeting):
     TITLE, VENUE = "AAES Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"Scientific Meeting: (?P<when>\w+ \d+-\d+, 20\d\d)")
     CITY, HALL, ADDRESS, ABOUT = "Sacramento", "SAFE Credit Union Convention Center", "1401 K Street", "The AAES Annual Meeting is dedicated"
-    KNOWN_EVENTS = re.compile(r"Surgery University|US Course")
+    KNOWN_EVENTS = re.compile(r"Surgery University|US Course|NASIT|Practicum|Interventional Thyroid")
     FUTURE = "https://www.endocrinesurgery.org/future-meetings"
     LATER = re.compile(r"^Location: (?P<city>[^\n,]+), [A-Z]{2}\n[^\n]+\nDates: (?P<when>[^\n]+)$", re.M)
 

@@ -223,6 +223,7 @@ class CSANZExtractor(Listed):
 
 class ADSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ADS", "Diabetes & Endocrinology", "Australian Diabetes Society"
+    KNOWN_EVENTS = re.compile(r"Advancements and Technologies Summit")
     LISTING_URL = "https://diabetescongress.com.au/"
     TITLE, VENUE = "Australasian Diabetes Congress {year}", LISTING_URL
     DAYS = re.compile(r"at the Adelaide Convention Centre, (?P<when>\w+ \d+ - \d+, 20\d\d)")
@@ -250,7 +251,7 @@ class IFSOExtractor(Listed):
     LISTING_URL = "https://www.ifso.com/world-congress/"
     LATER = re.compile(r"^(?P<title>[XVI]+ World Congress)\nIFSO (?P<city>[A-Z\u00c0-\u00dd ]+) 20\d\d\n[^\n]+\n(?P<when>\d+-\d+ \w+ 20\d\d)$", re.M)
     LANDS = {"Paris": "France", "Seoul": "South Korea", "S\u00e3o Paulo": "Brazil", "Barcelona": "Spain"}
-    KNOWN_EVENTS = re.compile(r"(?i)IFSO (?:barcelona|s\u00e3o paulo)")
+    KNOWN_EVENTS = re.compile(r"(?i)IFSO (?:barcelona|s\u00e3o paulo)|EC & EASO")
     CHAPTERS = (("https://ifsoapc2027.com/", "IFSO Asia Pacific Chapter Meeting & OBES Congress", re.compile(r"(\d+ \w+ \u2013 \d+ \w+ 20\d\d) \| Singapore"), "Singapore", "Singapore"),
                 ("https://www.ifsomenac2027.com/index.php", "IFSO Middle East and North Africa Chapter Congress", re.compile(r"(?i)Manama[^\n]{0,80}?((?:\d+\w* ?(?:-|\u2013|to) ?)?\d+\w* (?:of )?\w+,? 20\d\d)"), "Manama", "Bahrain"))
 
@@ -561,7 +562,7 @@ class APHRSExtractor(Listed):
     LISTING_URL = "https://www.aphrs.org/"
     PLACES = (("Scientific Session", re.compile(r"APHRS 20\d\d Taipei: [^\n]+\nSave the Date! (\d+-\d+ \w+ 20\d\d)"), "https://aphrs2027.com", "Taipei", "Taiwan"),
               ("Summit", re.compile(r"APHRS Summit 20\d\d: Shenzhen, China\n(\d+-\d+ \w+ 20\d\d)"), "https://www.aphrs.org/meetings/aphrs-summit-meeting-arrhythmia-symposium/701-aphrs-summit-2027-shenzhen-china", "Shenzhen", "China"))
-    KNOWN_EVENTS = re.compile(r"(?i)observership|immersion|call for speakers")
+    KNOWN_EVENTS = re.compile(r"(?i)observership|immersion|call for speakers|THRS|APPCS|EHRA|Heart Rhythm 2027|Japanese Heart|CSANZ")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         text, out = "\n".join(page_lines(html)), []

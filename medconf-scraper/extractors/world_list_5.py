@@ -23,7 +23,7 @@ class ASTSExtractor(Listed):
     OWN = re.compile(r"winter-symposium|american-transplant-congress|fellows-symposium")
     PLACE = re.compile(r"at (?:the )?(?P<hall>[^\n]+? Center) in (?P<city>[^\n,]+), [A-Z]{2}\.?$|^(?P<inn>[^\n,]+), (?P<street>\d+ [^\n,]+), (?P<town>[^\n,]+), [A-Z]{2} \d{5}$|^Location: (?P<hotel>[^\n(]+?) \((?P<place>[^\n,]+), [A-Z]{2}\)$", re.M)
     SKIP = re.compile(r"Guest Only")
-    KNOWN_EVENTS = re.compile(r"IPTA|\b203[12]\b")
+    KNOWN_EVENTS = re.compile(r"IPTA|\b203[12]\b|Late-Breaking")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, links = [], dict.fromkeys(m.groups() for m in self.LINK.finditer(html))
@@ -136,7 +136,7 @@ class APAOExtractor(Meeting):
 class AAPHDExtractor(Meeting):
     """The conference's own site asks for a human check, so its prices can't be read."""
     SOCIETY, SPECIALTY, ORGANISER = "AAPHD", "Dentistry", "American Association of Public Health Dentistry"
-    KNOWN_EVENTS = re.compile(r"Weekend workshops")
+    KNOWN_EVENTS = re.compile(r"Weekend workshops|Professor, |P[MT] ET")
     LISTING_URL = "https://www.aaphd.org/events/nohc.html"
     VENUE = LISTING_URL
     TITLE = "National Oral Health Conference {year}"
@@ -154,6 +154,7 @@ class ANZGOGExtractor(Meeting):
 
 class ASPIREExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ASPIRE", "Obstetrics & Gynaecology", "Asia Pacific Initiative on Reproduction"
+    KNOWN_EVENTS = re.compile(r"Operating dates")
     LISTING_URL, FEES = "https://aspire2027.com/", "https://aspire2027.com/registration/"
     VENUE = LISTING_URL
     TITLE = "ASPIRE Congress {year}"
@@ -268,7 +269,7 @@ class AANEMExtractor(Meeting):
 class AAPDExtractor(Listed):
     """State and district courses are other bodies'. The prices of the yearly session are on its booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "AAPD", "Dentistry", "American Academy of Pediatric Dentistry"
-    KNOWN_EVENTS = re.compile(r"SSPD|FAPD|CSPD|POHAC|Advocacy")
+    KNOWN_EVENTS = re.compile(r"SSPD|FAPD|CSPD|POHAC|Advocacy|January 15-17, 2027|March 11-14, 2027")
     LISTING_URL = "https://www.aapd.org/education/meetings-calendar-aapd/"
     ROW = re.compile(r"^(?P<title>AAPD 20\d\d|Qualifying Exam Prep Course|Joint Faculty of Dentistry RCSI / AAPD Conference)\n(?P<when>\w+ \d+-\d+, 20\d\d)$", re.M)
     FEES, HALL = "https://www.aapd.org/education/aapd-2027/registration-housing/", "Gaylord National Resort & Convention Center"
@@ -404,7 +405,7 @@ class COAExtractor(Meeting):
 
 class CASExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "CAS", "Anaesthetics", "Canadian Anesthesiologists' Society"
-    KNOWN_EVENTS = re.compile(r"WCA 2028")
+    KNOWN_EVENTS = re.compile(r"WCA 2028|(?:Prep|Day) Webinar")
     LISTING_URL = "https://www.cas.ca/annual-meeting"
     VENUE = "https://www.cas.ca/en/annual-meeting/cas-annual-meeting/venues"
     TITLE = "CAS Annual Meeting {year}"
@@ -436,6 +437,7 @@ class TSANZExtractor(Meeting):
 class ISCFSExtractor(Meeting):
     """The fee page is still that of the congress of 2025; the new one is taken once it names the year."""
     SOCIETY, SPECIALTY, ORGANISER = "ISCFS", "Plastic Surgery", "International Society of Craniofacial Surgery"
+    KNOWN_EVENTS = re.compile(r"\d+[ap]m UTC")
     KNOWN = re.compile(r"2025")
     LISTING_URL = "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/"
     VENUE = LISTING_URL
