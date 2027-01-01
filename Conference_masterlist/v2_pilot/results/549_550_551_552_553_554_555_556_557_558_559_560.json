@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 27.2,
+  "seconds": 25.7,
   "refused": null,
   "events": [
    {
@@ -112,7 +112,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 12.9,
+  "seconds": 14.7,
   "refused": null,
   "events": [
    {
@@ -179,7 +179,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 9.0,
+  "seconds": 9.4,
   "refused": null,
   "events": [
    {
@@ -251,7 +251,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 16.7,
+  "seconds": 18.5,
   "refused": null,
   "events": [
    {
@@ -286,13 +286,16 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 26.8,
+  "seconds": 17.1,
   "refused": null,
   "events": [
    {
     "conference_name": "Scottish Ophthalmological Club Spring Meeting 2027",
     "start_date": "2027-02-26",
     "end_date": "2027-02-26",
+    "venue_name": "Glasgow Marriott Hotel",
+    "city": "Glasgow",
+    "region": "Scotland",
     "country": "United Kingdom",
     "event_format": "in_person",
     "event_type": "conference",
@@ -300,9 +303,94 @@
     "organiser_name": "Scottish Ophthalmological Club",
     "source_url": "https://www.s-o-c.org.uk/Meetings-Info/meetings.php#scottish-ophthalmological-club-spring-meeting-2027",
     "booking_url": "https://www.s-o-c.org.uk/Meetings-Info/meetings.php#scottish-ophthalmological-club-spring-meeting-2027",
-    "organiser_url": "https://www.s-o-c.org.uk/Meetings-Info/meetings.php",
+    "organiser_url": "https://www.s-o-c.org.uk/Meetings-Info/meetingDetails/Scottish-Ophthalmological-Club-Spring-Meeting",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "GBP",
+      100.0,
+      "Ophthalmologist or doctor · Regular",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Ophthalmologist or doctor · Late",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Retired ophthalmologist or doctor · Regular",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Retired ophthalmologist or doctor · Late",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Community optometrist · Regular",
+      null
+     ],
+     [
+      "GBP",
+      110.0,
+      "Community optometrist · Late",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Hospital optometrist · Regular",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Hospital optometrist · Late",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Nurse · Regular",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Nurse · Late",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Orthoptist · Regular",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Orthoptist · Late",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Medical student · Regular",
+      null
+     ],
+     [
+      "GBP",
+      60.0,
+      "Medical student · Late",
+      null
+     ]
+    ]
    }
   ],
   "removed_or_refused": [],
@@ -318,13 +406,16 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.6,
+  "seconds": 32.6,
   "refused": null,
   "events": [
    {
     "conference_name": "ERCP & EUS Symposium 2027",
     "start_date": "2027-02-25",
     "end_date": "2027-02-26",
+    "venue_name": "DoubleTree by Hilton Stoke on Trent",
+    "city": "Stoke-on-Trent",
+    "region": "West Midlands",
     "country": "United Kingdom",
     "event_format": "in_person",
     "event_type": "conference",
@@ -332,7 +423,7 @@
     "organiser_name": "Scottish Society of Gastroenterology",
     "source_url": "https://www.thessg.org/content/meetings-calendar#ercp-eus-symposium-2027",
     "booking_url": "https://www.thessg.org/content/meetings-calendar#ercp-eus-symposium-2027",
-    "organiser_url": "https://www.thessg.org/content/meetings-calendar",
+    "organiser_url": "https://www.cmevents.co/events/ercp",
     "is_sold_out": false,
     "tiers": []
    },
@@ -399,7 +490,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.6,
+  "seconds": 11.7,
   "refused": null,
   "events": [
    {
@@ -434,7 +525,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 8.4,
+  "seconds": 9.2,
   "refused": null,
   "events": [
    {
@@ -467,7 +558,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 7.8,
+  "seconds": 8.2,
   "refused": null,
   "events": [
    {
@@ -500,7 +591,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 15.3,
+  "seconds": 16.1,
   "refused": null,
   "events": [
    {
@@ -567,7 +658,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 6.8,
+  "seconds": 8.2,
   "refused": null,
   "events": [
    {
@@ -602,7 +693,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 19.4,
+  "seconds": 20.1,
   "refused": null,
   "events": [
    {
