@@ -463,6 +463,8 @@ class SOAPExtractor(Meeting):
     DAYS = re.compile(r"will be held (?P<when>\w+ \d+ - \w+ \d+, 20\d\d) at")
     CITY, HALL, ABOUT = "Palm Springs", "Westin Rancho Mirage", "As always, our program will feature"
     COURSE = "https://www.soap.org/2027-soap-fundamentals"
+    LATER_AT = "https://www.soap.org/future-annual-meetings"
+    LATER = re.compile(r"^20\d\d \d+\w\w Annual Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[A-Z][\w ]+), (?P<land>Puerto Rico)$", re.M)
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         m = re.search(r"SOAP Fundamentals Virtual Event\n(\w+) (\d+) & (\d+), (20\d\d)\n", "\n".join(page_lines(self.get(self.COURSE))))
@@ -471,9 +473,11 @@ class SOAPExtractor(Meeting):
         if later:
             start, end = days(later[1])
             out.append({"title": f"SOAP Annual Meeting Virtual Highlights {start[:4]}", "booking_url": self.LISTING_URL, "source_url": self.LISTING_URL + "#virtual-highlights", "start_date": start, "end_date": end, "city": ""})
-        return out
+        return super().more_events(html, today) + out
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if shell["title"].startswith("SOAP Annual Meeting 20"):
+            return super().other(shell, html, url, out)
         if "Highlights" in shell["title"]:
             out["event_format"] = "online"
             return None
