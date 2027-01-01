@@ -1,6 +1,6 @@
 // src/lib/admin/restricted-sources.ts
 // The one list of organisers whose site rules (terms of use or robots.txt) do not allow automated readers or AI
-// tools. Shown on /admin/sources, "Not allowed" tab. Add an entry here whenever a source is paused, left out or
+// tools. Shown on /admin/sources, "Site rules" tab. Add an entry here whenever a source is paused, left out or
 // partly skipped for that reason. Sites that merely BLOCK us (Cloudflare, log-in walls) are a different problem and
 // belong in DIFFICULT_SOURCES.md.
 import type { SourceHealthRow } from './source-health'

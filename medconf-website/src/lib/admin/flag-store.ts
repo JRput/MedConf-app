@@ -3,11 +3,12 @@
 
 // One shared, page-wide admin + open-flags state for the flag icons in lists (2026-12-16). A list can render
 // hundreds of rows; each row's icon reads this store instead of running its own auth / admin / flag lookups,
-// so a page makes at most one admin lookup and one open-flags query (plus a refresh after a new flag).
+// so a page makes at most one admin lookup, one open-flags query and one restrictions query (plus a refresh after a new flag).
 // Non-admins: the store stays isAdmin=false and never queries event_flags. This is a UI gate only - the
 // table's RLS and admin_event_flags() refuse non-admins on the server.
 
 import { createSupabaseClient } from '@/lib/supabase'
+import { parseReadRestrictions, type ReadRestriction } from './read-restrictions'
 import { flagInsertRow, flagsErrorMessage, type FlagDraft, type FlagTarget } from './flags'
 
 export interface FlagStoreState {
@@ -15,9 +16,11 @@ export interface FlagStoreState {
   isAdmin: boolean | null
   flaggedEvents: ReadonlySet<number>
   flaggedSocieties: ReadonlySet<string>
+  /** sources we read although their site rules restrict it, by source id (admin-only table) */
+  restricted: ReadonlyMap<number, ReadRestriction>
 }
 
-const EMPTY: FlagStoreState = { isAdmin: null, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+const EMPTY: FlagStoreState = { isAdmin: null, flaggedEvents: new Set(), flaggedSocieties: new Set(), restricted: new Map() }
 let state: FlagStoreState = EMPTY
 const listeners = new Set<() => void>()
 let started = false
@@ -47,6 +50,19 @@ async function loadTargets(gen: number) {
   }
 }
 
+async function loadRestrictions(gen: number) {
+  try {
+    const { data, error } = await supabase()
+      .from('source_restrictions')
+      .select('source_id, kind, reason, decided, checked_on, scraper_sources(source_name, base_url)')
+      .limit(1000)
+    if (gen !== generation || error) return
+    set({ ...state, restricted: parseReadRestrictions(data) })
+  } catch {
+    /* only the "not scrapable" marks are missing */
+  }
+}
+
 async function resolve(userId: string | null) {
   const gen = ++generation
   if (!userId) {
@@ -58,7 +74,7 @@ async function resolve(userId: string | null) {
     if (gen !== generation) return
     const isAdmin = !error && data?.is_admin === true
     set({ ...EMPTY, isAdmin })
-    if (isAdmin) await loadTargets(gen)
+    if (isAdmin) await Promise.all([loadTargets(gen), loadRestrictions(gen)])
   } catch {
     if (gen === generation) set({ ...EMPTY, isAdmin: false })
   }

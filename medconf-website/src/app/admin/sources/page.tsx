@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { AccountContainer, AccountEmptyState } from '@/components/account/AccountLayout'
 import { PageHeading } from '@/components/account/PageHeading'
+import { useFlagStore } from '@/components/admin/FlagIcon'
 import { RestrictedSourceList } from '@/components/admin/RestrictedSourceList'
 import { SourceHealthTable } from '@/components/admin/SourceHealthTable'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ export default function SourceHealthPage() {
 
 function Sources() {
   const { rows, loading, error, refresh } = useSourceHealth(true)
+  const { restricted } = useFlagStore()
   const [tab, setTab] = useState<'health' | 'restricted'>(() =>
     // Client-only (this mounts after the admin check). "#not-allowed" is the link behind the icon on event rows.
     typeof window !== 'undefined' && window.location.hash === '#not-allowed' ? 'restricted' : 'health'
@@ -66,7 +68,7 @@ function Sources() {
       />
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="mb-5 min-w-0">
         <TabsList variant="line" className="h-11 w-max justify-start gap-1 border-b border-border pb-0" aria-label="Source lists">
-          {([['health', 'Health'], ['restricted', `Not allowed (${RESTRICTED_SOURCES.length})`]] as const).map(([value, label]) => (
+          {([['health', 'Health'], ['restricted', `Site rules (${RESTRICTED_SOURCES.length + restricted.size})`]] as const).map(([value, label]) => (
             <TabsTrigger
               key={value}
               value={value}

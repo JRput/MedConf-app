@@ -62,7 +62,7 @@ describe('/admin/sources page gate and states', () => {
   })
 
   it('admin: offers the list of sites that do not allow automated readers', () => {
-    expect(renderToStaticMarkup(<SourceHealthPage />)).toContain(`Not allowed (${RESTRICTED_SOURCES.length})`)
+    expect(renderToStaticMarkup(<SourceHealthPage />)).toContain(`Site rules (${RESTRICTED_SOURCES.length})`)
   })
 
   it('admin: empty state', () => {

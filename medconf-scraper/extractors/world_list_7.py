@@ -3,7 +3,7 @@ import html as _html
 import json
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .event_site import page_lines, tier
 from .several import Ev, Several
@@ -85,10 +85,17 @@ class NZRAExtractor(Several):
                  periods=(("Early", r"discount ends on \w+ (.+20\d\d) ?\.$"), ("Late", ""))),)
 
 
+def _panlar() -> Tuple[Tuple[str, ...], ...]:
+    times = (("Early", r"^Tarifa temprana Hasta el (\d+ de \w+ de 20\d\d)"), ("Regular", r"^Tarifa regular [^\n]*\u2013 (\d+ \w+ 20\d\d)"), ("Late",))
+    return (*((f"{said} \u00b7 {when}", rf"^{row}[^\n]*\n" + r"USD \d+\n" * k + r"USD (\d+)$", *(until if when == "Early" else ()))
+              for said, row in (("Rheumatologists", "Reumat\u00f3logos"), ("Related professionals", "Profesionales relacionados"), ("Physiotherapy, occupational therapy, nursing and nutrition graduates", "Graduados en"),
+                                ("Residents and students", "Residentes y estudiantes")) for k, (when, *until) in enumerate(times)), ("Day pass", r"^Pase diario\nUSD (\d+)$"))
+
+
 class PANLARExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "PANLAR", "Rheumatology", "Pan-American League of Associations for Rheumatology", "Argentina", "USD"
     LISTING_URL = "https://www.panlar.org/en/evento/congreso-panlar-2027"
-    EVENTS = (Ev("Pan American Congress of Rheumatology PANLAR {year}", r"^Fechas: (?P<when>\d+ al \d+ de \w+ de 20\d\d)", city="Buenos Aires", book="https://congreso-panlar.com/"),)
+    EVENTS = (Ev("Pan American Congress of Rheumatology PANLAR {year}", r"^Fechas: (?P<when>\d+ al \d+ de \w+ de 20\d\d)", city="Buenos Aires", hall="Hilton Buenos Aires", where="https://congreso-panlar.com/", fees="https://congreso-panlar.com/tarifas-de-inscripcion", lines=_panlar()),)
 
 
 class PALTmedExtractor(_America):

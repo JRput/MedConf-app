@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   isAdmin: null as boolean | null,
   flags: { flags: [] as unknown[], loading: false, error: null as string | null, refresh: vi.fn(), setStatus: vi.fn() },
   useEventFlags: vi.fn(),
-  store: { isAdmin: null as boolean | null, flaggedEvents: new Set<number>(), flaggedSocieties: new Set<string>() },
+  store: { isAdmin: null as boolean | null, flaggedEvents: new Set<number>(), flaggedSocieties: new Set<string>(), restricted: new Map() },
 }))
 
 vi.mock('@/hooks/useIsAdmin', () => ({ useIsAdmin: () => h.isAdmin }))
@@ -39,7 +39,7 @@ const row = (id: number, source: number, fields: string[], extra: Record<string,
 
 beforeEach(() => {
   h.isAdmin = true
-  h.store = { isAdmin: true, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+  h.store = { isAdmin: true, flaggedEvents: new Set(), flaggedSocieties: new Set(), restricted: new Map() }
   h.flags = { flags: [], loading: false, error: null, refresh: vi.fn(), setStatus: vi.fn() }
   h.useEventFlags.mockReset()
 })
@@ -56,16 +56,16 @@ describe('flag controls are admin-only', () => {
   })
 
   it('an event row has no flag control for a normal user', () => {
-    h.store = { isAdmin: false, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+    h.store = { isAdmin: false, flaggedEvents: new Set(), flaggedSocieties: new Set(), restricted: new Map() }
     const html = renderToStaticMarkup(<EventRow event={EVENT} />)
     expect(html).not.toMatch(/Flag/i)
   })
 
   it('an event row shows the flag icon to admins, filled when already flagged', () => {
-    h.store = { isAdmin: true, flaggedEvents: new Set([42]), flaggedSocieties: new Set() }
+    h.store = { isAdmin: true, flaggedEvents: new Set([42]), flaggedSocieties: new Set(), restricted: new Map() }
     const html = renderToStaticMarkup(<EventRow event={EVENT} />)
     expect(html).toContain('aria-label="Flagged. Flag again: Test Congress"')
-    h.store = { isAdmin: true, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+    h.store = { isAdmin: true, flaggedEvents: new Set(), flaggedSocieties: new Set(), restricted: new Map() }
     expect(renderToStaticMarkup(<EventRow event={EVENT} />)).toContain('aria-label="Flag: Test Congress"')
   })
 
@@ -75,7 +75,7 @@ describe('flag controls are admin-only', () => {
     expect(renderToStaticMarkup(<EventRow event={{ ...EVENT, sourceId: 60 } as DirectoryEvent} />)).not.toContain('scrapable')
     expect(renderToStaticMarkup(<EventRow event={{ ...EVENT, id: 3617, sourceId: 60 } as DirectoryEvent} />)).toContain('Partly not scrapable:')
     for (const v of [false, null]) {
-      h.store = { isAdmin: v, flaggedEvents: new Set(), flaggedSocieties: new Set() }
+      h.store = { isAdmin: v, flaggedEvents: new Set(), flaggedSocieties: new Set(), restricted: new Map() }
       expect(renderToStaticMarkup(<EventRow event={aua} />)).not.toContain('scrapable')
     }
   })
@@ -89,7 +89,7 @@ describe('flag controls are admin-only', () => {
   })
 
   it('event page button shows to admins with an open-flag link', () => {
-    h.store = { isAdmin: true, flaggedEvents: new Set([1]), flaggedSocieties: new Set() }
+    h.store = { isAdmin: true, flaggedEvents: new Set([1]), flaggedSocieties: new Set(), restricted: new Map() }
     const html = renderToStaticMarkup(<FlagEventButton conferenceId={1} conferenceName="X" />)
     expect(html).toContain('Flag for review')
     expect(html).toContain('Has an open flag')
