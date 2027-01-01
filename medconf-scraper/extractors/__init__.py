@@ -813,7 +813,6 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     622: world_list_7.ISHAMExtractor,
     623: world_list_7.ACTMExtractor,
     624: world_list_7.WASExtractor,
-    625: world_list_7.UICCExtractor,
     626: world_list_7.JSMOExtractor,
     627: world_list_7.AORTICExtractor,
     628: world_list_7.HTRSExtractor,

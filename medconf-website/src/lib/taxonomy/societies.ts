@@ -643,7 +643,6 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ISHAM: { short: 'ISHAM', name: 'International Society for Human and Animal Mycology', kind: 'international', country: 'International' },
   ACTM: { short: 'ACTM', name: 'Australasian College of Tropical Medicine', kind: 'international', country: 'International' },
   'World Association for Sexual Health': { short: 'World Association for Sexual Health', name: 'World Association for Sexual Health', kind: 'international', country: 'International' },
-  UICC: { short: 'UICC', name: 'Union for International Cancer Control', kind: 'international', country: 'International' },
   JSMO: { short: 'JSMO', name: 'Japanese Society of Medical Oncology', kind: 'international', country: 'International' },
   AORTIC: { short: 'AORTIC', name: 'African Organisation for Research and Training in Cancer', kind: 'international', country: 'International' },
   HTRS: { short: 'HTRS', name: 'Hemostasis and Thrombosis Research Society', kind: 'international', country: 'US' },

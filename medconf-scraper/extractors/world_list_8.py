@@ -108,7 +108,8 @@ class ACLMExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACLM", "Forensic & Legal Medicine", "American College of Legal Medicine", "United States", "USD"
     LISTING_URL = "https://members.aclm.org/events"
     KNOWN = re.compile(r"(?i)fellow emeritus|past president|guest|\$500|\$300")
-    EVENTS = (Ev("ACLM Annual Conference {year}", r"ACLM Annual Conference\nStart\n\w+, (?P<when>\w+ \d+, 20\d\d)\n[^\n]+\nEnd\n\w+, (?P<end>\w+ \d+, 20\d\d)$", at=LISTING_URL, city="Las Vegas", hall="Paris Hotel", fees="https://members.aclm.org/event-6935973", lines=tuple(
+    EVENTS = (Ev("ACLM Annual Conference {year}", r"ACLM Annual Conference\nStart\n\w+, (?P<when>\w+ \d+, 20\d\d)\n[^\n]+\nEnd\n\w+, (?P<end>\w+ \d+, 20\d\d)$", at=LISTING_URL, city="Las Vegas", hall="Paris Hotel", fees="https://members.aclm.org/event-6935973",
+                 lines=(("Student non-member \u00b7 Early bird", r"^Student Non-Member Early Bird Registration \u2013 (\$[\d.]+)$", r"Early Bird Registration ends on (\w+ \d+, 20\d\d)"),) + tuple(
         (f"{name} \u00b7 {when}", rf"^{row}\n(?:\(One day only\)\n)?" + r"\$[\d,]+\n" * k + r"\$([\d,]+)$", *until)
         for name, row in (("Member", "Members"), ("Non-member", "Non-members"), ("Student member", "Student Member"), ("Single day", "Single Day Rate"))
         for k, (when, until) in enumerate((("Early bird", (r"Early Bird Registration ends on (\w+ \d+, 20\d\d)",)), ("Regular", ()), ("On site", ()))))),)

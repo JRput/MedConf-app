@@ -289,7 +289,7 @@ jobs:
             source_ids: "609,610,611,612,613,614,615,616,617,618,619,620"
             source_names: "Osteology-Foundation ORCA European-College-of-Gerodontology ASNC WABIP AABIP WEO American-Thyroid-Association Canadian-Society-of-Transplantation New-Zealand-Rheumatology-Association PANLAR PALTmed"
           - group: AF
-            source_ids: "621,622,623,624,625,626,627,628,629,630,631,632"
+            source_ids: "621,622,623,624,626,627,628,629,630,631,632"
             source_names: "AACT ISHAM ACTM World-Association-for-Sexual-Health UICC JSMO AORTIC HTRS Digital-Pathology-Association Australian-Society-of-Cytology National-Lipid-Association ANZFSS"
           - group: AG
             source_ids: "633,634,635,636,637,638,639,640,641,642,643,644"

@@ -111,12 +111,22 @@ def _norm_url(u: Optional[str]) -> str:
         return str(u or "")
 
 
+# This server answers a browser with "500" and the whole page, and the plain reader with "200": its 500 says nothing. In a real
+# outage the page names no event, and a read without an event changes nothing that is stored.
+ANSWERS_500_WITH_THE_PAGE = {"www.diabetes.ca"}
+
+
+def _host(url: Optional[str]) -> str:
+    from urllib.parse import urlparse
+    return urlparse(url or "").netloc
+
+
 def unreachable_answer(status: Optional[int], requested_url: Optional[str], final_url: Optional[str]) -> Optional[str]:
     """OB-T1: why an HTTP answer is 'unreachable' (a server error, not a gone page), or None. HTTP 404 / 410 is never
     unreachable (gone). A 5xx status always is; an error-page URL only when the request was redirected there."""
     if status in (404, 410):
         return None
-    if isinstance(status, int) and 500 <= status <= 599:
+    if isinstance(status, int) and 500 <= status <= 599 and _host(final_url or requested_url) not in ANSWERS_500_WITH_THE_PAGE:
         return f"HTTP {status}" + (f" at {final_url}" if final_url and final_url != requested_url else "")
     if final_url and _norm_url(final_url) != _norm_url(requested_url) and is_error_page_url(final_url):
         return f"redirected to the site's error page {final_url}"

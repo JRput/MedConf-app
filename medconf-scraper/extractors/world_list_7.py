@@ -97,6 +97,7 @@ def _panlar() -> Tuple[Tuple[str, ...], ...]:
 class PANLARExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "PANLAR", "Rheumatology", "Pan-American League of Associations for Rheumatology", "Argentina", "USD"
     LISTING_URL = "https://congreso-panlar.com/"
+    DRAWN = re.compile(r"https://congreso-panlar\.com/")
     EVENTS = (Ev("Pan American Congress of Rheumatology PANLAR {year}", r"Congreso Panamericano de Reumatolog\u00eda (?P<when>\d+ \u2014 \d+ de \w+ de 20\d\d)$", city="Buenos Aires", hall="Hotel Hilton", at=LISTING_URL, fees="https://congreso-panlar.com/tarifas-de-inscripcion", lines=_panlar()),)
 
 
@@ -145,15 +146,6 @@ class WASExtractor(Several):
     EVENTS = (Ev("WAS Webinar \u2013 The Future of Condoms: New Ideas for Pleasure, Access, and Impact", r"^WAS Webinar - The Future of Condoms: .+? (?P<when>\d+ \w+ 20\d\d),", form="online", kind="webinar"),
               Ev("World Congress of the World Association for Sexual Health (WAS) {year}", r"taking place in Cape Town, South Africa, (?P<when>\w+ \d+-\d+, 20\d\d)", city="Cape Town",
                  at=LISTING_URL + "post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027"))
-
-
-class UICCExtractor(Several):
-    """One forum is by invitation and webinars are for members."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "UICC", "Medical Oncology", "Union for International Cancer Control", "Switzerland", "USD"
-    LISTING_URL = "https://www.uicc.org/what-we-do/events"
-    EVENTS = (Ev("World Cancer Leaders' Summit {year}", r"will take place in Nairobi, Kenya, from (?P<when>\d+\u2013\d+ \w+ 20\d\d)", at=LISTING_URL + "/world-cancer-leaders-summit/world-cancer-leaders-summit-2027", city="Nairobi", country="Kenya", about="The World Cancer Leaders"),
-              Ev("World Cancer Congress {year}", r"will take place (?P<when>\d+-\d+ \w+ 20\d\d) at Palexpo", at=LISTING_URL + "/world-cancer-congress/world-cancer-congress-2028-take-place-switzerland", city="Geneva", hall="Palexpo", about="UICC's World Cancer Congress"),
-              Ev("Cancer Planners Forum {year}", r"will take place from (?P<when>\d+ to \d+ \w+ 20\d\d) in Geneva", at=LISTING_URL + "/cancer-planners-forum/cancer-planners-forum-2027", city="Geneva", about="The Cancer Planners Forum returns"))
 
 
 class JSMOExtractor(Several):
