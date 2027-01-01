@@ -372,7 +372,7 @@ class ACEMExtractor(Listed):
 
 class ASAExtractor(Meeting):
     """Its exam evenings are for trainees sitting the college's exam and are left out."""
-    SOCIETY, SPECIALTY, ORGANISER = "ASA", "Anaesthetics", "Australian Society of Anaesthetists"
+    SOCIETY, SPECIALTY, ORGANISER = "ASA Australia", "Anaesthetics", "Australian Society of Anaesthetists"
     LISTING_URL, FEES = "https://asansc.com.au/", "https://asansc.com.au/registration/"
     VENUE = LISTING_URL
     TITLE = "ASA National Scientific Congress {year}"

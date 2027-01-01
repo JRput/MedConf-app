@@ -8,7 +8,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
-from .world_list_1 import Listed, Meeting, Page, first_line, rates, short, us_days
+from .world_list_1 import Listed, Meeting, Page, rates, us_days
 
 
 class CDSExtractor(Meeting):
@@ -232,7 +232,7 @@ class AACEExtractor(Meeting):
 
 
 class ASNRExtractor(Listed):
-    SOCIETY, SPECIALTY, ORGANISER = "ASNR", "Clinical Radiology", "American Society of Neuroradiology"
+    SOCIETY, SPECIALTY, ORGANISER = "ASNR", "Radiology", "American Society of Neuroradiology"
     KNOWN = re.compile(r"^(?:US)?\$(?:150|70|35|100|50)(?:\.00)?\b")
     LISTING_URL = "https://www.asnr.org/future-events/"
     COUNTRY = "United States"
@@ -310,7 +310,6 @@ class RANZCPExtractor(Listed):
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().read(shell, html, url, out)
-        start = date.fromisoformat(shell["start_date"])
         if "SA Branch" in shell["title"]:
             page = self.get(self.PAGES["SA Branch"].at)
             last = re.search(r"Early bird registrations close: \w+ (\d+ \w+ 20\d\d)", plain(page))

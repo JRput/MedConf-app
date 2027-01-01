@@ -286,7 +286,7 @@ class TTSExtractor(Listed):
             elif start >= today.isoformat() and in_reach(start, today):
                 name = re.sub(r"^\d+\w\w ", "", m["title"])
                 name = re.sub(r"(?: 20\d\d)? \((\w+) 20\d\d\)", r" (\1)", name) + f" {start[:4]}"
-                out.append({"title": name, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{re.search(r'[(](\w+)', name)[1].lower()}-{start[:4]}", "start_date": start, "end_date": end,
+                out.append({"title": name, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{name.rsplit('(', 1)[1].split(')')[0].lower()}-{start[:4]}", "start_date": start, "end_date": end,
                             "hall": "", "city": m["city"].replace("Sao Paulo", "S\u00e3o Paulo"), "country": m["country"]})
         m = re.search(r"(International Congress of The Transplantation Society) \(TTS (20\d\d)\) \| (Seoul), Korea \| (\w+ \d+-\d+, 20\d\d)", plain(self.get(self.NEXT)))
         if m:

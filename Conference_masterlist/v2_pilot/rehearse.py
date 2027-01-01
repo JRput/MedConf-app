@@ -200,6 +200,8 @@ SOURCES = {
     380: ("WFSBP", "https://www.wfsbp-congress.org/"),
     381: ("ESES", "https://www.eses.cc/article/19/upcoming-meetings-in-endocrine-surgery"),
 }
+from extractors import EXTRACTOR_REGISTRY  # noqa: E402
+SOURCES.update({i: (c.SOCIETY, c.LISTING_URL) for i, c in EXTRACTOR_REGISTRY.items() if 382 <= i < 700})
 KEEP = ("conference_name", "start_date", "end_date", "start_time", "venue_name", "city", "region", "country", "event_format", "event_type", "specialty",
         "cpd_points", "society", "organiser_name", "source_url", "booking_url", "organiser_url", "description", "is_sold_out", "cancel_notice",
         "contract_flags")

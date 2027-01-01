@@ -12,7 +12,6 @@ from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import days
 from .society_reader import SocietyReader, in_reach, tables, whole
-from .uk_list_2 import between
 from .world_societies import mark, place
 
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
@@ -426,7 +425,7 @@ class ICOHExtractor(SocietyReader):
 
 class SARExtractor(Meeting):
     """Its tickets are sold after a sign-in, so no prices can be read."""
-    SOCIETY, SPECIALTY, ORGANISER = "SAR", "Clinical Radiology", "Society of Abdominal Radiology"
+    SOCIETY, SPECIALTY, ORGANISER = "SAR", "Radiology", "Society of Abdominal Radiology"
     LISTING_URL = "https://abdominalradiology.org/annual-meeting/"
     TITLE, VENUE = "SAR Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"(?P<when>\w+ \d+\u2013(?:\w+ )?\d+, 20\d\d) \u00b7 ")
@@ -544,7 +543,7 @@ class ARSExtractor(SocietyReader):
         if "COSM" in shell["title"]:
             return whole(cosm(self.get(COSM), "ARS", date.fromisoformat(shell["start_date"])), COSM)
         if "Winter Sinus" in shell["title"] and shell["start_date"].startswith("2027"):
-            text, start, out["organiser_url"] = "\n".join(page_lines(self.get(self.WINTER))), date.fromisoformat(shell["start_date"]), self.WINTER
+            text, out["organiser_url"] = "\n".join(page_lines(self.get(self.WINTER))), self.WINTER
             tiers = []
             for m in re.finditer(r"^([^\n$]+)\n(\$[\d,.]+)\nChanges to (\$[\d,.]+) after \w+, (\w+ \d+, 20\d\d)$", text, re.M):
                 if m[1] != "Faculty":
@@ -730,7 +729,7 @@ class ACPMExtractor(Meeting):
 
 
 class ISMRMExtractor(Listed):
-    SOCIETY, SPECIALTY, ORGANISER = "ISMRM", "Clinical Radiology", "International Society for Magnetic Resonance in Medicine"
+    SOCIETY, SPECIALTY, ORGANISER = "ISMRM", "Radiology", "International Society for Magnetic Resonance in Medicine"
     KNOWN = re.compile(r"November 2027")
     LISTING_URL = "https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/"
     ROW = re.compile(r"^20\d\d \u2022 [^\n]+\n(?P<title>[^\n]*Annual Meeting[^\n]*)\n(?P<when>\d+-\d+ \w+ 20\d\d)\n(?P<city>[^,\n]+), (?:\w\w, )?(?P<country>\w+)$", re.M)

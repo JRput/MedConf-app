@@ -1,7 +1,7 @@
 """Masterlist v2, fourth round, third part: societies outside Europe whose meetings come from June to September. See world_list_1."""
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
@@ -403,7 +403,7 @@ class ANAExtractor(Meeting):
 
 
 class ISSExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "ISS", "Clinical Radiology", "International Skeletal Society"
+    SOCIETY, SPECIALTY, ORGANISER = "ISS", "Radiology", "International Skeletal Society"
     LISTING_URL = "https://internationalskeletalsociety.com/upcoming-meetings/2027-annual-meeting/"
     TITLE, VENUE = "ISS Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"\n(?P<when>\w+ \d+-\d+, 20\d\d)\nBeurs van Berlage")
@@ -528,12 +528,12 @@ class AAPLExtractor(Listed):
         m = re.search(r"the Annual Leadership Conference returns to The (Westin Kierland Resort) in (Scottsdale) (\w+ \d+-\d+, 20\d\d)", plain(self.get(self.LATER)))
         start, end = days(m[3]) if m else (None, None)
         if out and start and start not in {e["start_date"] for e in out}:
-            out.append({"title": f"Annual Leadership Conference {start[:4]}", "booking_url": self.LATER, "source_url": f"{self.LATER}#{start[:4]}", "start_date": start, "end_date": end, "hall": m[1], "city": m[2], "country": ""})
+            out.append({"title": f"AAPL Annual Leadership Conference {start[:4]}", "booking_url": self.LATER, "source_url": f"{self.LATER}#{start[:4]}", "start_date": start, "end_date": end, "hall": m[1], "city": m[2], "country": ""})
         return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         online = shell["city"].startswith("LIVE ONLINE")
-        super().read({**shell, "city": "" if online else shell["city"].title(), "hall": "Online" if online else ""}, html, url, out)
+        super().read({**shell, "city": "" if online else shell["city"].title(), "hall": "Online" if online else shell.get("hall") or ""}, html, url, out)
         if "Annual Leadership" not in shell["title"]:
             out["event_type"] = "course"
             return None
