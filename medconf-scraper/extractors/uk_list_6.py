@@ -67,8 +67,11 @@ class SSGExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER = "Scottish Society of Gastroenterology", "Gastroenterology", "Scottish Society of Gastroenterology"
     LISTING_URL = "https://www.thessg.org/content/meetings-calendar"
     _AT = "https://www.thessg.org/scottish-society-gastroenterology-"
+    _CME = "https://www.cmevents.co/events/ercp"                          # names only its lowest price ("from \u00a350"), the rest show after a choice
+    KNOWN = re.compile(r"(?i)from \u00a350|^\u00a365\.00$")
     EVENTS = (
-        Ev("ERCP & EUS Symposium {year}", r"^ERCP & EUS Symposium \w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", city="Stoke on Trent", hall="Etruria Hall", where="https://www.thessg.org/ercp-eus-symposium", about="Join this symposium for Practical ERCP", about_at="https://www.thessg.org/ercp-eus-symposium"), Ev("Scottish Bile Duct MDT Summit {year}", r"^Scottish Bile Duct MDT Summit \w+day, (?P<when>\d+ \w+, 20\d\d)$"),
+        Ev("ERCP & EUS Symposium {year}", r"^ERCP & EUS Symposium \w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", city="Stoke on Trent", hall="DoubleTree by Hilton Stoke on Trent", address="Etruria Hall Festival Way, Stoke-on-Trent ST1 5BQ",
+           where=_CME, about="Join this symposium for Practical ERCP", about_at=_CME, book=_CME), Ev("Scottish Bile Duct MDT Summit {year}", r"^Scottish Bile Duct MDT Summit \w+day, (?P<when>\d+ \w+, 20\d\d)$"),
         Ev("Scottish Society of Gastroenterology Summer Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "summer-meeting-2027", city="Dunblane"),
         Ev("Scottish Society of Gastroenterology Winter Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "winter-meeting-2027", city="Dunblane"))
 

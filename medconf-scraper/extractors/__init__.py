@@ -729,7 +729,6 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     537: uk_list_5.BrainConferenceExtractor,
     538: uk_list_5.ILDINExtractor,
     539: uk_list_5.IASSimExtractor,
-    540: uk_list_5.LPFExtractor,
     541: uk_list_5.OSEMExtractor,
     542: uk_list_5.BSIDExtractor,
     543: uk_list_5.UKMCSExtractor,

@@ -55,7 +55,7 @@ class AAAMExtractor(Several):
         city, _, land = shell["town"].partition(", ")
         place(out, "", city, self.LANDS.get(land, self.COUNTRY))
         out["organiser_name"], out["organiser_url"], out["event_type"] = self.ORGANISER, url, "course"
-        return whole([tier(name, float(shell[k].replace(",", "")), "USD") for name, k in (("Member", "member"), ("Non-member", "other"))], url)
+        return whole([tier((name,), float(shell[k].replace(",", "")), "USD") for name, k in (("Member", "member"), ("Non-member", "other"))], url)
 
 
 def _ascpd() -> Tuple[Tuple[str, ...], ...]:
@@ -143,6 +143,7 @@ class ASOExtractor(Several):
     """Its branches' dinners and the days for members only are left out; the European congress is another body's."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASO", "Dentistry", "Australian Society of Orthodontists", "Australia", "AUD"
     LISTING_URL = "https://www.aso.org.au/Shared_Content/Events/Event-Listing.aspx"
+    KNOWN = re.compile(r"^\$(?:2,150|1,850|995|2,850|860)$")
     KNOWN_EVENTS = re.compile(r"(?i)EOS|european orthodontic|ANZAP|members|dinner|recent grad")
     _AT = "https://www.aso.org.au/EventDetail?EventKey="
     _D = r"^\w+day, (?P<when>\d+ \w+ 20\d\d) to\n\w+day, (?P<end>\d+ \w+ 20\d\d)$"
@@ -172,7 +173,7 @@ class DigitalHealthCanadaExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Digital Health Canada", "Digital Health", "Digital Health Canada", "Canada", "CAD"
     LISTING_URL = "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/"
     DRAWN = re.compile(r"https://www\.e-healthconference\.com/.+registration")  # refuses the plain reader now and then
-    KNOWN = re.compile(r"(?i)series (?:early|regular)|early bird pricing|regular pricing|full series|all seven")
+    KNOWN = re.compile(r"(?i)series (?:early|regular)|early bird pricing|regular pricing|full series|all seven|^\$(?:850|1,?500|950|1,?700|1,?225|2,?100|762|810|725|150|765)$")
     KNOWN_EVENTS = re.compile(r"(?i)webinar|community of action|CHIEF|exam|what will happen")
     _P = r"^Single session pricing: [^\n]*"
     EVENTS = (Ev("e-Health Conference & Tradeshow {year}", r"^(?P<when>May \d+ - \d+) \u2022 VANCOUVER(?:\n[^\n]+)*?\n\u00a9 (?P<year>20\d\d) ", at="https://www.e-healthconference.com/", city="Vancouver", form="in_person",

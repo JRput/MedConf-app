@@ -11,7 +11,7 @@ class EURAPAGExtractor(Several):
     """The price table stands twice, as a grid and as a list: the grid is read. The dinner is an extra."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EURAPAG", "Obstetrics & Gynaecology", "European Association of Paediatric and Adolescent Gynaecology", "Slovakia", "EUR"
     LISTING_URL = "https://eurapag.org/upcoming-pag-events/"
-    KNOWN = re.compile(r"(?i)gala dinner")
+    KNOWN = re.compile(r"(?i)gala dinner|^(?:50|150|[2-9][0-9]0) ?\u20ac$")
     _X = dict(city="Bratislava", hall="DoubleTree by Hilton Hotel", fees="https://eurapag2027.com/congress-registration/", book="https://eurapag2027.com/")
     EVENTS = (
         Ev("European Congress of Paediatric and Adolescent Gynaecology {year}", r"^\d+th European Congress of Paediatric and Adolescent Gynaecology\n(?P<when>\d+\u2013\d+ \w+ 20\d\d)",
@@ -198,7 +198,7 @@ class SERGSExtractor(Several):
     """Its robotic courses have no fixed days."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "SERGS", "Obstetrics & Gynaecology", "Society of European Robotic Gynaecological Surgery", "France", "EUR"
     LISTING_URL = "https://conference.sergs.org/"
-    KNOWN = re.compile(r"(?i)accompanying|exhibitor|20 euros")
+    KNOWN = re.compile(r"(?i)accompanying|exhibitor|20 euros|^100 \u20ac")
     EVENTS = (Ev("SERGS Annual Conference {year}", r"^(?P<when>\w+ \d+ - \d+, 20\d\d)!$", at=LISTING_URL, city="Paris", fees=LISTING_URL + "registration/",
                  rows=r"^(?P<who>SERGS member|Specialist|Resident & fellow & trainees|Nurses|Low income countries)\*{0,3}\n(?P<a>\d+ \u20ac)\n(?P<b>\d+ \u20ac)\n(?P<c>\d+ \u20ac)$",
                  periods=(("Early bird", r"^Early bird rate\nuntil (.+)$"), ("Regular", r"^Regular rate\nuntil (.+)$"), ("On site", ""))),)
@@ -232,7 +232,7 @@ class ENCALSExtractor(Several):
     """The dinner is an extra."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ENCALS", "Neurology", "European Network to Cure ALS", "Germany", "EUR"
     LISTING_URL = "https://encals.eu/meetings/"
-    KNOWN = re.compile(r"(?i)dinner")
+    KNOWN = re.compile(r"(?i)dinner|^(?:25|35)\.00 \u20ac")
     EVENTS = (Ev("ENCALS Meeting {year}", r"^(?P<when>\d+\u2013\d+ \w+ 20\d\d) in L\u00fcbeck", at="https://encals2027.com", city="L\u00fcbeck", fees="https://encals2027.com/registration",
                  rows=r"^(?P<who>\(Postgraduate\) students|Established researcher \(including post docs\)|Non-medical professionals|INARC members|For any other association or commitment|PRE-CONGRESS DAY [^\n]+|Industry)\*?\n(?P<a>[\d,.]+ \u20ac)\n(?P<b>[\d,.]+ \u20ac)$",
                  periods=(("Early bird", r"^Early-bird\nuntil (.+)$"), ("Regular", ""))),)
@@ -305,6 +305,7 @@ class OsteologyExtractor(Several):
     """Symposia of its national groups and its research academies, each with its own currency; the academies' prices are shown without tax."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Osteology Foundation", "Dentistry", "Osteology Foundation", "Switzerland", "CHF"
     LISTING_URL = "https://www.osteology.org/en/events"
+    KNOWN = re.compile(r"conomisez")
     _AT = "https://www.osteology.org/"
     _FEES = (("Early career", r"^Early Career Fee\n(CHF [\d,]+)$"), ("Experienced professional", r"^Experience[ds] Professional Fee\n(CHF [\d,]+)$"))
     EVENTS = (
@@ -320,7 +321,7 @@ class ORCAExtractor(Several):
     """Joint meeting with the American Academy of Cariology, on that academy's site; guests pay for the evenings only."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ORCA", "Dentistry", "European Organisation for Caries Research", "United States", "USD"
     LISTING_URL = "https://aacariology.org/2027-aac-orca-conference/"
-    KNOWN = re.compile(r"(?i)accompanying")
+    KNOWN = re.compile(r"(?i)accompanying|^\$(?:250|300)$")
     EVENTS = (Ev("AAC/ORCA Conference {year}", r"^Join us in Ann Arbor, Michigan, (?P<when>\w+ \d+\u2013\d+, 20\d\d)", at=LISTING_URL, city="Ann Arbor", hall="University of Michigan School of Dentistry", about="Bringing together academics",
                  rows=r"^(?P<who>Members \(AAC and/or ORCA\)|Nonmembers|One day registration)\*?\n(?P<a>\$\d+)\n(?P<b>\$\d+)$", periods=(("Early bird", r"^Early bird \u00a7\n\((.+)\)$"), ("Standard", ""))),)
 

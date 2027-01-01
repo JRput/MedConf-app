@@ -268,7 +268,7 @@ jobs:
             source_ids: "525,526,527,528,529,530,531,532,533,534,535,536"
             source_names: "MSE-NHS BIGSPD Bone-Research-Society BAOP NAPICU BEECS BNCS British-Photodermatology-Group BriSCEV BSRS BSER BSLM"
           - group: XX
-            source_ids: "537,538,539,540,541,542,543,544,545,546,547,548"
+            source_ids: "537,538,539,541,542,543,544,545,546,547,548"
             source_names: "Guarantors-of-Brain ILD-IN IAS-Simulation London-Pain-Forum OSEM BSID UKMCS GWSSA Liverpool-Society-of-Anaesthetists MIO NEOS NTAM"
           - group: YY
             source_ids: "549,550,551,552,553,554,555,556,557,558,559,560"

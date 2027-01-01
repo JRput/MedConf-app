@@ -114,6 +114,7 @@ class PALTmedExtractor(_America):
 class AACTExtractor(_America):
     SOCIETY, SPECIALTY, ORGANISER = "AACT", "Clinical Pharmacology", "American Academy of Clinical Toxicology"
     LISTING_URL = "https://www.clintox.org/nacct"
+    KNOWN = re.compile(r"\$150|\$25\b|NACCT-2026")
     EVENTS = (Ev("North American Congress of Clinical Toxicology (NACCT) {year}", r"^(?P<year>2027) - (?P<when>\w+ \d+-\d+), Charlotte", city="Charlotte"),
               Ev("AACT Section Webinar: Geriatric Toxicology", r"^AACT Section Webinar: Geriatric Toxicology\n(?P<when>\w+ \d+, 20\d\d)$", at="https://www.clintox.org/event/aact-webinar-20270105", form="online", kind="webinar"))
 
@@ -180,7 +181,7 @@ class HTRSExtractor(_America):
     """Evenings are extras; the two half-day courses before the meeting are tickets."""
     SOCIETY, SPECIALTY, ORGANISER = "HTRS", "Haematology", "Hemostasis and Thrombosis Research Society"
     LISTING_URL = "https://www.htrs.org/"
-    KNOWN = re.compile(r"(?i)evening event")
+    KNOWN = re.compile(r"(?i)evening event|^\$(?:30|45|60|75|100|125)\.00$")
     EVENTS = (Ev("HTRS Scientific Symposium {year}", r"HTRS 20\d\d Scientific Symposium[^\n]*\n(?P<when>\d+ - \d+ \w+, 20\d\d)$", city="Philadelphia", hall="Loews Philadelphia Hotel", fees=LISTING_URL + "rates",
                  rows=r"^(?P<who>(?!Evening)[^\n]+)\n(?P<a>\$[\d,.]+)\n(?P<b>\$[\d,.]+)$", periods=(("Early bird", r"^Early Bird Registration Deadline \w+, (.+?20\d\d)"), ("General", ""))),)
 
@@ -202,7 +203,7 @@ class NLAExtractor(_America):
     """Four price periods; the first one is over. The live stream costs the same."""
     SOCIETY, SPECIALTY, ORGANISER = "National Lipid Association", "Cardiology", "National Lipid Association"
     LISTING_URL = "https://www.lipid.org/conferences/scientific-sessions/"
-    KNOWN = re.compile(r"(?i)319|\$560|\$610|\$195|\$699|1,?259")
+    KNOWN = re.compile(r"(?i)319|\$560|\$610|\$195|\$699|1,?259|(?i:valet)|\$60\u2013")
     EVENTS = (Ev("NLA Scientific Sessions {year}", r"^Dates\n(?P<when>\w+ \d+\u2013\d+, 20\d\d)$", at=LISTING_URL, city="Nashville", hall="Omni Nashville Hotel", where="https://lipid.org/conferences/scientific-sessions/venue/", form="hybrid", fees="https://lipid.org/conferences/scientific-sessions/registration",
                  rows=r"^(?P<who>NLA Member|Non-Member|Industry|Fellow)\n\$[\d,]+\n(?P<a>\$[\d,]+)\n(?P<b>\$[\d,]+)\n(?P<c>\$[\d,]+)$", periods=(("Early bird", r"^Early Bird\n\w+ \d+, 20\d\d \u2013 (.+20\d\d)$"), ("Regular", ""), ("On site", ""))),)
 
@@ -218,6 +219,7 @@ class ANZFSSExtractor(Several):
     """The branches' evening meetings are left out."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ANZFSS", "Forensic & Legal Medicine", "Australian and New Zealand Forensic Science Society", "Australia", "AUD"
     LISTING_URL = "https://anzfss2027.com/registration/"
+    KNOWN = re.compile(r"1,350")
     EVENTS = (Ev("ANZFSS International Symposium on the Forensic Sciences {year}", r"all sessions from (?P<when>\d+ \w+ \u2013 \d+ \w+ 20\d\d)", at=LISTING_URL, city="Hobart", hall="Hotel Grand Chancellor", where="https://anzfss2027.com/venue/", about="On behalf of the ANZFSS",
                  about_at="https://anzfss2027.com", rows=r"^(?P<who>(?:Non-)?Member \u2013 (?:Full Delegate|Student)|Day Registration \u2013 (?:Delegate|Student))\n(?P<a>\$[\d,]+)(?:\n(?P<b>\$[\d,]+))?$", periods=(("Early bird", r"^Early Bird \(until (.+)\)$"), ("Standard", ""))),)
 
@@ -438,4 +440,5 @@ class NAPCRGExtractor(_America):
     SOCIETY, SPECIALTY, ORGANISER = "NAPCRG", "General Practice", "North American Primary Care Research Group"
     LISTING_URL = "https://www.napcrg.org/conferences/annual/annualmeeting/"
     EVENTS = (Ev("NAPCRG Annual Meeting {year}", r"^(?P<when>\w+ \d+ - \d+, 2027) in Vancouver", city="Vancouver", country="Canada"), Ev("NAPCRG Annual Meeting {year}", r"^(?P<when>\w+ \d+ - \d+, 2028) in Portland", city="Portland"),
-              Ev("NAPCRG Annual Meeting {year}", r"^(?P<when>\w+ \d+ - \d+, 2030) in Baltimore", city="Baltimore"))
+              Ev("NAPCRG Annual Meeting {year}", r"^(?P<when>\w+ \d+ - \d+, 2030) in Baltimore", city="Baltimore"),
+              Ev("NAPCRG Practice-based Research Network (PBRN) Conference {year}", r"^(?P<when>\w+ \d+-\d+, 20\d\d) \| Fort Worth, Texas, U\.S\.$", city="Fort Worth", hall="UNT Health Fort Worth", at="https://www.napcrg.org/conferences/pbrn/about-pbrn/"))

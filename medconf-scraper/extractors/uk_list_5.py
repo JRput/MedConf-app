@@ -99,7 +99,7 @@ class BSRSExtractor(Several):
     """The booking form asks who one is first: a member, or not."""
     SOCIETY, SPECIALTY, ORGANISER = "BSRS", "Ophthalmology", "British Society for Refractive Surgery"
     LISTING_URL = "https://bsrs.co.uk/conference/"
-    KNOWN = re.compile(r"(?i)dinner for \u00a395|1 CPD point for every hour")
+    KNOWN = re.compile(r"(?i)dinner for \u00a395|1 CPD point for every hour|\u00a3(?:95|10|175)\b")
     EVENTS = (Ev("BSRS Annual Conference {year}", r"takes place on Saturday (?P<when>\d+ and Sunday \d+ \w+ 20\d\d)", about="A two-day weekend", fees=LISTING_URL + "conference-registration/",
                  rows=r"^(?:Rates: (?P<group>.+?) ?\(Required\)\n)?(?P<who>Weekend Delegate|Single day - (?:Saturday|Sunday)): (?P<a>\u00a3\d+)$"),)
 
@@ -155,17 +155,6 @@ class IASSimExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY = "IAS Simulation", "Medical Education", "Irish Association for Simulation", "Ireland"
     LISTING_URL = "https://www.iassim.com/symposium"
     EVENTS = (Ev("IAS Winter Webinar {year}: Beyond Borders: Advancing Global Health Through Simulation", r"^Join us online on \w+, (?P<when>\d+\w\w \w+ 20\d\d)", form="online"),)
-
-
-class LPFExtractor(Several):
-    """One page drawn by scripts, with the days of its meetings in a running band."""
-    SOCIETY, SPECIALTY, ORGANISER = "London Pain Forum", "Pain Medicine", "London Pain Forum"
-    LISTING_URL = "https://www.londonpainforum.co.uk/"
-    DRAWN, SELECTOR = re.compile(r".*londonpainforum"), "text=Winter Symposium"
-    EVENTS = (Ev("London Pain Forum Winter Symposium {year}", r"Winter Symposium Tignes France (?P<when>\d+-\d+ \w+ 20\d\d)", city="Tignes", country="France"),
-              Ev("Aberdeen Interventional Workshop {year}", r"Aberdeen Interventional Workshop (?P<when>\d+-\d+ \w+ 20\d\d)", city="Aberdeen", kind="workshop"),
-              Ev("International Regenerative Medicine USG Course {year}", r"(?P<when>\d+ \w+ - \d+ \w+ 20\d\d) - \w+ International Regenerative Medicine USG Course, Bangalore", city="Bangalore", country="India", kind="course", hall="Ramaiah Advanced Learning Center", address="New BEL Road, M.S.R Nagar, Bangalore (Bengaluru)-560054", lines=(
-                 ("Early bird", r"^Regular Registration Fee \(before [\d.]+\): (\u00a3\d+)", r"Fee \(before ([\d.]+)\)"), ("Late", r"^Late Registration Fee \(from [\d.]+\): (\u00a3[\d.]+)"))))
 
 
 class OSEMExtractor(Several):

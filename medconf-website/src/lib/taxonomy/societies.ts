@@ -559,7 +559,6 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   'Guarantors of Brain': { short: 'Guarantors of Brain', name: 'Guarantors of Brain', kind: 'specialist', country: 'UK' },
   'ILD-IN': { short: 'ILD-IN', name: 'Interstitial Lung Disease Interdisciplinary Network', kind: 'specialist', country: 'UK' },
   'IAS Simulation': { short: 'IAS Simulation', name: 'Irish Association for Simulation', kind: 'specialist', country: 'Ireland' },
-  'London Pain Forum': { short: 'London Pain Forum', name: 'London Pain Forum', kind: 'specialist', country: 'UK' },
   OSEM: { short: 'OSEM', name: 'Oxford School of Emergency Medicine', kind: 'specialist', country: 'UK' },
   BSID: { short: 'BSID', name: 'British Society for Investigative Dermatology', kind: 'specialist', country: 'UK' },
   UKMCS: { short: 'UKMCS', name: 'UK Maternal Cardiology Society', kind: 'specialist', country: 'UK' },
