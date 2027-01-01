@@ -1,0 +1,1476 @@
+{
+ "633": {
+  "society": "AOSR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asian Oceanian Congress of Radiology (AOCR) 2027",
+    "start_date": "2027-04-29",
+    "end_date": "2027-05-02",
+    "city": "Tashkent",
+    "country": "Uzbekistan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Asian Oceanian Society of Radiology",
+    "source_url": "https://theaosr.org/aocr/upcoming-aocr#asian-oceanian-congress-of-radiology-aocr-2027",
+    "booking_url": "https://theaosr.org/aocr/upcoming-aocr#asian-oceanian-congress-of-radiology-aocr-2027",
+    "organiser_url": "https://aocr2027.uz/en/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      300.0,
+      "Standard · Early",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Standard · Late",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Standard · Extra late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Allied medical specialties · Early",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Allied medical specialties · Late",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Allied medical specialties · Extra late",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Residents / Students · Early",
+      null
+     ],
+     [
+      "USD",
+      80.0,
+      "Residents / Students · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Residents / Students · Extra late",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Medical physicists / laboratory technicians · Early",
+      null
+     ],
+     [
+      "USD",
+      90.0,
+      "Medical physicists / laboratory technicians · Late",
+      null
+     ],
+     [
+      "USD",
+      120.0,
+      "Medical physicists / laboratory technicians · Extra late",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Delegate · Early",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Delegate · Late",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Delegate · Extra late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Asian Oceanian Congress of Radiology (AOCR) 2028",
+    "start_date": "2028-06-01",
+    "end_date": "2028-06-04",
+    "venue_name": "Hong Kong Convention & Exhibition Centre",
+    "city": "Hong Kong",
+    "country": "Hong Kong",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Asian Oceanian Society of Radiology",
+    "source_url": "https://theaosr.org/aocr/upcoming-aocr#asian-oceanian-congress-of-radiology-aocr-2028",
+    "booking_url": "https://theaosr.org/aocr/upcoming-aocr#asian-oceanian-congress-of-radiology-aocr-2028",
+    "organiser_url": "https://theaosr.org/aocr/upcoming-aocr",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "634": {
+  "society": "APSCVIR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "APSCVIR SGCR-WIRES 2028",
+    "start_date": "2028-05-12",
+    "end_date": "2028-05-14",
+    "city": "Singapore",
+    "country": "Singapore",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Asia Pacific Society of Cardiovascular and Interventional Radiology",
+    "source_url": "https://www.apscvir.org/events#apscvir-sgcr-wires-2028",
+    "booking_url": "https://www.apscvir.org/events#apscvir-sgcr-wires-2028",
+    "organiser_url": "https://www.apscvir.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "635": {
+  "society": "Society for Pediatric Anesthesia",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 50.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SPA-AAP Pediatric Anesthesiology 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-07",
+    "venue_name": "Atlantis Paradise Island",
+    "city": "Nassau",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#spa-aap-pediatric-anesthesiology-2027",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#spa-aap-pediatric-anesthesiology-2027",
+    "organiser_url": "https://www2.pedsanesthesia.org/meetings/2027winter/guide",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Congenital Cardiac Anesthesia Society Annual Meeting 2027",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-04",
+    "venue_name": "Atlantis Paradise Island",
+    "city": "Nassau",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#congenital-cardiac-anesthesia-society-annual-meeting-2027",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#congenital-cardiac-anesthesia-society-annual-meeting-2027",
+    "organiser_url": "https://www2.ccasociety.org/meetings/2027annual/guide/reg/index.iphtml",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Society for Pediatric Pain Medicine Annual Meeting 2027",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-04",
+    "venue_name": "Atlantis Paradise Island",
+    "city": "Nassau",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-pain-medicine-annual-meeting-2027",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-pain-medicine-annual-meeting-2027",
+    "organiser_url": "https://www2.pedspainmedicine.org/meetings/2027annual/guide/reg/index.iphtml",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Society for Pediatric Anesthesia Annual Meeting 2027",
+    "start_date": "2027-10-15",
+    "end_date": "2027-10-15",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-anesthesia-annual-meeting-2027",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-anesthesia-annual-meeting-2027",
+    "organiser_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SPA-AAP Pediatric Anesthesiology 2028",
+    "start_date": "2028-03-16",
+    "end_date": "2028-03-20",
+    "venue_name": "Gaylord National Resort & Convention Center",
+    "city": "Oxon Hill",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#spa-aap-pediatric-anesthesiology-2028",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#spa-aap-pediatric-anesthesiology-2028",
+    "organiser_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Society for Pediatric Anesthesia Annual Meeting 2028",
+    "start_date": "2028-10-20",
+    "end_date": "2028-10-20",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-anesthesia-annual-meeting-2028",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-anesthesia-annual-meeting-2028",
+    "organiser_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Congenital Cardiac Anesthesia Society Annual Meeting 2028",
+    "start_date": "2028-03-15",
+    "end_date": "2028-03-15",
+    "venue_name": "Gaylord National Resort & Convention Center",
+    "city": "Oxon Hill",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#congenital-cardiac-anesthesia-society-annual-meeting-2028",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#congenital-cardiac-anesthesia-society-annual-meeting-2028",
+    "organiser_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Society for Pediatric Pain Medicine Annual Meeting 2028",
+    "start_date": "2028-03-15",
+    "end_date": "2028-03-15",
+    "venue_name": "Gaylord National Resort & Convention Center",
+    "city": "Oxon Hill",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Pediatric Anesthesia",
+    "source_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-pain-medicine-annual-meeting-2028",
+    "booking_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/#society-for-pediatric-pain-medicine-annual-meeting-2028",
+    "organiser_url": "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "636": {
+  "society": "New Zealand Society of Anaesthetists",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 35.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PANNZ Educational Update Meeting 2027",
+    "start_date": "2027-04-10",
+    "end_date": "2027-04-11",
+    "venue_name": "Marlborough Events Centre",
+    "city": "Blenheim",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "New Zealand Society of Anaesthetists",
+    "source_url": "https://anaesthesia.nz/events/pannz-educational-update-meeting/#pannz-educational-update-meeting-2027",
+    "booking_url": "https://anaesthesia.nz/events/pannz-educational-update-meeting/#pannz-educational-update-meeting-2027",
+    "organiser_url": "https://anaesthesia.nz/events/pannz-educational-update-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AQUA 2027",
+    "start_date": "2027-08-19",
+    "end_date": "2027-08-21",
+    "venue_name": "QT Hotel",
+    "city": "Queenstown",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "New Zealand Society of Anaesthetists",
+    "source_url": "https://anaesthesia.nz/events/#aqua-2027",
+    "booking_url": "https://anaesthesia.nz/events/#aqua-2027",
+    "organiser_url": "https://anaesthesia.nz/events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Perioperative Advanced Communication Skills Workshop 2027",
+    "start_date": "2027-10-13",
+    "end_date": "2027-10-14",
+    "city": "Queenstown",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "New Zealand Society of Anaesthetists",
+    "source_url": "https://anaesthesia.nz/events/perioperative-advanced-communication-skills-workshop/#perioperative-advanced-communication-skills-workshop-2027",
+    "booking_url": "https://anaesthesia.nz/events/perioperative-advanced-communication-skills-workshop/#perioperative-advanced-communication-skills-workshop-2027",
+    "organiser_url": "https://anaesthesia.nz/events/perioperative-advanced-communication-skills-workshop/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      2200.0,
+      "Registration",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "637": {
+  "society": "Canadian Pain Society",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Canadian Pain Society Annual Scientific Meeting 2027",
+    "start_date": "2027-04-28",
+    "end_date": "2027-05-01",
+    "venue_name": "Westin Harbour Castle",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pain Medicine",
+    "organiser_name": "Canadian Pain Society",
+    "source_url": "https://www.canadianpainsociety.ca/#canadian-pain-society-annual-scientific-meeting-2027",
+    "booking_url": "https://www.canadianpainsociety.ca/#canadian-pain-society-annual-scientific-meeting-2027",
+    "organiser_url": "https://www.canadianpainsociety.ca/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "National Pain Rounds, 2027",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-29",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Pain Medicine",
+    "organiser_name": "Canadian Pain Society",
+    "source_url": "https://www.canadianpainsociety.ca/#national-pain-rounds-2027",
+    "booking_url": "https://www.canadianpainsociety.ca/#national-pain-rounds-2027",
+    "organiser_url": "https://www.canadianpainsociety.ca/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "638": {
+  "society": "CCSSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 5,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 51.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CCSSA Congress 2027",
+    "start_date": "2027-08-19",
+    "end_date": "2027-08-22",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "Critical Care Society of Southern Africa",
+    "source_url": "https://criticalcare.org.za/#ccssa-congress-2027",
+    "booking_url": "https://criticalcare.org.za/#ccssa-congress-2027",
+    "organiser_url": "https://criticalcare.org.za/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "CCSSA KZN Symposium 2027",
+    "start_date": "2027-02-27",
+    "end_date": "2027-02-27",
+    "venue_name": "Radisson Blu",
+    "city": "Umhlanga",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "Critical Care Society of Southern Africa",
+    "source_url": "https://criticalcare.org.za/ccssa-events/#ccssa-kzn-symposium-2027",
+    "booking_url": "https://criticalcare.org.za/ccssa-events/#ccssa-kzn-symposium-2027",
+    "organiser_url": "https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "ZAR",
+      300.0,
+      "CCSSA member",
+      null
+     ],
+     [
+      "ZAR",
+      650.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CCSSA Egoli Symposium 2027",
+    "start_date": "2027-04-17",
+    "end_date": "2027-04-17",
+    "venue_name": "WITS School of Public Health, Parktown",
+    "city": "Johannesburg",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "Critical Care Society of Southern Africa",
+    "source_url": "https://criticalcare.org.za/ccssa-events/#ccssa-egoli-symposium-2027",
+    "booking_url": "https://criticalcare.org.za/ccssa-events/#ccssa-egoli-symposium-2027",
+    "organiser_url": "https://criticalcare.org.za/ccssa-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "BASIC for Nurses, Durban 2027",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-22",
+    "city": "Durban",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "Critical Care Society of Southern Africa",
+    "source_url": "https://criticalcare.org.za/ccssa-events/#basic-for-nurses-durban-2027",
+    "booking_url": "https://criticalcare.org.za/ccssa-events/#basic-for-nurses-durban-2027",
+    "organiser_url": "https://criticalcare.org.za/ccssa-events/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "ZAR",
+      1000.0,
+      "CCSSA member",
+      null
+     ],
+     [
+      "ZAR",
+      1500.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "BASIC for Doctors, KZN 2027",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-22",
+    "venue_name": "Inkhozi Albert Luthuli Hospital",
+    "city": "Durban",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Intensive Care Medicine",
+    "organiser_name": "Critical Care Society of Southern Africa",
+    "source_url": "https://criticalcare.org.za/ccssa-events/#basic-for-doctors-kzn-2027",
+    "booking_url": "https://criticalcare.org.za/ccssa-events/#basic-for-doctors-kzn-2027",
+    "organiser_url": "https://criticalcare.org.za/ccssa-events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "639": {
+  "society": "CASEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CASEM Annual Symposium 2027",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-08",
+    "venue_name": "Hotel Bonaventure Montreal",
+    "city": "Montreal",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Canadian Academy of Sport and Exercise Medicine",
+    "source_url": "https://casem-acmse.org/news-events/casem-annual-symposium/#casem-annual-symposium-2027",
+    "booking_url": "https://casem-acmse.org/news-events/casem-annual-symposium/#casem-annual-symposium-2027",
+    "organiser_url": "https://www.casem-acmse.org/annual_symposium/2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      995.0,
+      "CASEM Member",
+      null
+     ],
+     [
+      "CAD",
+      375.0,
+      "CASEM Medical Student",
+      null
+     ],
+     [
+      "CAD",
+      680.0,
+      "CASEM Resident",
+      null
+     ],
+     [
+      "CAD",
+      450.0,
+      "CASEM Retired Member",
+      null
+     ],
+     [
+      "CAD",
+      1195.0,
+      "Non Member",
+      null
+     ],
+     [
+      "CAD",
+      1050.0,
+      "Allied Health",
+      null
+     ],
+     [
+      "CAD",
+      700.0,
+      "PhD / MSc",
+      null
+     ],
+     [
+      "CAD",
+      700.0,
+      "Non Member Residents",
+      null
+     ],
+     [
+      "CAD",
+      475.0,
+      "Non Member Medical Student",
+      null
+     ],
+     [
+      "CAD",
+      425.0,
+      "Thursday Only",
+      null
+     ],
+     [
+      "CAD",
+      425.0,
+      "Friday Only",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Saturday Only",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "CASEM Soccer Sport Medicine Symposium 2027",
+    "start_date": "2027-01-30",
+    "end_date": "2027-01-30",
+    "venue_name": "Sandman Signature Dartmouth Hotel & Suites",
+    "city": "Dartmouth",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Canadian Academy of Sport and Exercise Medicine",
+    "source_url": "https://www.casem-acmse.org/product/soccer-2027/",
+    "booking_url": "https://www.casem-acmse.org/product/soccer-2027/",
+    "organiser_url": "https://www.casem-acmse.org/product/soccer-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      200.0,
+      "Registration for soccer club and academy staff",
+      null
+     ],
+     [
+      "CAD",
+      250.0,
+      "Standard registration",
+      null
+     ],
+     [
+      "CAD",
+      150.0,
+      "Registration for residents fellows medical students",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "WHISEM Symposium 2027",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-05",
+    "venue_name": "Hotel Bonaventure",
+    "city": "Montreal",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sports & Exercise Medicine",
+    "organiser_name": "Canadian Academy of Sport and Exercise Medicine",
+    "source_url": "https://www.casem-acmse.org/product/whisem-2027/",
+    "booking_url": "https://www.casem-acmse.org/product/whisem-2027/",
+    "organiser_url": "https://www.casem-acmse.org/product/whisem-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      250.0,
+      "Resident rate",
+      null
+     ],
+     [
+      "CAD",
+      100.0,
+      "Student rate",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "CASEM member",
+      null
+     ],
+     [
+      "CAD",
+      350.0,
+      "Non-member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "640": {
+  "society": "Association of Academic Physiatrists",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 30.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Physiatry 2027",
+    "start_date": "2027-02-16",
+    "end_date": "2027-02-20",
+    "city": "Long Beach",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rehabilitation Medicine",
+    "organiser_name": "Association of Academic Physiatrists",
+    "source_url": "https://www.physiatry.org/event/physiatry-27/#physiatry-2027",
+    "booking_url": "https://www.physiatry.org/event/physiatry-27/#physiatry-2027",
+    "organiser_url": "https://www.physiatry.org/event/physiatry-27/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "641": {
+  "society": "RMSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 18.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "RMSANZ Annual Scientific Meeting 2027",
+    "start_date": "2027-07-18",
+    "end_date": "2027-07-21",
+    "venue_name": "Pullman Melbourne Albert Park",
+    "city": "Melbourne",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rehabilitation Medicine",
+    "organiser_name": "Rehabilitation Medicine Society of Australia and New Zealand",
+    "source_url": "https://www.dccam.com.au/rmsanz2027/home#rmsanz-annual-scientific-meeting-2027",
+    "booking_url": "https://www.dccam.com.au/rmsanz2027/home#rmsanz-annual-scientific-meeting-2027",
+    "organiser_url": "https://www.dccam.com.au/rmsanz2027/home",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "642": {
+  "society": "Canadian Association of Paediatric Surgeons",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CAPS Annual Meeting 2027",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-18",
+    "city": "Calgary",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Surgery",
+    "organiser_name": "Canadian Association of Paediatric Surgeons",
+    "source_url": "https://www.caps.ca/meetings/annual-meeting#caps-annual-meeting-2027",
+    "booking_url": "https://www.caps.ca/meetings/annual-meeting#caps-annual-meeting-2027",
+    "organiser_url": "https://www.caps.ca/meetings/annual-meeting",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "643": {
+  "society": "ISBI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 28.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISBI Regional Conference 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-18",
+    "venue_name": "Hilton Cairo Heliopolis",
+    "city": "Cairo",
+    "country": "Egypt",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society for Burn Injuries",
+    "source_url": "https://worldburn.org/#isbi-regional-conference-2027",
+    "booking_url": "https://worldburn.org/#isbi-regional-conference-2027",
+    "organiser_url": "https://worldburn.org/events/14/2027_isbi_regional_conference",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      400.0,
+      "Member Physicians: Full Conference (High Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      450.0,
+      "Member Physicians: Full Conference (High Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Member Physicians: Full Conference (Middle Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      350.0,
+      "Member Physicians: Full Conference (Middle Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Member Physicians: Full Conference (Low Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Member Physicians: Full Conference (Low Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Member Physicians: Full Conference (Host Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      150.0,
+      "Member Physicians: Full Conference (Host Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Non-Member Physicians: Full Conference (High Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      500.0,
+      "Non-Member Physicians: Full Conference (High Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-Member Physicians: Full Conference (Middle Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      400.0,
+      "Non-Member Physicians: Full Conference (Middle Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Non-Member Physicians: Full Conference (Low Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-Member Physicians: Full Conference (Low Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Non-Member Physicians: Full Conference (Host Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      150.0,
+      "Non-Member Physicians: Full Conference (Host Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Member Non-Physicians: Full Conference (High Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      350.0,
+      "Member Non-Physicians: Full Conference (High Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Member Non-Physicians: Full Conference (Middle Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Member Non-Physicians: Full Conference (Middle Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Member Non-Physicians: Full Conference (Low Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      250.0,
+      "Member Non-Physicians: Full Conference (Low Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Member Non-Physicians: Full Conference (Host Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      75.0,
+      "Member Non-Physicians: Full Conference (Host Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-Member Non-Physicians: Full Conference (High Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      400.0,
+      "Non-Member Non-Physicians: Full Conference (High Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Non-Member Non-Physicians: Full Conference (Middle Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-Member Non-Physicians: Full Conference (Middle Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Non-Member Non-Physicians: Full Conference (Low Income Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Non-Member Non-Physicians: Full Conference (Low Income Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Non-Member Non-Physicians: Full Conference (Host Country) · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      75.0,
+      "Non-Member Non-Physicians: Full Conference (Host Country) · Late",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Member Day Attendance: Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      225.0,
+      "Member Day Attendance: Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      60.0,
+      "Member (Host Country) Day Attendance: Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      85.0,
+      "Member (Host Country) Day Attendance: Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Non-Member Day Attendance: Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      275.0,
+      "Non-Member Day Attendance: Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      60.0,
+      "Non-Member (Host Country) Day Attendance: Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      85.0,
+      "Non-Member (Host Country) Day Attendance: Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Member Day Attendance: Non-Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      150.0,
+      "Member Day Attendance: Non-Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      40.0,
+      "Member (Host Country) Day Attendance: Non-Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      65.0,
+      "Member (Host Country) Day Attendance: Non-Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Non-Member Day Attendance: Non-Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      225.0,
+      "Non-Member Day Attendance: Non-Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      40.0,
+      "Non-Member (Host Country) Day Attendance: Non-Physician · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      65.0,
+      "Non-Member (Host Country) Day Attendance: Non-Physician · Late",
+      null
+     ],
+     [
+      "USD",
+      40.0,
+      "Student Full Conference Ticket · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      55.0,
+      "Student Full Conference Ticket · Late",
+      null
+     ],
+     [
+      "USD",
+      35.0,
+      "Student Day Attendance · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      45.0,
+      "Student Day Attendance · Late",
+      null
+     ],
+     [
+      "USD",
+      35.0,
+      "Student 1 Day Rate Ticket · Advance",
+      "2027-08-31"
+     ],
+     [
+      "USD",
+      45.0,
+      "Student 1 Day Rate Ticket · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ISBI Congress 2028",
+    "start_date": "2028-10-14",
+    "end_date": "2028-10-19",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society for Burn Injuries",
+    "source_url": "https://worldburn.org/#isbi-congress-2028",
+    "booking_url": "https://worldburn.org/#isbi-congress-2028",
+    "organiser_url": "https://worldburn.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "644": {
+  "society": "APVRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 32.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asia-Pacific Vitreo-retina Society Congress 2027",
+    "start_date": "2027-12-02",
+    "end_date": "2027-12-05",
+    "venue_name": "Kuala Lumpur Convention Centre",
+    "city": "Kuala Lumpur",
+    "country": "Malaysia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Vitreo-retina Society",
+    "source_url": "https://2027.apvrs.org/program-overview/",
+    "booking_url": "https://2027.apvrs.org/program-overview/",
+    "organiser_url": "https://2027.apvrs.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      500.0,
+      "Ophthalmologists · Category A · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      550.0,
+      "Ophthalmologists · Category A · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      600.0,
+      "Ophthalmologists · Category A · Standard",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Ophthalmologists · Category B · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      250.0,
+      "Ophthalmologists · Category B · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Ophthalmologists · Category B · Standard",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Ophthalmologists · Category C · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      200.0,
+      "Ophthalmologists · Category C · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      250.0,
+      "Ophthalmologists · Category C · Standard",
+      null
+     ],
+     [
+      "USD",
+      130.0,
+      "Ophthalmologists · Category D · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      155.0,
+      "Ophthalmologists · Category D · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      180.0,
+      "Ophthalmologists · Category D · Standard",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Residents / Trainees · Category A · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      250.0,
+      "Residents / Trainees · Category A · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Residents / Trainees · Category A · Standard",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Residents / Trainees · Category B · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      150.0,
+      "Residents / Trainees · Category B · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      180.0,
+      "Residents / Trainees · Category B · Standard",
+      null
+     ],
+     [
+      "USD",
+      95.0,
+      "Residents / Trainees · Category C · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      115.0,
+      "Residents / Trainees · Category C · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      125.0,
+      "Residents / Trainees · Category C · Standard",
+      null
+     ],
+     [
+      "USD",
+      80.0,
+      "Residents / Trainees · Category D · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      100.0,
+      "Residents / Trainees · Category D · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      120.0,
+      "Residents / Trainees · Category D · Standard",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Healthcare Professionals / Administrators · Early bird",
+      "2027-06-30"
+     ],
+     [
+      "USD",
+      250.0,
+      "Healthcare Professionals / Administrators · Advance",
+      "2027-10-31"
+     ],
+     [
+      "USD",
+      300.0,
+      "Healthcare Professionals / Administrators · Standard",
+      null
+     ],
+     [
+      "USD",
+      50.0,
+      "Retina Future Forum (2 December)",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Asia-Pacific Vitreo-retina Society Congress 2028",
+    "start_date": "2028-11-16",
+    "end_date": "2028-11-19",
+    "city": "Bangkok",
+    "country": "Thailand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Vitreo-retina Society",
+    "source_url": "https://apvrs.org/congresses/#asia-pacific-vitreo-retina-society-congress-2028",
+    "booking_url": "https://apvrs.org/congresses/#asia-pacific-vitreo-retina-society-congress-2028",
+    "organiser_url": "https://apvrs.org/congresses/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Asia-Pacific Vitreo-retina Society Congress 2029",
+    "start_date": "2029-12-13",
+    "end_date": "2029-12-16",
+    "city": "Seoul",
+    "country": "South Korea",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Vitreo-retina Society",
+    "source_url": "https://apvrs.org/congresses/#asia-pacific-vitreo-retina-society-congress-2029",
+    "booking_url": "https://apvrs.org/congresses/#asia-pacific-vitreo-retina-society-congress-2029",
+    "organiser_url": "https://apvrs.org/congresses/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
