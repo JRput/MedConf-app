@@ -26427,6 +26427,28 @@ false
 ],
 "status": 200
 },
+"https://www.asnr.org/cnc-hotel-and-travel/": {
+"at": "2027-01-01T14:35:55Z",
+"file": "132090506974",
+"final": "https://www.asnr.org/cnc-hotel-and-travel/",
+"plain": [
+200,
+257213,
+false
+],
+"status": 200
+},
+"https://www.asnr.org/cnc-registration/": {
+"at": "2027-01-01T14:35:50Z",
+"file": "33845cff0b0c",
+"final": "https://www.asnr.org/cnc-registration/",
+"plain": [
+200,
+252487,
+false
+],
+"status": 200
+},
 "https://www.asnr.org/comprehensive-neuroradiology-course/": {
 "at": "2027-01-01T14:33:55Z",
 "file": "7ddd72585da1",
