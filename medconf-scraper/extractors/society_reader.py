@@ -14,6 +14,7 @@ from datetime import date
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import robots_gate
+from browser import looks_like_challenge
 from logger import logger
 
 from . import event_site, self_check
@@ -42,6 +43,11 @@ def points(lines: List[str]) -> Optional[Tuple[int, str]]:
     fit the column, and two different numbers on one page are not this event's."""
     found = {int(m[1]): ln for ln in lines for m in [_POINTS_RE.search(ln)] if m}
     return next(iter(found.items())) if len(found) == 1 else None
+
+
+def with_year(said: str, today: date) -> str:
+    """Event calendars leave the year out of the days of the running year: "January 9" in 2027, "December 6, 2026 - February 20"."""
+    return said if not said.strip() or re.search(r"20\d\d\W*$", said) else f"{said.strip()}, {today.year}"
 
 
 def in_reach(start: str, today: date) -> bool:
@@ -199,6 +205,8 @@ class SocietyReader(BaseExtractor):
                 html = page.content() if page is not None else ""
             except Exception:  # noqa: BLE001
                 html = ""
+            if len(" ".join(page_lines(html))) < 200 and not looks_like_challenge(html):          # E-AHPBA's site breaks the browser's connection, the plain page comes through
+                html = self.get(url) or html
         out: Dict[str, Any] = {"society": self.SOCIETY, "specialty": self.SPECIALTY, "_specialty_authoritative": True,
                                "event_type": self.event_type(shell.get("title") or ""), "_evidence": ["event_type"]}
         for k in ("start_date", "end_date", "start_time"):

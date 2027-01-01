@@ -22,7 +22,10 @@ MERGE (only the REVIEWED pairs below; nothing is matched by free text at apply t
        dismissals, community contributions / facts / tiers; collision rules in plan_reference_moves);
     5. survivor source_url = the new address.
   All conferences writes go through database.patch_conference with a tool ContractContext (single-writer rule).
-  Group 'retire-20261231' skips steps 1's address checks and 5: its survivors already hold the current address.
+  The 'retire-*' groups skip step 1's address checks and step 5: their survivors already hold the current address. Step 3 only archives
+  there and KEEPS the dropped row's address: the society still lists that page, so a freed address came back as a new row the next
+  night (1 Jan 2027, five of 28). Under its own address the archived row is found again and stays archived next to the live survivor
+  (_ContractRun.duplicate_of).
   Undo: patch the dropped row back (archived FALSE, source_url = the new address after moving the survivor's back); the moved
   reference ids are printed by the run.
 
@@ -99,7 +102,7 @@ REDIRECT_PAIRS: Tuple[Dict[str, Any], ...] = (
 # whose address is current and whose values are complete, and it is not touched: only the other row is archived (holding copy first,
 # user references moved). (keep, drop, source, start date)
 def _retire(keep, drop, source, start):
-    return {"keep": keep, "drop": drop, "source_id": source, "start_date": start, "match": "retire", "evidence": "compared with the organiser's page 2026-12-31"}
+    return {"keep": keep, "drop": drop, "source_id": source, "start_date": start, "match": "retire", "evidence": "compared with the organiser's page"}
 
 
 RETIRE_PAIRS: Tuple[Dict[str, Any], ...] = tuple(_retire(*p) for p in (
@@ -110,8 +113,12 @@ RETIRE_PAIRS: Tuple[Dict[str, Any], ...] = tuple(_retire(*p) for p in (
     (3865, 3747, 52, "2027-03-19"), (3867, 3748, 52, "2027-05-07"), (3873, 3749, 52, "2027-06-17"), (3875, 3750, 52, "2027-07-23"),
     (3878, 3751, 52, "2027-09-16"), (3884, 3752, 52, "2027-11-19"), (3948, 2943, 80, "2027-10-18"), (4323, 3026, 88, "2027-06-30"),
     (3035, 4232, 93, "2027-09-16"), (3661, 3303, 116, "2027-02-05"), (3596, 3266, 126, "2027-03-24"), (3979, 3980, 159, "2027-06-06")))
+# Five of them were listed again under the address step 3 had freed, and came back as new rows in the night of 1 Jan 2027.
+RETIRED_AGAIN: Tuple[Dict[str, Any], ...] = tuple(_retire(*p) for p in (
+    (1435, 6976, 25, "2027-02-18"), (4042, 6977, 25, "2027-03-25"), (2576, 6980, 52, "2027-04-10"), (3561, 6981, 52, "2027-06-17"),
+    (3979, 6971, 159, "2027-06-06")))
 GROUPS: Dict[str, Tuple[Dict[str, Any], ...]] = {
-    "retire-20261231": RETIRE_PAIRS, "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
+    "retire-20261231": RETIRE_PAIRS, "retire-20270101": RETIRED_AGAIN, "retire-scts-2028": (_retire(6354, 6972, 216, "2028-03-12"),), "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
 
 
 def merged_address(new_url: str, keep_id: int) -> str:
@@ -202,7 +209,7 @@ def plan_pair(db, sb, pair: Dict[str, Any]) -> Dict[str, Any]:
         plan["problems"].append(note)
     plan["tiers"] = sb.table("pricing_tiers").select("*").eq("conference_id", drop["id"]).execute().data or []
     plan["sessions"] = sb.table("course_sessions").select("*").eq("course_id", drop["id"]).execute().data or []
-    plan["drop_patch"] = {"archived": True, "source_url": merged_address(drop["source_url"] if retire else pair["new_url"], keep["id"])}
+    plan["drop_patch"] = {"archived": True} if retire else {"archived": True, "source_url": merged_address(pair["new_url"], keep["id"])}
     plan["keep_patch"] = {"source_url": keep["source_url"] if retire else pair["new_url"]}
     plan["contract"] = {"drop": contract_preview(db, drop, plan["drop_patch"]),
                         "keep": contract_preview(db, keep, plan["keep_patch"])}
@@ -234,7 +241,7 @@ def print_plan(plan: Dict[str, Any]) -> None:
             print(f"    {op}")
         print(f"  before: keep #{keep['id']} source_url={keep['source_url']} | drop #{drop['id']} live source_url={drop['source_url']}")
         print(f"  after:  keep #{keep['id']} source_url={plan['keep_patch']['source_url']} | drop #{drop['id']} "
-              f"archived source_url={plan['drop_patch']['source_url']}")
+              f"archived source_url={plan['drop_patch'].get('source_url', drop['source_url'])}")
         print(f"  contract preview: drop {plan['contract']['drop'] or 'no refusal'}; keep {plan['contract']['keep'] or 'no refusal'}")
     print(f"  checks: {'OK' if not plan['problems'] else plan['problems']}")
 
@@ -361,9 +368,9 @@ def main(argv=None) -> int:
     ap.add_argument("--source", type=int, help="--scan: one source only")
     ap.add_argument("--probe", action="store_true", help="--scan: one HEAD request per address (200 vs redirect)")
     args = ap.parse_args(argv)
-    if args.group == "retire-20261231":
+    if args.group.startswith("retire-"):
         global RUN_ID
-        RUN_ID = "merge-duplicates-20261231"
+        RUN_ID = args.group.replace("retire", "merge-duplicates")
     import logging
     logging.getLogger("httpx").setLevel(logging.WARNING)       # one line per REST read is noise in the dry-run report
     try:

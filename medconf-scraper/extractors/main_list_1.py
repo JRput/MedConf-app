@@ -386,7 +386,9 @@ class SCTSExtractor(SocietyReader):
                     self.left_out += [(start, end)] if start else []
                 elif start:
                     title = cells[1] if start[:4] in cells[1] else f"{cells[1]} ({start[:4]})"
-                    out.append({"title": title, "booking_url": urljoin(self.ROOT, link[1]), "start_date": start, "end_date": end, "at": cells[2]})
+                    url = urljoin(self.ROOT, link[1])
+                    own = {"source_url": f"{self.MEETINGS}#{start[:4]}"} if re.fullmatch(r"SCTS Annual Meeting 20\d\d", title) and start[:4] > "2027" else {}   # it is on the meetings page first: one address all along
+                    out.append({"title": title, "booking_url": url, "start_date": start, "end_date": end, "at": cells[2], **own})
                 else:
                     self.unread.append(f"{cells[1]}: date not read ({cells[0]})")
         for ln in page_lines(self.get(self.MEETINGS)):               # later years stand on the meetings page only

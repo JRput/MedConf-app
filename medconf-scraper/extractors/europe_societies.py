@@ -378,7 +378,7 @@ class EAPCExtractor(CongressReader):
     SOURCE_TYPE = "listing"
     ABOUT_ON_PAGE = False
     KNOWN = re.compile(r"(?i)rover ticket")
-    KNOWN_EVENTS = re.compile(r"(?i)webinar|archive|rescheduling")
+    KNOWN_EVENTS = re.compile(r"(?i)webinar|archive|rescheduling|important announcement regarding")
 
     @staticmethod
     def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
@@ -405,7 +405,7 @@ class EAPCExtractor(CongressReader):
             start, end = days(said[2]) if said else (None, None)
             if start and end >= today.isoformat():
                 out.append({"title": f"EAPC World Congress {year}", "booking_url": own, "start_date": start, "end_date": end, "city": said[1], "country": "Scotland" if said[1] == "Glasgow" else "", "main": True})
-            elif not said:
+            elif not said and own in html:                      # no link yet to the year after: nothing to read
                 self.unread.append(f"EAPC congress {year}: its days were not read")
         for no, city, country, when in re.findall(r"The (\d+\w\w) World Congress will take place in (\w+), (\w+), (\d+-\d+ \w+ 20\d\d)", plain(html)):
             start, end = days(when)

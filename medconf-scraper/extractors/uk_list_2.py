@@ -11,7 +11,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import day, ld_events, links
 from .main_list_3 import about, days, spot
-from .society_reader import SocietyReader, day_in, fully_booked, span, whole
+from .society_reader import SocietyReader, day_in, fully_booked, span, whole, with_year
 from .world_societies import mark, money_of, place
 
 _UK = "United Kingdom"
@@ -654,7 +654,7 @@ class BSCMRExtractor(SocietyReader):
             return None
         out = []
         for card in re.split(r'(?=<span class="tribe-event-date-start">)', part[1])[1:]:
-            got = [days(re.sub(r"(?<=[a-z]),|@.*$", "", plain(x)))[0] for x in re.findall(r'(?s)tribe-event-date-(?:start|end)">(.*?)</span>', card)]
+            got = [days(with_year(re.sub(r"(?<=[a-z]),|@.*$", "", plain(x)), today).replace(",", ""))[0] for x in re.findall(r'(?s)tribe-event-date-(?:start|end)">(.*?)</span>', card)]
             link = next(((t, u) for t, u in links(card) if "/event/" in u and t and t.lower() != "read more"), ("", ""))
             if not got or not got[0] or not link[0]:
                 self.unread.append(f"{link[0] or plain(card)[:60]}: day not read")

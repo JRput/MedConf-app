@@ -198,6 +198,11 @@ T to EE and are left out of the remediator. Rules and lessons from the pilot:
   nightly abstract reader then send Playwright's own user agent. Never a borrowed bot name, never a way around a human check.
 - **Events on the list whose pages do not open** go into `self.unread`; with nothing read at all the run is a failure, never "verified empty".
 - An event known by a `#mark` on the list, with a page of its own elsewhere, is read on that page (`SocietyReader.extract_detail`).
+- **On 1 January the pages change** (1 Jan 2027: three readers saw nothing, no wrong value). WordPress calendars ("The Events Calendar") leave the
+  year out of the running year's days ("January 9"): use `society_reader.with_year`, or the month's heading. A calendar page of a further year
+  opens, so a meeting known so far from a "future meetings" page gets a second address: give it ONE `source_url` all along (SCTS). A date that
+  could not be stored yet must be left out with `in_reach`, by day and not by year (AACAP 2031). The quick check: live rows of 174 onwards whose
+  `last_seen_at` is older than last night.
 - **What the first live read of 110 sources missed (30 Dec: 13 events of 490, no wrong value).** Check these before a source goes live:
   - *The wait selector must match event cards only.* RCPI's matched words in the menu, the page was read before the calendar filled, and
     six events became "verified empty". A frame without cards is a FAILED read (`None`), never "no events".

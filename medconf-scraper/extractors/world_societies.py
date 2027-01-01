@@ -11,7 +11,7 @@ import location
 
 from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
-from .society_reader import SocietyReader, day_in, span, tables, whole
+from .society_reader import SocietyReader, day_in, span, tables, whole, with_year
 
 logger = logging.getLogger(__name__)
 
@@ -658,8 +658,9 @@ class EVRSExtractor(SocietyReader):
         for kind, c in rows:
             head = re.search(r'(?is)<a\s+href="([^"]+)"[^>]*class="[^"]*event-title-link[^"]*"[^>]*>(.*?)</a>', c)
             when = plain((re.search(r'(?is)<time\b[^>]*event-datetime"[^>]*>(.*?)</time>', c) or ["", ""])[1])
-            start, end = span(re.sub(r"(?i) ?@ ?\d{1,2}:\d\d [ap]m| - \d{1,2}:\d\d [ap]m", "", when))
+            start, end = span(with_year(re.sub(r"(?i) ?@ ?\d{1,2}:\d\d [ap]m| - \d{1,2}:\d\d [ap]m", "", when), today))
             if not head or not start:
+                self.unread.append(f"{plain(head[2]) if head else plain(c)[:60]}: day not read ({when})")
                 continue
             title, link = plain(head[2]), head[1]
             shell = {"title": title, "booking_url": link, "start_date": start, "end_date": end, "meeting": link.startswith(self.MEETING)}

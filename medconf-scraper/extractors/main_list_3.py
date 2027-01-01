@@ -121,19 +121,27 @@ class LightMediaReader(SocietyReader):
             return [tier(["All delegates"], 0.0, self.CURRENCY)]
         if 'hybrid_prices' in part[1]:
             return self.panels(part[1], start)
-        until, out = re.search(r"Earlybird booking is available [^.]*?until ([^.]+)\.", plain(part[1])), []
+        text, out = plain(part[1]), []
+        until = re.search(r"Earlybird booking is available [^.]*?until ([^.]+)\.", text)
+        before = re.search(r"Advance booking is available [^.]*?until ([^.]+)\.\s*Late booking is available", text)        # then the price goes up
         for table in tables(part[1])[:1]:
+            head = re.search(r"(?s)<thead.*?</thead>", table)
+            if head and len(re.findall(r"<tr\b", head[0])) == 1:   # "Ticket" says it runs over two rows; there is only one, and the names would shift
+                table = table.replace(head[0], re.sub(r"""\browspan=["']?\d+["']?""", "", head[0]))
             grid = [[plain(c) for c in row] for row in event_site._grid(table)]
             if not grid or grid[0][0] != "Ticket":
                 return []
             for row in grid[1:]:
-                for head, cell in zip(grid[0][1:], row[1:]):
+                one = bool(before) and len(set(row[1:])) == 1                      # one price all along
+                for head, cell in list(zip(grid[0][1:], row[1:]))[:1 if one else None]:
+                    head = "Price" if one else head
                     amount = money_of(cell, self.CURRENCY)
                     if amount is None:
                         return []                                # half a ticket table is no ticket table
-                    early = head.lower().startswith("early")
-                    last = day_in(until[1], date.fromisoformat(start)) if until and early else None
-                    out.append(tier([self.ticket(row[0]), {"Price": "", "Earlybird Booking": "Early Bird", "Advance Booking": "Advance"}.get(head, head)],
+                    ends = until if head.lower().startswith("early") else before if head.lower().startswith("advance") else None
+                    early = head.lower().startswith("early") or bool(ends)
+                    last = day_in(ends[1], date.fromisoformat(start)) if ends else None
+                    out.append(tier([self.ticket(row[0]), {"Price": "", "Earlybird Booking": "Early Bird", "Advance Booking": "Advance", "Advance booking": "Advance", "Late booking": "Late"}.get(head, head)],
                                     amount, self.CURRENCY, early, last.isoformat() if last else None))
         return out
 
@@ -295,6 +303,7 @@ class BAOMSExtractor(LightMediaReader):
     NO_PRICES_AT = re.compile(r"/webschool-")                # an online series, its page names no price
     ROOT, CALENDAR = "https://www.baoms.org.uk", "/education/events_and_courses/date/{}/"
     LISTING_URL = ROOT + "/education/events_and_courses"
+    OLDER_PAGES = re.compile(r"/events_and_courses\?page=")     # the same events as on the pages of each year, which are read to the end
     KNOWN_EVENTS = re.compile(r"(?i)^SAS conference|national microvascular course|edinburgh head and neck course|^RCSEd |^ASiT |^BAHNO ")
     TOPICS = ((re.compile(r"(?i)skin (?:cancer|flap)"), "Dermatology"), (re.compile(r"(?i)dental showcase"), "Dentistry"), (re.compile(r"(?i)medico-legal"), "Medico-Legal"))
 

@@ -1646,3 +1646,48 @@ def test_rims_tickets_without_the_dinner_and_the_single_course():
     got = reader.read({"title": "32nd International Conference 2027", "start_date": "2027-06-17", "about": ""}, page, "https://www.rehabinms.org/x", {})
     assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got.tiers] == [("Regular ticket · Early bird", 699.0, "2027-04-14")]
     assert reader.sibling_prices == [764.0, 60.0]
+
+
+def test_days_without_a_year_are_this_years(monkeypatch):
+    """From 1 January the calendars leave the year out of the running year's days; the readers then saw no event at all."""
+    from extractors.europe_list_2 import ERSRhinologyExtractor
+    from extractors.society_reader import with_year
+    from extractors.world_societies import EVRSExtractor
+    today = date(2027, 1, 1)
+    assert [with_year(s, today) for s in ("January 9", "December 6, 2026 - February 20", "March 4, 2028", "")] == ["January 9, 2027", "December 6, 2026 - February 20, 2027", "March 4, 2028", ""]
+    reader = ERSRhinologyExtractor({"id": 368, "name": "ERS", "society": "ERS Rhinology", "url": ERSRhinologyExtractor.LISTING_URL})
+    reader.left_out = []
+    page = _html(["June 2027", "June 20 - June 23", "ERS2027 Congress", "Seville , Spain We are", "September 2027", "September 30 - October 1", "FESS course", "Copenhagen, Denmark , Denmark x",
+                  "January 2028", "January 8, 2028 - January 9, 2028", "Skull Base Course", "Nottingham , United Kingdom The course", "end"])
+    assert [(s["title"][:30], s["start_date"], s["end_date"]) for s in reader.list_events(page, today)] == [
+        ("European Rhinologic Society Co", "2027-06-20", "2027-06-23"), ("Skull Base Course (2028)", "2028-01-08", "2028-01-09")]
+    assert reader.left_out == [("2027-09-30", "2027-10-01")]
+    card = ('<article class="tribe-events-calendar-list__event tribe_events_cat-webinar"><time class="tribe-events-calendar-list__event-datetime" datetime="2027-01-09">'
+            '<span>{}</span></time><h3><a href="https://evrsglobal.com/event/x/" title="x" class="tribe-events-calendar-list__event-title-link">Videos</a></h3></article>')
+    for said, unread in (("January 9 @ 3:00 pm - 5:00 pm", 0), ("Soon", 1)):
+        evrs = EVRSExtractor({"id": 198, "name": "EVRS", "society": "EVRS", "url": EVRSExtractor.LISTING_URL})
+        evrs.unread = []
+        assert [s["start_date"] for s in evrs.list_events(card.format(said), today)] == ["2027-01-09"] * (1 - unread) and len(evrs.unread) == unread
+
+
+def test_a_ticket_table_whose_heading_claims_two_rows():
+    from extractors.main_list_3 import LightMediaReader
+    row = "<tr><td>{}</td><td>£{}</td><td>£{}</td></tr>"
+    page = ('<div role="tabpanel" id="prices"><p>Advance booking is available from 3 December 2026 until 28 February 2027.</p><p>Late booking is available from 1 March 2027 until 12 March 2027.</p>'
+            '<table><thead><tr><th rowspan="2">Ticket</th><th>Advance booking</th><th>Late booking</th></tr></thead><tbody>' + row.format("BES Member", "280.00", "330.00") + row.format("Student", "45.00", "45.00") + "</tbody></table></div>")
+    got = LightMediaReader({"id": 333, "name": "BES", "society": "BES", "url": "https://x.org"}).tickets(page, "2027-03-13")
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in got] == [("BES Member · Advance", 280.0, "2027-02-28"), ("BES Member · Late", 330.0, None), ("Student", 45.0, None)]
+
+
+def test_a_meeting_too_far_ahead_to_be_stored_waits(monkeypatch):
+    from extractors.international_societies import AACAPExtractor
+    reader = AACAPExtractor({"id": 270, "name": "AACAP", "society": "AACAP", "url": AACAPExtractor.LISTING_URL})
+    reader.left_out = []
+    page = _html(["2030 Annual Meeting", "October 14-19, 2030", "Convention Center", "Honolulu, HI", "2031 Annual Meeting", "October 20-25, 2031", "Hyatt", "Chicago, IL", "x", "y"])
+    assert [s["start_date"] for s in reader.list_events(page, date(2027, 1, 1))] == ["2030-10-14"] and reader.left_out == [("2031-10-20", "2031-10-25")]
+
+
+def test_a_line_that_names_only_the_town_is_no_missed_hall():
+    got = lambda line: self_check.missed({"pricing_tiers": []}, [f"<p>{line}</p>"])  # noqa: E731
+    assert got("Location: Liverpool") == [] and got("Where: Dublin, Ireland") == []
+    assert [f for f, _ in got("Venue: Canary Wharf Hilton, London, United Kingdom")] == ["check:venue"]
