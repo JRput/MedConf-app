@@ -1,0 +1,1230 @@
+{
+ "394": {
+  "society": "SCMR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 329.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SCMR 30th Annual Scientific Sessions 2027",
+    "start_date": "2027-02-17",
+    "end_date": "2027-02-20",
+    "city": "Rome",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-30th-annual-scientific-sessions-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-30th-annual-scientific-sessions-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SCMR/TRS Joint CMR Level 1 Hybrid Course 2027",
+    "start_date": "2027-03-14",
+    "end_date": "2027-03-18",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-trs-joint-cmr-level-1-hybrid-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-trs-joint-cmr-level-1-hybrid-course-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "CMR Board Exam Review Course 2027",
+    "start_date": "2027-04-03",
+    "end_date": "2027-04-04",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#cmr-board-exam-review-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#cmr-board-exam-review-course-2027",
+    "organiser_url": "https://scmr.org/cmr-board-review-course-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      300.0,
+      "Members",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-Members",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "SCMR Advanced Course LATAM 2027",
+    "start_date": "2027-08-05",
+    "end_date": "2027-08-08",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-advanced-course-latam-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-advanced-course-latam-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SCMR Pediatric / Congenital Course 2027",
+    "start_date": "2027-09-09",
+    "end_date": "2027-09-12",
+    "city": "Bergamo",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-pediatric-congenital-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-pediatric-congenital-course-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "5th SCMR Stress CMR Course 2027",
+    "start_date": "2027-09-24",
+    "end_date": "2027-09-25",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#5th-scmr-stress-cmr-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#5th-scmr-stress-cmr-course-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Stress CMR Course – Colombia 2027",
+    "start_date": "2027-11-12",
+    "end_date": "2027-11-13",
+    "city": "Bogotá",
+    "country": "Colombia",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#stress-cmr-course-colombia-2027",
+    "booking_url": "https://scmr.org/event-calendar/#stress-cmr-course-colombia-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SCMR Level 1 CMR Course 2027",
+    "start_date": "2027-11-20",
+    "end_date": "2027-11-21",
+    "city": "Dubai",
+    "country": "United Arab Emirates",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-level-1-cmr-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-level-1-cmr-course-2027",
+    "organiser_url": "https://scmr.org/event-calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "408": {
+  "society": "IPEG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IPEG Annual Congress for Endosurgery in Children 2027",
+    "start_date": "2027-04-27",
+    "end_date": "2027-05-01",
+    "venue_name": "Royal Continental Hotel",
+    "city": "Naples",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatric Surgery",
+    "organiser_name": "International Pediatric Endosurgery Group",
+    "source_url": "https://ipeg2027naples.com/congress-details/#2027",
+    "booking_url": "https://ipeg2027naples.com/congress-details/#2027",
+    "organiser_url": "https://ipeg2027naples.com/congress-details/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "422": {
+  "society": "ISMICS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISMICS Annual Scientific Meeting 2027",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-29",
+    "venue_name": "Edinburgh International Conference Centre",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "International Society for Minimally Invasive Cardiothoracic Surgery",
+    "source_url": "https://ismics.org/annual-meeting/#2027",
+    "booking_url": "https://ismics.org/annual-meeting/#2027",
+    "organiser_url": "https://ismics.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ISMICS 2027 Workshop",
+    "start_date": "2027-11-25",
+    "end_date": "2027-11-26",
+    "city": "Manila",
+    "country": "Philippines",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "International Society for Minimally Invasive Cardiothoracic Surgery",
+    "source_url": "https://ismics.org/#workshop-2027",
+    "booking_url": "https://ismics.org/#workshop-2027",
+    "organiser_url": "https://ismics.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "436": {
+  "society": "ADS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Australasian Diabetes Congress 2027",
+    "start_date": "2027-08-18",
+    "end_date": "2027-08-20",
+    "venue_name": "Adelaide Convention Centre",
+    "city": "Adelaide",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Diabetes & Endocrinology",
+    "organiser_name": "Australian Diabetes Society",
+    "source_url": "https://diabetescongress.com.au/#2027",
+    "booking_url": "https://diabetescongress.com.au/#2027",
+    "organiser_url": "https://diabetescongress.com.au/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      775.0,
+      "Member · Full · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      815.0,
+      "Member · Full · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      940.0,
+      "Member · Full · Standard",
+      null
+     ],
+     [
+      "AUD",
+      385.0,
+      "Member · Student · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      395.0,
+      "Member · Student · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      490.0,
+      "Member · Student · Standard",
+      null
+     ],
+     [
+      "AUD",
+      625.0,
+      "Member · Scientist · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      655.0,
+      "Member · Scientist · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      675.0,
+      "Member · Scientist · Standard",
+      null
+     ],
+     [
+      "AUD",
+      415.0,
+      "Member · One Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      415.0,
+      "Member · One Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      415.0,
+      "Member · One Day · Standard",
+      null
+     ],
+     [
+      "AUD",
+      170.0,
+      "Member · Student One Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      170.0,
+      "Member · Student One Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      170.0,
+      "Member · Student One Day · Standard",
+      null
+     ],
+     [
+      "AUD",
+      290.0,
+      "Member · Student Two Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      290.0,
+      "Member · Student Two Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      290.0,
+      "Member · Student Two Day · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1050.0,
+      "Non-Member · Full · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      1080.0,
+      "Non-Member · Full · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      1170.0,
+      "Non-Member · Full · Standard",
+      null
+     ],
+     [
+      "AUD",
+      505.0,
+      "Non-Member · Student · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      515.0,
+      "Non-Member · Student · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      620.0,
+      "Non-Member · Student · Standard",
+      null
+     ],
+     [
+      "AUD",
+      880.0,
+      "Non-Member · Scientist · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      910.0,
+      "Non-Member · Scientist · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      930.0,
+      "Non-Member · Scientist · Standard",
+      null
+     ],
+     [
+      "AUD",
+      500.0,
+      "Non-Member · One Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      500.0,
+      "Non-Member · One Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      500.0,
+      "Non-Member · One Day · Standard",
+      null
+     ],
+     [
+      "AUD",
+      325.0,
+      "Non-Member · Student One Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      325.0,
+      "Non-Member · Student One Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      325.0,
+      "Non-Member · Student One Day · Standard",
+      null
+     ],
+     [
+      "AUD",
+      445.0,
+      "Non-Member · Student Two Day · Super Earlybird",
+      "2027-03-01"
+     ],
+     [
+      "AUD",
+      445.0,
+      "Non-Member · Student Two Day · Earlybird",
+      "2027-07-01"
+     ],
+     [
+      "AUD",
+      445.0,
+      "Non-Member · Student Two Day · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "450": {
+  "society": "ICOI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 30.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ICOI Winter Implant Symposium 2027",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-06",
+    "city": "Palm Springs",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "organiser_url": "https://www.icoi.org/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ICOI Central America Symposium 2027",
+    "start_date": "2027-04-16",
+    "end_date": "2027-04-17",
+    "city": "San Jose",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-central-america-symposium-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-central-america-symposium-2027",
+    "organiser_url": "https://www.icoi.org/central-america-symposium-san-jose-costa-rica/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      525.0,
+      "Practitioner, ICOI Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "Practitioner, ICOI Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      650.0,
+      "Practitioner, Non-Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Practitioner, Non-Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      375.0,
+      "Laboratory Technician, ICOI Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      425.0,
+      "Laboratory Technician, ICOI Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      425.0,
+      "Laboratory Technician, Non-Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "Laboratory Technician, Non-Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Full-Time Faculty, ICOI Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Full-Time Faculty, ICOI Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Full-Time Faculty, Non-Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Full-Time Faculty, Non-Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Full-Time Student, ICOI Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Full-Time Student, ICOI Member · After Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Full-Time Student, Non-Member · On or before Feb 19, 2027",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Full-Time Student, Non-Member · After Feb 19, 2027",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ICOI/ADIA World Congress 2027",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-adia-world-congress-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-adia-world-congress-2027",
+    "organiser_url": "https://www.icoi.org/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "NYU/ICOI Implant Symposium 2027",
+    "start_date": "2027-11-13",
+    "end_date": "2027-11-13",
+    "city": "New York",
+    "region": "New York",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#nyu-icoi-implant-symposium-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#nyu-icoi-implant-symposium-2027",
+    "organiser_url": "https://www.icoi.org/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ICOI Course: Current Concepts in Accelerated Implant Treatment, Bone Grafting & Soft Tissue Management 2027",
+    "start_date": "2027-05-07",
+    "end_date": "2027-05-08",
+    "city": "Fort Lee",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-course-current-concepts-in-accelerated-implant-treatment-bone-grafting-soft-tissue-management-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-course-current-concepts-in-accelerated-implant-treatment-bone-grafting-soft-tissue-management-2027",
+    "organiser_url": "https://www.icoi.org/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ICOI Course: Bone & Soft Tissue Management with PRF & Sticky Bone: The Ultimate Course with Introduction of Osteoimmunology 2027",
+    "start_date": "2027-07-09",
+    "end_date": "2027-07-10",
+    "city": "Fort Lee",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-course-bone-soft-tissue-management-with-prf-sticky-bone-the-ultimate-course-with-introduction-of-osteoimmunology-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-course-bone-soft-tissue-management-with-prf-sticky-bone-the-ultimate-course-with-introduction-of-osteoimmunology-2027",
+    "organiser_url": "https://www.icoi.org/upcoming-events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "464": {
+  "society": "SNO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EANO-SNO Joint Meeting on Pediatric Neuro-Oncology 2027",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-26",
+    "city": "Miami",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/#eano-sno-joint-meeting-on-pediatric-neuro-oncology-2027",
+    "booking_url": "https://www.soc-neuro-onc.org/#eano-sno-joint-meeting-on-pediatric-neuro-oncology-2027",
+    "organiser_url": "https://www.soc-neuro-onc.org/meetings-education/eano-sno-joint-meeting-on-pediatric-neuro-oncology",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SNO Annual Meeting & Education Day 2027",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-21",
+    "city": "Phoenix",
+    "region": "Arizona",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/#sno-annual-meeting-education-day-2027",
+    "booking_url": "https://www.soc-neuro-onc.org/#sno-annual-meeting-education-day-2027",
+    "organiser_url": "https://www.soc-neuro-onc.org/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SNO/ASCO CNS Metastases Conference 2027",
+    "start_date": "2027-08-12",
+    "end_date": "2027-08-14",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/#sno-asco-cns-metastases-conference-2027",
+    "booking_url": "https://www.soc-neuro-onc.org/#sno-asco-cns-metastases-conference-2027",
+    "organiser_url": "https://www.soc-neuro-onc.org/meetings-education/2027-sno-asco-cns-metastases-conference",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SNO Annual Meeting & Education Day 2028",
+    "start_date": "2028-11-16",
+    "end_date": "2028-11-19",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2028",
+    "booking_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2028",
+    "organiser_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SNO Annual Meeting & Education Day 2029",
+    "start_date": "2029-11-15",
+    "end_date": "2029-11-18",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2029",
+    "booking_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2029",
+    "organiser_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SNO Annual Meeting & Education Day 2030",
+    "start_date": "2030-11-21",
+    "end_date": "2030-11-24",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Society for Neuro-Oncology",
+    "source_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2030",
+    "booking_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings#2030",
+    "organiser_url": "https://www.soc-neuro-onc.org/meetings-education/sno-annual-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "478": {
+  "society": "ASA Australia",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASA National Scientific Congress 2027",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-25",
+    "venue_name": "Kyoto International Conference Center",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Australian Society of Anaesthetists",
+    "source_url": "https://asansc.com.au/#2027",
+    "booking_url": "https://asansc.com.au/#2027",
+    "organiser_url": "https://asansc.com.au/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      1950.0,
+      "ASA Member · Early Bird",
+      "2027-06-15"
+     ],
+     [
+      "AUD",
+      2265.0,
+      "ASA Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      2415.0,
+      "ASA Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      1120.0,
+      "ASA Trainee Member · Early Bird",
+      "2027-06-15"
+     ],
+     [
+      "AUD",
+      1315.0,
+      "ASA Trainee Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1465.0,
+      "ASA Trainee Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      725.0,
+      "ASA Retired Anaesthetist · Early Bird",
+      "2027-06-15"
+     ],
+     [
+      "AUD",
+      770.0,
+      "ASA Retired Anaesthetist · Standard",
+      null
+     ],
+     [
+      "AUD",
+      920.0,
+      "ASA Retired Anaesthetist · Late",
+      null
+     ],
+     [
+      "AUD",
+      2265.0,
+      "Non-member · Early Bird",
+      "2027-06-15"
+     ],
+     [
+      "AUD",
+      2565.0,
+      "Non-member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      2715.0,
+      "Non-member · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "492": {
+  "society": "APAO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 31.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asia-Pacific Academy of Ophthalmology Congress 2027",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-21",
+    "venue_name": "Suntec Singapore Convention & Exhibition Centre",
+    "city": "Singapore",
+    "country": "Singapore",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Academy of Ophthalmology",
+    "source_url": "https://2027.apaophth.org/#2027",
+    "booking_url": "https://2027.apaophth.org/#2027",
+    "organiser_url": "https://2027.apaophth.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      530.0,
+      "Ophthalmologists · Band A (economies with GDP per capita rankings 1-50) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      625.0,
+      "Ophthalmologists · Band A (economies with GDP per capita rankings 1-50) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      750.0,
+      "Ophthalmologists · Band A (economies with GDP per capita rankings 1-50) · Standard",
+      null
+     ],
+     [
+      "USD",
+      265.0,
+      "Ophthalmologists · Band B (economies with GDP per capita rankings 51-100) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      310.0,
+      "Ophthalmologists · Band B (economies with GDP per capita rankings 51-100) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      375.0,
+      "Ophthalmologists · Band B (economies with GDP per capita rankings 51-100) · Standard",
+      null
+     ],
+     [
+      "USD",
+      135.0,
+      "Ophthalmologists · Band C (economies with GDP per capita ranking 101 or below) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      160.0,
+      "Ophthalmologists · Band C (economies with GDP per capita ranking 101 or below) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      190.0,
+      "Ophthalmologists · Band C (economies with GDP per capita ranking 101 or below) · Standard",
+      null
+     ],
+     [
+      "USD",
+      265.0,
+      "Residents/ Trainees · Band A (economies with GDP per capita rankings 1-50) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      310.0,
+      "Residents/ Trainees · Band A (economies with GDP per capita rankings 1-50) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      375.0,
+      "Residents/ Trainees · Band A (economies with GDP per capita rankings 1-50) · Standard",
+      null
+     ],
+     [
+      "USD",
+      135.0,
+      "Residents/ Trainees · Band B (economies with GDP per capita rankings 51-100) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      160.0,
+      "Residents/ Trainees · Band B (economies with GDP per capita rankings 51-100) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      190.0,
+      "Residents/ Trainees · Band B (economies with GDP per capita rankings 51-100) · Standard",
+      null
+     ],
+     [
+      "USD",
+      96.0,
+      "Residents/ Trainees · Band C (economies with GDP per capita rankings 101 or below) · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      120.0,
+      "Residents/ Trainees · Band C (economies with GDP per capita rankings 101 or below) · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      145.0,
+      "Residents/ Trainees · Band C (economies with GDP per capita rankings 101 or below) · Standard",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Others · Trade Delegates · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      500.0,
+      "Others · Trade Delegates · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      600.0,
+      "Others · Trade Delegates · Standard",
+      null
+     ],
+     [
+      "USD",
+      265.0,
+      "Others · Healthcare Professionals/ Administrators · Early Bird",
+      "2026-10-12"
+     ],
+     [
+      "USD",
+      310.0,
+      "Others · Healthcare Professionals/ Administrators · Advance",
+      "2027-02-25"
+     ],
+     [
+      "USD",
+      375.0,
+      "Others · Healthcare Professionals/ Administrators · Standard",
+      null
+     ],
+     [
+      "USD",
+      330.0,
+      "Others · Day Pass · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Asia-Pacific Academy of Ophthalmology Congress 2028",
+    "start_date": "2028-03-16",
+    "end_date": "2028-03-19",
+    "city": "Manila",
+    "country": "Philippines",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Academy of Ophthalmology",
+    "source_url": "https://apaophth.org/congress/calendar/#2028",
+    "booking_url": "https://apaophth.org/congress/calendar/#2028",
+    "organiser_url": "https://apaophth.org/congress/calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Asia-Pacific Academy of Ophthalmology Congress 2029",
+    "start_date": "2029-03-28",
+    "end_date": "2029-04-01",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Academy of Ophthalmology",
+    "source_url": "https://apaophth.org/congress/calendar/#2029",
+    "booking_url": "https://apaophth.org/congress/calendar/#2029",
+    "organiser_url": "https://apaophth.org/congress/calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Asia-Pacific Academy of Ophthalmology Congress 2030",
+    "start_date": "2030-03-06",
+    "end_date": "2030-03-10",
+    "city": "Sydney",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "Asia-Pacific Academy of Ophthalmology",
+    "source_url": "https://apaophth.org/congress/calendar/#2030",
+    "booking_url": "https://apaophth.org/congress/calendar/#2030",
+    "organiser_url": "https://apaophth.org/congress/calendar/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "506": {
+  "society": "ISCFS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISCFS Congress 2027",
+    "start_date": "2027-09-07",
+    "end_date": "2027-09-10",
+    "venue_name": "De Doelen",
+    "city": "Rotterdam",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society of Craniofacial Surgery",
+    "source_url": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/#2027",
+    "booking_url": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/#2027",
+    "organiser_url": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "520": {
+  "society": "FISPGHAN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "World Congress of Paediatric Gastroenterology, Hepatology and Nutrition 2028",
+    "start_date": "2028-08-30",
+    "end_date": "2028-09-02",
+    "venue_name": "Brisbane Convention & Exhibition Centre",
+    "city": "Brisbane",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Gastroenterology",
+    "organiser_name": "Federation of International Societies of Paediatric Gastroenterology, Hepatology and Nutrition",
+    "source_url": "https://wcpghan2028.com/#2028",
+    "booking_url": "https://wcpghan2028.com/#2028",
+    "organiser_url": "https://wcpghan2028.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
