@@ -1,0 +1,141 @@
+{
+ "647": {
+  "society": "ANZAPPL",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANZAPPL Congress 2027",
+    "start_date": "2027-12-08",
+    "end_date": "2027-12-11",
+    "city": "Wellington",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "Australian and New Zealand Association of Psychiatry, Psychology and Law",
+    "source_url": "https://anzapplcongress.com/#anzappl-congress-2027",
+    "booking_url": "https://anzapplcongress.com/#anzappl-congress-2027",
+    "organiser_url": "https://anzapplcongress.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "648": {
+  "society": "ALAPE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Congreso Latinoamericano de Pediatría ALAPE 2027",
+    "start_date": "2027-11-16",
+    "end_date": "2027-11-19",
+    "city": "Santiago",
+    "country": "Chile",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Asociación Latinoamericana de Pediatría",
+    "source_url": "https://alape.org/#congreso-latinoamericano-de-pediatr-a-alape-2027",
+    "booking_url": "https://alape.org/#congreso-latinoamericano-de-pediatr-a-alape-2027",
+    "organiser_url": "https://alape.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "649": {
+  "society": "APPES",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 57.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "APPES Fellows’ School 2027",
+    "start_date": "2027-05-17",
+    "end_date": "2027-05-21",
+    "venue_name": "Prime Plaza Hotel",
+    "city": "Sanur",
+    "country": "Indonesia",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Paediatrics",
+    "organiser_name": "Asia Pacific Paediatric Endocrine Society",
+    "source_url": "https://appes.org/#appes-fellows-school-2027",
+    "booking_url": "https://appes.org/#appes-fellows-school-2027",
+    "organiser_url": "https://willorganise.eventsair.com/2027-appes-fellows-school",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      380.0,
+      "Accepted fellows",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "International Meeting of Pediatric Endocrinology (IMPE) 2027",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-26",
+    "city": "Yokohama",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Asia Pacific Paediatric Endocrine Society",
+    "source_url": "https://appes.org/#international-meeting-of-pediatric-endocrinology-impe-2027",
+    "booking_url": "https://appes.org/#international-meeting-of-pediatric-endocrinology-impe-2027",
+    "organiser_url": "https://www.impe2027.jp/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "APPES Scientific Meeting 2028",
+    "start_date": "2028-09-13",
+    "end_date": "2028-09-16",
+    "city": "Hangzhou",
+    "country": "China",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Asia Pacific Paediatric Endocrine Society",
+    "source_url": "https://appes.org/#appes-scientific-meeting-2028",
+    "booking_url": "https://appes.org/#appes-scientific-meeting-2028",
+    "organiser_url": "https://appes.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
