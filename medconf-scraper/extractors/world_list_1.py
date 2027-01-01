@@ -113,11 +113,11 @@ def rates(table: str, start: date, currency: str = "USD", group: str = "", skip:
 
 
 def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], start: date, currency: str = "USD") -> List[Dict[str, Any]]:
-    """Tickets laid out as lines instead of a table. `row`: groups "who" (and "group"), then "a", "b", "c" for the prices, one for each
+    """Tickets laid out as lines instead of a table. `row`: groups "who" (and "group"), then "a", "b", ... for the prices, one for each
     of `periods` = (its name, how to find its last day on the page: a pattern with one group, or "")."""
     heads = []
     for k, (name, until) in enumerate(periods):
-        m = re.search(until, text) if until else None
+        m = re.search(until, text, re.M) if until else None
         last = (us_days(m[1], start) or [None])[-1] if m else None
         if until and not last:
             return []
@@ -126,7 +126,7 @@ def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], star
     for m in row.finditer(text):
         g = m.groupdict()
         group = (g.get("group") or "").strip() or group
-        for k, (name, early, last) in zip("abc", heads):
+        for k, (name, early, last) in zip("abcde", heads):
             if g.get(k) is not None:
                 said = re.sub(r"(?i)^free$", "0", g[k].strip())
                 cost = amount(f"{currency} {said}" if re.fullmatch(r"\d[\d,]*(?:\.\d\d)?", said) else said, currency)

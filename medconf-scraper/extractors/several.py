@@ -55,7 +55,7 @@ def in_words(text: str, lines: Tuple[Tuple[str, ...], ...], start: date, currenc
         m, by = re.search(find, text, re.M), re.search(until[0], text, re.M) if until else None
         said = re.sub(r"(?i)^(?:free|free of charge|no charge|complimentary)$", "0", m[1].strip()) if m else ""
         cost = amount(f"{currency} {said}" if re.fullmatch(r"\d[\d,]*(?:\.\d\d)?", said) else said, currency)
-        said = re.sub(r"\b(\d\d?)[./](\d\d?)[./](?:20)?(\d\d)\b", lambda d: f"{int(d[1])} {date(2000, int(d[2]), 1):%B} 20{d[3]}", by[1]) if by else ""       # "31.12.26"
+        said = re.sub(r"\b(\d\d?)[./](\d\d?)[./](?:20)?(\d\d)\b", lambda d: f"{int(d[1])} {date(2000, int(d[2]), 1):%B} 20{d[3]}", in_english(by[1])) if by else ""       # "31.12.26"
         last = day_in(said, start) or (us_days(said, start) or [None])[-1] if by else None
         if cost is None or until and not last:
             return []
@@ -86,9 +86,20 @@ def about_year(html: str) -> int:
     return int(said.most_common(1)[0][0]) if said else 0
 
 
+_MONTHS = {m: n for n, said in enumerate(("janvier|januar|gennaio|enero|janeiro", "f\u00e9vrier|februar|febbraio|febrero|fevereiro", "mars|m\u00e4rz|marzo|mar\u00e7o", "avril|aprile|abril", "mai|maggio|mayo|maio", "juin|juni|giugno|junio|junho",
+            "juillet|juli|luglio|julio|julho", "ao\u00fbt|agosto", "septembre|settembre|septiembre|setembro", "octobre|oktober|ottobre|octubre|outubro", "novembre|noviembre|novembro", "d\u00e9cembre|dezember|dicembre|diciembre|dezembro"), 1) for m in said.split("|")}
+_ABROAD = re.compile(r"(?i)\b(\d{1,2})(?:er)?\.? (?:de )?(" + "|".join(_MONTHS) + r")\b(?: de(?= 20\d\d))?")
+
+
+def in_english(text: str) -> str:
+    """"31 janvier 2027", "5 de marzo de 2027" and "15/01/2027", "15.1.2027" (day first) with the English name of the month."""
+    text = _ABROAD.sub(lambda m: f"{m[1]} {date(2000, _MONTHS[m[2].lower()], 1):%B}", text)
+    return re.sub(r"(?<![\d/.])(\d\d?)([/.])(\d\d?)\2(20\d\d)\b", lambda m: f"{int(m[1])} {date(2000, int(m[3]), 1):%B} {m[4]}" if 0 < int(m[3]) < 13 else m[0], text)
+
+
 def tidy(text: str) -> str:
     """Days as written by hand, made readable for `days`: "26 th April", "Saturday 26 and Sunday 27 June 2027", "8.00am, 23rd Sep, 2027 - 5.00pm, 25th Sep, 2027"."""
-    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", " ".join(text.split()))
+    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", in_english(" ".join(text.split())))
     text = re.sub(r"(?<=\d)(st|nd|rd|th) of (?=[A-Z])", r"\1 ", text)
     text = re.sub(r"(?<=\d) (?=(?:st|nd|rd|th)\b)", "", text)
     text = re.sub(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? ", "", text)
@@ -108,7 +119,7 @@ class Several(DrawnReader):
             page = html if at[k] == self.LISTING_URL else self.get(at[k])
             m = re.search(e.find, "\n".join(page_lines(page)), re.M)
             said = m.groupdict() if m else {}
-            start, end = days(tidy(" ".join(said[k] for k in ("when", "month") if said.get(k)) + (f" - {said['end']}" if said.get("end") else ""))) if m else (None, None)
+            start, end = days(tidy(" ".join(said[k] for k in ("when", "month", "year") if said.get(k)) + (f" - {said['end']}" if said.get("end") else ""))) if m else (None, None)
             if not start:
                 self.unread.append(f"no day read for {e.title} ({at[k]})")
                 continue
@@ -161,5 +172,7 @@ class Several(DrawnReader):
             return on_offer(page, start)
         if e.lines:
             return in_words("\n".join(page_lines(page)), e.lines, start, e.currency or self.CURRENCY)
+        if (e.country or self.COUNTRY) != "United States":
+            page = in_english(page)
         return prices(page, start, e.currency or self.CURRENCY, e.tables or ("",), re.compile(e.skip) if e.skip else None, e.who,
                       re.compile(e.rows, re.M) if e.rows else None, e.periods, e.upto)
