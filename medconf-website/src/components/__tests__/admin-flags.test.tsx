@@ -47,7 +47,7 @@ beforeEach(() => {
 describe('flag controls are admin-only', () => {
   it('render nothing for signed-out users, normal users, or while the check loads', () => {
     for (const v of [false, null]) {
-      h.store = { isAdmin: v, flaggedEvents: new Set([1]), flaggedSocieties: new Set(['RCEM']) }
+      h.store = { isAdmin: v, flaggedEvents: new Set([1]), flaggedSocieties: new Set(['RCEM']), restricted: new Map() }
       expect(renderToStaticMarkup(<FlagEventButton conferenceId={1} conferenceName="X" />)).toBe('')
       expect(renderToStaticMarkup(<FlagSocietyButton society="RCEM" name="RCEM" />)).toBe('')
       expect(renderToStaticMarkup(<FlagIcon kind="event" conferenceId={1} name="X" />)).toBe('')

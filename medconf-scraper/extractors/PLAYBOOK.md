@@ -238,6 +238,9 @@ T to EE and are left out of the remediator. Rules and lessons from the pilot:
 - **Shortened days** ("30 - 2 July", BGCS): the last day's month is not the first day's. Read the event's own page; add the wrong reading to `left_out`.
 - **A list is not the event.** Where a society's list has a link to each event's own page, open it, and the registration page behind that: the second day, the venue, the country and every price may stand only there (ANZSPM, AAEM, ASM, ACEM, 1 January 2027: 78 prices that the list never mentioned). "No price" is proven on the event's registration page, never on the list. The self-check now opens the own page and its registration links when a reader didn't (`one_click_further`) and flags what it finds.
 - **Compare the country** as well as the town: a place name known in two countries (Newtown, Wales and Newtown, New Zealand) is settled by the page's own address, and the other country is added to `data/world_cities.json`.
+- **Compare the stored town with the reader's town.** The location normaliser drops a town it does not know when its name has a small word in it ("Foz do Iguaçu", "Port of Spain"): add the town to `data/world_cities.json`. A town printed next to the day in a list is easily missed: read the lines around every event that ends up without one.
+- **A site that answers the browser with a block page** ("The URL you requested has been blocked", 403, 406) refuses the reader, also when the plain reader gets through. It is left out and listed in `DIFFICULT_SOURCES.md`.
+- **Tag every source with restrictive rules** in the admin-only table `source_restrictions` (kind `copying`, `robots` or `blocked`, the reason, who decided) in the same step that registers it.
 - **A page's description** starts after its own heading; text before it is the site's menu (IDA, BGCS).
 - **Hands-on courses of the day before, golf, dinners, hotel rooms and donation buttons** on a ticket page are not tickets: name them in `KNOWN`.
 
