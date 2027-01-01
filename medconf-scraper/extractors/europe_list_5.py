@@ -289,10 +289,9 @@ class EHTELExtractor(Several):
     """Its calendar also lists congresses of others; the evening before is for members."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EHTEL", "Digital Health", "European Health Telematics Association", "Belgium", "EUR"
     LISTING_URL = "https://www.ehtel.eu/ehtel-symposium.html"
-    DRAWN = re.compile(r"tickettailor\.com")
+    NO_PRICES_AT = re.compile(r"tickettailor\.com")                       # asks for a human check
     KNOWN_EVENTS = re.compile(r"(?i)get-together|reception|digital health week|integrated care|management conference|HLTH")
-    EVENTS = (Ev("Thought Leader EHTEL Symposium {year}", r"^(?P<when>\d+ \w+ 20\d\d): Thought Leader EHTEL Symposium", at=LISTING_URL, city="Brussels", hall="Ateliers des Tanneurs", about="On 26-27 January 2027, we move",
-                 fees="https://www.tickettailor.com/events/ehtel/2465271", lines=(("Symposium", r"series of events is (free of charge) except for the Networking Dinner"),)),)
+    EVENTS = (Ev("Thought Leader EHTEL Symposium {year}", r"^(?P<when>\d+ \w+ 20\d\d): Thought Leader EHTEL Symposium", at=LISTING_URL, city="Brussels", hall="Ateliers des Tanneurs", about="On 26-27 January 2027, we move"),)
 
 
 class EuroNetMRPHExtractor(Several):
