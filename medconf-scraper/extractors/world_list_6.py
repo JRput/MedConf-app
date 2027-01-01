@@ -212,6 +212,8 @@ class AAOMSExtractor(Listed):
         out["venue_address"] = f"{shell['street']}, {shell['city']}"
         name = next((v for k, v in self.COURSES.items() if k in shell["title"]), "")
         out["event_type"] = "course" if name or "Course" in shell["title"] else "conference"
+        if "Anesthesia Assistants Review" in shell["title"]:
+            return self.assistants(shell, out)
         if not name or not shell["start_date"].startswith("2027"):
             return None
         text = "\n".join(page_lines(self.get(self.PRICES)))
@@ -220,6 +222,17 @@ class AAOMSExtractor(Listed):
             return None
         out["organiser_url"] = self.PRICES
         return whole([tier([who], amount(m[i], "USD"), "USD", False, None) for i, who in enumerate(("Member", "Non-member", "Resident"), 1)], self.PRICES)
+
+    def assistants(self, shell: Dict[str, Any], out: Dict[str, Any]) -> Optional[FeeRead]:
+        """Its prices stand on the registration form, a PDF."""
+        own = self.EVENT + "anesthesia-assistants-review-course-aarc/"
+        form = next((u for t, u in links(self.get(own), own) if t == "PDF registration form" and u.startswith("https://aaoms.org/")), "")
+        text = "\n".join(page_lines(self.get(form))) if form else ""
+        start, end = (date.fromisoformat(shell[k]) for k in ("start_date", "end_date"))
+        if not re.search(rf"{start:%b}\w*\.? {start.day} ?\u2013 ?{end.day}, {start.year}", text):
+            return None
+        out["organiser_url"] = own
+        return whole([tier([m[1]], float(m[2].replace(",", "")), "USD") for m in re.finditer(r"^\u2610 +([^\n$]*staff[^\n$]*?)\*? +\$([\d,]+)$", text, re.M)], form)
 
 
 class AABBExtractor(Meeting):

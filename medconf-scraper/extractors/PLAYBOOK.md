@@ -236,6 +236,8 @@ T to EE and are left out of the remediator. Rules and lessons from the pilot:
 - **Two dates for one meeting on one site** (BSCI's home page kept an old "save the date"): the programme decides. With no programme the event
   waits (PCCS). The older line goes into `KNOWN_EVENTS`.
 - **Shortened days** ("30 - 2 July", BGCS): the last day's month is not the first day's. Read the event's own page; add the wrong reading to `left_out`.
+- **A list is not the event.** Where a society's list has a link to each event's own page, open it, and the registration page behind that: the second day, the venue, the country and every price may stand only there (ANZSPM, AAEM, ASM, ACEM, 1 January 2027: 78 prices that the list never mentioned). "No price" is proven on the event's registration page, never on the list. The self-check now opens the own page and its registration links when a reader didn't (`one_click_further`) and flags what it finds.
+- **Compare the country** as well as the town: a place name known in two countries (Newtown, Wales and Newtown, New Zealand) is settled by the page's own address, and the other country is added to `data/world_cities.json`.
 - **A page's description** starts after its own heading; text before it is the site's menu (IDA, BGCS).
 - **Hands-on courses of the day before, golf, dinners, hotel rooms and donation buttons** on a ticket page are not tickets: name them in `KNOWN`.
 

@@ -1736,3 +1736,31 @@ def test_an_own_page_behind_a_shared_list_is_named():
     assert self_check.own_page(page, base, "ASM Microbe 2027", ["https://www.x.org/events/asm-microbe-2027/"]) == ""
     assert self_check.own_page(page, base, "Another Society Annual Meeting 2027", []) == ""
     assert self_check.last_day("<p>6 - 7 March 2027</p><p>6 March - 30 April 2027</p>", "2027-03-06") == "2027-03-07"
+
+
+def test_the_two_step_path_to_the_prices_of_aaem(monkeypatch):
+    """List, the assembly's own site, its registration page: 24 prices stood there and nobody had opened it."""
+    from extractors import world_list_2 as w
+    site = "https://www.aaem.org/aaem27/"
+    table = "<table><tr><th>Category</th><th>Early-Bird (November 9, 2026 -January 11, 2027)</th><th>Regular (January 12, 2027 \u2013 April 18, 2027)</th></tr><tr><td>Physician Member</td><td>$%d.00</td><td>$%d.00</td></tr></table>"
+    pages = {site: "<p>AAEM27 will be held Sunday, April 25\u2013Thursday, April 29, 2027, at the San Antonio Marriott Rivercenter on the River Walk.</p>",
+             site + "registration-information/": table % (400, 500) + table % (250, 300)}
+    reader = w.AAEMExtractor({"id": 407, "name": "AAEM", "society": "AAEM", "url": w.AAEMExtractor.LISTING_URL})
+    monkeypatch.setattr(reader, "get", lambda u, *a, **k: pages.get(u, ""))
+    shell = {"title": "AAEM 33rd Annual Scientific Assembly 2027", "start_date": "2027-04-25", "end_date": "2027-04-29", "city": "San Antonio", "hall": "", "country": "", "said": "", "booking_url": "x"}
+    out = {}
+    fees = reader.read(shell, "", reader.LISTING_URL, out)
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in fees.tiers] == [
+        ("Physician Member \u00b7 Early-Bird", 400.0, "2027-01-11"), ("Physician Member \u00b7 Regular", 500.0, None),
+        ("One-Day Pass \u00b7 Physician Member \u00b7 Early-Bird", 250.0, "2027-01-11"), ("One-Day Pass \u00b7 Physician Member \u00b7 Regular", 300.0, None)]
+    assert out["venue_name"] == "San Antonio Marriott Rivercenter"
+    assert reader.read({**shell, "start_date": "2027-04-26"}, "", reader.LISTING_URL, {}) is None         # the site speaks of other days
+
+
+def test_trybooking_gives_the_lowest_and_highest_ticket_of_the_right_run():
+    from extractors.sellers import _trybooking
+    page = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"ACME","startDate":"2027-03-17T08:00:00","offers":{"@type":"AggregateOffer","priceCurrency":"AUD","lowPrice":2825,"highPrice":3650}}</script>'
+            '<script>{"firstSessionEventStartDate":"2027-03-17T08:00:00","lastSessionEventStartDate":"2027-12-01T08:00:00"}</script>')
+    sold = _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 12, 1), "ACME")
+    assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in sold.tiers] == [("Lowest ticket price", 2825.0, "AUD"), ("Highest ticket price", 3650.0, "AUD")]
+    assert _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 6, 1), "ACME") is None
