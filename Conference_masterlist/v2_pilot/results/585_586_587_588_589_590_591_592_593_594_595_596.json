@@ -1,0 +1,716 @@
+{
+ "585": {
+  "society": "ESCAIDE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Scientific Conference on Applied Infectious Disease Epidemiology (ESCAIDE) 2027",
+    "start_date": "2027-12-08",
+    "end_date": "2027-12-10",
+    "city": "Prague",
+    "country": "Czech Republic",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "European Centre for Disease Prevention and Control",
+    "source_url": "https://www.escaide.eu/#european-scientific-conference-on-applied-infectious-disease-epidemiology-escaide-2027",
+    "booking_url": "https://www.escaide.eu/#european-scientific-conference-on-applied-infectious-disease-epidemiology-escaide-2027",
+    "organiser_url": "https://www.escaide.eu/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "586": {
+  "society": "European Cancer Organisation",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Cancer Summit 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-18",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Medical Oncology",
+    "organiser_name": "European Cancer Organisation",
+    "source_url": "https://www.europeancancer.org/summit.html#european-cancer-summit-2027",
+    "booking_url": "https://www.europeancancer.org/summit.html#european-cancer-summit-2027",
+    "organiser_url": "https://www.europeancancer.org/summit.html",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Community 365 Roundtable: Multidisciplinary delivery of precision cancer care 2027",
+    "start_date": "2027-02-17",
+    "end_date": "2027-02-17",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Medical Oncology",
+    "organiser_name": "European Cancer Organisation",
+    "source_url": "https://www.europeancancer.org/events/481:community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-integrating-expertise-more-effectively.html#community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-2027",
+    "booking_url": "https://www.europeancancer.org/events/481:community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-integrating-expertise-more-effectively.html#community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-2027",
+    "organiser_url": "https://www.europeancancer.org/events/481:community-365-roundtable-multidisciplinary-delivery-of-precision-cancer-care-integrating-expertise-more-effectively.html",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "587": {
+  "society": "EHTG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Hereditary Tumour Group Annual Meeting 2027",
+    "start_date": "2027-10-22",
+    "end_date": "2027-10-24",
+    "city": "Edinburgh",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "European Hereditary Tumour Group",
+    "source_url": "https://www.ehtg-meeting.org/#european-hereditary-tumour-group-annual-meeting-2027",
+    "booking_url": "https://www.ehtg-meeting.org/#european-hereditary-tumour-group-annual-meeting-2027",
+    "organiser_url": "https://www.ehtg-meeting.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "588": {
+  "society": "European Cytogeneticists Association",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Cytogenomics Conference 2027",
+    "start_date": "2027-07-04",
+    "end_date": "2027-07-06",
+    "city": "Stockholm",
+    "country": "Sweden",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Genetics",
+    "organiser_name": "European Cytogeneticists Association",
+    "source_url": "https://www.eca2027.org/#european-cytogenomics-conference-2027",
+    "booking_url": "https://www.eca2027.org/#european-cytogenomics-conference-2027",
+    "organiser_url": "https://www.eca2027.org/en/REGISTRATION.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      400.0,
+      "E.C.A. Member · Early bird",
+      "2027-04-05"
+     ],
+     [
+      "EUR",
+      500.0,
+      "E.C.A. Member · Late",
+      "2027-06-14"
+     ],
+     [
+      "EUR",
+      550.0,
+      "E.C.A. Member · On site",
+      null
+     ],
+     [
+      "EUR",
+      570.0,
+      "Non-E.C.A. Member · Early bird",
+      "2027-04-05"
+     ],
+     [
+      "EUR",
+      670.0,
+      "Non-E.C.A. Member · Late",
+      "2027-06-14"
+     ],
+     [
+      "EUR",
+      720.0,
+      "Non-E.C.A. Member · On site",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Technologist (E.C.A. Member) · Early bird",
+      "2027-04-05"
+     ],
+     [
+      "EUR",
+      370.0,
+      "Technologist (E.C.A. Member) · Late",
+      "2027-06-14"
+     ],
+     [
+      "EUR",
+      420.0,
+      "Technologist (E.C.A. Member) · On site",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "589": {
+  "society": "ESMRMB",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESMRMB Annual Scientific Meeting 2027",
+    "start_date": "2027-10-13",
+    "end_date": "2027-10-16",
+    "city": "Florence",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "European Society for Magnetic Resonance in Medicine and Biology",
+    "source_url": "https://www.esmrmb.org/#esmrmb-annual-scientific-meeting-2027",
+    "booking_url": "https://www.esmrmb.org/#esmrmb-annual-scientific-meeting-2027",
+    "organiser_url": "https://www.esmrmb.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "590": {
+  "society": "ESER",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESER Online Emergency Radiology Essentials Course 2027",
+    "start_date": "2027-01-14",
+    "end_date": "2027-01-28",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Radiology",
+    "organiser_name": "European Society of Emergency Radiology",
+    "source_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
+    "booking_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
+    "organiser_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "591": {
+  "society": "ISS/SIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "International Surgical Week 2028",
+    "start_date": "2028-03-26",
+    "end_date": "2028-03-30",
+    "venue_name": "Cape Town International Convention Centre",
+    "city": "Cape Town",
+    "country": "South Africa",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "International Society of Surgery",
+    "source_url": "https://www.isw2028.com#international-surgical-week-2028",
+    "booking_url": "https://www.isw2028.com#international-surgical-week-2028",
+    "organiser_url": "https://www.isw2028.com",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "592": {
+  "society": "EMHG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EMHG Annual Meeting 2027",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-28",
+    "venue_name": "Gamla Biskopshuset",
+    "city": "Lund",
+    "country": "Sweden",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "European Malignant Hyperthermia Group",
+    "source_url": "https://www.emhg.org/2027_program",
+    "booking_url": "https://www.emhg.org/2027_program",
+    "organiser_url": "https://www.emhg.org/2027_program",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "593": {
+  "society": "European Federation of Audiology Societies",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EFAS Congress 2027",
+    "start_date": "2027-06-02",
+    "end_date": "2027-06-06",
+    "venue_name": "University of Southern Denmark",
+    "city": "Odense",
+    "country": "Denmark",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "European Federation of Audiology Societies",
+    "source_url": "https://www.efas.ws/#efas-congress-2027",
+    "booking_url": "https://www.efas.ws/#efas-congress-2027",
+    "organiser_url": "https://www.sdu.dk/en/efas2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "DKK",
+      3300.0,
+      "Standard · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "DKK",
+      4950.0,
+      "Standard · Regular",
+      null
+     ],
+     [
+      "DKK",
+      1500.0,
+      "Student (bachelor and master)",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "EFAS Congress 2029",
+    "start_date": "2029-05-16",
+    "end_date": "2029-05-19",
+    "city": "Lyon",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "European Federation of Audiology Societies",
+    "source_url": "https://www.efas.ws/#efas-congress-2029",
+    "booking_url": "https://www.efas.ws/#efas-congress-2029",
+    "organiser_url": "https://www.efas.ws/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "594": {
+  "society": "WADEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "WADEM Congress on Disaster and Emergency Medicine 2027",
+    "start_date": "2027-04-26",
+    "end_date": "2027-04-30",
+    "venue_name": "Centre des Congrès de la Villette",
+    "city": "Paris",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "World Association for Disaster and Emergency Medicine",
+    "source_url": "https://wadem.org/congress/paris-2027/getting-there/",
+    "booking_url": "https://wadem.org/congress/paris-2027/getting-there/",
+    "organiser_url": "https://wadem.org/congress/paris-2027/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      725.0,
+      "WADEM Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      750.0,
+      "WADEM Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      850.0,
+      "WADEM Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Regular",
+      null
+     ],
+     [
+      "EUR",
+      950.0,
+      "WADEM Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      850.0,
+      "Non-Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      875.0,
+      "Non-Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      975.0,
+      "Non-Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1075.0,
+      "Non-Member – Medical Practitioner ( MD, MBBS, DO, DMD, NP, etc. ) / Senior Academic · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      525.0,
+      "WADEM Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      550.0,
+      "WADEM Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      625.0,
+      "WADEM Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Regular",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "WADEM Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      600.0,
+      "Non-Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      625.0,
+      "Non-Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      700.0,
+      "Non-Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Regular",
+      null
+     ],
+     [
+      "EUR",
+      775.0,
+      "Non-Member – Nurse / Paramedic / Allied Health / Junior Academic / Resident / Other · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      375.0,
+      "WADEM Member – Low Income Country (LIC) Delegate · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      400.0,
+      "WADEM Member – Low Income Country (LIC) Delegate · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      425.0,
+      "WADEM Member – Low Income Country (LIC) Delegate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      475.0,
+      "WADEM Member – Low Income Country (LIC) Delegate · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      425.0,
+      "Non-Member – Low Income Country (LIC) Delegate · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Non-Member – Low Income Country (LIC) Delegate · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      475.0,
+      "Non-Member – Low Income Country (LIC) Delegate · Regular",
+      null
+     ],
+     [
+      "EUR",
+      525.0,
+      "Non-Member – Low Income Country (LIC) Delegate · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "WADEM Member – Students · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      275.0,
+      "WADEM Member – Students · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      300.0,
+      "WADEM Member – Students · Regular",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "WADEM Member – Students · Late/On site",
+      null
+     ],
+     [
+      "EUR",
+      275.0,
+      "Non-Member – Students · Super early",
+      "2027-01-13"
+     ],
+     [
+      "EUR",
+      300.0,
+      "Non-Member – Students · Early",
+      "2027-02-15"
+     ],
+     [
+      "EUR",
+      325.0,
+      "Non-Member – Students · Regular",
+      null
+     ],
+     [
+      "EUR",
+      375.0,
+      "Non-Member – Students · Late/On site",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "595": {
+  "society": "EUBS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EUBS Annual Scientific Meeting 2027",
+    "start_date": "2027-09-07",
+    "end_date": "2027-09-10",
+    "city": "Copenhagen",
+    "country": "Denmark",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Medicine",
+    "organiser_name": "European Underwater and Baromedical Society",
+    "source_url": "http://www.eubs2027.dk#eubs-annual-scientific-meeting-2027",
+    "booking_url": "http://www.eubs2027.dk#eubs-annual-scientific-meeting-2027",
+    "organiser_url": "http://www.eubs2027.dk",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "596": {
+  "society": "ESSPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESSPD Clinical Workshops 2027",
+    "start_date": "2027-06-03",
+    "end_date": "2027-06-05",
+    "venue_name": "Vilnius University",
+    "city": "Vilnius",
+    "country": "Lithuania",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Psychiatry",
+    "organiser_name": "European Society for the Study of Personality Disorders",
+    "source_url": "https://www.esspd.eu/#esspd-clinical-workshops-2027",
+    "booking_url": "https://www.esspd.eu/#esspd-clinical-workshops-2027",
+    "organiser_url": "https://www.esspd.eu/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ESSPD Summer School 2027",
+    "start_date": "2027-09-05",
+    "end_date": "2027-09-11",
+    "venue_name": "Alba del Borgo",
+    "city": "Fidenza",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Psychiatry",
+    "organiser_name": "European Society for the Study of Personality Disorders",
+    "source_url": "https://www.esspd.eu/summer-school/#esspd-summer-school-2027",
+    "booking_url": "https://www.esspd.eu/summer-school/#esspd-summer-school-2027",
+    "organiser_url": "https://www.esspd.eu/summer-school/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
