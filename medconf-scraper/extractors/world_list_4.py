@@ -535,6 +535,7 @@ class SAEMExtractor(Listed):
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().read(shell, html, url, out)
         page, start = self.get(self.FEES), date.fromisoformat(shell["start_date"])
+        self.KNOWN = type(self).KNOWN if f"SAEM{start:%y}" in plain(page) else re.compile(r".")      # the prices of another year's meeting
         text = "\n".join(page_lines(page))
         m = re.search(r"(\w+ \d+, 20\d\d) \u2014 Early Registration Deadline\n(\w+ \d+, 20\d\d) \u2014 Regular Registration Deadline", text)
         sets = (("", r"Physician \(Member\) \$"), ("PharmERgency (AEMP)", r"Pharmacist/PharmD \(SAEM Member\) \$"))

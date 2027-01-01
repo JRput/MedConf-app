@@ -518,7 +518,7 @@ class ICOIExtractor(Listed):
 class IMSExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "IMS", "Haematology", "International Myeloma Society"
     LISTING_URL = "https://www.myelomasociety.org/events/"
-    KNOWN = re.compile(r"(?i)membership")
+    KNOWN = re.compile(r"(?i)membership|IEC-Pricing")                       # a picture from 2023 without a year on it
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<when>[A-Z]\w+ \d+ - (?:[A-Z]\w+ )?\d+, 20\d\d)\n- (?P<place>[^\n]+)$", re.M)
     PLACES = {"Boston": "United States", "Beijing": "China", "Brussels": "Belgium", "New Delhi": "India"}
     HALLS = ("Boston Marriott Long Wharf", "Renaissance Beijing Wangfujing Hotel")
