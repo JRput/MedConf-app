@@ -881,6 +881,16 @@ false
 ],
 "status": 405
 },
+"https://aagl.org/terms-of-use/": {
+"at": "2027-01-01T17:33:35Z",
+"final": "https://aagl.org/terms-of-use/",
+"plain": [
+202,
+2391,
+true
+],
+"status": "browser_check"
+},
 "https://aagp.societyconference.com/v2/": {
 "at": "2026-12-29T21:39:09Z",
 "file": "f8ec4d3d78dd",
@@ -1138,6 +1148,17 @@ false
 "plain": [
 200,
 56551,
+false
+],
+"status": 200
+},
+"https://aaic.alz.org/about/conference-policies.asp": {
+"at": "2027-01-01T17:34:18Z",
+"file": "9776bd4aa83d",
+"final": "https://aaic.alz.org/about/conference-policies.asp",
+"plain": [
+200,
+60094,
 false
 ],
 "status": 200
@@ -5790,6 +5811,17 @@ false
 ],
 "status": 200
 },
+"https://b-s-h.org.uk/about-us/terms-conditions": {
+"at": "2027-01-01T17:33:43Z",
+"file": "5db2dee89f57",
+"final": "https://b-s-h.org.uk/about-us/terms-conditions",
+"plain": [
+200,
+51004,
+false
+],
+"status": 200
+},
 "https://baaps.org.uk/": {
 "at": "2027-01-01T17:24:36Z",
 "file": "493c98169796",
@@ -6028,6 +6060,17 @@ false
 "plain": [
 200,
 125452,
+false
+],
+"status": 200
+},
+"https://bdiap.org/disclaimer.aspx": {
+"at": "2027-01-01T17:33:50Z",
+"file": "5a7e007d0924",
+"final": "https://bdiap.org/disclaimer.aspx",
+"plain": [
+200,
+101499,
 false
 ],
 "status": 200
@@ -7061,6 +7104,17 @@ false
 "plain": [
 200,
 55153,
+false
+],
+"status": 200
+},
+"https://britishhipsociety.com/terms-conditions": {
+"at": "2027-01-01T17:34:05Z",
+"file": "527ee10824a6",
+"final": "https://britishhipsociety.com/terms-conditions",
+"plain": [
+200,
+43911,
 false
 ],
 "status": 200
@@ -11063,13 +11117,26 @@ false
 "status": 200
 },
 "https://dermamedical.co.uk/": {
+"at": "2027-01-01T17:34:16Z",
+"file": "b51d26f18b48",
+"final": "https://dermamedical.co.uk/",
 "plain": [
 null,
 0,
 false
 ],
-"status": "TimeoutError",
-"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://dermamedical.co.uk/\", waiting until \"domcontentloaded\"\n"
+"status": 200
+},
+"https://diabetes.org/about-us/policies/terms-of-use": {
+"at": "2027-01-01T17:34:17Z",
+"file": "ca240077cab6",
+"final": "https://diabetes.org/about-us/policies/terms-of-use",
+"plain": [
+200,
+155834,
+false
+],
+"status": 200
 },
 "https://diabetescongress.com.au/": {
 "at": "2027-01-01T13:23:12Z",
@@ -12242,6 +12309,17 @@ false
 ],
 "status": 200
 },
+"https://eadv.org/terms-of-use/": {
+"at": "2027-01-01T17:33:48Z",
+"file": "fc279d76c95a",
+"final": "https://eadv.org/terms-of-use/",
+"plain": [
+200,
+202934,
+false
+],
+"status": 200
+},
 "https://eahad.org/": {
 "at": "2026-12-29T23:02:27Z",
 "file": "cc238b42656f",
@@ -12325,6 +12403,17 @@ false
 "plain": [
 200,
 584568,
+false
+],
+"status": 200
+},
+"https://eanm.org/imprint/": {
+"at": "2027-01-01T17:33:40Z",
+"file": "a97c9beed52a",
+"final": "https://eanm.org/imprint/",
+"plain": [
+200,
+486633,
 false
 ],
 "status": 200
@@ -12640,6 +12729,17 @@ false
 "plain": [
 200,
 489919,
+false
+],
+"status": 200
+},
+"https://easl.eu/terms-and-conditions/": {
+"at": "2027-01-01T17:34:08Z",
+"file": "49716a846ab7",
+"final": "https://easl.eu/terms-and-conditions/",
+"plain": [
+200,
+336477,
 false
 ],
 "status": 200
@@ -12991,6 +13091,17 @@ false
 ],
 "status": 200
 },
+"https://ecco-ibd.eu/imprint": {
+"at": "2027-01-01T17:33:43Z",
+"file": "50ed05b8073e",
+"final": "https://ecco-ibd.eu/imprint",
+"plain": [
+200,
+43435,
+false
+],
+"status": 200
+},
 "https://ecdc.europa.eu/en/legal-notice": {
 "at": "2027-01-01T17:06:44Z",
 "file": "0f451a011e9c",
@@ -13251,6 +13362,17 @@ false
 "plain": [
 200,
 273872,
+false
+],
+"status": 200
+},
+"https://ectrims.eu/imprint-legal-notice/": {
+"at": "2027-01-01T17:33:49Z",
+"file": "86ecab941a6f",
+"final": "https://ectrims.eu/imprint-legal-notice/",
+"plain": [
+200,
+210055,
 false
 ],
 "status": 200
@@ -13619,6 +13741,17 @@ false
 "at": "2027-01-01T17:24:58Z",
 "file": "be571e999668",
 "final": "https://ehaweb.org/",
+"plain": [
+403,
+1162,
+false
+],
+"status": 200
+},
+"https://ehaweb.org/about-eha/terms-and-conditions": {
+"at": "2027-01-01T17:34:06Z",
+"file": "90d18f7365e1",
+"final": "https://ehaweb.org/about-eha/terms-and-conditions",
 "plain": [
 403,
 1162,
@@ -14415,15 +14548,15 @@ false
 "status": 403
 },
 "https://esaic.org/": {
-"at": "2027-01-01T17:24:18Z",
+"at": "2027-01-01T17:34:15Z",
 "file": "c76c5cdef8e1",
 "final": "https://esaic.org/",
 "plain": [
-502,
-8990,
+200,
+374029,
 false
 ],
-"status": 502
+"status": 200
 },
 "https://esam.aero/": {
 "at": "2027-01-01T17:00:53Z",
@@ -14563,6 +14696,27 @@ false
 "plain": [
 200,
 12119,
+false
+],
+"status": 200
+},
+"https://esgedays.org/assets-craft/pdf/ESGE-Days_General-Terms-and-Conditions-for-Participants.pdf": {
+"file": "e9edf5390c8e",
+"plain": [
+200,
+14757,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://esgedays.org/assets-craft/pdf/ESGE-Days_General-Terms-and-Conditions-for-Participants.pdf\","
+},
+"https://esgedays.org/imprint": {
+"at": "2027-01-01T17:34:30Z",
+"file": "ba16102a3055",
+"final": "https://esgedays.org/imprint",
+"plain": [
+200,
+151774,
 false
 ],
 "status": 200
@@ -16253,13 +16407,15 @@ false
 "why": "Page.content: Unable to retrieve content because the page is navigating and changing the content."
 },
 "https://eusem.org/": {
+"at": "2027-01-01T17:34:14Z",
+"file": "1ebbdfc36734",
+"final": "https://eusem.org/",
 "plain": [
-null,
-0,
+200,
+52918,
 false
 ],
-"status": "Error",
-"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://eusem.org/\nCall log:\n  - navigating to \"https://eusem.org/\", waiting until \"domcontentloaded\"\n"
+"status": 200
 },
 "https://event.fourwaves.com/nlasabstracts2027": {
 "at": "2027-01-01T17:16:23Z",
@@ -16693,6 +16849,17 @@ false
 "plain": [
 200,
 291833,
+false
+],
+"status": 200
+},
+"https://ewma.org/ewma2027/registration-hotel/": {
+"at": "2027-01-01T17:33:27Z",
+"file": "d02fddbb9c9e",
+"final": "https://ewma.org/ewma2027/registration-hotel/",
+"plain": [
+200,
+355698,
 false
 ],
 "status": 200
@@ -19134,6 +19301,17 @@ false
 ],
 "status": 200
 },
+"https://ifosworld.org/legal-notice/": {
+"at": "2027-01-01T17:33:48Z",
+"file": "07218f8fd302",
+"final": "https://ifosworld.org/legal-notice/",
+"plain": [
+200,
+184287,
+false
+],
+"status": 200
+},
 "https://ifso-ec2027.com/": {
 "at": "2026-12-29T23:02:15Z",
 "file": "c2d18774b176",
@@ -20016,6 +20194,17 @@ false
 ],
 "status": 200
 },
+"https://informaconnect.com/website-terms-of-use/": {
+"at": "2027-01-01T17:34:00Z",
+"file": "78dc0c97883b",
+"final": "https://informaconnect.com/website-terms-of-use/",
+"plain": [
+200,
+943158,
+false
+],
+"status": 200
+},
 "https://inhsu.org/inhsu-2027/": {
 "at": "2027-01-01T13:23:26Z",
 "file": "7fcc040eceb8",
@@ -20078,6 +20267,17 @@ false
 "plain": [
 200,
 450208,
+false
+],
+"status": 200
+},
+"https://interfaceaesthetics.co.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:10Z",
+"file": "22a230396a62",
+"final": "https://interfaceaesthetics.co.uk/terms-and-conditions/",
+"plain": [
+200,
+228503,
 false
 ],
 "status": 200
@@ -24578,6 +24778,17 @@ false
 ],
 "status": 200
 },
+"https://rcem.ac.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:07Z",
+"file": "76b3793be322",
+"final": "https://rcem.ac.uk/terms-and-conditions/",
+"plain": [
+404,
+357700,
+false
+],
+"status": 404
+},
 "https://rcpsg.ac.uk/": {
 "at": "2027-01-01T17:23:46Z",
 "file": "66234536ba46",
@@ -24629,6 +24840,17 @@ false
 "plain": [
 200,
 216176,
+false
+],
+"status": 200
+},
+"https://rcpsg.ac.uk/terms-of-use": {
+"at": "2027-01-01T17:33:28Z",
+"file": "e0820c515516",
+"final": "https://rcpsg.ac.uk/terms-of-use",
+"plain": [
+200,
+168562,
 false
 ],
 "status": 200
@@ -24870,6 +25092,17 @@ false
 "plain": [
 200,
 235256,
+false
+],
+"status": 200
+},
+"https://rheumatology.org/acr-policies": {
+"at": "2027-01-01T17:34:02Z",
+"file": "82f731a9cfb0",
+"final": "https://rheumatology.org/acr-policies",
+"plain": [
+200,
+384907,
 false
 ],
 "status": 200
@@ -27031,6 +27264,17 @@ false
 ],
 "status": 200
 },
+"https://theultrasoundsite.co.uk/terms-conditions/": {
+"at": "2027-01-01T17:34:11Z",
+"file": "ff9756b9e909",
+"final": "https://theultrasoundsite.co.uk/terms-conditions/",
+"plain": [
+200,
+221999,
+false
+],
+"status": 200
+},
 "https://thyroid.joynmeeting.com/conference/abstract-submissions": {
 "at": "2027-01-01T17:16:50Z",
 "file": "7a5a6266fc58",
@@ -27193,6 +27437,28 @@ false
 "plain": [
 200,
 218527,
+false
+],
+"status": 200
+},
+"https://ueg.eu/imprint": {
+"at": "2027-01-01T17:34:28Z",
+"file": "3b0f8b401315",
+"final": "https://ueg.eu/imprint",
+"plain": [
+200,
+45787,
+false
+],
+"status": 200
+},
+"https://ueg.eu/terms-conditions": {
+"at": "2027-01-01T17:33:56Z",
+"file": "41054dbb4cd6",
+"final": "https://ueg.eu/terms-conditions",
+"plain": [
+200,
+102002,
 false
 ],
 "status": 200
@@ -27557,6 +27823,17 @@ false
 ],
 "status": 200
 },
+"https://uroweb.org/disclaimer": {
+"at": "2027-01-01T17:33:39Z",
+"file": "d228ef28c6d3",
+"final": "https://uroweb.org/disclaimer",
+"plain": [
+200,
+632258,
+false
+],
+"status": 200
+},
 "https://us02web.zoom.us/meeting/register/2GFS_N5nSV2oiU51kZd5AA": {
 "status": "robots_disallowed"
 },
@@ -27675,6 +27952,9 @@ false
 false
 ],
 "status": 200
+},
+"https://vascularsociety.org.uk/about/governance/website-disclaimer": {
+"status": "robots_disallowed"
 },
 "https://veithsymposium.org/": {
 "at": "2027-01-01T13:16:37Z",
@@ -27847,6 +28127,17 @@ false
 false
 ],
 "status": 200
+},
+"https://wadem.org/congress/paris-2027/venue/": {
+"at": "2027-01-01T17:33:37Z",
+"file": "273b936f181e",
+"final": "https://wadem.org/congress/paris-2027/venue/",
+"plain": [
+404,
+219884,
+false
+],
+"status": 404
 },
 "https://wafml.memberlodge.org/": {
 "file": "ed3bc7e6c82e",
@@ -28265,7 +28556,7 @@ false
 "status": 200
 },
 "https://web.kenes.com/klead/PRIVACY/Terms.html": {
-"at": "2027-01-01T13:24:10Z",
+"at": "2027-01-01T17:34:10Z",
 "file": "0f775cd2b709",
 "final": "https://web.kenes.com/klead/PRIVACY/Terms.html",
 "plain": [
@@ -30069,6 +30360,17 @@ false
 ],
 "status": 200
 },
+"https://www.aacr.org/copyright/": {
+"at": "2027-01-01T17:33:28Z",
+"file": "8751166c5149",
+"final": "https://www.aacr.org/copyright/",
+"plain": [
+200,
+242631,
+false
+],
+"status": 200
+},
 "https://www.aad.org/member/meetings-education/am27": {
 "at": "2027-01-01T17:07:54Z",
 "file": "1e96330c21a1",
@@ -30538,6 +30840,17 @@ false
 ],
 "status": 200
 },
+"https://www.aans.org/terms-of-use/": {
+"at": "2027-01-01T17:33:36Z",
+"file": "08034992bfcf",
+"final": "https://www.aans.org/terms-of-use/",
+"plain": [
+200,
+224583,
+false
+],
+"status": 200
+},
 "https://www.aaom.com/": {
 "file": "d20253682e93",
 "plain": [
@@ -30759,6 +31072,28 @@ false
 "plain": [
 200,
 64308,
+false
+],
+"status": 200
+},
+"https://www.aaos.org/about/meet-aaos/aaos-policies/organizational-policies/website-disclaimer/terms-of-use/": {
+"at": "2027-01-01T17:34:04Z",
+"file": "b33cc61d8090",
+"final": "https://www.aaos.org/about/meet-aaos/aaos-policies/organizational-policies/website-disclaimer/terms-of-use/",
+"plain": [
+200,
+77610,
+false
+],
+"status": 200
+},
+"https://www.aap.org/en/pages/terms-of-use": {
+"at": "2027-01-01T17:33:59Z",
+"file": "d3bc66186769",
+"final": "https://www.aap.org/en/pages/terms-of-use",
+"plain": [
+200,
+137108,
 false
 ],
 "status": 200
@@ -31562,6 +31897,17 @@ false
 ],
 "status": 404
 },
+"https://www.acc.org/footer-pages/terms-and-conditions": {
+"at": "2027-01-01T17:33:53Z",
+"file": "0fa9666e6fc1",
+"final": "https://www.acc.org/footer-pages/terms-and-conditions",
+"plain": [
+200,
+259896,
+false
+],
+"status": 200
+},
 "https://www.acep.org/": {
 "at": "2027-01-01T17:24:05Z",
 "file": "d0766f7db510",
@@ -31580,6 +31926,17 @@ false
 "plain": [
 200,
 160714,
+false
+],
+"status": 200
+},
+"https://www.acpgbi.org.uk/terms.aspx": {
+"at": "2027-01-01T17:33:36Z",
+"file": "fa8dea04e219",
+"final": "https://www.acpgbi.org.uk/terms.aspx",
+"plain": [
+200,
+130926,
 false
 ],
 "status": 200
@@ -32526,6 +32883,17 @@ false
 ],
 "status": 200
 },
+"https://www.alz.org/about/terms-of-use": {
+"at": "2027-01-01T17:34:20Z",
+"file": "84f6ec8d1da5",
+"final": "https://www.alz.org/about/terms-of-use",
+"plain": [
+200,
+138707,
+false
+],
+"status": 200
+},
 "https://www.ama-assn.org/general-information/general-information/terms-use": {
 "at": "2027-01-01T17:08:05Z",
 "file": "7ef185907091",
@@ -32901,6 +33269,17 @@ false
 "plain": [
 200,
 1112945,
+false
+],
+"status": 200
+},
+"https://www.amwc-conference.com/legal-information/": {
+"at": "2027-01-01T17:34:02Z",
+"file": "6f51c9a18bba",
+"final": "https://www.amwc-conference.com/legal-information/",
+"plain": [
+200,
+813150,
 false
 ],
 "status": 200
@@ -34239,6 +34618,17 @@ false
 ],
 "status": 200
 },
+"https://www.arrs.org/ARRSLIVE/ARRSLIVE/AboutARRS/TermsOfUse.aspx?hkey=30814dd1-fd48-41e4-868c-9c21d49d9165": {
+"at": "2027-01-01T17:33:44Z",
+"file": "4b06b7ca7e40",
+"final": "https://www.arrs.org/ARRSLIVE/ARRSLIVE/AboutARRS/TermsOfUse.aspx?hkey=30814dd1-fd48-41e4-868c-9c21d49d9165",
+"plain": [
+200,
+75004,
+false
+],
+"status": 200
+},
 "https://www.ars.ac.uk/": {
 "at": "2027-01-01T17:00:02Z",
 "file": "91d7da598e5a",
@@ -34278,6 +34668,17 @@ true
 "plain": [
 200,
 313873,
+false
+],
+"status": 200
+},
+"https://www.asahq.org/about-asa/terms-and-conditions": {
+"at": "2027-01-01T17:33:54Z",
+"file": "f6b4e60b28e4",
+"final": "https://www.asahq.org/about-asa/terms-and-conditions",
+"plain": [
+200,
+304602,
 false
 ],
 "status": 200
@@ -34371,6 +34772,17 @@ true
 "plain": [
 200,
 215761,
+false
+],
+"status": 403
+},
+"https://www.asco.org/about-asco/legal/terms-use": {
+"at": "2027-01-01T17:34:11Z",
+"file": "ea9579e32c0c",
+"final": "https://www.asco.org/about-asco/legal/terms-use",
+"plain": [
+200,
+159511,
 false
 ],
 "status": 403
@@ -34659,6 +35071,17 @@ false
 ],
 "status": 200
 },
+"https://www.asgbi.org.uk/policies/terms-and-conditions": {
+"at": "2027-01-01T17:34:18Z",
+"file": "5bbef9d048ff",
+"final": "https://www.asgbi.org.uk/policies/terms-and-conditions",
+"plain": [
+200,
+39452,
+false
+],
+"status": 200
+},
 "https://www.asge.org/": {
 "at": "2026-12-29T19:56:55Z",
 "file": "6b3e0d691c87",
@@ -34912,6 +35335,17 @@ false
 "plain": [
 200,
 111165,
+false
+],
+"status": 200
+},
+"https://www.asn-online.org/terms/": {
+"at": "2027-01-01T17:33:53Z",
+"file": "f2b89f24b344",
+"final": "https://www.asn-online.org/terms/",
+"plain": [
+200,
+66998,
 false
 ],
 "status": 200
@@ -35902,6 +36336,17 @@ false
 ],
 "status": 200
 },
+"https://www.ataccgroup.com/terms-and-conditions": {
+"at": "2027-01-01T17:33:48Z",
+"file": "5661595946b3",
+"final": "https://www.ataccgroup.com/terms-and-conditions/",
+"plain": [
+200,
+140657,
+false
+],
+"status": 200
+},
 "https://www.atcmeeting.org/Attend/Registration": {
 "at": "2027-01-01T14:15:43Z",
 "file": "727ab6752cea",
@@ -36885,7 +37330,7 @@ false
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.bapes.org.uk/s/BAPES-New-Year-letter-202722.pdf\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.bapm.org/": {
-"at": "2027-01-01T17:24:42Z",
+"at": "2027-01-01T17:34:16Z",
 "file": "7c420bee0f0c",
 "final": "https://www.bapm.org/",
 "plain": [
@@ -36924,6 +37369,17 @@ false
 "plain": [
 200,
 30008,
+false
+],
+"status": 200
+},
+"https://www.bapras.org.uk/home/terms-and-conditions": {
+"at": "2027-01-01T17:33:43Z",
+"file": "dd2ab14280b3",
+"final": "https://www.bapras.org.uk/home/terms-and-conditions",
+"plain": [
+200,
+25897,
 false
 ],
 "status": 200
@@ -37335,6 +37791,17 @@ false
 ],
 "status": 200
 },
+"https://www.basl.org.uk/index.cfm/content/page/cid/27": {
+"at": "2027-01-01T17:33:57Z",
+"file": "38a314159c99",
+"final": "https://www.basl.org.uk/index.cfm/content/page/cid/27",
+"plain": [
+200,
+29084,
+false
+],
+"status": 200
+},
 "https://www.baso.org.uk/": {
 "at": "2026-12-29T22:06:36Z",
 "file": "92d5f3dde5c4",
@@ -37474,6 +37941,17 @@ false
 "plain": [
 200,
 61951,
+false
+],
+"status": 200
+},
+"https://www.bbts.org.uk/info/terms-conditions/": {
+"at": "2027-01-01T17:34:11Z",
+"file": "4193799fb3b1",
+"final": "https://www.bbts.org.uk/membership/privacynotice/",
+"plain": [
+200,
+38999,
 false
 ],
 "status": 200
@@ -37859,6 +38337,17 @@ false
 "plain": [
 200,
 55109,
+false
+],
+"status": 200
+},
+"https://www.bcis.org.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:08Z",
+"file": "76162d55c37d",
+"final": "https://www.bcis.org.uk/terms-and-conditions/",
+"plain": [
+200,
+45964,
 false
 ],
 "status": 200
@@ -38767,6 +39256,17 @@ false
 ],
 "status": 200
 },
+"https://www.boa.ac.uk/terms-and-conditions.html": {
+"at": "2027-01-01T17:33:57Z",
+"file": "3570f44a6631",
+"final": "https://www.boa.ac.uk/terms-and-conditions.html",
+"plain": [
+200,
+73988,
+false
+],
+"status": 200
+},
 "https://www.boas.org/": {
 "at": "2027-01-01T17:00:05Z",
 "file": "5e5c7641c52e",
@@ -38807,6 +39307,17 @@ false
 "plain": [
 200,
 92084,
+false
+],
+"status": 200
+},
+"https://www.bopa.org.uk/terms-conditions-of-use/": {
+"at": "2027-01-01T17:33:27Z",
+"file": "8063989d75bb",
+"final": "https://www.bopa.org.uk/terms-conditions-of-use/",
+"plain": [
+200,
+75429,
 false
 ],
 "status": 200
@@ -40015,6 +40526,28 @@ false
 ],
 "status": 200
 },
+"https://www.bsccp.org.uk/about/bsccp-policies": {
+"at": "2027-01-01T17:34:27Z",
+"file": "5881a8a683e2",
+"final": "https://www.bsccp.org.uk/about/bsccp-policies",
+"plain": [
+200,
+30161,
+false
+],
+"status": 200
+},
+"https://www.bsccp.org.uk/terms-conditions": {
+"at": "2027-01-01T17:33:47Z",
+"file": "80da82991254",
+"final": "https://www.bsccp.org.uk/terms-conditions",
+"plain": [
+200,
+29966,
+false
+],
+"status": 200
+},
 "https://www.bscn.org.uk/": {
 "at": "2026-12-31T14:23:31Z",
 "file": "8ff044ab14db",
@@ -40620,6 +41153,17 @@ false
 ],
 "status": 200
 },
+"https://www.bsg.org.uk/website-terms-of-use": {
+"at": "2027-01-01T17:33:57Z",
+"file": "de6bd84043bb",
+"final": "https://www.bsg.org.uk/website-terms-of-use",
+"plain": [
+200,
+105757,
+false
+],
+"status": 200
+},
 "https://www.bsgar.org/": {
 "at": "2026-12-29T21:35:09Z",
 "file": "86cd789217f1",
@@ -40737,6 +41281,28 @@ false
 "plain": [
 200,
 313109,
+false
+],
+"status": 200
+},
+"https://www.bsge.org.uk/acceptable-use-policy/": {
+"at": "2027-01-01T17:34:27Z",
+"file": "fe982e4352d0",
+"final": "https://www.bsge.org.uk/acceptable-use-policy/",
+"plain": [
+200,
+294355,
+false
+],
+"status": 200
+},
+"https://www.bsge.org.uk/terms-of-use/": {
+"at": "2027-01-01T17:33:43Z",
+"file": "6adfc2ccbc73",
+"final": "https://www.bsge.org.uk/terms-of-use/",
+"plain": [
+200,
+300688,
 false
 ],
 "status": 200
@@ -41321,6 +41887,17 @@ false
 ],
 "status": 200
 },
+"https://www.bssh.ac.uk/terms_and_conditions.aspx": {
+"at": "2027-01-01T17:33:57Z",
+"file": "aa6b542d67cb",
+"final": "https://www.bssh.ac.uk/terms_and_conditions.aspx",
+"plain": [
+200,
+83213,
+false
+],
+"status": 200
+},
 "https://www.bsspd.org/": {
 "at": "2026-12-31T14:23:17Z",
 "file": "8a188d59fd9d",
@@ -41509,13 +42086,15 @@ false
 "status": 200
 },
 "https://www.btog.org/": {
+"at": "2027-01-01T17:34:15Z",
+"file": "78ff3b6be144",
+"final": "https://btog.org/",
 "plain": [
 null,
 0,
 false
 ],
-"status": "TimeoutError",
-"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.btog.org/\", waiting until \"domcontentloaded\"\n"
+"status": 200
 },
 "https://www.c-linkage.co.jp/": {
 "at": "2027-01-01T17:01:14Z",
@@ -42073,6 +42652,17 @@ false
 "plain": [
 200,
 270070,
+false
+],
+"status": 200
+},
+"https://www.chestnet.org/about/terms-of-use": {
+"at": "2027-01-01T17:33:52Z",
+"file": "2f8b8b337886",
+"final": "https://www.chestnet.org/about/terms-of-use",
+"plain": [
+200,
+270727,
 false
 ],
 "status": 200
@@ -43041,6 +43631,28 @@ false
 ],
 "status": 200
 },
+"https://www.cosrh.org/Public/CoSRH-Rights-and-Permissions-Policy.aspx": {
+"at": "2027-01-01T17:33:35Z",
+"file": "ead03efa24c9",
+"final": "https://www.cosrh.org/Public/CoSRH-Rights-and-Permissions-Policy.aspx",
+"plain": [
+200,
+71727,
+false
+],
+"status": 200
+},
+"https://www.cosrh.org/Public/Policies": {
+"at": "2027-01-01T17:34:24Z",
+"file": "322064696f39",
+"final": "https://www.cosrh.org/Public/Policies",
+"plain": [
+200,
+71764,
+false
+],
+"status": 200
+},
 "https://www.crf.org/": {
 "at": "2027-01-01T17:24:14Z",
 "final": "https://www.crf.org/",
@@ -43123,6 +43735,17 @@ false
 "plain": [
 200,
 155215,
+false
+],
+"status": 200
+},
+"https://www.croiconference.org/website-policies/": {
+"at": "2027-01-01T17:34:16Z",
+"file": "ad405a8ba891",
+"final": "https://www.croiconference.org/website-policies/",
+"plain": [
+200,
+122345,
 false
 ],
 "status": 200
@@ -43845,6 +44468,17 @@ false
 ],
 "status": 200
 },
+"https://www.diabetes.org.uk/legal-information": {
+"at": "2027-01-01T17:34:03Z",
+"file": "37126539c5c3",
+"final": "https://www.diabetes.org.uk/legal-information",
+"plain": [
+200,
+182304,
+false
+],
+"status": 200
+},
 "https://www.diabetessociety.com.au/": {
 "file": "80dfc7db8710",
 "plain": [
@@ -44456,6 +45090,17 @@ false
 ],
 "status": 200
 },
+"https://www.ean.org/imprint": {
+"at": "2027-01-01T17:33:51Z",
+"file": "52938ca7d0f1",
+"final": "https://www.ean.org/imprint",
+"plain": [
+200,
+108526,
+false
+],
+"status": 200
+},
 "https://www.eans.org/": {
 "at": "2027-01-01T17:24:54Z",
 "final": "https://www.eans.org/",
@@ -44579,6 +45224,17 @@ false
 "plain": [
 200,
 856920,
+false
+],
+"status": 200
+},
+"https://www.easyfairs.com/general-terms-conditions/": {
+"at": "2027-01-01T17:34:10Z",
+"file": "f7253c9166c2",
+"final": "https://www.easyfairs.com/general-terms-conditions/",
+"plain": [
+200,
+88115,
 false
 ],
 "status": 200
@@ -45273,6 +45929,39 @@ false
 ],
 "status": 200
 },
+"https://www.efort.org/legal/disclaimer": {
+"at": "2027-01-01T17:34:33Z",
+"file": "632662b6e246",
+"final": "https://www.efort.org/legal/disclaimer/",
+"plain": [
+200,
+63493,
+false
+],
+"status": 200
+},
+"https://www.efort.org/legal/imprint": {
+"at": "2027-01-01T17:33:53Z",
+"file": "ffae2532ad14",
+"final": "https://www.efort.org/legal/imprint/",
+"plain": [
+200,
+54672,
+false
+],
+"status": 200
+},
+"https://www.efort.org/legal/terms-of-use": {
+"at": "2027-01-01T17:34:44Z",
+"file": "2aa0815e9ec5",
+"final": "https://www.efort.org/legal/terms-of-use/",
+"plain": [
+200,
+65594,
+false
+],
+"status": 200
+},
 "https://www.efp.org/": {
 "at": "2026-12-29T23:38:03Z",
 "file": "61a05dae4642",
@@ -45793,6 +46482,17 @@ false
 ],
 "status": 200
 },
+"https://www.endocrine.org/about-us/terms-of-use": {
+"at": "2027-01-01T17:33:43Z",
+"file": "868f2a9dbc92",
+"final": "https://www.endocrine.org/about-us/terms-of-use",
+"plain": [
+200,
+124461,
+false
+],
+"status": 200
+},
 "https://www.endocrinesociety.org.au/": {
 "at": "2027-01-01T17:01:10Z",
 "file": "9b1e491a3b30",
@@ -45880,6 +46580,16 @@ false
 ],
 "status": 200
 },
+"https://www.england.nhs.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:10Z",
+"final": "https://www.england.nhs.uk/terms-and-conditions/",
+"plain": [
+202,
+1999,
+true
+],
+"status": "browser_check"
+},
 "https://www.entis-org.eu/": {
 "at": "2027-01-01T17:00:49Z",
 "file": "b7fc80167bb5",
@@ -45909,6 +46619,17 @@ false
 "plain": [
 200,
 255464,
+false
+],
+"status": 200
+},
+"https://www.entuk.org/terms_conditions.aspx": {
+"at": "2027-01-01T17:34:21Z",
+"file": "7cd66549da89",
+"final": "https://www.entuk.org/terms_conditions.aspx",
+"plain": [
+200,
+210922,
 false
 ],
 "status": 200
@@ -46072,6 +46793,17 @@ false
 "plain": [
 200,
 133311,
+false
+],
+"status": 200
+},
+"https://www.ersnet.org/practical-information-a-z/": {
+"at": "2027-01-01T17:33:42Z",
+"file": "e6489bc7af8a",
+"final": "https://www.ersnet.org/practical-information-a-z/",
+"plain": [
+200,
+174202,
 false
 ],
 "status": 200
@@ -46294,6 +47026,17 @@ false
 ],
 "status": 200
 },
+"https://www.escaide.eu/en/attending-escaide": {
+"at": "2027-01-01T17:33:27Z",
+"file": "f7f0a14c1b0f",
+"final": "https://www.escaide.eu/en/attending-escaide",
+"plain": [
+200,
+49399,
+false
+],
+"status": 200
+},
 "https://www.escardio.org/": {
 "at": "2027-01-01T17:23:55Z",
 "file": "ec82b784eccd",
@@ -46301,6 +47044,17 @@ false
 "plain": [
 200,
 367671,
+false
+],
+"status": 200
+},
+"https://www.escardio.org/about-us/how-we-work/legal-information/": {
+"at": "2027-01-01T17:33:36Z",
+"file": "a0588cfd5902",
+"final": "https://www.escardio.org/about-us/how-we-work/legal-information/",
+"plain": [
+200,
+312750,
 false
 ],
 "status": 200
@@ -46345,6 +47099,17 @@ false
 "plain": [
 200,
 120940,
+false
+],
+"status": 200
+},
+"https://www.escmid.org/legal-mentions/": {
+"at": "2027-01-01T17:33:50Z",
+"file": "0054ab1e962e",
+"final": "https://www.escmid.org/legal-mentions/",
+"plain": [
+200,
+106064,
 false
 ],
 "status": 200
@@ -46492,6 +47257,17 @@ false
 ],
 "status": 200
 },
+"https://www.escrs.org/terms-of-use/": {
+"at": "2027-01-01T17:33:57Z",
+"file": "13124c1d7f7f",
+"final": "https://www.escrs.org/terms-of-use/",
+"plain": [
+200,
+62128,
+false
+],
+"status": 200
+},
 "https://www.esdo.eu/": {
 "at": "2027-01-01T17:00:46Z",
 "file": "f62207575bac",
@@ -46579,6 +47355,17 @@ false
 "plain": [
 200,
 212918,
+false
+],
+"status": 200
+},
+"https://www.ese-hormones.org/disclaimer/": {
+"at": "2027-01-01T17:34:04Z",
+"file": "eb56125c8447",
+"final": "https://www.ese-hormones.org/disclaimer/",
+"plain": [
+200,
+108781,
 false
 ],
 "status": 200
@@ -46924,6 +47711,17 @@ false
 ],
 "status": 200
 },
+"https://www.eshre.eu/Legal": {
+"at": "2027-01-01T17:34:17Z",
+"file": "9c038e17a8de",
+"final": "https://www.eshre.eu/Eshre/NotFound.aspx?item=%2flegal&user=extranet%5cAnonymous&site=website",
+"plain": [
+200,
+58850,
+false
+],
+"status": 200
+},
 "https://www.esicm.org/": {
 "at": "2027-01-01T17:24:15Z",
 "file": "452e9440ba90",
@@ -46931,6 +47729,28 @@ false
 "plain": [
 200,
 147089,
+false
+],
+"status": 200
+},
+"https://www.esicm.org/legal-terms/": {
+"at": "2027-01-01T17:33:47Z",
+"file": "522164aaa166",
+"final": "https://www.esicm.org/legal-terms/",
+"plain": [
+200,
+83780,
+false
+],
+"status": 200
+},
+"https://www.esicm.org/terms-of-use/": {
+"at": "2027-01-01T17:34:30Z",
+"file": "9608992cbe5a",
+"final": "https://www.esicm.org/terms-of-use/",
+"plain": [
+200,
+83731,
 false
 ],
 "status": 200
@@ -46953,6 +47773,17 @@ false
 "plain": [
 200,
 66553,
+false
+],
+"status": 200
+},
+"https://www.esld.eu/esld-teaching-course": {
+"at": "2027-01-01T17:33:27Z",
+"file": "20388e29ff79",
+"final": "https://www.esld.eu/esld-teaching-course",
+"plain": [
+200,
+63795,
 false
 ],
 "status": 200
@@ -47101,7 +47932,7 @@ false
 "status": 200
 },
 "https://www.esmo.org/terms-of-use": {
-"at": "2027-01-01T17:25:03Z",
+"at": "2027-01-01T17:33:27Z",
 "file": "8d4074c07791",
 "final": "https://www.esmo.org/terms-of-use",
 "plain": [
@@ -47613,6 +48444,28 @@ false
 "plain": [
 200,
 738526,
+false
+],
+"status": 200
+},
+"https://www.esp-pathology.org/general-terms-of-use/": {
+"at": "2027-01-01T17:34:25Z",
+"file": "54033b86a689",
+"final": "https://www.esp-pathology.org/general-terms-of-use/",
+"plain": [
+200,
+657898,
+false
+],
+"status": 200
+},
+"https://www.esp-pathology.org/legal-notice/": {
+"at": "2027-01-01T17:33:36Z",
+"file": "d7eaec355dc0",
+"final": "https://www.esp-pathology.org/legal-notice/",
+"plain": [
+200,
+604821,
 false
 ],
 "status": 200
@@ -48374,6 +49227,17 @@ false
 "plain": [
 200,
 128096,
+false
+],
+"status": 200
+},
+"https://www.eular.org/terms-and-conditions": {
+"at": "2027-01-01T17:33:58Z",
+"file": "1fca81059998",
+"final": "https://www.eular.org/terms-and-conditions",
+"plain": [
+200,
+55145,
 false
 ],
 "status": 200
@@ -49893,6 +50757,17 @@ false
 ],
 "status": 200
 },
+"https://www.fom.ac.uk/our-website/website-usage-terms-and-conditions": {
+"at": "2027-01-01T17:33:35Z",
+"file": "cb2743c0688a",
+"final": "https://www.fom.ac.uk/our-website/website-usage-terms-and-conditions",
+"plain": [
+200,
+71040,
+false
+],
+"status": 200
+},
 "https://www.forum.actrims.org/": {
 "at": "2026-12-29T20:35:07Z",
 "file": "b2c4b24fd659",
@@ -50349,6 +51224,28 @@ false
 ],
 "status": 200
 },
+"https://www.hematology.org/Terms-of-Service": {
+"at": "2027-01-01T17:33:59Z",
+"file": "8b8a158f96b2",
+"final": "https://www.hematology.org/Terms-of-Service",
+"plain": [
+200,
+161101,
+false
+],
+"status": 200
+},
+"https://www.hematology.org/about/terms-of-service": {
+"at": "2027-01-01T17:34:30Z",
+"file": "32802692c85d",
+"final": "https://www.hematology.org/terms-of-service",
+"plain": [
+200,
+161101,
+false
+],
+"status": 200
+},
 "https://www.hgsa.org.au/": {
 "file": "1d928fd4c26a",
 "plain": [
@@ -50443,6 +51340,17 @@ false
 "plain": [
 200,
 54724,
+false
+],
+"status": 200
+},
+"https://www.his.org.uk/terms/": {
+"at": "2027-01-01T17:33:56Z",
+"file": "dc760b2e690b",
+"final": "https://www.his.org.uk/terms/",
+"plain": [
+200,
+40459,
 false
 ],
 "status": 200
@@ -51254,6 +52162,17 @@ false
 ],
 "status": 200
 },
+"https://www.idweek.org/link/26d634c3a61948e8bd098fed03a45bd2.aspx": {
+"at": "2027-01-01T17:33:41Z",
+"file": "117667f7f68a",
+"final": "https://www.idweek.org/global/terms-of-use/",
+"plain": [
+200,
+72814,
+false
+],
+"status": 200
+},
 "https://www.ifem.cc/": {
 "at": "2027-01-01T13:17:31Z",
 "final": "https://www.ifem.cc/?__cf_chl_rt_tk=CoJehYdZJ8rF2SI67_MrMU_GBZTPud-mCGRK7TG3UoFxP02o8-hbIx86qY6jIFMt5OJj1z9jKy9UR2amOmT4d2JyCVUKL8aZOg4BNJHM5nfCPeVsyX6FqXfE4IeJRKMv2TfnjsARLampJDDE53_vsli5ASjp9CKl55SW",
@@ -51557,6 +52476,28 @@ false
 ],
 "status": 200
 },
+"https://www.ihi.org/about/terms": {
+"at": "2027-01-01T17:34:27Z",
+"file": "2283d88fe0bd",
+"final": "https://www.ihi.org/terms-use",
+"plain": [
+200,
+118459,
+false
+],
+"status": 200
+},
+"https://www.ihi.org/terms-use": {
+"at": "2027-01-01T17:33:41Z",
+"file": "07f06fc2c7df",
+"final": "https://www.ihi.org/terms-use",
+"plain": [
+200,
+118459,
+false
+],
+"status": 200
+},
 "https://www.ihpba.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "f052a2571fe1",
@@ -51711,6 +52652,17 @@ false
 ],
 "status": 200
 },
+"https://www.imcas.com/en/legal-information": {
+"at": "2027-01-01T17:34:04Z",
+"file": "60a95298fc9f",
+"final": "https://www.imcas.com/en/legal-information",
+"plain": [
+200,
+104966,
+false
+],
+"status": 200
+},
 "https://www.imcas.com/fr/imcas-world-2027/program/session/57478/lasers-ebd-for-healthy-and-diseased-skin": {
 "at": "2027-01-01T17:07:10Z",
 "file": "da3c73e21a0a",
@@ -51795,6 +52747,16 @@ false
 false
 ],
 "status": 200
+},
+"https://www.informa.com/generic-content/terms--conditions/": {
+"at": "2027-01-01T17:34:11Z",
+"final": "https://www.informa.com/generic-content/terms--conditions/",
+"plain": [
+403,
+5471,
+true
+],
+"status": "browser_check"
 },
 "https://www.internationalchildhealthgroup.org/": {
 "at": "2027-01-01T16:59:58Z",
@@ -53334,6 +54296,17 @@ false
 ],
 "status": 403
 },
+"https://www.mddus.com/about-us/corporate-governance/mddus-policies/terms-and-conditions": {
+"at": "2027-01-01T17:34:17Z",
+"file": "3a437d5aa3cb",
+"final": "https://www.mddus.com/about-us/corporate-governance/mddus-policies/terms-and-conditions",
+"plain": [
+200,
+51848,
+false
+],
+"status": 403
+},
 "https://www.mdscongress.org/": {
 "at": "2026-12-29T23:27:40Z",
 "file": "6e8c1f7e18c9",
@@ -54458,6 +55431,17 @@ false
 ],
 "status": 200
 },
+"https://www.nhshealthexpo.org/terms-conditions": {
+"at": "2027-01-01T17:33:50Z",
+"file": "a304c3d32d71",
+"final": "https://www.nhshealthexpo.org/terms-conditions",
+"plain": [
+200,
+169903,
+false
+],
+"status": 200
+},
 "https://www.nmsadvancededucation.pt/course/taskly-project-383": {
 "at": "2027-01-01T17:06:54Z",
 "file": "a9fc4d45a221",
@@ -54758,6 +55742,17 @@ false
 "plain": [
 200,
 161435,
+false
+],
+"status": 200
+},
+"https://www.ors.org/disclaimer/": {
+"at": "2027-01-01T17:34:05Z",
+"file": "9ab33fb90574",
+"final": "https://www.ors.org/disclaimer/",
+"plain": [
+200,
+140272,
 false
 ],
 "status": 200
@@ -55089,6 +56084,17 @@ false
 ],
 "status": 200
 },
+"https://www.pas-meeting.org/terms-of-use/": {
+"at": "2027-01-01T17:33:49Z",
+"file": "bd399a8bc277",
+"final": "https://www.pas-meeting.org/terms-of-use/",
+"plain": [
+200,
+149745,
+false
+],
+"status": 200
+},
 "https://www.pascar.org/": {
 "at": "2027-01-01T17:01:03Z",
 "file": "b11704fdd536",
@@ -55259,6 +56265,39 @@ false
 "plain": [
 200,
 127105,
+false
+],
+"status": 200
+},
+"https://www.pcronline.com/About-PCR/Disclaimer": {
+"at": "2027-01-01T17:34:37Z",
+"file": "52703b4d6bec",
+"final": "https://www.pcronline.com/About-PCR/Disclaimer",
+"plain": [
+200,
+83579,
+false
+],
+"status": 200
+},
+"https://www.pcronline.com/About-PCR/What-we-do/Legal-notice": {
+"at": "2027-01-01T17:33:58Z",
+"file": "c490f3819dea",
+"final": "https://www.pcronline.com/About-PCR/What-we-do/Legal-notice",
+"plain": [
+200,
+84617,
+false
+],
+"status": 200
+},
+"https://www.pcronline.com/About-PCR/What-we-do/Terms-and-conditions": {
+"at": "2027-01-01T17:34:30Z",
+"file": "93a433ac2cc3",
+"final": "https://www.pcronline.com/About-PCR/What-we-do/Terms-and-conditions",
+"plain": [
+200,
+89667,
 false
 ],
 "status": 200
@@ -56161,6 +57200,17 @@ false
 ],
 "status": 200
 },
+"https://www.rcgp.org.uk/terms-conditions": {
+"at": "2027-01-01T17:33:28Z",
+"file": "6963524c5ebe",
+"final": "https://www.rcgp.org.uk/terms-conditions",
+"plain": [
+200,
+186991,
+false
+],
+"status": 200
+},
 "https://www.rcoa.ac.uk/": {
 "at": "2027-01-01T17:23:53Z",
 "final": "https://www.rcoa.ac.uk/",
@@ -56181,6 +57231,28 @@ true
 false
 ],
 "status": 200
+},
+"https://www.rcog.org.uk/legal/accessibility/": {
+"at": "2027-01-01T17:33:28Z",
+"file": "f93b133bf636",
+"final": "https://www.rcog.org.uk/legal/accessibility/",
+"plain": [
+200,
+39553,
+false
+],
+"status": 200
+},
+"https://www.rcog.org.uk/legal/terms-and-conditions/": {
+"at": "2027-01-01T17:34:23Z",
+"file": "1a1092488784",
+"final": "https://www.rcog.org.uk/legal/terms-and-conditions/",
+"plain": [
+404,
+39304,
+false
+],
+"status": 404
 },
 "https://www.rcophth.ac.uk/": {
 "at": "2027-01-01T17:23:49Z",
@@ -56281,6 +57353,17 @@ false
 ],
 "status": 200
 },
+"https://www.rcophth.ac.uk/terms-of-use/": {
+"at": "2027-01-01T17:33:34Z",
+"file": "6e20185c6463",
+"final": "https://www.rcophth.ac.uk/terms-of-use/",
+"plain": [
+200,
+194342,
+false
+],
+"status": 200
+},
 "https://www.rcp.ac.uk/": {
 "at": "2027-01-01T17:23:42Z",
 "file": "9b321e7b71cf",
@@ -56288,6 +57371,17 @@ false
 "plain": [
 200,
 234070,
+false
+],
+"status": 200
+},
+"https://www.rcp.ac.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:06Z",
+"file": "1764aff7a9b6",
+"final": "https://www.rcp.ac.uk/terms-and-conditions/",
+"plain": [
+200,
+84579,
 false
 ],
 "status": 200
@@ -56303,6 +57397,17 @@ false
 ],
 "status": 200
 },
+"https://www.rcpath.org/about-the-college/conditions-of-use-and-disclaimer.html": {
+"at": "2027-01-01T17:33:28Z",
+"file": "424b0d7f3e56",
+"final": "https://www.rcpath.org/about-the-college/conditions-of-use-and-disclaimer.html",
+"plain": [
+200,
+48352,
+false
+],
+"status": 200
+},
 "https://www.rcpch.ac.uk/": {
 "at": "2027-01-01T17:23:49Z",
 "file": "98f6bb569af6",
@@ -56310,6 +57415,17 @@ false
 "plain": [
 200,
 321043,
+false
+],
+"status": 200
+},
+"https://www.rcpch.ac.uk/about-us/rights-permissions-copyrighted-material": {
+"at": "2027-01-01T17:33:36Z",
+"file": "3365d9716e86",
+"final": "https://www.rcpch.ac.uk/about-us/rights-permissions-copyrighted-material",
+"plain": [
+200,
+294387,
 false
 ],
 "status": 200
@@ -56365,6 +57481,17 @@ false
 "plain": [
 200,
 213036,
+false
+],
+"status": 200
+},
+"https://www.rcpe.ac.uk/college/terms-use": {
+"at": "2027-01-01T17:33:33Z",
+"file": "216bee448f68",
+"final": "https://www.rcpe.ac.uk/college/terms-use",
+"plain": [
+200,
+105244,
 false
 ],
 "status": 200
@@ -56463,6 +57590,39 @@ false
 ],
 "status": 403
 },
+"https://www.rcpsych.ac.uk/about-us/legal/disclaimer": {
+"at": "2027-01-01T17:33:26Z",
+"file": "84d664926c9a",
+"final": "https://www.rcpsych.ac.uk/about-us/legal/disclaimer",
+"plain": [
+200,
+133866,
+false
+],
+"status": 403
+},
+"https://www.rcpsych.ac.uk/about-us/legal/terms-and-conditions": {
+"at": "2027-01-01T17:34:30Z",
+"file": "3f3253b6d425",
+"final": "https://www.rcpsych.ac.uk/about-us/legal/terms-and-conditions",
+"plain": [
+404,
+138112,
+false
+],
+"status": 403
+},
+"https://www.rcpsych.ac.uk/events/terms-and-conditions": {
+"at": "2027-01-01T17:34:22Z",
+"file": "bf2f49cf9386",
+"final": "https://www.rcpsych.ac.uk/events/terms-and-conditions",
+"plain": [
+200,
+134005,
+false
+],
+"status": 403
+},
 "https://www.rcr.ac.uk/": {
 "at": "2027-01-01T17:23:41Z",
 "file": "110636e2fb18",
@@ -56470,6 +57630,28 @@ false
 "plain": [
 200,
 689927,
+false
+],
+"status": 200
+},
+"https://www.rcr.ac.uk/policies-notices/acceptable-use-policy/": {
+"at": "2027-01-01T17:34:23Z",
+"file": "5b78cbfadaaf",
+"final": "https://www.rcr.ac.uk/policies-notices/acceptable-use-policy/",
+"plain": [
+200,
+330708,
+false
+],
+"status": 200
+},
+"https://www.rcr.ac.uk/terms-of-website-use-and-disclaimer/": {
+"at": "2027-01-01T17:33:28Z",
+"file": "3ea90455d75f",
+"final": "https://www.rcr.ac.uk/terms-of-website-use-and-disclaimer/",
+"plain": [
+200,
+421833,
 false
 ],
 "status": 200
@@ -56485,6 +57667,17 @@ false
 ],
 "status": 200
 },
+"https://www.rcsed.ac.uk/legal-stuff/terms-conditions": {
+"at": "2027-01-01T17:33:32Z",
+"file": "59a4d131ec8a",
+"final": "https://www.rcsed.ac.uk/legal-stuff/terms-conditions",
+"plain": [
+200,
+151051,
+false
+],
+"status": 200
+},
 "https://www.rcseng.ac.uk/": {
 "at": "2027-01-01T17:23:41Z",
 "file": "9b6857629f8d",
@@ -56492,6 +57685,28 @@ false
 "plain": [
 200,
 59589,
+false
+],
+"status": 200
+},
+"https://www.rcseng.ac.uk/acceptable-use-policy/": {
+"at": "2027-01-01T17:33:28Z",
+"file": "1ee5f332fe69",
+"final": "https://www.rcseng.ac.uk/acceptable-use-policy/",
+"plain": [
+200,
+61894,
+false
+],
+"status": 200
+},
+"https://www.rcseng.ac.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:24Z",
+"file": "dc91e2c8fa18",
+"final": "https://www.rcseng.ac.uk/terms-and-conditions/",
+"plain": [
+200,
+72560,
 false
 ],
 "status": 200
@@ -56804,6 +58019,28 @@ false
 ],
 "status": 200
 },
+"https://www.resus.org.uk/about-us/policies": {
+"at": "2027-01-01T17:34:23Z",
+"file": "a6d6f588077c",
+"final": "https://www.resus.org.uk/about-us/policies",
+"plain": [
+200,
+99295,
+false
+],
+"status": 200
+},
+"https://www.resus.org.uk/terms-and-conditions": {
+"at": "2027-01-01T17:33:32Z",
+"file": "dbfc9dd89fdc",
+"final": "https://www.resus.org.uk/terms-and-conditions",
+"plain": [
+200,
+109331,
+false
+],
+"status": 200
+},
 "https://www.revive-conference.com/": {
 "at": "2026-12-31T14:23:09Z",
 "file": "45d3497d65ed",
@@ -56990,6 +58227,17 @@ false
 ],
 "status": 200
 },
+"https://www.rsm.ac.uk/terms-and-conditions/": {
+"at": "2027-01-01T17:34:05Z",
+"file": "c72cf687cfe8",
+"final": "https://www.rsm.ac.uk/terms-and-conditions/",
+"plain": [
+200,
+69995,
+false
+],
+"status": 200
+},
 "https://www.rsna.org/": {
 "at": "2027-01-01T17:24:31Z",
 "file": "9fa1c029a939",
@@ -56997,6 +58245,28 @@ false
 "plain": [
 200,
 98484,
+false
+],
+"status": 200
+},
+"https://www.rsna.org/about/rsna-terms-of-use": {
+"at": "2027-01-01T17:33:50Z",
+"file": "e53795ada068",
+"final": "https://www.rsna.org/about/rsna-terms-of-use",
+"plain": [
+200,
+79234,
+false
+],
+"status": 200
+},
+"https://www.rsna.org/journals/permissions-and-policies": {
+"at": "2027-01-01T17:34:27Z",
+"file": "daeb9e515d59",
+"final": "https://www.rsna.org/journals/permissions-and-policies",
+"plain": [
+200,
+84827,
 false
 ],
 "status": 200
@@ -57019,6 +58289,17 @@ false
 "plain": [
 200,
 5793,
+false
+],
+"status": 200
+},
+"https://www.sabcs.org/": {
+"at": "2027-01-01T17:34:22Z",
+"file": "830eba14e9b4",
+"final": "https://sabcs.org/",
+"plain": [
+200,
+119433,
 false
 ],
 "status": 200
@@ -57176,6 +58457,17 @@ false
 ],
 "status": 200
 },
+"https://www.sbns.org.uk/index.php/policies/": {
+"at": "2027-01-01T17:34:21Z",
+"file": "39ca1120546d",
+"final": "https://www.sbns.org.uk/index.php/policies/",
+"plain": [
+404,
+44122,
+false
+],
+"status": 404
+},
 "https://www.sbpr.info/": {
 "at": "2027-01-01T17:00:17Z",
 "file": "c612937ec64a",
@@ -57263,6 +58555,17 @@ false
 false
 ],
 "status": 403
+},
+"https://www.sccm.org/About-SCCM/Terms-and-Conditions": {
+"at": "2027-01-01T17:33:39Z",
+"file": "d6a92107e34c",
+"final": "https://www.sccm.org/about-sccm/terms-and-conditions",
+"plain": [
+200,
+173558,
+false
+],
+"status": 200
 },
 "https://www.scdacon.org": {
 "at": "2027-01-01T13:16:39Z",
@@ -58028,6 +59331,17 @@ false
 ],
 "status": 200
 },
+"https://www.sitcancer.org/terms-of-use": {
+"at": "2027-01-01T17:34:17Z",
+"file": "dde41b0b0d77",
+"final": "https://www.sitcancer.org/terms-of-use",
+"plain": [
+200,
+90586,
+false
+],
+"status": 200
+},
 "https://www.siu-urology.org/": {
 "at": "2027-01-01T17:24:46Z",
 "file": "3a046774162d",
@@ -58035,6 +59349,17 @@ false
 "plain": [
 200,
 33199,
+false
+],
+"status": 200
+},
+"https://www.siu-urology.org/society/terms-conditions": {
+"at": "2027-01-01T17:33:58Z",
+"file": "32bb98d216bb",
+"final": "https://www.siu-urology.org/society/terms-conditions",
+"plain": [
+200,
+31109,
 false
 ],
 "status": 200
@@ -59302,11 +60627,11 @@ false
 "status": "robots_disallowed"
 },
 "https://www.theabn.org/": {
-"at": "2027-01-01T17:24:55Z",
+"at": "2027-01-01T17:34:21Z",
 "final": "https://www.theabn.org/",
 "plain": [
 403,
-5317,
+5319,
 true
 ],
 "status": "browser_check"
@@ -59758,6 +61083,17 @@ false
 "plain": [
 200,
 212,
+false
+],
+"status": 200
+},
+"https://www.themdu.com/terms-and-conditions": {
+"at": "2027-01-01T17:33:35Z",
+"file": "5fac326bfe8a",
+"final": "https://www.themdu.com/terms-and-conditions",
+"plain": [
+200,
+201693,
 false
 ],
 "status": 200
@@ -61196,6 +62532,17 @@ false
 "plain": [
 200,
 47554,
+false
+],
+"status": 200
+},
+"https://www.wfns.org/": {
+"at": "2027-01-01T17:34:24Z",
+"file": "ff1b1645bd18",
+"final": "http://wfns.org/",
+"plain": [
+200,
+66948,
 false
 ],
 "status": 200
