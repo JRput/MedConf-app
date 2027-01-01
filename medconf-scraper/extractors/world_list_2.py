@@ -193,7 +193,7 @@ class AMMIExtractor(Meeting):
 
 
 class ILTSExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "ILTS", "Transplant Surgery", "International Liver Transplantation Society"
+    SOCIETY, SPECIALTY, ORGANISER = "ILTS", "Transplantation", "International Liver Transplantation Society"
     LISTING_URL = "https://ilts-congress.org/"
     TITLE, FEES = "ILTS Annual Congress {year}", "https://mcicanada.swoogo.com/ilts-congress-2027"
     DAYS = re.compile(r"Montreal, Canada, (?P<when>\w+ \d+\u2013\d+, 20\d\d)")
@@ -269,7 +269,7 @@ class CAEPExtractor(Meeting):
 
 
 class ISSLSExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "ISSLS", "Spinal Surgery", "International Society for the Study of the Lumbar Spine"
+    SOCIETY, SPECIALTY, ORGANISER = "ISSLS", "Trauma & Orthopaedics", "International Society for the Study of the Lumbar Spine"
     LISTING_URL = "https://www.issls.org/2027-annual-meeting"
     TITLE, VENUE = "ISSLS Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"Date: (?P<when>\w+ \d+-\d+, 20\d\d)")
@@ -342,7 +342,7 @@ class RANZCPExtractor(Listed):
 
 
 class SCTExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "SCT", "Medical Research", "Society for Clinical Trials"
+    SOCIETY, SPECIALTY, ORGANISER = "SCT", "Research", "Society for Clinical Trials"
     LISTING_URL = "https://www.sctweb.org/meeting/"
     TITLE, VENUE = "SCT Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"\nWhen\n(?P<when>\w+ \d+-\d+, 20\d\d)\nWhere\n")
@@ -410,7 +410,7 @@ class SOAPExtractor(Meeting):
 
 
 class AAESExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "AAES", "Endocrine Surgery", "American Association of Endocrine Surgeons"
+    SOCIETY, SPECIALTY, ORGANISER = "AAES", "General Surgery", "American Association of Endocrine Surgeons"
     LISTING_URL = "https://www.endocrinesurgery.org/2027-annual-meeting"
     TITLE, VENUE = "AAES Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"Scientific Meeting: (?P<when>\w+ \d+-\d+, 20\d\d)")

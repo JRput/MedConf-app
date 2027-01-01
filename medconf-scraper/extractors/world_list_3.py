@@ -134,7 +134,7 @@ class IOISExtractor(Meeting):
 
 
 class SNISExtractor(Listed):
-    SOCIETY, SPECIALTY, ORGANISER = "SNIS", "Interventional Radiology", "Society of NeuroInterventional Surgery"
+    SOCIETY, SPECIALTY, ORGANISER = "SNIS", "Radiology", "Society of NeuroInterventional Surgery"
     LISTING_URL = "https://snisonline.org/meetings/"
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<when>\w+ \d+ - \w+ \d+, 20\d\d)\n(?P<hall>The Broadmoor|Prince Waikiki Hotel|[^\n]+?) (?P<city>Colorado Springs|Honolulu|[A-Z][a-z]+), (?P<country>[A-Z]{2})$", re.M)
@@ -273,7 +273,7 @@ class IFSOExtractor(Listed):
 
 class WAMLExtractor(Meeting):
     """The booking page shows the early prices only."""
-    SOCIETY, SPECIALTY, ORGANISER = "WAML", "Legal Medicine", "World Association for Medical Law"
+    SOCIETY, SPECIALTY, ORGANISER = "WAML", "Forensic & Legal Medicine", "World Association for Medical Law"
     LISTING_URL = "https://wafml.memberlodge.org/Program-and-Abstract-Information-2027"
     TITLE, FEES, VENUE = "World Congress on Medical Law {year}", "https://wafml.wildapricot.org/event-6450326", LISTING_URL
     HOME = "https://wafml.memberlodge.org/"
@@ -335,7 +335,7 @@ class IHSExtractor(Meeting):
 
 class SRSExtractor(Listed):
     """Spine Next takes its guests by application only."""
-    SOCIETY, SPECIALTY, ORGANISER = "SRS", "Spinal Surgery", "Scoliosis Research Society"
+    SOCIETY, SPECIALTY, ORGANISER = "SRS", "Trauma & Orthopaedics", "Scoliosis Research Society"
     LISTING_URL = "https://www.srs.org/Meetings-Conferences"
     HOME, SITE = "https://www.srs.org/", "https://www.srs.org/Meetings-Conferences/"
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<city>[A-Z][\w ]+), (?:[A-Z]\w+, )?(?P<country>[A-Z]\w+)\n(?P<when>\w{3} \d+, 20\d\d - \w{3} \d+, 20\d\d)$", re.M)

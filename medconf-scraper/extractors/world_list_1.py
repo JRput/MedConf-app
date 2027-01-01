@@ -600,7 +600,7 @@ class SCMRExtractor(SocietyReader):
 
 class ISHLTExtractor(Meeting):
     """The fees page still holds last year's tables below this year's."""
-    SOCIETY, SPECIALTY, ORGANISER = "ISHLT", "Transplant Surgery", "International Society for Heart and Lung Transplantation"
+    SOCIETY, SPECIALTY, ORGANISER = "ISHLT", "Transplantation", "International Society for Heart and Lung Transplantation"
     LISTING_URL = "https://www.ishlt.org/annual-meeting"
     TITLE, FEES, VENUE = "ISHLT Annual Meeting & Scientific Sessions {year}", LISTING_URL + "/registration", LISTING_URL
     DAYS = re.compile(r"Annual Meeting: (?P<when>\d+ \u2013 \d+ \w+, 20\d\d)")
@@ -611,7 +611,7 @@ class ISHLTExtractor(Meeting):
 
 
 class CUGHExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "CUGH", "Global Health", "Consortium of Universities for Global Health"
+    SOCIETY, SPECIALTY, ORGANISER = "CUGH", "Public Health", "Consortium of Universities for Global Health"
     LISTING_URL = "https://www.cugh.org/events"
     TITLE = "CUGH Annual Conference {year}"
     DAYS = re.compile(r"Featured Event\n(?P<when>\w+ \d+, 20\d\d \u2014 \w+ \d+, 20\d\d)\n")

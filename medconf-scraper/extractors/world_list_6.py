@@ -1,0 +1,302 @@
+"""Masterlist v2, fourth round, sixth part: societies outside Europe whose site rules restrict copying and that the owner added by name on
+1 January 2027; July on, and the calendars that run through the year. See world_list_1."""
+import re
+from datetime import date
+from typing import Any, Dict, List, Optional
+
+from .europe_congresses import amount
+from .event_site import FeeRead, page_lines, plain, tier
+from .main_list_3 import days
+from .society_reader import in_reach, tables, whole
+from .world_list_1 import Listed, Meeting, Page, rates, rows_of
+
+THREE = r"\n(?P<a>{0})\n(?P<b>{0})\n(?P<c>{0})(?=\n)"
+
+
+class ASHMExtractor(Listed):
+    """The calendar marks the society's own meetings "ASHM Event" and everybody else's "Sector Event"."""
+    SOCIETY, SPECIALTY, ORGANISER = "ASHM", "Sexual & Reproductive Health", "Australasian Society for HIV, Viral Hepatitis and Sexual Health Medicine"
+    LISTING_URL = "https://ashm.org.au/conferences/calendar/"
+    COUNTRY, CURRENCY = "Australia", "AUD"
+    ROW = re.compile(r"^(?P<kind>ASHM|Sector) Event\n(?P<title>[^\n]+)\n(?P<when>\d+ - \d+ (?:\w+ )?20\d\d|\d+ \w+ - \d+ \w+ 20\d\d)\n(?P<hall>[^\n,(]+)(?P<city>[^\n]*)$", re.M)
+    TOWN = re.compile(r"\b(Sydney|Melbourne|Hobart|Wollongong|Brisbane|Adelaide|Perth|Darwin|Canberra|Cairns|Auckland|Wellington)\b")
+    VH, JOINT, DEADLY = "https://hepatitis.org.au/", "https://www.hivsrh.conference.org.au/", "https://ashm.org.au/initiatives/deadly-sex-nsw/"
+    PAGES = {"Viral Hepatitis": Page(VH, about="The Australasian Viral Hepatitis Conference is heading"),
+             "HIV&AIDS": Page(JOINT, about="The Australasian HIV&AIDS Conference will be held"),
+             "Reproductive Health": Page(JOINT, about="The Australasian Sexual and Reproductive Health Conference will run"),
+             "Deadly Sex": Page(DEADLY, about="Participants will also have the chance")}
+    KNOWN = re.compile(r"(?i)late booking fee|discount")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out, seen = [], 0
+        for m in self.ROW.finditer("\n".join(page_lines(html))):
+            start, end = days(m["when"])
+            if not start:
+                self.unread.append(f"no day read for {m['title'][:60]}: {m['when']}")
+                continue
+            seen += 1
+            if m["kind"] != "ASHM":
+                self.left_out.append((start, end or start))
+                continue
+            title, towns = re.sub(r"^\d+\w\w ", "", m["title"].strip()), list(dict.fromkeys(self.TOWN.findall(m["hall"] + m["city"])))
+            title = title if re.search(r"20\d\d", title) else f"{title} {start[:4]}"
+            if not in_reach(start, today):
+                continue
+            both = len(towns) > 1                                           # "Optimising Care": one day in each of two cities
+            title = title if "ASHM" in title or "Australasian" in title else f"ASHM {title}"
+            for day, last, town in ((start, start, towns[0]), (end, end, towns[1])) if both else ((start, end, towns[0] if towns else ""),):
+                name = f"{title} ({town})" if both else title
+                out.append({"title": name, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}", "start_date": day, "end_date": last,
+                            "hall": "" if both else m["hall"].replace("The Hotel", "Hotel").strip(), "city": town, "country": self.COUNTRY})
+        return out if seen else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        super().read(shell, html, url, out)
+        start = date.fromisoformat(shell["start_date"])
+        if "Deadly Sex" in shell["title"] and "is free to attend" in plain(self.get(self.DEADLY)):
+            return whole([tier(["Free to attend"], 0.0, "AUD", False, None)], self.DEADLY)
+        if "Viral Hepatitis" not in shell["title"]:
+            return None
+        fees = self.VH + "registration/"
+        text, got = "\n".join(page_lines(self.get(fees))), []
+        last = re.search(r"Early bird registration deadline: (\d+ \w+ 20\d\d)", text)
+        rows = re.findall(r"^(?:(Member|Non-member|Student) )?([Ee]arly bird|[Ss]tandard): (\$[\d,]+)$", text, re.M)
+        if not last or len(rows) != 8 or days(last[1])[0][:4] != str(start.year):
+            return None
+        for who, when, cost in rows:
+            early = when.lower() == "early bird"
+            got.append(tier([who or "Day Registration", "Early Bird" if early else "Standard"], amount(cost, "AUD"), "AUD", early, days(last[1])[0] if early else None))
+        return whole(got, fees)
+
+
+class AUGSExtractor(Meeting):
+    """The meeting of 2027 is held together with the International Urogynecological Association and is listed here only."""
+    SOCIETY, SPECIALTY, ORGANISER = "AUGS", "Obstetrics & Gynaecology", "American Urogynecologic Society"
+    LISTING_URL = "https://www.augs.org/annual-meeting/"
+    TITLE, CITY, ABOUT = "AUGS/IUGA Scientific Meeting {year}", "Boston", "The American Urogynecologic Society (AUGS) and International"
+    DAYS = re.compile(r"Scientific Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nHybrid \| Boston")
+    LATER = re.compile(r"^AUGS \d+\w\w Annual Meeting (?P<when>\w+ \d+-\d+, 20\d\d)\s(?P<city>[^\n,]+), \w+$", re.M)
+
+    def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
+        return [{**s, "title": f"AUGS Annual Meeting {s['start_date'][:4]}"} for s in super().more_events(html, today)]
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        got = super().read(shell, html, url, out)
+        if "IUGA" in shell["title"] and "Hybrid | Boston" in plain(html):
+            out["event_format"] = "hybrid"
+        return got
+
+
+class WAOExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "WAO", "Allergy & Immunology", "World Allergy Organization"
+    LISTING_URL = "https://worldallergy.org/"
+    TITLE, ABOUT = "World Allergy Congress {year}", "In collaboration with the"
+    DAYS = re.compile(r"World Allergy Congress \(WAC\) 20\d\d\n(?P<when>\d+-\d+ \w+ 20\d\d)\nFlorian")
+    CITY, COUNTRY = "Florian\u00f3polis", "Brazil"
+
+
+class ISHExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "ISH", "Cardiology", "International Society of Hypertension"
+    SITE = "https://www.ish2027.org.cn/en/web/index/40417"
+    LISTING_URL, FEES = SITE, SITE + "_3519186"
+    TITLE, ABOUT = "ISH Scientific Meeting {year}", "This meeting marks a significant milestone"
+    DAYS = re.compile(r"Shanghai Meeting Date\n(?P<when>\d+ ?[-\u2013] ?\d+ \w+,? 20\d\d)")
+    CITY, COUNTRY = "Shanghai", "China"
+    ROWS = re.compile(r"\n(?P<who>(?!Gala|Accompanying)[^\n]+)\n(?P<a>USD \d+) /\nRMB \d+\n(?P<b>USD \d+) /\nRMB \d+\n(?P<c>USD \d+) /\nRMB \d+(?=\n)")
+    PERIODS = (("Early Bird", r"Early Bird\nUntil (\d+ \w+,? ?20\d\d)"), ("Regular", ""), ("Late & Onsite", ""))
+    KNOWN = re.compile(r"(?i)RMB|accompanying|dinner")
+
+
+class WSPIDExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "WSPID", "Infectious Disease", "World Society for Pediatric Infectious Diseases"
+    LISTING_URL = "https://wspid2027.com/"
+    TITLE, ABOUT = "World Congress of the World Society for Pediatric Infectious Diseases {year}", "The 15th World Congress of the World Society"
+    DAYS = re.compile(r"Official WSPID 20\d\d Congress Dates: (?P<when>\d+-\d+ \w+ 20\d\d)")
+    CITY, COUNTRY = "Mexico City", "Mexico"
+
+
+class WSCExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "World Stroke Organization", "Neurology", "World Stroke Organization"
+    HOME = "https://www.worldstrokecongress.org/"
+    LISTING_URL = "https://worldstrokecongress.org/general-information/"
+    VENUE = LISTING_URL
+    TITLE = "World Stroke Congress {year}"
+    DAYS = re.compile(r"Conference Date:\n(?P<when>\w+ \d+-\d+, 20\d\d)")
+    CITY, COUNTRY, HALL, ADDRESS = "Rio de Janeiro", "Brazil", "Riocentro", "Av. Salvador Allende, 6555"
+
+    def words(self, lines: List[str]) -> str:
+        self.ABOUT_ON_PAGE = False
+        return next((ln for ln in page_lines(self.get(self.HOME)) if re.match(r"Join the 19 ?th World Stroke Congress", ln)), "")
+
+
+class AAHKSExtractor(Meeting):
+    """The autumn meeting's site is still that of 2026; it is taken once it names the next one's days."""
+    SOCIETY, SPECIALTY, ORGANISER = "AAHKS", "Trauma & Orthopaedics", "American Association of Hip and Knee Surgeons"
+    LISTING_URL = FEES = "https://www.aahks.org/aahks-spring-meeting/"
+    VENUE = LISTING_URL
+    TITLE = "AAHKS Spring Meeting {year}"
+    DAYS = re.compile(r"Spring Meeting\n(?P<when>\w+ \d+ \u2013 \w+ \d+, 20\d\d)\nJW Marriott Essex House")
+    CITY, HALL, ABOUT = "New York", "JW Marriott Essex House New York", "The 2027 AAHKS Spring Meeting will be held"
+    ROWS = re.compile(r"\n(?P<who>[A-Z][^\n$]+?) \u2013 (?P<a>\$[\d,.]+)")
+    KNOWN = re.compile(r"(?i)^guest")
+
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        return [t for t in super().tickets(html, start) if not t["tier_label"].startswith("Guest")]
+
+
+class AAOMSExtractor(Listed):
+    """The list leaves the year out of the days of the running year; the month heading above has it. Left out: webinars and the advocacy day."""
+    SOCIETY, SPECIALTY, ORGANISER = "AAOMS", "Oral and Maxillofacial Surgery", "American Association of Oral and Maxillofacial Surgeons"
+    LISTING_URL = "https://www.aaoms.org/events"
+    EVENT = "https://aaoms.org/events/"
+    COUNTRY = "United States"
+    ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<from>[A-Z]\w+ \d+)(?:, (?P<y>20\d\d))?(?: @ [^\n-]+)? - (?P<to>(?:[A-Z]\w+ )?\d+)(?:, 20\d\d)?(?: @ [^\n]+)?\n(?P<hall>[^\n]+)\n(?P<street>\d+ [^\n,]+|[^\n,]+ \d+), (?P<city>[^\n,]+), [A-Z]{2}, United States$", re.M)
+    MONTH = re.compile(r"^(?:January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)$", re.M)
+    PRICES = EVENT + "oms-coding-essentials-medical-and-dental-procedures-and-diagnoses-2027/"
+    PAGES = {"Annual Meeting": Page(EVENT + "{year}-annual-meeting/"), "Implant": Page(EVENT + "{year}-dental-implant-conference/")}
+    COURSES = {"Practice Priorities": "Practice Priorities", "Coding Essentials": "OMS Coding Essentials", "Medical Emergencies": "APME"}
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        text, out, seen = "\n".join(page_lines(html)), [], 0
+        for m in self.ROW.finditer(text):
+            heads = self.MONTH.findall(text[:m.start("from")])
+            year = m["y"] or (heads[-1] if heads else "")
+            to = m["to"] if " " in m["to"] else f"{m['from'].split()[0]} {m['to']}"
+            start, end = days(f"{m['from']}, {year}")[0], days(f"{to}, {year}")[0]
+            if not start or not end:
+                self.unread.append(f"no day read for {m['title'][:60]}")
+                continue
+            seen += 1
+            if re.search(r"(?i)webinar|day on the hill", m["title"]) or m["title"] == "AAOMS Practice Essentials":
+                self.left_out.append((start, end))                          # the umbrella over the three courses of the same two days
+                continue
+            if in_reach(start, today):
+                name = re.sub(r"^(?:20\d\d|\d+\w\w) ", "", m["title"])
+                out.append({"title": f"AAOMS {re.sub(r', Scientific Sessions and Exhibition|^OMS |  ?[(][A-Z]+[)]$', '', name)} {start[:4]}", "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start}-{re.sub(r'[^a-z]+', '-', name.lower())[:40]}",
+                            "start_date": start, "end_date": end, "hall": re.split(r", (?=JW|OMNI|Grand Hyatt)", m["hall"])[0], "city": m["city"], "country": self.COUNTRY, "street": m["street"]})
+        return out if seen else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        super().read({**shell, "title": "\0"}, html, url, out)
+        out["venue_address"] = f"{shell['street']}, {shell['city']}"
+        name = next((v for k, v in self.COURSES.items() if k in shell["title"]), "")
+        out["event_type"] = "course" if name or "Course" in shell["title"] else "conference"
+        if not name or not shell["start_date"].startswith("2027"):
+            return None
+        text = "\n".join(page_lines(self.get(self.PRICES)))
+        m = re.search(rf"^{re.escape(name)}\n(\$[\d,]+)\n(\$[\d,]+)\n(\$[\d,]+)$", text, re.M)
+        if not m or "Member rate\nNon-member rate\nResident rate" not in text:
+            return None
+        out["organiser_url"] = self.PRICES
+        return whole([tier([who], amount(m[i], "USD"), "USD", False, None) for i, who in enumerate(("Member", "Non-member", "Resident"), 1)], self.PRICES)
+
+
+class AABBExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "AABB", "Haematology", "Association for the Advancement of Blood & Biotherapies"
+    LISTING_URL = "https://www.aabb.org/annual-meeting"
+    TITLE, CITY = "AABB Annual Meeting {year}", "Anaheim"
+
+    def when(self, html: str):
+        m = re.search(r"the (20\d\d) Annual Meeting, taking place (\w+ \d+-\d+), in (Anaheim), CA", plain(html))
+        return (*days(f"{m[2]}, {m[1]}"), m[3], self.COUNTRY) if m else (None, None, "", "")
+
+
+class HotTopicsExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "Nemours", "Neonatology", "Nemours Children's Health"
+    LISTING_URL = "https://hottopicsinneonatology.nemours.org/"
+    VENUE = LISTING_URL
+    TITLE, CITY, HALL, ABOUT = "Hot Topics in Neonatology {year}", "Washington", "Marriott Marquis", "Hot Topics in Neonatology \u00ae is where"
+    DAYS = re.compile(r"happening from (?P<when>\w+ \d+-\d+, 20\d\d), at the Marriott Marquis")
+
+
+class RNZCGPExtractor(Meeting):
+    """The college's own list holds short evening courses by other providers; its conference is announced on the first page."""
+    SOCIETY, SPECIALTY, ORGANISER = "RNZCGP", "General Practice", "Royal New Zealand College of General Practitioners"
+    LISTING_URL = "https://www.rnzcgp.org.nz/"
+    TITLE, ABOUT = "RNZCGP Conference for General Practice {year}", "GP27: Conference for General Practice"
+    DAYS = re.compile(r"Conference for General Practice will take place (?P<when>\d+\u2013\d+ \w+ 20\d\d) in Wellington")
+    CITY, COUNTRY = "Wellington", "New Zealand"
+
+
+class WCPGHANExtractor(Meeting):
+    SOCIETY, SPECIALTY, ORGANISER = "FISPGHAN", "Gastroenterology", "Federation of International Societies of Paediatric Gastroenterology, Hepatology and Nutrition"
+    LISTING_URL = "https://wcpghan2028.com/"
+    VENUE = LISTING_URL
+    TITLE, ABOUT = "World Congress of Paediatric Gastroenterology, Hepatology and Nutrition {year}", "WCPGHAN 2028 is the premier"
+    DAYS = re.compile(r"Brisbane, Australia from (?P<when>\d+\w\w \w+ to \d+\w\w \w+ 20\d\d)")
+    CITY, COUNTRY, HALL = "Brisbane", "Australia", "Brisbane Convention & Exhibition Centre"
+
+
+class AustralianOrthopaedicExtractor(Listed):
+    """The branches' yearly scientific meetings. Left out: registrars' paper days and other societies' meetings."""
+    SOCIETY, SPECIALTY, ORGANISER = "AOA Australia", "Trauma & Orthopaedics", "Australian Orthopaedic Association"
+    LISTING_URL = "https://www.aoa.org.au/events"
+    COUNTRY = "Australia"
+    ROW = re.compile(r"^(?P<when>\d+(?:-\d+)? \w+ 20\d\d)\n(?P<place>[^\n]+)\n(?P<title>[^\n]+)$", re.M)
+    OWN = re.compile(r"^(?:20\d\d|\d+\w\w) ?AO(?:R)?A\b.*(?:Annual Scientific Meeting|ASM)$|Medico-Legal")
+    TOWNS = {"Mantra Lorne": "Lorne", "Peppers Noosa": "Noosa", "Gold Coast": "Gold Coast", "Darling Harbour": "Sydney", "Sydney": "Sydney", "Launceston": "Launceston", "Perth": "Perth", "Adelaide": "Adelaide"}
+
+    def title(self, m: "re.Match[str]", start: str) -> str:
+        return re.sub(r"^AOA\b", "Australian Orthopaedic Association", re.sub(r"^(?:20\d\d|\d+\w\w) ?", "", m["title"])).replace("ASM", "Annual Scientific Meeting")
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out = super().list_events(html, today)
+        at = {days(m["when"])[0] + self.title(m, ""): m["place"] for m in self.ROW.finditer("\n".join(page_lines(html))) if days(m["when"])[0]}
+        for s in out or []:
+            place = at[s["start_date"] + s["title"][:-5]]
+            s["city"] = next((v for k, v in self.TOWNS.items() if k in place), "")
+            s["hall"] = place.split(", ")[0] if place.split(", ")[0] not in (s["city"], "") else ""
+        return out
+
+
+class TTSExtractor(Listed):
+    """The calendar of the society and its official sections, a heading for each year. Each congress has its own site."""
+    SOCIETY, SPECIALTY, ORGANISER = "TTS", "Transplantation", "The Transplantation Society"
+    LISTING_URL = "https://www.tts.org/events/tts-meetings-and-events-calendar"
+    NEXT = "https://www.tts2028.org/"
+    ROW = re.compile(r"^(?P<title>[^\n]+?) - TTS Official Section Meeting\n(?P<when>[A-Z]\w+ \d+(?:-\d+)?)\n(?P<city>[^\n,]+),(?: [A-Z]{2},)? (?P<country>[^\n,]+)$", re.M)
+    YEAR = re.compile(r"^YEAR (20\d\d)$", re.M)
+    MONEY = re.compile(r"(?i)patient and family|exhibitor pass|accompanying|banquet|gala|membership")
+    KNOWN = MONEY
+    PAGES = {
+        "IPTA": Page("http://ipta2027.org/", about="IPTA is a vibrant"),
+        "ISVCA": Page("https://isvca2027.org/", hall="Linkou Chang Gung Memorial Hospital", city="Taoyuan"),
+        "CIIRTA": Page("https://ciirta2027.org/congress-venue.html", says="CIIRTA {year}", hall="Happo-en", address="1-1-1 Shirokanedai, Minato-ku, Tokyo 108-0071", fees="https://ciirta2027.org/conference-registration.html", currency="JPY",
+                       rows=re.compile(r"\n(?P<who>(?!Exhibitor|Patient|Accompanying)[A-Z][^\n]+)" + THREE.format(r"JPY [\d,]+")), periods=(("Early", r"Until (\w+ \d+, 20\d\d), 23:59"), ("Regular", ""), ("Late / On-site", ""))),
+        "IPITA": Page("http://ipita2027.org/registration-hotel/congress-venue", says="Bonaventure", hall="H\u00f4tel Bonaventure Montr\u00e9al", address="900 Rue de la Gaucheti\u00e8re O."),
+        "ISODP": Page("https://isodp2027.com/venue/", hall="QEII Centre", address="Broad Sanctuary, Westminster, London SW1P 3EE", fees="https://isodp2027.com/registration/", currency="GBP",
+                      rows=re.compile(r"\n(?P<who>Donation volunteer|[A-Z][^\n]{3,80})(?: For people[^\n]*)?" + THREE.format(r"\u00a3[\d,]+")), periods=(("Early Bird", r"Early-bird rates run until (\d+ \w+ 20\d\d)"), ("Standard", ""), ("Late", ""))),
+    }
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        text, out = "\n".join(page_lines(html)), []
+        heads = [(m.start(), m[1]) for m in self.YEAR.finditer(text)]
+        for m in self.ROW.finditer(text):
+            year = next((y for at, y in reversed(heads) if at < m.start()), "")
+            start, end = days(f"{m['when']}, {year}")
+            if not start:
+                self.unread.append(f"no day read for {m['title'][:60]}: {m['when']}")
+            elif start >= today.isoformat() and in_reach(start, today):
+                name = re.sub(r"^\d+\w\w ", "", m["title"])
+                name = re.sub(r"(?: 20\d\d)? \((\w+) 20\d\d\)", r" (\1)", name) + f" {start[:4]}"
+                out.append({"title": name, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{re.search(r'[(](\w+)', name)[1].lower()}-{start[:4]}", "start_date": start, "end_date": end,
+                            "hall": "", "city": m["city"].replace("Sao Paulo", "S\u00e3o Paulo"), "country": m["country"]})
+        m = re.search(r"(International Congress of The Transplantation Society) \(TTS (20\d\d)\) \| (Seoul), Korea \| (\w+ \d+-\d+, 20\d\d)", plain(self.get(self.NEXT)))
+        if m:
+            start, end = days(m[4])
+            out.append({"title": f"{m[1]} (TTS) {m[2]}", "booking_url": self.NEXT, "source_url": self.NEXT, "start_date": start, "end_date": end, "hall": "", "city": m[3], "country": "South Korea"})
+        return out if heads else None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if "ISVCA" in shell["title"]:
+            shell = {**shell, "city": "Taoyuan"}                            # the calendar names the nearest big city
+        got = super().read(shell, html, url, out)
+        if "(TTS)" in shell["title"]:
+            out["organiser_url"] = self.NEXT
+        if "ISVCA" not in shell["title"]:
+            return got
+        fees, start = "https://isvca2027.org/registration", date.fromisoformat(shell["start_date"])
+        text = "\n".join(page_lines(self.get(fees)))
+        row = re.compile(r"\n(?:(?P<group>Members of ISVCA[^\n]*|Non-members)\n)?(?P<who>Regular|Trainee / Allied[^\n]+|LMIC Trainee[^\n]+)" + THREE.format(r"[\d,]+"))
+        tiers = rows_of(text, row, (("Early-bird", r"Early-bird\s+By (\w+ \d+, 20\d\d)"), ("Standard", ""), ("Late or on-site", "")), start, "TWD")
+        return whole(tiers, fees) if len(tiers) == 18 else None
