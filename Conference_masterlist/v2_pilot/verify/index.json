@@ -2535,6 +2535,39 @@ false
 ],
 "status": 200
 },
+"https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=MMACPSMSDA": {
+"at": "2027-01-01T15:37:52Z",
+"file": "5211a1754484",
+"final": "https://anzspm.org.au/iCore/Events/Event_display.aspx?EventKey=MMACPSMSDA&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+82397,
+false
+],
+"status": 200
+},
+"https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=MMACPSMSDQ": {
+"at": "2027-01-01T15:37:59Z",
+"file": "d584cf0d5ace",
+"final": "https://anzspm.org.au/iCore/Events/Event_display.aspx?EventKey=MMACPSMSDQ&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+82386,
+false
+],
+"status": 200
+},
+"https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=QATDLM": {
+"at": "2027-01-01T15:37:43Z",
+"file": "b2e64597c87d",
+"final": "https://anzspm.org.au/iCore/Events/Event_display.aspx?EventKey=QATDLM&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+"plain": [
+200,
+81906,
+false
+],
+"status": 200
+},
 "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx": {
 "at": "2027-01-01T13:17:03Z",
 "file": "4e9f3326da93",
