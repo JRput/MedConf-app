@@ -9,7 +9,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 15.0,
+  "seconds": 11.6,
   "refused": null,
   "events": [
    {
@@ -42,7 +42,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 20.9,
+  "seconds": 15.4,
   "refused": null,
   "events": [
    {
@@ -89,7 +89,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 11.9,
+  "seconds": 9.2,
   "refused": null,
   "events": [
    {
@@ -123,7 +123,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 16.0,
+  "seconds": 11.4,
   "refused": null,
   "events": [
    {
@@ -211,7 +211,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 21.6,
+  "seconds": 16.0,
   "refused": null,
   "events": [
    {
@@ -244,7 +244,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 24.4,
+  "seconds": 22.1,
   "refused": null,
   "events": [
    {
@@ -257,9 +257,22 @@
     "organiser_name": "European Society of Emergency Radiology",
     "source_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
     "booking_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
-    "organiser_url": "https://www.eser-society.org/eser-online-emergency-radiology-essentials-course-2027/",
+    "organiser_url": "https://meetsosimple.indigoevents.co/events/eser-emergency-radiology-essentials-course-2027",
     "is_sold_out": false,
-    "tiers": []
+    "tiers": [
+     [
+      "EUR",
+      0.0,
+      "ESER member",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Non-member",
+      null
+     ]
+    ]
    }
   ],
   "removed_or_refused": [],
@@ -275,7 +288,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 10.0,
+  "seconds": 7.6,
   "refused": null,
   "events": [
    {
@@ -309,7 +322,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 11.6,
+  "seconds": 7.1,
   "refused": null,
   "events": [
    {
@@ -343,7 +356,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 29.8,
+  "seconds": 23.1,
   "refused": null,
   "events": [
    {
@@ -412,7 +425,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 17.7,
+  "seconds": 27.7,
   "refused": null,
   "events": [
    {
@@ -639,7 +652,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 16.0,
+  "seconds": 10.9,
   "refused": null,
   "events": [
    {
@@ -672,7 +685,7 @@
    "conferences_updated": 0,
    "errors_encountered": 0
   },
-  "seconds": 21.5,
+  "seconds": 17.1,
   "refused": null,
   "events": [
    {
