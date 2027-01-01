@@ -2611,6 +2611,17 @@ false
 ],
 "status": 200
 },
+"https://aomevents.eventsair.com/aphc2027opcc/aphc27opcc-registration-portal": {
+"at": "2027-01-01T14:50:02Z",
+"file": "af1481150163",
+"final": "https://aomevents.eventsair.com/aphc2027opcc/aphc27opcc-registration-portal/Site/Register",
+"plain": [
+200,
+675409,
+false
+],
+"status": 200
+},
 "https://apaophth.org/": {
 "file": "2125201907e7",
 "plain": [
@@ -3722,6 +3733,17 @@ false
 ],
 "status": 200
 },
+"https://aspho.org/about/calendar-of-events": {
+"at": "2027-01-01T14:49:52Z",
+"file": "c4abfda26094",
+"final": "http://aspho.org/meetings/calendar-of-events",
+"plain": [
+200,
+134154,
+false
+],
+"status": 200
+},
 "https://aspho.org/about/terms-of-use": {
 "at": "2027-01-01T13:26:41Z",
 "file": "16bf68072768",
@@ -3784,6 +3806,17 @@ false
 "plain": [
 200,
 137647,
+false
+],
+"status": 200
+},
+"https://aspho.org/meetings/conference/overview": {
+"at": "2027-01-01T14:50:01Z",
+"file": "280b853edde7",
+"final": "https://aspho.org/meetings/conference/overview",
+"plain": [
+200,
+134378,
 false
 ],
 "status": 200
@@ -4025,6 +4058,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asra.com/events-education/future-meetings\", waiting until \"domcontentloaded\"\n"
+},
+"https://asra.com/events-education/pain-medicine-meeting": {
+"at": "2027-01-01T14:49:50Z",
+"file": "fc50d127d623",
+"final": "https://asra.com/events-education/pain-medicine-meeting",
+"plain": [
+200,
+34315,
+false
+],
+"status": 200
 },
 "https://asra.com/events-education/ra-acute-meeting": {
 "at": "2027-01-01T14:16:03Z",
@@ -7756,6 +7800,17 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://cps.ca/en/annual-conference\", waiting until \"domcontentloaded\"\n"
 },
+"https://cps.ca/en/annual-conference/future-conferences": {
+"at": "2027-01-01T14:49:51Z",
+"file": "1968d2e67150",
+"final": "https://cps.ca/en/annual-conference/future-conferences",
+"plain": [
+200,
+38009,
+false
+],
+"status": 200
+},
 "https://cps.ca/en/annual-conference/registration": {
 "at": "2027-01-01T13:46:13Z",
 "file": "870cfa17e684",
@@ -7766,6 +7821,17 @@ false
 false
 ],
 "status": 404
+},
+"https://cps.ca/en/cccymh": {
+"at": "2027-01-01T14:49:57Z",
+"file": "cc51a96fc06b",
+"final": "https://cps.ca/en/cccymh",
+"plain": [
+200,
+40996,
+false
+],
+"status": 200
 },
 "https://crm.world-heart-federation.org/ssp/register": {
 "at": "2027-01-01T13:22:28Z",
@@ -8280,6 +8346,17 @@ false
 "plain": [
 200,
 19588,
+false
+],
+"status": 200
+},
+"https://diabetescongress.com.au/program/pre-congress-workshops": {
+"at": "2027-01-01T14:49:57Z",
+"file": "75c60abc19fb",
+"final": "https://diabetescongress.com.au/program/pre-congress-workshops",
+"plain": [
+200,
+25221,
 false
 ],
 "status": 200
@@ -12889,6 +12966,17 @@ false
 ],
 "status": 200
 },
+"https://fmf.cfpc.ca/future-events/": {
+"at": "2027-01-01T14:49:52Z",
+"file": "9a48f034cf03",
+"final": "https://fmf.cfpc.ca/future-events/",
+"plain": [
+200,
+181568,
+false
+],
+"status": 200
+},
 "https://fmf.cfpc.ca/hours-location/": {
 "at": "2027-01-01T13:37:57Z",
 "file": "b65a2edb9f6c",
@@ -14286,12 +14374,23 @@ false
 "status": 200
 },
 "https://ifsoapc2027.com/": {
-"at": "2027-01-01T13:46:18Z",
+"at": "2027-01-01T14:49:57Z",
 "file": "3731c8aae555",
 "final": "https://ifsoapc2027.com/",
 "plain": [
 200,
 280490,
+false
+],
+"status": 200
+},
+"https://ifsoapc2027.com/registration/": {
+"at": "2027-01-01T14:49:51Z",
+"file": "c43ccf507e2a",
+"final": "https://ifsoapc2027.com/registration/",
+"plain": [
+200,
+264656,
 false
 ],
 "status": 200
@@ -15048,6 +15147,16 @@ false
 ],
 "status": 404
 },
+"https://ipeg2027naples.com/wp-content/uploads/2026/10/congress-registration-fees.pdf": {
+"file": "871307ed8dbf",
+"plain": [
+200,
+2927,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://ipeg2027naples.com/wp-content/uploads/2026/10/congress-registration-fees.pdf\", waiting unti"
+},
 "https://ipna2027.org/": {
 "at": "2026-12-29T23:38:08Z",
 "file": "b2cf2a1658af",
@@ -15759,6 +15868,17 @@ false
 "plain": [
 200,
 298560,
+false
+],
+"status": 200
+},
+"https://isde-congress.net/bid_guidelines/": {
+"at": "2027-01-01T14:49:50Z",
+"file": "505baa9adf02",
+"final": "https://isde-congress.net/bid_guidelines/",
+"plain": [
+200,
+291592,
 false
 ],
 "status": 200
@@ -24768,6 +24888,17 @@ false
 ],
 "status": 200
 },
+"https://www.americanneurotologysociety.com/future-conferences": {
+"at": "2027-01-01T14:49:50Z",
+"file": "ccaaabe65cbc",
+"final": "https://www.americanneurotologysociety.com/future-conferences",
+"plain": [
+200,
+44348,
+false
+],
+"status": 200
+},
 "https://www.ampa.org/amps-air-medical-physician-symposium": {
 "at": "2027-01-01T13:37:17Z",
 "file": "0630965340d2",
@@ -26050,6 +26181,28 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asds.net/AnnualMeeting\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.asds.net/Education/In-Person-Courses": {
+"at": "2027-01-01T14:50:04Z",
+"file": "2bf1dab0fa5b",
+"final": "https://www.asds.net/education/in-person-courses",
+"plain": [
+200,
+112149,
+false
+],
+"status": 200
+},
+"https://www.asds.net/Education/In-Person-Courses/Resident-Workshop-Energy-Based-Devices": {
+"at": "2027-01-01T14:49:57Z",
+"file": "f71ad7558fad",
+"final": "https://www.asds.net/education/in-person-courses/resident-workshop-energy-based-devices",
+"plain": [
+200,
+113109,
+false
+],
+"status": 200
+},
 "https://www.asds.net/Medical-Professionals/Annual-Meeting": {
 "at": "2027-01-01T13:46:32Z",
 "file": "b54da9c8a7b1",
@@ -26057,6 +26210,17 @@ false
 "plain": [
 200,
 121404,
+false
+],
+"status": 200
+},
+"https://www.asds.net/Membership/ASDS-A-Calendar": {
+"at": "2027-01-01T14:49:51Z",
+"file": "45293a8969ce",
+"final": "https://www.asds.net/membership/asds-a-calendar",
+"plain": [
+200,
+126562,
 false
 ],
 "status": 200
@@ -27238,12 +27402,23 @@ false
 "status": 200
 },
 "https://www.augs.org/education-meetings/": {
-"at": "2027-01-01T13:16:56Z",
+"at": "2027-01-01T14:49:55Z",
 "file": "32d4c9ff47e3",
 "final": "https://www.augs.org/education-meetings/",
 "plain": [
 200,
 148368,
+false
+],
+"status": 200
+},
+"https://www.augs.org/education-meetings/events-calendar/": {
+"at": "2027-01-01T14:49:49Z",
+"file": "6dbbb591c69f",
+"final": "https://www.augs.org/education-meetings/events-calendar/",
+"plain": [
+200,
+166578,
 false
 ],
 "status": 200
@@ -33025,6 +33200,17 @@ false
 ],
 "status": 404
 },
+"https://www.cssanz.org/Web/Events/Event-list.aspx": {
+"at": "2027-01-01T14:49:57Z",
+"file": "e5f98d7e1de8",
+"final": "https://www.cssanz.org/Web/Events/Event-list.aspx",
+"plain": [
+200,
+103070,
+false
+],
+"status": 200
+},
 "https://www.cssanz.org/Web/Web/Events-CPD/Event-list.aspx": {
 "at": "2027-01-01T13:17:04Z",
 "file": "e0164a5078af",
@@ -38455,6 +38641,17 @@ false
 ],
 "status": 200
 },
+"https://www.ifsomenac2027.com/registration.php": {
+"at": "2027-01-01T14:49:51Z",
+"file": "aab3b6229638",
+"final": "https://www.ifsomenac2027.com/registration.php",
+"plain": [
+200,
+49750,
+false
+],
+"status": 200
+},
 "https://www.ifssh-ifsht2028.org/": {
 "at": "2026-12-29T23:30:19Z",
 "file": "d5c0efc5c2d3",
@@ -39032,6 +39229,17 @@ false
 "plain": [
 200,
 95690,
+false
+],
+"status": 200
+},
+"https://www.isaps.org/events/isaps-symposium/isaps-symposium-cemaps-prague-2027-3/": {
+"at": "2027-01-01T14:49:50Z",
+"file": "7aa2993fae15",
+"final": "https://www.isaps.org/events/isaps-symposium/isaps-symposium-cemaps-prague-2027-3/",
+"plain": [
+200,
+94125,
 false
 ],
 "status": 200
@@ -40237,6 +40445,28 @@ false
 "plain": [
 200,
 139266,
+false
+],
+"status": 200
+},
+"https://www.nans.org/neural-interfaces-2027/": {
+"at": "2027-01-01T14:49:56Z",
+"file": "532f7f6f4edc",
+"final": "https://www.nans.org/event/neural-interfaces-2027/",
+"plain": [
+200,
+138777,
+false
+],
+"status": 200
+},
+"https://www.nans.org/neural-interfaces/": {
+"at": "2027-01-01T14:49:50Z",
+"file": "7ad2062f1903",
+"final": "https://www.nans.org/neural-interfaces/",
+"plain": [
+200,
+195747,
 false
 ],
 "status": 200
