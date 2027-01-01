@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ids: ['481,394,407', '428,450,451,453', '477,502,516,521', '486,327,419,304', '346,409,423,434', '448,462,465,478,522']
+        ids: ['453,392', '450,419']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

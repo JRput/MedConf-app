@@ -493,7 +493,7 @@ class ICOIExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\nDate: (?P<when>\w+ \d+(?:-\d+)?,? 20\d\d)\nLocation: (?P<city>[^\n,]+), (?P<country>[^\n]+)$", re.M)
     LANDS = {"California": "United States", "CA": "United States", "FL": "United States", "NY": "United States", "NJ": "United States"}
     KNOWN_EVENTS = re.compile(r"(?i)poster presentations|20(?:22|23|24|25)")
-    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Omni|Location: (?:Palm Springs|San Jose|Orlando)")
+    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Omni|^Location: |Location: (?:Palm Springs|San Jose|Orlando)")
     PAGES = {"Central America": Page("https://www.icoi.org/central-america-symposium-san-jose-costa-rica/", tables=("",)),
              "Winter Implant": Page("https://www.icoi.org/winter-implant-symposium-palm-springs/", says="Feb 4\u20136, {year}", about="Achieving osseointegration", tables=("",), hall="Omni Rancho Las Palmas Resort & Spa", address="41000 Bob Hope Dr., Rancho Mirage",
                                     who=lambda cell: re.sub(r" (?:Faculty credentials|Proof of full-time status) required$", "", plain(cell)))}
@@ -603,7 +603,7 @@ class AAPLExtractor(Listed):
                 return None
             self.KNOWN = re.compile(r"^Application Fee: ")
             out["organiser_url"] = self.CAPSTONE
-            told = re.search(r"Capstone program, you will be awarded (\d+) AMA PRA Category 1", plain(page))
+            told = re.search(r"Capstone program, you will be awarded (\d+) AMA PRA Category 1 CME Credits", plain(page))
             if told:
                 out["cpd_points"], out["cpd_accredited"] = int(told[1]), True
                 event_site.give_evidence(out, self.CAPSTONE, "strong", told[0])
