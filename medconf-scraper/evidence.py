@@ -841,6 +841,9 @@ def _iter_place(field, value, corpus, event_dates, near):
     if not place:
         return
     pats = _place_patterns(place)
+    if field == "city":                     # the town is stored by its English name, the page prints its own ("Lisboa", "Cd. de Panam\u00e1")
+        from location import names_on_a_page
+        pats += [p for n in names_on_a_page(place) for p in _place_patterns(n)[:1]]
     near_pats = [p for n in (near or ()) if n for p in _place_patterns(str(n))[:1]]
     dates = [d for d in (_as_date(x) for x in (event_dates or ())) if d]
     for e in corpus:

@@ -23,6 +23,7 @@ The data files carry their source and licence (data/README.md). Pure functions, 
 """
 from __future__ import annotations
 
+import functools
 import html as html_lib
 import json
 import re
@@ -681,6 +682,12 @@ def _place_like(text: str) -> bool:
         if (len(t) >= 3 and t.isupper()) or re.search(r"[a-z][A-Z]", t):
             return False  # EASL, DeepDive: abbreviations / brand names, not towns
     return True
+
+
+@functools.lru_cache(maxsize=None)
+def names_on_a_page(city: str) -> tuple:
+    """The other names a town goes by, in its own language: "Lisbon" -> ("Lisboa",)."""
+    return tuple(a for a, c in _load("world_cities.json")["aliases"].items() if _key(c) == _key(city) and len(a) > 3)
 
 
 def is_known_place(text: Optional[str]) -> bool:

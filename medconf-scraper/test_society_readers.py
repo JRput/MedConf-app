@@ -1794,3 +1794,13 @@ def test_the_days_named_once_above_the_first_row():
     assert f("Non-members") == "3 days \u00b7 Non-member"
     assert f("1 DAY CONFERENCE REGISTRATION\nEWMA members\nNon-members") == "1 day \u00b7 Member or non-member"
     assert f("2 DAY CONFERENCE REGISTRATION (26-27 MAY)\nSHHY members\nSuomen Sairaanhoitajat members").startswith("2 days (26-27 May)")
+
+
+def test_a_town_is_proven_by_its_name_in_the_language_of_the_page():
+    import evidence
+    import location
+    assert location.names_on_a_page("Lisbon") == ("Lisboa",) and location.names_on_a_page("Leeds") == ()
+    page = lambda t: [evidence.EvidenceText("https://a.org/", "own_page", "page", t, (), t)]
+    days = ["2028-11-14", "2028-11-18"]
+    assert evidence.find_all("city", "Panama City", page("XXVI CILAD\nCd. de Panam\u00e1, Panam\u00e1\n14 a 18 November 2028"), event_dates=days)
+    assert not evidence.find_all("city", "Panama City", page("XXVI CILAD\nBuenos Aires, Argentina\n14 a 18 November 2028"), event_dates=days)
