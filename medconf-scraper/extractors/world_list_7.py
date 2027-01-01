@@ -94,8 +94,8 @@ def _panlar() -> Tuple[Tuple[str, ...], ...]:
 
 class PANLARExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "PANLAR", "Rheumatology", "Pan-American League of Associations for Rheumatology", "Argentina", "USD"
-    LISTING_URL = "https://www.panlar.org/en/evento/congreso-panlar-2027"
-    EVENTS = (Ev("Pan American Congress of Rheumatology PANLAR {year}", r"^Fechas: (?P<when>\d+ al \d+ de \w+ de 20\d\d)", city="Buenos Aires", hall="Hilton Buenos Aires", where="https://congreso-panlar.com/", fees="https://congreso-panlar.com/tarifas-de-inscripcion", lines=_panlar()),)
+    LISTING_URL = "https://congreso-panlar.com/"
+    EVENTS = (Ev("Pan American Congress of Rheumatology PANLAR {year}", r"Congreso Panamericano de Reumatolog\u00eda (?P<when>\d+ \u2014 \d+ de \w+ de 20\d\d)$", city="Buenos Aires", hall="Hotel Hilton", at=LISTING_URL, fees="https://congreso-panlar.com/tarifas-de-inscripcion", lines=_panlar()),)
 
 
 class PALTmedExtractor(_America):
@@ -138,7 +138,9 @@ class WASExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "World Association for Sexual Health", "Sexual & Reproductive Health", "World Association for Sexual Health", "South Africa", "USD"
     LISTING_URL = "https://www.worldsexualhealth.net/"
     KNOWN_EVENTS = re.compile(r"(?i)self-learning")
-    EVENTS = (Ev("WAS Webinar \u2013 The Future of Condoms: New Ideas for Pleasure, Access, and Impact", r"^WAS Webinar - The Future of Condoms: .+? (?P<when>\d+ \w+ 20\d\d),", form="online", kind="webinar"),)
+    EVENTS = (Ev("WAS Webinar \u2013 The Future of Condoms: New Ideas for Pleasure, Access, and Impact", r"^WAS Webinar - The Future of Condoms: .+? (?P<when>\d+ \w+ 20\d\d),", form="online", kind="webinar"),
+              Ev("World Congress of the World Association for Sexual Health (WAS) {year}", r"taking place in Cape Town, South Africa, (?P<when>\w+ \d+-\d+, 20\d\d)", city="Cape Town",
+                 at=LISTING_URL + "post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027"))
 
 
 class UICCExtractor(Several):

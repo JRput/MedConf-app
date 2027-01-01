@@ -56,13 +56,15 @@ class BAOPExtractor(Several):
 class NAPICUExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER = "NAPICU", "Psychiatry", "National Association of Psychiatric Intensive Care Units"
     LISTING_URL = "https://napicu.org.uk/news-events/"
+    _COURSES = "https://napicu.org.uk/category/events/courses/"
     _FEB = r"Early Bird Ticket Price to (31st January 20\d\d)"
     EVENTS = (
+        Ev("Raising the Standard: The Future of Secure Mental Health Transport {year}", r"^Wednesday (?P<when>\d+\w\w \w+ 20\d\d)\b.+Online Via Zoom|^Raising the Standard: The Future of Secure Mental Health Transport \w+ (?P<month>\d+\w\w \w+ 20\d\d)", at=_COURSES, form="online", kind="webinar"),
         Ev("NAPICU Annual Conference {year}", r"^Join us at the Mercure Hotel, Northampton on (?P<when>.+20\d\d)$", at="https://napicu.org.uk/2027-annual-conference-main-page/", city="Northampton", hall="Mercure Hotel",
            about="Our annual conference brings together"),
         Ev("NAPICU CAMHS Landscape Study Knowledge Exchange Event {year}", r"^Date: (?P<when>.+20\d\d)$", at="https://napicu.org.uk/camhs-event-march-2027/", city="Northampton", hall="Mercure Hotel", about="As part of NAPICU", lines=(
-            ("Standard | Early bird", r"Standard Registration (\u00a3\d+)", _FEB), ("Standard", r"Standard Registration \u00a3\d+ \(increases to (\u00a3\d+)"), ("Group of 3 | Early bird", r"Group of 3 Registration (\u00a3\d+)", _FEB),
-            ("Group of 3", r"Group of 3 Registration \u00a3\d+ \(increases to (\u00a3\d+)"), ("Student | Early bird", r"Student Registration (\u00a3\d+)", _FEB), ("Student", r"Student Registration \u00a3\d+ \(increases to (\u00a3\d+)"))))
+            ("Standard | Early bird", r"Standard Registration (\u00a3\d+)", _FEB), ("Standard", r"Standard Registration \u00a3\d+ \(increases to (\u00a3\d+)"), ("Group of 3 delegates | Early bird", r"Group of 3 Registration (\u00a3\d+)", _FEB),
+            ("Group of 3 delegates", r"Group of 3 Registration \u00a3\d+ \(increases to (\u00a3\d+)"), ("Student | Early bird", r"Student Registration (\u00a3\d+)", _FEB), ("Student", r"Student Registration \u00a3\d+ \(increases to (\u00a3\d+)"))))
 
 
 class BEECSExtractor(Several):
@@ -112,7 +114,8 @@ class BSERExtractor(Several):
     """The price table is laid out in columns: the categories, then all early prices, then all standard ones."""
     SOCIETY, SPECIALTY, ORGANISER = "BSER", "Radiology", "British Society of Emergency Radiology"
     LISTING_URL = "https://www.bser.org/conference"
-    EVENTS = (Ev("BSER Annual Conference {year}", r"^The Spine, Liverpool \| (?P<when>.+20\d\d)$", city="Liverpool", hall="The Spine", about="Join us in Liverpool for two days", tables=("",)),)
+    EVENTS = (Ev("BSER Annual Conference {year}", r"^The Spine, Liverpool \| (?P<when>.+20\d\d)$", city="Liverpool", hall="The Spine", about="Join us in Liverpool for two days", tables=("",)),
+              Ev("BSER Webinar Series {year}: first session", r"^Our first session will be held on (?P<when>\d+\w\w \w+ 20\d\d)", at="https://www.bser.org/", form="online", kind="webinar", book="https://www.bser.org/webinars"))
 
     def tickets(self, e: Ev, page: str, start: date) -> List[Dict[str, Any]]:
         text = "\n".join(ln for ln in page_lines(page) if ln.strip("\u200b "))

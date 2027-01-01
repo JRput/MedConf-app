@@ -106,9 +106,8 @@ class ACLMExtractor(Several):
     """Three prices for each group: early, regular, on site. Retired fellows, past presidents and guests are left out."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACLM", "Forensic & Legal Medicine", "American College of Legal Medicine", "United States", "USD"
     LISTING_URL = "https://members.aclm.org/events"
-    DRAWN = re.compile(r"members\.aclm\.org")                             # the plain page stops in the middle of the price table
     KNOWN = re.compile(r"(?i)fellow emeritus|past president|guest|\$500|\$300")
-    EVENTS = (Ev("ACLM Annual Conference {year}", r"ACLM Annual Conference\nStart\n\w+, (?P<when>\w+ \d+, 20\d\d)\n[^\n]+\nEnd\n\w+, (?P<end>\w+ \d+, 20\d\d)$", at=LISTING_URL, city="Las Vegas", hall="Paris Hotel", lines=tuple(
+    EVENTS = (Ev("ACLM Annual Conference {year}", r"ACLM Annual Conference\nStart\n\w+, (?P<when>\w+ \d+, 20\d\d)\n[^\n]+\nEnd\n\w+, (?P<end>\w+ \d+, 20\d\d)$", at=LISTING_URL, city="Las Vegas", hall="Paris Hotel", fees="https://members.aclm.org/event-6935973", lines=tuple(
         (f"{name} \u00b7 {when}", rf"^{row}\n(?:\(One day only\)\n)?" + r"\$[\d,]+\n" * k + r"\$([\d,]+)$", *until)
         for name, row in (("Member", "Members"), ("Non-member", "Non-members"), ("Student member", "Student Member"), ("Single day", "Single Day Rate"))
         for k, (when, until) in enumerate((("Early bird", (r"Early Bird Registration ends on (\w+ \d+, 20\d\d)",)), ("Regular", ()), ("On site", ()))))),)
@@ -148,7 +147,10 @@ class ASOExtractor(Several):
     _AT = "https://www.aso.org.au/EventDetail?EventKey="
     _D = r"^\w+day, (?P<when>\d+ \w+ 20\d\d) to\n\w+day, (?P<end>\d+ \w+ 20\d\d)$"
     EVENTS = (Ev("Australasian Postgraduate Orthodontic Meeting (APOM) {year}", _D, at=_AT + "PGM032027", city="Canberra", address="18 National Circuit", about="Attendees will gain", lines=(("Registration", r"^(Complimentary)$"),)),
-              Ev("ASOFRE Foundation Meeting {year}", _D, at=_AT + "190327FRE", city="Canberra", hall="Hotel Realm", about="On behalf of the ASOFRE Committee"),
+              Ev("ASOFRE Foundation Meeting {year}", _D, at=_AT + "190327FRE", city="Canberra", hall="Hotel Realm", about="On behalf of the ASOFRE Committee",
+                 fees="https://www.asofremeeting.com.au/registration", lines=tuple((said, rf"^{row}[^\n]*\n\$[\d,]+\n\$([\d,]+)$") for said, row in (
+                     ("ASO member", "ASO Member"), ("Non-member", "Non-Member"), ("Overseas member", "Overseas Member"), ("ASO honorary life member", "ASO Honorary Life Member"), ("ASO recent graduate member", "ASO Recent Graduate"),
+                     ("ASO retired member", "ASO Retired Member"), ("Full-time academic", "Full Time Academic"), ("Australian postgraduate student", "Australian Postgraduate"), ("Overseas postgraduate student", "Overseas Postgraduate")))),
               Ev("Meeting of the Australasian Begg Society of Orthodontics {year}", _D, at=_AT + "ABSO022027", city="Perth", about="We look forward to you joining us"))
 
 
@@ -166,13 +168,17 @@ class DiabetesCanadaExtractor(Several):
 
 
 class DigitalHealthCanadaExtractor(Several):
-    """One price for every module of its course; the price for all seven together is left out. The members' site only opens after signing in."""
+    """One price for every module of its course; the price for all seven together is left out, and so are the exhibitors' and speakers' prices of its conference. The members' site only opens after signing in."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Digital Health Canada", "Digital Health", "Digital Health Canada", "Canada", "CAD"
     LISTING_URL = "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/"
+    DRAWN = re.compile(r"https://www\.e-healthconference\.com/.+registration")  # refuses the plain reader now and then
     KNOWN = re.compile(r"(?i)series (?:early|regular)|early bird pricing|regular pricing|full series|all seven")
     KNOWN_EVENTS = re.compile(r"(?i)webinar|community of action|CHIEF|exam|what will happen")
     _P = r"^Single session pricing: [^\n]*"
-    EVENTS = (Ev("e-Health Conference & Tradeshow {year}", r"^(?P<when>May \d+ - \d+) \u2022 VANCOUVER(?:\n[^\n]+)*?\n\u00a9 (?P<year>20\d\d) ", at="https://www.e-healthconference.com/", city="Vancouver", form="in_person"),
+    EVENTS = (Ev("e-Health Conference & Tradeshow {year}", r"^(?P<when>May \d+ - \d+) \u2022 VANCOUVER(?:\n[^\n]+)*?\n\u00a9 (?P<year>20\d\d) ", at="https://www.e-healthconference.com/", city="Vancouver", form="in_person",
+                 fees="https://www.e-healthconference.com/e-health-27/e-health-registration/", lines=tuple((f"{said} \u00b7 Early bird", rf"^{row}\n\$([\d,]+)$", r"Early Bird rate available until (\w+ \d+, 20\d\d)") for said, row in (
+                     ("Individual", "Individual"), ("Individual member", "Individual Member"), ("Full-time student", "Full-time\nStudent"), ("Patient or patient partner", "Patient /\nPatient Partner"), ("Emerging professional", "Emerging Professional"),
+                     ("Group of 10 delegates", "Group 10"), ("Group of 20 delegates", "Group 20"), ("Group of 10 members", "Group 10 Member"), ("Group of 20 members", "Group 20 Member")))),
               *(Ev(f"HIP Live Learning: {name} {{year}}", rf"^HIP Live Learning 20\d\d: {name}\n(?P<when>\w+ \d+, 20\d\d)$", form="online", kind="course", about=f"The {name} module", about_at=at, book=at, lines=lines)
                 for lines in (((("Member", _P + r"Member: \$(\d+) per module /"), ("Non-member", _P + r"Non-Member: \$(\d+) per module$"))),)
                 for name in ("Clinical and Health Services", "Information Management", "Healthcare Transformation", "Project Management", "Technology Ecosystem", "Analysis and Evaluation", "The Canadian Health System")

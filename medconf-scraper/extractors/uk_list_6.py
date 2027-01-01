@@ -55,7 +55,12 @@ class SOCExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER = "Scottish Ophthalmological Club", "Ophthalmology", "Scottish Ophthalmological Club"
     LISTING_URL = "https://www.s-o-c.org.uk/Meetings-Info/meetings.php"
     KNOWN_EVENTS = re.compile(r"(?i)MAVERICK|Moorfields")
-    EVENTS = (Ev("Scottish Ophthalmological Club Spring Meeting {year}", r"^Scottish Ophthalmological Club Spring Meeting\nDate: Friday (?P<when>.+20\d\d)$"),)
+    KNOWN = re.compile(r"(?i)prize")
+    _ONE = "https://www.s-o-c.org.uk/Meetings-Info/meetingDetails/Scottish-Ophthalmological-Club-Spring-Meeting"
+    EVENTS = (Ev("Scottish Ophthalmological Club Spring Meeting {year}", r"^Scottish Ophthalmological Club Spring Meeting\nDate: Friday (?P<when>.+20\d\d)$", city="Glasgow", hall="Glasgow Marriott Hotel", address="500 Argyle Street, Glasgow, G3 8RR", where=_ONE, fees=_ONE, lines=tuple(
+        (f"{said} | {when}", rf"^{row}\n" + r"\u00a3\d+\n" * k + r"\u00a3(\d+)$") for said, row in (
+            ("Ophthalmologist or doctor", "Ophthalmologist/Doctor"), ("Retired ophthalmologist or doctor", "Retired Ophthalmologist/Doctor"), ("Community optometrist", "Community Optometrist"), ("Hospital optometrist", "Hospital Optometrist"),
+            ("Nurse", "Nurses"), ("Orthoptist", "Orthoptists"), ("Medical student", r"Medical Students \(Free if chosen to present\)")) for k, when in enumerate(("Regular", "Late")))),)
 
 
 class SSGExtractor(Several):
@@ -63,7 +68,7 @@ class SSGExtractor(Several):
     LISTING_URL = "https://www.thessg.org/content/meetings-calendar"
     _AT = "https://www.thessg.org/scottish-society-gastroenterology-"
     EVENTS = (
-        Ev("ERCP & EUS Symposium {year}", r"^ERCP & EUS Symposium \w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$"), Ev("Scottish Bile Duct MDT Summit {year}", r"^Scottish Bile Duct MDT Summit \w+day, (?P<when>\d+ \w+, 20\d\d)$"),
+        Ev("ERCP & EUS Symposium {year}", r"^ERCP & EUS Symposium \w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", city="Stoke on Trent", hall="Etruria Hall", where="https://www.thessg.org/ercp-eus-symposium", about="Join this symposium for Practical ERCP", about_at="https://www.thessg.org/ercp-eus-symposium"), Ev("Scottish Bile Duct MDT Summit {year}", r"^Scottish Bile Duct MDT Summit \w+day, (?P<when>\d+ \w+, 20\d\d)$"),
         Ev("Scottish Society of Gastroenterology Summer Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "summer-meeting-2027", city="Dunblane"),
         Ev("Scottish Society of Gastroenterology Winter Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "winter-meeting-2027", city="Dunblane"))
 
@@ -173,7 +178,8 @@ class BestPracticeExtractor(Several):
     EVENTS = (Ev("Best Practice London {year}", r"^Best Practice London\n(?P<when>.+20\d\d)$", city="London", hall="Olympia London", fees=LISTING_URL + "london/register", lines=(
                   ("Healthcare professionals in the NHS, primary care and related settings", r"Registration is (free) for eligible healthcare professionals"),
                   ("International delegates and commercial companies | " + _VAT, r"passes are priced at \u00a3(\d+) ?\+ ?VAT"))),
-              Ev("Best Practice Birmingham {year}", r"^Best Practice Birmingham\n(?P<when>.+20\d\d)$", city="Birmingham", hall="NEC Birmingham"))
+              Ev("Best Practice Birmingham {year}", r"(?i)^(?P<when>\d+-\d+ \w+ 20\d\d) \| NEC Birmingham$", city="Birmingham", hall="NEC Birmingham", cpd=r"^(\d+) CPD points by attending", at=LISTING_URL + "birmingham",
+                 lines=(("Healthcare professionals in primary care", r"Best Practice Birmingham is (free) to attend for eligible healthcare professionals"),)))
 
 
 class PeriOpXExtractor(Several):
@@ -260,7 +266,7 @@ class IGPPExtractor(_Listing):
 
     def event(self, shell: Dict[str, Any]) -> Ev:
         hall, _, town = shell["hall"].partition(", ")
-        return Ev(shell["title"], "", city=town, hall=hall, about="Join the Institute of Government" if "Surgery" in shell["title"] else "The Institute of Government", year="PLEASE NOTE", lines=(("Public, NHS and voluntary sectors", r"PLEASE NOTE: (Free) delegate registration"),))
+        return Ev(shell["title"], "", city=town, hall=hall, about="Join the Institute of Government" if "Surgery" in shell["title"] else "The Institute of Government", year="PLEASE NOTE", lines=(("Delegate, public, NHS and voluntary sectors", r"PLEASE NOTE: (Free) delegate registration"),))
 
 
 class GIANTExtractor(Several):

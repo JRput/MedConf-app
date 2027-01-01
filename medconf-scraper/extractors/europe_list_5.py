@@ -131,10 +131,11 @@ class ESMRMBExtractor(Several):
 
 
 class ESERExtractor(Several):
-    """Three half days on three Thursdays."""
+    """Three half days on three Thursdays. The recordings have a price of their own, left out."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ESER", "Radiology", "European Society of Emergency Radiology", "", "EUR"
     LISTING_URL = "https://www.eser-society.org/"
-    EVENTS = (Ev("ESER Online Emergency Radiology Essentials Course {year}", r"^(?P<when>\d+ \w+ 20\d\d \u2013 \d+ \w+ 20\d\d)$", at=LISTING_URL + "eser-online-emergency-radiology-essentials-course-2027/", form="online", kind="course", about="The inaugural edition"),)
+    EVENTS = (Ev("ESER Online Emergency Radiology Essentials Course {year}", r"^(?P<when>\d+ \w+ 20\d\d \u2013 \d+ \w+ 20\d\d)$", at=LISTING_URL + "eser-online-emergency-radiology-essentials-course-2027/", form="online", kind="course", about="The inaugural edition",
+                 fees="https://meetsosimple.indigoevents.co/events/eser-emergency-radiology-essentials-course-2027", lines=(("ESER member", r"LIVE ONLINE Edition is (free of charge) for ESER MEMBERS"), ("Non-member", r"Registration Rate for Non-members will be (\d+),-\u20ac"))),)
 
 
 class ISSSICExtractor(Several):
