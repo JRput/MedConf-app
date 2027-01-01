@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .europe_congresses import amount
 from .event_site import FeeRead, _grid, page_lines, plain, tier
+from .main_list_1 import links
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates, rows_of
@@ -410,8 +411,19 @@ class ANZSPMExtractor(Listed):
         for s in out or []:
             if "2-day" in s["title"]:                                       # the list gives only the first day
                 s["end_date"] = date.fromordinal(date.fromisoformat(s["start_date"]).toordinal() + 1).isoformat()
-            s["country"] = "New Zealand" if s["city"] in self.NZ else "" if s["city"] == "Newtown" else "Australia"        # there is a Newtown in both
+            s["country"] = "New Zealand" if s["city"] in self.NZ else "Australia"
+            if s["city"] == "Newtown":                                      # one in Sydney, one in Wellington (and one in Wales): its own page says which
+                s["country"] = self.land(html, s["title"])
+                if not s["country"]:
+                    self.unread.append(f"{s['title'][:60]}: no country on its page, so no town stored")
+                    s["city"] = ""
         return out
+
+    def land(self, html: str, title: str) -> str:
+        link = next((u for text, u in links(html, self.LISTING_URL) if len(text) > 12 and text in title), "")
+        lines = page_lines(self.get(link.replace("/Events/Event_Display.aspx", "/Event.aspx"))) if link else []
+        where = lines[lines.index("Where") + 1] if "Where" in lines[:-1] else ""
+        return next((c for c in ("New Zealand", "Australia") if where.lower().endswith(c.lower())), "")
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().read(shell, html, url, out)
