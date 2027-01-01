@@ -1,0 +1,1571 @@
+{
+ "388": {
+  "society": "SHEA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SHEA Spring Conference 2027",
+    "start_date": "2027-03-30",
+    "end_date": "2027-04-02",
+    "city": "Washington DC",
+    "region": "District of Columbia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "Society for Healthcare Epidemiology of America",
+    "source_url": "https://sheaspring.org/#2027",
+    "booking_url": "https://sheaspring.org/#2027",
+    "organiser_url": "https://sheaspring.org/attendees/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1030.0,
+      "Member · Early",
+      "2027-02-02"
+     ],
+     [
+      "USD",
+      1230.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1330.0,
+      "Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1430.0,
+      "Non-Member · Early",
+      "2027-02-02"
+     ],
+     [
+      "USD",
+      1530.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1630.0,
+      "Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      599.0,
+      "Fellows/Student · Early",
+      "2027-02-02"
+     ],
+     [
+      "USD",
+      699.0,
+      "Fellows/Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      799.0,
+      "Fellows/Student · Onsite",
+      null
+     ],
+     [
+      "USD",
+      599.0,
+      "Low and Middle Income Countries · Early",
+      "2027-02-02"
+     ],
+     [
+      "USD",
+      699.0,
+      "Low and Middle Income Countries · Regular",
+      null
+     ],
+     [
+      "USD",
+      799.0,
+      "Low and Middle Income Countries · Onsite",
+      null
+     ],
+     [
+      "USD",
+      599.0,
+      "US State/Federal Government or Public Health · Early",
+      "2027-02-02"
+     ],
+     [
+      "USD",
+      699.0,
+      "US State/Federal Government or Public Health · Regular",
+      null
+     ],
+     [
+      "USD",
+      799.0,
+      "US State/Federal Government or Public Health · Onsite",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "402": {
+  "society": "PIDS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "2027 St. Jude-PIDS Pediatric Infectious Diseases Research Conference",
+    "start_date": "2027-03-03",
+    "end_date": "2027-03-05",
+    "city": "Memphis",
+    "region": "Tennessee",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "Pediatric Infectious Diseases Society",
+    "source_url": "https://pids.org/meeting-events/#2027-st-jude-pids-pediatric-infectious-diseases-research-conference-2027",
+    "booking_url": "https://pids.org/meeting-events/#2027-st-jude-pids-pediatric-infectious-diseases-research-conference-2027",
+    "organiser_url": "https://pids.org/event/2027-st-jude-pids-pediatric-infectious-diseases-research-conference/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      0.0,
+      "All delegates",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "17th Annual International Pediatric Antimicrobial Stewardship Conference 2027",
+    "start_date": "2027-06-03",
+    "end_date": "2027-06-04",
+    "city": "Columbus",
+    "region": "Ohio",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "Pediatric Infectious Diseases Society",
+    "source_url": "https://pids.org/meeting-events/#17th-annual-international-pediatric-antimicrobial-stewardship-conference-2027",
+    "booking_url": "https://pids.org/meeting-events/#17th-annual-international-pediatric-antimicrobial-stewardship-conference-2027",
+    "organiser_url": "https://pids.org/event/17th-annual-international-pediatric-antimicrobial-stewardship-conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "416": {
+  "society": "SCT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SCT Annual Meeting 2027",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-19",
+    "venue_name": "Chicago Marriott Downtown Magnificent Mile",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Research",
+    "organiser_name": "Society for Clinical Trials",
+    "source_url": "https://www.sctweb.org/meeting/#2027",
+    "booking_url": "https://www.sctweb.org/meeting/#2027",
+    "organiser_url": "https://www.sctweb.org/meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "One Protocol, Many Questions: Master Protocols from Design to Conduct to Analysis and Reporting",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-21",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Research",
+    "organiser_name": "Society for Clinical Trials",
+    "source_url": "https://www.sctweb.org/virtualCourses.cfm#2027-01-21",
+    "booking_url": "https://www.sctweb.org/virtualCourses.cfm#2027-01-21",
+    "organiser_url": "https://www.sctweb.org/virtualCourses.cfm",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      300.0,
+      "Members",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-members",
+      null
+     ],
+     [
+      "USD",
+      150.0,
+      "Students",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "430": {
+  "society": "ANZAHPE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANZAHPE Annual Conference 2027",
+    "start_date": "2027-07-05",
+    "end_date": "2027-07-08",
+    "city": "Sydney",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Education",
+    "organiser_name": "Australian and New Zealand Association for Health Professional Educators",
+    "source_url": "https://www.anzahpeconference.com.au/call-for-abstracts#2027",
+    "booking_url": "https://www.anzahpeconference.com.au/call-for-abstracts#2027",
+    "organiser_url": "https://www.anzahpeconference.com.au/register-here",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      1200.0,
+      "Full registration · ANZAHPE Member · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      1300.0,
+      "Full registration · ANZAHPE Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1410.0,
+      "Full registration · ANZAHPE Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      1535.0,
+      "Full registration · including ANZAHPE membership · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      1635.0,
+      "Full registration · including ANZAHPE membership · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1745.0,
+      "Full registration · including ANZAHPE membership · Late",
+      null
+     ],
+     [
+      "AUD",
+      1535.0,
+      "Full registration · Non Member · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      1635.0,
+      "Full registration · Non Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1745.0,
+      "Full registration · Non Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      570.0,
+      "Full registration · Member Student/retiree/under resourced nations / delegates from developing countries · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      670.0,
+      "Full registration · Member Student/retiree/under resourced nations / delegates from developing countries · Standard",
+      null
+     ],
+     [
+      "AUD",
+      780.0,
+      "Full registration · Member Student/retiree/under resourced nations / delegates from developing countries · Late",
+      null
+     ],
+     [
+      "AUD",
+      670.0,
+      "Full registration · including ANZAHPE membership · Student/retiree/under resourced nations / delegates from developing countries · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      770.0,
+      "Full registration · including ANZAHPE membership · Student/retiree/under resourced nations / delegates from developing countries · Standard",
+      null
+     ],
+     [
+      "AUD",
+      880.0,
+      "Full registration · including ANZAHPE membership · Student/retiree/under resourced nations / delegates from developing countries · Late",
+      null
+     ],
+     [
+      "AUD",
+      670.0,
+      "Full registration · Non Member Student/retiree/under resourced nations / delegates from developing countries · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      770.0,
+      "Full registration · Non Member Student/retiree/under resourced nations / delegates from developing countries · Standard",
+      null
+     ],
+     [
+      "AUD",
+      880.0,
+      "Full registration · Non Member Student/retiree/under resourced nations / delegates from developing countries · Late",
+      null
+     ],
+     [
+      "AUD",
+      525.0,
+      "Day registration · ANZAHPE Member · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      625.0,
+      "Day registration · ANZAHPE Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      735.0,
+      "Day registration · ANZAHPE Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      670.0,
+      "Day registration · Non Member · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      770.0,
+      "Day registration · Non Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      880.0,
+      "Day registration · Non Member · Late",
+      null
+     ],
+     [
+      "AUD",
+      350.0,
+      "Day registration · Student/Retiree/Developing Country · Early Bird",
+      "2027-05-04"
+     ],
+     [
+      "AUD",
+      450.0,
+      "Day registration · Student/Retiree/Developing Country · Standard",
+      null
+     ],
+     [
+      "AUD",
+      560.0,
+      "Day registration · Student/Retiree/Developing Country · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "444": {
+  "society": "AAP Periodontology",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "American Academy of Periodontology Annual Meeting 2027",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-19",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Periodontology",
+    "source_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2027",
+    "booking_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2027",
+    "organiser_url": "https://am2027.perio.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      954.0,
+      "Active Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      1108.0,
+      "Active Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      1250.0,
+      "Active Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      954.0,
+      "Associate Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      1108.0,
+      "Associate Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      1250.0,
+      "Associate Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      954.0,
+      "International Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      1108.0,
+      "International Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      1250.0,
+      "International Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      954.0,
+      "Life Active Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      1108.0,
+      "Life Active Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      1250.0,
+      "Life Active Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      513.0,
+      "Retired Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      650.0,
+      "Retired Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      799.0,
+      "Retired Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      266.0,
+      "Student Member · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      404.0,
+      "Student Member · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      542.0,
+      "Student Member · On-site",
+      null
+     ],
+     [
+      "USD",
+      81.0,
+      "Dental Student Interest Group (DSIG) · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      113.0,
+      "Dental Student Interest Group (DSIG) · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      147.0,
+      "Dental Student Interest Group (DSIG) · On-site",
+      null
+     ],
+     [
+      "USD",
+      2206.0,
+      "Non-Member Dentist/Periodontist · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      2366.0,
+      "Non-Member Dentist/Periodontist · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      2527.0,
+      "Non-Member Dentist/Periodontist · On-site",
+      null
+     ],
+     [
+      "USD",
+      370.0,
+      "Non-Member Student · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      494.0,
+      "Non-Member Student · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      752.0,
+      "Non-Member Student · On-site",
+      null
+     ],
+     [
+      "USD",
+      528.0,
+      "Dental Hygienist/Full Conference · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      678.0,
+      "Dental Hygienist/Full Conference · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      818.0,
+      "Dental Hygienist/Full Conference · On-site",
+      null
+     ],
+     [
+      "USD",
+      528.0,
+      "Office Staff · Early Bird",
+      "2027-03-26"
+     ],
+     [
+      "USD",
+      678.0,
+      "Office Staff · Advance",
+      "2027-09-14"
+     ],
+     [
+      "USD",
+      818.0,
+      "Office Staff · On-site",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "American Academy of Periodontology Annual Meeting 2028",
+    "start_date": "2028-11-03",
+    "end_date": "2028-11-05",
+    "city": "Denver",
+    "region": "Colorado",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Periodontology",
+    "source_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2028",
+    "booking_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2028",
+    "organiser_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "American Academy of Periodontology Annual Meeting 2029",
+    "start_date": "2029-11-09",
+    "end_date": "2029-11-11",
+    "city": "Nashville",
+    "region": "Tennessee",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Periodontology",
+    "source_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2029",
+    "booking_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/#2029",
+    "organiser_url": "https://www.perio.org/ce-meetings/future-aap-annual-meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "458": {
+  "society": "CTOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CTOS Annual Meeting 2027",
+    "start_date": "2027-10-27",
+    "end_date": "2027-10-30",
+    "venue_name": "Austria Center Vienna",
+    "city": "Vienna",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Connective Tissue Oncology Society",
+    "source_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2027",
+    "booking_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2027",
+    "organiser_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "CTOS Annual Meeting 2028",
+    "start_date": "2028-11-14",
+    "end_date": "2028-11-17",
+    "venue_name": "Palais des Congrès",
+    "city": "Montreal",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Connective Tissue Oncology Society",
+    "source_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2028",
+    "booking_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2028",
+    "organiser_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "CTOS Annual Meeting 2030",
+    "start_date": "2030-11-20",
+    "end_date": "2030-11-23",
+    "venue_name": "Arizona Baltimore Hotel",
+    "city": "Phoenix",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Oncology",
+    "organiser_name": "Connective Tissue Oncology Society",
+    "source_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2030",
+    "booking_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx#ctos-annual-meeting-2030",
+    "organiser_url": "https://www.ctos.org/Meeting/FutureMeetings.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "472": {
+  "society": "ASCCP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASCCP Annual Meeting 2028",
+    "start_date": "2028-04-27",
+    "end_date": "2028-04-29",
+    "venue_name": "Portland Marriott Downtown Waterfront",
+    "city": "Portland",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Society for Colposcopy and Cervical Pathology",
+    "source_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2028",
+    "booking_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2028",
+    "organiser_url": "https://cvent.me/zdREMM",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASCCP Annual Meeting 2029",
+    "start_date": "2029-04-12",
+    "end_date": "2029-04-14",
+    "venue_name": "Galt House Hotel",
+    "city": "Louisville",
+    "region": "Kentucky",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Society for Colposcopy and Cervical Pathology",
+    "source_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2029",
+    "booking_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2029",
+    "organiser_url": "https://cvent.me/zdREMM",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASCCP Annual Meeting 2030",
+    "start_date": "2030-04-11",
+    "end_date": "2030-04-13",
+    "venue_name": "Renaissance Baltimore Harborplace Hotel",
+    "city": "Baltimore",
+    "region": "Maryland",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Society for Colposcopy and Cervical Pathology",
+    "source_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2030",
+    "booking_url": "https://cvent.me/zdREMM#asccp-annual-meeting-2030",
+    "organiser_url": "https://cvent.me/zdREMM",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASCCP Winter Comprehensive Colposcopy Course 2027",
+    "start_date": "2027-01-13",
+    "end_date": "2027-01-16",
+    "venue_name": "Hilton Long Beach",
+    "city": "Long Beach",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "American Society for Colposcopy and Cervical Pathology",
+    "source_url": "https://www.asccp.org/events-calendar/winter-comprehensive-colposcopy-course-in-person-2027/",
+    "booking_url": "https://www.asccp.org/events-calendar/winter-comprehensive-colposcopy-course-in-person-2027/",
+    "organiser_url": "https://www.asccp.org/events-calendar/winter-comprehensive-colposcopy-course-in-person-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1495.0,
+      "ASCCP Physician Member · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1595.0,
+      "ASCCP Physician Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1795.0,
+      "Physician Non-Member · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1895.0,
+      "Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1395.0,
+      "ASCCP Physician Assistant, Nurse/Nurse Practitioner/Midwife, Researcher Member · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1495.0,
+      "ASCCP Physician Assistant, Nurse/Nurse Practitioner/Midwife, Researcher Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1645.0,
+      "Physician Assistant, Nurse/Nurse Practitioner/Midwife, Researcher Non-Member · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1745.0,
+      "Physician Assistant, Nurse/Nurse Practitioner/Midwife, Researcher Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1145.0,
+      "ASCCP Trainee · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1245.0,
+      "ASCCP Trainee · Regular",
+      null
+     ],
+     [
+      "USD",
+      1245.0,
+      "Trainee Non-Member · Early Bird",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      1345.0,
+      "Trainee Non-Member · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "486": {
+  "society": "SAEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SAEM Annual Meeting 2027",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-21",
+    "venue_name": "San Francisco Marriott Marquis",
+    "city": "San Francisco",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Society for Academic Emergency Medicine",
+    "source_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2027",
+    "booking_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2027",
+    "organiser_url": "https://www.saem.org/annual-meeting/general-information/pricing-and-registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      995.0,
+      "Full Registration · Physician (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1899.0,
+      "Full Registration · Physician (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      475.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      600.0,
+      "Full Registration · Administrator (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1545.0,
+      "Full Registration · Administrator (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      400.0,
+      "Full Registration · Resident/Fellow (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      625.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "Full Registration · Medical Student (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "Full Registration · Medical Student (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      0.0,
+      "Full Registration · Emeritus · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1150.0,
+      "Full Registration · Physician (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1999.0,
+      "Full Registration · Physician (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      525.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      650.0,
+      "Full Registration · Administrator (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1595.0,
+      "Full Registration · Administrator (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Full Registration · Resident/Fellow (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "Full Registration · Medical Student (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "Full Registration · Medical Student (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Full Registration · Emeritus · Regular",
+      null
+     ],
+     [
+      "USD",
+      1305.0,
+      "Full Registration · Physician (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      2199.0,
+      "Full Registration · Physician (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "Full Registration · Non-Physician (Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Full Registration · Non-Physician (Non-Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Full Registration · Administrator (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      1695.0,
+      "Full Registration · Administrator (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Full Registration · Resident/Fellow (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "Full Registration · Resident/Fellow (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "Full Registration · Medical Student (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "Full Registration · Medical Student (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "Full Registration · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      400.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      625.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      0.0,
+      "PharmERgency (AEMP) · Emeritus · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      525.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      875.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      725.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "PharmERgency (AEMP) · Emeritus · Regular",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "PharmERgency (AEMP) · Pharmacist/PharmD (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "PharmERgency (AEMP) · Pharmacy Resident (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "PharmERgency (AEMP) · Pharmacy Student (SAEM Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      100.0,
+      "PharmERgency (AEMP) · Emeritus · Late",
+      null
+     ],
+     [
+      "USD",
+      795.0,
+      "One Day · Physician (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      1599.0,
+      "One Day · Physician (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      380.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      780.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      480.0,
+      "One Day · Administrator (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      620.0,
+      "One Day · Administrator (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      320.0,
+      "One Day · Resident/Fellow (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      545.0,
+      "One Day · Resident/Fellow (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      125.0,
+      "One Day · Medical Student (Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      195.0,
+      "One Day · Medical Student (Non-Member) · Early Bird",
+      "2027-03-09"
+     ],
+     [
+      "USD",
+      850.0,
+      "One Day · Physician (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1799.0,
+      "One Day · Physician (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      420.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      820.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Regular",
+      null
+     ],
+     [
+      "USD",
+      520.0,
+      "One Day · Administrator (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      655.0,
+      "One Day · Administrator (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      360.0,
+      "One Day · Resident/Fellow (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      585.0,
+      "One Day · Resident/Fellow (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      145.0,
+      "One Day · Medical Student (Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      225.0,
+      "One Day · Medical Student (Non-Member) · Regular",
+      null
+     ],
+     [
+      "USD",
+      1305.0,
+      "One Day · Physician (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      2199.0,
+      "One Day · Physician (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      625.0,
+      "One Day · Non-Physician (Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "One Day · Non-Physician (Non-Member) (EMT, RN, etc.) · Late",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "One Day · Administrator (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      1695.0,
+      "One Day · Administrator (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "One Day · Resident/Fellow (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      825.0,
+      "One Day · Resident/Fellow (Non-Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      195.0,
+      "One Day · Medical Student (Member) · Late",
+      null
+     ],
+     [
+      "USD",
+      275.0,
+      "One Day · Medical Student (Non-Member) · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "SAEM Annual Meeting 2028",
+    "start_date": "2028-05-16",
+    "end_date": "2028-05-19",
+    "venue_name": "JW Marriott Austin",
+    "city": "Austin",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Society for Academic Emergency Medicine",
+    "source_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2028",
+    "booking_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings#saem-annual-meeting-2028",
+    "organiser_url": "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "500": {
+  "society": "PSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PSANZ Congress 2027",
+    "start_date": "2027-04-04",
+    "end_date": "2027-04-07",
+    "venue_name": "Darwin Convention Centre",
+    "city": "Darwin",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neonatology",
+    "organiser_name": "Perinatal Society of Australia and New Zealand",
+    "source_url": "https://www.psanz.com.au/congress/#2027",
+    "booking_url": "https://www.psanz.com.au/congress/#2027",
+    "organiser_url": "https://www.psanz.com.au/congress/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "514": {
+  "society": "World Stroke Organization",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "World Stroke Congress 2027",
+    "start_date": "2027-10-27",
+    "end_date": "2027-10-29",
+    "venue_name": "Riocentro",
+    "city": "Rio de Janeiro",
+    "country": "Brazil",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "World Stroke Organization",
+    "source_url": "https://worldstrokecongress.org/general-information/#2027",
+    "booking_url": "https://worldstrokecongress.org/general-information/#2027",
+    "organiser_url": "https://worldstrokecongress.org/general-information/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
