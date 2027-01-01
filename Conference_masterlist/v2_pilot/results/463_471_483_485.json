@@ -1,0 +1,170 @@
+{
+ "463": {
+  "society": "CSSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asia Pacific Federation of Coloproctology Congress 2027",
+    "start_date": "2027-11-16",
+    "end_date": "2027-11-19",
+    "venue_name": "International Convention Centre Sydney",
+    "city": "Sydney",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Colorectal Surgery",
+    "organiser_name": "Colorectal Surgical Society of Australia and New Zealand",
+    "source_url": "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516#2027",
+    "booking_url": "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516#2027",
+    "organiser_url": "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "471": {
+  "society": "ACG",
+  "status": "blocked",
+  "error": "blocked by anti-bot challenge (https://gi.org/education/educational-resources/?topic=Meeting); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "483": {
+  "society": "CFPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 33.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Family Medicine Forum 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-20",
+    "venue_name": "Vancouver Convention Centre",
+    "city": "Vancouver",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Practice",
+    "organiser_name": "College of Family Physicians of Canada",
+    "source_url": "https://fmf.cfpc.ca/hours-location/#2027",
+    "booking_url": "https://fmf.cfpc.ca/hours-location/#2027",
+    "organiser_url": "https://fmf.cfpc.ca/hours-location/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Family Medicine Forum 2028",
+    "start_date": "2028-11-08",
+    "end_date": "2028-11-11",
+    "city": "Calgary",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Practice",
+    "organiser_name": "College of Family Physicians of Canada",
+    "source_url": "https://fmf.cfpc.ca/future-events/#2028",
+    "booking_url": "https://fmf.cfpc.ca/future-events/#2028",
+    "organiser_url": "https://fmf.cfpc.ca/future-events/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Family Medicine Forum 2029",
+    "start_date": "2029-11-14",
+    "end_date": "2029-11-17",
+    "city": "Toronto",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Practice",
+    "organiser_name": "College of Family Physicians of Canada",
+    "source_url": "https://fmf.cfpc.ca/future-events/#2029",
+    "booking_url": "https://fmf.cfpc.ca/future-events/#2029",
+    "organiser_url": "https://fmf.cfpc.ca/future-events/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "485": {
+  "society": "ISAPS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISAPS Face Masters 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-07",
+    "city": "St Louis",
+    "region": "Missouri",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society of Aesthetic Plastic Surgery",
+    "source_url": "https://www.isaps.org/education/events/events-calendar/#isaps-face-masters-2027",
+    "booking_url": "https://www.isaps.org/education/events/events-calendar/#isaps-face-masters-2027",
+    "organiser_url": "https://www.isaps.org/education/events/isaps-courses/face-masters-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ISAPS Olympiad World Congress 2027",
+    "start_date": "2027-09-01",
+    "end_date": "2027-09-04",
+    "venue_name": "Intercontinental O2 London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society of Aesthetic Plastic Surgery",
+    "source_url": "https://www.isaps.org/education/events/events-calendar/#isaps-olympiad-world-congress-2027",
+    "booking_url": "https://www.isaps.org/education/events/events-calendar/#isaps-olympiad-world-congress-2027",
+    "organiser_url": "https://www.isaps.org/education/events/olympiad-london-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
