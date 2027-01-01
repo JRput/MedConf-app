@@ -2732,7 +2732,7 @@ false
 "status": 200
 },
 "https://bsaciconference.org/": {
-"at": "2026-12-30T18:44:49Z",
+"at": "2027-01-01T13:11:41Z",
 "file": "9599e8814a22",
 "final": "https://bsaciconference.org/",
 "plain": [
@@ -3204,7 +3204,7 @@ false
 "status": 200
 },
 "https://bscmr.org/events/": {
-"at": "2026-12-31T14:22:49Z",
+"at": "2027-01-01T13:11:42Z",
 "file": "64ea4e884733",
 "final": "https://bscmr.org/events/",
 "plain": [
@@ -8872,12 +8872,12 @@ false
 "status": 200
 },
 "https://evrsglobal.com/events/list/": {
-"at": "2026-12-29T20:35:35Z",
+"at": "2027-01-01T13:11:47Z",
 "file": "600c315145da",
 "final": "https://evrsglobal.com/events/list/",
 "plain": [
 200,
-215981,
+215722,
 false
 ],
 "status": 200
@@ -11836,7 +11836,7 @@ false
 "status": 200
 },
 "https://meeting.evrsglobal.com/information/": {
-"at": "2026-12-29T20:35:24Z",
+"at": "2027-01-01T13:11:43Z",
 "file": "28905d1ae915",
 "final": "https://meeting.evrsglobal.com/information/",
 "plain": [
@@ -11847,7 +11847,7 @@ false
 "status": 200
 },
 "https://meeting.evrsglobal.com/registration/": {
-"at": "2026-12-29T20:35:31Z",
+"at": "2027-01-01T13:11:51Z",
 "file": "6f4d38191575",
 "final": "https://meeting.evrsglobal.com/registration/",
 "plain": [
@@ -13011,6 +13011,17 @@ false
 ],
 "status": 200
 },
+"https://scts.org/events/490/scts_annual_meeting_2028": {
+"at": "2027-01-01T13:12:07Z",
+"file": "8966f437fe9a",
+"final": "https://scts.org/events/490/scts_annual_meeting_2028",
+"plain": [
+200,
+305286,
+false
+],
+"status": 200
+},
 "https://scts.org/events/496/scts_congenital_cardiac_surgery_course": {
 "at": "2026-12-29T21:48:59Z",
 "file": "3b4561a01d56",
@@ -13034,12 +13045,23 @@ false
 "status": 200
 },
 "https://scts.org/events/calendar/date/2027/?year=2027": {
-"at": "2026-12-29T21:52:08Z",
+"at": "2027-01-01T13:11:57Z",
 "file": "940f04701b33",
 "final": "https://scts.org/events/calendar/date/2027/?year=2027",
 "plain": [
 200,
-331611,
+332110,
+false
+],
+"status": 200
+},
+"https://scts.org/events/calendar/date/2028/?year=2028": {
+"at": "2027-01-01T13:11:45Z",
+"file": "35c851c4104b",
+"final": "https://scts.org/events/calendar/date/2028/?year=2028",
+"plain": [
+200,
+321367,
 false
 ],
 "status": 200
@@ -13109,7 +13131,7 @@ false
 "status": 200
 },
 "https://scts.org/upcoming_meeting_and_scts_university/default.aspx": {
-"at": "2026-12-29T21:39:38Z",
+"at": "2027-01-01T13:12:17Z",
 "file": "8f1f4f62d825",
 "final": "https://scts.org/upcoming_meeting_and_scts_university/default.aspx",
 "plain": [
@@ -14113,7 +14135,7 @@ false
 "status": 200
 },
 "https://vas2027.org/": {
-"at": "2027-01-01T13:03:05Z",
+"at": "2027-01-01T13:11:46Z",
 "file": "ac4fe1f3fe80",
 "final": "https://vas2027.org/",
 "plain": [
@@ -17278,12 +17300,12 @@ false
 "status": 200
 },
 "https://www.baoms.org.uk/education/events_and_courses": {
-"at": "2026-12-29T22:06:41Z",
+"at": "2027-01-01T13:11:42Z",
 "file": "209fab4c4426",
 "final": "https://www.baoms.org.uk/education/events_and_courses",
 "plain": [
 200,
-86013,
+121449,
 false
 ],
 "status": 200
@@ -20242,7 +20264,7 @@ false
 "status": 200
 },
 "https://www.bsaci.org/education-and-events/calendar-of-events/": {
-"at": "2026-12-29T22:35:17Z",
+"at": "2027-01-01T13:11:41Z",
 "file": "c3e450ba685c",
 "final": "https://www.bsaci.org/education-and-events/calendar-of-events/",
 "plain": [
@@ -23241,6 +23263,17 @@ false
 false
 ],
 "status": 200
+},
+"https://www.epns.info/events/": {
+"at": "2027-01-01T13:11:43Z",
+"file": "48908b761030",
+"final": "https://www.epns.info/events/",
+"plain": [
+404,
+80465,
+false
+],
+"status": 404
 },
 "https://www.epns.info/meetings/": {
 "at": "2027-01-01T13:03:05Z",
