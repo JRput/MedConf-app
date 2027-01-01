@@ -924,6 +924,16 @@ false
 ],
 "status": 200
 },
+"https://aaoms.org/wp-content/uploads/2026/09/AARC_Feb2027_Registration_Form.pdf": {
+"file": "ce9ae8c1cc53",
+"plain": [
+200,
+2824,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aaoms.org/wp-content/uploads/2026/09/AARC_Feb2027_Registration_Form.pdf\", waiting until \"do"
+},
 "https://aasm.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "66a6de6ee21e",
@@ -14886,7 +14896,7 @@ false
 "status": 200
 },
 "https://imis.icoi.org/Members/Events/Event_Display.aspx?EventKey=PALMSP27": {
-"at": "2027-01-01T13:25:54Z",
+"at": "2027-01-01T15:46:40Z",
 "file": "2a1256690704",
 "final": "https://imis.icoi.org/Members/Events/Event_Display.aspx?EventKey=PALMSP27",
 "plain": [
@@ -18809,6 +18819,16 @@ false
 ],
 "status": 200
 },
+"https://ranzcp-faculty-of-psychiatry-of-old-age-2027-conference.eventsairsite.com": {
+"file": "008f0acae3df",
+"plain": [
+200,
+150067,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://ranzcp-faculty-of-psychiatry-of-old-age-2027-conference.eventsairsite.com/\nCall log:\n  - navigating to \"http"
+},
 "https://rcem.ac.uk/annual-conference-2027/": {
 "at": "2027-01-01T13:37:52Z",
 "file": "d0cca9ac4aff",
@@ -19326,6 +19346,16 @@ false
 false
 ],
 "status": 200
+},
+"https://scmr.site-ym.com/events/register.aspx?id=2107296": {
+"at": "2027-01-01T15:46:38Z",
+"final": "https://scmr.site-ym.com/events/register.aspx?id=2107296",
+"plain": [
+403,
+5486,
+true
+],
+"status": "browser_check"
 },
 "https://scmr2027.eventscribe.net/": {
 "at": "2027-01-01T13:22:14Z",
@@ -22398,6 +22428,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wspchs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wspchs.org/category/meetings-and-conferences/cartagena-2027/": {
+"at": "2027-01-01T15:46:38Z",
+"file": "2b8a0c5d77fe",
+"final": "https://wspchs.org/category/meetings-and-conferences/cartagena-2027/",
+"plain": [
+200,
+12111,
+false
+],
+"status": 200
 },
 "https://wspchs.org/event/international-summit-on-adult-and-pediatric-cardiac-surgery-and-pediatric-cardiology/": {
 "at": "2027-01-01T15:43:47Z",
@@ -25786,6 +25827,17 @@ false
 ],
 "status": 200
 },
+"https://www.aoa.org.au/events/key-aoa-events/detail/10efb19b-3e96-4cef-9fe2-20f92a7af0ca/26d296cb-7def-4238-a013-3066f8d1f725": {
+"at": "2027-01-01T15:46:48Z",
+"file": "4c93095c95f5",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/10efb19b-3e96-4cef-9fe2-20f92a7af0ca/26d296cb-7def-4238-a013-3066f8d1f725",
+"plain": [
+200,
+9226,
+false
+],
+"status": 200
+},
 "https://www.aoa.org.au/events/key-aoa-events/detail/14d14f91-15f9-4826-953e-c03b087066dd": {
 "at": "2027-01-01T15:44:05Z",
 "file": "83b90107b698",
@@ -25793,6 +25845,17 @@ false
 "plain": [
 200,
 9771,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/19772a34-4f72-4ba1-8dcd-1b8e5769c722": {
+"at": "2027-01-01T15:47:03Z",
+"file": "2b933a5d816b",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/19772a34-4f72-4ba1-8dcd-1b8e5769c722",
+"plain": [
+200,
+24122,
 false
 ],
 "status": 200
@@ -25826,6 +25889,17 @@ false
 "plain": [
 200,
 16037,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/9039c0f1-7100-4bbe-b681-cca2af88f8b9/af52053a-a916-49b5-8bf1-cb92f73dead4": {
+"at": "2027-01-01T15:46:55Z",
+"file": "7e9931e6f4e8",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/9039c0f1-7100-4bbe-b681-cca2af88f8b9/af52053a-a916-49b5-8bf1-cb92f73dead4",
+"plain": [
+200,
+13978,
 false
 ],
 "status": 200
@@ -25870,6 +25944,17 @@ false
 "plain": [
 200,
 18944,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/f2ac3699-f2f0-45f8-b4c4-2a2b0afc62a2/cf22c5ab-e1b8-470c-9c30-71e5e2c68d60": {
+"at": "2027-01-01T15:46:41Z",
+"file": "4e90c92806de",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/f2ac3699-f2f0-45f8-b4c4-2a2b0afc62a2/cf22c5ab-e1b8-470c-9c30-71e5e2c68d60",
+"plain": [
+200,
+18063,
 false
 ],
 "status": 200
@@ -31250,6 +31335,17 @@ false
 "plain": [
 200,
 93766,
+false
+],
+"status": 200
+},
+"https://www.bsaci.org/education-and-events/primary-care-allergy-training-days/": {
+"at": "2027-01-01T15:46:39Z",
+"file": "a2ec19f9caf6",
+"final": "https://www.bsaci.org/education-and-events/primary-care-allergy-training-days/",
+"plain": [
+200,
+94094,
 false
 ],
 "status": 200
@@ -45276,6 +45372,28 @@ false
 "plain": [
 200,
 258594,
+false
+],
+"status": 200
+},
+"https://www.trybooking.com/au/event/1143102": {
+"at": "2027-01-01T15:46:44Z",
+"file": "397e81b6a08d",
+"final": "https://www.trybooking.com/au/event/1143102",
+"plain": [
+200,
+94724,
+false
+],
+"status": 200
+},
+"https://www.trybooking.com/au/event/1655984": {
+"at": "2027-01-01T15:46:38Z",
+"file": "fa19aa0380a6",
+"final": "https://www.trybooking.com/au/event/1655984",
+"plain": [
+200,
+125105,
 false
 ],
 "status": 200
