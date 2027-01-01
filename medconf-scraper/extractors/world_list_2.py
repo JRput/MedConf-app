@@ -50,7 +50,7 @@ class WMSExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\n[^\n]+\nWhen: (?P<when>\w+ \d+ - \w+ \d+, 20\d\d)\nWhere: ?(?P<city>[A-Z][\w ]+?)(?:,? (?P<country>[A-Z]{2}))?$", re.M)
     OWN = re.compile(r"Conference In-Person|Medical Director Course")
     LANDS = {s: "United States" for s in ("CO", "WA", "UT")}
-    KNOWN = re.compile(r"\$(?:50|100) USD service fee|Keystone")
+    KNOWN = re.compile(r"\$(?:50|100) USD service fee|Keystone|Breckenridge")
     PAGES = {"Winter": Page("https://wms.org/WMS/Attend/Conferences/27-Winter-Conference/Master_Winter_2027.aspx", about="Join us for the", hall="Keystone Convention Center", form="hybrid"),
              "Summer": Page("https://wms.org/summer27", about="Immerse yourself in the world", hall="Skamania Lodge", form="hybrid"),
              "Director": Page("https://wms.org/WMS/Attend/Conferences/SC27/Master_Summer_2027.aspx?7aa807e6ee61=14", about="The Wilderness EMS Medical Director training is",
@@ -438,7 +438,7 @@ class CICMExtractor(Listed):
     """The college's own courses and the courses its members host; the calendar also shows others' events."""
     SOCIETY, SPECIALTY, ORGANISER = "CICM", "Intensive Care Medicine", "College of Intensive Care Medicine of Australia and New Zealand"
     KNOWN = re.compile(r"^(?:US)?\$(?:605|302|440|305)(?:\.00)?\b")
-    KNOWN_EVENTS = re.compile(r"(?i:course|BASIC\b|supervisors|airway|burns|paediatric|update in|12:00 AM|8:00 AM)")
+    KNOWN_EVENTS = re.compile(r"(?i:course|BASIC\b|supervisors|airway|burns|paediatric|update in|12:00 AM|8:00 AM)|8:30 AM")
     LISTING_URL = "https://www.cicm.org.au/Web/Events/CICM-Courses-and-Events.aspx"
     CURRENCY, COUNTRY = "AUD", "Australia"
     ASM = "https://asm.cicm.org.au/"
@@ -471,6 +471,7 @@ class CICMExtractor(Listed):
 
 class ISMICSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ISMICS", "Cardiothoracic Surgery", "International Society for Minimally Invasive Cardiothoracic Surgery"
+    KNOWN = re.compile(r"ePoster")
     KNOWN_EVENTS = re.compile(r"20 February 2027")
     LISTING_URL = "https://ismics.org/annual-meeting/"
     TITLE, VENUE = "ISMICS Annual Scientific Meeting {year}", LISTING_URL

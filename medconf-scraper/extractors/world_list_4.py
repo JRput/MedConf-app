@@ -63,7 +63,7 @@ class ANZSCTSExtractor(Meeting):
 
 class TOSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "TOS", "Diabetes & Endocrinology", "The Obesity Society"
-    KNOWN = re.compile(r"Breakfast|^\$\d+$|PricingIcon|up to 19 CME")
+    KNOWN = re.compile(r"Breakfast|^\$\d+$|PricingIcon|up to 19 CME|^\$[\d,]+$|Pricing_OW")
     LISTING_URL, FEES = "https://obesityweek.org/", "https://obesityweek.org/pricing/"
     VENUE = LISTING_URL
     TITLE, CITY, HALL = "ObesityWeek {year}", "Orlando", "Orange County Convention Center"
@@ -120,7 +120,7 @@ class WFSAExtractor(Meeting):
 class INSExtractor(Listed):
     """The calendar sets a star before the society's own congresses, and gives each event's days and place above its name."""
     SOCIETY, SPECIALTY, ORGANISER = "INS", "Pain Medicine", "International Neuromodulation Society"
-    KNOWN = re.compile(r"savings of|bank")
+    KNOWN = re.compile(r"savings of|bank|handling fee")
     KNOWN_EVENTS = re.compile(r"NANS|Symposium")
     LISTING_URL = "https://www.neuromodulation.com/events-calendar"
     CURRENCY = "EUR"

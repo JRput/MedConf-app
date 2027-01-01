@@ -257,7 +257,7 @@ class AustralianOrthopaedicExtractor(Listed):
 class TTSExtractor(Listed):
     """The calendar of the society and its official sections, a heading for each year. Each congress has its own site."""
     SOCIETY, SPECIALTY, ORGANISER = "TTS", "Transplantation", "The Transplantation Society"
-    KNOWN = re.compile(r"^\$(?:45|100|299)$|^\$305|awards of")
+    KNOWN = re.compile(r"^\$(?:45|100|299)$|^\$305|awards of|\$45|\$100|\$299|up to USD|\$305")
     LISTING_URL = "https://www.tts.org/events/tts-meetings-and-events-calendar"
     NEXT = "https://www.tts2028.org/"
     ROW = re.compile(r"^(?P<title>[^\n]+?) - TTS Official Section Meeting\n(?P<when>[A-Z]\w+ \d+(?:-\d+)?)\n(?P<city>[^\n,]+),(?: [A-Z]{2},)? (?P<country>[^\n,]+)$", re.M)

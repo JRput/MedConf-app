@@ -335,6 +335,8 @@ class NAEMSPExtractor(Meeting):
 
 class CrohnsColitisExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "Crohn's & Colitis Congress", "Gastroenterology", "Crohn\u2019s & Colitis Foundation and American Gastroenterological Association"
+    KNOWN = re.compile(r"^(?:US)?\$(?:680|720|110)(?:\.00)?\b")
+    KNOWN_EVENTS = re.compile(r"Digital Conference|^Onsite")
     LISTING_URL = "https://crohnscolitiscongress.org/registration-rates-2/"
     TITLE, FEES, VENUE = "Crohn\u2019s & Colitis Congress {year}", LISTING_URL, LISTING_URL
     DAYS = re.compile(r"in-person attendance (?P<when>\w+ \d+\u2013\d+, 20\d\d), at the")
@@ -524,7 +526,7 @@ class ARSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ARS", "Otolaryngology", "American Rhinologic Society"
     LISTING_URL = "https://www.american-rhinologic.org/upcoming-ars-meetings"
     WINTER = "https://cvent.me/WEbD1n"
-    KNOWN = re.compile(r"(?i)guest ticket|^\$(?:50|250|300)\.00$|^\$\d+$")
+    KNOWN = re.compile(r"(?i)guest ticket|^\$(?:50|250|300)\.00$|^\$\d+$|Changes to \$300")
     CURRENCY = "USD"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -732,7 +734,7 @@ class ISMRMExtractor(Listed):
     KNOWN = re.compile(r"November 2027")
     LISTING_URL = "https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/"
     ROW = re.compile(r"^20\d\d \u2022 [^\n]+\n(?P<title>[^\n]*Annual Meeting[^\n]*)\n(?P<when>\d+-\d+ \w+ 20\d\d)\n(?P<city>[^,\n]+), (?:\w\w, )?(?P<country>\w+)$", re.M)
-    KNOWN_EVENTS = re.compile(r"(?i)workshop|chapter|endorsed|webinar|virtual meeting|/page/2/|Visit the 20")
+    KNOWN_EVENTS = re.compile(r"(?i)workshop|chapter|endorsed|webinar|virtual meeting|/page/2/|Visit the 20|further page")
 
     @staticmethod
     def _who(cell: str) -> str:

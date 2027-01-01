@@ -157,7 +157,7 @@ class ADLMExtractor(Meeting):
 class AIDHExtractor(Meeting):
     """Each ticket stands on one line with its price, under a heading for the time or the kind of ticket."""
     SOCIETY, SPECIALTY, ORGANISER = "AIDH", "Digital Health", "Australasian Institute of Digital Health"
-    KNOWN = re.compile(r"SANE|\$14\b")
+    KNOWN = re.compile(r"SANE|\$14\b|Lila|Rachel")
     LISTING_URL = "https://digitalhealth.org.au/hic/"
     TITLE, FEES, VENUE = "HIC{year}: Health, Innovation and Community Conference", LISTING_URL + "register/", LISTING_URL
     DAYS = re.compile(r"\n(?P<when>\d+ \u2013 \d+ \w+ 20\d\d) \| BCEC Brisbane", re.I)
@@ -225,7 +225,7 @@ class ADSExtractor(Meeting):
     TITLE, VENUE = "Australasian Diabetes Congress {year}", LISTING_URL
     DAYS = re.compile(r"at the Adelaide Convention Centre, (?P<when>\w+ \d+ - \d+, 20\d\d)")
     CITY, COUNTRY, HALL, ABOUT, FEES = "Adelaide", "Australia", "Adelaide Convention Centre", "We are delighted to host the", LISTING_URL + "registration"
-    KNOWN = re.compile(r"^\$(?:75|150|85)$|^(?:US)?\$(?:225|255|440)(?:\.00)?\b|Registration fee|\$88\b")                                        # dinner and reception tickets
+    KNOWN = re.compile(r"^\$(?:75|150|85)$|^(?:US)?\$(?:225|255|440)(?:\.00)?\b|Registration fee|\$88\b|Earlybird .until")                                        # dinner and reception tickets
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         text, out = "\n".join(page_lines(html)), []
@@ -382,7 +382,7 @@ class AASTExtractor(Meeting):
 class AAPPerioExtractor(Meeting):
     """The meeting of the year has a site of its own; the later ones are listed by the academy."""
     SOCIETY, SPECIALTY, ORGANISER = "AAP Periodontology", "Dentistry", "American Academy of Periodontology"
-    KNOWN = re.compile(r"^(?:US)?\$(?:182|195|200)(?:\.00)?\b")
+    KNOWN = re.compile(r"^(?:US)?\$(?:182|195|200)(?:\.00)?\b|^Course Fee")
     LISTING_URL = "https://www.perio.org/ce-meetings/future-aap-annual-meetings/"
     TITLE, FEES, VENUE = "American Academy of Periodontology Annual Meeting {year}", "https://am2027.perio.org/registration/", "https://am2027.perio.org/"
     DAYS = re.compile(r"Annual Meeting\n(?P<when>\w+ \d+ \u2013 \d+, 20\d\d)\nBoston")
@@ -453,7 +453,7 @@ class ICOIExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\nDate: (?P<when>\w+ \d+(?:-\d+)?,? 20\d\d)\nLocation: (?P<city>[^\n,]+), (?P<country>[^\n]+)$", re.M)
     LANDS = {"California": "United States", "CA": "United States", "FL": "United States", "NY": "United States", "NJ": "United States"}
     KNOWN_EVENTS = re.compile(r"(?i)poster presentations|20(?:22|23|24|25)")
-    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Location: Palm Springs")
+    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Location: Palm Springs|Location: San Jose")
     PAGES = {"Central America": Page("https://www.icoi.org/central-america-symposium-san-jose-costa-rica/", tables=("",))}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
@@ -518,8 +518,18 @@ class AAPLExtractor(Listed):
     ROW = re.compile(r"^(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<city>[A-Z][A-Z ]+)(?:, [A-Z]{2})?\n\w+ \d+-\d+\n(?P<title>[^\n]+)$", re.M)
     PAGES = {"Annual Leadership": Page(FEES, about="Join AAPL in Arizona")}
 
+    LATER = "https://www.physicianleaders.org/pages/conference"
+
     def title(self, m: "re.Match[str]", start: str) -> str:
         return re.sub(r"^20\d\d ", "", m["title"])
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        out = super().list_events(html, today)
+        m = re.search(r"the Annual Leadership Conference returns to The (Westin Kierland Resort) in (Scottsdale) (\w+ \d+-\d+, 20\d\d)", plain(self.get(self.LATER)))
+        start, end = days(m[3]) if m else (None, None)
+        if out and start and start not in {e["start_date"] for e in out}:
+            out.append({"title": f"Annual Leadership Conference {start[:4]}", "booking_url": self.LATER, "source_url": f"{self.LATER}#{start[:4]}", "start_date": start, "end_date": end, "hall": m[1], "city": m[2], "country": ""})
+        return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         online = shell["city"].startswith("LIVE ONLINE")

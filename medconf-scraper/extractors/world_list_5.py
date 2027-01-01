@@ -73,7 +73,7 @@ class ASTSExtractor(Listed):
 class STSExtractor(Listed):
     """Webinars show one "Date"; the list's "Event dates" are meetings. Left out: the leadership course and the members' advocacy days."""
     SOCIETY, SPECIALTY, ORGANISER = "STS", "Cardiothoracic Surgery", "Society of Thoracic Surgeons"
-    KNOWN_EVENTS = re.compile(r"further page|Advocacy|\| 8 a\.m\.|(?i:webinar)")
+    KNOWN_EVENTS = re.compile(r"further page|Advocacy|\| 8 a\.m\.|(?i:webinar)|Feb 11, 2027")
     LISTING_URL = "https://www.sts.org/calendar-of-events"
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>[^\n]+)\n[^\n]+\nEvent dates\n(?P<when>[A-Z]\w+ \d+(?:\u2013(?:[A-Z]\w+ )?\d+)?, 20\d\d)\nLocation\n(?P<city>[^\n,]+)(?:, (?P<country>[^\n]+))?$", re.M)
@@ -115,7 +115,7 @@ class APAOExtractor(Meeting):
     CITY, COUNTRY, HALL, ADDRESS = "Singapore", "Singapore", "Suntec Singapore Convention & Exhibition Centre", "1 Raffles Boulevard, Singapore 039593"
     ABOUT, SKIP = "Under the theme", re.compile(r"^(?:Exhibitors|Accompanying|Visitors)")
     NEXT = re.compile(r"^(?:APAO|The \d+\w\w Asia-Pacific Academy of Ophthalmology Congress \(APAO) (20\d\d)\)?\n([^\n]+?)(?:, ([^\n]+))?\n(\w+ \d+ ?[-\u2013] ?(?:\w+ )?\d+, 20\d\d)$", re.M)
-    KNOWN = re.compile(r"(?i)administrat(?:ion|ive) fee|^Exhibitors|^Accompanying|^Visitors|^USD (?:150|200|220|20)\b")
+    KNOWN = re.compile(r"(?i)administrat(?:ion|ive) fee|^Exhibitors|^Accompanying|^Visitors|^USD (?:150|200|220|20)\b|USD ?(?:150|200|220|20)\b|^(?:150|200|220|20)$")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         return [{**t, "tier_label": re.sub(r" \u0394| \(From (economies[^)]*)\)", lambda m: f" ({m[1]})" if m[1] else "", t["tier_label"])} for t in
@@ -177,7 +177,7 @@ class ASPHOExtractor(Meeting):
     DAYS = re.compile(r"\n(?P<when>May \d+-\d+, 20\d\d) \| Montr\u00e9al")
     CITY, COUNTRY, HALL = "Montr\u00e9al", "Canada", "Palais des Congr\u00e8s de Montr\u00e9al"
     PRICE = re.compile(r"^(?P<who>[^\n$]+?),? (?P<a>\$[\d,]+),? \( ?Increases (?P<b>\$[\d,]+) on (\w+ \d+) ?\)$", re.M)
-    KNOWN = re.compile(r"(?i)processing fee|MOC post-test|luncheon|academy, |dinner, |clinical conundrums|save (?:up to )?\$|^Rate: |printed syllabus")
+    KNOWN = re.compile(r"(?i)processing fee|MOC post-test|luncheon|academy, |dinner, |clinical conundrums|save (?:up to )?\$|^Rate: |printed syllabus|self-assessment")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         text, out = "\n".join(page_lines(html)), []
@@ -297,7 +297,7 @@ class AAPDExtractor(Listed):
             page, out["organiser_url"] = self.get(self.FEES), self.FEES
             if re.search(rf"{self.HALL} in National Harbor, Maryland, for the {start.year} Annual Session", plain(page)):
                 place(out, self.HALL, "National Harbor", "United States")
-            return whole(rates(next((t for t in tables(page) if "Non-Member Dentist" in plain(t)), ""), start, skip=self.GUESTS), self.FEES)
+            return whole(rates(next((t for t in tables(page) if "Non-Member Dentist" in plain(t)), ""), start, skip=self.GUESTS, heads=["Early Pricing until April 1, 2027", "Regular"]), self.FEES) if "Early Pricing Until April 1, 2027" in plain(page) else None
         if "Course" not in shell["title"] or not here:
             return None
         out["event_type"] = "course"
