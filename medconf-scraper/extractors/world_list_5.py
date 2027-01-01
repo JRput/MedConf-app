@@ -38,7 +38,10 @@ class ASTSExtractor(Listed):
             text = "\n".join(page_lines(self.get(url)))
             when = re.search(r"^(\d+ \w+), (20\d\d)(?: at [^\n-]*)?-(\d+ \w+), (20\d\d)\b", text, re.M)
             end = days(f"{when[3]} {when[4]}")[0] if when else None
-            if not when or days(f"{when[1]} {when[2]}")[0] != start:
+            first = days(f"{when[1]} {when[2]}")[0] if when else None
+            if first and abs(date.fromisoformat(first) - date.fromisoformat(start)).days == 1:       # an evening start puts the next day in the address
+                start = first
+            if first != start:
                 self.unread.append(f"no last day read for {slug} {y}")
             at = self.PLACE.search(text)
             name = "American Transplant Congress" if "congress" in slug else "ASTS Winter Symposium" if "winter" in slug else "ASTS Fellows Symposium"
@@ -156,7 +159,7 @@ class ASPIREExtractor(Meeting):
     TITLE = "ASPIRE Congress {year}"
     DAYS = re.compile(r"will take place from (?P<when>\d+ to \d+ \w+ 20\d\d) at PACIFICO")
     CITY, COUNTRY, HALL, ABOUT = "Yokohama", "Japan", "PACIFICO Yokohama North", "Under the theme"
-    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying|USD 110|Membership Bundle|Add-on")
+    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying|USD (?:110|540|640|700)\b|Membership Bundle|Add-on")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         main = next((t for t in tables(html) if "Registration Categories" in plain(t)), "")
