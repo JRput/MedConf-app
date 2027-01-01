@@ -490,6 +490,28 @@ false
 ],
 "status": 200
 },
+"https://2027.acrpnet.org/hotel": {
+"at": "2027-01-01T17:41:59Z",
+"file": "6e9f471d4955",
+"final": "https://2027.acrpnet.org/hotel",
+"plain": [
+404,
+211122,
+false
+],
+"status": 404
+},
+"https://2027.acrpnet.org/program": {
+"at": "2027-01-01T17:42:08Z",
+"file": "84b3a0f7c312",
+"final": "https://2027.acrpnet.org/program-overview",
+"plain": [
+200,
+284217,
+false
+],
+"status": 200
+},
 "https://2027.acrpnet.org/program-overview": {
 "at": "2027-01-01T17:17:36Z",
 "file": "8adbe97d4cc2",
@@ -2738,6 +2760,17 @@ false
 ],
 "status": 200
 },
+"https://anaesthesia.nz/events/aqua/": {
+"at": "2027-01-01T17:42:01Z",
+"file": "f74de0563c17",
+"final": "https://anaesthesia.nz/events/aqua/",
+"plain": [
+200,
+146364,
+false
+],
+"status": 200
+},
 "https://anaesthesia.nz/events/auckland-city-symposium-2027/": {
 "at": "2027-01-01T17:09:42Z",
 "file": "9ea42175ac4e",
@@ -2778,6 +2811,17 @@ false
 "plain": [
 200,
 116762,
+false
+],
+"status": 200
+},
+"https://anaesthesia.nz/events/perioperative-advanced-communication-skills-workshop/": {
+"at": "2027-01-01T17:42:13Z",
+"file": "8a750bdba123",
+"final": "https://anaesthesia.nz/events/perioperative-advanced-communication-skills-workshop/",
+"plain": [
+200,
+116963,
 false
 ],
 "status": 200
@@ -3990,6 +4034,17 @@ false
 ],
 "status": 403
 },
+"https://apcb2027manila.org/": {
+"at": "2027-01-01T17:42:04Z",
+"file": "1a9be0efb49a",
+"final": "https://apcb2027manila.org/",
+"plain": [
+200,
+133683,
+false
+],
+"status": 200
+},
 "https://apcec.com.au/": {
 "at": "2027-01-01T13:46:08Z",
 "file": "35651a3aa643",
@@ -4011,6 +4066,15 @@ false
 false
 ],
 "status": 200
+},
+"https://apfcbcongress2027.com/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://apfcbcongress2027.com/\nCall log:\n  - navigating to \"https://apfcbcongress2027.com/\", waiting until \"domcontentl"
 },
 "https://apfcbcongress2027.org/": {
 "plain": [
@@ -4704,6 +4768,17 @@ false
 ],
 "status": 200
 },
+"https://asbh.org/annual-meeting": {
+"at": "2027-01-01T17:42:00Z",
+"file": "5608b5604f81",
+"final": "https://asbh.org/annual-meeting/",
+"plain": [
+200,
+25410,
+false
+],
+"status": 200
+},
 "https://asbh.org/annual-meeting/bioethics-humanities-meeting": {
 "at": "2027-01-01T16:59:54Z",
 "file": "9114515c2ec8",
@@ -4711,6 +4786,17 @@ false
 "plain": [
 200,
 25439,
+false
+],
+"status": 200
+},
+"https://asbh.org/annual-meeting/past-meetings": {
+"at": "2027-01-01T17:42:11Z",
+"file": "f50bc02bb925",
+"final": "https://asbh.org/annual-meeting/past-meetings",
+"plain": [
+200,
+30072,
 false
 ],
 "status": 200
@@ -9563,6 +9649,17 @@ false
 ],
 "status": 200
 },
+"https://cilad.org/teracilad-2027/": {
+"at": "2027-01-01T17:41:59Z",
+"file": "616771d55166",
+"final": "https://cilad.org/teracilad-2027/",
+"plain": [
+404,
+141525,
+false
+],
+"status": 404
+},
 "https://cirsecongress.cirse.org/": {
 "at": "2026-12-29T23:02:22Z",
 "file": "5c091f35d1f7",
@@ -9691,6 +9788,28 @@ false
 "plain": [
 200,
 86447,
+false
+],
+"status": 200
+},
+"https://clinicaltrialsalliance.org.au/acta-2027/abstracts/": {
+"at": "2027-01-01T17:42:01Z",
+"file": "c79f701b34ec",
+"final": "https://clinicaltrialsalliance.org.au/abstracts/",
+"plain": [
+200,
+85705,
+false
+],
+"status": 200
+},
+"https://clinicaltrialsalliance.org.au/acta-2027/registration/": {
+"at": "2027-01-01T17:42:12Z",
+"file": "b02fa6fbfad1",
+"final": "https://clinicaltrialsalliance.org.au/registration/",
+"plain": [
+200,
+83833,
 false
 ],
 "status": 200
@@ -10239,6 +10358,17 @@ false
 "plain": [
 200,
 716919,
+false
+],
+"status": 200
+},
+"https://congreso-panlar.com/": {
+"at": "2027-01-01T17:41:59Z",
+"file": "2349cf50fc3f",
+"final": "https://congreso-panlar.com/",
+"plain": [
+200,
+5575,
 false
 ],
 "status": 200
@@ -11386,6 +11516,17 @@ false
 "plain": [
 200,
 116760,
+false
+],
+"status": 200
+},
+"https://digitalhealthcanada.com/events-webinars/submit-an-abstract-for-e-health27/": {
+"at": "2027-01-01T17:41:58Z",
+"file": "ec8bcefddf2f",
+"final": "https://digitalhealthcanada.com/events-webinars/submit-an-abstract-for-e-health27/",
+"plain": [
+200,
+118011,
 false
 ],
 "status": 200
@@ -23801,6 +23942,138 @@ false
 ],
 "status": 200
 },
+"https://online.index.ae/event?event=36tqo&type=jjrye": {
+"at": "2027-01-01T17:42:00Z",
+"file": "2728c7db5a7e",
+"final": "https://onlinev2.index.ae/linkedin/36tqo/jjrye",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=36tqo&type=mdyjm": {
+"at": "2027-01-01T17:42:11Z",
+"file": "6ec87d54c309",
+"final": "https://onlinev2.index.ae/linkedin/36tqo/mdyjm",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=46tgr&type=ejedk": {
+"at": "2027-01-01T17:42:17Z",
+"file": "49dfc135b249",
+"final": "https://onlinev2.index.ae/linkedin/46tgr/ejedk",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=83t1n&type=drdpz": {
+"at": "2027-01-01T17:42:24Z",
+"file": "65f0cc78fd64",
+"final": "https://onlinev2.index.ae/linkedin/83t1n/drdpz",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=8Lf5k&type=xozye": {
+"at": "2027-01-01T17:42:31Z",
+"file": "bd31af2aafd4",
+"final": "https://onlinev2.index.ae/linkedin/8Lf5k/xozye",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=Qzhn3&type=gdddy": {
+"at": "2027-01-01T17:42:37Z",
+"file": "f85d512b93f0",
+"final": "https://onlinev2.index.ae/linkedin/Qzhn3/gdddy",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=kncy9&type=kkglp": {
+"at": "2027-01-01T17:42:44Z",
+"file": "230cc18f58f6",
+"final": "https://onlinev2.index.ae/linkedin/kncy9/kkglp",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/event?event=o1iVW&type=lljmg": {
+"at": "2027-01-01T17:42:50Z",
+"file": "ed92490fb419",
+"final": "https://onlinev2.index.ae/linkedin/o1iVW/lljmg",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://online.index.ae/exhibitors/v2/ketjxq/login": {
+"at": "2027-01-01T17:42:56Z",
+"file": "c8a397c7f1d3",
+"final": "https://online.index.ae/exhibitors/v2/ketjxq/login",
+"plain": [
+200,
+7905,
+false
+],
+"status": 200
+},
+"https://online.index.ae/exhibitors/v2/wnphnrx/login": {
+"at": "2027-01-01T17:43:02Z",
+"file": "0ee56b9cfbfd",
+"final": "https://online.index.ae/exhibitors/v2/wnphnrx/login",
+"plain": [
+200,
+7906,
+false
+],
+"status": 200
+},
+"https://online.index.ae/online-certificate/event?event=9ZhDG&type=kkgvd&url_id=5072": {
+"at": "2027-01-01T17:43:08Z",
+"file": "e2a86a779b33",
+"final": "https://online.index.ae/online-certificate/event?event=9ZhDG&type=kkgvd&url_id=5072",
+"plain": [
+200,
+13073,
+false
+],
+"status": 200
+},
+"https://online.index.ae/online-certificate/event?event=9ZhDG&type=lljvw&url_id=5073": {
+"at": "2027-01-01T17:43:14Z",
+"file": "3321b326c21e",
+"final": "https://online.index.ae/online-certificate/event?event=9ZhDG&type=lljvw&url_id=5073",
+"plain": [
+200,
+13073,
+false
+],
+"status": 200
+},
 "https://online.royalpapworth.nhs.uk/event/the-cambridge-aortic-isthmus-symposium/": {
 "at": "2026-12-30T18:59:46Z",
 "file": "781b3ba3b03d",
@@ -23824,9 +24097,86 @@ false
 "status": 200
 },
 "https://onlinev2.index.ae/4oc89/zomj?manual=1": {
-"at": "2027-01-01T17:08:11Z",
+"at": "2027-01-01T17:42:00Z",
 "file": "7e33c00f1f33",
 "final": "https://onlinev2.index.ae/4oc89/zomj?manual=1",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/6WtEy/ndnv": {
+"at": "2027-01-01T17:42:10Z",
+"file": "3ed38cf7c5c4",
+"final": "https://onlinev2.index.ae/linkedin/6WtEy/ndnv",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/8Vikz/ynld": {
+"at": "2027-01-01T17:42:16Z",
+"file": "76550ed941c4",
+"final": "https://onlinev2.index.ae/linkedin/8Vikz/ynld",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/9ZhDG/devz": {
+"at": "2027-01-01T17:42:22Z",
+"file": "db6f5f2685a4",
+"final": "https://onlinev2.index.ae/linkedin/9ZhDG/devz",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/Qzhn3/gdddy": {
+"at": "2027-01-01T17:42:28Z",
+"file": "d8a290b29040",
+"final": "https://onlinev2.index.ae/linkedin/Qzhn3/gdddy",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/Qzhn3/nlllk": {
+"at": "2027-01-01T17:42:34Z",
+"file": "2d1277f019a0",
+"final": "https://onlinev2.index.ae/linkedin/Qzhn3/nlllk",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/kncy9/kkglp": {
+"at": "2027-01-01T17:42:40Z",
+"file": "6bac11df136e",
+"final": "https://onlinev2.index.ae/linkedin/kncy9/kkglp",
+"plain": [
+200,
+686,
+false
+],
+"status": 200
+},
+"https://onlinev2.index.ae/linkedin/o1iVW/lljmg": {
+"at": "2027-01-01T17:42:46Z",
+"file": "9ebf5d9a1b3d",
+"final": "https://onlinev2.index.ae/linkedin/o1iVW/lljmg",
 "plain": [
 200,
 686,
@@ -23940,6 +24290,28 @@ false
 "plain": [
 200,
 38283,
+false
+],
+"status": 200
+},
+"https://paltmed.org/events/business-medicine-symposium-1": {
+"at": "2027-01-01T17:41:58Z",
+"file": "ed212b39ce29",
+"final": "https://paltmed.org/events/business-medicine-symposium-1",
+"plain": [
+200,
+28761,
+false
+],
+"status": 200
+},
+"https://paltmed.org/paltmed27": {
+"at": "2027-01-01T17:42:06Z",
+"file": "8e5e7ca7fac5",
+"final": "https://paltmed.org/paltmed27",
+"plain": [
+200,
+56398,
 false
 ],
 "status": 200
@@ -24241,6 +24613,17 @@ false
 ],
 "status": 200
 },
+"https://physicianleadershipconference.com/ccpl-2027/": {
+"at": "2027-01-01T17:41:59Z",
+"file": "d9df88e4b076",
+"final": "https://physicianleadershipconference.com/",
+"plain": [
+200,
+67738,
+false
+],
+"status": 200
+},
 "https://physicianleadershipconference.com/ccpl-2027/submit-an-abstract-2027/": {
 "at": "2027-01-01T17:08:09Z",
 "file": "9ee2095bb0cf",
@@ -24248,6 +24631,17 @@ false
 "plain": [
 200,
 70836,
+false
+],
+"status": 200
+},
+"https://physicianleadershipconference.com/registration/": {
+"at": "2027-01-01T17:42:08Z",
+"file": "35e669d440ae",
+"final": "https://physicianleadershipconference.com/registration/",
+"plain": [
+200,
+70311,
 false
 ],
 "status": 200
@@ -25267,6 +25661,15 @@ false
 false
 ],
 "status": 200
+},
+"https://satscongress.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://satscongress.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://sca.landing.showcare.io/2027/": {
 "at": "2027-01-01T13:37:16Z",
@@ -30217,6 +30620,17 @@ false
 ],
 "status": 200
 },
+"https://www.aacdconference.com": {
+"at": "2027-01-01T17:42:00Z",
+"file": "0016b0df686a",
+"final": "https://www.aacdconference.com/event/2027/home",
+"plain": [
+200,
+1162348,
+false
+],
+"status": 200
+},
 "https://www.aacdconference.com/event/2027/home": {
 "at": "2027-01-01T17:08:14Z",
 "file": "7486d1d07897",
@@ -30224,6 +30638,17 @@ false
 "plain": [
 200,
 1161022,
+false
+],
+"status": 200
+},
+"https://www.aacdconference.com/event/2027/registration": {
+"at": "2027-01-01T17:42:13Z",
+"file": "e2d9f536b59c",
+"final": "https://www.aacdconference.com/event/2027/home",
+"plain": [
+200,
+1161113,
 false
 ],
 "status": 200
@@ -34242,6 +34667,17 @@ false
 ],
 "status": 200
 },
+"https://www.apfcb.org/event": {
+"at": "2027-01-01T17:42:04Z",
+"file": "d762dc9c76c4",
+"final": "https://www.apfcb.org/event",
+"plain": [
+200,
+0,
+false
+],
+"status": 200
+},
 "https://www.apfcb2027.org/": {
 "plain": [
 null,
@@ -35390,6 +35826,50 @@ false
 "plain": [
 200,
 117412,
+false
+],
+"status": 200
+},
+"https://www.asnc.org/event/asnc-bnms-webinar-series/": {
+"at": "2027-01-01T17:42:04Z",
+"file": "f4d533f93ecc",
+"final": "https://www.asnc.org/event/asnc-bnms-webinar-series/",
+"plain": [
+200,
+120095,
+false
+],
+"status": 200
+},
+"https://www.asnc.org/event/asnc-cardiac-pet-mbf-hands-on-workshop/": {
+"at": "2027-01-01T17:42:10Z",
+"file": "1830731691bb",
+"final": "https://www.asnc.org/event/asnc-cardiac-pet-mbf-hands-on-workshop/",
+"plain": [
+200,
+132927,
+false
+],
+"status": 200
+},
+"https://www.asnc.org/event/cardiac-pet-technologist-workshop/": {
+"at": "2027-01-01T17:42:16Z",
+"file": "707dfec18ad6",
+"final": "https://www.asnc.org/event/cardiac-pet-technologist-workshop/",
+"plain": [
+200,
+151457,
+false
+],
+"status": 200
+},
+"https://www.asnc.org/event/nuclear-cardiology-for-fellows-in-training/": {
+"at": "2027-01-01T17:42:22Z",
+"file": "3417f7628686",
+"final": "https://www.asnc.org/event/nuclear-cardiology-for-fellows-in-training/",
+"plain": [
+200,
+141849,
 false
 ],
 "status": 200
@@ -44436,7 +44916,7 @@ false
 "status": 500
 },
 "https://www.diabetes.ca/community-and-events/programs-and-events/diabetes-canada-csem-professional-conference": {
-"at": "2027-01-01T16:58:59Z",
+"at": "2027-01-01T17:42:04Z",
 "file": "4649269e144f",
 "final": "https://www.diabetes.ca/community-and-events/programs-and-events/diabetes-canada-csem-professional-conference",
 "plain": [
@@ -44521,6 +45001,116 @@ false
 ],
 "status": 200
 },
+"https://www.digitalhealthcanadamembers.com/event-6725176": {
+"at": "2027-01-01T17:42:06Z",
+"file": "7d875b4a5237",
+"final": "https://www.digitalhealthcanadamembers.com/Sys/Login?ReturnUrl=%2fevent-6725176",
+"plain": [
+200,
+45202,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6901812": {
+"at": "2027-01-01T17:42:15Z",
+"file": "dda8014c8060",
+"final": "https://www.digitalhealthcanadamembers.com/event-6901812",
+"plain": [
+200,
+84665,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6902991": {
+"at": "2027-01-01T17:42:25Z",
+"file": "5af1ad04011a",
+"final": "https://www.digitalhealthcanadamembers.com/event-6902991",
+"plain": [
+200,
+75686,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903464": {
+"at": "2027-01-01T17:42:35Z",
+"file": "233c83db8699",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903464",
+"plain": [
+200,
+75540,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903491": {
+"at": "2027-01-01T17:42:45Z",
+"file": "8538bf230297",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903491",
+"plain": [
+200,
+75464,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903501": {
+"at": "2027-01-01T17:42:55Z",
+"file": "ea33eae19eb7",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903501",
+"plain": [
+200,
+75566,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903504": {
+"at": "2027-01-01T17:43:05Z",
+"file": "85008529f197",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903504",
+"plain": [
+200,
+75510,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903509": {
+"at": "2027-01-01T17:43:15Z",
+"file": "2f17552f990d",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903509",
+"plain": [
+200,
+75434,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903515": {
+"at": "2027-01-01T17:43:25Z",
+"file": "72f33e62dbd9",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903515",
+"plain": [
+200,
+75560,
+false
+],
+"status": 200
+},
+"https://www.digitalhealthcanadamembers.com/event-6903520": {
+"at": "2027-01-01T17:43:35Z",
+"file": "6bd3ac3c79f3",
+"final": "https://www.digitalhealthcanadamembers.com/event-6903520",
+"plain": [
+200,
+75528,
+false
+],
+"status": 200
+},
 "https://www.dubaiderma.com/": {
 "at": "2027-01-01T16:59:45Z",
 "file": "34e4d77482e1",
@@ -44586,6 +45176,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.e-healthconference.com/": {
+"at": "2027-01-01T17:42:05Z",
+"file": "12f119f32b20",
+"final": "https://www.e-healthconference.com/",
+"plain": [
+200,
+74527,
+false
+],
+"status": 200
+},
+"https://www.e-healthconference.com/registration/": {
+"at": "2027-01-01T17:42:16Z",
+"file": "521d42b085d2",
+"final": "https://www.e-healthconference.com/registration/",
+"plain": [
+404,
+62712,
+false
+],
+"status": 404
 },
 "https://www.eacd.org/": {
 "at": "2026-12-31T19:52:14Z",
@@ -51042,6 +51654,28 @@ false
 ],
 "status": 200
 },
+"https://www.gnydm.com/about/future-meetings/": {
+"at": "2027-01-01T17:42:05Z",
+"file": "a401f4742b77",
+"final": "https://www.gnydm.com/about/future-meetings/",
+"plain": [
+200,
+25550,
+false
+],
+"status": 200
+},
+"https://www.gnydm.com/attendees/registration/": {
+"at": "2027-01-01T17:42:11Z",
+"file": "7e947f80721f",
+"final": "https://www.gnydm.com/attendees/registration/",
+"plain": [
+404,
+26962,
+false
+],
+"status": 404
+},
 "https://www.gosh.nhs.uk/our-research/our-research-infrastructure/nihr-great-ormond-street-hospital-brc/support-researchers/brc-events/nihr-gosh-brc-academic-training-weekend-2027/": {
 "at": "2026-12-31T14:34:37Z",
 "file": "f5c205a6829e",
@@ -53919,6 +54553,17 @@ false
 "plain": [
 200,
 114981,
+false
+],
+"status": 200
+},
+"https://www.jointmeeting.org/2027/13179839": {
+"at": "2027-01-01T17:42:07Z",
+"file": "0f2267986e59",
+"final": "https://www.jointmeeting.org/2027/13179839",
+"plain": [
+200,
+98563,
 false
 ],
 "status": 200
