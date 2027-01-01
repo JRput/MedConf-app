@@ -1,0 +1,543 @@
+{
+ "392": {
+  "society": "ARS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 102.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Winter Sinus Symposium 2027",
+    "start_date": "2027-02-12",
+    "end_date": "2027-02-13",
+    "venue_name": "El Conquistador Resort",
+    "city": "Fajardo",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#winter-sinus-symposium-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#winter-sinus-symposium-2027",
+    "organiser_url": "https://cvent.me/WEbD1n",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      125.0,
+      "Allied Health/Affiliate (APP, PA, RN, Techs, etc) · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      150.0,
+      "Allied Health/Affiliate (APP, PA, RN, Techs, etc) · Regular",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "ARS Member · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      400.0,
+      "ARS Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "Corporate/Industry · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      550.0,
+      "Corporate/Industry · Regular",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "Non ARS Member · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      525.0,
+      "Non ARS Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Residents/Fellow in Training/Medical Student",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ARS Spring Meeting at COSM 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "Seattle Convention Center",
+    "city": "Seattle",
+    "region": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#ars-spring-meeting-at-cosm-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#ars-spring-meeting-at-cosm-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Summer Sinus Symposium 2027",
+    "start_date": "2027-07-16",
+    "end_date": "2027-07-18",
+    "venue_name": "Omni Interlocken Hotel",
+    "city": "Broomfield",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#summer-sinus-symposium-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#summer-sinus-symposium-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "73rd Annual Meeting of the ARS 2027",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-18",
+    "venue_name": "Hyatt Regency New Orleans",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "American Rhinologic Society",
+    "source_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#73rd-annual-meeting-of-the-ars-2027",
+    "booking_url": "https://www.american-rhinologic.org/upcoming-ars-meetings#73rd-annual-meeting-of-the-ars-2027",
+    "organiser_url": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "406": {
+  "society": "APHN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 67.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asia Pacific Hospice and Oceanic Palliative Care Conference 2027",
+    "start_date": "2027-04-20",
+    "end_date": "2027-04-23",
+    "city": "Adelaide",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Asia Pacific Hospice Palliative Care Network and Palliative Care Australia",
+    "source_url": "https://aphc27opcc.com/#2027",
+    "booking_url": "https://aphc27opcc.com/#2027",
+    "organiser_url": "https://aphc27opcc.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "420": {
+  "society": "AAES",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAES Annual Meeting 2027",
+    "start_date": "2027-05-22",
+    "end_date": "2027-05-24",
+    "venue_name": "SAFE Credit Union Convention Center",
+    "city": "Sacramento",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Association of Endocrine Surgeons",
+    "source_url": "https://www.endocrinesurgery.org/2027-annual-meeting#2027",
+    "booking_url": "https://www.endocrinesurgery.org/2027-annual-meeting#2027",
+    "organiser_url": "https://www.endocrinesurgery.org/2027-annual-meeting",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAES Annual Meeting 2028",
+    "start_date": "2028-05-20",
+    "end_date": "2028-05-22",
+    "city": "Salt Lake City",
+    "region": "Utah",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Association of Endocrine Surgeons",
+    "source_url": "https://www.endocrinesurgery.org/2027-annual-meeting#2028",
+    "booking_url": "https://www.endocrinesurgery.org/2027-annual-meeting#2028",
+    "organiser_url": "https://www.endocrinesurgery.org/2027-annual-meeting",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "434": {
+  "society": "AIDH",
+  "status": "unreachable",
+  "error": "source unreachable, no HTTP response or a server error (https://digitalhealth.org.au/hic/); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 1.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "448": {
+  "society": "ISDE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISDE World Congress for Esophageal Diseases 2027",
+    "start_date": "2027-09-21",
+    "end_date": "2027-09-23",
+    "city": "Utrecht",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Gastroenterology",
+    "organiser_name": "International Society for Diseases of the Esophagus",
+    "source_url": "https://isde-congress.net/#2027",
+    "booking_url": "https://isde-congress.net/#2027",
+    "organiser_url": "https://isde-congress.net/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "462": {
+  "society": "TOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ObesityWeek 2027",
+    "start_date": "2027-11-07",
+    "end_date": "2027-11-10",
+    "venue_name": "Orange County Convention Center",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Diabetes & Endocrinology",
+    "organiser_name": "The Obesity Society",
+    "source_url": "https://obesityweek.org/#2027",
+    "booking_url": "https://obesityweek.org/#2027",
+    "organiser_url": "https://obesityweek.org/pricing/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "476": {
+  "society": "APSS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "APSS-APPOS Congress 2027",
+    "start_date": "2027-04-16",
+    "end_date": "2027-04-18",
+    "venue_name": "Kyoto International Conference Center",
+    "city": "Kyoto",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Trauma & Orthopaedics",
+    "organiser_name": "Asia Pacific Spine Society",
+    "source_url": "https://apss-appos2027.org/congress-overview.html#2027",
+    "booking_url": "https://apss-appos2027.org/congress-overview.html#2027",
+    "organiser_url": "https://apss-appos2027.org/international.html",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "JPY",
+      70000.0,
+      "Member · Early",
+      "2027-01-31"
+     ],
+     [
+      "JPY",
+      120000.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "JPY",
+      90000.0,
+      "Non-member · Early",
+      "2027-01-31"
+     ],
+     [
+      "JPY",
+      135000.0,
+      "Non-member · Regular",
+      null
+     ],
+     [
+      "JPY",
+      55000.0,
+      "Resident / Allied Health Professional · Early",
+      "2027-01-31"
+     ],
+     [
+      "JPY",
+      70000.0,
+      "Resident / Allied Health Professional · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "490": {
+  "society": "STS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "STS Annual Meeting 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-31",
+    "venue_name": "San Diego Convention Center",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "Society of Thoracic Surgeons",
+    "source_url": "https://www.sts.org/calendar-of-events#sts-annual-meeting-2027",
+    "booking_url": "https://www.sts.org/calendar-of-events#sts-annual-meeting-2027",
+    "organiser_url": "https://www.sts.org/calendar-of-events/63rd-sts-annual-meeting",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "STS Coding Workshop 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-27",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "Society of Thoracic Surgeons",
+    "source_url": "https://www.sts.org/calendar-of-events#sts-coding-workshop-2027",
+    "booking_url": "https://www.sts.org/calendar-of-events#sts-coding-workshop-2027",
+    "organiser_url": "https://www.sts.org/calendar-of-events/2027-sts-coding-workshop",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      300.0,
+      "Member/Employee · Early Bird",
+      "2027-01-19"
+     ],
+     [
+      "USD",
+      350.0,
+      "Member/Employee · Standard",
+      null
+     ],
+     [
+      "USD",
+      350.0,
+      "Non-member · Early Bird",
+      "2027-01-19"
+     ],
+     [
+      "USD",
+      400.0,
+      "Non-member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "STS Workshop on Robotic Thoracic Surgery 2027",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-14",
+    "city": "Norcross",
+    "region": "Georgia",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "Society of Thoracic Surgeons",
+    "source_url": "https://www.sts.org/calendar-of-events#sts-workshop-on-robotic-thoracic-surgery-2027",
+    "booking_url": "https://www.sts.org/calendar-of-events#sts-workshop-on-robotic-thoracic-surgery-2027",
+    "organiser_url": "https://www.sts.org/calendar-of-events/2027-sts-workshop-robotic-thoracic-surgery",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "504": {
+  "society": "ABS Brachytherapy",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ABS Annual Conference 2027",
+    "start_date": "2027-06-23",
+    "end_date": "2027-06-26",
+    "venue_name": "JW Marriott Tampa Water Street",
+    "city": "Tampa",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Oncology",
+    "organiser_name": "American Brachytherapy Society",
+    "source_url": "https://www.americanbrachytherapy.org/meetings-events/2027-annual-conference/#2027",
+    "booking_url": "https://www.americanbrachytherapy.org/meetings-events/2027-annual-conference/#2027",
+    "organiser_url": "https://www.americanbrachytherapy.org/meetings-events/2027-annual-conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "518": {
+  "society": "Nemours",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Hot Topics in Neonatology 2027",
+    "start_date": "2027-12-05",
+    "end_date": "2027-12-08",
+    "venue_name": "Marriott Marquis",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neonatology",
+    "organiser_name": "Nemours Children's Health",
+    "source_url": "https://hottopicsinneonatology.nemours.org/#2027",
+    "booking_url": "https://hottopicsinneonatology.nemours.org/#2027",
+    "organiser_url": "https://hottopicsinneonatology.nemours.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
