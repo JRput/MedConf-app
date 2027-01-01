@@ -1,0 +1,90 @@
+{
+ "198": {
+  "society": "EVRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 69.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "216": {
+  "society": "SCTS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 105.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SCTS Annual Meeting 2028",
+    "start_date": "2028-03-12",
+    "end_date": "2028-03-14",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "Society for Cardiothoracic Surgery in Great Britain and Ireland",
+    "source_url": "https://scts.org/upcoming_meeting_and_scts_university/default.aspx#2028",
+    "booking_url": "https://scts.org/upcoming_meeting_and_scts_university/default.aspx#2028",
+    "organiser_url": "https://scts.org/events/490/scts_annual_meeting_2028",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://scts.org/upcoming_meeting_and_scts_university/default.aspx",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "241": {
+  "society": "BSACI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "262": {
+  "society": "EAPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
