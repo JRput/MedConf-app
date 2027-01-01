@@ -66,6 +66,17 @@ false
 ],
 "status": 200
 },
+"http://bpg.org.uk/the-photodermatology-handbook/": {
+"at": "2027-01-01T17:16:54Z",
+"file": "a46ced1edcf6",
+"final": "http://bpg.org.uk/the-photodermatology-handbook/",
+"plain": [
+200,
+30624,
+false
+],
+"status": 200
+},
 "http://bpg.org.uk/website-disclaimer/": {
 "at": "2027-01-01T17:08:17Z",
 "file": "0e020f5751d3",
@@ -425,6 +436,50 @@ false
 ],
 "status": 200
 },
+"https://2027.acrpnet.org/build-your-case": {
+"at": "2027-01-01T17:17:17Z",
+"file": "d5553f5650ec",
+"final": "https://2027.acrpnet.org/build-your-case",
+"plain": [
+200,
+339437,
+false
+],
+"status": 200
+},
+"https://2027.acrpnet.org/call-for-proposals": {
+"at": "2027-01-01T17:18:14Z",
+"file": "a21e40a1a8af",
+"final": "https://2027.acrpnet.org/call-for-proposals",
+"plain": [
+200,
+243290,
+false
+],
+"status": 200
+},
+"https://2027.acrpnet.org/group-registration-form": {
+"at": "2027-01-01T17:16:35Z",
+"file": "1172e2808aaa",
+"final": "https://2027.acrpnet.org/group-registration-form",
+"plain": [
+200,
+234818,
+false
+],
+"status": 200
+},
+"https://2027.acrpnet.org/program-overview": {
+"at": "2027-01-01T17:17:36Z",
+"file": "8adbe97d4cc2",
+"final": "https://2027.acrpnet.org/program-overview",
+"plain": [
+200,
+284217,
+false
+],
+"status": 200
+},
 "https://2027.acrpnet.org/register": {
 "at": "2027-01-01T17:08:02Z",
 "file": "9ff14c0b50a7",
@@ -432,6 +487,28 @@ false
 "plain": [
 200,
 303872,
+false
+],
+"status": 200
+},
+"https://2027.acrpnet.org/signature-series": {
+"at": "2027-01-01T17:18:04Z",
+"file": "7f464879c06c",
+"final": "https://2027.acrpnet.org/signature-series",
+"plain": [
+200,
+345708,
+false
+],
+"status": 200
+},
+"https://2027.acrpnet.org/tracks": {
+"at": "2027-01-01T17:17:52Z",
+"file": "192905b7b1a9",
+"final": "https://2027.acrpnet.org/tracks",
+"plain": [
+200,
+277566,
 false
 ],
 "status": 200
@@ -501,6 +578,72 @@ false
 false
 ],
 "status": 200
+},
+"https://2027.apvrs.org/abstract-submission/": {
+"at": "2027-01-01T17:17:39Z",
+"file": "cee83b8e4a09",
+"final": "https://2027.apvrs.org/abstract-submission/",
+"plain": [
+200,
+156387,
+false
+],
+"status": 200
+},
+"https://2027.apvrs.org/congress-app": {
+"at": "2027-01-01T17:18:11Z",
+"file": "e20d94c62c90",
+"final": "https://2027.apvrs.org/congress-app/",
+"plain": [
+200,
+133296,
+false
+],
+"status": 200
+},
+"https://2027.apvrs.org/important-dates/": {
+"at": "2027-01-01T17:17:17Z",
+"file": "014a708271d2",
+"final": "https://2027.apvrs.org/important-dates/",
+"plain": [
+200,
+129919,
+false
+],
+"status": 200
+},
+"https://2027.apvrs.org/program-overview/": {
+"at": "2027-01-01T17:17:58Z",
+"file": "f27af4ce97b8",
+"final": "https://2027.apvrs.org/program-overview/",
+"plain": [
+200,
+141333,
+false
+],
+"status": 200
+},
+"https://2027.apvrs.org/registration/": {
+"at": "2027-01-01T17:16:31Z",
+"file": "23dd426ed40f",
+"final": "https://2027.apvrs.org/registration/",
+"plain": [
+200,
+159737,
+false
+],
+"status": 200
+},
+"https://2027.apvrs.org/wet-labs/": {
+"at": "2027-01-01T17:18:22Z",
+"file": "b83f0ed2fb77",
+"final": "https://2027.apvrs.org/wet-labs/",
+"plain": [
+404,
+122164,
+false
+],
+"status": 404
 },
 "https://2027.bopss.co.uk/": {
 "at": "2026-12-31T14:27:07Z",
@@ -607,6 +750,17 @@ false
 ],
 "status": 200
 },
+"https://aaamed.org/course-details.php": {
+"at": "2027-01-01T17:19:07Z",
+"file": "0136191fbef8",
+"final": "https://aaamed.org/course-details.php",
+"plain": [
+200,
+89395,
+false
+],
+"status": 200
+},
 "https://aacariology.org/2027-aac-orca-conference/": {
 "at": "2027-01-01T17:07:12Z",
 "file": "d0aecea36ef1",
@@ -669,6 +823,17 @@ false
 "plain": [
 200,
 29250,
+false
+],
+"status": 200
+},
+"https://aafprs.org/cosm27": {
+"at": "2027-01-01T17:16:31Z",
+"file": "53a9b2a02fbc",
+"final": "https://www.cognitoforms.com/AAFPRS1/_2027AAFPRSSpringMeetingAbstractSubmission",
+"plain": [
+200,
+3112,
 false
 ],
 "status": 200
@@ -1143,6 +1308,28 @@ false
 "at": "2027-01-01T17:08:01Z",
 "file": "cb14b11445b0",
 "final": "https://abstracts.index.ae/derma-2027",
+"plain": [
+200,
+12671,
+false
+],
+"status": 200
+},
+"https://abstracts.index.ae/derma-2027/signup": {
+"at": "2027-01-01T17:17:16Z",
+"file": "0c86d92383ac",
+"final": "https://abstracts.index.ae/derma-2027/signup",
+"plain": [
+200,
+41425,
+false
+],
+"status": 200
+},
+"https://abstracts.index.ae/derma-2027/site/200--Home": {
+"at": "2027-01-01T17:16:32Z",
+"file": "5505e9f6f6bf",
+"final": "https://abstracts.index.ae/derma-2027/site/200--Home",
 "plain": [
 200,
 12671,
@@ -1925,6 +2112,45 @@ false
 ],
 "status": 403
 },
+"https://aeedc.com/aeedc-conference/": {
+"at": "2027-01-01T17:17:51Z",
+"file": "36e848277a46",
+"final": "https://aeedc.com/aeedc-conference/",
+"plain": [
+200,
+168889,
+false
+],
+"status": 200
+},
+"https://aeedc.com/comments/feed/": {
+"status": "robots_disallowed"
+},
+"https://aeedc.com/conference-enquiry-form/": {
+"at": "2027-01-01T17:18:21Z",
+"file": "a047462b3b39",
+"final": "https://aeedc.com/conference-enquiry-form/",
+"plain": [
+200,
+119793,
+false
+],
+"status": 200
+},
+"https://aeedc.com/conferences/": {
+"at": "2027-01-01T17:17:35Z",
+"file": "e91767d77150",
+"final": "https://aeedc.com/conferences/",
+"plain": [
+200,
+232091,
+false
+],
+"status": 200
+},
+"https://aeedc.com/feed/": {
+"status": "robots_disallowed"
+},
 "https://aeedc.com/registration": {
 "at": "2027-01-01T17:09:49Z",
 "file": "f72b352c0f77",
@@ -1954,6 +2180,28 @@ false
 "plain": [
 200,
 210684,
+false
+],
+"status": 200
+},
+"https://aeedc.com/world-oral-maxillofacial-surgery-conference/": {
+"at": "2027-01-01T17:18:15Z",
+"file": "b99c9c63b00e",
+"final": "https://aeedc.com/world-oral-maxillofacial-surgery-conference/",
+"plain": [
+200,
+147355,
+false
+],
+"status": 200
+},
+"https://aeedc.com/world-orthodontic-conference/": {
+"at": "2027-01-01T17:18:04Z",
+"file": "544152fe57e3",
+"final": "https://aeedc.com/world-orthodontic-conference/",
+"plain": [
+200,
+142801,
 false
 ],
 "status": 200
@@ -2066,6 +2314,16 @@ false
 false
 ],
 "status": 200
+},
+"https://afhra-cassa-cardiorhythm-congress-2027.eventsairsite.com": {
+"file": "4f3d0b40d797",
+"plain": [
+200,
+350374,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://afhra-cassa-cardiorhythm-congress-2027.eventsairsite.com/\nCall log:\n  - navigating to \"https://afhra-cassa-c"
 },
 "https://agenda.im-aesthetics.com/eurogin-2027/overview/?day=2027-02-10&view=calendar": {
 "at": "2027-01-01T17:06:57Z",
@@ -2417,6 +2675,39 @@ false
 ],
 "status": 200
 },
+"https://anaesthesia.nz/events/pannz-educational-update-meeting/": {
+"at": "2027-01-01T17:17:15Z",
+"file": "33e8e22fde7d",
+"final": "https://anaesthesia.nz/events/pannz-educational-update-meeting/",
+"plain": [
+200,
+116762,
+false
+],
+"status": 200
+},
+"https://anaesthesia.nz/events/south-pacific-anaesthesia-meeting-spam/": {
+"at": "2027-01-01T17:17:38Z",
+"file": "a1a15022e634",
+"final": "https://anaesthesia.nz/events/south-pacific-anaesthesia-meeting-spam/",
+"plain": [
+200,
+114717,
+false
+],
+"status": 200
+},
+"https://anaesthesia.nz/events/spanza-apagbi-annual-scientific-meeting-2027/": {
+"at": "2027-01-01T17:17:57Z",
+"file": "3b79a4a27b12",
+"final": "https://anaesthesia.nz/events/spanza-apagbi-annual-scientific-meeting-2027/",
+"plain": [
+200,
+117051,
+false
+],
+"status": 200
+},
 "https://anaesthesia.nz/events/world-congress-of-anaesthesiologists-2028/": {
 "at": "2027-01-01T17:09:01Z",
 "file": "80865c0803c1",
@@ -2424,6 +2715,17 @@ false
 "plain": [
 200,
 114684,
+false
+],
+"status": 200
+},
+"https://anaesthesia.nz/how-to-join/": {
+"at": "2027-01-01T17:16:27Z",
+"file": "b54c80fe7675",
+"final": "https://anaesthesia.nz/how-to-join/",
+"plain": [
+200,
+145666,
 false
 ],
 "status": 200
@@ -2724,6 +3026,17 @@ false
 ],
 "status": 200
 },
+"https://anzapplcongress.com/": {
+"at": "2027-01-01T17:16:43Z",
+"file": "de96e617c2c1",
+"final": "https://anzapplcongress.com/",
+"plain": [
+200,
+119092,
+false
+],
+"status": 200
+},
 "https://anzchog.org/": {
 "file": "343c85d2e24f",
 "plain": [
@@ -2883,6 +3196,72 @@ false
 "plain": [
 200,
 132494,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/call-for-abstracts/": {
+"at": "2027-01-01T17:17:37Z",
+"file": "3e76c77b330b",
+"final": "https://anzfss2027.com/call-for-abstracts/",
+"plain": [
+200,
+69963,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/destination/": {
+"at": "2027-01-01T17:18:08Z",
+"file": "3e9aa8c25ddc",
+"final": "https://anzfss2027.com/destination/",
+"plain": [
+200,
+77660,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/getting-there/": {
+"at": "2027-01-01T17:18:21Z",
+"file": "1339743b6ad2",
+"final": "https://anzfss2027.com/getting-there/",
+"plain": [
+200,
+67074,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/registration/": {
+"at": "2027-01-01T17:16:28Z",
+"file": "58b079d50c98",
+"final": "https://anzfss2027.com/registration/",
+"plain": [
+200,
+74937,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/share-your-attendance/": {
+"at": "2027-01-01T17:17:55Z",
+"file": "eb381d589caf",
+"final": "https://anzfss2027.com/share-your-attendance/",
+"plain": [
+200,
+60052,
+false
+],
+"status": 200
+},
+"https://anzfss2027.com/venue/": {
+"at": "2027-01-01T17:17:14Z",
+"file": "567620c704db",
+"final": "https://anzfss2027.com/venue/",
+"plain": [
+200,
+62225,
 false
 ],
 "status": 200
@@ -3309,6 +3688,72 @@ false
 ],
 "status": 200
 },
+"https://aocr2027.uz/en/abstracts": {
+"at": "2027-01-01T17:18:06Z",
+"file": "3a56a2974274",
+"final": "https://aocr2027.uz/en/abstracts",
+"plain": [
+200,
+83386,
+false
+],
+"status": 200
+},
+"https://aocr2027.uz/en/abstracts/guidelines": {
+"at": "2027-01-01T17:18:15Z",
+"file": "87c0cae022e4",
+"final": "https://aocr2027.uz/en/abstracts/guidelines",
+"plain": [
+200,
+120389,
+false
+],
+"status": 200
+},
+"https://aocr2027.uz/en/explore": {
+"at": "2027-01-01T17:17:13Z",
+"file": "c8f79978863e",
+"final": "https://aocr2027.uz/en/explore",
+"plain": [
+200,
+74782,
+false
+],
+"status": 200
+},
+"https://aocr2027.uz/en/important-dates": {
+"at": "2027-01-01T17:17:53Z",
+"file": "89a5f72b6930",
+"final": "https://aocr2027.uz/en/important-dates",
+"plain": [
+200,
+99124,
+false
+],
+"status": 200
+},
+"https://aocr2027.uz/en/registration": {
+"at": "2027-01-01T17:16:25Z",
+"file": "47ae74883229",
+"final": "https://aocr2027.uz/en/registration",
+"plain": [
+200,
+156344,
+false
+],
+"status": 200
+},
+"https://aocr2027.uz/en/venue": {
+"at": "2027-01-01T17:17:35Z",
+"file": "a5bdc291d245",
+"final": "https://aocr2027.uz/en/venue",
+"plain": [
+200,
+74283,
+false
+],
+"status": 200
+},
 "https://aohc2027.eventscribe.net/": {
 "at": "2026-12-29T21:08:15Z",
 "file": "5a43a5375f7d",
@@ -3460,6 +3905,15 @@ false
 false
 ],
 "status": 200
+},
+"https://apfcbcongress2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://apfcbcongress2027.org/\nCall log:\n  - navigating to \"https://apfcbcongress2027.org/\", waiting until \"domc"
 },
 "https://aphc27opcc.com/": {
 "at": "2027-01-01T13:46:11Z",
@@ -3705,6 +4159,17 @@ false
 "at": "2027-01-01T17:06:28Z",
 "file": "bc852fb9c618",
 "final": "https://app.oxfordabstracts.com/auth/?redirect=https%3A%2F%2Fapp.oxfordabstracts.com%2Fregister%2Fevent%2F78931",
+"plain": [
+200,
+773,
+false
+],
+"status": 200
+},
+"https://app.oxfordabstracts.com/auth/register": {
+"at": "2027-01-01T17:16:04Z",
+"file": "e352d64c1f86",
+"final": "https://app.oxfordabstracts.com/auth/sign-up",
 "plain": [
 200,
 773,
@@ -5824,6 +6289,59 @@ false
 ],
 "status": 200
 },
+"https://boneresearchsociety.org/download/brs-ctc-2027-programme/": {
+"file": "91dce68fe527",
+"plain": [
+200,
+448729,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://boneresearchsociety.org/download/brs-ctc-2027-programme/\", waiting until \"domcontentloaded\""
+},
+"https://boneresearchsociety.org/download/rbd-course-2027-final-programme/": {
+"file": "4f19c76f6e9c",
+"plain": [
+200,
+189401,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://boneresearchsociety.org/download/rbd-course-2027-final-programme/\", waiting until \"domconte"
+},
+"https://boneresearchsociety.org/form/rbd2027/": {
+"at": "2027-01-01T17:15:50Z",
+"file": "671eda4b9383",
+"final": "https://boneresearchsociety.org/form/rbd2027/",
+"plain": [
+200,
+5900,
+false
+],
+"status": 200
+},
+"https://boneresearchsociety.org/meeting/": {
+"at": "2027-01-01T17:16:55Z",
+"file": "1d34a52e459e",
+"final": "https://boneresearchsociety.org/meeting/",
+"plain": [
+404,
+5513,
+false
+],
+"status": 404
+},
+"https://boneresearchsociety.org/meeting/brs2027/": {
+"at": "2027-01-01T17:17:23Z",
+"file": "512f309f1ece",
+"final": "https://boneresearchsociety.org/meeting/brs2027/",
+"plain": [
+200,
+7004,
+false
+],
+"status": 200
+},
 "https://boneresearchsociety.org/meeting/brsctc2027/": {
 "at": "2027-01-01T17:08:15Z",
 "file": "c5fab495dd21",
@@ -5879,8 +6397,41 @@ false
 ],
 "status": 200
 },
+"https://boneresearchsociety.org/news/": {
+"at": "2027-01-01T17:17:42Z",
+"file": "2c54a84f7828",
+"final": "https://boneresearchsociety.org/news/",
+"plain": [
+200,
+657839,
+false
+],
+"status": 200
+},
 "https://book.passkey.com/go/ISMRM2027": {
 "status": "robots_disallowed"
+},
+"https://bookcpd.com/events/gwssa-skills-2027": {
+"at": "2027-01-01T17:16:57Z",
+"file": "c649305051e7",
+"final": "https://bookcpd.com/events/gwssa-skills-2027#/checkout",
+"plain": [
+200,
+148778,
+false
+],
+"status": 200
+},
+"https://bookcpd.com/events/gwssa-spring-meeting-2027": {
+"at": "2027-01-01T17:15:51Z",
+"file": "f1e6a02fd39a",
+"final": "https://bookcpd.com/events/gwssa-spring-meeting-2027#/checkout",
+"plain": [
+200,
+155983,
+false
+],
+"status": 200
 },
 "https://bookcpd.com/events/scottish-airway-group-annual-meeting-2027": {
 "at": "2027-01-01T17:06:24Z",
@@ -5975,6 +6526,17 @@ false
 "plain": [
 200,
 31627,
+false
+],
+"status": 200
+},
+"https://bpg.org.uk/the-photodermatology-handbook/": {
+"at": "2027-01-01T17:15:50Z",
+"file": "742fee5efe17",
+"final": "https://bpg.org.uk/the-photodermatology-handbook/",
+"plain": [
+200,
+30725,
 false
 ],
 "status": 200
@@ -8888,6 +9450,17 @@ false
 ],
 "status": 200
 },
+"https://clinicaltrialsalliance.org.au/registration/": {
+"at": "2027-01-01T17:16:38Z",
+"file": "5187c3f842f2",
+"final": "https://clinicaltrialsalliance.org.au/registration/",
+"plain": [
+200,
+83833,
+false
+],
+"status": 200
+},
 "https://clinimmsoc.org/": {
 "at": "2026-12-29T23:27:47Z",
 "file": "9a6d6691b2e7",
@@ -9216,6 +9789,17 @@ false
 ],
 "status": 200
 },
+"https://conference.africanpalliativecare.org/about": {
+"at": "2027-01-01T17:16:43Z",
+"file": "048d169fcc02",
+"final": "https://conference.africanpalliativecare.org/about",
+"plain": [
+200,
+76482,
+false
+],
+"status": 200
+},
 "https://conference.africanpalliativecare.org/events": {
 "at": "2027-01-01T16:59:39Z",
 "file": "6055336d3819",
@@ -9289,6 +9873,50 @@ false
 "plain": [
 200,
 42098,
+false
+],
+"status": 200
+},
+"https://conference.sergs.org/abstracts/": {
+"at": "2027-01-01T17:17:26Z",
+"file": "7c1cf23c3b76",
+"final": "https://conference.sergs.org/abstracts/",
+"plain": [
+200,
+47085,
+false
+],
+"status": 200
+},
+"https://conference.sergs.org/registration/": {
+"at": "2027-01-01T17:16:06Z",
+"file": "b942c70e30d6",
+"final": "https://conference.sergs.org/registration/",
+"plain": [
+200,
+45415,
+false
+],
+"status": 200
+},
+"https://conference.sergs.org/scientific-programme-2027/": {
+"at": "2027-01-01T17:17:45Z",
+"file": "65bfdffb0be0",
+"final": "https://conference.sergs.org/scientific-programme-2027/",
+"plain": [
+200,
+43879,
+false
+],
+"status": 200
+},
+"https://conference.sergs.org/venue/": {
+"at": "2027-01-01T17:17:02Z",
+"file": "9f9e20501c3a",
+"final": "https://conference.sergs.org/venue/",
+"plain": [
+200,
+29296,
 false
 ],
 "status": 200
@@ -10319,6 +10947,28 @@ false
 ],
 "status": 200
 },
+"https://digitalhealthcanada.com/event-calendar/chief-executive-forum-winter27-symposium/": {
+"at": "2027-01-01T17:18:04Z",
+"file": "c2508575573a",
+"final": "https://digitalhealthcanada.com/event-calendar/chief-executive-forum-winter27-symposium/",
+"plain": [
+200,
+174102,
+false
+],
+"status": 200
+},
+"https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-analysis-and-evaluation/": {
+"at": "2027-01-01T17:17:37Z",
+"file": "8f3ee99c17fb",
+"final": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-analysis-and-evaluation/",
+"plain": [
+200,
+151739,
+false
+],
+"status": 200
+},
 "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-clinical-and-health-services/": {
 "at": "2027-01-01T17:08:07Z",
 "file": "429095ea22b4",
@@ -10363,6 +11013,39 @@ false
 ],
 "status": 200
 },
+"https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-technology-ecosystem/": {
+"at": "2027-01-01T17:17:19Z",
+"file": "1802e4b032f2",
+"final": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-technology-ecosystem/",
+"plain": [
+200,
+149562,
+false
+],
+"status": 200
+},
+"https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-the-canadian-health-system/": {
+"at": "2027-01-01T17:17:52Z",
+"file": "f8648703454e",
+"final": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-the-canadian-health-system/",
+"plain": [
+200,
+150990,
+false
+],
+"status": 200
+},
+"https://digitalhealthcanada.com/event-calendar/what-will-happen-in-gen-ai/": {
+"at": "2027-01-01T17:18:18Z",
+"file": "c537be3c3517",
+"final": "https://digitalhealthcanada.com/event-calendar/what-will-happen-in-gen-ai/",
+"plain": [
+200,
+147029,
+false
+],
+"status": 200
+},
 "https://digitalhealthcanada.com/events-webinars/": {
 "at": "2027-01-01T16:59:48Z",
 "file": "65697e0fed4b",
@@ -10370,6 +11053,17 @@ false
 "plain": [
 200,
 116760,
+false
+],
+"status": 200
+},
+"https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/": {
+"at": "2027-01-01T17:16:36Z",
+"file": "4a7db380d9a3",
+"final": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/",
+"plain": [
+200,
+127446,
 false
 ],
 "status": 200
@@ -10429,6 +11123,31 @@ false
 ],
 "status": 200
 },
+"https://doo.net/en-us/widget/227700/buchung?booking_widget_config_name=booking-16129-112604&organizerId=16129&locale=en-us": {
+"at": "2027-01-01T17:15:58Z",
+"file": "cf46df20a27f",
+"final": "https://doo.net/en-us/widget/227700/buchung?booking_widget_config_name=booking-16129-112604&organizerId=16129&locale=en-us",
+"plain": [
+200,
+8617,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/cme-accreditations-conference/": {
+"at": "2027-01-01T17:18:18Z",
+"file": "94ed9efdef18",
+"final": "https://dubaiderma.com/cme-accreditations-conference/",
+"plain": [
+200,
+120837,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/comments/feed/": {
+"status": "robots_disallowed"
+},
 "https://dubaiderma.com/conference-program-2027/": {
 "at": "2027-01-01T17:08:00Z",
 "file": "1eaee638f47a",
@@ -10451,6 +11170,42 @@ false
 ],
 "status": 200
 },
+"https://dubaiderma.com/feed/": {
+"status": "robots_disallowed"
+},
+"https://dubaiderma.com/live-clinical-session-2027/": {
+"at": "2027-01-01T17:17:38Z",
+"file": "40d9ce37fb6d",
+"final": "https://dubaiderma.com/live-clinical-session-2027/",
+"plain": [
+200,
+117995,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/message-conference-chairman/": {
+"at": "2027-01-01T17:18:07Z",
+"file": "d3ae96351a28",
+"final": "https://dubaiderma.com/message-conference-chairman/",
+"plain": [
+200,
+122069,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/pre-conference-course-program/": {
+"at": "2027-01-01T17:18:26Z",
+"file": "fcb387d50316",
+"final": "https://dubaiderma.com/pre-conference-course-program/",
+"plain": [
+200,
+213317,
+false
+],
+"status": 200
+},
 "https://dubaiderma.com/pre-conference-course-speakers/": {
 "at": "2027-01-01T17:09:46Z",
 "file": "deace8989c97",
@@ -10458,6 +11213,39 @@ false
 "plain": [
 200,
 193430,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/registration-inquiry/": {
+"at": "2027-01-01T17:17:17Z",
+"file": "39fae1cf1b7c",
+"final": "https://dubaiderma.com/registration-inquiry/",
+"plain": [
+200,
+119258,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/registration-terms-conditions/": {
+"at": "2027-01-01T17:18:33Z",
+"file": "8c1583dd50e7",
+"final": "https://dubaiderma.com/registration-terms-conditions/",
+"plain": [
+200,
+118669,
+false
+],
+"status": 200
+},
+"https://dubaiderma.com/registration/": {
+"at": "2027-01-01T17:16:33Z",
+"file": "a188a9ae9525",
+"final": "https://dubaiderma.com/registration/",
+"plain": [
+200,
+126308,
 false
 ],
 "status": 200
@@ -10480,6 +11268,17 @@ false
 "plain": [
 200,
 469010,
+false
+],
+"status": 200
+},
+"https://e.issuu.com/embed.html?backgroundColor=%23a2bcd7&backgroundColorFullscreen=&d=aacd_2022_prelimguide_ebook&doAutoflipPages=true&u=aacd": {
+"at": "2027-01-01T17:16:37Z",
+"file": "2ee88a978c3f",
+"final": "https://e.issuu.com/embed.html?backgroundColor=%23a2bcd7&backgroundColorFullscreen=&d=aacd_2022_prelimguide_ebook&doAutoflipPages=true&u=aacd",
+"plain": [
+200,
+9328,
 false
 ],
 "status": 200
@@ -10682,6 +11481,17 @@ false
 ],
 "status": 200
 },
+"https://eaaci.org/events_meetings/sam-2027-2/registration/": {
+"at": "2027-01-01T17:17:05Z",
+"file": "cb96c78ff712",
+"final": "https://eaaci.org/events_meetings/sam-2027-2/registration/",
+"plain": [
+200,
+116826,
+false
+],
+"status": 200
+},
 "https://eaaci.org/events_meetings/sam-2027-2/registration/registration/": {
 "at": "2026-12-29T23:02:33Z",
 "file": "23d5b0b752c7",
@@ -10689,6 +11499,17 @@ false
 "plain": [
 200,
 124559,
+false
+],
+"status": 200
+},
+"https://eaaci.org/events_meetings/sam-2027-2/registration/wake-up-your-mind-sessions/": {
+"at": "2027-01-01T17:16:12Z",
+"file": "6d0158c2289b",
+"final": "https://eaaci.org/events_meetings/sam-2027-2/registration/wake-up-your-mind-sessions/",
+"plain": [
+200,
+121255,
 false
 ],
 "status": 200
@@ -12146,6 +12967,17 @@ false
 ],
 "status": 200
 },
+"https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open": {
+"at": "2027-01-01T17:16:10Z",
+"file": "0102fb07a8f2",
+"final": "https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open",
+"plain": [
+200,
+22486,
+false
+],
+"status": 200
+},
 "https://edctpforum.eu/registration": {
 "at": "2027-01-01T17:08:43Z",
 "file": "d29d5c92d7bb",
@@ -12230,6 +13062,94 @@ false
 "plain": [
 200,
 24618,
+false
+],
+"status": 200
+},
+"https://eevents.eventsair.com/nzra26/nzra27groupregapp": {
+"at": "2027-01-01T17:17:22Z",
+"file": "5a48b45e29b7",
+"final": "https://eevents.eventsair.com/nzra26/nzra27groupregapp",
+"plain": [
+404,
+1010,
+false
+],
+"status": 404
+},
+"https://eevents.eventsair.com/nzra27/nzra27reg": {
+"at": "2027-01-01T17:16:42Z",
+"file": "d509405aa6ff",
+"final": "https://eevents.eventsair.com/nzra27/nzra27reg/Site/Register",
+"plain": [
+200,
+394488,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/barrierefreiheit.php": {
+"at": "2027-01-01T17:18:14Z",
+"file": "effdf372320d",
+"final": "https://efas2027.welcome-manager.de/front/barrierefreiheit.php",
+"plain": [
+200,
+36001,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/contact.php": {
+"at": "2027-01-01T17:18:01Z",
+"file": "cd19989f3b08",
+"final": "https://efas2027.welcome-manager.de/front/contact.php",
+"plain": [
+200,
+35451,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/content.php?id_article=16": {
+"at": "2027-01-01T17:17:29Z",
+"file": "a7eec0b5ccd4",
+"final": "https://efas2027.welcome-manager.de/front/content.php?id_article=16",
+"plain": [
+200,
+40274,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/content.php?id_article=606": {
+"at": "2027-01-01T17:17:04Z",
+"file": "112d46b098c1",
+"final": "https://efas2027.welcome-manager.de/front/content.php?id_article=606",
+"plain": [
+200,
+34982,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/content.php?id_article=607": {
+"at": "2027-01-01T17:16:11Z",
+"file": "48bb6d72e85b",
+"final": "https://efas2027.welcome-manager.de/front/content.php?id_article=607",
+"plain": [
+200,
+37157,
+false
+],
+"status": 200
+},
+"https://efas2027.welcome-manager.de/front/content.php?id_article=608": {
+"at": "2027-01-01T17:17:48Z",
+"file": "9cf94fa391a1",
+"final": "https://efas2027.welcome-manager.de/front/content.php?id_article=608",
+"plain": [
+200,
+35337,
 false
 ],
 "status": 200
@@ -12521,6 +13441,72 @@ false
 ],
 "status": 200
 },
+"https://encals2027.com/general-information/about-city": {
+"at": "2027-01-01T17:18:11Z",
+"file": "04453d34a413",
+"final": "https://encals2027.com/general-information/about-city",
+"plain": [
+200,
+29521,
+false
+],
+"status": 200
+},
+"https://encals2027.com/general-information/organisational-remarks": {
+"at": "2027-01-01T17:17:59Z",
+"file": "3612d4f2c758",
+"final": "https://encals2027.com/general-information/organisational-remarks",
+"plain": [
+200,
+51864,
+false
+],
+"status": 200
+},
+"https://encals2027.com/programme-abstracts/abstract-submission": {
+"at": "2027-01-01T17:17:04Z",
+"file": "fe727299260e",
+"final": "https://encals2027.com/programme-abstracts/abstract-submission",
+"plain": [
+200,
+29378,
+false
+],
+"status": 200
+},
+"https://encals2027.com/programme-abstracts/notes-on-abstract-submission": {
+"at": "2027-01-01T17:17:27Z",
+"file": "1f5a4cb53d66",
+"final": "https://encals2027.com/programme-abstracts/notes-on-abstract-submission",
+"plain": [
+200,
+41254,
+false
+],
+"status": 200
+},
+"https://encals2027.com/programme-abstracts/scientific-programme": {
+"at": "2027-01-01T17:17:46Z",
+"file": "4036c8ceadbb",
+"final": "https://encals2027.com/programme-abstracts/scientific-programme",
+"plain": [
+200,
+27562,
+false
+],
+"status": 200
+},
+"https://encals2027.com/registration": {
+"at": "2027-01-01T17:16:10Z",
+"file": "ae4072855de8",
+"final": "https://encals2027.com/registration",
+"plain": [
+200,
+38828,
+false
+],
+"status": 200
+},
 "https://endoscopyinneurosurgery.com/wp-content/uploads/2021/04/EiN-Course-May-2021-Information-and-Registration-Form-6.pdf": {
 "at": "2027-01-01T17:06:04Z",
 "file": "8e028af39ac3",
@@ -12659,6 +13645,72 @@ false
 "plain": [
 200,
 174100,
+false
+],
+"status": 200
+},
+"https://eors2027.org/abstract-submission/": {
+"at": "2027-01-01T17:17:58Z",
+"file": "c1ae8ca900e9",
+"final": "https://eors2027.org/abstract-submission/",
+"plain": [
+200,
+91407,
+false
+],
+"status": 200
+},
+"https://eors2027.org/key-dates/": {
+"at": "2027-01-01T17:17:44Z",
+"file": "b58381b223ad",
+"final": "https://eors2027.org/key-dates/",
+"plain": [
+200,
+94787,
+false
+],
+"status": 200
+},
+"https://eors2027.org/register": {
+"at": "2027-01-01T17:16:59Z",
+"file": "07e584bc79f9",
+"final": "https://eors2027.org/register/",
+"plain": [
+200,
+96867,
+false
+],
+"status": 200
+},
+"https://eors2027.org/register/": {
+"at": "2027-01-01T17:15:58Z",
+"file": "9af8af23cb89",
+"final": "https://eors2027.org/register/",
+"plain": [
+200,
+96867,
+false
+],
+"status": 200
+},
+"https://eors2027.org/the-venue/": {
+"at": "2027-01-01T17:17:25Z",
+"file": "6bb0807eed66",
+"final": "https://eors2027.org/the-venue/",
+"plain": [
+200,
+93983,
+false
+],
+"status": 200
+},
+"https://eors2027.org/welcome-message/": {
+"at": "2027-01-01T17:18:08Z",
+"file": "a07dc2cf11d3",
+"final": "https://eors2027.org/welcome-message/",
+"plain": [
+200,
+93520,
 false
 ],
 "status": 200
@@ -13070,6 +14122,61 @@ false
 "plain": [
 200,
 416329,
+false
+],
+"status": 200
+},
+"https://esdppp2027.eu/abstract-submission/": {
+"at": "2027-01-01T17:17:29Z",
+"file": "08ad391cebdd",
+"final": "https://esdppp2027.eu/abstract-submission/",
+"plain": [
+200,
+410735,
+false
+],
+"status": 200
+},
+"https://esdppp2027.eu/detailed-program/": {
+"at": "2027-01-01T17:18:03Z",
+"file": "4749d3250351",
+"final": "https://esdppp2027.eu/detailed-program/",
+"plain": [
+200,
+411899,
+false
+],
+"status": 200
+},
+"https://esdppp2027.eu/main-topics/": {
+"at": "2027-01-01T17:17:50Z",
+"file": "23042c74050f",
+"final": "https://esdppp2027.eu/main-topics/",
+"plain": [
+200,
+430006,
+false
+],
+"status": 200
+},
+"https://esdppp2027.eu/registration/": {
+"at": "2027-01-01T17:16:12Z",
+"file": "643e55b70824",
+"final": "https://esdppp2027.eu/registration/",
+"plain": [
+200,
+439782,
+false
+],
+"status": 200
+},
+"https://esdppp2027.eu/venue-information/": {
+"at": "2027-01-01T17:17:06Z",
+"file": "d0c87b60d5d0",
+"final": "https://esdppp2027.eu/venue-information/",
+"plain": [
+200,
+421445,
 false
 ],
 "status": 200
@@ -14128,6 +15235,17 @@ false
 ],
 "status": 200
 },
+"https://eswiconference.org/registration-information": {
+"at": "2027-01-01T17:16:51Z",
+"file": "d9388b1f28c6",
+"final": "https://eswiconference.org/registration-information",
+"plain": [
+200,
+36679,
+false
+],
+"status": 200
+},
 "https://eucornea.org/": {
 "at": "2026-12-31T19:52:47Z",
 "file": "215f9cd9c24c",
@@ -14313,6 +15431,72 @@ false
 ],
 "status": 200
 },
+"https://eurapag2027.com/active-participation/": {
+"at": "2027-01-01T17:18:17Z",
+"file": "a89dbff81de0",
+"final": "https://eurapag2027.com/active-participation/",
+"plain": [
+200,
+104473,
+false
+],
+"status": 200
+},
+"https://eurapag2027.com/congress-registration/": {
+"at": "2027-01-01T17:16:00Z",
+"file": "db50d7fd24e2",
+"final": "https://eurapag2027.com/congress-registration/",
+"plain": [
+200,
+459856,
+false
+],
+"status": 200
+},
+"https://eurapag2027.com/european-association-of-paediatric-and-adolescent-gynaecology-eurapag/": {
+"at": "2027-01-01T17:18:06Z",
+"file": "47ff937594c4",
+"final": "https://eurapag2027.com/european-association-of-paediatric-and-adolescent-gynaecology-eurapag/",
+"plain": [
+200,
+76606,
+false
+],
+"status": 200
+},
+"https://eurapag2027.com/important-dates/": {
+"at": "2027-01-01T17:17:29Z",
+"file": "88b0b38c42a9",
+"final": "https://eurapag2027.com/important-dates/",
+"plain": [
+200,
+77768,
+false
+],
+"status": 200
+},
+"https://eurapag2027.com/venue/": {
+"at": "2027-01-01T17:17:03Z",
+"file": "31df9bf32974",
+"final": "https://eurapag2027.com/venue/",
+"plain": [
+200,
+76425,
+false
+],
+"status": 200
+},
+"https://eurapag2027.com/welcome-address/": {
+"at": "2027-01-01T17:17:50Z",
+"file": "04f1d05dea79",
+"final": "https://eurapag2027.com/welcome-address/",
+"plain": [
+200,
+81915,
+false
+],
+"status": 200
+},
 "https://eurims.org/": {
 "at": "2026-12-31T20:45:47Z",
 "file": "4fe57c19b64a",
@@ -14456,6 +15640,17 @@ false
 ],
 "status": 200
 },
+"https://eurogin-order.com/?formName=payment+platform&formType=DELEGATE_REGISTRATION&utm_source=Direct&utm_medium=Direct&utm_campaign=unspecified": {
+"at": "2027-01-01T17:16:06Z",
+"file": "85ebd3d2cf86",
+"final": "https://eurogin-order.com/?formName=payment+platform&formType=DELEGATE_REGISTRATION&utm_source=Direct&utm_medium=Direct&utm_campaign=unspecified",
+"plain": [
+200,
+104099,
+false
+],
+"status": 200
+},
 "https://euronetmrph.org/": {
 "at": "2027-01-01T17:01:01Z",
 "file": "e948ce26397b",
@@ -14477,6 +15672,16 @@ false
 false
 ],
 "status": 200
+},
+"https://euronetmrph.org/wp-content/uploads/2019/07/Vienna-Abstract-Book.pdf": {
+"file": "4a8c1496e215",
+"plain": [
+200,
+16778,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://euronetmrph.org/wp-content/uploads/2019/07/Vienna-Abstract-Book.pdf\", waiting until \"domcon"
 },
 "https://europeanherniasociety.eu/": {
 "at": "2026-12-29T22:59:28Z",
@@ -14660,6 +15865,17 @@ false
 ],
 "status": "Error",
 "why": "Page.content: Unable to retrieve content because the page is navigating and changing the content."
+},
+"https://event.fourwaves.com/nlasabstracts2027": {
+"at": "2027-01-01T17:16:23Z",
+"file": "208b73244d6d",
+"final": "https://event.fourwaves.com/nlasabstracts2027",
+"plain": [
+200,
+13422,
+false
+],
+"status": 200
 },
 "https://event.kipps.or.kr/index.html": {
 "at": "2027-01-01T13:24:19Z",
@@ -14987,6 +16203,17 @@ false
 ],
 "status": 200
 },
+"https://ewma.org/event/dewu-german-wound-congress-2027/": {
+"at": "2027-01-01T17:17:28Z",
+"file": "cf3833d90cc7",
+"final": "https://ewma.org/event/dewu-german-wound-congress-2027/",
+"plain": [
+200,
+267974,
+false
+],
+"status": 200
+},
 "https://ewma.org/event/ewma-2027-conference/": {
 "at": "2027-01-01T17:09:57Z",
 "file": "c4a3c42e99fc",
@@ -14994,6 +16221,17 @@ false
 "plain": [
 200,
 266169,
+false
+],
+"status": 200
+},
+"https://ewma.org/event/society-of-tissue-viability-conference-2027/": {
+"at": "2027-01-01T17:17:06Z",
+"file": "e53f84594c1d",
+"final": "https://ewma.org/event/society-of-tissue-viability-conference-2027/",
+"plain": [
+200,
+269186,
 false
 ],
 "status": 200
@@ -15038,6 +16276,50 @@ false
 "plain": [
 200,
 380389,
+false
+],
+"status": 200
+},
+"https://ewma.org/ewma2027/abstract-submission/": {
+"at": "2027-01-01T17:16:13Z",
+"file": "29f90d845453",
+"final": "https://ewma.org/ewma2027/abstract-submission/",
+"plain": [
+200,
+496532,
+false
+],
+"status": 200
+},
+"https://ewma.org/ewma2027/programme/": {
+"at": "2027-01-01T17:17:48Z",
+"file": "36af6d56259e",
+"final": "https://ewma.org/ewma2027/programme/",
+"plain": [
+200,
+291833,
+false
+],
+"status": 200
+},
+"https://ewma.org/fi/ewma2027/?wg-choose-original=false": {
+"at": "2027-01-01T17:18:00Z",
+"file": "9c94db22afd4",
+"final": "https://ewma.org/fi/ewma2027/",
+"plain": [
+200,
+381922,
+false
+],
+"status": 200
+},
+"https://ewma.org/nl/ewma-2028-conference/?wg-choose-original=false": {
+"at": "2027-01-01T17:18:13Z",
+"file": "8953e2f844af",
+"final": "https://ewma.org/nl/ewma-2028-conference/",
+"plain": [
+200,
+281952,
 false
 ],
 "status": 200
@@ -15714,10 +16996,16 @@ false
 ],
 "status": 200
 },
+"https://formoffice.com/en/Public/Index/6429": {
+"status": "robots_disallowed"
+},
 "https://forms.cloud.microsoft/pages/responsepage.aspx?id=1idoItCpDUeMFbFGsBktUZuEpv2jFkdGrSE58K1fshpURFA3SlBBQ0pCMDlRQklLNU04S0FQWlgyVC4u&route=shorturl": {
 "status": "robots_disallowed"
 },
 "https://forms.cloud.microsoft/pages/responsepage.aspx?id=5-AXUp1TY0Wxv3xtzwdPkZkGkr-sB59Fr4NZnUkgkjtUMk9XRERUSkNRS05KNU5UVjZXWkw2RFZRSi4u&route=shorturl": {
+"status": "robots_disallowed"
+},
+"https://forms.cloud.microsoft/pages/responsepage.aspx?id=slTDN7CF9UeyIge0jXdO44d2Gx9ONCVEti68uzQIpuJURUpSWVNXTDJBRUM3UExaMkJJVE1OVE5HSC4u&route=shorturl": {
 "status": "robots_disallowed"
 },
 "https://forms.gle/H3Sh2EwggDHQKMPHA": {
@@ -16353,6 +17641,17 @@ false
 ],
 "status": 200
 },
+"https://heyzine.com/flip-book/7eecee4688.html": {
+"at": "2027-01-01T17:15:50Z",
+"file": "1876a9298693",
+"final": "https://heyzine.com/flip-book/7eecee4688.html",
+"plain": [
+200,
+45268,
+false
+],
+"status": 200
+},
 "https://hfsa.org/": {
 "at": "2027-01-01T13:17:31Z",
 "file": "03288c83834d",
@@ -16452,6 +17751,17 @@ false
 ],
 "status": 200
 },
+"https://hr27.hri.global/call-for-abstracts/": {
+"at": "2027-01-01T17:16:57Z",
+"file": "11fa4cef715b",
+"final": "https://hr27.hri.global/call-for-abstracts/",
+"plain": [
+200,
+23511,
+false
+],
+"status": 200
+},
 "https://hr27.hri.global/registration/": {
 "at": "2027-01-01T17:06:34Z",
 "file": "e3ad68c91257",
@@ -16459,6 +17769,17 @@ false
 "plain": [
 200,
 27888,
+false
+],
+"status": 200
+},
+"https://hr27.hri.global/registration/high-income-countries/": {
+"at": "2027-01-01T17:15:57Z",
+"file": "fa94c97455c4",
+"final": "https://hr27.hri.global/registration/high-income-countries/",
+"plain": [
+200,
+19670,
 false
 ],
 "status": 200
@@ -16535,6 +17856,16 @@ false
 "plain": [
 403,
 5497,
+true
+],
+"status": "browser_check"
+},
+"https://htrs.glueup.com/event/189145/register/": {
+"at": "2027-01-01T17:16:21Z",
+"final": "https://htrs.glueup.com/event/189145/register/",
+"plain": [
+403,
+5533,
 true
 ],
 "status": "browser_check"
@@ -16875,6 +18206,17 @@ false
 "plain": [
 200,
 8289,
+false
+],
+"status": 200
+},
+"https://iccn.ifcn.info/about/venue": {
+"at": "2027-01-01T17:16:37Z",
+"file": "4b653bd046ad",
+"final": "https://iccn.ifcn.info/about/venue",
+"plain": [
+200,
+8073,
 false
 ],
 "status": 200
@@ -17528,6 +18870,17 @@ false
 ],
 "status": 200
 },
+"https://igpp.org.uk/event/AI_in_Healthcare_Conference_2027/venue": {
+"at": "2027-01-01T17:17:43Z",
+"file": "38f605bec5e6",
+"final": "https://igpp.org.uk/event/AI_in_Healthcare_Conference_2027/venue",
+"plain": [
+200,
+90092,
+false
+],
+"status": 200
+},
 "https://igpp.org.uk/event/AI_in_Local_and_Central_Government_2027": {
 "at": "2027-01-01T17:08:14Z",
 "file": "264b8b5494c2",
@@ -17535,6 +18888,39 @@ false
 "plain": [
 200,
 95495,
+false
+],
+"status": 200
+},
+"https://igpp.org.uk/event/AI_in_Local_and_Central_Government_2027/venue": {
+"at": "2027-01-01T17:16:53Z",
+"file": "809e0b4ab4a6",
+"final": "https://igpp.org.uk/event/AI_in_Local_and_Central_Government_2027/venue",
+"plain": [
+200,
+97400,
+false
+],
+"status": 200
+},
+"https://igpp.org.uk/event/Private_Healthcare_Show_2027": {
+"at": "2027-01-01T17:18:09Z",
+"file": "c8e0721b68fa",
+"final": "https://igpp.org.uk/event/Private_Healthcare_Show_2027",
+"plain": [
+200,
+110340,
+false
+],
+"status": 200
+},
+"https://igpp.org.uk/event/The_Annual_NHS_Estates_Conference_2027": {
+"at": "2027-01-01T17:18:18Z",
+"file": "e8d2e36988e3",
+"final": "https://igpp.org.uk/event/The_Annual_NHS_Estates_Conference_2027",
+"plain": [
+200,
+90464,
 false
 ],
 "status": 200
@@ -17550,6 +18936,17 @@ false
 ],
 "status": 200
 },
+"https://igpp.org.uk/event/The_Future_of_Surgery_Show_2027/venue": {
+"at": "2027-01-01T17:15:50Z",
+"file": "da049cbc7dc2",
+"final": "https://igpp.org.uk/event/The_Future_of_Surgery_Show_2027/venue",
+"plain": [
+200,
+100710,
+false
+],
+"status": 200
+},
 "https://igpp.org.uk/event/The_National_Health_and_Wellbeing_in_the_Workplace_Conference_2027": {
 "at": "2027-01-01T17:09:14Z",
 "file": "9c466f0fc5e7",
@@ -17557,6 +18954,17 @@ false
 "plain": [
 200,
 92394,
+false
+],
+"status": 200
+},
+"https://igpp.org.uk/event/The_National_Health_and_Wellbeing_in_the_Workplace_Conference_2027/venue": {
+"at": "2027-01-01T17:17:23Z",
+"file": "113b2c87d830",
+"final": "https://igpp.org.uk/event/The_National_Health_and_Wellbeing_in_the_Workplace_Conference_2027/venue",
+"plain": [
+200,
+94561,
 false
 ],
 "status": 200
@@ -17571,6 +18979,12 @@ false
 false
 ],
 "status": 200
+},
+"https://igpp.org.uk/order/event/1000000180": {
+"status": "robots_disallowed"
+},
+"https://igpp.org.uk/order/event/1000000198": {
+"status": "robots_disallowed"
 },
 "https://igpp.org.uk/terms-and-conditions": {
 "at": "2027-01-01T17:10:09Z",
@@ -17776,6 +19190,17 @@ false
 "plain": [
 200,
 212830,
+false
+],
+"status": 200
+},
+"https://ild-in.org.uk/account/conference-resources/?conference_category=27": {
+"at": "2027-01-01T17:15:50Z",
+"file": "e71b9f86b448",
+"final": "https://ild-in.org.uk/login/",
+"plain": [
+200,
+48259,
 false
 ],
 "status": 200
@@ -18148,6 +19573,17 @@ false
 "plain": [
 200,
 216882,
+false
+],
+"status": 200
+},
+"https://inetapps.nus.edu.sg/apmec/abstract/": {
+"at": "2027-01-01T17:16:55Z",
+"file": "d40a49d2a7f2",
+"final": "https://inetapps.nus.edu.sg/apmec/abstract/",
+"plain": [
+200,
+3417,
 false
 ],
 "status": 200
@@ -20091,6 +21527,28 @@ false
 ],
 "status": 200
 },
+"https://learn.osteology.org/explore/osteology-research-academy-boston-2027": {
+"at": "2027-01-01T17:17:09Z",
+"file": "844e7b376141",
+"final": "https://learn.osteology.org/explore/osteology-research-academy-boston-2027",
+"plain": [
+200,
+40932,
+false
+],
+"status": 200
+},
+"https://learn.osteology.org/explore/osteology-research-academy-zurich-2027": {
+"at": "2027-01-01T17:16:17Z",
+"file": "2a3c807deba9",
+"final": "https://learn.osteology.org/explore/osteology-research-academy-zurich-2027",
+"plain": [
+200,
+40924,
+false
+],
+"status": 200
+},
 "https://learn.paltmed.org/products/core-synthesis-february-26-2027": {
 "at": "2027-01-01T17:07:21Z",
 "file": "ea650a2bfe93",
@@ -20135,6 +21593,15 @@ false
 ],
 "status": 200
 },
+"https://learning.aabronchology.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://learning.aabronchology.org/\nCall log:\n  - navigating to \"https://learning.aabronchology.org/\", waiting until \"d"
+},
 "https://learning.istm.org/products/2027-virtual-travel-medicine-review-update-course": {
 "at": "2027-01-01T13:22:36Z",
 "file": "0aa224e90967",
@@ -20142,6 +21609,31 @@ false
 "plain": [
 200,
 48698,
+false
+],
+"status": 200
+},
+"https://linkprotect.cudasvc.com/url?a=https%3A%2F%2Ffs11.formsite.com%2FAAIM%2Fedyyllikmq%2Findex&c=E,1,PffmwGYpj5lYGTZd94ZOO2pb1U0KfX1eA_5ywIgSgxigZ9W1I5gqI_6L3D8XC0LDivGqGmzrqSRERjgW-X7WbIbgTJq5eKdGI82GNzKsRytxyyneCp5lQ54,&typo=1": {
+"status": "robots_disallowed"
+},
+"https://lipid.org/conferences/scientific-sessions/registration": {
+"at": "2027-01-01T17:18:00Z",
+"file": "1c345305e437",
+"final": "https://www.lipid.org/conferences/scientific-sessions/registration",
+"plain": [
+200,
+285602,
+false
+],
+"status": 200
+},
+"https://lipid.org/conferences/scientific-sessions/venue/": {
+"at": "2027-01-01T17:16:23Z",
+"file": "faa4dec8426a",
+"final": "https://www.lipid.org/conferences/scientific-sessions/venue/",
+"plain": [
+200,
+276778,
 false
 ],
 "status": 200
@@ -20368,6 +21860,17 @@ false
 ],
 "status": 200
 },
+"https://medicine.nus.edu.sg/cenmed/sites/apmec2027/contact_us.html": {
+"at": "2027-01-01T17:17:19Z",
+"file": "4c831eab8ffd",
+"final": "https://medicine.nus.edu.sg/cenmed/sites/apmec2027/contact_us.html",
+"plain": [
+200,
+21222,
+false
+],
+"status": 200
+},
 "https://medicine.nus.edu.sg/cenmed/sites/apmec2027/documents/RegFees.pdf": {
 "at": "2027-01-01T17:09:10Z",
 "file": "a8633c2ff92b",
@@ -20401,6 +21904,28 @@ false
 ],
 "status": 200
 },
+"https://medicine.nus.edu.sg/cenmed/sites/apmec2027/photo_gallery.html": {
+"at": "2027-01-01T17:16:38Z",
+"file": "93628aed53f4",
+"final": "https://medicine.nus.edu.sg/cenmed/sites/apmec2027/photo_gallery.html",
+"plain": [
+200,
+36840,
+false
+],
+"status": 200
+},
+"https://medicine.nus.edu.sg/cenmed/sites/apmec2027/programs.html": {
+"at": "2027-01-01T17:17:39Z",
+"file": "9f7f24c6fb12",
+"final": "https://medicine.nus.edu.sg/cenmed/sites/apmec2027/programs.html",
+"plain": [
+200,
+234428,
+false
+],
+"status": 200
+},
 "https://medicine.nus.edu.sg/cenmed/sites/apmec2027/register.html": {
 "at": "2027-01-01T17:08:09Z",
 "file": "3175b03fe439",
@@ -20408,6 +21933,17 @@ false
 "plain": [
 200,
 21421,
+false
+],
+"status": 200
+},
+"https://medtribe.com/courses/international-innovation-in-medical-education-conference-2027-752e4b68-3ecd-4998-8132-8b7fe2d37d42": {
+"at": "2027-01-01T17:16:46Z",
+"file": "df185fa593cf",
+"final": "https://medtribe.com/courses/international-innovation-in-medical-education-conference-2027-752e4b68-3ecd-4998-8132-8b7fe2d37d42",
+"plain": [
+200,
+36690,
 false
 ],
 "status": 200
@@ -21242,6 +22778,17 @@ false
 ],
 "status": 200
 },
+"https://nataonline.com/annual-symposium-industry-programme/": {
+"at": "2027-01-01T17:16:05Z",
+"file": "18ff1f98d554",
+"final": "https://nataonline.com/annual-symposium-industry-programme/",
+"plain": [
+200,
+267195,
+false
+],
+"status": 200
+},
 "https://nataonline.com/annual-symposium-registration": {
 "at": "2027-01-01T17:10:00Z",
 "file": "5f65af58c302",
@@ -21264,6 +22811,17 @@ false
 ],
 "status": 200
 },
+"https://nataonline.com/pbm-marathon-2027/": {
+"at": "2027-01-01T17:17:04Z",
+"file": "48f75220757d",
+"final": "https://nataonline.com/pbm-marathon-2027/",
+"plain": [
+200,
+250036,
+false
+],
+"status": 200
+},
 "https://nataonline.com/terms-of-use/": {
 "at": "2027-01-01T17:10:15Z",
 "file": "c5b2ac12f2ba",
@@ -21271,6 +22829,17 @@ false
 "plain": [
 200,
 227075,
+false
+],
+"status": 200
+},
+"https://nataonline.com/young-nata-scholarship/": {
+"at": "2027-01-01T17:17:30Z",
+"file": "0477807387e9",
+"final": "https://nataonline.com/young-nata-scholarship/",
+"plain": [
+200,
+231976,
 false
 ],
 "status": 200
@@ -21545,6 +23114,28 @@ false
 "plain": [
 200,
 415809,
+false
+],
+"status": 200
+},
+"https://of2027.abstractserver.com/submission": {
+"at": "2027-01-01T17:16:19Z",
+"file": "97271c79c6f4",
+"final": "https://of2027.abstractserver.com/submission/#/login",
+"plain": [
+200,
+1012,
+false
+],
+"status": 200
+},
+"https://of2027.abstractserver.com/submission/": {
+"at": "2027-01-01T17:17:11Z",
+"file": "be11ddada4e6",
+"final": "https://of2027.abstractserver.com/submission/#/login",
+"plain": [
+200,
+1012,
 false
 ],
 "status": 200
@@ -23481,6 +25072,26 @@ false
 ],
 "status": 200
 },
+"https://sdsevents.org/s/2027-SSCAM-Call-for-abstracts.pdf": {
+"file": "5914a8bb1e84",
+"plain": [
+200,
+1854,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://sdsevents.org/s/2027-SSCAM-Call-for-abstracts.pdf\", waiting until \"domcontentloaded\"\n"
+},
+"https://sdsevents.org/s/2027-SSCAM-Programme-draft.pdf": {
+"file": "521c77cafd2f",
+"plain": [
+200,
+3945,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://sdsevents.org/s/2027-SSCAM-Programme-draft.pdf\", waiting until \"domcontentloaded\"\n"
+},
 "https://sdsevents.org/scottish-skin-cancer-meeting": {
 "at": "2027-01-01T17:06:22Z",
 "file": "216a8ad26167",
@@ -24354,6 +25965,17 @@ false
 ],
 "status": 200
 },
+"https://srv3.key4events.com/key4register/content.aspx?e=129&c=546": {
+"at": "2027-01-01T17:16:05Z",
+"file": "4f89fb203228",
+"final": "https://srv3.key4events.com/key4register/abstract.aspx?e=129&c=546",
+"plain": [
+200,
+81233,
+false
+],
+"status": 200
+},
 "https://ssh.mpxapi.com/robots.txt": {
 "at": "2026-12-29T21:39:09Z",
 "file": "88639d9355a2",
@@ -24719,6 +26341,17 @@ false
 ],
 "status": 200
 },
+"https://thebrainconference.co.uk/": {
+"at": "2027-01-01T17:16:43Z",
+"file": "dc4951200895",
+"final": "https://conference.guarantorsofbrain.org/",
+"plain": [
+200,
+8111,
+false
+],
+"status": 200
+},
 "https://thegestgroup.com/": {
 "file": "a7ece556f9bf",
 "plain": [
@@ -24883,6 +26516,17 @@ false
 ],
 "status": 200
 },
+"https://thyroid.joynmeeting.com/conference/abstract-submissions": {
+"at": "2027-01-01T17:16:50Z",
+"file": "7a5a6266fc58",
+"final": "https://thyroid.joynmeeting.com/conference/abstract-submissions",
+"plain": [
+200,
+63565,
+false
+],
+"status": 200
+},
 "https://ti.to/bssr/bssr-members-meeting-and-refresher-course-2027": {
 "at": "2026-12-31T14:34:37Z",
 "file": "a4ac1ea1d9a7",
@@ -24912,6 +26556,17 @@ false
 "plain": [
 200,
 6498,
+false
+],
+"status": 200
+},
+"https://tphe.eventsair.com/2027-ascpd-symposium/2027-ascpd-registration": {
+"at": "2027-01-01T17:16:54Z",
+"file": "8fe28b15197c",
+"final": "https://tphe.eventsair.com/2027-ascpd-symposium/2027-ascpd-registration/Site/Register",
+"plain": [
+200,
+543499,
 false
 ],
 "status": 200
@@ -25429,6 +27084,17 @@ false
 ],
 "status": 200
 },
+"https://valdisere-congres.com/registration/conf.php?sem=Val%20d%27Is%C3%A8re%20Vilgrain&tarif=": {
+"at": "2027-01-01T17:16:47Z",
+"file": "a3c2873227da",
+"final": "https://valdisere-congres.com/registration/conf.php?sem=Val%20d%27Is%C3%A8re%20Vilgrain&tarif=",
+"plain": [
+200,
+111146,
+false
+],
+"status": 200
+},
 "https://valdisere-vilgrain.com/": {
 "at": "2027-01-01T16:58:26Z",
 "file": "337fc9bf235f",
@@ -25527,6 +27193,26 @@ false
 ],
 "status": 403
 },
+"https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/": {
+"file": "55873a7721d8",
+"plain": [
+200,
+249145,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/\nCall log:\n  - navigating to \"https://velocityvisi"
+},
+"https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/programme": {
+"file": "0c032a2ccc91",
+"plain": [
+200,
+144688,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/programme\nCall log:\n  - navigating to \"https://vel"
+},
 "https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/registration": {
 "file": "3b306a4ab589",
 "plain": [
@@ -25536,6 +27222,17 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://velocityvision-2027-ccssa-kzn-symposium.eventsairsite.com/registration\nCall log:\n  - navigating to \"https://"
+},
+"https://velocityvision.eventsair.com/2027-ccssa-kzn-symposium/delegate-registration/Site/Register": {
+"at": "2027-01-01T17:16:30Z",
+"file": "4313b1fcb821",
+"final": "https://velocityvision.eventsair.com/2027-ccssa-kzn-symposium/delegate-registration/Site/Register",
+"plain": [
+200,
+142998,
+false
+],
+"status": 200
 },
 "https://velocityvision.eventsair.com/2027-painsa-congress/call-for-speaker": {
 "at": "2027-01-01T17:07:41Z",
@@ -25711,6 +27408,15 @@ false
 false
 ],
 "status": 200
+},
+"https://wce2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://wce2027.org/\nCall log:\n  - navigating to \"https://wce2027.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://wco-iof-esceo.org/": {
 "at": "2026-12-31T20:12:08Z",
@@ -26044,6 +27750,17 @@ false
 "final": "https://webcir.org/Congresos/CongresoActual",
 "status": 200
 },
+"https://webtools.europa.eu/rest/savetocalendar/download/ics?start_date=2027-02-02+09%3A00%3A00&end_date=2027-02-02+13%3A00%3A00&title=Global+Health+EDCTP3+Info+Day+2027&description=Global+Health+EDCTP3+Info+Day+2027%0D%0A%0D%0Ahttps%3A%2F%2Fwww.global-health-edctp3.europa.eu%2Fevents%2Fglobal-health-edctp3-info-day-2027-2027-02-02_en&location=&url=https%3A%2F%2Fwww.global-health-edctp3.europa.eu%2Fevents%2Fglobal-health-edctp3-info-day-2027-2027-02-02_en&geo=&timezone=Europe%2FBrussels&event_id=": {
+"at": "2027-01-01T17:16:09Z",
+"file": "3cc5f1eda3c4",
+"final": "https://webtools.europa.eu/rest/savetocalendar/download/ics?start_date=2027-02-02+09%3A00%3A00&end_date=2027-02-02+13%3A00%3A00&title=Global+Health+EDCTP3+Info+Day+2027&description=Global+Health+EDCTP3+Info+Day+2027%0D%0A%0D%0Ahttps%3A%2F%2Fwww.global-health-edctp3.europa.eu%2Fevents%2Fglobal-health-edctp3-info-day-2027-2027-02-02_en&location=&url=https%3A%2F%2Fwww.global-health-edctp3.europa.eu%2Fevents%2Fglobal-health-edctp3-info-day-2027-2027-02-02_en&geo=&timezone=Europe%2FBrussels&event_id=",
+"plain": [
+403,
+59,
+false
+],
+"status": 403
+},
 "https://wessexintensivecare.org/": {
 "at": "2027-01-01T17:00:33Z",
 "file": "cc2b46baddc0",
@@ -26242,6 +27959,16 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-2028-appes-conference.eventsairsite.com/\nCall log:\n  - navigating to \"https://willorganise-2028"
 },
+"https://willorganise-2028-appes-conference.eventsairsite.com/registration": {
+"file": "bdb5c43802fb",
+"plain": [
+200,
+195711,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://willorganise-2028-appes-conference.eventsairsite.com/registration\nCall log:\n  - navigating to \"https://willo"
+},
 "https://willorganise-anzsped-general-paediatrician-update-meeting.eventsairsite.com/": {
 "file": "30049715cdb8",
 "plain": [
@@ -26289,6 +28016,17 @@ false
 "plain": [
 200,
 26898,
+false
+],
+"status": 200
+},
+"https://willorganise.eventsair.com/2027-appes-fellows-school/fellows2027": {
+"at": "2027-01-01T17:16:42Z",
+"file": "cab6cd28c504",
+"final": "https://willorganise.eventsair.com/2027-appes-fellows-school/fellows2027/Site/Closed",
+"plain": [
+200,
+32061,
 false
 ],
 "status": 200
@@ -26564,6 +28302,17 @@ false
 ],
 "status": 200
 },
+"https://worldburn.org/events/14/2027_isbi_regional_conference/book": {
+"at": "2027-01-01T17:16:29Z",
+"file": "e6258b1dfba5",
+"final": "https://worldburn.org/events/14/2027_isbi_regional_conference/book",
+"plain": [
+200,
+65306,
+false
+],
+"status": 200
+},
 "https://worldburn.org/events/calendar/date/2027/1?view=month": {
 "at": "2027-01-01T17:09:06Z",
 "file": "05eef0cbf8ed",
@@ -26575,6 +28324,39 @@ false
 ],
 "status": 200
 },
+"https://worldburn.org/events/calendar/date/2027?type=132&view=year": {
+"at": "2027-01-01T17:17:15Z",
+"file": "04399b15528d",
+"final": "https://worldburn.org/events/calendar/date/2027?type=132&view=year",
+"plain": [
+200,
+62955,
+false
+],
+"status": 200
+},
+"https://worldburn.org/events/calendar/date/2027?type=133&view=year": {
+"at": "2027-01-01T17:17:53Z",
+"file": "34cce8b205ad",
+"final": "https://worldburn.org/events/calendar/date/2027?type=133&view=year",
+"plain": [
+200,
+62945,
+false
+],
+"status": 200
+},
+"https://worldburn.org/events/calendar/date/2027?type=134&view=year": {
+"at": "2027-01-01T17:17:37Z",
+"file": "02a6f3d933cc",
+"final": "https://worldburn.org/events/calendar/date/2027?type=134&view=year",
+"plain": [
+200,
+62948,
+false
+],
+"status": 200
+},
 "https://worldburn.org/events/calendar/date/2027?view=year": {
 "at": "2027-01-01T17:07:50Z",
 "file": "75fa6477a0e2",
@@ -26582,6 +28364,28 @@ false
 "plain": [
 200,
 64456,
+false
+],
+"status": 200
+},
+"https://worldburn.org/events/calendar/date/2027?view=year&yearview=all": {
+"at": "2027-01-01T17:18:07Z",
+"file": "87e5addc6a84",
+"final": "https://worldburn.org/events/calendar/date/2027?view=year&yearview=all",
+"plain": [
+200,
+64634,
+false
+],
+"status": 200
+},
+"https://worldburn.org/events/calendar/date/2027?view=year&yearview=future": {
+"at": "2027-01-01T17:18:17Z",
+"file": "4182bcf46f4f",
+"final": "https://worldburn.org/events/calendar/date/2027?view=year&yearview=future",
+"plain": [
+200,
+64688,
 false
 ],
 "status": 200
@@ -26922,6 +28726,72 @@ false
 ],
 "status": 200
 },
+"https://www.aaamed.org/congress": {
+"at": "2027-01-01T17:18:56Z",
+"file": "5fe840bfcd1a",
+"final": "https://www.aaamed.org/congress/",
+"plain": [
+200,
+46652,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/call-for-abstracts.php": {
+"at": "2027-01-01T17:19:57Z",
+"file": "62f6de43e73e",
+"final": "https://www.aaamed.org/congress/call-for-abstracts.php",
+"plain": [
+200,
+27149,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/contactus.php": {
+"at": "2027-01-01T17:19:49Z",
+"file": "7687bb1de1a6",
+"final": "https://www.aaamed.org/congress/contactus.php",
+"plain": [
+200,
+25747,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/index.php": {
+"at": "2027-01-01T17:19:22Z",
+"file": "877ff07ff266",
+"final": "https://www.aaamed.org/congress/index.php",
+"plain": [
+200,
+46652,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/membership-benefits.php": {
+"at": "2027-01-01T17:20:06Z",
+"file": "941aa52a5045",
+"final": "https://www.aaamed.org/congress/membership-benefits.php",
+"plain": [
+200,
+18998,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/membership-categories.php": {
+"at": "2027-01-01T17:20:14Z",
+"file": "265e79cc5216",
+"final": "https://www.aaamed.org/congress/membership-categories.php",
+"plain": [
+200,
+19850,
+false
+],
+"status": 200
+},
 "https://www.aaamed.org/congress/registration.php": {
 "at": "2027-01-01T17:08:04Z",
 "file": "70c91e5ae46e",
@@ -26929,6 +28799,72 @@ false
 "plain": [
 200,
 49443,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/scientific-program.php": {
+"at": "2027-01-01T17:19:41Z",
+"file": "4edf06d3bf0e",
+"final": "https://www.aaamed.org/congress/scientific-program.php",
+"plain": [
+200,
+73365,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/speakers.php": {
+"at": "2027-01-01T17:19:32Z",
+"file": "669b63d5bdf0",
+"final": "https://www.aaamed.org/congress/speakers.php",
+"plain": [
+200,
+57991,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/stylesheet.css": {
+"at": "2027-01-01T17:19:13Z",
+"file": "bc120cc87420",
+"final": "https://www.aaamed.org/congress/stylesheet.css",
+"plain": [
+200,
+4036,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/congress/venue.php": {
+"at": "2027-01-01T17:16:37Z",
+"file": "b53ec02e0ad0",
+"final": "https://www.aaamed.org/congress/venue.php",
+"plain": [
+200,
+39666,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/course-details.php": {
+"at": "2027-01-01T17:18:37Z",
+"file": "5b3e18894b84",
+"final": "https://www.aaamed.org/course-details.php",
+"plain": [
+200,
+89544,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/course-info.php": {
+"at": "2027-01-01T17:18:46Z",
+"file": "58885d6156ac",
+"final": "https://www.aaamed.org/course-info.php",
+"plain": [
+200,
+135903,
 false
 ],
 "status": 200
@@ -26962,6 +28898,61 @@ false
 "plain": [
 200,
 110109,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/registration.php?cid=3758": {
+"at": "2027-01-01T17:17:22Z",
+"file": "5bea85cf4c1b",
+"final": "https://www.aaamed.org/login.php",
+"plain": [
+200,
+110113,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/registration.php?cid=3759": {
+"at": "2027-01-01T17:18:02Z",
+"file": "4ea26051251c",
+"final": "https://www.aaamed.org/login.php",
+"plain": [
+200,
+110113,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/registration.php?cid=3767": {
+"at": "2027-01-01T17:17:45Z",
+"file": "4cb8f392008c",
+"final": "https://www.aaamed.org/login.php",
+"plain": [
+200,
+110105,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/registration.php?cid=3778": {
+"at": "2027-01-01T17:18:16Z",
+"file": "7506d670c503",
+"final": "https://www.aaamed.org/login.php",
+"plain": [
+200,
+110150,
+false
+],
+"status": 200
+},
+"https://www.aaamed.org/registration.php?cid=3779": {
+"at": "2027-01-01T17:18:27Z",
+"file": "770a546b47db",
+"final": "https://www.aaamed.org/login.php",
+"plain": [
+200,
+110138,
 false
 ],
 "status": 200
@@ -27106,6 +29097,17 @@ false
 ],
 "status": 200
 },
+"https://www.aabronchology.org/index.php?option=com_jevents&task=icalrepeat.detail&evid=316&Itemid=115&year=2027&month=01&day=07&title=webinar-cy-2027-medicare-final-rules-interventional-pulmonology-and-advanced-bronchoscopy-update&uid=b6990061ccbfbb8499a445cede598d73": {
+"at": "2027-01-01T17:17:07Z",
+"file": "8f3a20f69f81",
+"final": "https://www.aabronchology.org/index.php?option=com_jevents&task=icalrepeat.detail&evid=316&Itemid=115&year=2027&month=01&day=07&title=webinar-cy-2027-medicare-final-rules-interventional-pulmonology-and-advanced-bronchoscopy-update&uid=b6990061ccbfbb8499a445cede598d73",
+"plain": [
+200,
+57537,
+false
+],
+"status": 200
+},
 "https://www.aabronchology.org/submit-2027-session-proposal": {
 "at": "2027-01-01T17:09:57Z",
 "file": "bd00efeaaed0",
@@ -27113,6 +29115,17 @@ false
 "plain": [
 200,
 49552,
+false
+],
+"status": 200
+},
+"https://www.aabronchology.org/submit-2027-session-proposal-": {
+"at": "2027-01-01T17:16:17Z",
+"file": "4c4325beba15",
+"final": "https://www.aabronchology.org/submit-2027-session-proposal-",
+"plain": [
+200,
+49545,
 false
 ],
 "status": 200
@@ -27306,6 +29319,17 @@ false
 "plain": [
 200,
 113369,
+false
+],
+"status": 200
+},
+"https://www.aacb.asn.au/AACB/Events/Event_Display.aspx?EventKey=CPC2027": {
+"at": "2027-01-01T17:16:25Z",
+"file": "a9b27e415d42",
+"final": "https://www.aacb.asn.au/AACB/Events/Event_Display.aspx?EventKey=CPC2027",
+"plain": [
+200,
+109359,
 false
 ],
 "status": 200
@@ -29268,6 +31292,28 @@ false
 ],
 "status": 200
 },
+"https://www.actscience.org/Translational-Science": {
+"at": "2027-01-01T17:17:17Z",
+"file": "0b2ffd12a2c7",
+"final": "https://www.actscience.org/Translational-Science",
+"plain": [
+200,
+36244,
+false
+],
+"status": 200
+},
+"https://www.actscience.org/Translational-Science/TS-Registration": {
+"at": "2027-01-01T17:16:36Z",
+"file": "024fc87e0ff3",
+"final": "https://www.actscience.org/Translational-Science/TS-Registration",
+"plain": [
+200,
+44272,
+false
+],
+"status": 200
+},
 "https://www.addiction-ssa.org/": {
 "at": "2026-12-31T14:23:22Z",
 "file": "f7f5626d974d",
@@ -29481,6 +31527,28 @@ false
 "plain": [
 200,
 46675,
+false
+],
+"status": 200
+},
+"https://www.adph.org.uk/events/adph-council-meeting-march-2027/": {
+"at": "2027-01-01T17:15:50Z",
+"file": "fcdbab18921b",
+"final": "https://www.adph.org.uk/events/adph-council-meeting-march-2027/",
+"plain": [
+200,
+46631,
+false
+],
+"status": 200
+},
+"https://www.adph.org.uk/events/annual-general-meeting-agm-2027/": {
+"at": "2027-01-01T17:16:56Z",
+"file": "bea0ff762650",
+"final": "https://www.adph.org.uk/events/annual-general-meeting-agm-2027/",
+"plain": [
+200,
+47231,
 false
 ],
 "status": 200
@@ -30492,6 +32560,17 @@ false
 ],
 "status": 200
 },
+"https://www.anzapmeeting.com/registration": {
+"at": "2027-01-01T17:16:38Z",
+"file": "a3bc209339a8",
+"final": "https://www.anzapmeeting.com/registration",
+"plain": [
+403,
+19823,
+false
+],
+"status": 403
+},
 "https://www.anzappl.org/": {
 "at": "2027-01-01T17:01:31Z",
 "file": "c6d7ef337b86",
@@ -31136,6 +33215,15 @@ false
 false
 ],
 "status": 200
+},
+"https://www.apfcb2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.apfcb2027.org/\nCall log:\n  - navigating to \"https://www.apfcb2027.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.apfcp2027.org": {
 "at": "2027-01-01T13:23:43Z",
@@ -32138,6 +34226,17 @@ false
 ],
 "status": 200
 },
+"https://www.asnc.org/education-events/annual-scientific-session/abstracts/": {
+"at": "2027-01-01T17:16:50Z",
+"file": "0e9e970563dc",
+"final": "https://www.asnc.org/education-events/annual-scientific-session/abstracts/",
+"plain": [
+200,
+129085,
+false
+],
+"status": 200
+},
 "https://www.asnc.org/education-events/annual-scientific-session/register/": {
 "at": "2027-01-01T17:07:11Z",
 "file": "3f70d17b48e3",
@@ -32302,6 +34401,17 @@ false
 ],
 "status": 200
 },
+"https://www.aso.org.au/EventDetail?EventKey=190327FRE": {
+"at": "2027-01-01T17:17:42Z",
+"file": "63bfc6af8544",
+"final": "https://www.aso.org.au/EventDetail?EventKey=190327FRE",
+"plain": [
+200,
+147208,
+false
+],
+"status": 200
+},
 "https://www.aso.org.au/EventDetail?EventKey=ABSO022027": {
 "at": "2027-01-01T17:09:53Z",
 "file": "9797a6900e36",
@@ -32335,6 +34445,17 @@ false
 ],
 "status": 200
 },
+"https://www.aso.org.au/EventDetail?EventKey=PGM032027": {
+"at": "2027-01-01T17:17:22Z",
+"file": "b998072048ca",
+"final": "https://www.aso.org.au/EventDetail?EventKey=PGM032027",
+"plain": [
+200,
+147811,
+false
+],
+"status": 200
+},
 "https://www.aso.org.au/EventDetail?EventKey=RGWS2027": {
 "at": "2027-01-01T17:08:13Z",
 "file": "835e38bf0509",
@@ -32342,6 +34463,17 @@ false
 "plain": [
 200,
 149929,
+false
+],
+"status": 200
+},
+"https://www.aso.org.au/EventRegistration?EventKey=RGWS2027": {
+"at": "2027-01-01T17:16:41Z",
+"file": "a38c7d99bd13",
+"final": "https://www.aso.org.au/Shared_Content/Events/Event_Registration.aspx?EventKey=RGWS2027",
+"plain": [
+200,
+186908,
 false
 ],
 "status": 200
@@ -33069,6 +35201,17 @@ false
 ],
 "status": 403
 },
+"https://www.athensdigitalhealth.eu/registration-for-adhw-2027-is-open/": {
+"at": "2027-01-01T17:16:14Z",
+"file": "17e74f11599d",
+"final": "https://www.athensdigitalhealth.eu/registration-for-adhw-2027-is-open/",
+"plain": [
+200,
+97611,
+false
+],
+"status": 200
+},
 "https://www.augis.org/Events/Event-Booking/EventId/68": {
 "at": "2027-01-01T17:05:55Z",
 "file": "a33e8ea2db73",
@@ -33076,6 +35219,17 @@ false
 "plain": [
 200,
 36482,
+false
+],
+"status": 200
+},
+"https://www.augis.org/Our-Events/ROUX-Congress-2027": {
+"at": "2027-01-01T17:15:50Z",
+"file": "5ac434263712",
+"final": "https://www.augis.org/Our-Events/ROUX-Congress-2027",
+"plain": [
+200,
+35371,
 false
 ],
 "status": 200
@@ -33166,6 +35320,9 @@ false
 false
 ],
 "status": 200
+},
+"https://www.avectraacrp.com/eweb/DynamicPage.aspx?Reg_evt_key=8ad81020-839c-44fa-bf07-ad52d406c967&WebCode=EvtRedirectorTL": {
+"status": "robots_disallowed"
 },
 "https://www.awreurope.com/": {
 "at": "2027-01-01T17:00:46Z",
@@ -35302,6 +37459,17 @@ false
 ],
 "status": 200
 },
+"https://www.biostroke.de/abstracts/fd67abdde5abbf38": {
+"at": "2027-01-01T17:16:59Z",
+"file": "40145369e69f",
+"final": "https://www.biostroke.de/abstracts/fd67abdde5abbf38",
+"plain": [
+200,
+23785,
+false
+],
+"status": 200
+},
 "https://www.biostroke.de/biostroke": {
 "at": "2027-01-01T16:58:28Z",
 "file": "75bd53a1a9c9",
@@ -35331,6 +37499,17 @@ false
 "plain": [
 200,
 56980,
+false
+],
+"status": 200
+},
+"https://www.biostroke.de/venue/02d2dbd5db77b833": {
+"at": "2027-01-01T17:15:58Z",
+"file": "a726322e6ce0",
+"final": "https://www.biostroke.de/venue/02d2dbd5db77b833",
+"plain": [
+200,
+19418,
 false
 ],
 "status": 200
@@ -35693,6 +37872,17 @@ false
 "plain": [
 200,
 89738,
+false
+],
+"status": 200
+},
+"https://www.bncs.org.uk/cost-effectiveness-nad-future-developments": {
+"at": "2027-01-01T17:15:50Z",
+"file": "799601026ace",
+"final": "https://www.bncs.org.uk/cost-effectiveness-nad-future-developments",
+"plain": [
+200,
+84353,
 false
 ],
 "status": 200
@@ -36290,6 +38480,17 @@ false
 "plain": [
 200,
 66036,
+false
+],
+"status": 200
+},
+"https://www.brainconference.co.uk/": {
+"at": "2027-01-01T17:16:45Z",
+"file": "ad6433782ff0",
+"final": "https://www.brainconference.co.uk/event/BRAIN2025",
+"plain": [
+200,
+363333,
 false
 ],
 "status": 200
@@ -37763,6 +39964,61 @@ false
 ],
 "status": 200
 },
+"https://www.bsomp2027.com/about": {
+"at": "2027-01-01T17:17:53Z",
+"file": "b7ab3cd124ed",
+"final": "https://www.bsomp2027.com/about",
+"plain": [
+200,
+1078121,
+false
+],
+"status": 200
+},
+"https://www.bsomp2027.com/abstract-hub": {
+"at": "2027-01-01T17:17:23Z",
+"file": "890d47040dad",
+"final": "https://www.bsomp2027.com/abstract-hub",
+"plain": [
+200,
+1112074,
+false
+],
+"status": 200
+},
+"https://www.bsomp2027.com/abstract-submission-guidelines": {
+"at": "2027-01-01T17:17:39Z",
+"file": "f9363444f0da",
+"final": "https://www.bsomp2027.com/abstract-submission-guidelines",
+"plain": [
+200,
+692842,
+false
+],
+"status": 200
+},
+"https://www.bsomp2027.com/registration": {
+"at": "2027-01-01T17:15:48Z",
+"file": "a3fb8610bd3e",
+"final": "https://www.bsomp2027.com/registration",
+"plain": [
+200,
+1147734,
+false
+],
+"status": 200
+},
+"https://www.bsomp2027.com/venue-details": {
+"at": "2027-01-01T17:16:52Z",
+"file": "d87e0ea90e9a",
+"final": "https://www.bsomp2027.com/venue-details",
+"plain": [
+200,
+1068655,
+false
+],
+"status": 200
+},
 "https://www.bspd.co.uk/": {
 "at": "2026-12-31T14:23:20Z",
 "file": "23acf96caa50",
@@ -38723,6 +40979,39 @@ false
 ],
 "status": 200
 },
+"https://www.casem-acmse.org/fr/annual_symposium/2027/": {
+"at": "2027-01-01T17:17:33Z",
+"file": "5924a6a1882a",
+"final": "https://www.casem-acmse.org/fr/annual_symposium/2027/",
+"plain": [
+200,
+78371,
+false
+],
+"status": 200
+},
+"https://www.casem-acmse.org/product/soccer-2027/": {
+"at": "2027-01-01T17:17:13Z",
+"file": "fe422a65b7da",
+"final": "https://www.casem-acmse.org/product/soccer-2027/",
+"plain": [
+200,
+93626,
+false
+],
+"status": 200
+},
+"https://www.casem-acmse.org/product/whisem-2027/": {
+"at": "2027-01-01T17:16:27Z",
+"file": "a462e0915f73",
+"final": "https://www.casem-acmse.org/product/whisem-2027/",
+"plain": [
+200,
+89067,
+false
+],
+"status": 200
+},
 "https://www.casem-acmse.org/terms-conditions/": {
 "at": "2027-01-01T17:09:35Z",
 "file": "fa46f1811b39",
@@ -39243,6 +41532,17 @@ false
 ],
 "status": 200
 },
+"https://www.clintox.org/nacct/call-for-abstracts": {
+"at": "2027-01-01T17:16:51Z",
+"file": "4cdc55280124",
+"final": "https://www.clintox.org/nacct/call-for-abstracts",
+"plain": [
+200,
+132336,
+false
+],
+"status": 200
+},
 "https://www.clintox.org/nacct/registration": {
 "at": "2027-01-01T17:08:49Z",
 "file": "a6a0742f73e7",
@@ -39275,6 +41575,9 @@ false
 false
 ],
 "status": 200
+},
+"https://www.conftool.pro/eswi2027/": {
+"status": "robots_disallowed"
 },
 "https://www.conftool.pro/iscfs2027/index.php?page=index": {
 "status": "robots_disallowed"
@@ -39361,6 +41664,39 @@ false
 ],
 "status": 200
 },
+"https://www.convenzis.co.uk/events/RadVision-2027-july": {
+"at": "2027-01-01T17:18:55Z",
+"file": "f6ee38ab30f8",
+"final": "https://www.convenzis.co.uk/events/RadVision-2027-july",
+"plain": [
+200,
+144614,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/cardiovision-2027": {
+"at": "2027-01-01T17:18:21Z",
+"file": "6423a853f00e",
+"final": "https://www.convenzis.co.uk/events/cardiovision-2027",
+"plain": [
+200,
+167606,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/careanywhere-2027-feb": {
+"at": "2027-01-01T17:16:58Z",
+"file": "dbdaba3e22f3",
+"final": "https://www.convenzis.co.uk/events/careanywhere-2027-feb",
+"plain": [
+200,
+213680,
+false
+],
+"status": 200
+},
 "https://www.convenzis.co.uk/events/chcfuture-2027": {
 "at": "2027-01-01T17:08:31Z",
 "file": "27e51b8d96d3",
@@ -39368,6 +41704,72 @@ false
 "plain": [
 200,
 183641,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/chcfuture-2027/book-via-email": {
+"at": "2027-01-01T17:20:13Z",
+"file": "c57629faa5ef",
+"final": "https://www.convenzis.co.uk/events/chcfuture-2027/book-via-email",
+"plain": [
+200,
+50390,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/cybersecure-2027": {
+"at": "2027-01-01T17:17:25Z",
+"file": "b689795abb3d",
+"final": "https://www.convenzis.co.uk/events/cybersecure-2027",
+"plain": [
+200,
+797171,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/endoscopy360-2027": {
+"at": "2027-01-01T17:18:28Z",
+"file": "558abae58cbb",
+"final": "https://www.convenzis.co.uk/events/endoscopy360-2027",
+"plain": [
+200,
+175262,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/epr-england-2027": {
+"at": "2027-01-01T17:19:01Z",
+"file": "7097804e530e",
+"final": "https://www.convenzis.co.uk/events/epr-england-2027",
+"plain": [
+200,
+135588,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/epr-scotland-2027": {
+"at": "2027-01-01T17:19:21Z",
+"file": "796475fd8b75",
+"final": "https://www.convenzis.co.uk/events/epr-scotland-2027",
+"plain": [
+200,
+108780,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/estatesvision-2027": {
+"at": "2027-01-01T17:15:57Z",
+"file": "15553a02aae6",
+"final": "https://www.convenzis.co.uk/events/estatesvision-2027",
+"plain": [
+200,
+221233,
 false
 ],
 "status": 200
@@ -39383,6 +41785,83 @@ false
 ],
 "status": 200
 },
+"https://www.convenzis.co.uk/events/futurepoct-2027/book-via-email": {
+"at": "2027-01-01T17:20:07Z",
+"file": "376970b16ac5",
+"final": "https://www.convenzis.co.uk/events/futurepoct-2027/book-via-email",
+"plain": [
+200,
+50390,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/genomics-connect-2027": {
+"at": "2027-01-01T17:19:08Z",
+"file": "2f0db870830c",
+"final": "https://www.convenzis.co.uk/events/genomics-connect-2027",
+"plain": [
+200,
+133449,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/hopemanchester2027": {
+"at": "2027-01-01T17:17:47Z",
+"file": "7129494a1946",
+"final": "https://www.convenzis.co.uk/events/hopemanchester2027",
+"plain": [
+200,
+143328,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/lungvision-2027": {
+"at": "2027-01-01T17:18:13Z",
+"file": "1390fb07dbdf",
+"final": "https://www.convenzis.co.uk/events/lungvision-2027",
+"plain": [
+200,
+193426,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/netzeronhs-2027": {
+"at": "2027-01-01T17:19:35Z",
+"file": "922951e55a34",
+"final": "https://www.convenzis.co.uk/events/netzeronhs-2027",
+"plain": [
+200,
+122151,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/nhteams-2027": {
+"at": "2027-01-01T17:18:35Z",
+"file": "34eb73cccafa",
+"final": "https://www.convenzis.co.uk/events/nhteams-2027",
+"plain": [
+200,
+273843,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/oncologyconnect-2027": {
+"at": "2027-01-01T17:19:42Z",
+"file": "c5e406068bf8",
+"final": "https://www.convenzis.co.uk/events/oncologyconnect-2027",
+"plain": [
+200,
+137546,
+false
+],
+"status": 200
+},
 "https://www.convenzis.co.uk/events/path360-2027-february": {
 "at": "2027-01-01T17:09:56Z",
 "file": "e1177707cb69",
@@ -39394,6 +41873,72 @@ false
 ],
 "status": 200
 },
+"https://www.convenzis.co.uk/events/path360-2027-february/book-via-email": {
+"at": "2027-01-01T17:20:01Z",
+"file": "42853335d560",
+"final": "https://www.convenzis.co.uk/events/path360-2027-february/book-via-email",
+"plain": [
+200,
+50391,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/path360-2027-july": {
+"at": "2027-01-01T17:18:48Z",
+"file": "d27c6b26d577",
+"final": "https://www.convenzis.co.uk/events/path360-2027-july",
+"plain": [
+200,
+160560,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/path360-scotland-2027": {
+"at": "2027-01-01T17:19:29Z",
+"file": "f331adb67c04",
+"final": "https://www.convenzis.co.uk/events/path360-scotland-2027",
+"plain": [
+200,
+106311,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/path360-wales-2027": {
+"at": "2027-01-01T17:18:00Z",
+"file": "6fa05777ed2e",
+"final": "https://www.convenzis.co.uk/events/path360-wales-2027",
+"plain": [
+200,
+142904,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/patientpath-2027-july": {
+"at": "2027-01-01T17:19:14Z",
+"file": "c43ba2a5cacb",
+"final": "https://www.convenzis.co.uk/events/patientpath-2027-july",
+"plain": [
+200,
+195838,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/peoplefirst-2027": {
+"at": "2027-01-01T17:19:49Z",
+"file": "5ae0190b9465",
+"final": "https://www.convenzis.co.uk/events/peoplefirst-2027",
+"plain": [
+200,
+111614,
+false
+],
+"status": 200
+},
 "https://www.convenzis.co.uk/events/radvision-2027-february": {
 "at": "2027-01-01T17:09:24Z",
 "file": "50dac089273f",
@@ -39401,6 +41946,28 @@ false
 "plain": [
 200,
 264923,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/radvision-2027-february/book-via-email": {
+"at": "2027-01-01T17:19:55Z",
+"file": "ed009e44e530",
+"final": "https://www.convenzis.co.uk/events/radvision-2027-february/book-via-email",
+"plain": [
+200,
+50397,
+false
+],
+"status": 200
+},
+"https://www.convenzis.co.uk/events/scotland-medical-device-decontamination-seminar-2027": {
+"at": "2027-01-01T17:18:41Z",
+"file": "3dfc56c83f94",
+"final": "https://www.convenzis.co.uk/events/scotland-medical-device-decontamination-seminar-2027",
+"plain": [
+200,
+131921,
 false
 ],
 "status": 200
@@ -40164,6 +42731,72 @@ false
 ],
 "status": 200
 },
+"https://www.dccam.com.au/rmsanz2027/About_us": {
+"at": "2027-01-01T17:18:21Z",
+"file": "00530912ddf2",
+"final": "https://www.dccam.com.au/rmsanz2027/About_us",
+"plain": [
+200,
+14302,
+false
+],
+"status": 200
+},
+"https://www.dccam.com.au/rmsanz2027/Home": {
+"at": "2027-01-01T17:18:11Z",
+"file": "e65887734897",
+"final": "https://www.dccam.com.au/rmsanz2027/Home",
+"plain": [
+200,
+18157,
+false
+],
+"status": 200
+},
+"https://www.dccam.com.au/rmsanz2027/Late_Breaking_Abstract_Call": {
+"at": "2027-01-01T17:17:41Z",
+"file": "63e8e78c00c3",
+"final": "https://www.dccam.com.au/rmsanz2027/Late_Breaking_Abstract_Call",
+"plain": [
+200,
+17836,
+false
+],
+"status": 200
+},
+"https://www.dccam.com.au/rmsanz2027/Registration_Information": {
+"at": "2027-01-01T17:16:30Z",
+"file": "c385979bfa29",
+"final": "https://www.dccam.com.au/rmsanz2027/Registration_Information",
+"plain": [
+200,
+13226,
+false
+],
+"status": 200
+},
+"https://www.dccam.com.au/rmsanz2027/Venue_and_Destination": {
+"at": "2027-01-01T17:17:18Z",
+"file": "c0fb2e2f05bc",
+"final": "https://www.dccam.com.au/rmsanz2027/Venue_and_Destination",
+"plain": [
+200,
+18787,
+false
+],
+"status": 200
+},
+"https://www.dccam.com.au/rmsanz2027/home": {
+"at": "2027-01-01T17:17:58Z",
+"file": "fb4fdfbc0916",
+"final": "https://www.dccam.com.au/rmsanz2027/home",
+"plain": [
+200,
+18157,
+false
+],
+"status": 200
+},
 "https://www.diabetes.ca/": {
 "at": "2027-01-01T17:01:05Z",
 "file": "25808ec64c67",
@@ -40246,6 +42879,17 @@ false
 "plain": [
 200,
 176030,
+false
+],
+"status": 200
+},
+"https://www.dubaiderma.com/registration/": {
+"at": "2027-01-01T17:18:41Z",
+"file": "31057f55db28",
+"final": "https://dubaiderma.com/registration/",
+"plain": [
+200,
+126308,
 false
 ],
 "status": 200
@@ -40535,6 +43179,17 @@ false
 ],
 "status": 200
 },
+"https://www.eafps.org/events/fadipar-rhinoplasty-lab-2027/": {
+"at": "2027-01-01T17:17:01Z",
+"file": "f1615b80c9b9",
+"final": "https://www.eafps.org/events/fadipar-rhinoplasty-lab-2027/",
+"plain": [
+200,
+380919,
+false
+],
+"status": 200
+},
 "https://www.eafps.org/events/mfi-milano-2027-advanced-techniques-for-facial-rejuvenation/": {
 "at": "2027-01-01T17:08:38Z",
 "file": "b7110f1f71b3",
@@ -40564,6 +43219,17 @@ false
 "plain": [
 200,
 202018,
+false
+],
+"status": 200
+},
+"https://www.eafps.org/events/the-5th-european-face-lift-and-rejuvenation-surgery-course-regensburg-2027/": {
+"at": "2027-01-01T17:16:03Z",
+"file": "1c9816dfd761",
+"final": "https://www.eafps.org/events/the-5th-european-face-lift-and-rejuvenation-surgery-course-regensburg-2027/",
+"plain": [
+200,
+202386,
 false
 ],
 "status": 200
@@ -41002,6 +43668,72 @@ false
 ],
 "status": 200
 },
+"https://www.eca2027.org/en/ABSTRACT-SUBMISSION.html": {
+"at": "2027-01-01T17:17:25Z",
+"file": "6e6c22c3948a",
+"final": "https://www.eca2027.org/en/ABSTRACT-SUBMISSION.html",
+"plain": [
+200,
+29742,
+false
+],
+"status": 200
+},
+"https://www.eca2027.org/en/CONFERENCE-VENUE.html": {
+"at": "2027-01-01T17:17:00Z",
+"file": "24b8d043d9e7",
+"final": "https://www.eca2027.org/en/CONFERENCE-VENUE.html",
+"plain": [
+200,
+20003,
+false
+],
+"status": 200
+},
+"https://www.eca2027.org/en/REGISTRATION.html": {
+"at": "2027-01-01T17:15:59Z",
+"file": "697ebd2cf20d",
+"final": "https://www.eca2027.org/en/REGISTRATION.html",
+"plain": [
+200,
+21326,
+false
+],
+"status": 200
+},
+"https://www.eca2027.org/en/SCIENTIFIC-INFORMATION.html": {
+"at": "2027-01-01T17:17:58Z",
+"file": "3a832403de8a",
+"final": "https://www.eca2027.org/en/SCIENTIFIC-INFORMATION.html",
+"plain": [
+200,
+18568,
+false
+],
+"status": 200
+},
+"https://www.eca2027.org/en/WELCOME-MESSAGE.html": {
+"at": "2027-01-01T17:18:09Z",
+"file": "b1bcf64670de",
+"final": "https://www.eca2027.org/en/WELCOME-MESSAGE.html",
+"plain": [
+200,
+18974,
+false
+],
+"status": 200
+},
+"https://www.eca2027.org/en/default.asp": {
+"at": "2027-01-01T17:17:45Z",
+"file": "62cee1c990a2",
+"final": "https://www.eca2027.org/en/default.asp",
+"plain": [
+200,
+26775,
+false
+],
+"status": 200
+},
 "https://www.ecio.org/": {
 "at": "2026-12-29T23:54:47Z",
 "file": "ec555dee2e2e",
@@ -41362,6 +44094,17 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.ecosep2027.com/images/comittee/thanos-stamos-cv.pdf\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.ecosep2027.com/index.php": {
+"at": "2027-01-01T17:15:58Z",
+"file": "f44f1a924fe9",
+"final": "https://www.ecosep2027.com/index.php",
+"plain": [
+200,
+180593,
+false
+],
+"status": 200
+},
 "https://www.edf-meeting.com/": {
 "at": "2027-01-01T17:00:41Z",
 "file": "890b71a40aeb",
@@ -41413,6 +44156,28 @@ false
 "plain": [
 200,
 38012,
+false
+],
+"status": 200
+},
+"https://www.edf-meeting.com/en/venue": {
+"at": "2027-01-01T17:15:57Z",
+"file": "cc0d4eedc445",
+"final": "https://www.edf-meeting.com/en/venue/discover-montreux",
+"plain": [
+200,
+40673,
+false
+],
+"status": 200
+},
+"https://www.edf-meeting.com/en/venue/discover-montreux": {
+"at": "2027-01-01T17:16:58Z",
+"file": "f25c04673cee",
+"final": "https://www.edf-meeting.com/en/venue/discover-montreux",
+"plain": [
+200,
+40673,
 false
 ],
 "status": 200
@@ -41582,6 +44347,17 @@ false
 ],
 "status": 200
 },
+"https://www.efrr2027.com/paper-submissions": {
+"at": "2027-01-01T17:15:56Z",
+"file": "a9d7c25a65d6",
+"final": "https://www.efrr2027.com/paper-submissions",
+"plain": [
+200,
+474575,
+false
+],
+"status": 200
+},
 "https://www.ehfg.org/": {
 "at": "2027-01-01T17:00:56Z",
 "file": "c1da49758408",
@@ -41681,6 +44457,17 @@ false
 ],
 "status": 200
 },
+"https://www.ehtel.eu/ehtel-symposium.html": {
+"at": "2027-01-01T17:17:29Z",
+"file": "a7b86a99d499",
+"final": "https://www.ehtel.eu/ehtel-symposium.html",
+"plain": [
+200,
+59680,
+false
+],
+"status": 200
+},
 "https://www.ehtel.eu/ehtel-symposium/2027-symposium.html": {
 "at": "2027-01-01T17:08:45Z",
 "file": "56b11be24fe4",
@@ -41699,6 +44486,28 @@ false
 "plain": [
 200,
 51668,
+false
+],
+"status": 200
+},
+"https://www.ehtel.eu/events/11-events/321-icic27-international-conference-on-integrated-care.html": {
+"at": "2027-01-01T17:16:15Z",
+"file": "315289f1ba30",
+"final": "https://www.ehtel.eu/events/11-events/321-icic27-international-conference-on-integrated-care.html",
+"plain": [
+200,
+69660,
+false
+],
+"status": 200
+},
+"https://www.ehtel.eu/events/11-events/322-hlth-europe-2027.html": {
+"at": "2027-01-01T17:17:07Z",
+"file": "a950c095a2ff",
+"final": "https://www.ehtel.eu/events/11-events/322-hlth-europe-2027.html",
+"plain": [
+200,
+61434,
 false
 ],
 "status": 200
@@ -41736,6 +44545,17 @@ false
 ],
 "status": 200
 },
+"https://www.ehtel.eu/events/334-2027-thought-leaders-ehtel-symposium.html": {
+"at": "2027-01-01T17:17:48Z",
+"file": "e8da22048787",
+"final": "https://www.ehtel.eu/events/334-2027-thought-leaders-ehtel-symposium.html",
+"plain": [
+200,
+65839,
+false
+],
+"status": 200
+},
 "https://www.ehtel.eu/privacy-policy.html": {
 "at": "2027-01-01T17:10:14Z",
 "file": "e97c6d4a66a0",
@@ -41754,6 +44574,17 @@ false
 "plain": [
 200,
 26161,
+false
+],
+"status": 200
+},
+"https://www.ehtg-meeting.org/abstract.php": {
+"at": "2027-01-01T17:16:51Z",
+"file": "9fd9c5b147eb",
+"final": "https://www.ehtg-meeting.org/abstract.php",
+"plain": [
+200,
+23735,
 false
 ],
 "status": 200
@@ -41787,6 +44618,17 @@ false
 "plain": [
 200,
 161028,
+false
+],
+"status": 200
+},
+"https://www.emhg.org/2027_program": {
+"at": "2027-01-01T17:16:03Z",
+"file": "3c76d3ace1ad",
+"final": "https://www.emhg.org/2027_program",
+"plain": [
+200,
+101326,
 false
 ],
 "status": 200
@@ -41911,6 +44753,17 @@ false
 "plain": [
 200,
 28622,
+false
+],
+"status": 200
+},
+"https://www.endocrinesociety.org.au/esa-asm.asp": {
+"at": "2027-01-01T17:16:44Z",
+"file": "83d5361ef887",
+"final": "https://www.endocrinesociety.org.au/esa-asm.asp",
+"plain": [
+200,
+25711,
 false
 ],
 "status": 200
@@ -42351,6 +45204,17 @@ false
 ],
 "status": 200
 },
+"https://www.escaide.eu/en/abstracts": {
+"at": "2027-01-01T17:16:51Z",
+"file": "55b450e7f230",
+"final": "https://www.escaide.eu/en/abstracts",
+"plain": [
+200,
+50719,
+false
+],
+"status": 200
+},
 "https://www.escd.org/": {
 "at": "2027-01-01T16:58:53Z",
 "file": "981857d94b12",
@@ -42614,6 +45478,17 @@ false
 "plain": [
 200,
 132264,
+false
+],
+"status": 200
+},
+"https://www.eser-society.org/er-books/": {
+"at": "2027-01-01T17:16:02Z",
+"file": "2423c92ad389",
+"final": "https://www.eser-society.org/er-books/",
+"plain": [
+200,
+144687,
 false
 ],
 "status": 200
@@ -43087,6 +45962,17 @@ false
 "plain": [
 200,
 178642,
+false
+],
+"status": 200
+},
+"https://www.esmrmb.org/events/esmrmb-2027/": {
+"at": "2027-01-01T17:16:02Z",
+"file": "974ab499830d",
+"final": "https://www.esmrmb.org/events/esmrmb-2027/",
+"plain": [
+200,
+176556,
 false
 ],
 "status": 200
@@ -44138,6 +47024,61 @@ false
 ],
 "status": 200
 },
+"https://www.eubs2027.dk/abstract": {
+"at": "2027-01-01T17:17:25Z",
+"file": "f40e36e74c13",
+"final": "https://www.eubs2027.dk/abstract",
+"plain": [
+200,
+38165,
+false
+],
+"status": 200
+},
+"https://www.eubs2027.dk/conference/general-information": {
+"at": "2027-01-01T17:17:44Z",
+"file": "6f664f5e6dd7",
+"final": "https://www.eubs2027.dk/conference/general-information",
+"plain": [
+200,
+42214,
+false
+],
+"status": 200
+},
+"https://www.eubs2027.dk/conference/venue-access": {
+"at": "2027-01-01T17:17:03Z",
+"file": "44ab31c31a7f",
+"final": "https://www.eubs2027.dk/conference/venue-access",
+"plain": [
+200,
+40213,
+false
+],
+"status": 200
+},
+"https://www.eubs2027.dk/events/site-visit": {
+"at": "2027-01-01T17:17:58Z",
+"file": "b6c85164a55b",
+"final": "https://www.eubs2027.dk/events/site-visit",
+"plain": [
+200,
+38087,
+false
+],
+"status": 200
+},
+"https://www.eubs2027.dk/registration-alias/registration": {
+"at": "2027-01-01T17:16:06Z",
+"file": "ea29e0cb10e7",
+"final": "https://www.eubs2027.dk/registration-alias/registration",
+"plain": [
+200,
+38325,
+false
+],
+"status": 200
+},
 "https://www.eufemed.eu/": {
 "at": "2026-12-31T19:52:52Z",
 "file": "265a438e74d5",
@@ -44399,6 +47340,28 @@ false
 ],
 "status": 200
 },
+"https://www.eurocto.eu/events/it-IT/3193/euro-dach-cto-2027/course-directors": {
+"at": "2027-01-01T17:17:01Z",
+"file": "2eebc8179a3c",
+"final": "https://www.eurocto.eu/events/it-IT/3193/euro-dach-cto-2027/course-directors",
+"plain": [
+200,
+97143,
+false
+],
+"status": 200
+},
+"https://www.eurocto.eu/events/it-IT/3193/euro-dach-cto-2027/main": {
+"at": "2027-01-01T17:15:59Z",
+"file": "08650d1deca8",
+"final": "https://www.eurocto.eu/events/it-IT/3193/euro-dach-cto-2027/main",
+"plain": [
+200,
+99994,
+false
+],
+"status": 200
+},
 "https://www.euroelso-congress.com/": {
 "at": "2026-12-31T19:52:24Z",
 "file": "0989ccc3d1b5",
@@ -44509,6 +47472,28 @@ false
 ],
 "status": 200
 },
+"https://www.eurogin.com/abstracts-posters/abstract-submission/": {
+"at": "2027-01-01T17:17:25Z",
+"file": "370069280d65",
+"final": "https://www.eurogin.com/abstracts-posters/abstract-submission/",
+"plain": [
+200,
+873665,
+false
+],
+"status": 200
+},
+"https://www.eurogin.com/group-registration/": {
+"at": "2027-01-01T17:16:05Z",
+"file": "06a2afa8d02e",
+"final": "https://www.eurogin.com/group-registration/",
+"plain": [
+200,
+864064,
+false
+],
+"status": 200
+},
 "https://www.eurogin.com/legal-information/": {
 "at": "2027-01-01T17:09:26Z",
 "file": "9e6ff7f6b1cb",
@@ -44516,6 +47501,17 @@ false
 "plain": [
 200,
 808744,
+false
+],
+"status": 200
+},
+"https://www.eurogin.com/practical-information/venue/": {
+"at": "2027-01-01T17:17:01Z",
+"file": "1e08fd87d855",
+"final": "https://www.eurogin.com/practical-information/venue/",
+"plain": [
+200,
+799706,
 false
 ],
 "status": 200
@@ -45118,6 +48114,17 @@ false
 ],
 "status": 200
 },
+"https://www.eventbase.pt/Eventbase/Login/LoginAdmedic.aspx/Login.aspx?EventoID=1560": {
+"at": "2027-01-01T17:16:49Z",
+"file": "81d7d684b57f",
+"final": "https://www.eventbase.pt/Eventbase/Login/LoginAdmedic.aspx/Login.aspx?EventoID=1560",
+"plain": [
+200,
+11400,
+false
+],
+"status": 200
+},
 "https://www.eventbrite.co.uk/e/10-february-paediatric-grand-round-tickets-2006402356459": {
 "at": "2026-12-29T22:47:02Z",
 "file": "fa3cb563e81f",
@@ -45255,6 +48262,17 @@ false
 ],
 "status": 200
 },
+"https://www.eventbrite.co.uk/e/high-impact-neck-injuries-tt-grand-national-tickets-2005471992716?utm_experiment=test_share_listing&aff=ebdsshios": {
+"at": "2027-01-01T17:15:52Z",
+"file": "a5c55d3ea444",
+"final": "https://www.eventbrite.co.uk/e/high-impact-neck-injuries-tt-grand-national-tickets-2005471992716?utm_experiment=test_share_listing&aff=ebdsshios",
+"plain": [
+200,
+208259,
+false
+],
+"status": 200
+},
 "https://www.eventbrite.co.uk/e/mdpi-subject-workshop-precision-medicine-and-personalised-healthcare-tickets-2003817076818": {
 "at": "2026-12-31T20:05:22Z",
 "file": "2055bc5af9ac",
@@ -45295,6 +48313,17 @@ false
 "plain": [
 200,
 214888,
+false
+],
+"status": 200
+},
+"https://www.eventbrite.ie/e/ias-winter-webinar-tickets-2005136860326": {
+"at": "2027-01-01T17:15:52Z",
+"file": "a039c96b849c",
+"final": "https://www.eventbrite.ie/e/ias-winter-webinar-tickets-2005136860326",
+"plain": [
+200,
+195933,
 false
 ],
 "status": 200
@@ -45463,6 +48492,17 @@ false
 "plain": [
 200,
 61,
+false
+],
+"status": 200
+},
+"https://www.fats.my/event-registration-2027/": {
+"at": "2027-01-01T17:16:11Z",
+"file": "884e78f32d2e",
+"final": "https://www.fats.my/event-registration-2027/",
+"plain": [
+200,
+188594,
 false
 ],
 "status": 200
@@ -45652,6 +48692,17 @@ false
 "plain": [
 200,
 191884,
+false
+],
+"status": 200
+},
+"https://www.forum2027.edctpforum.eu/edctp-forum-2027/registrations": {
+"at": "2027-01-01T17:16:14Z",
+"file": "9998c5eda6af",
+"final": "https://www.forum2027.edctpforum.eu/edctp-forum-2027/registrations/Site/Register",
+"plain": [
+200,
+174132,
 false
 ],
 "status": 200
@@ -46206,6 +49257,28 @@ false
 ],
 "status": 200
 },
+"https://www.htrs.org/about-htrs-2027": {
+"at": "2027-01-01T17:17:32Z",
+"file": "5dd270e35b91",
+"final": "https://www.htrs.org/about",
+"plain": [
+200,
+57821,
+false
+],
+"status": 200
+},
+"https://www.htrs.org/abstracts-travel-awards": {
+"at": "2027-01-01T17:17:51Z",
+"file": "4a037147c210",
+"final": "https://www.htrs.org/abstracts-travel-awards",
+"plain": [
+200,
+64109,
+false
+],
+"status": 200
+},
 "https://www.htrs.org/htrs-meetings-and-events-terms-and-conditions": {
 "at": "2027-01-01T17:08:52Z",
 "file": "e6da968822d3",
@@ -46228,9 +49301,31 @@ false
 ],
 "status": 200
 },
+"https://www.htrs.org/rates": {
+"at": "2027-01-01T17:17:11Z",
+"file": "d3d4f76c30a3",
+"final": "https://www.htrs.org/rates",
+"plain": [
+200,
+57554,
+false
+],
+"status": 200
+},
 "https://www.htrs.org/register": {
 "at": "2027-01-01T17:07:25Z",
 "file": "c2c5bcd8bac6",
+"final": "https://www.htrs.org/register",
+"plain": [
+200,
+54884,
+false
+],
+"status": 200
+},
+"https://www.htrs.org/register-htrs-2027": {
+"at": "2027-01-01T17:16:22Z",
+"file": "50385fc42141",
 "final": "https://www.htrs.org/register",
 "plain": [
 200,
@@ -46768,6 +49863,15 @@ false
 false
 ],
 "status": 200
+},
+"https://www.icsos2027.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.icsos2027.org/\nCall log:\n  - navigating to \"https://www.icsos2027.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.ids-wcd2027.com/": {
 "at": "2027-01-01T17:07:58Z",
@@ -47728,6 +50832,17 @@ false
 ],
 "status": 200
 },
+"https://www.isham.org/education/": {
+"at": "2027-01-01T17:16:19Z",
+"file": "f63d467d5e0c",
+"final": "https://www.isham.org/education/",
+"plain": [
+200,
+51743,
+false
+],
+"status": 200
+},
 "https://www.isham.org/event/": {
 "at": "2027-01-01T16:59:05Z",
 "file": "24898d0a849c",
@@ -47746,6 +50861,28 @@ false
 "plain": [
 200,
 42660,
+false
+],
+"status": 200
+},
+"https://www.isham.org/event/13th-international-mycological-congress/": {
+"at": "2027-01-01T17:17:10Z",
+"file": "b38a8366cf45",
+"final": "https://www.isham.org/event/13th-international-mycological-congress/",
+"plain": [
+200,
+43027,
+false
+],
+"status": 200
+},
+"https://www.isham.org/event/14th-trends-in-medical-mycology-timm2027/": {
+"at": "2027-01-01T17:17:31Z",
+"file": "fed0d1e747d5",
+"final": "https://www.isham.org/event/14th-trends-in-medical-mycology-timm2027/",
+"plain": [
+200,
+43328,
 false
 ],
 "status": 200
@@ -47779,6 +50916,17 @@ false
 "plain": [
 200,
 46330,
+false
+],
+"status": 200
+},
+"https://www.isham.org/event/fungal-disease-awareness-week-fdaw-2027/": {
+"at": "2027-01-01T17:17:49Z",
+"file": "c518e92d9503",
+"final": "https://www.isham.org/event/fungal-disease-awareness-week-fdaw-2027/",
+"plain": [
+200,
+41327,
 false
 ],
 "status": 200
@@ -48245,6 +51393,56 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/About\nCall log:\n  - navigating to \"https://www.isw2028.com/About\", waiting until \"domcontent"
 },
+"https://www.isw2028.com/abstracts": {
+"file": "c0d81c2a6797",
+"plain": [
+200,
+154660,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/abstracts\nCall log:\n  - navigating to \"https://www.isw2028.com/abstracts\", waiting until \"do"
+},
+"https://www.isw2028.com/general-information": {
+"file": "830fb214fccd",
+"plain": [
+200,
+213595,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/general-information\nCall log:\n  - navigating to \"https://www.isw2028.com/general-information"
+},
+"https://www.isw2028.com/register": {
+"file": "b7dceb55e791",
+"plain": [
+200,
+190938,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/register\nCall log:\n  - navigating to \"https://www.isw2028.com/register\", waiting until \"domc"
+},
+"https://www.isw2028.com/registration": {
+"file": "6570da5880b2",
+"plain": [
+200,
+154591,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/registration\nCall log:\n  - navigating to \"https://www.isw2028.com/registration\", waiting unt"
+},
+"https://www.isw2028.com/sustainability": {
+"file": "ec18bc3be833",
+"plain": [
+200,
+277742,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://www.isw2028.com/sustainability\nCall log:\n  - navigating to \"https://www.isw2028.com/sustainability\", waiting"
+},
 "https://www.isw2028.com/tours": {
 "file": "6aad0c5a1e14",
 "plain": [
@@ -48441,6 +51639,39 @@ false
 "plain": [
 200,
 264078,
+false
+],
+"status": 200
+},
+"https://www.lipid.org/conferences/scientific-sessions/registration": {
+"at": "2027-01-01T17:17:10Z",
+"file": "80a68b3f70af",
+"final": "https://www.lipid.org/conferences/scientific-sessions/registration",
+"plain": [
+200,
+285602,
+false
+],
+"status": 200
+},
+"https://www.lipid.org/conferences/scientific-sessions/venue": {
+"at": "2027-01-01T17:17:50Z",
+"file": "8ae644c17318",
+"final": "https://www.lipid.org/conferences/scientific-sessions/venue",
+"plain": [
+200,
+276778,
+false
+],
+"status": 200
+},
+"https://www.lipid.org/conferences/scientific-sessions/venue/": {
+"at": "2027-01-01T17:17:31Z",
+"file": "5f90d2ea67c5",
+"final": "https://www.lipid.org/conferences/scientific-sessions/venue/",
+"plain": [
+200,
+276778,
 false
 ],
 "status": 200
@@ -48819,6 +52050,28 @@ false
 false
 ],
 "status": 200
+},
+"https://www.midlandsmedicalconferences.org/january-2027-conference": {
+"at": "2027-01-01T17:15:57Z",
+"file": "6650b271ad7b",
+"final": "https://www.midlandsmedicalconferences.org/january-2027-conference",
+"plain": [
+401,
+137074,
+false
+],
+"status": 401
+},
+"https://www.midlandsmedicalconferences.org/january-2027-conference-online": {
+"at": "2027-01-01T17:16:57Z",
+"file": "fa71558e6f61",
+"final": "https://www.midlandsmedicalconferences.org/january-2027-conference-online",
+"plain": [
+401,
+136515,
+false
+],
+"status": 401
 },
 "https://www.millbrook-events.co.uk/event/BSCIBSCCTSciMeeting/summary": {
 "at": "2026-12-30T18:39:22Z",
@@ -49377,6 +52630,28 @@ false
 ],
 "status": 200
 },
+"https://www.napcrg.org/conferences/annual/call-for-papers/": {
+"at": "2027-01-01T17:17:22Z",
+"file": "82fba645ef3b",
+"final": "https://www.napcrg.org/conferences/annual/call-for-papers/",
+"plain": [
+404,
+53648,
+false
+],
+"status": 404
+},
+"https://www.napcrg.org/conferences/annual/registration-information/": {
+"at": "2027-01-01T17:16:51Z",
+"file": "a5837e9c5396",
+"final": "https://www.napcrg.org/conferences/annual/registration-information/",
+"plain": [
+404,
+53648,
+false
+],
+"status": 404
+},
 "https://www.nationalspinenetwork.co.uk/NSN2027": {
 "at": "2026-12-29T21:54:51Z",
 "file": "3fae13a3cb4f",
@@ -49777,6 +53052,17 @@ false
 ],
 "status": 200
 },
+"https://www.ntam.org.uk/book/book.asp": {
+"at": "2027-01-01T17:15:51Z",
+"file": "eac51ed47fdb",
+"final": "https://www.ntam.org.uk/index.asp",
+"plain": [
+200,
+32136,
+false
+],
+"status": 200
+},
 "https://www.ntam.org.uk/legal.asp": {
 "at": "2027-01-01T17:06:18Z",
 "file": "c131a0b56aff",
@@ -49807,6 +53093,17 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.obesity.org/calendar/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.obic.org.uk/": {
+"at": "2027-01-01T17:16:53Z",
+"file": "d803bddfac2d",
+"final": "https://obic.org.uk/",
+"plain": [
+200,
+104029,
+false
+],
+"status": 200
 },
 "https://www.oceaniaacademy.org/": {
 "at": "2027-01-01T17:01:32Z",
@@ -50004,6 +53301,17 @@ false
 ],
 "status": 200
 },
+"https://www.orca-caries-research.org/abstract-submission/?task=register": {
+"at": "2027-01-01T17:16:18Z",
+"file": "97a1badee64d",
+"final": "https://www.orca-caries-research.org/abstract-submission/?task=register",
+"plain": [
+200,
+121133,
+false
+],
+"status": 200
+},
 "https://www.ors.org/2027-annual-meeting/": {
 "at": "2027-01-01T13:22:56Z",
 "file": "e7e7de4affe7",
@@ -50059,6 +53367,17 @@ false
 ],
 "status": 200
 },
+"https://www.osemconference.com/event-details/register-for-osem27": {
+"at": "2027-01-01T17:15:48Z",
+"file": "717ab80c9671",
+"final": "https://www.osemconference.com/event-details/register-for-osem27",
+"plain": [
+200,
+1526854,
+false
+],
+"status": 200
+},
 "https://www.osemconference.com/tickets": {
 "at": "2027-01-01T17:06:09Z",
 "file": "56511e56a344",
@@ -50080,6 +53399,15 @@ false
 false
 ],
 "status": 200
+},
+"https://www.osteology-vienna.org/delegates/registration": {
+"plain": [
+null,
+0,
+false
+],
+"status": "Error",
+"why": "Page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://www.osteology-vienna.org/delegates/registration\nCall log:\n  - navigating to \"https://www.osteology-vienna."
 },
 "https://www.osteology.org/": {
 "at": "2027-01-01T17:00:59Z",
@@ -50136,6 +53464,16 @@ false
 ],
 "status": 200
 },
+"https://www.osteology.org/hubfs/02%20Website/02-Events/NOS%20Bordeaux%202027/NOS-Bordeaux-27-Poster-Abstract-Submission-Guidelines.pdf": {
+"file": "95168c0fdf13",
+"plain": [
+200,
+9843,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.osteology.org/hubfs/02%20Website/02-Events/NOS%20Bordeaux%202027/NOS-Bordeaux-27-Poster"
+},
 "https://www.osteology.org/ora-boston": {
 "at": "2027-01-01T17:09:56Z",
 "file": "b72d1d054af7",
@@ -50158,6 +53496,17 @@ false
 ],
 "status": 200
 },
+"https://www.pacificpaediatrics.com/callforabstracts2027": {
+"at": "2027-01-01T17:16:32Z",
+"file": "695223e0b4e1",
+"final": "https://www.pacificpaediatrics.com/callforabstracts2027",
+"plain": [
+200,
+139475,
+false
+],
+"status": 200
+},
 "https://www.painandneuromodulationlondon.com/": {
 "at": "2026-12-31T11:00:55Z",
 "file": "239497c3c2c0",
@@ -50176,6 +53525,39 @@ false
 "plain": [
 200,
 3463,
+false
+],
+"status": 200
+},
+"https://www.panlar.org/articulo/beca-panlar-de-estimulo-para-investigacion-sobre-reumatologia-2027": {
+"at": "2027-01-01T17:17:28Z",
+"file": "9bc0be2238bb",
+"final": "https://www.panlar.org/articulo/beca-panlar-de-estimulo-para-investigacion-sobre-reumatologia-2027",
+"plain": [
+200,
+3463,
+false
+],
+"status": 200
+},
+"https://www.panlar.org/articulo/convocatoria-premio-h-ralph-schumacher-jcr-panlar-2027": {
+"at": "2027-01-01T17:17:07Z",
+"file": "55a7e3cecf37",
+"final": "https://www.panlar.org/articulo/convocatoria-premio-h-ralph-schumacher-jcr-panlar-2027",
+"plain": [
+200,
+3463,
+false
+],
+"status": 200
+},
+"https://www.panlar.org/educacion-continua/cursos-en-linea/certificacion-ecografia-2027": {
+"at": "2027-01-01T17:17:47Z",
+"file": "ec6c6d4709d4",
+"final": "https://www.panlar.org/educacion-continua/cursos-en-linea/certificacion-ecografia-2027",
+"plain": [
+200,
+3446,
 false
 ],
 "status": 200
@@ -50228,6 +53610,17 @@ false
 "at": "2027-01-01T17:07:22Z",
 "file": "dccc96471c26",
 "final": "https://www.panlar.org/en/evento/congreso-panlar-2027",
+"plain": [
+200,
+3463,
+false
+],
+"status": 200
+},
+"https://www.panlar.org/evento/congreso-panlar-2027": {
+"at": "2027-01-01T17:16:18Z",
+"file": "b020a1257760",
+"final": "https://www.panlar.org/evento/congreso-panlar-2027",
 "plain": [
 200,
 3463,
@@ -52516,6 +55909,72 @@ false
 ],
 "status": 200
 },
+"https://www.sdu.dk/en/efas2027/contact": {
+"at": "2027-01-01T17:18:21Z",
+"file": "2c791b8aece9",
+"final": "https://www.sdu.dk/en/efas2027/contact",
+"plain": [
+200,
+27703,
+false
+],
+"status": 200
+},
+"https://www.sdu.dk/en/efas2027/organisers": {
+"at": "2027-01-01T17:17:40Z",
+"file": "989fd98f9441",
+"final": "https://www.sdu.dk/en/efas2027/organisers",
+"plain": [
+200,
+31697,
+false
+],
+"status": 200
+},
+"https://www.sdu.dk/en/efas2027/practical-information": {
+"at": "2027-01-01T17:18:02Z",
+"file": "f0ab888e9c3d",
+"final": "https://www.sdu.dk/en/efas2027/practical-information",
+"plain": [
+200,
+49888,
+false
+],
+"status": 200
+},
+"https://www.sdu.dk/en/efas2027/programme": {
+"at": "2027-01-01T17:17:12Z",
+"file": "8830e009bb8e",
+"final": "https://www.sdu.dk/en/efas2027/programme",
+"plain": [
+200,
+53555,
+false
+],
+"status": 200
+},
+"https://www.sdu.dk/en/efas2027/registration-abstracts": {
+"at": "2027-01-01T17:16:12Z",
+"file": "6be8fa99524e",
+"final": "https://www.sdu.dk/en/efas2027/registration-abstracts",
+"plain": [
+200,
+33365,
+false
+],
+"status": 200
+},
+"https://www.sdu.dk/en/efas2027?r=n": {
+"at": "2027-01-01T17:18:34Z",
+"file": "4c19c7d7550f",
+"final": "https://www.sdu.dk/en/efas2027?r=n",
+"plain": [
+200,
+29434,
+false
+],
+"status": 200
+},
 "https://www.seauk.org/": {
 "at": "2026-12-31T14:23:12Z",
 "file": "83194f7eeafc",
@@ -52644,6 +56103,39 @@ false
 "plain": [
 200,
 895028,
+false
+],
+"status": 200
+},
+"https://www.sgcr-wires.com/apscvir2028-about-singapore": {
+"at": "2027-01-01T17:17:11Z",
+"file": "64d03ddd7363",
+"final": "https://www.sgcr-wires.com/apscvir2028-about-singapore",
+"plain": [
+200,
+971350,
+false
+],
+"status": 200
+},
+"https://www.sgcr-wires.com/apscvir2028-contact-us": {
+"at": "2027-01-01T17:17:32Z",
+"file": "22c3cecdb05f",
+"final": "https://www.sgcr-wires.com/apscvir2028-contact-us",
+"plain": [
+200,
+1207877,
+false
+],
+"status": 200
+},
+"https://www.sgcr-wires.com/apscvir2028-welcome-message": {
+"at": "2027-01-01T17:16:23Z",
+"file": "2f202901b4fa",
+"final": "https://www.sgcr-wires.com/apscvir2028-welcome-message",
+"plain": [
+200,
+871342,
 false
 ],
 "status": 200
@@ -53711,6 +57203,17 @@ false
 "plain": [
 200,
 717480,
+false
+],
+"status": 200
+},
+"https://www.ssa.scot/ssa-spring-meeting-programme": {
+"at": "2027-01-01T17:16:39Z",
+"file": "e0019907f8b1",
+"final": "https://www.ssa.scot/ssa-spring-meeting-programme",
+"plain": [
+200,
+717882,
 false
 ],
 "status": 200
@@ -55081,6 +58584,17 @@ false
 ],
 "status": 200
 },
+"https://www.uicc.org/news-and-updates/announcements/25-m11-nairobi-host-2027-world-cancer-leaders-summit/24-28-november": {
+"at": "2027-01-01T17:16:19Z",
+"file": "4218b9c225d2",
+"final": "https://www.uicc.org/news-and-updates/announcements/25-m11-nairobi-host-2027-world-cancer-leaders-summit/24-28-november",
+"plain": [
+200,
+179328,
+false
+],
+"status": 200
+},
 "https://www.uicc.org/terms-and-conditions": {
 "at": "2027-01-01T17:10:18Z",
 "file": "8d168e6d25f0",
@@ -55642,6 +59156,17 @@ false
 ],
 "status": 200
 },
+"https://www.uveitissociety.org/news/13785960": {
+"at": "2027-01-01T17:16:29Z",
+"file": "8a3ae0f802e2",
+"final": "https://www.uveitissociety.org/news/13785960",
+"plain": [
+200,
+45613,
+false
+],
+"status": 200
+},
 "https://www.uveitissociety.org/page-18077": {
 "at": "2027-01-01T17:09:37Z",
 "file": "97711a60d59e",
@@ -55740,6 +59265,16 @@ false
 ],
 "status": 200
 },
+"https://www.wabip.com/wp-content/uploads/791z418c937d_4elHJv9X_2027-11th-APCB-and-PCCP-46th-ACC-Scientific-Program-Overview.pdf": {
+"file": "2b16cdc1c748",
+"plain": [
+200,
+15447,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.wabip.com/wp-content/uploads/791z418c937d_4elHJv9X_2027-11th-APCB-and-PCCP-46th-ACC-Sci"
+},
 "https://www.wcd2027guadalajara.org/": {
 "at": "2027-01-01T17:07:59Z",
 "file": "7e6501926b1f",
@@ -55747,6 +59282,17 @@ false
 "plain": [
 200,
 707316,
+false
+],
+"status": 200
+},
+"https://www.wce2027.com/": {
+"at": "2027-01-01T17:16:47Z",
+"file": "389621575330",
+"final": "https://www.wce2027.com/",
+"plain": [
+200,
+22920,
 false
 ],
 "status": 200
@@ -55881,6 +59427,10 @@ false
 213828,
 false
 ],
+"status": 200
+},
+"https://www.welshorthopaedics.org.uk/wp-content/uploads/2026/09/flyer-2027.jpg": {
+"file": "7cff2c88821f.jpg",
 "status": 200
 },
 "https://www.welshsurgeons.com/": {
@@ -56346,6 +59896,16 @@ false
 ],
 "status": 200
 },
+"https://www.worldendo.org/assets-craft/pdf/event/1bc94c23e483-IBD_Brochure_2027_V3__1.pdf": {
+"file": "dafa94ee4d9c",
+"plain": [
+200,
+10946,
+false
+],
+"status": "Error",
+"why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.worldendo.org/assets-craft/pdf/event/1bc94c23e483-IBD_Brochure_2027_V3__1.pdf\", waiting"
+},
 "https://www.worldendo.org/events": {
 "at": "2027-01-01T16:59:00Z",
 "file": "3548275ae167",
@@ -56357,6 +59917,17 @@ false
 ],
 "status": 200
 },
+"https://www.worldendo.org/events/29th-d\u00fcsseldorf-international-endoscopy-symposium": {
+"at": "2027-01-01T17:17:31Z",
+"file": "036c0443d975",
+"final": "https://www.worldendo.org/events/29th-d%C3%BCsseldorf-international-endoscopy-symposium",
+"plain": [
+200,
+31815,
+false
+],
+"status": 200
+},
 "https://www.worldendo.org/events/2nd-middle-east-regional-conference-on-gastroenterology-endoscopy-ibd-merc-2027": {
 "at": "2027-01-01T17:07:19Z",
 "file": "d5b72a8ef0f0",
@@ -56364,6 +59935,39 @@ false
 "plain": [
 200,
 31212,
+false
+],
+"status": 200
+},
+"https://www.worldendo.org/events/p1": {
+"at": "2027-01-01T17:17:08Z",
+"file": "55b6de35e2da",
+"final": "https://www.worldendo.org/events/p1",
+"plain": [
+200,
+56810,
+false
+],
+"status": 200
+},
+"https://www.worldendo.org/events/p2": {
+"at": "2027-01-01T17:17:52Z",
+"file": "77fb8234ae2d",
+"final": "https://www.worldendo.org/events/p2",
+"plain": [
+200,
+56747,
+false
+],
+"status": 200
+},
+"https://www.worldendo.org/events/p3": {
+"at": "2027-01-01T17:18:06Z",
+"file": "4b29347c8c19",
+"final": "https://www.worldendo.org/events/p3",
+"plain": [
+200,
+43267,
 false
 ],
 "status": 200
@@ -56572,6 +60176,17 @@ false
 ],
 "status": 200
 },
+"https://www.worldsexualhealth.net/members": {
+"at": "2027-01-01T17:16:18Z",
+"file": "c4e6a0caf09a",
+"final": "https://www.worldsexualhealth.net/members",
+"plain": [
+200,
+834119,
+false
+],
+"status": 200
+},
 "https://www.worldsexualhealth.net/post/save-the-date-28th-was-world-congress-announces-dates-and-theme-for-cape-town-2027": {
 "at": "2027-01-01T17:07:24Z",
 "file": "d03024ce4c8b",
@@ -56693,6 +60308,50 @@ false
 ],
 "status": 200
 },
+"https://www.yairn.co.uk/_astro/Page.Cu-pd4Br.css": {
+"at": "2027-01-01T17:17:21Z",
+"file": "9be97ebfbffc",
+"final": "https://www.yairn.co.uk/_astro/Page.Cu-pd4Br.css",
+"plain": [
+200,
+24469,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/about": {
+"at": "2027-01-01T17:17:39Z",
+"file": "79b59c2278cc",
+"final": "https://www.yairn.co.uk/about/",
+"plain": [
+200,
+9862,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/accessibility/": {
+"at": "2027-01-01T17:19:01Z",
+"file": "687fc83e59a2",
+"final": "https://www.yairn.co.uk/accessibility/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/anaesthesia-induction-presentations": {
+"at": "2027-01-01T17:19:11Z",
+"file": "2cd726e76e56",
+"final": "https://www.yairn.co.uk/anaesthesia-induction-presentations/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
 "https://www.yairn.co.uk/calendar": {
 "at": "2027-01-01T16:58:17Z",
 "file": "7d36d0d3b83a",
@@ -56700,6 +60359,160 @@ false
 "plain": [
 200,
 4363,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/es-supervisor-resources": {
+"at": "2027-01-01T17:18:46Z",
+"file": "673b71739889",
+"final": "https://www.yairn.co.uk/es-supervisor-resources/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/favicon.ico": {
+"at": "2027-01-01T17:16:44Z",
+"file": "083b432c6f55",
+"final": "https://www.yairn.co.uk/favicon.ico",
+"plain": [
+200,
+6069,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/files/guide-to-llp-v1.0-A1az7qLBLPcowv7e.pdf": {
+"at": "2027-01-01T17:19:06Z",
+"file": "d629116e819a",
+"final": "https://www.yairn.co.uk/files/guide-to-llp-v1.0-A1az7qLBLPcowv7e.pdf",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/icm-induction-presentations": {
+"at": "2027-01-01T17:19:18Z",
+"file": "798f404676b2",
+"final": "https://www.yairn.co.uk/icm-induction-presentations/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/learning-resources": {
+"at": "2027-01-01T17:18:35Z",
+"file": "1dd011f7f9e4",
+"final": "https://www.yairn.co.uk/learning-resources/",
+"plain": [
+429,
+0,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/privacy/": {
+"at": "2027-01-01T17:18:56Z",
+"file": "288d918dd083",
+"final": "https://www.yairn.co.uk/privacy/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/recommended-courses": {
+"at": "2027-01-01T17:18:51Z",
+"file": "6a5f23b29170",
+"final": "https://www.yairn.co.uk/recommended-courses/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/regional-teaching": {
+"at": "2027-01-01T17:17:54Z",
+"file": "6093c92c3e7e",
+"final": "https://www.yairn.co.uk/regional-teaching/",
+"plain": [
+200,
+6900,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/residents-resources": {
+"at": "2027-01-01T17:18:41Z",
+"file": "a9c311651994",
+"final": "https://www.yairn.co.uk/residents-resources/",
+"plain": [
+429,
+0,
+false
+],
+"status": 429
+},
+"https://www.yairn.co.uk/resources": {
+"at": "2027-01-01T17:18:30Z",
+"file": "1ba019ae158e",
+"final": "https://www.yairn.co.uk/resources/",
+"plain": [
+200,
+5894,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/yairn-advanced": {
+"at": "2027-01-01T17:18:14Z",
+"file": "73158ad249b7",
+"final": "https://www.yairn.co.uk/yairn-advanced/",
+"plain": [
+200,
+14702,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/yairn-core": {
+"at": "2027-01-01T17:18:06Z",
+"file": "f4dba255a640",
+"final": "https://www.yairn.co.uk/yairn-core/",
+"plain": [
+200,
+7725,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/yairn-exam": {
+"at": "2027-01-01T17:18:25Z",
+"file": "6b2b35704aa1",
+"final": "https://www.yairn.co.uk/yairn-exam/",
+"plain": [
+200,
+6054,
+false
+],
+"status": 200
+},
+"https://www.yairn.co.uk/yairn-icm": {
+"at": "2027-01-01T17:18:20Z",
+"file": "6bff7bf91bac",
+"final": "https://www.yairn.co.uk/yairn-icm/",
+"plain": [
+200,
+13347,
 false
 ],
 "status": 200
@@ -56722,6 +60535,17 @@ false
 "plain": [
 200,
 324,
+false
+],
+"status": 200
+},
+"https://www2.ccasociety.org/meetings/2027annual/guide": {
+"at": "2027-01-01T17:16:28Z",
+"file": "81d71b34846e",
+"final": "https://www2.ccasociety.org/meetings/2027annual/guide/info/welcome.iphtml",
+"plain": [
+200,
+33050,
 false
 ],
 "status": 200
@@ -56781,6 +60605,39 @@ false
 "final": "https://www2.isicem.org/robots.txt",
 "status": 404
 },
+"https://www2.pedsanesthesia.org/forms/registration/2027ccas_annual_register.iphtml": {
+"at": "2027-01-01T17:17:11Z",
+"file": "3a372aae8bb3",
+"final": "https://www2.pedsanesthesia.org/forms/registration/2027ccas_annual_register.iphtml",
+"plain": [
+200,
+18659,
+false
+],
+"status": 200
+},
+"https://www2.pedsanesthesia.org/forms/registration/2027sppm_annual_register.iphtml": {
+"at": "2027-01-01T17:17:33Z",
+"file": "007023e9bd01",
+"final": "https://www2.pedsanesthesia.org/forms/registration/2027sppm_annual_register.iphtml",
+"plain": [
+200,
+19091,
+false
+],
+"status": 200
+},
+"https://www2.pedsanesthesia.org/forms/registration/2027winter_register.iphtml": {
+"at": "2027-01-01T17:16:24Z",
+"file": "d55f8e1eb9a1",
+"final": "https://www2.pedsanesthesia.org/forms/registration/2027winter_register.iphtml",
+"plain": [
+200,
+15996,
+false
+],
+"status": 200
+},
 "https://www2.pedsanesthesia.org/meetings/2027winter/guide": {
 "at": "2027-01-01T17:08:55Z",
 "file": "674107de58f8",
@@ -56799,6 +60656,28 @@ false
 "plain": [
 200,
 26890,
+false
+],
+"status": 200
+},
+"https://www2.pedspainmedicine.org/meetings/2027annual/guide": {
+"at": "2027-01-01T17:17:16Z",
+"file": "a2bb12beea54",
+"final": "https://www2.pedspainmedicine.org/meetings/2027annual/guide/info/welcome.iphtml",
+"plain": [
+200,
+33911,
+false
+],
+"status": 200
+},
+"https://www2.pedspainmedicine.org/meetings/2027annual/guide/reg/": {
+"at": "2027-01-01T17:16:25Z",
+"file": "1fa3c048cba3",
+"final": "https://www2.pedspainmedicine.org/meetings/2027annual/guide/reg/",
+"plain": [
+200,
+25150,
 false
 ],
 "status": 200
