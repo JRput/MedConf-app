@@ -4,6 +4,7 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
+from . import event_site
 from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
@@ -356,7 +357,7 @@ class GESTExtractor(Listed):
     def paris(self, start: date) -> Optional[FeeRead]:
         """The page shows the prices of the booking period that runs now and those on site."""
         fees = self.MSK + "registration/"
-        text = "\n".join(page_lines(self.get(fees)))
+        text = "\n".join(page_lines(event_site.shown(fees, self.page or getattr(getattr(self, "browser", None), "page", None), "text=/\u20ac ?\\d{3}/")))       # scripts fill the prices in
         now = re.search(r"\n(EARLY BIRD|REGULAR|LATE)\n(?:Until |\w+ \d+(?:, 20\d\d)? - )(\w+ \d+, 20\d\d)\nON SALE\n", text)
         if not now or f"ON-SITE\n{start:%B} {start.day}-" not in text:
             return None

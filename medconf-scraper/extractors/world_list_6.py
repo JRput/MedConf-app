@@ -298,7 +298,7 @@ class TTSExtractor(Listed):
         if "IPTA" in shell["title"] and shell["start_date"].startswith("2027"):
             fees, start, tiers = self.PAGES["IPTA"].fees, date.fromisoformat(shell["start_date"]), []
             if "Francis Marion Hotel where the meeting is taking place" in plain(self.get(self.PAGES["IPTA"].at + "registration-hotel/accommodation")):
-                place(out, "Francis Marion Hotel", shell["city"], shell["country"])
+                place(out, "Francis Marion Hotel", shell["city"], "United States")
                 out["venue_address"] = "387 King St, Charleston"
             for t in tables(self.get(fees)):
                 kind = re.match(r"\W*(NON-MEMBER|MEMBER|LMIC)", plain(t))
