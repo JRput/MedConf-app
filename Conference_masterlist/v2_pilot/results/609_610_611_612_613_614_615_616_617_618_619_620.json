@@ -1,0 +1,1050 @@
+{
+ "609": {
+  "society": "Osteology Foundation",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "National Osteology Symposium London 2027",
+    "start_date": "2027-03-12",
+    "end_date": "2027-03-12",
+    "venue_name": "Royal College of Physicians",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "Osteology Foundation",
+    "source_url": "https://www.osteology.org/en/london#national-osteology-symposium-london-2027",
+    "booking_url": "https://www.osteology.org/en/london#national-osteology-symposium-london-2027",
+    "organiser_url": "https://www.osteology.org/en/london",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      399.0,
+      "Full programme · Early bird",
+      "2027-01-01"
+     ],
+     [
+      "GBP",
+      499.0,
+      "Full programme · Late",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Student (lectures only)",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "National Osteology Symposium Bordeaux 2027",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-24",
+    "venue_name": "Palais de la Bourse",
+    "city": "Bordeaux",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "Osteology Foundation",
+    "source_url": "https://www.osteology.org/bordeaux#national-osteology-symposium-bordeaux-2027",
+    "booking_url": "https://www.osteology.org/bordeaux#national-osteology-symposium-bordeaux-2027",
+    "organiser_url": "https://www.osteology.org/bordeaux",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      660.0,
+      "Early bird",
+      "2027-01-31"
+     ],
+     [
+      "EUR",
+      890.0,
+      "Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Osteology Research Academy Zurich 2027",
+    "start_date": "2027-09-06",
+    "end_date": "2027-09-08",
+    "venue_name": "University of Zurich",
+    "city": "Zurich",
+    "country": "Switzerland",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "organiser_name": "Osteology Foundation",
+    "source_url": "https://www.osteology.org/ora-zurich#osteology-research-academy-zurich-2027",
+    "booking_url": "https://www.osteology.org/ora-zurich#osteology-research-academy-zurich-2027",
+    "organiser_url": "https://www.osteology.org/ora-zurich",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1875.0,
+      "Early career",
+      null
+     ],
+     [
+      "CHF",
+      2375.0,
+      "Experienced professional",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Osteology Research Academy Boston 2027",
+    "start_date": "2027-11-09",
+    "end_date": "2027-11-10",
+    "venue_name": "Harvard School of Dental Medicine",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "organiser_name": "Osteology Foundation",
+    "source_url": "https://www.osteology.org/ora-boston#osteology-research-academy-boston-2027",
+    "booking_url": "https://www.osteology.org/ora-boston#osteology-research-academy-boston-2027",
+    "organiser_url": "https://www.osteology.org/ora-boston",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CHF",
+      1500.0,
+      "Early career",
+      null
+     ],
+     [
+      "CHF",
+      1900.0,
+      "Experienced professional",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "610": {
+  "society": "ORCA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAC/ORCA Conference 2027",
+    "start_date": "2027-06-16",
+    "end_date": "2027-06-19",
+    "venue_name": "University of Michigan School of Dentistry",
+    "city": "Ann Arbor",
+    "region": "Michigan",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European Organisation for Caries Research",
+    "source_url": "https://aacariology.org/2027-aac-orca-conference/#aac-orca-conference-2027",
+    "booking_url": "https://aacariology.org/2027-aac-orca-conference/#aac-orca-conference-2027",
+    "organiser_url": "https://aacariology.org/2027-aac-orca-conference/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      600.0,
+      "Members (AAC and/or ORCA) · Early bird",
+      "2027-04-16"
+     ],
+     [
+      "USD",
+      700.0,
+      "Members (AAC and/or ORCA) · Standard",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Nonmembers · Early bird",
+      "2027-04-16"
+     ],
+     [
+      "USD",
+      950.0,
+      "Nonmembers · Standard",
+      null
+     ],
+     [
+      "USD",
+      150.0,
+      "One day registration · Early bird",
+      "2027-04-16"
+     ],
+     [
+      "USD",
+      200.0,
+      "One day registration · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "611": {
+  "society": "European College of Gerodontology",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European College of Gerodontology Congress 2027",
+    "start_date": "2027-09-03",
+    "end_date": "2027-09-04",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "European College of Gerodontology",
+    "source_url": "https://gerodontology.eu/annual-meeting/#european-college-of-gerodontology-congress-2027",
+    "booking_url": "https://gerodontology.eu/annual-meeting/#european-college-of-gerodontology-congress-2027",
+    "organiser_url": "https://gerodontology.eu/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "612": {
+  "society": "ASNC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Nuclear Cardiology Show-a-Case for Fellows-in-Training 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-09",
+    "venue_name": "Embassy Suites Houston Downtown",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#nuclear-cardiology-show-a-case-for-fellows-in-training-2027",
+    "booking_url": "https://www.asnc.org/education-events/#nuclear-cardiology-show-a-case-for-fellows-in-training-2027",
+    "organiser_url": "https://www.asnc.org/event/nuclear-cardiology-for-fellows-in-training/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      0.0,
+      "Registration",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Cardiac PET Technologist Workshop 2027",
+    "start_date": "2027-02-27",
+    "end_date": "2027-02-28",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#cardiac-pet-technologist-workshop-2027",
+    "booking_url": "https://www.asnc.org/education-events/#cardiac-pet-technologist-workshop-2027",
+    "organiser_url": "https://www.asnc.org/event/cardiac-pet-technologist-workshop/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      79.0,
+      "Member · Early",
+      "2027-02-04"
+     ],
+     [
+      "USD",
+      99.0,
+      "Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      149.0,
+      "Non-member · Early",
+      "2027-02-04"
+     ],
+     [
+      "USD",
+      175.0,
+      "Non-member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop 2027",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-20",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#asnc-cardiac-pet-and-myocardial-blood-flow-hands-on-workshop-2027",
+    "booking_url": "https://www.asnc.org/education-events/#asnc-cardiac-pet-and-myocardial-blood-flow-hands-on-workshop-2027",
+    "organiser_url": "https://www.asnc.org/event/asnc-cardiac-pet-mbf-hands-on-workshop/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      600.0,
+      "Physician and Scientist Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      700.0,
+      "Physician and Scientist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Trainee/Associate/Technologist Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      550.0,
+      "Trainee/Associate/Technologist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Non-Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      999.0,
+      "Non-Member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASNC and BNMS Joint Webinar Series 2027",
+    "start_date": "2027-03-09",
+    "end_date": "2027-04-20",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#asnc-and-bnms-joint-webinar-series-2027",
+    "booking_url": "https://www.asnc.org/education-events/#asnc-and-bnms-joint-webinar-series-2027",
+    "organiser_url": "https://www.asnc.org/event/asnc-bnms-webinar-series/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      0.0,
+      "Registration",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "613": {
+  "society": "WABIP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Asian Pacific Congress on Bronchology and Interventional Pulmonology 2027",
+    "start_date": "2027-03-02",
+    "end_date": "2027-03-04",
+    "venue_name": "EDSA Shangri-La Manila",
+    "city": "Mandaluyong City",
+    "country": "Philippines",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "World Association for Bronchology and Interventional Pulmonology",
+    "source_url": "https://www.wabip.com/events/apcb2027/",
+    "booking_url": "https://www.wabip.com/events/apcb2027/",
+    "organiser_url": "https://www.wabip.com/events/apcb2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "614": {
+  "society": "AABIP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CY 2027 Medicare Final Rules: Interventional Pulmonology and Advanced Bronchoscopy Update",
+    "start_date": "2027-01-07",
+    "end_date": "2027-01-07",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "American Association for Bronchology and Interventional Pulmonology",
+    "source_url": "https://www.aabronchology.org/#cy-2027-medicare-final-rules-interventional-pulmonology-and-advanced-bronchoscopy-update-2027",
+    "booking_url": "https://www.aabronchology.org/#cy-2027-medicare-final-rules-interventional-pulmonology-and-advanced-bronchoscopy-update-2027",
+    "organiser_url": "https://www.aabronchology.org/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Mid-Year Advanced Bronchoscopy and Thoracoscopy Course for IP Fellows 2027",
+    "start_date": "2027-01-29",
+    "end_date": "2027-01-30",
+    "venue_name": "Houston Methodist MITIE",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "American Association for Bronchology and Interventional Pulmonology",
+    "source_url": "https://www.aabronchology.org/2027-ip-fellows-advanced-course",
+    "booking_url": "https://www.aabronchology.org/2027-ip-fellows-advanced-course",
+    "organiser_url": "https://www.aabronchology.org/2027-ip-fellows-advanced-course",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "IP Fellow Boot Camp 2027",
+    "start_date": "2027-07-16",
+    "end_date": "2027-07-17",
+    "venue_name": "UC San Diego",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "American Association for Bronchology and Interventional Pulmonology",
+    "source_url": "https://www.aabronchology.org/2027-ip-fellow-bootcamp",
+    "booking_url": "https://www.aabronchology.org/2027-ip-fellow-bootcamp",
+    "organiser_url": "https://www.aabronchology.org/2027-ip-fellow-bootcamp",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AABIP Annual Conference 2027",
+    "start_date": "2027-08-19",
+    "end_date": "2027-08-21",
+    "city": "New York",
+    "region": "New York",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "American Association for Bronchology and Interventional Pulmonology",
+    "source_url": "https://www.aabronchology.org/submit-2027-session-proposal",
+    "booking_url": "https://www.aabronchology.org/submit-2027-session-proposal",
+    "organiser_url": "https://www.aabronchology.org/submit-2027-session-proposal",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "615": {
+  "society": "WEO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "WEO Capsule Endoscopy Global Summit 2027",
+    "start_date": "2027-03-27",
+    "end_date": "2027-03-28",
+    "venue_name": "Chongqing, China | Online",
+    "city": "Chongqing",
+    "country": "China",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Gastroenterology",
+    "organiser_name": "World Endoscopy Organization",
+    "source_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "booking_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "organiser_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "616": {
+  "society": "American Thyroid Association",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "American Thyroid Association Annual Meeting 2027",
+    "start_date": "2027-11-10",
+    "end_date": "2027-11-13",
+    "venue_name": "Hyatt Regency Denver Convention Center",
+    "city": "Denver",
+    "region": "Colorado",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Diabetes & Endocrinology",
+    "organiser_name": "American Thyroid Association",
+    "source_url": "https://www.thyroid.org/professionals/meetings/#american-thyroid-association-annual-meeting-2027",
+    "booking_url": "https://www.thyroid.org/professionals/meetings/#american-thyroid-association-annual-meeting-2027",
+    "organiser_url": "https://www.thyroid.org/professionals/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "American Thyroid Association Annual Meeting 2028",
+    "start_date": "2028-11-08",
+    "end_date": "2028-11-11",
+    "venue_name": "JW Marriott",
+    "city": "Austin",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Diabetes & Endocrinology",
+    "organiser_name": "American Thyroid Association",
+    "source_url": "https://www.thyroid.org/professionals/meetings/#american-thyroid-association-annual-meeting-2028",
+    "booking_url": "https://www.thyroid.org/professionals/meetings/#american-thyroid-association-annual-meeting-2028",
+    "organiser_url": "https://www.thyroid.org/professionals/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "617": {
+  "society": "Canadian Society of Transplantation",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CST Annual Scientific Meeting 2027",
+    "start_date": "2027-09-13",
+    "end_date": "2027-09-17",
+    "city": "Calgary",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Transplantation",
+    "organiser_name": "Canadian Society of Transplantation",
+    "source_url": "https://www.cst-transplant.ca/Future_Events.html#cst-annual-scientific-meeting-2027",
+    "booking_url": "https://www.cst-transplant.ca/Future_Events.html#cst-annual-scientific-meeting-2027",
+    "organiser_url": "https://www.cst-transplant.ca/Future_Events.html",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "CST Annual Scientific Meeting 2028",
+    "start_date": "2028-10-16",
+    "end_date": "2028-10-20",
+    "city": "Halifax",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Transplantation",
+    "organiser_name": "Canadian Society of Transplantation",
+    "source_url": "https://www.cst-transplant.ca/Future_Events.html#cst-annual-scientific-meeting-2028",
+    "booking_url": "https://www.cst-transplant.ca/Future_Events.html#cst-annual-scientific-meeting-2028",
+    "organiser_url": "https://www.cst-transplant.ca/Future_Events.html",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "618": {
+  "society": "New Zealand Rheumatology Association",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "New Zealand Rheumatology Association Annual Scientific Meeting 2027",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-18",
+    "venue_name": "Copthorne Bay of Islands",
+    "city": "Waitangi",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "New Zealand Rheumatology Association",
+    "source_url": "https://nzraasm.eenz.com/#new-zealand-rheumatology-association-annual-scientific-meeting-2027",
+    "booking_url": "https://nzraasm.eenz.com/#new-zealand-rheumatology-association-annual-scientific-meeting-2027",
+    "organiser_url": "https://nzraasm.eenz.com/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      750.0,
+      "Specialist, Honorary or Overseas Member · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      850.0,
+      "Specialist, Honorary or Overseas Member · Late",
+      null
+     ],
+     [
+      "NZD",
+      500.0,
+      "Associate & Trainee Member · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      600.0,
+      "Associate & Trainee Member · Late",
+      null
+     ],
+     [
+      "NZD",
+      500.0,
+      "NZHPR Member · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      600.0,
+      "NZHPR Member · Late",
+      null
+     ],
+     [
+      "NZD",
+      500.0,
+      "NZRA Life Member still in clinical practice · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      600.0,
+      "NZRA Life Member still in clinical practice · Late",
+      null
+     ],
+     [
+      "NZD",
+      150.0,
+      "Medical Student · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      200.0,
+      "Medical Student · Late",
+      null
+     ],
+     [
+      "NZD",
+      1000.0,
+      "Non-Member · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      1100.0,
+      "Non-Member · Late",
+      null
+     ],
+     [
+      "NZD",
+      150.0,
+      "Thursday 16 September · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      175.0,
+      "Thursday 16 September · Late",
+      null
+     ],
+     [
+      "NZD",
+      350.0,
+      "Friday 17 September · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      400.0,
+      "Friday 17 September · Late",
+      null
+     ],
+     [
+      "NZD",
+      350.0,
+      "Saturday 18 September · Early",
+      "2027-07-31"
+     ],
+     [
+      "NZD",
+      400.0,
+      "Saturday 18 September · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "619": {
+  "society": "PANLAR",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 1.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "620": {
+  "society": "PALTmed",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 7,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 37.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "PALTconnect Live! 2027",
+    "start_date": "2027-01-08",
+    "end_date": "2027-01-08",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://paltmed.org/events#paltconnect-live-2027",
+    "booking_url": "https://paltmed.org/events#paltconnect-live-2027",
+    "organiser_url": "https://paltmed.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "PALTmed Annual Meeting 2027",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-20",
+    "city": "Albuquerque",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://paltmed.org/events#paltmed-annual-meeting-2027",
+    "booking_url": "https://paltmed.org/events#paltmed-annual-meeting-2027",
+    "organiser_url": "https://paltmed.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Business of Medicine Symposium 2027",
+    "start_date": "2027-05-05",
+    "end_date": "2027-05-05",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://paltmed.org/events#business-of-medicine-symposium-2027",
+    "booking_url": "https://paltmed.org/events#business-of-medicine-symposium-2027",
+    "organiser_url": "https://paltmed.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "PALTmed Core Synthesis 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://learn.paltmed.org/products/core-synthesis-february-26-2027",
+    "booking_url": "https://learn.paltmed.org/products/core-synthesis-february-26-2027",
+    "organiser_url": "https://learn.paltmed.org/products/core-synthesis-february-26-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      795.0,
+      "Member · Early bird",
+      "2026-09-23"
+     ],
+     [
+      "USD",
+      895.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      995.0,
+      "Member · Late",
+      null
+     ],
+     [
+      "USD",
+      1095.0,
+      "Non-Member · Early bird",
+      "2026-09-23"
+     ],
+     [
+      "USD",
+      1195.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1295.0,
+      "Non-Member · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "PALTmed Core Synthesis 2027",
+    "start_date": "2027-06-09",
+    "end_date": "2027-06-09",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://learn.paltmed.org/products/core-synthesis-june-9-2027",
+    "booking_url": "https://learn.paltmed.org/products/core-synthesis-june-9-2027",
+    "organiser_url": "https://learn.paltmed.org/products/core-synthesis-june-9-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      795.0,
+      "Member · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "USD",
+      895.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      995.0,
+      "Member · Late",
+      null
+     ],
+     [
+      "USD",
+      1095.0,
+      "Non-Member · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "USD",
+      1195.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1295.0,
+      "Non-Member · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "PALTmed Core Synthesis 2027",
+    "start_date": "2027-11-06",
+    "end_date": "2027-11-06",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://learn.paltmed.org/products/core-synthesis-november-6-2027",
+    "booking_url": "https://learn.paltmed.org/products/core-synthesis-november-6-2027",
+    "organiser_url": "https://learn.paltmed.org/products/core-synthesis-november-6-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      795.0,
+      "Member · Early bird",
+      "2027-03-23"
+     ],
+     [
+      "USD",
+      895.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      995.0,
+      "Member · Late",
+      null
+     ],
+     [
+      "USD",
+      1095.0,
+      "Non-Member · Early bird",
+      "2027-03-23"
+     ],
+     [
+      "USD",
+      1195.0,
+      "Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1295.0,
+      "Non-Member · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "PALTmed Annual Meeting 2028",
+    "start_date": "2028-03-16",
+    "end_date": "2028-03-18",
+    "city": "Cincinnati",
+    "region": "Ohio",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Geriatric Medicine",
+    "organiser_name": "Post-Acute and Long-Term Care Medical Association",
+    "source_url": "https://paltmed.org/events#paltmed-annual-meeting-2028",
+    "booking_url": "https://paltmed.org/events#paltmed-annual-meeting-2028",
+    "organiser_url": "https://paltmed.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
