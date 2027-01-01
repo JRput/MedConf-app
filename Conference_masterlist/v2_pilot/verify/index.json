@@ -6265,6 +6265,17 @@ false
 ],
 "status": 200
 },
+"https://car-asm.ca/accommodations/": {
+"at": "2027-01-01T14:31:55Z",
+"file": "5c23ec24145d",
+"final": "https://car-asm.ca/accommodations/",
+"plain": [
+200,
+362012,
+false
+],
+"status": 200
+},
 "https://car-asm.ca/register/": {
 "at": "2027-01-01T14:28:28Z",
 "file": "d013e9023393",
@@ -23096,6 +23107,17 @@ false
 ],
 "status": 200
 },
+"https://www.aapd.org/education/aapd-2027/registration-housing/": {
+"at": "2027-01-01T14:31:55Z",
+"file": "f3e35ddd40ee",
+"final": "https://www.aapd.org/education/aapd-2027/registration-housing/",
+"plain": [
+200,
+53634,
+false
+],
+"status": 200
+},
 "https://www.aapd.org/education/meetings-calendar-aapd/": {
 "at": "2027-01-01T13:17:09Z",
 "file": "e4efdf9f7be1",
@@ -37979,7 +38001,7 @@ false
 "status": 200
 },
 "https://www.icn2027.com/": {
-"at": "2027-01-01T14:15:35Z",
+"at": "2027-01-01T14:31:55Z",
 "file": "dd781d314e63",
 "final": "https://www.icn2027.com/",
 "plain": [
