@@ -2,13 +2,14 @@
 1 January 2027; July on, and the calendars that run through the year. See world_list_1."""
 import re
 from datetime import date
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates, rows_of
+from .world_societies import place
 
 THREE = r"\n(?P<a>{0})\n(?P<b>{0})\n(?P<c>{0})(?=\n)"
 
@@ -256,10 +257,11 @@ class TTSExtractor(Listed):
     NEXT = "https://www.tts2028.org/"
     ROW = re.compile(r"^(?P<title>[^\n]+?) - TTS Official Section Meeting\n(?P<when>[A-Z]\w+ \d+(?:-\d+)?)\n(?P<city>[^\n,]+),(?: [A-Z]{2},)? (?P<country>[^\n,]+)$", re.M)
     YEAR = re.compile(r"^YEAR (20\d\d)$", re.M)
+    plain_name = staticmethod(lambda cell: re.sub(r"(?: incl\. 1-year IPTA membership)?(?: -->)?(?: \d)?$", "", plain(cell).strip()))
     MONEY = re.compile(r"(?i)patient and family|exhibitor pass|accompanying|banquet|gala|membership")
     KNOWN = MONEY
     PAGES = {
-        "IPTA": Page("http://ipta2027.org/", about="IPTA is a vibrant"),
+        "IPTA": Page("http://ipta2027.org/", about="IPTA is a vibrant", fees="http://ipta2027.org/registration-hotel/registration-information"),
         "ISVCA": Page("https://isvca2027.org/", hall="Linkou Chang Gung Memorial Hospital", city="Taoyuan"),
         "CIIRTA": Page("https://ciirta2027.org/congress-venue.html", says="CIIRTA {year}", hall="Happo-en", address="1-1-1 Shirokanedai, Minato-ku, Tokyo 108-0071", fees="https://ciirta2027.org/conference-registration.html", currency="JPY",
                        rows=re.compile(r"\n(?P<who>(?!Exhibitor|Patient|Accompanying)[A-Z][^\n]+)" + THREE.format(r"JPY [\d,]+")), periods=(("Early", r"Until (\w+ \d+, 20\d\d), 23:59"), ("Regular", ""), ("Late / On-site", ""))),
@@ -293,6 +295,17 @@ class TTSExtractor(Listed):
         got = super().read(shell, html, url, out)
         if "(TTS)" in shell["title"]:
             out["organiser_url"] = self.NEXT
+        if "IPTA" in shell["title"] and shell["start_date"].startswith("2027"):
+            fees, start, tiers = self.PAGES["IPTA"].fees, date.fromisoformat(shell["start_date"]), []
+            if "Francis Marion Hotel where the meeting is taking place" in plain(self.get(self.PAGES["IPTA"].at + "registration-hotel/accommodation")):
+                place(out, "Francis Marion Hotel", shell["city"], shell["country"])
+                out["venue_address"] = "387 King St, Charleston"
+            for t in tables(self.get(fees)):
+                kind = re.match(r"\W*(NON-MEMBER|MEMBER|LMIC)", plain(t))
+                if kind:
+                    heads = [re.sub(r"\s+", " ", plain(h)) for h in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", t, re.S)[1:4]]
+                    tiers += rates(t, start, group={"MEMBER": "Member", "NON-MEMBER": "Non-member", "LMIC": ""}[kind[1]], who=self.plain_name, heads=heads)
+            return whole(tiers, fees) if len(tiers) == 30 else None
         if "ISVCA" not in shell["title"]:
             return got
         fees, start = "https://isvca2027.org/registration", date.fromisoformat(shell["start_date"])
@@ -300,3 +313,48 @@ class TTSExtractor(Listed):
         row = re.compile(r"\n(?:(?P<group>Members of ISVCA[^\n]*|Non-members)\n)?(?P<who>Regular|Trainee / Allied[^\n]+|LMIC Trainee[^\n]+)" + THREE.format(r"[\d,]+"))
         tiers = rows_of(text, row, (("Early-bird", r"Early-bird\s+By (\w+ \d+, 20\d\d)"), ("Standard", ""), ("Late or on-site", "")), start, "TWD")
         return whole(tiers, fees) if len(tiers) == 18 else None
+
+
+class CARExtractor(Meeting):
+    """The society's own calendar holds other bodies' courses too; its second event of the year is the online day for trainees."""
+    SOCIETY, SPECIALTY, ORGANISER = "CAR", "Radiology", "Canadian Association of Radiologists"
+    LISTING_URL, FEES = "https://car-asm.ca/", "https://car-asm.ca/register/"
+    TRAINEES = "https://car.ca/events/virtual-trainee-day-2027/"
+    TITLE, ABOUT = "CAR Annual Scientific Meeting {year}", "It\u2019s time to look ahead to the future of radiology"
+    DAYS = re.compile(r"(?P<when>April \d+ ?- ?\d+, 20\d\d) \| Fairmont The Queen Elizabeth")
+    CITY, COUNTRY, CURRENCY = "Montreal", "Canada", "CAD"
+    KNOWN = re.compile(r"^\$(?:500|650|550)$|administrative fee")         # the workshops of the day before
+
+    def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
+        m = self.DAYS.search(plain(html))
+        return (*days(re.sub(r" ?- ?", "-", m["when"])), self.CITY, self.COUNTRY) if m else (None, None, "", "")
+
+    def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
+        m = re.search(r"\n(Virtual Trainee Day 20\d\d)\n(\w+ \d+, 20\d\d) \|", "\n".join(page_lines(self.get(self.TRAINEES))))
+        start = days(m[2])[0] if m else None
+        return [{"title": f"CAR {m[1]}", "booking_url": self.TRAINEES, "source_url": self.TRAINEES, "start_date": start, "end_date": start, "hall": "", "city": "", "country": ""}] if m and start else []
+
+    def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        super().other(shell, html, url, out)
+        out["event_format"], out["organiser_url"] = "online", self.TRAINEES
+        out["description"] = next((ln for ln in page_lines(self.get(self.TRAINEES)) if ln.startswith("This year\u2019s Virtual Trainee Day")), "")
+        return None
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        got = super().read(shell, html, url, out)
+        if "Annual" in shell["title"] and "Fairmont The Queen Elizabeth" in plain(html):
+            place(out, "Fairmont The Queen Elizabeth", self.CITY, self.COUNTRY)
+        return got
+
+    def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
+        table = next((t for t in tables(html) if "One-Day Pass" in plain(t) and str(start.year) in plain(t)), "")
+        return rates(table, start, self.CURRENCY, heads=["Early Bird until Feb. 15, 2027", "Regular"]) if "To Feb. 15, 2027" in plain(table) else rates(table, start, self.CURRENCY)
+
+
+class ICNExtractor(Meeting):
+    """The world congress of the neuropathology societies, every four years or so; its next one is in Edinburgh."""
+    SOCIETY, SPECIALTY, ORGANISER = "International Society of Neuropathology", "Pathology", "International Society of Neuropathology"
+    LISTING_URL, VENUE = "https://www.icn2027.com/", "https://www.icn2027.com/venue"
+    TITLE, ABOUT = "International Congress of Neuropathology {year}", "The British Neuropathological Society (BNS) is delighted"
+    DAYS = re.compile(r"capital from (?P<when>\d+th \u2013 \d+\w\w \w+ 20\d\d)")
+    CITY, COUNTRY, HALL, ADDRESS = "Edinburgh", "United Kingdom", "Edinburgh International Conference Centre", "150 Morrison Street, Edinburgh EH3 8EE"

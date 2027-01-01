@@ -4,10 +4,12 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
+from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates, rows_of, us_days
+from .world_societies import place
 
 
 class ASTSExtractor(Listed):
@@ -18,8 +20,9 @@ class ASTSExtractor(Listed):
     COUNTRY = "United States"
     LINK = re.compile(r'href="([^"]*/events-landing/(20\d\d)/(\d\d)/(\d\d)/default-calendar/([^"]+?))\s*"')
     OWN = re.compile(r"winter-symposium|american-transplant-congress|fellows-symposium")
-    PLACE = re.compile(r"at (?:the )?(?P<hall>[^\n]+? Center) in (?P<city>[^\n,]+), [A-Z]{2}$|^(?P<inn>[^\n,]+), (?P<street>\d+ [^\n,]+), (?P<town>[^\n,]+), [A-Z]{2} \d{5}$", re.M)
+    PLACE = re.compile(r"at (?:the )?(?P<hall>[^\n]+? Center) in (?P<city>[^\n,]+), [A-Z]{2}$|^(?P<inn>[^\n,]+), (?P<street>\d+ [^\n,]+), (?P<town>[^\n,]+), [A-Z]{2} \d{5}$|^Location: (?P<hotel>[^\n(]+?) \((?P<place>[^\n,]+), [A-Z]{2}\)$", re.M)
     SKIP = re.compile(r"Guest Only")
+    KNOWN_EVENTS = re.compile(r"IPTA|\b203[12]\b")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out, links = [], dict.fromkeys(m.groups() for m in self.LINK.finditer(html))
@@ -38,12 +41,13 @@ class ASTSExtractor(Listed):
                 self.unread.append(f"no last day read for {slug} {y}")
             at = self.PLACE.search(text)
             name = "American Transplant Congress" if "congress" in slug else "ASTS Winter Symposium" if "winter" in slug else "ASTS Fellows Symposium"
-            out.append({"title": f"{name} {y}", "booking_url": url, "source_url": url, "start_date": start, "end_date": end or start, "hall": at and (at["hall"] or at["inn"]) or "", "city": at and (at["city"] or at["town"]) or "",
+            out.append({"title": f"{name} {y}", "booking_url": url, "source_url": url, "start_date": start, "end_date": end or start, "hall": at and (at["hall"] or at["inn"] or at["hotel"]) or "", "city": at and (at["city"] or at["town"] or at["place"]) or "",
                         "country": self.COUNTRY if at else "", "street": at and at["street"] or ""})
         return out if links else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         start, got = date.fromisoformat(shell["start_date"]), None
+        self.KNOWN = re.compile(r"Guest|^\$(?:175|50)\b" if shell["start_date"].startswith("2027") else r"\$")   # later symposia link to the prices of 2027
         if "Winter" in shell["title"]:
             page = self.get(self.SYMPOSIUM)
             lines = page_lines(page)
@@ -226,6 +230,7 @@ class AANEMExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "AANEM", "Neurology", "American Association of Neuromuscular & Electrodiagnostic Medicine"
     LISTING_URL = "https://www.aanem.org/meetings/annual-meeting"
     ULTRA = "https://www.aanem.org/meetings/ultraemg"
+    FUTURE = "https://www.aanem.org/meetings/future-annual-meetings"
     TITLE, CITY = "AANEM Annual Meeting {year}", "San Antonio"
     DAYS = re.compile(r"(?P<when>October \d+\s?[-\u2013]\s?\d+, 20\d\d)")
 
@@ -233,10 +238,20 @@ class AANEMExtractor(Meeting):
         text = "\n".join(page_lines(self.get(self.ULTRA)))
         m, at = re.search(r"^UltraEMG 20\d\d\n(\w+ \d+-\d+, 20\d\d)$", text, re.M), re.search(r"at the (Sonesta (Fort Lauderdale) Beach Hotel)", text)
         start, end = days(m[1]) if m else (None, None)
-        return [{"title": f"AANEM UltraEMG {start[:4]}", "booking_url": self.ULTRA, "source_url": self.ULTRA, "start_date": start, "end_date": end, "hall": at[1] if at else "", "city": at[2] if at else "", "country": self.COUNTRY if at else ""}] if start else []
+        later = []
+        for kind, when, city, land in re.findall(r"^20\d\d AANEM (UltraEMG|Annual Meeting)\n(\w+ \d+ to \d+, 20\d\d)\n([^\n,]+), ([^\n]+)$", "\n".join(page_lines(self.get(self.FUTURE))), re.M):
+            first, last = days(when.replace(" to ", "-"))
+            if first and first > (start if kind == "UltraEMG" and start else f"{self.when(html)[1]}") and in_reach(first, today):
+                later.append({"title": f"AANEM {kind} {first[:4]}", "booking_url": self.FUTURE, "source_url": f"{self.FUTURE}#{kind.split()[0].lower()}-{first[:4]}", "start_date": first, "end_date": last, "hall": "", "city": city,
+                              "country": land if land == "Canada" else self.COUNTRY})
+        return later + [{"title": f"AANEM UltraEMG {start[:4]}", "booking_url": self.ULTRA, "source_url": self.ULTRA, "start_date": start, "end_date": end, "hall": at[1] if at else "", "city": at[2] if at else "", "country": self.COUNTRY if at else ""}] if start else []
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().other(shell, html, url, out)
+        if shell["booking_url"] != self.ULTRA:
+            out["organiser_url"] = self.FUTURE
+            out["event_type"] = "course" if "UltraEMG" in shell["title"] else "conference"
+            return None
         fees = self.get(self.ULTRA + "/register")
         out["event_type"], out["organiser_url"] = "course", self.ULTRA
         out["description"] = next((ln for ln in page_lines(self.get(self.ULTRA)) if ln.startswith("Enhance your knowledge of ultrasound")), "")
@@ -248,6 +263,8 @@ class AAPDExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "AAPD", "Dentistry", "American Academy of Pediatric Dentistry"
     LISTING_URL = "https://www.aapd.org/education/meetings-calendar-aapd/"
     ROW = re.compile(r"^(?P<title>AAPD 20\d\d|Qualifying Exam Prep Course|Joint Faculty of Dentistry RCSI / AAPD Conference)\n(?P<when>\w+ \d+-\d+, 20\d\d)$", re.M)
+    FEES, HALL = "https://www.aapd.org/education/aapd-2027/registration-housing/", "Gaylord National Resort & Convention Center"
+    GUESTS = re.compile(r"Adult Guest|Child")
     PLACE = re.compile(r"^(?:\w+ \d+-\d+, 20\d\d \| |AAPD 20\d\d will be taking place in |Location\n(?:(?P<hall>[^\n]+)\n(?P<street>\d+ [^\n]+)\n)?)(?P<city>[A-Z][^\n,|]+),? (?P<state>[A-Z][\w.]+)(?: \d{5}$|$|, \w+ \d+-\d+, 20\d\d)", re.M)
 
     def title(self, m: "re.Match[str]", start: str) -> str:
@@ -271,6 +288,11 @@ class AAPDExtractor(Listed):
         out["organiser_url"] = at
         if here and here["street"]:
             out["venue_address"] = f"{here['street']}, {here['city']}"
+        if "Session 2027" in shell["title"]:
+            page, out["organiser_url"] = self.get(self.FEES), self.FEES
+            if re.search(rf"{self.HALL} in National Harbor, Maryland, for the {start.year} Annual Session", plain(page)):
+                place(out, self.HALL, "National Harbor", "United States")
+            return whole(rates(next((t for t in tables(page) if "Non-Member Dentist" in plain(t)), ""), start, skip=self.GUESTS), self.FEES)
         if "Course" not in shell["title"] or not here:
             return None
         out["event_type"] = "course"
@@ -323,11 +345,25 @@ class GESTExtractor(Listed):
         out["organiser_url"] = shell["booking_url"]
         if shell["street"]:
             out["venue_address"] = f"{shell['street'].strip()}, {shell['city']}"
+        if "MSK" in shell["title"]:
+            return self.paris(date.fromisoformat(shell["start_date"]))
         if "Annual" not in shell["title"]:
             return None
         fees, start = self.YEARLY + "RegistrationHousing", date.fromisoformat(shell["start_date"])
         text = "\n".join(page_lines(self.get(fees)))
         return whole(rows_of(text, re.compile(r"\n(?P<who>[A-Z][^\n$]+)\n(?P<a>\$[\d,]+)\n(?P<b>\$[\d,]+)\n(?P<c>\$[\d,]+)(?=\n)"), (("Early Bird", r"Early Bird\nThrough (\w+ \d+)"), ("Advanced Rate", r"Advanced Rate\n\w+ \d+\u2013(\w+ \d+)"), ("Onsite Rate", "")), start), fees)
+
+    def paris(self, start: date) -> Optional[FeeRead]:
+        """The page shows the prices of the booking period that runs now and those on site."""
+        fees = self.MSK + "registration/"
+        text = "\n".join(page_lines(self.get(fees)))
+        now = re.search(r"\n(EARLY BIRD|REGULAR|LATE)\n(?:Until |\w+ \d+(?:, 20\d\d)? - )(\w+ \d+, 20\d\d)\nON SALE\n", text)
+        if not now or f"ON-SITE\n{start:%B} {start.day}-" not in text:
+            return None
+        tiers = []
+        for who, a, b in re.findall(r"\n(Physician[^\n]*|Fellow[^\n]*|Industrials[^\n]*)\n(\u20ac ?\d+)\nON-SITE\n(\u20ac ?\d+)(?=\n)", text):
+            tiers += [tier([who, now[1].capitalize()], amount(a, "EUR"), "EUR", now[1] == "EARLY BIRD", days(now[2])[0] if now[1] == "EARLY BIRD" else None), tier([who, "On-site"], amount(b, "EUR"), "EUR", False, None)]
+        return whole(tiers, fees) if len(tiers) == 6 else None
 
 
 class COAExtractor(Meeting):
