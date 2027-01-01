@@ -99,7 +99,7 @@ def in_english(text: str) -> str:
 
 def tidy(text: str) -> str:
     """Days as written by hand, made readable for `days`: "26 th April", "Saturday 26 and Sunday 27 June 2027", "8.00am, 23rd Sep, 2027 - 5.00pm, 25th Sep, 2027"."""
-    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", re.sub(r"(?<=\d) (?:al|au|e|y|et) (?=\d)", " - ", in_english(" ".join(text.split()))))
+    text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", re.sub(r"(?<=\d) (?:al?|au|e|y|et) (?=\d)", " - ", in_english(" ".join(text.split()))))
     text = re.sub(r"(?<=\d)(st|nd|rd|th) of (?=[A-Z])", r"\1 ", text)
     text = re.sub(r"(?<=\d) (?=(?:st|nd|rd|th)\b)", "", text)
     text = re.sub(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? ", "", text)

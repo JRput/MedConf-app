@@ -18,10 +18,16 @@ class ASNCExtractor(_America):
     SOCIETY, SPECIALTY, ORGANISER = "ASNC", "Cardiology", "American Society of Nuclear Cardiology"
     LISTING_URL = "https://www.asnc.org/education-events/"
     _D = r"\n(?P<when>\w+ \d+, 20\d\d(?: \u2014 \w+ \d+, 20\d\d)?)$"
-    EVENTS = (Ev("Nuclear Cardiology Show-a-Case for Fellows-in-Training {year}", r"^Nuclear Cardiology Show-a-Case for Fellows-in-Training" + _D, kind="meeting"),
-              Ev("Cardiac PET Technologist Workshop {year}", r"^Cardiac PET Technologist Workshop" + _D, form="online", kind="workshop"),
-              Ev("ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop {year}", r"^ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop" + _D, kind="workshop"),
-              Ev("ASNC and BNMS Joint Webinar Series {year}", r"^ASNC and BNMS Joint Webinar Series" + _D, form="online", kind="webinar"))
+    _AT = "https://www.asnc.org/event/"
+    EVENTS = (Ev("Nuclear Cardiology Show-a-Case for Fellows-in-Training {year}", r"^Nuclear Cardiology Show-a-Case for Fellows-in-Training" + _D, kind="meeting", city="Houston", hall="Embassy Suites Houston Downtown",
+                 where=_AT + "nuclear-cardiology-for-fellows-in-training/", fees=_AT + "nuclear-cardiology-for-fellows-in-training/", lines=(("Registration", r"^Registration Rates\n(Complimentary)!$"),)),
+              Ev("Cardiac PET Technologist Workshop {year}", r"^Cardiac PET Technologist Workshop" + _D, form="online", kind="workshop", fees=_AT + "cardiac-pet-technologist-workshop/", lines=(
+                  ("Member \u00b7 Early", r"^Members: (\$\d+) \(", r"Early Registration Rates Thru (\w+\. \d+)!"), ("Member \u00b7 Standard", r"^Members: \$\d+ \(Standard: (\$\d+)\)"),
+                  ("Non-member \u00b7 Early", r"^Non-Members: (\$\d+) \(", r"Early Registration Rates Thru (\w+\. \d+)!"), ("Non-member \u00b7 Standard", r"^Non-Members: \$\d+ \(Standard: (\$\d+)\)"))),
+              Ev("ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop {year}", r"^ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop" + _D, kind="workshop", fees=_AT + "asnc-cardiac-pet-mbf-hands-on-workshop/", lines=tuple(
+                  t for row in ("Physician and Scientist Member", "Trainee/Associate/Technologist Member", "Non-Member") for t in (
+                      (row + " \u00b7 Early", "^" + row + r" \u2013 (\$\d+) ", r"Registration Rates: Save now through (\w+ \d+, 20\d\d)"), (row + " \u00b7 Standard", "^" + row + r" \u2013 \$\d+ \(standard rate: (\$\d+)\)")))),
+              Ev("ASNC and BNMS Joint Webinar Series {year}", r"^ASNC and BNMS Joint Webinar Series" + _D, form="online", kind="webinar", fees=_AT + "asnc-bnms-webinar-series/", lines=(("Registration", r"^Registration Rates Per Webinar\n(Complimentary) for all$"),)))
 
 
 class WABIPExtractor(Several):
@@ -250,7 +256,9 @@ class NZSAExtractor(Several):
     LISTING_URL = "https://anaesthesia.nz/events/"
     KNOWN_EVENTS = re.compile(r"(?i)auckland city|pain society|SPAM|pacific|SPANZA|world congress")
     EVENTS = (Ev("PANNZ Educational Update Meeting {year}", r"^(?P<when>\d+-\d+ \w+ 20\d\d)$", at=LISTING_URL + "pannz-educational-update-meeting/", city="Blenheim", hall="Marlborough Events Centre", about="This annual meeting, organised"),
-              Ev("AQUA {year}", r"^AQUA\n(?P<when>\d+-\d+ \w+ 20\d\d)$", city="Queenstown", hall="QT Hotel"))
+              Ev("AQUA {year}", r"^AQUA\n(?P<when>\d+-\d+ \w+ 20\d\d)$", city="Queenstown", hall="QT Hotel"),
+              Ev("Perioperative Advanced Communication Skills Workshop {year}", r"^Perioperative Advanced Communication Skills Workshop\n(?P<when>\d+-\d+ \w+ 20\d\d)$", at=LISTING_URL + "perioperative-advanced-communication-skills-workshop/", city="Queenstown",
+                 kind="workshop", about="A two-day workshop that combined", lines=(("Registration", r"^Registration\n(\$\d+)$"),)))
 
 
 class CanadianPainExtractor(Several):

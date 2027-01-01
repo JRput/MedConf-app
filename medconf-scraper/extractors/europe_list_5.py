@@ -281,7 +281,8 @@ class ESLDExtractor(Several):
     LISTING_URL = "https://www.esld.eu/esld-events"
     KNOWN_EVENTS = re.compile(r"(?i)IMCAS|EADV|collaborative|ESLD THURSDAY|janvier")
     EVENTS = (Ev("ESLD Hands-On Laser & EBD Teaching Course {year}", r"^Sofia, Bulgaria\n(?P<when>.+20\d\d)$", at="https://www.esld.eu/news-detail/96-registration-now-open-esld-hands-on-laser-ebd-teaching-course-sofia-2027", city="Sofia",
-                 hall="Ac\u0131badem City Clinic - University Hospital Tokuda", kind="course", about="This course is designed to combine"),)
+                 hall="Ac\u0131badem City Clinic - University Hospital Tokuda", kind="course", about="This course is designed to combine",
+                 fees="https://www.esld.eu/esld-teaching-course", lines=(("Member", r"^Members fee\n(\d+ \u20ac)$"), ("Non-member", r"^Non members fee\n(\d+ \u20ac)$"))),)
 
 
 class EHTELExtractor(Several):
