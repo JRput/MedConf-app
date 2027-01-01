@@ -28,8 +28,14 @@ async def plain_only(u):                                          # the browser 
         for end in (".gz", ".plain.gz"):
             with gzip.GzipFile(os.path.join(out, n + end), "wb", mtime=0) as f: f.write((body if RAW else slim(body)).encode())
 
+GATE = asyncio.Semaphore(14)                                        # more pages at once and the browser times out on most
+
 async def site(b, urls):
-    for u in urls:
+    for u in urls: await one(b, u)
+
+async def one(b, u):
+    async with GATE:
+      for u in [u]:
         try:
             if not await asyncio.to_thread(robots_gate.allowed, u): index[u] = {"status": "robots_disallowed"}; print(index[u], u); continue
             await asyncio.to_thread(robots_gate.pace, u)
