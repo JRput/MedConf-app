@@ -2,6 +2,7 @@
 days stand in fixed words; `Ev` says where, and what more that page tells. An event whose days can no longer be read is reported, and
 its town, hall and prices are taken only while they still stand on the page, so that next year's edition is not given this year's."""
 import re
+from collections import Counter
 from datetime import date
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 
@@ -10,7 +11,7 @@ from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import day_in, in_reach, whole
-from .world_list_1 import edition, prices, us_days
+from .world_list_1 import prices, us_days
 from .world_societies import DrawnReader, mark, place
 
 
@@ -56,6 +57,13 @@ def in_words(text: str, lines: Tuple[Tuple[str, ...], ...], start: date, currenc
             return []
         out.append(tier(name.split(" | "), cost, currency, bool(last) or "early" in name.lower(), last.isoformat() if last and last < start else None))
     return out
+
+
+def about_year(html: str) -> int:
+    """Of this year and the next four, the one a page's text names most often."""
+    now = date.today().year
+    said = Counter(y for y in re.findall(r"\b20\d\d\b", "\n".join(page_lines(html))) if now <= int(y) < now + 5)
+    return int(said.most_common(1)[0][0]) if said else 0
 
 
 def tidy(text: str) -> str:
@@ -112,7 +120,7 @@ class Several(DrawnReader):
         if e.tables is None and not e.rows and not e.lines:
             return None
         paid = self.get(e.fees) if e.fees else page
-        if not (e.year.format(year=start.year) in plain(paid) if e.year else edition(paid) == start.year):
+        if not (e.year.format(year=start.year) in plain(paid) if e.year else about_year(paid) == start.year):
             self.unread.append(f"{e.title}: the page with the prices is not about {start.year} ({e.fees or url})")
             return None
         if e.fees:
