@@ -25,7 +25,8 @@ class ASNCExtractor(_America):
               Ev("Cardiac PET Technologist Workshop {year}", r"^Cardiac PET Technologist Workshop" + _D, form="online", kind="workshop", fees=_AT + "cardiac-pet-technologist-workshop/", lines=(
                   ("Member \u00b7 Early", r"^Members: (\$\d+) \(", r"Early Registration Rates Thru (\w+\. \d+)!"), ("Member \u00b7 Standard", r"^Members: \$\d+ \(Standard: (\$\d+)\)"),
                   ("Non-member \u00b7 Early", r"^Non-Members: (\$\d+) \(", r"Early Registration Rates Thru (\w+\. \d+)!"), ("Non-member \u00b7 Standard", r"^Non-Members: \$\d+ \(Standard: (\$\d+)\)"))),
-              Ev("ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop {year}", r"^ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop" + _D, kind="workshop", fees=_AT + "asnc-cardiac-pet-mbf-hands-on-workshop/", lines=tuple(
+              Ev("ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop {year}", r"^ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop" + _D, kind="workshop", city="Fairfax", hall="American Society of Nuclear Cardiology Headquarters",
+                 address="10300 Eaton Place", where=_AT + "asnc-cardiac-pet-mbf-hands-on-workshop/", fees=_AT + "asnc-cardiac-pet-mbf-hands-on-workshop/", lines=tuple(
                   t for row in ("Physician and Scientist Member", "Trainee/Associate/Technologist Member", "Non-Member") for t in (
                       (row + " \u00b7 Early", "^" + row + r" \u2013 (\$\d+) ", r"Registration Rates: Save now through (\w+ \d+, 20\d\d)"), (row + " \u00b7 Standard", "^" + row + r" \u2013 \$\d+ \(standard rate: (\$\d+)\)")))),
               Ev("ASNC and BNMS Joint Webinar Series {year}", r"^ASNC and BNMS Joint Webinar Series" + _D, form="online", kind="webinar", fees=_AT + "asnc-bnms-webinar-series/", lines=(("Registration", r"^Registration Rates Per Webinar\n(Complimentary) for all$"),)))

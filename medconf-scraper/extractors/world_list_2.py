@@ -276,6 +276,7 @@ class ASNRExtractor(Listed):
     PAGES = {"Joint": Page("https://www.asnr.org/events/ashnr-asnr-2027-joint-annual-meeting/", fees=FEES, hall="Hilton San Diego Bayfront", city="San Diego", upto="Optional Add-Ons", tables=("",),
                            who=lambda c: re.split(r"\s+(?:\(your choice\)|Access to|Full access|\(Friday)", plain(c))[0]),
              "ASNR 2028": Page("https://www.asnr.org/events/asnr-2028-annual-meeting/", hall="Sheraton Centre Toronto", city="Toronto", country="Canada"),
+             "ASNR 2029": Page("https://www.asnr.org/events/asnr-2029-annual-meeting/", hall="Caesars Palace", city="Las Vegas"),
              "ASSR": Page("https://www.asnr.org/events/american-society-of-spine-radiology-assr-2027-annual-symposium/", hall="Ritz Carlton San Francisco", city="San Francisco")}
 
     def day(self, m: "re.Match[str]") -> str:

@@ -298,7 +298,8 @@ class ACEMExtractor(Listed):
     PAGES = {"Rural and Remote": Page(LIB + "regional-rural-and-remote-emergency-medicine-conference-2027/", about="This year's theme", hall="Hotel Grand Chancellor Hobart", address="1 Davey St", city="Hobart"),
              "Research Symposium": Page(LIB + "research-symposium-2027/", about="The two-day, in-person symposium", hall="Hillstone St Lucia", city="Brisbane"),
              "New Zealand": Page(LIB + "aotearoa-new-zealand-emergency-medicine-conference-2027/", about="Join more than 100 delegates", hall="Rendezvous Heritage Hotel Queenstown", city="Queenstown"),
-             "Queensland Autumn": Page(LIB + "acem-queensland-autumn-symposium-2027/", about="On behalf of", hall="Brisbane Convention & Exhibition Centre", city="Brisbane")}
+             "Queensland Autumn": Page(LIB + "acem-queensland-autumn-symposium-2027/", about="On behalf of", hall="Brisbane Convention & Exhibition Centre", city="Brisbane"),
+             "Annual Scientific Meeting": Page(LIB + "42nd-annual-scientific-meeting-2027/", about="Held in", hall="New Zealand Convention Centre", address="101 Hobson Street", city="Auckland")}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         name = re.sub(r"^\d+\w\w ", "", m["title"].strip())

@@ -877,6 +877,7 @@ class ITSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ITS", "Respiratory Medicine", "Irish Thoracic Society"
     LISTING_URL = "https://irishthoracicsociety.com/events-list/"
     HOME = "https://irishthoracicsociety.com/"
+    SLEEP = "https://www.sleepsociety.org.uk/event/10th-clinical-update-sleep-international-conference/"
     KNOWN = re.compile(r"(?i)pre-sale|both sold out|call for abstracts opens|CPD approval will be")
     ABOUT_ON_PAGE = False                                        # the external events stand on the list only
     KNOWN_EVENTS = re.compile(r"(?i)member gathering|world .*day|awareness|lung month|\bday\b(?<!education day)")
@@ -915,8 +916,11 @@ class ITSExtractor(SocietyReader):
         elif at and at[0] != "Royal College of Physicians":
             place(out, at[0], re.sub(r" \d+$", "", at[-1]) if len(at) > 1 else "", "Ireland")
             out["venue_address"] = ", ".join(at[1:]) if len(at) > 2 else ""
-        elif at:
-            place(out, at[0])
+        elif at:                                                     # London's or Dublin's: the British Sleep Society names the town of the sleep conference
+            said = re.sub(r"\s+", " ", plain(self.get(self.SLEEP))) if "Clinical Update Sleep" in shell["title"] else ""
+            day_ = f"{date.fromisoformat(shell['start_date']):%-d %B %Y}"
+            london = f"Date: {date.fromisoformat(shell['start_date']):%A} {day_} Venue: Royal College of Physicians, London" in said
+            place(out, at[0], *(("London", "United Kingdom") if london else ()))
         if not shell["own"]:
             return None
         said = next((ln for ln in page_lines(html) if ln.startswith(("An interactive", "Two days of", "One day of"))), "")
