@@ -233,9 +233,10 @@ class AACEExtractor(Meeting):
 
 class ASNRExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ASNR", "Radiology", "American Society of Neuroradiology"
-    KNOWN = re.compile(r"^(?:US)?\$(?:150|70|35|100|50)(?:\.00)?\b")
+    KNOWN = re.compile(r"^(?:US)?\$(?:150|70|35|100|50)(?:\.00)?\b|administrative fee|Occupancy|^(?:Member|Member-in-Training/Jr\. Member|Non-Member): ")
     LISTING_URL = "https://www.asnr.org/future-events/"
     COUNTRY = "United States"
+    COURSE = "https://www.asnr.org/comprehensive-neuroradiology-course/"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|ASNR 2026")
     ROW = re.compile(r"^(?P<title>[^\n]*(?P<year>20\d\d)[^\n]*)\n(?P<when>\d+ - \d+ \w+)\n", re.M)
     FEES = "https://www.asnr.org/ashnr-asnr-2027-joint-annual-meeting/ashnr-asnr-2027-joint-annual-meeting-registration/"
@@ -246,6 +247,32 @@ class ASNRExtractor(Listed):
 
     def day(self, m: "re.Match[str]") -> str:
         return f"{m['when']} {m['year']}"
+
+    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
+        """The winter course is not among the future events, only on the home page."""
+        out = super().list_events(html, today)
+        m = re.search(r"^Comprehensive Neuroradiology Course\n(\w+ \d+-\d+, 20\d\d)\n([A-Z][a-z]+)$", "\n".join(page_lines(self.get("https://www.asnr.org/"))), re.M)
+        start, end = days(m[1]) if m else (None, None)
+        if out and start and start >= today.isoformat():
+            out.append({"title": f"ASNR Comprehensive Neuroradiology Course {start[:4]}", "booking_url": self.COURSE, "source_url": self.COURSE, "start_date": start, "end_date": end, "hall": "", "city": m[2], "country": ""})
+        return out
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if "Comprehensive" not in shell["title"]:
+            return super().read(shell, html, url, out)
+        year, hotel = shell["start_date"][:4], "\n".join(page_lines(self.get("https://www.asnr.org/cnc-hotel-and-travel/")))
+        at = re.search(rf"{year} Comprehensive Neuroradiology Course Hotel[^\n]*\nHotel Information\n([^\n]+)\n(\d+ [^\n]+)\n", hotel)
+        super().read({**shell, "hall": at[1] if at else ""}, html, url, out)
+        fees = "https://www.asnr.org/cnc-registration/"
+        out["event_type"], out["organiser_url"] = "course", fees
+        if at:
+            out["venue_address"] = f"{at[2]}, {shell['city']}"
+        out["description"] = next((ln for ln in page_lines(self.get(self.COURSE)) if ln.startswith("The Comprehensive Neuroradiology Course is a")), "")
+        text = "\n".join(page_lines(self.get(fees)))
+        part = re.search(rf"{year} Comprehensive Neuroradiology Course Registration\n.*?\nIn-Person\n(.*?)\nOn Demand.*?\nRegister by (\w+ \d+, 20\d\d)\. Prices increase", text, re.S)
+        if not part:
+            return None
+        return whole([tier([who, "Early"], float(cost.replace(",", "")), "USD", True, days(part[2])[0]) for who, cost in re.findall(r"^([^\n:]+): \$([\d,]+)$", part[1], re.M)], fees)
 
 
 class CAEPExtractor(Meeting):
