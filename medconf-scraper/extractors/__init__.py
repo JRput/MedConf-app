@@ -660,7 +660,6 @@ EXTRACTOR_REGISTRY: Dict[int, type[BaseExtractor]] = {
     468: world_list_4.AAAPExtractor,
     469: world_list_4.AAOMPExtractor,
     470: world_list_4.AAOMRExtractor,
-    471: world_list_4.ACGExtractor,
     472: world_list_4.ASCCPExtractor,
     473: world_list_4.ASMBSExtractor,
     474: world_list_4.ASPNExtractor,

@@ -189,6 +189,7 @@ Owner decision (2027-01-01): of 46 societies whose site rules restrict copying, 
 | HFSA (Heart Failure Society of America) | hfsa.org | Refuses automated visits | The site answers 403 on every page. | Manual yearly entry, or ask for access. |
 | American College of Prosthodontists | prosthodontics.org | Refuses automated visits | The site answers 403 on every page. | Manual yearly entry, or ask for access. |
 | ASE (American Society of Echocardiography) | asecho.org | Refuses automated visits | The site answers 403 on every page. | Manual yearly entry, or ask for access. |
+| ACG (American College of Gastroenterology) | gi.org | Refuses automated visits | The site refused all three trial reads of 1 January 2027 (403 or a browser check), although single pages opened earlier that day. | Manual yearly entry, or ask for access. |
 | VEITHsymposium | veithsymposium.org | Refuses automated visits | The site answers 403, and some pages show a human check. | Manual yearly entry, or ask for access. |
 | SCAI (Society for Cardiovascular Angiography & Interventions) | scai.org | Asks for a human check | The site shows a check that the visitor is a person. Such checks are never worked around. | Manual yearly entry, or ask for a feed. |
 | RACS (Royal Australasian College of Surgeons) | surgeons.org | Asks for a human check | The site shows a check that the visitor is a person. Such checks are never worked around. | Manual yearly entry, or ask for a feed. |

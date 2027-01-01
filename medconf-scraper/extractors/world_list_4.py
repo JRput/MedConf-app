@@ -7,7 +7,7 @@ from .europe_congresses import amount
 from .event_site import FeeRead, _grid, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
-from .world_list_1 import Listed, Meeting, Page, rates, rows_of, us_days
+from .world_list_1 import Listed, Meeting, Page, rates, rows_of
 
 STATES = {s: "United States" for s in ("AZ", "CA", "D.C.", "DC", "FL", "KY", "LA", "MD", "NV", "OR", "TX", "California", "Florida")}
 
@@ -79,7 +79,7 @@ class TOSExtractor(Meeting):
 class CSSANZExtractor(Meeting):
     """The society's own list holds members' evenings and other bodies' meetings; its spring meeting of 2027 is part of this congress."""
     SOCIETY, SPECIALTY, ORGANISER = "CSSANZ", "Colorectal Surgery", "Colorectal Surgical Society of Australia and New Zealand"
-    KNOWN_EVENTS = re.compile(r"JC Nth|EXTERNAL EVENT|ARGANZ|Tripartite|Prato|RESTRICTED EVENT")
+    KNOWN_EVENTS = re.compile(r"JC Nth|EXTERNAL EVENT|ARGANZ|Tripartite|Prato|RESTRICTED EVENT|^When: \w+ \d+, 20\d\d$|APFCP 2027")
     LISTING_URL = "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
     VENUE = LISTING_URL
     TITLE, ABOUT = "Asia Pacific Federation of Coloproctology Congress {year}", "Bringing together colorectal specialists"
@@ -170,66 +170,6 @@ class AAOMRExtractor(Meeting):
     TITLE = "AAOMR Annual Session {year}"
     DAYS = re.compile(r"ANNUAL MEETING\n(?P<when>\w+ \d+-\d+, 20\d\d)\nThe Westin Las Vegas")
     CITY, HALL, ADDRESS = "Las Vegas", "The Westin Las Vegas Hotel & Spa", "160 E. Flamingo Road, Las Vegas, NV 89109"
-
-
-class ACGExtractor(Listed):
-    """Schools and regional courses are sold side by side on one page: the first table with prices is the school's, the second the course's."""
-    SOCIETY, SPECIALTY, ORGANISER = "ACG", "Gastroenterology", "American College of Gastroenterology"
-    LISTING_URL = "https://gi.org/education/educational-resources/?topic=Meeting"
-    COUNTRY = "United States"
-    ROW = re.compile(r"^(?P<title>[^\n]*(?:20\d\d|Series)[^\n]*)\n(?:(?P<city>[A-Z .]+), (?P<country>[A-Z]{2}), )?(?P<when>[A-Z]{3,} \d+ ?- ?\d+, 20\d\d)$", re.M)
-    LANDS = STATES
-    KNOWN = re.compile(r"(?i)hotel|resort fee|per night|plus tax|special meeting rate|^\$\d+ \$\d+$")
-    SAID = (("Registration Fees (", "Regular ("), ("EARLY BIRD", "Early Bird"), ("REG.", "Regular"))
-    PAGES = {"Western Regional": Page("https://gi.org/2027-western/", about="Led by Course Directors Aaron", tables=("Functional GI & Motility Disorders School", "Western Regional Postgraduate Course"), hall="Mandalay Bay Resort"),
-             "ACG/FGS": Page("https://gi.org/2027acg-fgs/", about="Mark your calendars", tables=("Esophagus School", "ACG/FGS Spring Symposium"), hall="Signia Hilton Naples Grande Beach Resort"),
-             "ACG/LGS": Page("https://gi.org/2027-acg-lgs/", about="Mark Your Calendar", tables=("Obesity and Metabolic Disorders School", "ACG/LGS Regional Postgraduate Course"), hall="The Higgins Hotel New Orleans"),
-             "Eastern School": Page("https://gi.org/2027acgeasternschoolseries/", about="Bring your entire practice", hall="The Crystal City Marriott")}
-
-    def title(self, m: "re.Match[str]", start: str) -> str:
-        return re.sub(r"^(?:Meeting: )?(?:20\d\d )?(?=ACG)|^(ACG) 20\d\d", r"\1", m["title"]).replace("ACG\u2019s", "ACG").replace("ACG's", "ACG").strip()
-
-    def day(self, m: "re.Match[str]") -> str:
-        return m["when"].title()
-
-    def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        out = super().list_events(html, today)
-        for s in out or []:
-            s["city"] = s["city"].title().replace("Dc", "DC")
-        return out
-
-    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        got = super().read(shell, html, url, out)
-        out["event_type"] = "conference" if "Annual" in shell["title"] else "course"
-        page = self.PAGES["Eastern School"].at
-        if "Eastern School" in shell["title"]:
-            text, found = "\n".join(page_lines(self.get(page))), [t for t in tables(self.get(page)) if "Two Course Bundle" in plain(t)]
-            ends = re.search(r"Early Bird Registration Fees \(BEFORE (\d+/\d+/\d+)\)", text)
-            if not ends or len(found) != 2 or str(date.fromisoformat(shell["start_date"]).year) not in text:
-                return None
-            start, tiers = date.fromisoformat(shell["start_date"]), []
-            last = us_days(ends[1], start)[0]
-            last = date.fromordinal(last.toordinal() - 1).isoformat()
-            for early, t in zip((True, False), found):
-                t = re.sub(r"(?is)<(del|s|strike)\b[^>]*>.*?</\1>", "", t)                 # the bundle's crossed-out sum
-                part = rates(t, start, "USD")
-                if not part:
-                    return None
-                tiers += [{**p, "tier_label": p["tier_label"] + (" \u00b7 Early Bird" if early else " \u00b7 Regular"), "is_early_bird": early, "early_bird_deadline": last if early else None} for p in part]
-            got = whole(tiers, page)
-        if not got:
-            return got
-        return got._replace(tiers=[{**t, "tier_label": self.member(t["tier_label"])} for t in got.tiers])
-
-    @classmethod
-    def member(cls, label: str) -> str:
-        for a, b in cls.SAID:
-            label = label.replace(a, b)
-        label = re.sub(r"Regular \([^)]*\)", "Regular", label)
-        if "Non-Member Type" in label:
-            return label.replace("Non-Member Type", "Non-Member")
-        parts = label.split(" \u00b7 ")
-        return " \u00b7 ".join(parts[:-2] + ["ACG Member"] + parts[-2:])
 
 
 class ASCCPExtractor(Listed):

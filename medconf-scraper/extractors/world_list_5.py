@@ -172,7 +172,7 @@ class ASPIREExtractor(Meeting):
 
 class ASPHOExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ASPHO", "Haematology", "American Society of Pediatric Hematology/Oncology"
-    KNOWN_EVENTS = re.compile(r"^2028 Conference$|\| (?:Mon|Tues|Wednes|Thurs|Fri)day, \w+ \d+, 20\d\d \|")
+    KNOWN_EVENTS = re.compile(r"^2028 Conference$|\| (?:Mon|Tues|Wednes|Thurs|Fri)day, \w+ \d+, 20\d\d \||^(?:Mon|Tues|Wednes|Thurs|Fri)day, \w+ \d+, 20\d\d$")
     LISTING_URL = FEES = "https://aspho.org/meetings/conference/2027-conference/registration"
     REVIEW = "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course"
     HOTEL = "https://aspho.org/meetings/conference/2027-conference/2027-hotel-and-travel"

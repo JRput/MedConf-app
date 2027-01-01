@@ -483,7 +483,6 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   'AAAP Addiction': { short: 'AAAP Addiction', name: 'American Academy of Addiction Psychiatry', kind: 'international', country: 'US' },
   AAOMP: { short: 'AAOMP', name: 'American Academy of Oral and Maxillofacial Pathology', kind: 'international', country: 'US' },
   AAOMR: { short: 'AAOMR', name: 'American Academy of Oral and Maxillofacial Radiology', kind: 'international', country: 'US' },
-  ACG: { short: 'ACG', name: 'American College of Gastroenterology', kind: 'international', country: 'US' },
   ASCCP: { short: 'ASCCP', name: 'American Society for Colposcopy and Cervical Pathology', kind: 'international', country: 'US' },
   ASMBS: { short: 'ASMBS', name: 'American Society for Metabolic and Bariatric Surgery', kind: 'international', country: 'US' },
   ASPN: { short: 'ASPN', name: 'American Society of Pediatric Nephrology', kind: 'international', country: 'US' },

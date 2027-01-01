@@ -250,8 +250,8 @@ jobs:
             source_ids: "454,455,456,457,458,459,460,461,462,463,464,465"
             source_names: "ASDS APHRS HSANZ ACRRM CTOS SFP IAASM ANZSCTS TOS CSSANZ SNO WFSA"
           - group: RR
-            source_ids: "466,467,468,469,470,471,472,473,474,475,476,477"
-            source_names: "INS ISRS AAAP-Addiction AAOMP AAOMR ACG ASCCP ASMBS ASPN APOA APSS ACEM"
+            source_ids: "466,467,468,469,470,472,473,474,475,476,477"
+            source_names: "INS ISRS AAAP-Addiction AAOMP AAOMR ASCCP ASMBS ASPN APOA APSS ACEM"
           - group: SS
             source_ids: "478,479,480,481,482,483,484,485,486,487,488,489"
             source_names: "ASA-Australia ANZAN ANZSN ANZSPM CARO CFPC IAC ISAPS SAEM SDBP SOGC ASTS"
