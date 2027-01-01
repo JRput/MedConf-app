@@ -1,0 +1,671 @@
+{
+ "389": {
+  "society": "SCDA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SCDA Educational Conference 2027",
+    "start_date": "2027-03-04",
+    "end_date": "2027-03-07",
+    "venue_name": "Portland Marriott Downtown Waterfront",
+    "city": "Portland",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Special Care Dentistry",
+    "organiser_name": "Special Care Dentistry Association",
+    "source_url": "https://www.scdacon.org/#2027",
+    "booking_url": "https://www.scdacon.org/#2027",
+    "organiser_url": "https://www.scdacon.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "403": {
+  "society": "WMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "WMS Winter Conference 2027",
+    "start_date": "2027-03-07",
+    "end_date": "2027-03-10",
+    "venue_name": "Keystone Convention Center",
+    "city": "Keystone",
+    "region": "Colorado",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Wilderness Medical Society",
+    "source_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-winter-conference-2027",
+    "booking_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-winter-conference-2027",
+    "organiser_url": "https://wms.org/WMS/Attend/Conferences/27-Winter-Conference/Master_Winter_2027.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "WMS Wilderness EMS Medical Director Course 2027",
+    "start_date": "2027-06-26",
+    "end_date": "2027-06-27",
+    "city": "Stevenson",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Wilderness Medical Society",
+    "source_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-wilderness-ems-medical-director-course-2027",
+    "booking_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-wilderness-ems-medical-director-course-2027",
+    "organiser_url": "https://wms.org/WMS/Attend/Conferences/SC27/Master_Summer_2027.aspx?7aa807e6ee61=14",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      500.0,
+      "Course fee",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "WMS Summer Conference 2027",
+    "start_date": "2027-06-27",
+    "end_date": "2027-06-30",
+    "venue_name": "Skamania Lodge",
+    "city": "Stevenson",
+    "country": "United States",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Wilderness Medical Society",
+    "source_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-summer-conference-2027",
+    "booking_url": "https://wms.org/Shared_Content/Events/Events_List.aspx#wms-summer-conference-2027",
+    "organiser_url": "https://wms.org/summer27",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "417": {
+  "society": "ASCVTS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASCVTS Annual Meeting 2027",
+    "start_date": "2027-05-19",
+    "end_date": "2027-05-22",
+    "city": "Yokohama",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiothoracic Surgery",
+    "organiser_name": "Asian Society for Cardiovascular and Thoracic Surgery",
+    "source_url": "https://ascvts.org/annual-meeting.html#2027",
+    "booking_url": "https://ascvts.org/annual-meeting.html#2027",
+    "organiser_url": "https://site2.convention.co.jp/ascvts2027/index.html",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "431": {
+  "society": "IOIS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IOIS Congress 2027",
+    "start_date": "2027-07-07",
+    "end_date": "2027-07-10",
+    "city": "Fukuoka",
+    "country": "Japan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "International Ocular Inflammation Society",
+    "source_url": "https://iois.info/#2027",
+    "booking_url": "https://iois.info/#2027",
+    "organiser_url": "https://iois.info/page.php?edi_id=1699",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      500.0,
+      "Member · Ophthalmologist · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      600.0,
+      "Member · Ophthalmologist · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      750.0,
+      "Non-member · Ophthalmologist · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      850.0,
+      "Non-member · Ophthalmologist · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Member · Young Ophthalmologist (under age 40) · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Member · Young Ophthalmologist (under age 40) · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      400.0,
+      "Non-member · Young Ophthalmologist (under age 40) · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      500.0,
+      "Non-member · Young Ophthalmologist (under age 40) · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "Member · Resident in training · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Member · Resident in training · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Non-member · Resident in training · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      450.0,
+      "Non-member · Resident in training · After March 31",
+      null
+     ],
+     [
+      "EUR",
+      250.0,
+      "Other Medical, Healthcare or Scientific Professional · Before March 31",
+      "2027-03-30"
+     ],
+     [
+      "EUR",
+      350.0,
+      "Other Medical, Healthcare or Scientific Professional · After March 31",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "445": {
+  "society": "ANA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANA Annual Meeting 2027",
+    "start_date": "2027-09-18",
+    "end_date": "2027-09-21",
+    "venue_name": "Chicago Marriott Downtown Magnificent Mile",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "American Neurological Association",
+    "source_url": "https://myana.org/meetings/future-annual-meeting-dates/#2027",
+    "booking_url": "https://myana.org/meetings/future-annual-meeting-dates/#2027",
+    "organiser_url": "https://myana.org/meetings/future-annual-meeting-dates/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ANA Annual Meeting 2028",
+    "start_date": "2028-09-16",
+    "end_date": "2028-09-19",
+    "venue_name": "The Westin Boston Seaport District",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "American Neurological Association",
+    "source_url": "https://myana.org/meetings/future-annual-meeting-dates/#2028",
+    "booking_url": "https://myana.org/meetings/future-annual-meeting-dates/#2028",
+    "organiser_url": "https://myana.org/meetings/future-annual-meeting-dates/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "459": {
+  "society": "SFP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 6.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Society of Family Planning Annual Meeting 2027",
+    "start_date": "2027-10-30",
+    "end_date": "2027-11-01",
+    "city": "Philadelphia",
+    "region": "Pennsylvania",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Sexual & Reproductive Health",
+    "organiser_name": "Society of Family Planning",
+    "source_url": "https://societyfp.org/learning/annual-meeting/#2027",
+    "booking_url": "https://societyfp.org/learning/annual-meeting/#2027",
+    "organiser_url": "https://societyfp.org/learning/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      687.0,
+      "SFP members · Early bird",
+      "2027-07-28"
+     ],
+     [
+      "USD",
+      795.0,
+      "SFP members · General",
+      null
+     ],
+     [
+      "USD",
+      879.0,
+      "Non-members · Early bird",
+      "2027-07-28"
+     ],
+     [
+      "USD",
+      1018.0,
+      "Non-members · General",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Students/residents · Early bird",
+      "2027-07-28"
+     ],
+     [
+      "USD",
+      425.0,
+      "Students/residents · General",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "473": {
+  "society": "ASMBS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASMBS Annual Meeting 2027",
+    "start_date": "2027-06-27",
+    "end_date": "2027-07-01",
+    "venue_name": "Walt Disney World Swan & Dolphin",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Society for Metabolic and Bariatric Surgery",
+    "source_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2027",
+    "booking_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2027",
+    "organiser_url": "https://asmbs.org/professional-development/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASMBS Annual Meeting 2028",
+    "start_date": "2028-06-04",
+    "end_date": "2028-06-08",
+    "venue_name": "Caesars Forum",
+    "city": "Las Vegas",
+    "region": "Nevada",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Society for Metabolic and Bariatric Surgery",
+    "source_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2028",
+    "booking_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2028",
+    "organiser_url": "https://asmbs.org/professional-development/meetings-of-interest/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ASMBS Annual Meeting 2029",
+    "start_date": "2029-06-02",
+    "end_date": "2029-06-07",
+    "venue_name": "Kentucky International Convention Center",
+    "city": "Louisville",
+    "region": "Kentucky",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Society for Metabolic and Bariatric Surgery",
+    "source_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2029",
+    "booking_url": "https://asmbs.org/professional-development/meetings-of-interest/#asmbs-annual-meeting-2029",
+    "organiser_url": "https://asmbs.org/professional-development/meetings-of-interest/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "487": {
+  "society": "SDBP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 56.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SDBP Annual Meeting 2027",
+    "start_date": "2027-09-22",
+    "end_date": "2027-09-26",
+    "city": "Washington",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Society for Developmental and Behavioral Pediatrics",
+    "source_url": "https://sdbp.org/annual-meeting/#2027",
+    "booking_url": "https://sdbp.org/annual-meeting/#2027",
+    "organiser_url": "https://sdbp.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SDBP Virtual Winter Conference 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Paediatrics",
+    "organiser_name": "Society for Developmental and Behavioral Pediatrics",
+    "source_url": "https://sdbp.org/2027-virtual-winter-conference/",
+    "booking_url": "https://sdbp.org/2027-virtual-winter-conference/",
+    "organiser_url": "https://sdbp.org/2027-virtual-winter-conference/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      150.0,
+      "Physicians/Psychologists/Other Professionals",
+      null
+     ],
+     [
+      "USD",
+      85.0,
+      "Fellows & Residents",
+      null
+     ],
+     [
+      "USD",
+      20.0,
+      "Students",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "501": {
+  "society": "GEST",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "GEST MSK Conference 2027",
+    "start_date": "2027-01-22",
+    "end_date": "2027-01-23",
+    "venue_name": "Paris Marriott Rive Gauche Hotel",
+    "city": "Paris",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Global Embolization Symposium and Technologies",
+    "source_url": "https://gestmsk.com/",
+    "booking_url": "https://gestmsk.com/",
+    "organiser_url": "https://gestmsk.com/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      1050.0,
+      "Physician / Allied Professional · Late",
+      null
+     ],
+     [
+      "EUR",
+      1150.0,
+      "Physician / Allied Professional · On-site",
+      null
+     ],
+     [
+      "EUR",
+      700.0,
+      "Fellow, student, paramedic · Late",
+      null
+     ],
+     [
+      "EUR",
+      750.0,
+      "Fellow, student, paramedic · On-site",
+      null
+     ],
+     [
+      "EUR",
+      1390.0,
+      "Industrials (non-sponsor) · Late",
+      null
+     ],
+     [
+      "EUR",
+      1490.0,
+      "Industrials (non-sponsor) · On-site",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "GEST LATAM Conference 2027",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-23",
+    "venue_name": "Instituto de Ensino e Pesquisa Hospital Sírio Libanês",
+    "city": "São Paulo",
+    "country": "Brazil",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Global Embolization Symposium and Technologies",
+    "source_url": "https://www.gestlatam.com.br",
+    "booking_url": "https://www.gestlatam.com.br",
+    "organiser_url": "https://www.gestlatam.com.br",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "515": {
+  "society": "AAHKS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAHKS Spring Meeting 2027",
+    "start_date": "2027-04-29",
+    "end_date": "2027-05-01",
+    "venue_name": "JW Marriott Essex House New York",
+    "city": "New York",
+    "region": "New York",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Trauma & Orthopaedics",
+    "organiser_name": "American Association of Hip and Knee Surgeons",
+    "source_url": "https://www.aahks.org/aahks-spring-meeting/#2027",
+    "booking_url": "https://www.aahks.org/aahks-spring-meeting/#2027",
+    "organiser_url": "https://www.aahks.org/aahks-spring-meeting/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      450.0,
+      "Arthroplasty Surgeon in Training (AIT) Members",
+      null
+     ],
+     [
+      "USD",
+      500.0,
+      "International Members",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "All Other Member Categories",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Non-Members",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
