@@ -1,0 +1,525 @@
+{
+ "605": {
+  "society": "EWMA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Wound Management Association Conference 2027",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-28",
+    "venue_name": "Helsinki Expo and Convention Centre (Messukeskus)",
+    "city": "Helsinki",
+    "country": "Finland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "European Wound Management Association",
+    "source_url": "https://ewma.org/ewma2027/#european-wound-management-association-conference-2027",
+    "booking_url": "https://ewma.org/ewma2027/#european-wound-management-association-conference-2027",
+    "organiser_url": "https://ewma.org/ewma2027/registration-hotel/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      589.0,
+      "3 days · Member (EWMA, a cooperating national society, SHHY or the Finnish Nurses Association) · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      695.0,
+      "3 days · Member (EWMA, a cooperating national society, SHHY or the Finnish Nurses Association) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      775.0,
+      "3 days · Member (EWMA, a cooperating national society, SHHY or the Finnish Nurses Association) · Late",
+      null
+     ],
+     [
+      "EUR",
+      708.0,
+      "3 days · Non-member · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      817.0,
+      "3 days · Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      898.0,
+      "3 days · Non-member · Late",
+      null
+     ],
+     [
+      "EUR",
+      329.0,
+      "3 days · Student · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      329.0,
+      "3 days · Student · Regular",
+      null
+     ],
+     [
+      "EUR",
+      373.0,
+      "3 days · Student · Late",
+      null
+     ],
+     [
+      "EUR",
+      980.0,
+      "3 days · Industry delegate (non-exhibiting) · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      1088.0,
+      "3 days · Industry delegate (non-exhibiting) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1170.0,
+      "3 days · Industry delegate (non-exhibiting) · Late",
+      null
+     ],
+     [
+      "EUR",
+      472.0,
+      "2 days (26-27 May) · Member of SHHY or the Finnish Nurses Association · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      545.0,
+      "2 days (26-27 May) · Member of SHHY or the Finnish Nurses Association · Regular",
+      null
+     ],
+     [
+      "EUR",
+      599.0,
+      "2 days (26-27 May) · Member of SHHY or the Finnish Nurses Association · Late",
+      null
+     ],
+     [
+      "EUR",
+      385.0,
+      "1 day · Member or non-member · Early",
+      "2027-04-08"
+     ],
+     [
+      "EUR",
+      424.0,
+      "1 day · Member or non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      506.0,
+      "1 day · Member or non-member · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "European Wound Management Association Conference 2028",
+    "start_date": "2028-05-10",
+    "end_date": "2028-05-12",
+    "venue_name": "RAI Amsterdam Convention Centre",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "European Wound Management Association",
+    "source_url": "https://ewma.org/ewma-2028-conference/",
+    "booking_url": "https://ewma.org/ewma-2028-conference/",
+    "organiser_url": "https://ewma.org/ewma-2028-conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "612": {
+  "society": "ASNC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Nuclear Cardiology Show-a-Case for Fellows-in-Training 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-09",
+    "venue_name": "Embassy Suites Houston Downtown",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#nuclear-cardiology-show-a-case-for-fellows-in-training-2027",
+    "booking_url": "https://www.asnc.org/education-events/#nuclear-cardiology-show-a-case-for-fellows-in-training-2027",
+    "organiser_url": "https://www.asnc.org/event/nuclear-cardiology-for-fellows-in-training/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      0.0,
+      "Registration",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Cardiac PET Technologist Workshop 2027",
+    "start_date": "2027-02-27",
+    "end_date": "2027-02-28",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#cardiac-pet-technologist-workshop-2027",
+    "booking_url": "https://www.asnc.org/education-events/#cardiac-pet-technologist-workshop-2027",
+    "organiser_url": "https://www.asnc.org/event/cardiac-pet-technologist-workshop/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      79.0,
+      "Member · Early",
+      "2027-02-04"
+     ],
+     [
+      "USD",
+      99.0,
+      "Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      149.0,
+      "Non-member · Early",
+      "2027-02-04"
+     ],
+     [
+      "USD",
+      175.0,
+      "Non-member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASNC Cardiac PET and Myocardial Blood Flow Hands-On Workshop 2027",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-20",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#asnc-cardiac-pet-and-myocardial-blood-flow-hands-on-workshop-2027",
+    "booking_url": "https://www.asnc.org/education-events/#asnc-cardiac-pet-and-myocardial-blood-flow-hands-on-workshop-2027",
+    "organiser_url": "https://www.asnc.org/event/asnc-cardiac-pet-mbf-hands-on-workshop/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      600.0,
+      "Physician and Scientist Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      700.0,
+      "Physician and Scientist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      450.0,
+      "Trainee/Associate/Technologist Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      550.0,
+      "Trainee/Associate/Technologist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      850.0,
+      "Non-Member · Early",
+      "2027-02-15"
+     ],
+     [
+      "USD",
+      999.0,
+      "Non-Member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASNC and BNMS Joint Webinar Series 2027",
+    "start_date": "2027-03-09",
+    "end_date": "2027-04-20",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "American Society of Nuclear Cardiology",
+    "source_url": "https://www.asnc.org/education-events/#asnc-and-bnms-joint-webinar-series-2027",
+    "booking_url": "https://www.asnc.org/education-events/#asnc-and-bnms-joint-webinar-series-2027",
+    "organiser_url": "https://www.asnc.org/event/asnc-bnms-webinar-series/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      0.0,
+      "Registration",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "615": {
+  "society": "WEO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "WEO Capsule Endoscopy Global Summit 2027",
+    "start_date": "2027-03-27",
+    "end_date": "2027-03-28",
+    "venue_name": "Chongqing, China | Online",
+    "city": "Chongqing",
+    "country": "China",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Gastroenterology",
+    "organiser_name": "World Endoscopy Organization",
+    "source_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "booking_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "organiser_url": "https://www.worldendo.org/events/weo-capsule-endoscopy-global-summit-2027-weo-cegs",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "619": {
+  "society": "PANLAR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Pan American Congress of Rheumatology PANLAR 2027",
+    "start_date": "2027-04-14",
+    "end_date": "2027-04-17",
+    "venue_name": "Hotel Hilton",
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Rheumatology",
+    "organiser_name": "Pan-American League of Associations for Rheumatology",
+    "source_url": "https://congreso-panlar.com/#pan-american-congress-of-rheumatology-panlar-2027",
+    "booking_url": "https://congreso-panlar.com/#pan-american-congress-of-rheumatology-panlar-2027",
+    "organiser_url": "https://congreso-panlar.com/tarifas-de-inscripcion",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      550.0,
+      "Rheumatologists · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      600.0,
+      "Rheumatologists · Regular",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Rheumatologists · Late",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Related professionals · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      600.0,
+      "Related professionals · Regular",
+      null
+     ],
+     [
+      "USD",
+      650.0,
+      "Related professionals · Late",
+      null
+     ],
+     [
+      "USD",
+      270.0,
+      "Physiotherapy, occupational therapy, nursing and nutrition graduates · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      320.0,
+      "Physiotherapy, occupational therapy, nursing and nutrition graduates · Regular",
+      null
+     ],
+     [
+      "USD",
+      370.0,
+      "Physiotherapy, occupational therapy, nursing and nutrition graduates · Late",
+      null
+     ],
+     [
+      "USD",
+      70.0,
+      "Residents and students · Early",
+      "2027-01-12"
+     ],
+     [
+      "USD",
+      90.0,
+      "Residents and students · Regular",
+      null
+     ],
+     [
+      "USD",
+      110.0,
+      "Residents and students · Late",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Day pass",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "621": {
+  "society": "AACT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 46.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "North American Congress of Clinical Toxicology (NACCT) 2027",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-19",
+    "city": "Charlotte",
+    "region": "North Carolina",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Academy of Clinical Toxicology",
+    "source_url": "https://www.clintox.org/nacct#north-american-congress-of-clinical-toxicology-nacct-2027",
+    "booking_url": "https://www.clintox.org/nacct#north-american-congress-of-clinical-toxicology-nacct-2027",
+    "organiser_url": "https://www.clintox.org/nacct",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AACT Section Webinar: Geriatric Toxicology",
+    "start_date": "2027-01-05",
+    "end_date": "2027-01-05",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Academy of Clinical Toxicology",
+    "source_url": "https://www.clintox.org/event/aact-webinar-20270105",
+    "booking_url": "https://www.clintox.org/event/aact-webinar-20270105",
+    "organiser_url": "https://www.clintox.org/event/aact-webinar-20270105",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AACT Section Webinar: Toxic History",
+    "start_date": "2027-03-16",
+    "end_date": "2027-03-16",
+    "event_format": "online",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "American Academy of Clinical Toxicology",
+    "source_url": "https://www.clintox.org/event/aact-webinar-20270316",
+    "booking_url": "https://www.clintox.org/event/aact-webinar-20270316",
+    "organiser_url": "https://www.clintox.org/event/aact-webinar-20270316",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
