@@ -496,6 +496,8 @@ class CFPCExtractor(Meeting):
     LISTING_URL = "https://fmf.cfpc.ca/hours-location/"
     VENUE = LISTING_URL
     TITLE = "Family Medicine Forum {year}"
+    LATER_AT = "https://fmf.cfpc.ca/future-events/"
+    LATER = re.compile(r"^(?P<when>\w+ \d+ \u2013 \d+, 20\d\d)\n(?P<city>[^\n,]+), \w+$", re.M)
     DAYS = re.compile(r"FMF 20\d\d (?P<when>\w+ \d+-\d+, 20\d\d)\nLocation: Vancouver Convention Centre")
     CITY, COUNTRY, HALL, ADDRESS = "Vancouver", "Canada", "Vancouver Convention Centre", "1055 Canada Pl, Vancouver, BC, V6C 0C3"
 

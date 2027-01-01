@@ -168,6 +168,19 @@ def prices(html: str, start: date, currency: str, names: Sequence[Optional[str]]
     return out if len(priced) >= len(names) else []
 
 
+class Also(NamedTuple):
+    """One more event of the same society, on a page of its own. `find`: where its days stand there (group "when")."""
+    url: str
+    find: str
+    title: str                                                           # "{year}" is filled in
+    city: str = ""
+    hall: str = ""
+    country: str = "United States"
+    kind: str = "conference"
+    form: str = "in_person"
+    about: str = ""                                                      # how the sentence that describes it begins
+
+
 class Meeting(SiteReader):
     """One yearly meeting of a society outside Europe; `DAYS`, `CITY` and the rest as in SiteReader. `TABLES`: the headings over its price tables,
     in their order, or "" where the one table needs none. `ABOUT`: how the sentence that describes it begins."""
@@ -180,21 +193,40 @@ class Meeting(SiteReader):
     ROWS: Optional[re.Pattern] = None                                    # prices laid out as lines: see rows_of
     PERIODS: Tuple[Tuple[str, str], ...] = ()
     UPTO = ""
-    LATER: Optional[re.Pattern] = None                                   # its later meetings: groups "when", "city" and, where given, "hall"
+    LATER: Optional[re.Pattern] = None                                   # its later meetings: groups "when", "city" and, where given, "hall" and "land"
+    LATER_AT = ""                                                        # the page they are on, when not the first
+    ALSO: Tuple[Also, ...] = ()
     who = staticmethod(event_site.label)
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         out = []
-        for m in self.LATER.finditer("\n".join(page_lines(html))) if self.LATER else ():
+        at = self.LATER_AT or self.LISTING_URL
+        for m in self.LATER.finditer("\n".join(page_lines(self.get(at) if self.LATER_AT else html))) if self.LATER else ():
             start, end = days(m["when"])
-            if start and in_reach(start, today):
-                out.append({"title": self.TITLE.format(year=start[:4]), "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{start[:4]}", "start_date": start, "end_date": end,
-                            "city": m["city"].strip(), "country": self.COUNTRY, "hall": (m.groupdict().get("hall") or "").strip()})
+            if start and in_reach(start, today) and not (self.LATER_AT and start[:4] == str(today.year)):       # this year's is the meeting itself
+                out.append({"title": self.TITLE.format(year=start[:4]), "booking_url": at, "source_url": f"{at}#{start[:4]}", "start_date": start, "end_date": end,
+                            "city": m["city"].strip(), "country": m.groupdict().get("land") or self.COUNTRY, "hall": (m.groupdict().get("hall") or "").strip()})
+        for k, a in enumerate(self.ALSO):
+            m = re.search(a.find, "\n".join(page_lines(self.get(a.url))), re.M)
+            start, end = days(m["when"]) if m else (None, None)
+            if not start:
+                self.unread.append(f"no day read for {a.title} ({a.url})")
+            elif start >= today.isoformat() and in_reach(start, today):
+                out.append({"title": a.title.format(year=start[:4]), "booking_url": a.url, "source_url": a.url if [b.url for b in self.ALSO].count(a.url) == 1 else f"{a.url}#{start}", "start_date": start, "end_date": end,
+                            "city": a.city, "country": a.country, "hall": a.hall, "also": k})
         return out
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         place(out, shell.get("hall") or "", shell.get("city") or "", shell.get("country") or "")
         self.ABOUT_ON_PAGE = False
+        if shell.get("also") is None:
+            return None
+        a = self.ALSO[shell["also"]]
+        page = self.get(a.url)
+        out.update(event_type=a.kind, event_format=a.form, organiser_url=a.url, description=next((ln for ln in page_lines(page) if a.about and ln.startswith(a.about)), ""))
+        return self.also_fees(a, page, date.fromisoformat(shell["start_date"]))
+
+    def also_fees(self, a: Also, page: str, start: date) -> Optional[FeeRead]:
         return None
 
     def words(self, lines: List[str]) -> str:
@@ -358,6 +390,7 @@ class NANSExtractor(Meeting):
     CITY, HALL, ABOUT = "Las Vegas", "Caesars Palace", "Each year, the NANS Annual Meeting brings together"
     TABLES = ("Full conference", "Friday only", "Saturday only", None, None)
     SKIP = re.compile(r"^Guest")
+    ALSO = (Also("https://www.nans.org/neural-interfaces/", r"^(?P<when>\w+ \d+\u2013\d+, 20\d\d)\nArlington, Virginia$", "Neural Interfaces {year}", "Arlington", about="Neural Interfaces is where clinicians"),)
     LATER = re.compile(r"NANS 20\d\d: (?P<when>\w+ \d+-\d+, 20\d\d), (?P<city>[A-Z][\w ]+)")
     OTHER_FEES = re.compile(r"Pre-Conference Course Fees$")
 

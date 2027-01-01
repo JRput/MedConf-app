@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
-from .world_list_1 import Listed, Meeting, Page, rates
+from .world_list_1 import Also, Listed, Meeting, Page, rates, rows_of
 from .world_societies import DrawnReader
 
 
@@ -275,7 +275,20 @@ class IFSOExtractor(Listed):
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().read(shell, html, url, out)
         out["description"] = next((ln for ln in page_lines(html) if re.match(r"Join us (?:for|in) .{60}|This landmark gathering", ln)), "")
-        return None
+        start = date.fromisoformat(shell["start_date"])
+        if shell["city"] == "Singapore":
+            fees, until, row = url + "registration/", r"EARLY BIRD\nUntil (\w+ \d+, 20\d\d)", r"^\*{0,2} ?(?P<who>[A-Z][^\n$]+)\n(?P<a>\$ \d+)\n(?P<b>\$ \d+)$"
+            periods, extra = (("Early Bird", until), ("Regular", "")), r"^(?P<who>[A-Z][^\n]+)\n(?P<a>\d+ USD)$"
+        elif shell["city"] == "Manama":
+            fees, until, row = "https://www.ifsomenac2027.com/registration.php", r"Early Bird \(Until (\d+ ?\w\w \w+ 20\d\d)\)", r"^(?P<who>[A-Z][^\n]+)\n(?P<a>USD [\d.]+)\n(?P<b>USD [\d.]+)\n(?P<c>USD [\d.]+)$"
+            periods, extra = (("Early Bird", until), ("Regular", ""), ("On-site", "")), r"^(?P<who>[A-Z][^\n]+)\n(?P<a>USD \d+)$"
+        else:
+            return None
+        text = re.sub(r"(?<=\d) (?=(?:st|nd|rd|th) )", "", "\n".join(page_lines(self.get(fees)))).replace("| ", " / ")
+        out["organiser_url"] = fees
+        got = rows_of(text, re.compile(row, re.M), periods, start)
+        shop = [tier(["Workshop", re.sub(r" \(\d+\w\w \w+ 20\d\d\)", "", m["who"])], float(m["a"].replace("USD", "")), "USD") for m in re.finditer(extra, text, re.M)]
+        return whole(got + shop, fees) if got else None
 
 
 class WAMLExtractor(Meeting):
@@ -438,6 +451,8 @@ class ISDEExtractor(Meeting):
     LISTING_URL = "https://isde-congress.net/"
     TITLE, VENUE = "ISDE World Congress for Esophageal Diseases {year}", LISTING_URL
     DAYS = re.compile(r"taking place (?P<when>\w+ \d+\u2013\d+, 20\d\d), in Utrecht")
+    LATER_AT = "https://isde-congress.net/bid_guidelines/"
+    LATER = re.compile(r"^(?P<when>\w+ \d+-\d+, 20\d\d) \u2013 (?P<city>[^\n,]+), (?P<land>\w+)$", re.M)
     CITY, COUNTRY, HALL, ABOUT = "Utrecht", "Netherlands", "Royal Jaarbeurs", "It is my great pleasure to invite you to the 23rd ISDE"
 
 
@@ -554,7 +569,18 @@ class ASDSExtractor(Meeting):
     TITLE = "ASDS Annual Meeting {year}"
     CITY = "Chicago"
     LATER = re.compile(r"^20\d\d ASDS Annual Meeting - (?P<city>National Harbor|Chicago)\n(?P<when>\w+\. \d+[\u2013-]\d+, 20\d\d)\n(?P<hall>[^\n]+)$", re.M)
+    ALSO = (Also("https://www.asds.net/Education/In-Person-Courses/Resident-Cosmetic-Symposium", r"^Date: (?P<when>\w+day, \w+ \d+ - \w+day, \w+ \d+, 20\d\d)\nLocation: Thompson Dallas", "ASDS Premier Annual Resident Cosmetic Symposium {year}", "Dallas", "Thompson Dallas", kind="course", about="The ASDS Premier Annual Resident"),
+            Also("https://www.asds.net/Education/In-Person-Courses/Resident-Workshop-Energy-Based-Devices", r"^Date: (?P<when>\w+\. \d+, 20\d\d)\nLocation: Ardmore, PA", "ASDS Resident Workshop: Energy-Based Devices {year}", "Ardmore", kind="course", about="This exclusive workshop provides"),
+            Also("https://www.asds.net/medical-professionals/education/live-courses/advanced-injection-techniques", r"^Date: (?P<when>\w+day, \w+\. \d+, 20\d\d)\nLocation: Capital Laser and Skin Care", "ASDS Advanced Injection Techniques Course {year}", "Chevy Chase", "Capital Laser and Skin Care", kind="course", about="This exclusive in-person workshop"))
+    KNOWN = re.compile(r"Scholarships of up to")
+    KNOWN_EVENTS = re.compile(r"Pre-Conference|AAD Booth|Course Description|^Premier Annual|^Resident Workshop")
     DAYS = re.compile(r"ASDS Annual Meeting in Chicago, Illinois, on (?P<when>\w+\. \d+\u2013\d+, 20\d\d)")
+
+    def also_fees(self, a: Also, page: str, start: date) -> Optional[FeeRead]:
+        out = []
+        for who, early, cost, last in re.findall(r"^(ASDS [\w :-]*?)( Early Bird)?: \$([\d,]+)(?: \((?:early bird pricing ends (\w+ \d+)|[^)]*)\))?$", "\n".join(page_lines(page)), re.M):
+            out.append(tier([who.replace(" Registration Rate", "").strip(), "Early Bird" if early else "Regular" if "Early Bird:" in page else ""], float(cost.replace(",", "")), "USD", bool(early), days(f"{last}, {start.year}")[0] if last else None))
+        return whole(out, a.url) if out else None
 
 
 class APHRSExtractor(Listed):

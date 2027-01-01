@@ -8,7 +8,7 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
-from .world_list_1 import Listed, Meeting, Page, rates, us_days
+from .world_list_1 import Also, Listed, Meeting, Page, rates, us_days
 
 
 class CDSExtractor(Meeting):
@@ -178,9 +178,31 @@ class IPEGExtractor(Meeting):
     CITY, COUNTRY, HALL, ADDRESS = "Naples", "Italy", "Royal Continental Hotel", "Via Partenope 38, 80121 Naples"
     DAYS = re.compile(r"Date: (?P<when>.+ 20\d\d)")
     ABOUT, ABOUT_AT = "The 36th IPEG Meeting will focus", "https://ipeg2027naples.com"
+    FORM = re.compile(r'href="([^"]+registration-fees[^"]*\.pdf)"')
+    KNOWN = re.compile(r"Dinner|^\u20ac|VAT incl")
 
     def when(self, html: str) -> Tuple[Optional[str], Optional[str], str, str]:
         return super().when(re.sub(r" \(\w+day\)", "", html))
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        super().read(shell, html, url, out)
+        form, start = self.FORM.search(html), date.fromisoformat(shell["start_date"])
+        text = "\n".join(page_lines(self.get(form[1]))) if form else ""
+        m = re.search(r"Early Bird\n\d+ \w+ 20\d\d \u2013\n(\d+ \w+ 20\d\d)\nLate\n[^\n]+\n\d+ \w+ 20\d\d\n(.+?)\nPre-Congress Courses Fees\n(.+)$", text, re.S)
+        if not m or str(start.year) not in m[1]:
+            return None
+        last, got = days(m[1])[0], []
+        cell = r"\u20ac[\d.]+ \(\u20ac([\d.]+) VAT incl\.\)"                                  # the price with VAT is the one shown
+        for part, row, names in ((m[2], rf"(.+?) {cell} {cell} {cell}(?:\n|$)", ("Early Bird", "Late", "On-site")), (m[3], rf"(.+?)[ \n]{cell}{cell}(?:\n|$)", ("Late", "Early Bird"))):
+            for r in re.finditer(row, part, re.S):
+                who = re.sub(r"\s+", " ", r[1].split("20" + str(start.year)[2:] + "\n")[-1]).strip(" *")
+                if "Dinner" in who:
+                    who = re.sub(r"^.*VAT incl\.\) ", "", who)
+                who = re.sub(r" \(IPEG or ESPES or SICP\)", "", who).replace("*", "").replace(" \u2013 ", " - ")
+                if len(names) == 2 and r[2] == r[3]:                       # the robotics class: "member" at 950 both times, non-members at 150 and 180; a slip in the form
+                    continue
+                got += [tier(["Pre-Congress Course" if len(names) == 2 else "", who, n], float(c), "EUR", n == "Early Bird", last if n == "Early Bird" else None) for n, c in sorted(zip(names, r.groups()[1:]), key=lambda x: x[0] != "Early Bird")]
+        return whole(got, form[1]) if len(got) > 17 else None
 
 
 class AMMIExtractor(Meeting):
@@ -415,6 +437,9 @@ class CPSExtractor(Meeting):
     LISTING_URL = "https://cps.ca/en/annual-conference"
     TITLE, VENUE = "Canadian Paediatric Society Annual Conference {year}", LISTING_URL
     DAYS = re.compile(r"Annual Conference 20\d\d\n(?P<when>\w+ \d+-\d+, 20\d\d)\n")
+    LATER_AT = "https://cps.ca/en/annual-conference/future-conferences"
+    LATER = re.compile(r"^CPS Annual Conference 20\d\d\n(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<city>[^\n,]+)$", re.M)
+    ALSO = (Also("https://cps.ca/en/cccymh", r"^Canadian Conference on Child & Youth Mental Health 20\d\d\n(?P<when>\w+ \d+-\d+, 20\d\d)\nHilton Toronto", "Canadian Conference on Child & Youth Mental Health {year}", "Toronto", "Hilton Toronto", "Canada", about="Building on the success"),)
     CITY, COUNTRY, HALL = "Victoria", "Canada", "Victoria Conference Centre"
     KNOWN_EVENTS = re.compile(r"(?i)^(?:january|february|march|april) \d+[.,] 20\d\d|upcoming events")      # evening webinars
 

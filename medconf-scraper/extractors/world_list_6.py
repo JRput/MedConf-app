@@ -4,11 +4,12 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
+from . import event_site
 from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
-from .world_list_1 import Listed, Meeting, Page, rates, rows_of
+from .world_list_1 import Also, Listed, Meeting, Page, rates, rows_of
 from .world_societies import place
 
 THREE = r"\n(?P<a>{0})\n(?P<b>{0})\n(?P<c>{0})(?=\n)"
@@ -74,14 +75,35 @@ class ASHMExtractor(Listed):
 class AUGSExtractor(Meeting):
     """The meeting of 2027 is held together with the International Urogynecological Association and is listed here only."""
     SOCIETY, SPECIALTY, ORGANISER = "AUGS", "Obstetrics & Gynaecology", "American Urogynecologic Society"
-    KNOWN_EVENTS = re.compile(r"Fellows|SAFE Exam")
+    KNOWN = re.compile(r"On-Demand Bundle|^Workshops \$|Group Rate|CME Hours|^\$(?:100|125|99|259)\b")
+    KNOWN_EVENTS = re.compile(r"SAFE Exam|Fellows Hands-On Course$")
     LISTING_URL = "https://www.augs.org/annual-meeting/"
     TITLE, CITY, ABOUT = "AUGS/IUGA Scientific Meeting {year}", "Boston", "The American Urogynecologic Society (AUGS) and International"
     DAYS = re.compile(r"Scientific Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nHybrid \| Boston")
     LATER = re.compile(r"^AUGS \d+\w\w Annual Meeting (?P<when>\w+ \d+-\d+, 20\d\d)\s(?P<city>[^\n,]+), \w+$", re.M)
 
+    ALSO = (Also("https://www.augs.org/urogynecology-a-comprehensive-review-course/", r"Comprehensive Review Course\n(?P<when>\w+ \d+-\d+, 20\d\d)\nVirtual", "AUGS Urogynecology: A Comprehensive Review Course {year}", "", "", "", "course", "online", "The annual Urogynecology"),
+            Also("https://www.augs.org/urogynecology-for-the-advanced-practice-provider/", r"Advanced Practice Provider\n(?P<when>\w+ \d+-\d+, 20\d\d)\nWashington, DC", "AUGS Urogynecology for the Advanced Practice Provider {year}", "Washington", "Washington Marriott at Metro Center", "United States", "course", "hybrid", "The AUGS Advanced Practice Provider"),
+            Also("https://www.augs.org/fellows-hands-on-course/", r"Hands-On Course\n(?P<when>\w+ \d+-\d+, 20\d\d)\nTampa, Florida", "AUGS Fellows Hands-On Course {year}", "Tampa", "Center for Advanced Medical Learning and Simulation (CAMLS)", "United States", "course", "in_person", "This 2-day hands-on cadaver course"))
+
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
-        return [{**s, "title": f"AUGS Annual Meeting {s['start_date'][:4]}"} for s in super().more_events(html, today)]
+        return [s if "also" in s else {**s, "title": f"AUGS Annual Meeting {s['start_date'][:4]}"} for s in super().more_events(html, today)]
+
+    def also_fees(self, a: Also, page: str, start: date) -> Optional[FeeRead]:
+        """The review course names the delegates down the side, the other one the booking periods."""
+        table = next((t for t in tables(page) if "Non-Member" in plain(t) and "$" in plain(t)), "")
+        rows = [[plain(c) for c in r] for r in event_site._grid(table)] if table else []
+        out = []
+        for r in rows[1:]:
+            cost = [amount(c, "USD") for c in r[1:3]]
+            if len(r) != 3 or len(set(r)) == 1:                                       # notes across the whole table: workshops, the recording
+                continue
+            if None in cost:
+                return None
+            early = days(r[0].split("Deadline:")[1])[0] if "Deadline:" in r[0] else None
+            name = re.sub(r"\s*Deadline:.*", "", r[0])
+            out += [tier([w, name] if "arly" in rows[1][0] else [name, w], c, "USD", bool(early), early) for w, c in zip(("Member", "Non-Member"), cost)]
+        return whole(out, a.url) if out else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         got = super().read(shell, html, url, out)

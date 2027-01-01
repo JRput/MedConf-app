@@ -9,7 +9,7 @@ from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
-from .world_list_1 import Listed, Meeting, Page, rates, rows_of, us_days
+from .world_list_1 import Also, Listed, Meeting, Page, rates, rows_of, us_days
 from .world_societies import place
 
 
@@ -172,13 +172,14 @@ class ASPIREExtractor(Meeting):
 
 class ASPHOExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ASPHO", "Haematology", "American Society of Pediatric Hematology/Oncology"
-    KNOWN_EVENTS = re.compile(r"2028 Conference")
+    KNOWN_EVENTS = re.compile(r"^2028 Conference$|\| (?:Mon|Tues|Wednes|Thurs|Fri)day, \w+ \d+, 20\d\d \|")
     LISTING_URL = FEES = "https://aspho.org/meetings/conference/2027-conference/registration"
     REVIEW = "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course"
     HOTEL = "https://aspho.org/meetings/conference/2027-conference/2027-hotel-and-travel"
     VENUE = HOTEL
     TITLE, ABOUT = "ASPHO Conference {year}", "Cancer and blood disorders know no borders"
     DAYS = re.compile(r"\n(?P<when>May \d+-\d+, 20\d\d) \| Montr\u00e9al")
+    ALSO = (Also("https://aspho.org/meetings/conference/overview", r"2028 ASPHO Conference\n\w+day, (?P<when>\w+ \d+ - \d+, 20\d\d)\nOregon Convention Center", "ASPHO Conference {year}", "Portland", "Oregon Convention Center"),)
     CITY, COUNTRY, HALL = "Montr\u00e9al", "Canada", "Palais des Congr\u00e8s de Montr\u00e9al"
     PRICE = re.compile(r"^(?P<who>[^\n$]+?),? (?P<a>\$[\d,]+),? \( ?Increases (?P<b>\$[\d,]+) on (\w+ \d+) ?\)$", re.M)
     KNOWN = re.compile(r"(?i)processing fee|MOC post-test|luncheon|academy, |dinner, |clinical conundrums|save (?:up to )?\$|^Rate: |printed syllabus|self-assessment")
@@ -195,9 +196,11 @@ class ASPHOExtractor(Meeting):
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         m = re.search(r"Review Course will take place (\w+ \d+-\d+, 20\d\d) , in a virtual format", "\n".join(page_lines(self.get(self.REVIEW))))
         start, end = days(m[1]) if m else (None, None)
-        return [{"title": f"ASPHO Review Course {start[:4]}", "booking_url": self.REVIEW, "source_url": self.REVIEW, "start_date": start, "end_date": end, "hall": "", "city": "", "country": ""}] if start else []
+        return super().more_events(html, today) + [{"title": f"ASPHO Review Course {start[:4]}", "booking_url": self.REVIEW, "source_url": self.REVIEW, "start_date": start, "end_date": end, "hall": "", "city": "", "country": ""}] if start else []
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if shell.get("also") is not None:
+            return super().other(shell, html, url, out)
         lines = page_lines(self.get(self.REVIEW))
         out["event_format"], out["event_type"], out["organiser_url"] = "online", "course", self.REVIEW
         out["description"] = next((ln for ln in lines if re.match(r"The 20\d\d ASPHO Review Course will take place", ln)), "")
@@ -211,6 +214,7 @@ class ASRAExtractor(Meeting):
     VENUE, FEES = LISTING_URL, LISTING_URL + "/register"
     COURSE = "https://asra.com/events-education/courses/ugra"
     TITLE = "Annual Regional Anesthesiology and Acute Pain Medicine Meeting {year}"
+    ALSO = (Also("https://asra.com/events-education/pain-medicine-meeting", r"Annual Pain Medicine Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nAtlanta Marriott Marquis", "ASRA Annual Pain Medicine Meeting {year}", "Atlanta", "Atlanta Marriott Marquis"),)
     DAYS = re.compile(r"Acute Pain Medicine Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nMarriott Marquis Houston")
     CITY, HALL, ABOUT = "Houston", "Marriott Marquis Houston", "Our meeting theme"
     SKIP, UPTO = re.compile(r"Exhibitor|Faculty"), "Special Events"
@@ -223,11 +227,13 @@ class ASRAExtractor(Meeting):
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         m = re.search(r"Ultrasound-Guided Regional Anesthesia Course\n(\w+ \d+-\d+, 20\d\d) \| ([^\n]+)", "\n".join(page_lines(self.get(self.COURSE))))
         start, end = days(m[1]) if m else (None, None)
-        return [{"title": f"ASRA Ultrasound-Guided Regional Anesthesia Course {start[:4]}", "booking_url": self.COURSE, "source_url": self.COURSE, "start_date": start, "end_date": end, "hall": m[2], "city": m[2].split(" at ")[-1],
+        return super().more_events(html, today) + [{"title": f"ASRA Ultrasound-Guided Regional Anesthesia Course {start[:4]}", "booking_url": self.COURSE, "source_url": self.COURSE, "start_date": start, "end_date": end, "hall": m[2], "city": m[2].split(" at ")[-1],
                  "country": self.COUNTRY}] if start else []
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         super().other(shell, html, url, out)
+        if shell.get("also") is not None:
+            return None
         out["event_type"], out["organiser_url"] = "course", self.COURSE
         out["description"] = next((ln for ln in page_lines(self.get(self.COURSE)) if re.search(r"(?i)\b(?:course|workshop)\b.{60,}", ln)), "")
         return whole(rates(next((t for t in tables(self.get(self.COURSE + "/register")) if "$" in plain(t)), ""), date.fromisoformat(shell["start_date"]), skip=re.compile("Anatomy Lab")), self.COURSE + "/register")
