@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .europe_congresses import amount
 from . import event_site
 from .event_site import FeeRead, _grid, page_lines, plain, tier
+from .main_list_1 import ld_events, links
 from .main_list_3 import days
 from .society_reader import SocietyReader, in_reach, tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates, rows_of
@@ -310,7 +311,21 @@ class ACEMExtractor(Listed):
         got = super().read(shell, html, url, out)
         if "Course" in shell["title"]:
             out["event_type"] = "course"
-        return got
+        own = next((u for _t, u in links(html, self.LISTING_URL) if u.startswith(self.LIB) and re.sub(r"^\d+\w\w-", "", u[len(self.LIB):].strip("/")) == re.sub(r"[^a-z0-9]+", "-", re.sub(r"ACEM |'", "", shell["title"]).lower()).strip("-")), "")
+        if got or not own or out.get("venue_name"):
+            return got
+        page = self.get(own)                                                # the simulation courses: hall, street and price stand with the seller of the tickets
+        if not re.search(rf"\b{date.fromisoformat(shell['start_date']):%-d %B %Y}\b", plain(page)):
+            return None
+        out["organiser_url"] = own
+        seller = next((u for _t, u in links(page, own) if re.match(r"https://www\.trybooking\.com/au/event/\d", u)), "")
+        fees = self.elsewhere({**shell, "book": seller}, page, own, out) if seller else None
+        hall = next((e["location"] for e in ld_events(self.get(seller)) if isinstance(e.get("location"), dict)), None) if fees else None
+        if hall:
+            at = hall.get("address") or {}
+            place(out, hall["name"].split(" - ")[0], at.get("addressLocality") or "", shell["country"] and self.LANDS.get(shell["country"], shell["country"]))
+            out["venue_address"] = (at.get("streetAddress") or "").strip(" ,")
+        return fees
 
 
 class ASAExtractor(Meeting):

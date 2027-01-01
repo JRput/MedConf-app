@@ -211,6 +211,16 @@ def _humanitix(open_: Open, url: str, start: date, title: str) -> Optional[Sold]
     return Sold(out, url) if out else None
 
 
+def _trybooking(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """It names the dearest and the cheapest ticket only; the list with the names opens after a day is chosen."""
+    page = open_(url)
+    event = next((e for e in ld_events(page) if isinstance(e.get("offers"), dict) and e["offers"].get("lowPrice")), None)
+    if not event or start.isoformat() not in re.findall(r'"(?:first|last)SessionEventStartDate":"(\d{4}-\d\d-\d\d)T', page):
+        return None
+    low, high, money = float(event["offers"]["lowPrice"]), float(event["offers"].get("highPrice") or 0), event["offers"]["priceCurrency"]
+    return Sold([tier(["Lowest ticket price" if high > low else "Ticket"], low, money)] + ([tier(["Highest ticket price"], high, money)] if high > low else []), url)
+
+
 SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...] = (
     (r"https://www\.sorg-group\.com/en/courses/(?!webschool)[a-z0-9]", _sorg),
     (r"https://eshop\.greatermanchester\.ac\.uk/short-courses/", _greater_manchester),
@@ -223,6 +233,7 @@ SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...
     (r"https://online\.royalpapworth\.nhs\.uk/event/", _papworth),
     (r"https://cardiacctacademy\.com", _cardiac_ct),
     (r"https://events\.humanitix\.com/[a-z0-9]", _humanitix),
+    (r"https://www\.trybooking\.com/(?:au|nz|uk)/event/\d", _trybooking),
 )
 
 

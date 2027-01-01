@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from . import event_site
 from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
+from .main_list_1 import links
 from .main_list_3 import days
 from .society_reader import in_reach, tables, whole
 from .world_list_1 import Also, Listed, Meeting, Page, rates, rows_of
@@ -279,6 +280,22 @@ class AustralianOrthopaedicExtractor(Listed):
             s["city"] = next((v for k, v in self.TOWNS.items() if k in place), "")
             s["hall"] = place.split(", ")[0] if place.split(", ")[0] not in (s["city"], "") else ""
         return out
+
+    TICKET = re.compile(r"^(?P<who>[A-Z][^\n$]+)\n\$(?P<a>[\d,]*\.\d\d)$", re.M)
+    NO_TICKET = re.compile(r"(?i)cocktail|drinks|dinner|accompanying|invited speakers")
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        super().read(shell, html, url, out)
+        named = re.sub(r"^Australian Orthopaedic Association", "AOA", shell["title"][:-5])
+        own = next((u for t, u in links(html, self.LISTING_URL) if "/detail/" in u and named in t.replace("ASM", "Annual Scientific Meeting")), "")
+        page = self.get(own) if own else ""
+        if not page or days(next((b for a, b in zip(page_lines(page), page_lines(page)[1:]) if a == "When:"), ""))[0] != shell["start_date"]:
+            return None
+        out["organiser_url"] = own
+        out["description"] = next((ln for ln in page_lines(page) if len(ln) > 100 and re.search(r"meeting", ln, re.I)), "")
+        book = next((u for t, u in links(page, own) if u.startswith(own + "/") and re.search(r"(?i)regist", t)), "")
+        found = [(m["who"], m["a"]) for m in self.TICKET.finditer("\n".join(page_lines(self.get(book))))] if book else []
+        return whole([tier([who], float("0" + a.replace(",", "")), "AUD") for who, a in found if not self.NO_TICKET.search(who)], book)
 
 
 class TTSExtractor(Listed):
