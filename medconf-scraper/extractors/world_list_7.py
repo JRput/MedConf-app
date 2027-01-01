@@ -17,6 +17,7 @@ class ASNCExtractor(_America):
     """Its courses on demand are left out."""
     SOCIETY, SPECIALTY, ORGANISER = "ASNC", "Cardiology", "American Society of Nuclear Cardiology"
     LISTING_URL = "https://www.asnc.org/education-events/"
+    KNOWN_EVENTS = re.compile(r"(?i)foundations workshop|hybrid imaging|cardiac amyloidosis|masterclass|board exam")  # meetings of others and recorded series in its calendar; the joint webinars are one entry
     _D = r"\n(?P<when>\w+ \d+, 20\d\d(?: \u2014 \w+ \d+, 20\d\d)?)$"
     _AT = "https://www.asnc.org/event/"
     EVENTS = (Ev("Nuclear Cardiology Show-a-Case for Fellows-in-Training {year}", r"^Nuclear Cardiology Show-a-Case for Fellows-in-Training" + _D, kind="meeting", city="Houston", hall="Embassy Suites Houston Downtown",
@@ -54,7 +55,7 @@ class WEOExtractor(Several):
     """It lists the many meetings it endorses. Its own: the capsule endoscopy summit."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "WEO", "Gastroenterology", "World Endoscopy Organization", "China", "USD"
     LISTING_URL = "https://www.worldendo.org/events"
-    KNOWN_EVENTS = re.compile(r"(?i)WEGE|regional conference|D\u00fcsseldorf|symposium|endors")
+    KNOWN_EVENTS = re.compile(r"(?i)WEGE|regional conference|D\u00fcsseldorf|symposium|endors|webinar 1|knowledge gaps|in-person training waves")
     EVENTS = (Ev("WEO Capsule Endoscopy Global Summit {year}", r"^Date: (?P<when>\w+ \d+-\d+, 20\d\d)$", at=LISTING_URL + "/weo-capsule-endoscopy-global-summit-2027-weo-cegs", city="Chongqing", address="18 Nishang Road, Yubei District, Chongqing 401120",
                  form="hybrid", about="The WEO Capsule Endoscopy Global Summit 20"),)
 
@@ -72,6 +73,7 @@ class CSTExtractor(Several):
     """The same page names the meetings of others."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Canadian Society of Transplantation", "Transplantation", "Canadian Society of Transplantation", "Canada", "CAD"
     LISTING_URL = "https://www.cst-transplant.ca/Future_Events.html"
+    KNOWN_EVENTS = re.compile(r"(?i)ILTS|fellowship curriculum")       # others' congresses and its teaching for fellows
     EVENTS = tuple(Ev("CST Annual Scientific Meeting {year}", rf"^(?P<year>{y}), (?P<when>\w+ \d+-\d+), CST Annual Scientific Meeting", city=city) for y, city in ((2027, "Calgary"), (2028, "Halifax")))
 
 
@@ -116,7 +118,8 @@ class AACTExtractor(_America):
     LISTING_URL = "https://www.clintox.org/nacct"
     KNOWN = re.compile(r"\$150|\$25\b|NACCT-2026")
     EVENTS = (Ev("North American Congress of Clinical Toxicology (NACCT) {year}", r"^(?P<year>2027) - (?P<when>\w+ \d+-\d+), Charlotte", city="Charlotte"),
-              Ev("AACT Section Webinar: Geriatric Toxicology", r"^AACT Section Webinar: Geriatric Toxicology\n(?P<when>\w+ \d+, 20\d\d)$", at="https://www.clintox.org/event/aact-webinar-20270105", form="online", kind="webinar"))
+              Ev("AACT Section Webinar: Geriatric Toxicology", r"^AACT Section Webinar: Geriatric Toxicology\n(?P<when>\w+ \d+, 20\d\d)$", at="https://www.clintox.org/event/aact-webinar-20270105", form="online", kind="webinar"),
+              Ev("AACT Section Webinar: Toxic History", r"^AACT Section Webinar: Toxic History\n(?P<when>\w+ \d+, 20\d\d)$", at="https://www.clintox.org/event/aact-webinar-20270316", form="online", kind="webinar"))
 
 
 class ISHAMExtractor(Several):
@@ -181,6 +184,7 @@ class HTRSExtractor(_America):
     """Evenings are extras; the two half-day courses before the meeting are tickets."""
     SOCIETY, SPECIALTY, ORGANISER = "HTRS", "Haematology", "Hemostasis and Thrombosis Research Society"
     LISTING_URL = "https://www.htrs.org/"
+    KNOWN_EVENTS = re.compile(r"(?i)trainee workshop|pre-con|member-led workshops|allied health")  # add-ons before its symposium
     KNOWN = re.compile(r"(?i)evening event|^\$(?:30|45|60|75|100|125)\.00$")
     EVENTS = (Ev("HTRS Scientific Symposium {year}", r"HTRS 20\d\d Scientific Symposium[^\n]*\n(?P<when>\d+ - \d+ \w+, 20\d\d)$", city="Philadelphia", hall="Loews Philadelphia Hotel", fees=LISTING_URL + "rates",
                  rows=r"^(?P<who>(?!Evening)[^\n]+)\n(?P<a>\$[\d,.]+)\n(?P<b>\$[\d,.]+)$", periods=(("Early bird", r"^Early Bird Registration Deadline \w+, (.+?20\d\d)"), ("General", ""))),)

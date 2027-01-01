@@ -99,6 +99,7 @@ class AAPASCIExtractor(Several):
 class ASBHExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASBH", "Professionalism & Ethics", "American Society for Bioethics and Humanities", "United States", "USD"
     LISTING_URL = "https://asbh.org/"
+    KNOWN_EVENTS = re.compile(r"(?i)virtual annual conference|conference experience")  # questions about 2028
     EVENTS = (Ev("ASBH Annual Conference {year}", r"^Join us in Columbus, OH, (?P<when>\w+ \d+-\d+, 20\d\d)$", city="Columbus"),)
 
 
@@ -129,6 +130,7 @@ class AEEDCExtractor(Several):
 class AACDExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "AACD", "Dentistry", "American Academy of Cosmetic Dentistry", "United States", "USD"
     LISTING_URL = "https://aacd.com/conference-dates"
+    KNOWN_EVENTS = re.compile(r"(?i)academy of cosmetic dentistry|member connect|topic:")  # meetings of its local academies, and for members only
     EVENTS = (Ev("AACD Annual Scientific Session {year}", r"^(?P<when>\w+ \d+-\w+ \d+, 20\d\d)\nHollywood, FL$", city="Hollywood", hall="The Diplomat Beach Resort", book="https://www.aacdconference.com/event/2027/home"),
               Ev("AACD Annual Scientific Session {year}", r"^(?P<when>\w+ \d+-\d+, 20\d\d)\nLas Vegas, NV$", city="Las Vegas", hall="Fontainebleau Resort"))
 

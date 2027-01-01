@@ -112,9 +112,10 @@ def rates(table: str, start: date, currency: str = "USD", group: str = "", skip:
     return out
 
 
-def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], start: date, currency: str = "USD") -> List[Dict[str, Any]]:
+def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], start: date, currency: str = "USD",
+            who: Optional[Callable[[str], str]] = None) -> List[Dict[str, Any]]:
     """Tickets laid out as lines instead of a table. `row`: groups "who" (and "group"), then "a", "b", ... for the prices, one for each
-    of `periods` = (its name, how to find its last day on the page: a pattern with one group, or "")."""
+    of `periods` = (its name, how to find its last day on the page: a pattern with one group, or ""). `who`: how its name is written."""
     heads = []
     for k, (name, until) in enumerate(periods):
         m = re.search(until, text, re.M) if until else None
@@ -132,7 +133,7 @@ def rows_of(text: str, row: re.Pattern, periods: Sequence[Tuple[str, str]], star
                 cost = amount(f"{currency} {said}" if re.fullmatch(r"\d[\d,]*(?:\.\d\d)?", said) else said, currency)
                 if cost is None:
                     return []
-                out.append(tier([group, g["who"].strip(" *\u2020:-\u2013"), name], cost, currency, early, last if early else None))
+                out.append(tier([group, (who or str)(g["who"].strip(" *\u2020:-\u2013")), name], cost, currency, early, last if early else None))
     return out
 
 
@@ -153,7 +154,7 @@ def prices(html: str, start: date, currency: str, names: Sequence[Optional[str]]
     """The tickets of a page: laid out as lines (`rows`, see rows_of) or in tables. `names`: a heading for each table with prices, in their
     order; None = not a ticket table. `upto`: where the tickets end and extras begin, inside a table."""
     if rows:
-        return rows_of("\n".join(page_lines(html)), rows, periods or (("", ""),), start, currency)
+        return rows_of("\n".join(page_lines(html)), rows, periods or (("", ""),), start, currency, who if who is not event_site.label else None)
     priced = [t for t in tables(html) if re.search(r"[$\u20ac\u00a3\u00a5]\s?\d|\b(?:USD|CAD|AUD|NZD|EUR|SGD|JPY|CHF)\b", plain(t))]
     out: List[Dict[str, Any]] = []
     for name, t in zip(names, priced):

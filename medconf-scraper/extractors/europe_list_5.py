@@ -31,6 +31,7 @@ class LisbonStrokeExtractor(Several):
     """Its days, hall and prices stand in the programme, a leaflet of the congress office."""
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Lisbon Stroke Summit", "Neurology", "Lisbon Stroke Summit", "Portugal", "EUR"
     LISTING_URL = "https://www.admedic.pt/uploads/programa_lisbon-stroke-summit-2027.pdf"
+    KNOWN_EVENTS = re.compile(r"(?i)congresso|reuni|curso|jornadas|masterclass|robotic|APU")  # the bookings of other societies with the same organiser
     EVENTS = (Ev("Lisbon Stroke Summit {year}", r"^(?P<when>\w+ \d+\w\w - \d+\w\w 20\d\d)$", city="Lisbon", hall="Conference Centre Pestana Palace", book="https://www.admedic.pt/eventos/lisbon-stroke-summit-2027.html", lines=(
         ("Specialists", r"^Specialists \.+ (\d+\u20ac)"), ("Residents and other healthcare professionals", r"^Residents and Other Healthcare Professional \.+ (\d+\u20ac)"))),)
 
@@ -272,7 +273,24 @@ class EWMAExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EWMA", "Dermatology", "European Wound Management Association", "Finland", "EUR"
     LISTING_URL = "https://ewma.org/ewma2027/"
     KNOWN_EVENTS = re.compile(r"(?i)special issue|conference_draft")
-    EVENTS = (Ev("European Wound Management Association Conference {year}", r"will take place on (?P<when>.+20\d\d) in Helsinki", at=LISTING_URL, city="Helsinki"),
+    KNOWN = re.compile(r"(?i)name change|excl\. VAT|^(?:624|730|810|223|299|109|380|549|190|20|[\d,]+\.\d\d) \u20ac$")      # the same prices without VAT; the masterclasses and the forum "by invitation only" are apart
+
+    @staticmethod
+    def _who(said: str) -> str:
+        """"1 DAY CONFERENCE REGISTRATION / Members of national ... / EWMA members / Non-members": the days stand once, above their first row."""
+        days = re.match(r"([12]) DAY[^\n(]*(\([^)]*\))?\n", said)
+        first = {"1": "1 day", "2": "2 days (26-27 May)"}[days[1]] if days else "3 days"
+        anyone, member, finnish = "Non-members" in said, "EWMA members" in said, "Suomen" in said
+        name = "Member or non-member" if anyone and member else "Non-member" if anyone else \
+            "Member (EWMA, a cooperating national society, SHHY or the Finnish Nurses Association)" if member else \
+            "Member of SHHY or the Finnish Nurses Association" if finnish else said.split("\n")[0].replace(" registration", "")
+        return f"{first} \u00b7 {name}"
+
+    EVENTS = (Ev("European Wound Management Association Conference {year}", r"will take place on (?P<when>.+20\d\d) in Helsinki", at=LISTING_URL, city="Helsinki",
+                 fees=LISTING_URL + "registration-hotel/", who=_who.__func__,
+                 rows=r"^(?P<who>(?:[12] DAY CONFERENCE REG[^\n]+\n)?(?:Members of national[^\n]+\n|See the list here\n|EWMA members\n|SHHY members\n|Suomen [^\n]+\n|Non-members\n|Student registration\n\([^\n]+\n|Industry delegate[^\n]+\n)+)"
+                      r"(?P<a>[\d,]+ \u20ac)\n\([^\n]+\n(?P<b>[\d,]+ \u20ac)\n\([^\n]+\n(?P<c>[\d,]+ \u20ac)$(?=[\s\S]*^Other Registration Fees$)",
+                 periods=(("Early", r"^Until and incl\. (.+20\d\d)$"), ("Regular", r"^9 April \u2013 (.+20\d\d)$"), ("Late", ""))),
               Ev("European Wound Management Association Conference {year}", r"will take place on (?P<when>.+20\d\d) in Amsterdam", at="https://ewma.org/ewma-2028-conference/", city="Amsterdam", country="Netherlands", about="EWMA 2028 will feature"))
 
 

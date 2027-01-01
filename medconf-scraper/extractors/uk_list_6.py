@@ -68,10 +68,11 @@ class SSGExtractor(Several):
     LISTING_URL = "https://www.thessg.org/content/meetings-calendar"
     _AT = "https://www.thessg.org/scottish-society-gastroenterology-"
     _CME = "https://www.cmevents.co/events/ercp"                          # names only its lowest price ("from \u00a350"), the rest show after a choice
+    KNOWN_EVENTS = re.compile(r"(?i)bile duct")                          # listed from the RCPSG
     KNOWN = re.compile(r"(?i)from \u00a350|^\u00a365\.00$")
     EVENTS = (
         Ev("ERCP & EUS Symposium {year}", r"^ERCP & EUS Symposium \w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", city="Stoke on Trent", hall="DoubleTree by Hilton Stoke on Trent", address="Etruria Hall Festival Way, Stoke-on-Trent ST1 5BQ",
-           where=_CME, about="Join this symposium for Practical ERCP", about_at=_CME, book=_CME), Ev("Scottish Bile Duct MDT Summit {year}", r"^Scottish Bile Duct MDT Summit \w+day, (?P<when>\d+ \w+, 20\d\d)$"),
+           where=_CME, about="Join this symposium for Practical ERCP", about_at=_CME, book=_CME),
         Ev("Scottish Society of Gastroenterology Summer Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "summer-meeting-2027", city="Dunblane"),
         Ev("Scottish Society of Gastroenterology Winter Meeting {year}", r"^\w+day, (?P<when>\d+ \w+, 20\d\d to \w+, \d+ \w+, 20\d\d)$", at=_AT + "winter-meeting-2027", city="Dunblane"))
 
@@ -124,8 +125,8 @@ class WSSExtractor(Several):
 class WessexICSExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER = "Wessex Intensive Care Society", "Intensive Care Medicine", "Wessex Intensive Care Society"
     LISTING_URL = "https://wessexintensivecare.org/events"
-    KNOWN = re.compile(r"\u00a3250")
-    EVENTS = (Ev("Wessex Intensive Care Society Summer Meeting {year}", r"^WICS Summer Meeting\nFriday (?P<when>.+20\d\d)$", city="Poole", hall="RNLI College"),)
+    KNOWN = re.compile(r"\u00a3250|\u00a335/head")
+    EVENTS = (Ev("Wessex Intensive Care Society Summer Meeting {year}", r"^WICS Summer Meeting\nFriday (?P<when>.+20\d\d)$", city="Poole", hall="RNLI College", book="https://buytickets.at/wics/2418709"),)
 
 
 class WoSSAExtractor(Several):

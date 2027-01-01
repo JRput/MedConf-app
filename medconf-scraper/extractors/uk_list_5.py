@@ -145,10 +145,9 @@ class BrainConferenceExtractor(Several):
 class ILDINExtractor(Several):
     SOCIETY, SPECIALTY, ORGANISER = "ILD-IN", "Respiratory Medicine", "Interstitial Lung Disease Interdisciplinary Network"
     LISTING_URL = "https://ild-in.org.uk/conference/"
+    KNOWN_EVENTS = re.compile(r"(?i)manchester interstitial")              # listed from the British Thoracic Society
     KNOWN = re.compile(r"(?i)bursar|abstract submissions are now closed|upload abstract")
-    EVENTS = (Ev("ILD-IN Annual Conference {year}", r"^ILD-IN Annual Conference 20\d\d\n(?P<when>.+20\d\d)$", city="Birmingham", hall="Birmingham Conference and Events Centre", address="Hill St, Birmingham B5 4EW"),
-              Ev("Manchester Interstitial Lung Disease Course {year}", r"^Date:\n(?P<when>.+20\d\d)$", at="https://ild-in.org.uk/manchester-interstitial-lung-disease-course-2027/", city="Manchester", hall="Manchester Marriott Hotel Piccadilly",
-                 address="91 London Road, Manchester M1 2PG", kind="course", about="The Manchester Interstitial Lung Disease Course is"))
+    EVENTS = (Ev("ILD-IN Annual Conference {year}", r"^ILD-IN Annual Conference 20\d\d\n(?P<when>.+20\d\d)$", city="Birmingham", hall="Birmingham Conference and Events Centre", address="Hill St, Birmingham B5 4EW"),)
 
 
 class IASSimExtractor(Several):

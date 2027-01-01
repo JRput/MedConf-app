@@ -89,6 +89,36 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
   },
   {
+    sourceId: null, name: 'SIVA (Society for Intravenous Anaesthesia)', site: 'siva.ac.uk', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow copying for personal use or study only, no commercial use and no links to the site, without written permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'NATA (patient blood management, haemostasis and thrombosis)', site: 'nataonline.com', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow personal, non-commercial use only, and no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'AACB (Australasian Association for Clinical Biochemistry and Laboratory Medicine)', site: 'aacb.asn.au', scope: 'whole', rule: 'terms',
+    reason: 'The terms prohibit reproduction, distribution and any use beyond viewing, and allow no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'SIRS (Schizophrenia International Research Society)', site: 'schizophreniaresearchsociety.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms bar systematic or automated data collection, scraping and data mining named, without written consent.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'Abdominal Wall Reconstruction Europe (Mark Allen Group)', site: 'awreurope.com', scope: 'whole', rule: 'terms',
+    reason: 'Its organiser, Mark Allen Group, reserves all rights, including those for text and data mining and AI training, and bars commercial use.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'International Congress on Peer Review (American Medical Association)', site: 'peerreviewcongress.org', scope: 'whole', rule: 'terms',
+    reason: 'All rights are reserved, including those for text and data mining and AI training; its organiser, the American Medical Association, allows no copying without written consent.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
     sourceId: 140, name: 'AAN (American Academy of Neurology)', site: 'aan.com', scope: 'whole', rule: 'both',
     reason: 'The terms ban any automated access and AI use without written consent. The robots file also shuts out AI crawlers.',
     action: 'Left out since 23 October 2026.', checkedOn: '2026-10-22',
