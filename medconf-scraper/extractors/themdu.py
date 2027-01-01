@@ -92,6 +92,7 @@ from urllib.parse import urljoin
 
 from playwright.sync_api import Page
 
+import location
 from logger import logger
 
 from .base import BaseExtractor
@@ -400,6 +401,8 @@ class MDUExtractor(BaseExtractor):
                 "spots_left": None,
                 "booking_url": None,
                 "venue_name": sess_loc.get("venue_name"),
+                # The address names its town; the course takes the town its sessions agree on.
+                "city": location.normalise(sess_loc["venue_name"], None).city if sess_loc.get("venue_name") else None,
                 "notes": None,
             })
 

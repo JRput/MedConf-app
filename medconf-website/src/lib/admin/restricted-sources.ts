@@ -59,6 +59,36 @@ export const RESTRICTED_SOURCES: readonly RestrictedSource[] = [
     action: 'Paused since 22 December 2026. Events already listed stay until their date passes.', marks: 'all', checkedOn: '2026-12-22',
   },
   {
+    sourceId: null, name: 'World Heart Federation', site: 'world-heart-federation.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms say nobody may use, copy or pass on any material from the site without its written permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'ANZAOMS (oral and maxillofacial surgeons, Australia and New Zealand)', site: 'anzaoms.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow personal, non-commercial use only, and no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'HGSA (Human Genetics Society of Australasia)', site: 'hgsa.org.au', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow personal, non-commercial use only, and no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'IMSANZ (Internal Medicine Society of Australia and New Zealand)', site: 'imsanz.org.au', scope: 'whole', rule: 'terms',
+    reason: 'The terms allow personal, non-commercial use only, and no links to the site without permission.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'AAMC (Association of American Medical Colleges)', site: 'aamc.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms bar collecting content or opening the site by automated means such as bots, robots, spiders or scrapers.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
+    sourceId: null, name: 'World Institute of Pain', site: 'worldinstituteofpain.org', scope: 'whole', rule: 'terms',
+    reason: 'The terms bar any robot, spider or other automatic means of opening the site.',
+    action: 'Never added. Left out on 1 January 2027.', checkedOn: '2027-01-01',
+  },
+  {
     sourceId: 140, name: 'AAN (American Academy of Neurology)', site: 'aan.com', scope: 'whole', rule: 'both',
     reason: 'The terms ban any automated access and AI use without written consent. The robots file also shuts out AI crawlers.',
     action: 'Left out since 23 October 2026.', checkedOn: '2026-10-22',

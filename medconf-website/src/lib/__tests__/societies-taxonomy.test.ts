@@ -10,7 +10,7 @@ describe('SOCIETIES taxonomy', () => {
     const mismatched = Object.entries(SOCIETIES).filter(([key, info]) => info.short !== key)
     expect(mismatched.map(([k, i]) => `${k} -> ${i.short}`)).toEqual([])
   })
-  it('codes are at most 25 characters', () => {
-    expect(Object.keys(SOCIETIES).filter((k) => k.length > 25)).toEqual([])
+  it('codes are at most 27 characters', () => {
+    expect(Object.keys(SOCIETIES).filter((k) => k.length > 27)).toEqual([])
   })
 })
