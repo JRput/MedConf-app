@@ -578,7 +578,7 @@ class ARSExtractor(AtCosm):
             start, end = days(m[2])
             title = re.sub(r"^20\d\d ", "", m[1]).replace("ARS at COSM", "ARS Spring Meeting at COSM") + f" {start[:4]}"
             out.append({"title": title, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{mark(title, start)}", "start_date": start, "end_date": end,
-                        "hall": m[3], "city": m[4], "country": "Puerto Rico" if m[5] == "Puerto Rico" else "United States"})
+                        "hall": m[3], "city": m[4], "country": "United States"})
         return out or None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
