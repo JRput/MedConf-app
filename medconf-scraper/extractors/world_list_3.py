@@ -68,6 +68,8 @@ class ASMExtractor(Listed):
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<when>[A-Z]\w+\.? \d+ - (?:[A-Z]\w+\.? )?\d+, 20\d\d)\n\|\nEvent\n(?P<hall>McCormick[^\n]*)?(?P<city>[^\n]*)$", re.M)
     LANDS = {"NV": "United States"}
+    KNOWN = re.compile(r"^\$(?:225|250|275|425|450|475|35|125)$|\| \$\d\d$")                  # workshops and other extras
+    PAGES = {"Microbe": Page("https://asm.org/events/asm-microbe", about="For four days in Chicago", fees="https://asm.org/events/asm-microbe/registration", tables=("",))}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         name = re.sub(r"^The ", "", m["title"].strip())
@@ -568,12 +570,21 @@ class AAPLExtractor(Listed):
     PAGES = {"Annual Leadership": Page(FEES, about="Join AAPL in Arizona")}
 
     LATER = "https://www.physicianleaders.org/pages/conference"
+    CAPSTONE = "https://www.physicianleaders.org/pages/credentials-cpe-capstone"
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         return re.sub(r"^20\d\d ", "", m["title"])
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out = super().list_events(html, today)
+        runs = re.findall(r"^(\w+ \d+ ?- ?\d+, 20\d\d) Live Online$", "\n".join(page_lines(self.get(self.CAPSTONE))), re.M)
+        for start, end in [days(r) for r in runs] if out else []:                 # the list shows the next run only
+            if start and start >= today.isoformat() and start not in {e["start_date"] for e in out}:
+                out.append({"title": f"AAPL Certified Physician Executive (CPE) Capstone {start[:4]}", "booking_url": self.CAPSTONE, "source_url": "", "start_date": start, "end_date": end, "hall": "", "city": "LIVE ONLINE", "country": ""})
+        for e in out or []:
+            if "Capstone" in e["title"] and e["start_date"] != "2027-04-22":      # that run was stored without its day
+                e["title"] = f"AAPL Certified Physician Executive (CPE) Capstone ({date.fromisoformat(e['start_date']):%B %Y})"
+                e["source_url"] = f"{self.LISTING_URL}#capstone-{e['start_date']}"
         m = re.search(r"the Annual Leadership Conference returns to The (Westin Kierland Resort) in (Scottsdale) (\w+ \d+-\d+, 20\d\d)", plain(self.get(self.LATER)))
         start, end = days(m[3]) if m else (None, None)
         if out and start and start not in {e["start_date"] for e in out}:
@@ -581,12 +592,22 @@ class AAPLExtractor(Listed):
         return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        self.KNOWN = re.compile(r".") if shell.get("booking_url") == self.LATER else type(self).KNOWN      # that page shows the prices of the year before
+        self.KNOWN = re.compile(r".") if (shell.get("booking_url") or "").startswith(self.LATER + "#") else type(self).KNOWN      # that page shows the prices of the year before
         online = shell["city"].startswith("LIVE ONLINE")
         super().read({**shell, "city": "" if online else shell["city"].title(), "hall": "Online" if online else shell.get("hall") or ""}, html, url, out)
         if "Annual Leadership" not in shell["title"]:
             out["event_type"] = "course"
-            return None
+            page = self.get(self.CAPSTONE) if "Capstone" in shell["title"] else ""
+            fee = re.search(r"a \$([\d,]+) tuition is due \d+ days prior to the event", plain(page))
+            if not fee or not any(days(w)[0] == shell["start_date"] for w in re.findall(r"(\w+ \d+ ?- ?\d+, 20\d\d) Live Online", plain(page))):
+                return None
+            self.KNOWN = re.compile(r"^Application Fee: ")
+            out["organiser_url"] = self.CAPSTONE
+            told = re.search(r"Capstone program, you will be awarded (\d+) AMA PRA Category 1", plain(page))
+            if told:
+                out["cpd_points"], out["cpd_accredited"] = int(told[1]), True
+                event_site.give_evidence(out, self.CAPSTONE, "strong", told[0])
+            return whole([tier(["Tuition"], float(fee[1].replace(",", "")), "USD")], self.CAPSTONE)
         year, out_tiers = shell["start_date"][:4], []
         t = next((t for t in tables(self.get(self.FEES)) if "Registration Type" in plain(t)), "")
         m = re.search(r"Preview Rate Ends (\w+\. \d+) Early Bird [^|]*?\u2013 (\w+ \d+) Advanced [^|]*?\u2013 (\w+\. \d+) Standard", plain(t))

@@ -8,7 +8,8 @@ from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
-from .world_list_1 import Also, Listed, Meeting, Page, rates, us_days
+from .world_list_1 import Also, Listed, Meeting, Page, prices, rates, us_days
+from .world_societies import place
 
 
 class CDSExtractor(Meeting):
@@ -168,7 +169,16 @@ class AAEMExtractor(Listed):
         super().read(shell, html, url, out)
         m = re.search(r"(?:Join emergency physicians|We are thrilled|The American Academy of Emergency Medicine \(AAEM\) invites).+", shell["said"])
         out["description"] = m[0] if m and m[0].endswith(".") else ""
-        return None
+        year = shell["start_date"][:4]
+        site = f"https://www.aaem.org/aaem{year[2:]}/"                       # the assembly has a site of its own, named after the year
+        home = plain(self.get(site)) if shell["title"].endswith("Scientific Assembly " + year) else ""
+        m = re.search(rf"AAEM{year[2:]} will be held \w+, (\w+ \d+)\u2013\w+, \w+ \d+, {year}, at the ([A-Z][\w ]+?) on the ", home)
+        if not m or days(f"{m[1]}, {year}")[0] != shell["start_date"]:
+            return None
+        place(out, m[2], shell["city"], self.COUNTRY)
+        fees = site + "registration-information/"
+        out["organiser_url"] = fees
+        return whole(prices(self.get(fees), date.fromisoformat(shell["start_date"]), "USD", ("", "One-Day Pass")), fees)
 
 
 class IPEGExtractor(Meeting):

@@ -287,6 +287,8 @@ class SocietyReader(BaseExtractor):
         last = self_check.last_day(page, out.get("start_date") or "")
         if last > (out.get("end_date") or out.get("start_date") or ""):
             more.append(("check:events", f"its own page runs to {last}, saved until {out.get('end_date')}"))
+        if not out.get("pricing_tiers") and not out.get("is_sold_out") and not any(f == "check:prices" for f, _t in more):      # and its registration page (AAEM: 24 prices two links from the list)
+            more += self.behind(self_check.unopened_fees(page, at, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:2], out.get("start_date") or "")
         return [(f, f"on its own page, never opened ({at}): {t}"[:240]) for f, t in more] or []
 
     def behind(self, unopened: List[str], start: str) -> List[Tuple[str, str]]:
