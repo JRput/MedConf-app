@@ -42,6 +42,12 @@ def test_bir_page_without_a_place_or_about_another_year_gives_none(site, page):
     assert not {"city", "venue_name", "event_format"} & set(_srt(site, page))
 
 
+@pytest.mark.parametrize("book", ["http://169.254.169.254/www.mybir.org.uk/", "https://www.mybir.org.uk.example.com/l/s/x", "https://www.mybir.org.uk@example.com/", "http://www.mybir.org.uk/l/s/x"])
+def test_only_the_birs_own_site_is_opened(monkeypatch, book):
+    monkeypatch.setattr(event_site, "shown", lambda *a, **k: pytest.fail("opened"))
+    SRTExtractor({"id": 325}).read({"title": "x", "start_date": "2027-01-29", "by": "British Institute of Radiology", "book": book, "about": "x"}, "", "u", {})
+
+
 def _its(site, page):
     site[ITSExtractor.SLEEP] = page
     r, out = ITSExtractor({"id": 297}), {}

@@ -508,7 +508,7 @@ class SRTExtractor(OneMeetingReader):
         out.update(organiser_name=shell["by"], organiser_url=shell["book"], description="" if re.match(r"(?i)save the date", shell["about"]) else shell["about"])
         if "running live and online" in shell["about"]:
             out["event_format"] = "online"
-        elif "mybir.org.uk/" in shell["book"]:                                                      # the BIR's page is drawn by scripts; its overview has "Venue: NCVO, London"
+        elif re.match(r"https://www\.mybir\.org\.uk/", shell["book"]):                                                      # the BIR's page is drawn by scripts; its overview has "Venue: NCVO, London"
             lines = page_lines(event_site.shown(shell["book"], self.page, "text=Event Overview"))
             day_ = f"{date.fromisoformat(shell['start_date']):%-d %B %Y}"
             at = next((m for m in (re.match(r"Venue: ([^,]+), ([A-Z][A-Za-z' -]+)$", ln) for ln in lines) if m), None)
