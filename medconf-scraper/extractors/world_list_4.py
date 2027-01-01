@@ -79,7 +79,7 @@ class TOSExtractor(Meeting):
 class CSSANZExtractor(Meeting):
     """The society's own list holds members' evenings and other bodies' meetings; its spring meeting of 2027 is part of this congress."""
     SOCIETY, SPECIALTY, ORGANISER = "CSSANZ", "Colorectal Surgery", "Colorectal Surgical Society of Australia and New Zealand"
-    KNOWN_EVENTS = re.compile(r"JC Nth")
+    KNOWN_EVENTS = re.compile(r"JC Nth|EXTERNAL EVENT|ARGANZ|Tripartite|Prato|RESTRICTED EVENT")
     LISTING_URL = "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
     VENUE = LISTING_URL
     TITLE, ABOUT = "Asia Pacific Federation of Coloproctology Congress {year}", "Bringing together colorectal specialists"
@@ -530,7 +530,7 @@ class ISAPSExtractor(Listed):
     PAGES = {"Face Masters": Page("https://www.isaps.org/education/events/isaps-courses/face-masters-2027/", about="The second of our Face Masters", city="St. Louis", country="United States"),
              "Olympiad": Page("https://www.isaps.org/education/events/olympiad-london-2027/", about="Our biennial ISAPS Olympiad", hall="Intercontinental O2 London", city="London", country="United Kingdom")}
 
-    KNOWN_EVENTS = re.compile(r"(?i)^Date|webinar|journal club|endorsed")
+    KNOWN_EVENTS = re.compile(r"(?i)^Date|webinar|journal club|endorsed|CEMAPS")
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         return re.sub(r", London$", "", m["title"]).strip()

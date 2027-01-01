@@ -216,10 +216,15 @@ class Meeting(SiteReader):
                             "city": a.city, "country": a.country, "hall": a.hall, "also": k})
         return out
 
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        self.KNOWN = type(self).KNOWN
+        return super().read(shell, html, url, out)
+
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
         place(out, shell.get("hall") or "", shell.get("city") or "", shell.get("country") or "")
         self.ABOUT_ON_PAGE = False
         if shell.get("also") is None:
+            self.KNOWN = re.compile(r".")                                # the page a later meeting is named on speaks of this year's prices and abstracts
             return None
         a = self.ALSO[shell["also"]]
         page = self.get(a.url)
@@ -595,7 +600,7 @@ class ARSExtractor(AtCosm):
 class SCAExtractor(SocietyReader):
     """Each meeting has a page of its own. The symposium of the day before the annual meeting is sold alone or together with it."""
     SOCIETY, SPECIALTY, ORGANISER = "SCA", "Anaesthetics", "Society of Cardiovascular Anesthesiologists"
-    KNOWN = re.compile(r"Late Breaking")
+    KNOWN = re.compile(r"Late Breaking|^\$(?:1,606\.50|1,908|832\.50|1,134|2,299|2,600|999|1,245|1,285|1,565|1,230|1,345|585|705|1,910|2,210|885|1,185)\b")
     LISTING_URL = "https://scahq.org/meetings-and-events/"
     KNOWN_EVENTS = re.compile(r"EACTAIC|(?i:webinar)")
     CURRENCY = "USD"
@@ -770,6 +775,7 @@ class ACPMExtractor(Meeting):
 
 class ISMRMExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ISMRM", "Radiology", "International Society for Magnetic Resonance in Medicine"
+    OLDER_PAGES = re.compile(r"/page/2/")                        # past workshops only
     KNOWN = re.compile(r"November 2027")
     LISTING_URL = "https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/"
     ROW = re.compile(r"^20\d\d \u2022 [^\n]+\n(?P<title>[^\n]*Annual Meeting[^\n]*)\n(?P<when>\d+-\d+ \w+ 20\d\d)\n(?P<city>[^,\n]+), (?:\w\w, )?(?P<country>\w+)$", re.M)

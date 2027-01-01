@@ -3,6 +3,7 @@ import re
 from datetime import date
 from typing import Any, Dict, List, Optional
 
+from . import event_site
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
@@ -140,11 +141,30 @@ class SNISExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "SNIS", "Radiology", "Society of NeuroInterventional Surgery"
     LISTING_URL = "https://snisonline.org/meetings/"
     COUNTRY = "United States"
+    KNOWN = re.compile(r"Waiting List")
     ROW = re.compile(r"^(?P<title>[^\n]+)\n(?P<when>\w+ \d+ - \w+ \d+, 20\d\d)\n(?P<hall>The Broadmoor|Prince Waikiki Hotel|[^\n]+?) (?P<city>Colorado Springs|Honolulu|[A-Z][a-z]+), (?P<country>[A-Z]{2})$", re.M)
     LANDS = {"CO": "United States", "HI": "United States"}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         return re.sub(r"^20\d\d ", "", m["title"])
+
+    def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        """The winter summit has a booking form for each way to attend."""
+        super().read(shell, html, url, out)
+        forms = re.findall(r'(?is)<a\b[^>]*href="(https://members\.snisonline\.org/ap/Events/Register/\w+)"[^>]*>(?:\s|<[^>]+>)*(In-Person|Virtual) Attendee Registration', html)
+        if "Summit" not in shell["title"] or len({w for _, w in forms}) != 2:
+            return None
+        got = []
+        for at, way in dict.fromkeys(forms):
+            page = page_lines(event_site.shown(at, self.page or getattr(getattr(self, "browser", None), "page", None), "text=/\\$\\d{2,}/"))       # scripts fill the prices in
+            if not any("Summit" in ln and shell["start_date"][:4] in ln for ln in page):
+                return None
+            rows = re.findall(r"^([A-Z][^\n]*?) Registration\n\$([\d,]+)$", "\n".join(page), re.M)
+            if not rows:
+                return None
+            got += [tier([re.sub(rf" {way}$", "", who), way], float(cost.replace(",", "")), "USD") for who, cost in rows]
+        out["event_format"] = "hybrid"
+        return whole(got, forms[0][0])
 
 
 class ADLMExtractor(Meeting):
@@ -550,6 +570,7 @@ class AAPLExtractor(Listed):
         return out
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        self.KNOWN = re.compile(r".") if shell.get("booking_url") == self.LATER else type(self).KNOWN      # that page shows the prices of the year before
         online = shell["city"].startswith("LIVE ONLINE")
         super().read({**shell, "city": "" if online else shell["city"].title(), "hall": "Online" if online else shell.get("hall") or ""}, html, url, out)
         if "Annual Leadership" not in shell["title"]:

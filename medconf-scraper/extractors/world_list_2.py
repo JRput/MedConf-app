@@ -132,6 +132,7 @@ class IDFExtractor(Meeting):
 class APHNExtractor(Meeting):
     """Its prices show only after a choice of country group on the booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "APHN", "Palliative Medicine", "Asia Pacific Hospice Palliative Care Network and Palliative Care Australia"
+    KNOWN = re.compile(r"booking fee|^\$?[\d,.]+$")
     LISTING_URL = "https://aphc27opcc.com/"
     TITLE = "Asia Pacific Hospice and Oceanic Palliative Care Conference {year}"
     DAYS = re.compile(r"Join us in Adelaide from (?P<when>\d+\u2013\d+ \w+ 20\d\d)")
