@@ -1,0 +1,479 @@
+{
+ "481": {
+  "society": "ANZSPM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 4,
+   "errors_encountered": 0
+  },
+  "seconds": 42.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANZSPM 2-day Acupuncture Course - Novice and Refresher 2027",
+    "start_date": "2027-02-12",
+    "end_date": "2027-02-13",
+    "venue_name": "Mary Potter Hospice",
+    "city": "Newtown",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Australian and New Zealand Society of Palliative Medicine",
+    "source_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-2-day-acupuncture-course-novice-and-refresher-2027",
+    "booking_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-2-day-acupuncture-course-novice-and-refresher-2027",
+    "organiser_url": "https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=ACUFEB27",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      1250.0,
+      "Attendees with CPD funding who have NOT done acupuncture before 12th & 13th February",
+      null
+     ],
+     [
+      "NZD",
+      750.0,
+      "Attendees without CPD funding who have NOT done acupuncture before 12th & 13th February",
+      null
+     ],
+     [
+      "NZD",
+      1250.0,
+      "Attendees with CPD funding who have done acupuncture before 13th & 14th February",
+      null
+     ],
+     [
+      "NZD",
+      750.0,
+      "Attendees without CPD funding who have done acupuncture before 13th & 14th February",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ANZSPM Queenstown Advanced Trainee Day: Leadership & Management 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-05",
+    "venue_name": "Rendezvous Heritage Hotel Queenstown",
+    "city": "Queenstown",
+    "country": "New Zealand",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Australian and New Zealand Society of Palliative Medicine",
+    "source_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-queenstown-advanced-trainee-day-leadership-management-2027",
+    "booking_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-queenstown-advanced-trainee-day-leadership-management-2027",
+    "organiser_url": "https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=QATDLM",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      200.0,
+      "Trainee/ SMO who has completed training recently (last 3 years)",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ANZSPM Mary Miller: Advanced Course in Pain and Symptom Management, Synopsis Day & Audit, Queenstown 2027",
+    "start_date": "2027-03-06",
+    "end_date": "2027-03-07",
+    "venue_name": "Rendezvous Heritage Hotel Queenstown",
+    "city": "Queenstown",
+    "country": "New Zealand",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Australian and New Zealand Society of Palliative Medicine",
+    "source_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-audit-queenstown-2027",
+    "booking_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-audit-queenstown-2027",
+    "organiser_url": "https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=MMACPSMSDA",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      1100.0,
+      "ANZSPM Member",
+      null
+     ],
+     [
+      "NZD",
+      1500.0,
+      "Non-Member",
+      null
+     ],
+     [
+      "NZD",
+      600.0,
+      "Online ticket",
+      null
+     ],
+     [
+      "NZD",
+      575.0,
+      "Trainee/ Health Professional with no CPD funding",
+      null
+     ],
+     [
+      "NZD",
+      700.0,
+      "Single Day Ticket - Advanced Course Highlights - Saturday 6th March 2027",
+      null
+     ],
+     [
+      "NZD",
+      700.0,
+      "Single Day Ticket - Audit/ Management Day - Sunday 7th March 2027",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ANZSPM Mary Miller: Advanced Course in Pain and Symptom Management, Synopsis Day & Audit, Wellington 2027",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-16",
+    "venue_name": "The Royal Australasian College of Physicians (RACP)",
+    "city": "Wellington",
+    "country": "New Zealand",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Australian and New Zealand Society of Palliative Medicine",
+    "source_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-audit-wellington-2027",
+    "booking_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-audit-wellington-2027",
+    "organiser_url": "https://anzspm.imiscloud.com/Web/Event.aspx?EventKey=MMACPSMSDQ",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      1110.0,
+      "ANZSPM Member",
+      null
+     ],
+     [
+      "NZD",
+      1500.0,
+      "Non-Member",
+      null
+     ],
+     [
+      "NZD",
+      950.0,
+      "ANZSPM Member · Early Bird",
+      null
+     ],
+     [
+      "NZD",
+      600.0,
+      "Online Ticket",
+      null
+     ],
+     [
+      "NZD",
+      575.0,
+      "Trainee/ Health Professional without CPD funding",
+      null
+     ],
+     [
+      "NZD",
+      700.0,
+      "Single Day Ticket - Advanced Course Day - Monday 15th March 2027",
+      null
+     ],
+     [
+      "NZD",
+      700.0,
+      "Single Day Ticket - Audit/Management Day - Tuesday 16th March 2027",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+    "table_name": "conferences"
+   },
+   {
+    "field": "organiser_url",
+    "old_value": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+    "table_name": "conferences"
+   },
+   {
+    "field": "end_date",
+    "old_value": "2027-03-06",
+    "table_name": "conferences"
+   },
+   {
+    "field": "event_format",
+    "old_value": "in_person",
+    "table_name": "conferences"
+   },
+   {
+    "field": "organiser_url",
+    "old_value": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+    "table_name": "conferences"
+   },
+   {
+    "field": "end_date",
+    "old_value": "2027-03-15",
+    "table_name": "conferences"
+   },
+   {
+    "field": "event_format",
+    "old_value": "in_person",
+    "table_name": "conferences"
+   },
+   {
+    "field": "organiser_url",
+    "old_value": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "394": {
+  "society": "SCMR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 272.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SCMR/TRS Joint CMR Level 1 Hybrid Course 2027",
+    "start_date": "2027-03-14",
+    "end_date": "2027-03-18",
+    "venue_name": "NTUH International Convention Center",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "event_format": "hybrid",
+    "event_type": "course",
+    "specialty": "Cardiology",
+    "organiser_name": "Society for Cardiovascular Magnetic Resonance",
+    "source_url": "https://scmr.org/event-calendar/#scmr-trs-joint-cmr-level-1-hybrid-course-2027",
+    "booking_url": "https://scmr.org/event-calendar/#scmr-trs-joint-cmr-level-1-hybrid-course-2027",
+    "organiser_url": "https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      350.0,
+      "Online and In-Person Hands-on Courses",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "Online Course",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://scmr.org/event-calendar/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "407": {
+  "society": "AAEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 24.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAEM 33rd Annual Scientific Assembly 2027",
+    "start_date": "2027-04-25",
+    "end_date": "2027-04-29",
+    "venue_name": "San Antonio Marriott Rivercenter",
+    "city": "San Antonio",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "American Academy of Emergency Medicine",
+    "source_url": "https://www.aaem.org/education/events/#aaem-33rd-annual-scientific-assembly-2027",
+    "booking_url": "https://www.aaem.org/education/events/#aaem-33rd-annual-scientific-assembly-2027",
+    "organiser_url": "https://www.aaem.org/aaem27/registration-information/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      400.0,
+      "Physician Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      500.0,
+      "Physician Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Physician Member · Late",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Late",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Late",
+      null
+     ],
+     [
+      "USD",
+      950.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      1075.0,
+      "Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1200.0,
+      "Physician Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Resident Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      350.0,
+      "Resident Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Resident Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Student Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      350.0,
+      "Student Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Student Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "One-Day Pass · Physician Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      300.0,
+      "One-Day Pass · Physician Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "One-Day Pass · Physician Member · Late",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "One-Day Pass · Physician Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      550.0,
+      "One-Day Pass · Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "One-Day Pass · Physician Non-Member · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.aaem.org/education/events/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ }
+}
