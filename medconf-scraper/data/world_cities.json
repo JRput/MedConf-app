@@ -1580,6 +1580,22 @@
   "Andalusia": "Spain"
  },
  "alternates": {
+  "San Jose": [
+   [
+    "Costa Rica",
+    null
+   ]
+  ],
+  "Newtown": [
+   [
+    "New Zealand",
+    null
+   ],
+   [
+    "Australia",
+    null
+   ]
+  ],
   "Halifax": [
    [
     "Canada",

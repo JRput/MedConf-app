@@ -19,7 +19,8 @@ _CHALLENGE_STRONG_RE = re.compile(
     # captcha on an otherwise real page, e.g. interfaceaesthetics.co.uk) — not a
     # marker; the interstitial itself carries cf-chl-bypass / cf_chl_opt.
     r"sgcaptcha|cf-chl(?!-widget)|cf_chl_opt|__cf_chl_rt_tk|cf-browser-verification|"
-    r"checking your browser|aws-waf-token",
+    r"checking your browser|aws-waf-token|"
+    r"please wait while your request is being verified",
     re.I,
 )
 # Weak markers: also appear on ordinary pages (login-form Turnstile widgets,

@@ -527,7 +527,7 @@ class UKNOSExtractor(SocietyReader):
     their own society (ABN, RCOphth). The form for its own days carries the fees."""
     SOCIETY, SPECIALTY, ORGANISER = "UKNOS", "Ophthalmology", "UK Neuro-Ophthalmology Society"
     LISTING_URL = "https://uknos.com/events/"
-    KNOWN = re.compile(r"(?i)sold out for three years|to a sold-out audience|over-subscribed|^International Students House, 229")
+    KNOWN = re.compile(r"(?i)sold out for three years|to a sold-out audience|over-subscribed|^International Students House, 229|^Old Divinity School")      # the last: the 2026 symposium's hall
     NO_PRICES_AT = re.compile(r"eventscribe\.net")                 # the American meeting on the same list; it asks for a human check
     FORM = "https://forms.otocular.com/f/uknos-{}-registration?embed"
     KNOWN_EVENTS = re.compile(r"(?i)ABN Annual Meeting|RCOphth Annual Congress|NANOS|EAN Congress|ISCEV|EUNOS|Japanese|CNOF")

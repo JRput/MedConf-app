@@ -197,7 +197,7 @@ class SocietyReader(BaseExtractor):
 
     def extract_detail(self, page: Any, shell: Dict[str, Any], llm_call: Callable[[str], Optional[str]]) -> Dict[str, Any]:
         url = shell.get("page_url") or shell.get("booking_url") or ""
-        self._opened, self._own_url, self.seller_silent = {}, url, ""
+        self._opened, self._own_url, self.seller_silent, self.title_read = {}, url, "", shell.get("title") or ""
         if url.split("#")[0].rstrip("/") != (shell.get("booking_url") or url).split("#")[0].rstrip("/"):       # known by a #mark on the list: the browser is on the list, not on its page
             html = self.get(url)
         else:
@@ -263,10 +263,33 @@ class SocietyReader(BaseExtractor):
                     found.append(("check:prices", f"the page that sells the tickets gave no price: {self.seller_silent}"[:240]))
                 found += self.behind(self_check.unopened_fees(own, url, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:2],
                                      out.get("start_date") or "")
+            if self._own_url.split("#")[0].rstrip("/") == self.LISTING_URL.split("#")[0].rstrip("/") and "check:" not in "".join(f for f, _t in found):
+                found += self.one_click_further(out, own, line)
             return found + ([("check:abstracts", line)] if line and not (self.KNOWN and self.KNOWN.search(line)) else [])
         except Exception as e:  # noqa: BLE001
             logger.warning(f"{self.SOCIETY}: self-check skipped ({type(e).__name__}: {e})")
             return None
+
+    def one_click_further(self, out: Dict[str, Any], listing: str, line: str) -> List[Tuple[str, str]]:
+        """For an event read from a list it shares with others: opens the link to the event's own page, if the reader never did, and flags
+        what stands there and was not returned."""
+        at = self_check.own_page(listing, self.LISTING_URL, self.title_read, self._opened)
+        if not at or any(h in at for h in HUMAN_CHECK_HOSTS) or robots_gate.slow(at):
+            return []
+        try:
+            page = event_site.get(at, getattr(self, "browser", None)) or ""
+        except Exception as e:  # noqa: BLE001 - a check never costs the scrape
+            logger.info(f"{self.SOCIETY}: self-check, own page not opened ({type(e).__name__}): {at}")
+            return []
+        if not self_check.on_this_day(page, out.get("start_date") or ""):       # another edition, or another event of a like name
+            return []
+        more = self_check.missed(out, [page], page, self.KNOWN, self.OTHER_FEES, self.sibling_prices)
+        last = self_check.last_day(page, out.get("start_date") or "")
+        if last > (out.get("end_date") or out.get("start_date") or ""):
+            more.append(("check:events", f"its own page runs to {last}, saved until {out.get('end_date')}"))
+        if not out.get("pricing_tiers") and not out.get("is_sold_out") and not any(f == "check:prices" for f, _t in more):      # and its registration page (AAEM: 24 prices two links from the list)
+            more += self.behind(self_check.unopened_fees(page, at, self._opened, self.NO_PRICES_AT, (out.get("start_date") or "")[:4])[:2], out.get("start_date") or "")
+        return [(f, f"on its own page, never opened ({at}): {t}"[:240]) for f, t in more] or []
 
     def behind(self, unopened: List[str], start: str) -> List[Tuple[str, str]]:
         """Opens the registration links the reader did not follow and flags the first that shows ticket prices. Many show none (a

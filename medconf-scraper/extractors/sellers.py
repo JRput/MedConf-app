@@ -10,7 +10,7 @@ from urllib.parse import urljoin
 
 from . import event_site
 from .event_site import page_lines, plain, tier
-from .main_list_1 import links
+from .main_list_1 import ld_events, links
 
 
 class Sold(NamedTuple):
@@ -194,6 +194,33 @@ def _paediatric_glaucoma(open_: Open, url: str, start: date, title: str) -> Opti
     return Sold([t for who, a, b in rows for t in (tier([who, "Early Bird"], _price(a, "GBP") or 0, "GBP", True), tier([who, "Standard"], _price(b, "GBP") or 0, "GBP"))], url)
 
 
+def _humanitix(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """Its pages carry the whole ticket list for search engines; the visible page only says "Register"."""
+    event = next((e for e in ld_events(open_(url)) if (e.get("startDate") or "")[:10] == start.isoformat()), None)
+    out, now = [], date.today().isoformat()
+    for o in (event or {}).get("offers") or []:
+        name = plain(event_site._html.unescape(o.get("name") or ""))
+        if o.get("@type") != "Offer" or not name or re.search(r"(?i)dinner|lunch|donation", name) or "SoldOut" in (o.get("availability") or ""):
+            continue
+        last = (o.get("availabilityEnds") or "")[:10]
+        if (last and last < now) or not isinstance(o.get("price"), (int, float)):      # no longer on sale
+            continue
+        early = bool(re.search(r"(?i)early[ -]?bird", name))
+        name = re.sub(r"(?i)\s*-?\s*early[ -]?bird\s*", "", name)
+        out.append(tier([name, "Early Bird"] if early else [name], float(o["price"]), o["priceCurrency"], early, last or None if early else None))
+    return Sold(out, url) if out else None
+
+
+def _trybooking(open_: Open, url: str, start: date, title: str) -> Optional[Sold]:
+    """It names the dearest and the cheapest ticket only; the list with the names opens after a day is chosen."""
+    page = open_(url)
+    event = next((e for e in ld_events(page) if isinstance(e.get("offers"), dict) and e["offers"].get("lowPrice")), None)
+    if not event or start.isoformat() not in re.findall(r'"(?:first|last)SessionEventStartDate":"(\d{4}-\d\d-\d\d)T', page):
+        return None
+    low, high, money = float(event["offers"]["lowPrice"]), float(event["offers"].get("highPrice") or 0), event["offers"]["priceCurrency"]
+    return Sold([tier(["Lowest ticket price" if high > low else "Ticket"], low, money)] + ([tier(["Highest ticket price"], high, money)] if high > low else []), url)
+
+
 SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...] = (
     (r"https://www\.sorg-group\.com/en/courses/(?!webschool)[a-z0-9]", _sorg),
     (r"https://eshop\.greatermanchester\.ac\.uk/short-courses/", _greater_manchester),
@@ -205,6 +232,8 @@ SELLERS: Tuple[Tuple[str, Callable[[Open, str, date, str], Optional[Sold]]], ...
     (r"https://www\.amardipkalsi\.co\.uk/", _kalsi),
     (r"https://online\.royalpapworth\.nhs\.uk/event/", _papworth),
     (r"https://cardiacctacademy\.com", _cardiac_ct),
+    (r"https://events\.humanitix\.com/[a-z0-9]", _humanitix),
+    (r"https://www\.trybooking\.com/(?:au|nz|uk)/event/\d", _trybooking),
 )
 
 

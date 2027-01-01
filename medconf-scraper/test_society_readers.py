@@ -1691,3 +1691,83 @@ def test_a_line_that_names_only_the_town_is_no_missed_hall():
     got = lambda line: self_check.missed({"pricing_tiers": []}, [f"<p>{line}</p>"])  # noqa: E731
     assert got("Location: Liverpool") == [] and got("Where: Dublin, Ireland") == []
     assert [f for f, _ in got("Venue: Canary Wharf Hilton, London, United Kingdom")] == ["check:venue"]
+
+
+# ---- 1 January 2027, after the fourth round: an event's own page that no reader opened (ANZSPM) ----------------------------------
+_ANZSPM_LIST = ('<a href="Event_Display.aspx?EventKey=ABC27" class="image"></a> <span class="content"><a href="Event_Display.aspx?EventKey=ABC27" class="title">Advanced Pain Course &amp; Audit - Newtown</a> '
+                '<span class="date showDMY">06/03/27</span> <span class="date showMDY">03/06/27</span><span class="city">Newtown</span>')
+_ANZSPM_PAGE = ('<h1>Advanced Pain Course &amp; Audit - Newtown</h1><p>This course is aimed at all health care professionals with an interest in palliative care.</p>'
+                '<a href="https://events.humanitix.com/pain-course">REGISTER</a><div>When</div><div>6/03/2027 9:00 AM - 7/03/2027 5:00 PM</div><div>Where</div>'
+                '<span id="x_AddressData" style="white-space: pre-line;">Mary Potter Hospice\n48 Mein Street\nNEWTOWN 6242\nNEW ZEALAND</span>')
+_TICKETS = ('<script type="application/ld+json">{"@type":"Event","name":"Pain","startDate":"2027-03-06T09:00:00+1300","offers":[{"@type":"AggregateOffer","offerCount":5,"priceCurrency":"NZD"},'
+            '{"@type":"Offer","name":"Member","price":1100,"priceCurrency":"NZD","availabilityEnds":null},{"@type":"Offer","name":"Member - Early Bird","price":950,"priceCurrency":"NZD","availabilityEnds":"2026-09-25T10:00:00.000Z"},'
+            '{"@type":"Offer","name":"Non-Member - Early Bird","price":1300,"priceCurrency":"NZD","availabilityEnds":"2099-02-01T10:00:00.000Z"},'
+            '{"@type":"Offer","name":"Online ticket","price":600,"priceCurrency":"NZD"},{"@type":"Offer","name":"Conference dinner","price":75,"priceCurrency":"NZD"}]}</script>')
+
+
+def test_anzspm_takes_days_country_and_prices_from_the_events_own_page(monkeypatch):
+    from extractors import event_site
+    from extractors.world_list_4 import ANZSPMExtractor as A
+    pages = {A.LISTING_URL: _ANZSPM_LIST, A.OWN_PAGE + "ABC27": _ANZSPM_PAGE, "https://events.humanitix.com/pain-course": _TICKETS}
+    monkeypatch.setattr(event_site, "get", lambda url, browser=None: pages.get(url, ""))
+    reader = A({"id": 481, "name": "ANZSPM", "society": "ANZSPM", "url": A.LISTING_URL})
+    reader.unread = []
+    shell, = reader.list_events(_ANZSPM_LIST, date(2027, 1, 1))
+    assert (shell["title"], shell["start_date"], shell["end_date"], shell["country"]) == ("ANZSPM Advanced Pain Course & Audit, Newtown 2027", "2027-03-06", "2027-03-07", "New Zealand")
+    reader._opened, reader.page, out = {}, None, {}
+    fees = reader.read(shell, _ANZSPM_PAGE, shell["booking_url"], out)
+    assert (out["venue_name"], out["venue_address"], out["event_format"]) == ("Mary Potter Hospice", "48 Mein Street", "hybrid")
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in fees.tiers] == [("Member", 1100.0, None), ("Non-Member · Early Bird", 1300.0, "2099-02-01"), ("Online ticket", 600.0, None)]
+    pages[A.OWN_PAGE + "ABC27"] = _ANZSPM_PAGE.replace("NEW ZEALAND", "")                       # which Newtown? not guessed
+    assert reader.list_events(_ANZSPM_LIST, date(2027, 1, 1)) == [] and reader.unread
+
+
+def test_newtown_is_not_always_in_wales():
+    import location
+    assert location.normalise(city="Newtown", region="New Zealand", event_format="in_person").country == "New Zealand"
+    assert location.normalise(city="Newtown", region="Powys", event_format="in_person").country == "United Kingdom"
+
+
+def test_an_own_page_behind_a_shared_list_is_named():
+    from extractors import self_check
+    base = "https://x.org/events"
+    page = '<a href="/events/asm-microbe-2027">ASM Microbe 2027</a><a href="/events/asm-microbe-2025">ASM Microbe</a><a href="/membership">Membership</a><a href="/annual-meeting">Annual Meeting</a>'
+    assert self_check.own_page(page, base, "ASM Microbe 2027", []) == "https://x.org/events/asm-microbe-2027"
+    assert self_check.own_page(page, base, "ASM Microbe 2027", ["https://www.x.org/events/asm-microbe-2027/"]) == ""
+    assert self_check.own_page(page, base, "Another Society Annual Meeting 2027", []) == ""
+    assert self_check.last_day("<p>6 - 7 March 2027</p><p>6 March - 30 April 2027</p>", "2027-03-06") == "2027-03-07"
+
+
+def test_the_two_step_path_to_the_prices_of_aaem(monkeypatch):
+    """List, the assembly's own site, its registration page: 24 prices stood there and nobody had opened it."""
+    from extractors import world_list_2 as w
+    site = "https://www.aaem.org/aaem27/"
+    table = "<table><tr><th>Category</th><th>Early-Bird (November 9, 2026 -January 11, 2027)</th><th>Regular (January 12, 2027 \u2013 April 18, 2027)</th></tr><tr><td>Physician Member</td><td>$%d.00</td><td>$%d.00</td></tr></table>"
+    pages = {site: "<p>AAEM27 will be held Sunday, April 25\u2013Thursday, April 29, 2027, at the San Antonio Marriott Rivercenter on the River Walk.</p>",
+             site + "registration-information/": table % (400, 500) + table % (250, 300)}
+    reader = w.AAEMExtractor({"id": 407, "name": "AAEM", "society": "AAEM", "url": w.AAEMExtractor.LISTING_URL})
+    monkeypatch.setattr(reader, "get", lambda u, *a, **k: pages.get(u, ""))
+    shell = {"title": "AAEM 33rd Annual Scientific Assembly 2027", "start_date": "2027-04-25", "end_date": "2027-04-29", "city": "San Antonio", "hall": "", "country": "", "said": "", "booking_url": "x"}
+    out = {}
+    fees = reader.read(shell, "", reader.LISTING_URL, out)
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in fees.tiers] == [
+        ("Physician Member \u00b7 Early-Bird", 400.0, "2027-01-11"), ("Physician Member \u00b7 Regular", 500.0, None),
+        ("One-Day Pass \u00b7 Physician Member \u00b7 Early-Bird", 250.0, "2027-01-11"), ("One-Day Pass \u00b7 Physician Member \u00b7 Regular", 300.0, None)]
+    assert out["venue_name"] == "San Antonio Marriott Rivercenter"
+    assert reader.read({**shell, "start_date": "2027-04-26"}, "", reader.LISTING_URL, {}) is None         # the site speaks of other days
+
+
+def test_trybooking_gives_the_lowest_and_highest_ticket_of_the_right_run():
+    from extractors.sellers import _trybooking
+    page = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"ACME","startDate":"2027-03-17T08:00:00","offers":{"@type":"AggregateOffer","priceCurrency":"AUD","lowPrice":2825,"highPrice":3650}}</script>'
+            '<script>{"firstSessionEventStartDate":"2027-03-17T08:00:00","lastSessionEventStartDate":"2027-12-01T08:00:00"}</script>')
+    sold = _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 12, 1), "ACME")
+    assert [(t["tier_label"], t["price_gbp"], t["currency"]) for t in sold.tiers] == [("Lowest ticket price", 2825.0, "AUD"), ("Highest ticket price", 3650.0, "AUD")]
+    assert _trybooking(lambda u: page, "https://www.trybooking.com/au/event/1", date(2027, 6, 1), "ACME") is None
+
+
+def test_a_please_wait_page_is_a_check_not_an_empty_list():
+    """1 January 2027: nine societies' hosts served it for a while; the night must count as blocked, not as a broken reader."""
+    from browser import looks_like_challenge
+    assert looks_like_challenge("<title>One moment, please...</title><h1>Please wait while your request is being verified...</h1>")
+    assert not looks_like_challenge("<p>Please wait for the confirmation of your registration.</p>")

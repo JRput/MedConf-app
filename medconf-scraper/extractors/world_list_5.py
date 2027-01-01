@@ -389,6 +389,7 @@ class COAExtractor(Meeting):
     LISTING_URL = "https://coa-aco.org/annual-meeting/"
     VENUE = LISTING_URL
     CALENDAR = "https://coa-aco.org/education-and-practice/event-calendar/"
+    COURSE = "https://orthobasicscienceacademy.org/course/registration/"
     TITLE, ABOUT = "COA Annual Meeting {year}", "The COA | CORS | CORA Annual Meeting is"
     DAYS = re.compile(r"Annual Meeting\n(?P<when>June \d+-\d+, 20\d\d)\nCalgary")
     CITY, COUNTRY, HALL = "Calgary", "Canada", "Calgary TELUS Convention Centre"
@@ -406,7 +407,14 @@ class COAExtractor(Meeting):
             return super().other(shell, html, url, out)
         out["event_format"], out["event_type"], out["organiser_url"], self.ABOUT_ON_PAGE = "online", "course", self.CALENDAR, False
         out["description"] = next((ln for ln in page_lines(self.get(self.CALENDAR)) if ln.startswith("Registration is now open for the 20") and "Basic Science" in ln), "")
-        return None
+        page = self.get(self.COURSE)                                        # one fee for the two modules of a training year
+        day = date.fromisoformat(shell["start_date"])
+        fee = re.search(r"Registration for the course is \$([\d.,]+) plus tax and includes (Modules \d and \d) ", plain(page))
+        ours = re.search(rf"\(.+\) \u2013 \w+, {day:%B} {day.day}, {day.year}$", "\n".join(page_lines(page)), re.M)
+        number = re.search(r"Module (\d)", shell["title"])
+        if not (fee and ours and number and number[1] in fee[2]):
+            return None
+        return whole([tier([f"{fee[2]}, excluding tax"], float(fee[1].replace(",", "")), "CAD")], self.COURSE)
 
 
 class CASExtractor(Meeting):

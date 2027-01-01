@@ -578,7 +578,7 @@ class ARSExtractor(AtCosm):
             start, end = days(m[2])
             title = re.sub(r"^20\d\d ", "", m[1]).replace("ARS at COSM", "ARS Spring Meeting at COSM") + f" {start[:4]}"
             out.append({"title": title, "booking_url": self.LISTING_URL, "source_url": f"{self.LISTING_URL}#{mark(title, start)}", "start_date": start, "end_date": end,
-                        "hall": m[3], "city": m[4], "country": "Puerto Rico" if m[5] == "Puerto Rico" else "United States"})
+                        "hall": m[3], "city": m[4], "country": "United States"})
         return out or None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
@@ -635,6 +635,7 @@ class SCMRExtractor(SocietyReader):
     LISTING_URL = "https://scmr.org/event-calendar/"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|journal club|endorsed|ASCI")
     REVIEW = "https://scmr.org/cmr-board-review-course-2027/"
+    TAIPEI = "https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         text, out = "\n".join(page_lines(html)), []
@@ -662,6 +663,17 @@ class SCMRExtractor(SocietyReader):
                 out["description"] = next((ln for ln in page_lines(page) if "two-day course offers" in ln), "")
                 cost = re.findall(r"(?:SCMR )?(Members|Non-Members): \$(\d+)", " ".join(page_lines(page)))
                 return whole([tier([w], float(c), "USD") for w, c in cost] if len(cost) == 2 else [], self.REVIEW)
+        if "TRS Joint" in shell["title"]:
+            text = "\n".join(page_lines(self.get(self.TAIPEI)))
+            start = date.fromisoformat(shell["start_date"])
+            if re.search(rf"{start:%B} {start.day}, ?{start.year}", text):
+                out["organiser_url"], out["event_type"] = self.TAIPEI, "course"
+                out["description"] = next((ln for ln in text.split("\n") if ln.startswith("Attend the Online and In-Person")), "")
+                hall = re.search(r"^Venue: For the In-Person Hands-on Course\n([^\n]+)\n(No\. \d+, [^\n,]+)", text, re.M)
+                if hall:
+                    out["venue_name"], out["venue_address"] = hall[1], hall[2]
+                cost = re.findall(r"^(Online and In-Person Hands-on Courses|Online Course) \| [^\n]+\nFee: USD (\d+)$", text, re.M)
+                return whole([tier([w], float(c), "USD") for w, c in cost] if len(cost) == 2 else [], self.TAIPEI)
         return None
 
 
