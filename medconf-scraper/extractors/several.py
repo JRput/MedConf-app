@@ -10,13 +10,14 @@ from . import event_site
 from .europe_congresses import amount
 from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
+from .sellers import ld_events
 from .society_reader import day_in, in_reach, whole
 from .world_list_1 import prices, us_days
 from .world_societies import DrawnReader, mark, place
 
 
 class Ev(NamedTuple):
-    """`title`: "{year}" is filled in. `find`: where its days stand (group "when"). `at`: its page, when not the listing. `hall`, `address`,
+    """`title`: "{year}" is filled in. `find`: where its days stand (group "when"; "month" or "end" when they stand apart). `at`: its page, when not the listing. `hall`, `address`,
     `city`: kept while they stand on its page or on `where`. `about`: how the sentence that describes it begins, on its page or on
     `about_at`. `fees`: the page with the prices, when not its own; the rest as in world_list_1.prices. `year`: what must stand on the fees page
     ("{year}" filled in), where it does not name the event's year more often than another. `book`: where to register. `lines`: all of them are found, or none is taken; an amount they do not name is flagged by the self-check."""
@@ -43,6 +44,8 @@ class Ev(NamedTuple):
     book: str = ""
     currency: str = ""
     lines: Tuple[Tuple[str, ...], ...] = ()                               # prices in running text: (ticket, where its price stands: a pattern with one group, where given its last day: another)
+    cpd: str = ""                                                         # where its CPD points stand, when not in the usual words (one group)
+    offers: bool = False                                                  # its tickets stand in the page's data for search engines
 
 
 def in_words(text: str, lines: Tuple[Tuple[str, ...], ...], start: date, currency: str) -> List[Dict[str, Any]]:
@@ -52,10 +55,27 @@ def in_words(text: str, lines: Tuple[Tuple[str, ...], ...], start: date, currenc
         m, by = re.search(find, text, re.M), re.search(until[0], text, re.M) if until else None
         said = re.sub(r"(?i)^(?:free|free of charge|no charge|complimentary)$", "0", m[1].strip()) if m else ""
         cost = amount(f"{currency} {said}" if re.fullmatch(r"\d[\d,]*(?:\.\d\d)?", said) else said, currency)
-        last = day_in(by[1], start) or (us_days(by[1], start) or [None])[-1] if by else None
+        said = re.sub(r"\b(\d\d?)[./](\d\d?)[./](?:20)?(\d\d)\b", lambda d: f"{int(d[1])} {date(2000, int(d[2]), 1):%B} 20{d[3]}", by[1]) if by else ""       # "31.12.26"
+        last = day_in(said, start) or (us_days(said, start) or [None])[-1] if by else None
         if cost is None or until and not last:
             return []
+        net = re.search(r"incl\. (\d+)% VAT", name)                                           # the page prints it without the VAT; the site shows prices with it
+        cost = round(cost * (1 + int(net[1]) / 100), 2) if net else cost
         out.append(tier(name.split(" | "), cost, currency, bool(last) or "early" in name.lower(), last.isoformat() if last and last < start else None))
+    return out
+
+
+def on_offer(page: str, start: date) -> List[Dict[str, Any]]:
+    """Every ticket a page names in its data for search engines; "until 5th February '27" in a name is its last day."""
+    found = [e.get("offers") for e in ld_events(page) if str(e.get("startDate"))[:10] == start.isoformat()]
+    out = []
+    for o in (found[0] if len(found) == 1 and isinstance(found[0], list) else []):
+        name = re.sub(r"\u2019(\d\d)\b|'(\d\d)\b", r"20\1\2", " ".join(plain(str(o.get("name") or "")).split()))
+        by = re.search(r"(?i)\b(?:until|by|ends?) (?:midnight )?(?:on )?(\d\d?(?:st|nd|rd|th)? [a-z]+(?: 20\d\d)?)", name)
+        last = day_in(by[1], start) if by else None
+        if not name or o.get("price") in (None, "") or by and not last:
+            return []
+        out.append(tier([re.sub(r"(?i) (?:rate|price)? ?\b(?:until|by|ends?) .*$", "", name) if by else name], float(o["price"]), o.get("priceCurrency") or "GBP", bool(last) or "early" in name.lower(), last.isoformat() if last and last < start else None))
     return out
 
 
@@ -69,6 +89,7 @@ def about_year(html: str) -> int:
 def tidy(text: str) -> str:
     """Days as written by hand, made readable for `days`: "26 th April", "Saturday 26 and Sunday 27 June 2027", "8.00am, 23rd Sep, 2027 - 5.00pm, 25th Sep, 2027"."""
     text = re.sub(r"(?i)\b\d\d?(?:[.:]\d\d)? ?[ap]m\b,?", "", " ".join(text.split()))
+    text = re.sub(r"(?<=\d)(st|nd|rd|th) of (?=[A-Z])", r"\1 ", text)
     text = re.sub(r"(?<=\d) (?=(?:st|nd|rd|th)\b)", "", text)
     text = re.sub(r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day,? ", "", text)
     text = re.sub(r"(?<=[a-z]), (?=20\d\d)", " ", text)
@@ -86,7 +107,8 @@ class Several(DrawnReader):
         for k, e in enumerate(self.EVENTS):
             page = html if at[k] == self.LISTING_URL else self.get(at[k])
             m = re.search(e.find, "\n".join(page_lines(page)), re.M)
-            start, end = days(tidy(m["when"])) if m else (None, None)
+            said = m.groupdict() if m else {}
+            start, end = days(tidy(" ".join(said[k] for k in ("when", "month") if said.get(k)) + (f" - {said['end']}" if said.get("end") else ""))) if m else (None, None)
             if not start:
                 self.unread.append(f"no day read for {e.title} ({at[k]})")
                 continue
@@ -98,8 +120,11 @@ class Several(DrawnReader):
                             "start_date": start, "end_date": end, "ev": k})
         return out if seen else None
 
+    def event(self, shell: Dict[str, Any]) -> Ev:
+        return self.EVENTS[shell["ev"]]
+
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        e, start = self.EVENTS[shell["ev"]], date.fromisoformat(shell["start_date"])
+        e, start = self.event(shell), date.fromisoformat(shell["start_date"])
         self.ABOUT_ON_PAGE = False
         page = html or self.get(url)
         out["organiser_name"], out["organiser_url"] = self.ORGANISER, e.book or url
@@ -117,7 +142,11 @@ class Several(DrawnReader):
             out["event_type"] = e.kind
         if e.about:
             out["description"] = next((ln for ln in page_lines(self.get(e.about_at) if e.about_at else page) if ln.startswith(e.about)), "")
-        if e.tables is None and not e.rows and not e.lines:
+        given = re.search(e.cpd, "\n".join(page_lines(page)), re.M) if e.cpd else None
+        if given:
+            out["cpd_points"], out["cpd_accredited"] = int(given[1]), True
+            event_site.give_evidence(out, url, "own_page", given[0])
+        if e.tables is None and not e.rows and not e.lines and not e.offers:
             return None
         paid = self.get(e.fees) if e.fees else page
         if not (e.year.format(year=start.year) in plain(paid) if e.year else about_year(paid) == start.year):
@@ -128,6 +157,8 @@ class Several(DrawnReader):
         return whole(self.tickets(e, paid, start), e.fees or url)
 
     def tickets(self, e: Ev, page: str, start: date) -> List[Dict[str, Any]]:
+        if e.offers:
+            return on_offer(page, start)
         if e.lines:
             return in_words("\n".join(page_lines(page)), e.lines, start, e.currency or self.CURRENCY)
         return prices(page, start, e.currency or self.CURRENCY, e.tables or ("",), re.compile(e.skip) if e.skip else None, e.who,

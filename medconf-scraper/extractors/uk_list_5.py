@@ -162,7 +162,7 @@ class LPFExtractor(Several):
     EVENTS = (Ev("London Pain Forum Winter Symposium {year}", r"Winter Symposium Tignes France (?P<when>\d+-\d+ \w+ 20\d\d)", city="Tignes", country="France"),
               Ev("Aberdeen Interventional Workshop {year}", r"Aberdeen Interventional Workshop (?P<when>\d+-\d+ \w+ 20\d\d)", city="Aberdeen", kind="workshop"),
               Ev("International Regenerative Medicine USG Course {year}", r"(?P<when>\d+ \w+ - \d+ \w+ 20\d\d) - \w+ International Regenerative Medicine USG Course, Bangalore", city="Bangalore", country="India", kind="course", hall="Ramaiah Advanced Learning Center", address="New BEL Road, M.S.R Nagar, Bangalore (Bengaluru)-560054", lines=(
-                 ("Early bird", r"^Regular Registration Fee \(before [\d.]+\): (\u00a3\d+)"), ("Late", r"^Late Registration Fee \(from [\d.]+\): (\u00a3[\d.]+)"))))
+                 ("Early bird", r"^Regular Registration Fee \(before [\d.]+\): (\u00a3\d+)", r"Fee \(before ([\d.]+)\)"), ("Late", r"^Late Registration Fee \(from [\d.]+\): (\u00a3[\d.]+)"))))
 
 
 class OSEMExtractor(Several):
