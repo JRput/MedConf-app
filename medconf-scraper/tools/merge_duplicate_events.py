@@ -118,7 +118,7 @@ RETIRED_AGAIN: Tuple[Dict[str, Any], ...] = tuple(_retire(*p) for p in (
     (1435, 6976, 25, "2027-02-18"), (4042, 6977, 25, "2027-03-25"), (2576, 6980, 52, "2027-04-10"), (3561, 6981, 52, "2027-06-17"),
     (3979, 6971, 159, "2027-06-06")))
 GROUPS: Dict[str, Tuple[Dict[str, Any], ...]] = {
-    "retire-20261231": RETIRE_PAIRS, "retire-20270101": RETIRED_AGAIN, "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
+    "retire-20261231": RETIRE_PAIRS, "retire-20270101": RETIRED_AGAIN, "retire-scts-2028": (_retire(6354, 6972, 216, "2028-03-12"),), "owner": REVIEWED, "rcpch-redirects": REDIRECT_PAIRS, "all": REVIEWED + REDIRECT_PAIRS}
 
 
 def merged_address(new_url: str, keep_id: int) -> str:

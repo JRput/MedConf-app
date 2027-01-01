@@ -312,7 +312,7 @@ class EUSOBIExtractor(SocietyReader):
     LISTING_URL = "https://www.eusobi.org/events/eusobi-2027/"
     ROOT = "https://www.eusobi.org/"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|next course will take place")
-    KNOWN = re.compile(r"^(?:EUSOBI|Non) Member: ")                                               # the screening courses' fees of 2026
+    KNOWN = re.compile(r"^(?:EUSOBI|Non) Member: |^(?:Location|Venue): [\w. ]+, \w+$")       # the screening courses' fees of 2026; towns of past editions
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         out: List[Dict[str, Any]] = []
@@ -453,7 +453,7 @@ class ERSRhinologyExtractor(SocietyReader):
         rows, year = [], ""
         for i, ln in enumerate(lines[:-2]):                      # the running year is left out of the days: it stands in the month's heading
             year = ln[-4:] if re.fullmatch(r"(?:%s) 20\d\d" % _MONTHS, ln) else year
-            m = re.fullmatch(r"((?:%s) \d+)(, 20\d\d)?(?: - ((?:%s) \d+)(, 20\d\d)?)?" % (_MONTHS, _MONTHS), ln)
+            m = re.fullmatch(r"((?:%s) \d\d?)(, 20\d\d)?(?: - ((?:%s) \d\d?)(, 20\d\d)?)?" % (_MONTHS, _MONTHS), ln)
             if m and (m[2] or year):
                 start = days(f"{m[1]}{m[2] or ', ' + year}")[0]
                 end = days(f"{m[3]}{m[4] or m[2] or ', ' + year}")[0] if m[3] else start

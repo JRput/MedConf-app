@@ -12,11 +12,15 @@ from datetime import date
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin
 
+import location
+
 from .event_site import _DROP_RE, page_lines, plain
 from .wordpress_generic import find_dates
 
 FIELDS = ("check:prices", "check:full", "check:cpd", "check:venue", "check:abstracts", "check:events")
 
+_COUNTRIES = {"UK", "United Kingdom", "England", "Scotland", "Wales", "Northern Ireland", "Ireland", "Austria", "Belgium", "Croatia", "Czech Republic", "Denmark", "Finland", "France", "Germany", "Greece",
+              "Hungary", "Italy", "Malta", "Netherlands", "The Netherlands", "Norway", "Poland", "Portugal", "Romania", "Serbia", "Spain", "Sweden", "Switzerland", "Turkey", "USA", "United States", "Canada", "Australia"}
 _NUM = r"(?:\d{1,3}(?: \d{3})+|\d+(?:[.,]\d{3})*)(?:[.,]\d\d)?(?!\d)"            # 1,050.00, 1.050,00 and 1 050
 _MONEY = rf"(?:[\u00a3\u20ac$]\s*{_NUM}|\b(?:GBP|EUR|USD|AUD|CAD)\s?{_NUM}|\b{_NUM}\s?(?:\u20ac|EUR\b|GBP\b|USD\b|euros?\b))"
 _MONEY_RE = re.compile(_MONEY)
@@ -102,10 +106,17 @@ def missed(out: Dict[str, Any], pages: List[str], own: str = "", known: Optional
         if ln:
             add("cpd", ln)
     if not out.get("venue_name") and out.get("event_format") != "online":
-        ln = next((x for x in mine if _PLACE_RE.search(x) or (_POSTCODE_RE.search(x) and len(x) < 160)), "")
+        ln = next((x for x in mine if (_PLACE_RE.search(x) or (_POSTCODE_RE.search(x) and len(x) < 160)) and not _town_only(x)), "")
         if ln:
             add("venue", ln)
     return found
+
+
+def _town_only(line: str) -> bool:
+    """"Location: Liverpool", "Where: Dublin, Ireland": a town and its country, no hall."""
+    label, colon, rest = line.partition(":")
+    parts = [p.strip(" .") for p in _POSTCODE_RE.sub("", rest if colon and len(label) < 20 else line).split(",")]
+    return all(not p or location.is_known_place(p) or p in _COUNTRIES for p in parts)
 
 
 def abstract_line(own: str) -> str:

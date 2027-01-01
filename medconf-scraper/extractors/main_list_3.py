@@ -132,7 +132,9 @@ class LightMediaReader(SocietyReader):
             if not grid or grid[0][0] != "Ticket":
                 return []
             for row in grid[1:]:
-                for head, cell in zip(grid[0][1:], row[1:]):
+                one = bool(before) and len(set(row[1:])) == 1                      # one price all along
+                for head, cell in list(zip(grid[0][1:], row[1:]))[:1 if one else None]:
+                    head = "Price" if one else head
                     amount = money_of(cell, self.CURRENCY)
                     if amount is None:
                         return []                                # half a ticket table is no ticket table
@@ -301,6 +303,7 @@ class BAOMSExtractor(LightMediaReader):
     NO_PRICES_AT = re.compile(r"/webschool-")                # an online series, its page names no price
     ROOT, CALENDAR = "https://www.baoms.org.uk", "/education/events_and_courses/date/{}/"
     LISTING_URL = ROOT + "/education/events_and_courses"
+    OLDER_PAGES = re.compile(r"/events_and_courses\?page=")     # the same events as on the pages of each year, which are read to the end
     KNOWN_EVENTS = re.compile(r"(?i)^SAS conference|national microvascular course|edinburgh head and neck course|^RCSEd |^ASiT |^BAHNO ")
     TOPICS = ((re.compile(r"(?i)skin (?:cancer|flap)"), "Dermatology"), (re.compile(r"(?i)dental showcase"), "Dentistry"), (re.compile(r"(?i)medico-legal"), "Medico-Legal"))
 

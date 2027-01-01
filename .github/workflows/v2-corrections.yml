@@ -23,7 +23,7 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: |
           cd medconf-scraper
-          python tools/merge_duplicate_events.py --group retire-20270101 --apply; A=$?
-          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/own_address.py; B=$?
+          python tools/merge_duplicate_events.py --group retire-scts-2028 --apply; A=$?
+          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/archive_undated.py; B=$?
           exit $((A + B))
         shell: bash {0}

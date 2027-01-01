@@ -44,6 +44,11 @@ def points(lines: List[str]) -> Optional[Tuple[int, str]]:
     return next(iter(found.items())) if len(found) == 1 else None
 
 
+def with_year(said: str, today: date) -> str:
+    """Event calendars leave the year out of the days of the running year: "January 9" in 2027, "December 6, 2026 - February 20"."""
+    return said if not said.strip() or re.search(r"20\d\d\W*$", said) else f"{said.strip()}, {today.year}"
+
+
 def in_reach(start: str, today: date) -> bool:
     """The save step takes no date more than four years away (data_contract.WINDOW_YEARS_AHEAD): a later meeting waits."""
     return start <= f"{today.year + 4}{today.isoformat()[4:]}"
