@@ -17,6 +17,7 @@ THREE = r"\n(?P<a>{0})\n(?P<b>{0})\n(?P<c>{0})(?=\n)"
 class ASHMExtractor(Listed):
     """The calendar marks the society's own meetings "ASHM Event" and everybody else's "Sector Event"."""
     SOCIETY, SPECIALTY, ORGANISER = "ASHM", "Sexual & Reproductive Health", "Australasian Society for HIV, Viral Hepatitis and Sexual Health Medicine"
+    KNOWN_EVENTS = re.compile(r"^Sector")
     LISTING_URL = "https://ashm.org.au/conferences/calendar/"
     COUNTRY, CURRENCY = "Australia", "AUD"
     ROW = re.compile(r"^(?P<kind>ASHM|Sector) Event\n(?P<title>[^\n]+)\n(?P<when>\d+ - \d+ (?:\w+ )?20\d\d|\d+ \w+ - \d+ \w+ 20\d\d)\n(?P<hall>[^\n,(]+)(?P<city>[^\n]*)$", re.M)
@@ -73,6 +74,7 @@ class ASHMExtractor(Listed):
 class AUGSExtractor(Meeting):
     """The meeting of 2027 is held together with the International Urogynecological Association and is listed here only."""
     SOCIETY, SPECIALTY, ORGANISER = "AUGS", "Obstetrics & Gynaecology", "American Urogynecologic Society"
+    KNOWN_EVENTS = re.compile(r"Fellows|SAFE Exam")
     LISTING_URL = "https://www.augs.org/annual-meeting/"
     TITLE, CITY, ABOUT = "AUGS/IUGA Scientific Meeting {year}", "Boston", "The American Urogynecologic Society (AUGS) and International"
     DAYS = re.compile(r"Scientific Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nHybrid \| Boston")
@@ -105,7 +107,7 @@ class ISHExtractor(Meeting):
     CITY, COUNTRY = "Shanghai", "China"
     ROWS = re.compile(r"\n(?P<who>(?!Gala|Accompanying)[^\n]+)\n(?P<a>USD \d+) /\nRMB \d+\n(?P<b>USD \d+) /\nRMB \d+\n(?P<c>USD \d+) /\nRMB \d+(?=\n)")
     PERIODS = (("Early Bird", r"Early Bird\nUntil (\d+ \w+,? ?20\d\d)"), ("Regular", ""), ("Late & Onsite", ""))
-    KNOWN = re.compile(r"(?i)RMB|accompanying|dinner")
+    KNOWN = re.compile(r"(?i)RMB|accompanying|dinner|^USD 100\b")
 
 
 class WSPIDExtractor(Meeting):
@@ -148,6 +150,7 @@ class AAHKSExtractor(Meeting):
 class AAOMSExtractor(Listed):
     """The list leaves the year out of the days of the running year; the month heading above has it. Left out: webinars and the advocacy day."""
     SOCIETY, SPECIALTY, ORGANISER = "AAOMS", "Oral and Maxillofacial Surgery", "American Association of Oral and Maxillofacial Surgeons"
+    KNOWN = re.compile(r"^\$\d+$")
     LISTING_URL = "https://www.aaoms.org/events"
     EVENT = "https://aaoms.org/events/"
     COUNTRY = "United States"
@@ -194,6 +197,7 @@ class AAOMSExtractor(Listed):
 
 class AABBExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "AABB", "Haematology", "Association for the Advancement of Blood & Biotherapies"
+    KNOWN_EVENTS = re.compile(r"27EL|On-Demand")
     LISTING_URL = "https://www.aabb.org/annual-meeting"
     TITLE, CITY = "AABB Annual Meeting {year}", "Anaheim"
 
@@ -253,6 +257,7 @@ class AustralianOrthopaedicExtractor(Listed):
 class TTSExtractor(Listed):
     """The calendar of the society and its official sections, a heading for each year. Each congress has its own site."""
     SOCIETY, SPECIALTY, ORGANISER = "TTS", "Transplantation", "The Transplantation Society"
+    KNOWN = re.compile(r"^\$(?:45|100|299)$|^\$305|awards of")
     LISTING_URL = "https://www.tts.org/events/tts-meetings-and-events-calendar"
     NEXT = "https://www.tts2028.org/"
     ROW = re.compile(r"^(?P<title>[^\n]+?) - TTS Official Section Meeting\n(?P<when>[A-Z]\w+ \d+(?:-\d+)?)\n(?P<city>[^\n,]+),(?: [A-Z]{2},)? (?P<country>[^\n,]+)$", re.M)

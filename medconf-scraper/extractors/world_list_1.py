@@ -304,6 +304,7 @@ class Listed(SocietyReader):
 class NAEMSPExtractor(Meeting):
     """Each cell of its price table holds the member's and the non-member's price, in the first column also those for one and two days."""
     SOCIETY, SPECIALTY, ORGANISER = "NAEMSP", "Emergency Medicine", "National Association of EMS Physicians"
+    KNOWN_EVENTS = re.compile(r"Annual Meeting Program|EMS on the Hill")
     LISTING_URL = "https://naemsp.org/2027-annual-meeting/"
     TITLE, FEES, VENUE = "NAEMSP Annual Meeting {year}", LISTING_URL, "https://web.cvent.com/event/dba7d375-5e46-49b1-bc17-6aedb52c897f/summary"
     CITY, HALL, ADDRESS = "Austin", "JW Marriott Austin", "110 East 2nd Street"
@@ -348,6 +349,8 @@ class CrohnsColitisExtractor(Meeting):
 class NANSExtractor(Meeting):
     """Five tables: the whole meeting, the Friday, the Saturday, and two courses before it, which are extras on top."""
     SOCIETY, SPECIALTY, ORGANISER = "NANS", "Pain Medicine", "North American Neuromodulation Society"
+    KNOWN = re.compile(r"up to [\d.]+ CME")
+    KNOWN_EVENTS = re.compile(r"Networking Meeting")
     LISTING_URL = "https://www.nans.org/overview/"
     TITLE, FEES, VENUE = "NANS Annual Meeting {year}", "https://www.nans.org/registration/", LISTING_URL
     DAYS = re.compile(r"(?P<when>\w+ \d+\u2013\d+, 20\d\d) \| Caesars Palace")
@@ -365,6 +368,8 @@ class NANSExtractor(Meeting):
 class AAFSExtractor(SocietyReader):
     """The academy names its conferences five years ahead on one page; the coming one has pages of its own."""
     SOCIETY, SPECIALTY, ORGANISER = "AAFS", "Pathology", "American Academy of Forensic Sciences"
+    KNOWN = re.compile(r"^(?:US)?\$(?:615|165|300|40)(?:\.00)?\b")
+    KNOWN_EVENTS = re.compile(r"Letters of Invitation")
     LISTING_URL = "https://www.aafs.org/meetings-and-conferences"
     FEES = "https://www.aafs.org/attendees/pricing"
     CURRENCY = "USD"
@@ -394,8 +399,9 @@ class AAFSExtractor(SocietyReader):
 class ICOHExtractor(SocietyReader):
     """The commission's list of its own congresses; the world congress also has a site of its own, whose prices open only after a country is picked."""
     SOCIETY, SPECIALTY, ORGANISER = "ICOH", "Occupational Medicine", "International Commission on Occupational Health"
+    KNOWN = re.compile(r"22 May 2026")
     LISTING_URL = "https://www.icohweb.org/site/events.asp"
-    KNOWN_EVENTS = re.compile(r"(?i)webinar")
+    KNOWN_EVENTS = re.compile(r"(?i)webinar|ICOH 2033|Mumbai")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []
@@ -428,6 +434,7 @@ class SARExtractor(Meeting):
 
 class SHEAExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "SHEA", "Infectious Disease", "Society for Healthcare Epidemiology of America"
+    KNOWN = re.compile(r"per car")
     LISTING_URL = "https://sheaspring.org/"
     TITLE, FEES, VENUE = "SHEA Spring Conference {year}", LISTING_URL + "attendees/registration/", LISTING_URL + "hotel-and-travel/"
     DAYS = re.compile(r"Washington, DC \| (?P<when>\w+ \d+ \u2013 (?:\w+ )?\d+, 20\d\d)")
@@ -437,6 +444,7 @@ class SHEAExtractor(Meeting):
 class SCDAExtractor(Meeting):
     """The ticket form gives its prices only after a choice of membership and ticket."""
     SOCIETY, SPECIALTY, ORGANISER = "SCDA", "Special Care Dentistry", "Special Care Dentistry Association"
+    KNOWN = re.compile(r"\$145\b")
     LISTING_URL = "https://www.scdacon.org/"
     FORM = "https://scda.regfox.com/scda-con-2027-portland"
     TITLE, VENUE = "SCDA Educational Conference {year}", LISTING_URL
@@ -476,6 +484,7 @@ def cosm(page: str, code: str, start: date) -> List[Dict[str, Any]]:
 
 class AHNSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "AHNS", "Otolaryngology", "American Head & Neck Society"
+    KNOWN = re.compile(r"Group Rate|^\$\d+$")
     LISTING_URL = "https://www.ahns.info/meetings/"
     CURRENCY = "USD"
 
@@ -501,6 +510,7 @@ class AHNSExtractor(SocietyReader):
 
 class ANSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANS", "Otolaryngology", "American Neurotology Society"
+    KNOWN = re.compile(r"^\$\d+$")
     LISTING_URL = "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle"
     TITLE, FEES, VENUE = "ANS Spring Meeting at COSM {year}", COSM, "https://www.american-rhinologic.org/upcoming-ars-meetings"
     DAYS = re.compile(r"(?P<when>April \d+[-\u2013]\d+, 20\d\d)")
@@ -514,7 +524,7 @@ class ARSExtractor(SocietyReader):
     SOCIETY, SPECIALTY, ORGANISER = "ARS", "Otolaryngology", "American Rhinologic Society"
     LISTING_URL = "https://www.american-rhinologic.org/upcoming-ars-meetings"
     WINTER = "https://cvent.me/WEbD1n"
-    KNOWN = re.compile(r"(?i)guest ticket|^\$(?:50|250|300)\.00$")
+    KNOWN = re.compile(r"(?i)guest ticket|^\$(?:50|250|300)\.00$|^\$\d+$")
     CURRENCY = "USD"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -545,6 +555,7 @@ class ARSExtractor(SocietyReader):
 class SCAExtractor(SocietyReader):
     """Each meeting has a page of its own. The symposium of the day before the annual meeting is sold alone or together with it."""
     SOCIETY, SPECIALTY, ORGANISER = "SCA", "Anaesthetics", "Society of Cardiovascular Anesthesiologists"
+    KNOWN = re.compile(r"Late Breaking")
     LISTING_URL = "https://scahq.org/meetings-and-events/"
     KNOWN_EVENTS = re.compile(r"EACTAIC|(?i:webinar)")
     CURRENCY = "USD"
@@ -577,7 +588,7 @@ class SCMRExtractor(SocietyReader):
     """The list marks the society's own meetings and courses ("SCMR Events"); journal clubs and webinars are left out."""
     SOCIETY, SPECIALTY, ORGANISER = "SCMR", "Cardiology", "Society for Cardiovascular Magnetic Resonance"
     LISTING_URL = "https://scmr.org/event-calendar/"
-    KNOWN_EVENTS = re.compile(r"(?i)webinar|journal club|endorsed")
+    KNOWN_EVENTS = re.compile(r"(?i)webinar|journal club|endorsed|ASCI")
     REVIEW = "https://scmr.org/cmr-board-review-course-2027/"
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
@@ -618,7 +629,7 @@ class ISHLTExtractor(Meeting):
     CITY, COUNTRY, HALL = "Sydney", "Australia", "International Convention Centre Sydney"
     SKIP = re.compile(r"Exhibit|Friends & Family")
     ABOUT = "Join your international multidisciplinary colleagues"
-    KNOWN_EVENTS = re.compile(r"PVRI|SOMECI|Academy|(?i:webinar)")
+    KNOWN_EVENTS = re.compile(r"PVRI|SOMECI|Academy|(?i:webinar)|Preconference")
 
 
 class CUGHExtractor(Meeting):
@@ -707,6 +718,7 @@ class ISTMExtractor(Listed):
 
 class ACPMExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ACPM", "Public Health", "American College of Preventive Medicine"
+    KNOWN = re.compile(r"^(?:US)?\$(?:50|175|225|75)(?:\.00)?\b")
     LISTING_URL = "https://pm2027.acpm.org/Call-for-Abstracts"
     TITLE, FEES, VENUE = "Preventive Medicine {year}", "https://pm2027.acpm.org/Register", LISTING_URL
     DAYS = re.compile(r"(?P<when>\w+ \d+-\d+, 20\d\d)\nLoews")
@@ -717,9 +729,10 @@ class ACPMExtractor(Meeting):
 
 class ISMRMExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ISMRM", "Clinical Radiology", "International Society for Magnetic Resonance in Medicine"
+    KNOWN = re.compile(r"November 2027")
     LISTING_URL = "https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/"
     ROW = re.compile(r"^20\d\d \u2022 [^\n]+\n(?P<title>[^\n]*Annual Meeting[^\n]*)\n(?P<when>\d+-\d+ \w+ 20\d\d)\n(?P<city>[^,\n]+), (?:\w\w, )?(?P<country>\w+)$", re.M)
-    KNOWN_EVENTS = re.compile(r"(?i)workshop|chapter|endorsed|webinar|virtual meeting")
+    KNOWN_EVENTS = re.compile(r"(?i)workshop|chapter|endorsed|webinar|virtual meeting|/page/2/|Visit the 20")
 
     @staticmethod
     def _who(cell: str) -> str:

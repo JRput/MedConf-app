@@ -50,7 +50,7 @@ class WMSExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\n[^\n]+\nWhen: (?P<when>\w+ \d+ - \w+ \d+, 20\d\d)\nWhere: ?(?P<city>[A-Z][\w ]+?)(?:,? (?P<country>[A-Z]{2}))?$", re.M)
     OWN = re.compile(r"Conference In-Person|Medical Director Course")
     LANDS = {s: "United States" for s in ("CO", "WA", "UT")}
-    KNOWN = re.compile(r"\$(?:50|100) USD service fee")
+    KNOWN = re.compile(r"\$(?:50|100) USD service fee|Keystone")
     PAGES = {"Winter": Page("https://wms.org/WMS/Attend/Conferences/27-Winter-Conference/Master_Winter_2027.aspx", about="Join us for the", hall="Keystone Convention Center", form="hybrid"),
              "Summer": Page("https://wms.org/summer27", about="Immerse yourself in the world", hall="Skamania Lodge", form="hybrid"),
              "Director": Page("https://wms.org/WMS/Attend/Conferences/SC27/Master_Summer_2027.aspx?7aa807e6ee61=14", about="The Wilderness EMS Medical Director training is",
@@ -124,7 +124,7 @@ class IDFExtractor(Meeting):
     DAYS = re.compile(r"\n(?P<when>\d+-\d+ \w+ 20\d\d)\nSingapore EXPO")
     CITY, COUNTRY, HALL, CURRENCY = "Singapore", "Singapore", "Singapore EXPO", "EUR"
     ABOUT = "The International Diabetes Federation (IDF) World Diabetes Congress"
-    KNOWN = re.compile(r"(?i)% off|per person|early rate =|standard rate =|\$150|up to \d+ CME")
+    KNOWN = re.compile(r"(?i)% off|per person|early rate =|standard rate =|\$150|up to \d+ CME|expected 17 CME|by 30 September$")
     ROWS = re.compile(r"^(?P<who>[A-Z][a-z][\w -]+?)(?: \(\d\))?\n(?P<a>\d{2,3})\n(?P<b>\d{2,3})\n(?P<c>\d{2,3})$", re.M)
     PERIODS = (("Early", r"\nEarly rate\n(.+)\n"), ("Standard", ""), ("One day", ""))
 
@@ -194,13 +194,14 @@ class AMMIExtractor(Meeting):
 
 class ILTSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ILTS", "Transplantation", "International Liver Transplantation Society"
+    KNOWN_EVENTS = re.compile(r"Host City")
     LISTING_URL = "https://ilts-congress.org/"
     TITLE, FEES = "ILTS Annual Congress {year}", "https://mcicanada.swoogo.com/ilts-congress-2027"
     DAYS = re.compile(r"Montreal, Canada, (?P<when>\w+ \d+\u2013\d+, 20\d\d)")
     CITY, COUNTRY = "Montreal", "Canada"
     ABOUT = "The scientific program will span"
     SKIP = re.compile(r"Sponsor/Industry")
-    KNOWN = re.compile(r"\$1,(?:300|500|800)\.00|^\$(?:100|125|150|175|200|250|300|350|375|450)\.00")
+    KNOWN = re.compile(r"\$1,(?:300|500|800)\.00|^\$(?:100|125|150|175|200|250|300|350|375|450)\.00|name change|\$1,000")
     CONSENSUS = "https://mcicanada.swoogo.com/ilts-consensus-2027/registration"
     who = staticmethod(lambda cell: re.sub(r"\s*\*Discounted.*$| Rate$", "", plain(cell)).replace(" - ", " \u00b7 "))
 
@@ -232,6 +233,7 @@ class AACEExtractor(Meeting):
 
 class ASNRExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ASNR", "Clinical Radiology", "American Society of Neuroradiology"
+    KNOWN = re.compile(r"^(?:US)?\$(?:150|70|35|100|50)(?:\.00)?\b")
     LISTING_URL = "https://www.asnr.org/future-events/"
     COUNTRY = "United States"
     KNOWN_EVENTS = re.compile(r"(?i)webinar|ASNR 2026")
@@ -286,6 +288,7 @@ class RANZCPExtractor(Listed):
     """The congress has a site of its own, with separate pages for the prices in person and online. Supervisor workshops and courses of other
     bodies on the list are left out."""
     SOCIETY, SPECIALTY, ORGANISER = "RANZCP", "Psychiatry", "Royal Australian and New Zealand College of Psychiatrists"
+    KNOWN = re.compile(r"^(?:US)?\$(?:255|510|250|30|655|340|40|220)(?:\.00)?\b")
     LISTING_URL = "https://www.ranzcp.org/events"
     CURRENCY, COUNTRY = "AUD", "Australia"
     ROW = re.compile(r"^(?P<title>[^\n]*\b20\d\d\b[^\n]*)\n(?:[^\n]+\n){1,3}?Location\n(?P<city>[^\n]+)\n(?:Date\n)?(?P<when>\d[^\n]* 20\d\d)$", re.M)
@@ -400,9 +403,17 @@ class SOAPExtractor(Meeting):
 
     def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
         m = re.search(r"SOAP Fundamentals Virtual Event\n(\w+) (\d+) & (\d+), (20\d\d)\n", "\n".join(page_lines(self.get(self.COURSE))))
-        return [{"title": f"SOAP Fundamentals {m[4]}", "booking_url": self.COURSE, "start_date": days(f"{m[1]} {m[2]}, {m[4]}")[0], "end_date": days(f"{m[1]} {m[3]}, {m[4]}")[0], "city": ""}] if m else []
+        out = [{"title": f"SOAP Fundamentals {m[4]}", "booking_url": self.COURSE, "start_date": days(f"{m[1]} {m[2]}, {m[4]}")[0], "end_date": days(f"{m[1]} {m[3]}, {m[4]}")[0], "city": ""}] if m else []
+        later = re.search(r"^Annual Meeting Virtual Highlights Event\n(\w+ \d+-\d+, 20\d\d)$", "\n".join(page_lines(html)), re.M)
+        if later:
+            start, end = days(later[1])
+            out.append({"title": f"SOAP Annual Meeting Virtual Highlights {start[:4]}", "booking_url": self.LISTING_URL, "source_url": self.LISTING_URL + "#virtual-highlights", "start_date": start, "end_date": end, "city": ""})
+        return out
 
     def other(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
+        if "Highlights" in shell["title"]:
+            out["event_format"] = "online"
+            return None
         out["event_format"], out["event_type"] = "online", "course"
         out["description"] = next((ln for ln in page_lines(html) if ln.startswith("Now in its fourth year")), "")
         got = re.findall(r"^((?:Middle & Low Income Countries - )?SOAP (?:Member|Non-member))\n\$(\d+)$", "\n".join(page_lines(html)), re.M)
@@ -426,6 +437,8 @@ class AAESExtractor(Meeting):
 class CICMExtractor(Listed):
     """The college's own courses and the courses its members host; the calendar also shows others' events."""
     SOCIETY, SPECIALTY, ORGANISER = "CICM", "Intensive Care Medicine", "College of Intensive Care Medicine of Australia and New Zealand"
+    KNOWN = re.compile(r"^(?:US)?\$(?:605|302|440|305)(?:\.00)?\b")
+    KNOWN_EVENTS = re.compile(r"(?i:course|BASIC\b|supervisors|airway|burns|paediatric|update in|12:00 AM|8:00 AM)")
     LISTING_URL = "https://www.cicm.org.au/Web/Events/CICM-Courses-and-Events.aspx"
     CURRENCY, COUNTRY = "AUD", "Australia"
     ASM = "https://asm.cicm.org.au/"
@@ -458,10 +471,19 @@ class CICMExtractor(Listed):
 
 class ISMICSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ISMICS", "Cardiothoracic Surgery", "International Society for Minimally Invasive Cardiothoracic Surgery"
+    KNOWN_EVENTS = re.compile(r"20 February 2027")
     LISTING_URL = "https://ismics.org/annual-meeting/"
     TITLE, VENUE = "ISMICS Annual Scientific Meeting {year}", LISTING_URL
     DAYS = re.compile(r"Join us, (?P<when>\d+-\d+ \w+, 20\d\d)")
     CITY, COUNTRY, HALL, ABOUT = "Edinburgh", "United Kingdom", "Edinburgh International Conference Centre", "Edinburgh 2027 is where"
+    HOME = "https://ismics.org/"
+
+    def more_events(self, html: str, today: date) -> List[Dict[str, Any]]:
+        out = []
+        for name, when, city, land in re.findall(r"^(ISMICS 20\d\d Workshop)\n(?:\W*\n)?(\d+-\d+ \w+, 20\d\d)\n(?:\W*\n)?([^\n,]+), ([^\n,]+)$", "\n".join(page_lines(self.get(self.HOME))), re.M):
+            start, end = days(when)
+            out.append({"title": name, "booking_url": self.HOME, "source_url": f"{self.HOME}#workshop-{start[:4]}", "start_date": start, "end_date": end, "hall": "", "city": city, "country": land})
+        return out
 
 
 class CSOHNSExtractor(Meeting):

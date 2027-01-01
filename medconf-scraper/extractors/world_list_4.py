@@ -14,6 +14,7 @@ STATES = {s: "United States" for s in ("AZ", "CA", "D.C.", "DC", "FL", "KY", "LA
 
 class CTOSExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "CTOS", "Oncology", "Connective Tissue Oncology Society"
+    KNOWN_EVENTS = re.compile(r"Madrid")
     LISTING_URL = "https://www.ctos.org/Meeting/FutureMeetings.aspx"
     ROW = re.compile(r"^(?P<title>CTOS) 20\d\d\n(?P<when>[A-Z]\w+ \d+ - (?:[A-Z]\w+ )?\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[^\n,]+),(?:[^\n,]+,)? (?P<country>[^\n,]+)$", re.M)
     LANDS = STATES
@@ -27,7 +28,7 @@ class SFPExtractor(Meeting):
     LISTING_URL = FEES = "https://societyfp.org/learning/annual-meeting/"
     TITLE, CITY = "Society of Family Planning Annual Meeting {year}", "Philadelphia"
     DAYS = re.compile(r"\n(?P<when>[A-Z]\w+ \d+\s?[-\u2013]\s?(?:[A-Z]\w+ )?\d+, 20\d\d) \| Philadelphia, PA")
-    KNOWN = re.compile(r"(?i)processing fee|half day pre-conference workshop")
+    KNOWN = re.compile(r"(?i)processing fee|half day pre-conference workshop|\$5k")
 
 
 class IAASMExtractor(Listed):
@@ -52,6 +53,7 @@ class IAASMExtractor(Listed):
 
 class ANZSCTSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANZSCTS", "Cardiothoracic Surgery", "Australian and New Zealand Society of Cardiac and Thoracic Surgeons"
+    KNOWN_EVENTS = re.compile(r"SCTS|APCEC|STS Annual|ISHLT")
     LISTING_URL = "https://anzscts.org/events/anzscts-asm-2027/"
     VENUE = LISTING_URL
     TITLE = "ANZSCTS Annual Scientific Meeting {year}"
@@ -61,6 +63,7 @@ class ANZSCTSExtractor(Meeting):
 
 class TOSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "TOS", "Diabetes & Endocrinology", "The Obesity Society"
+    KNOWN = re.compile(r"Breakfast|^\$\d+$|PricingIcon|up to 19 CME")
     LISTING_URL, FEES = "https://obesityweek.org/", "https://obesityweek.org/pricing/"
     VENUE = LISTING_URL
     TITLE, CITY, HALL = "ObesityWeek {year}", "Orlando", "Orange County Convention Center"
@@ -75,6 +78,7 @@ class TOSExtractor(Meeting):
 class CSSANZExtractor(Meeting):
     """The society's own list holds members' evenings and other bodies' meetings; its spring meeting of 2027 is part of this congress."""
     SOCIETY, SPECIALTY, ORGANISER = "CSSANZ", "Colorectal Surgery", "Colorectal Surgical Society of Australia and New Zealand"
+    KNOWN_EVENTS = re.compile(r"JC Nth")
     LISTING_URL = "https://www.cssanz.org/Event.aspx?EventKey=APFCP27&WebsiteKey=d4c31fa4-467a-4959-b48b-cae3ea93e516"
     VENUE = LISTING_URL
     TITLE, ABOUT = "Asia Pacific Federation of Coloproctology Congress {year}", "Bringing together colorectal specialists"
@@ -116,6 +120,8 @@ class WFSAExtractor(Meeting):
 class INSExtractor(Listed):
     """The calendar sets a star before the society's own congresses, and gives each event's days and place above its name."""
     SOCIETY, SPECIALTY, ORGANISER = "INS", "Pain Medicine", "International Neuromodulation Society"
+    KNOWN = re.compile(r"savings of|bank")
+    KNOWN_EVENTS = re.compile(r"NANS|Symposium")
     LISTING_URL = "https://www.neuromodulation.com/events-calendar"
     CURRENCY = "EUR"
     ROW = re.compile(r"^(?P<when>[A-Z]\w+\.? \d+-\d+,? 20\d\d)\n(?P<city>[^\n,]+),(?:[^\n,]+,)? (?P<country>[^\n,]+)\n(?P<title>[^\n]+)$", re.M)
@@ -138,6 +144,7 @@ class ISRSExtractor(Meeting):
 
 class AAAPExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "AAAP Addiction", "Psychiatry", "American Academy of Addiction Psychiatry"
+    KNOWN_EVENTS = re.compile(r"Part \d")
     LISTING_URL = "https://www.aaap.org/training-events/annual-meeting/"
     VENUE = LISTING_URL
     TITLE = "AAAP Annual Meeting and Scientific Symposium {year}"
@@ -171,7 +178,7 @@ class ACGExtractor(Listed):
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>[^\n]*(?:20\d\d|Series)[^\n]*)\n(?:(?P<city>[A-Z .]+), (?P<country>[A-Z]{2}), )?(?P<when>[A-Z]{3,} \d+ ?- ?\d+, 20\d\d)$", re.M)
     LANDS = STATES
-    KNOWN = re.compile(r"(?i)hotel|resort fee|per night|plus tax|special meeting rate")
+    KNOWN = re.compile(r"(?i)hotel|resort fee|per night|plus tax|special meeting rate|^\$\d+ \$\d+$")
     SAID = (("Registration Fees (", "Regular ("), ("EARLY BIRD", "Early Bird"), ("REG.", "Regular"))
     PAGES = {"Western Regional": Page("https://gi.org/2027-western/", about="Led by Course Directors Aaron", tables=("Functional GI & Motility Disorders School", "Western Regional Postgraduate Course"), hall="Mandalay Bay Resort"),
              "ACG/FGS": Page("https://gi.org/2027acg-fgs/", about="Mark your calendars", tables=("Esophagus School", "ACG/FGS Spring Symposium"), hall="Signia Hilton Naples Grande Beach Resort"),
@@ -261,6 +268,7 @@ class ASCCPExtractor(Listed):
 
 class ASMBSExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ASMBS", "General Surgery", "American Society for Metabolic and Bariatric Surgery"
+    KNOWN = re.compile(r"Opioid")
     LISTING_URL = "https://asmbs.org/professional-development/meetings-of-interest/"
     COUNTRY = "United States"
     ROW = re.compile(r"^The (?P<title>ASMBS (?:Annual|Weekend) Meeting) 20\d\d\n(?P<when>[A-Z]\w+ \d+ \u2013 (?:[A-Z]\w+ )?\d+, 20\d\d)\n(?P<hall>[^\n]+)\n(?P<city>[^\n,]+), [A-Z]{2}$", re.M)
@@ -315,6 +323,7 @@ class APOAExtractor(Meeting):
 
 class APSSExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "APSS", "Trauma & Orthopaedics", "Asia Pacific Spine Society"
+    KNOWN = re.compile(r"\(USD")
     LISTING_URL = "https://apss-appos2027.org/congress-overview.html"
     VENUE = LISTING_URL
     FEES = "https://apss-appos2027.org/international.html"
@@ -382,6 +391,7 @@ class ASAExtractor(Meeting):
 
 class ANZANExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "ANZAN", "Neurology", "Australian and New Zealand Association of Neurologists"
+    KNOWN_EVENTS = re.compile(r"Amyloidosis|Japanese|NOSA")
     LISTING_URL = "https://www.anzan.org.au/standalonepages/conferences.asp"
     COUNTRY = "Australia"
     ROW = re.compile(r"^(?P<title>(?:ESA|ANZAN) [A-Z ]*COURSE) - (?P<when>[A-Z][^\n]*20\d\d)$", re.M)
@@ -408,13 +418,14 @@ class ANZANExtractor(Listed):
 class ANZSNExtractor(Meeting):
     """The society's congress of 2027 in Hobart is announced without its days."""
     SOCIETY, SPECIALTY, ORGANISER = "ANZSN", "Nephrology", "Australian and New Zealand Society of Nephrology"
+    KNOWN_EVENTS = re.compile(r"Symposia EOIs|ANZSN Congress 2027")
     LISTING_URL = FEES = "https://anzsnevents.com/anzsn-dnt-2027/"
     VENUE = LISTING_URL
     WEEKEND = "https://anzsnevents.com/2027-anzsn-trainee-weekend/"
     TITLE = "ANZSN Dialysis, Nephrology and Transplantation Workshop {year}"
     DAYS = re.compile(r"ANZSN DNT sessions on \w+ (?P<when>\d+ \w+ \u2013 \w+ \d+ \w+ 20\d\d)")
     CITY, COUNTRY, HALL, CURRENCY, ABOUT = "Kingscliff", "Australia", "Mantra on Salt Beach", "AUD", "Kidney Care at the Cross Roads"
-    KNOWN = re.compile(r"(?i)ticket|dinner|reception|accommodation|per night|room")
+    KNOWN = re.compile(r"(?i)ticket|dinner|reception|accommodation|per night|room|trainee weekend")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         full, day = ([t for t in tables(html) if re.search(rx, plain(t)) and "$" in plain(t)] for rx in (r"Registration Type Early Bird", r"Day Only"))
@@ -470,6 +481,7 @@ class ANZSPMExtractor(Listed):
 class CAROExtractor(Listed):
     """The meeting of 2027 in Ottawa is announced without its days."""
     SOCIETY, SPECIALTY, ORGANISER = "CARO", "Clinical Oncology", "Canadian Association of Radiation Oncology"
+    KNOWN_EVENTS = re.compile(r"2027 Annual Scientific Meeting")
     LISTING_URL = "https://www.caro-acro.ca/events"
     COUNTRY = "Canada"
     ROW = re.compile(r"^20\d\d (?P<title>CARO-COMP JOINT SCIENTIFIC MEETING|ANNUAL SCIENTIFIC MEETING)\n(?P<when>\w+ \d+-\d+, 20\d\d)\n(?P<hall>[^\n,]+), (?P<city>[^\n,]+), [A-Z]{2}$", re.M)
@@ -529,12 +541,13 @@ class ISAPSExtractor(Listed):
 
 class SAEMExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "SAEM", "Emergency Medicine", "Society for Academic Emergency Medicine"
+    KNOWN_EVENTS = re.compile(r"Consensus")
     LISTING_URL = "https://www.saem.org/meetings-and-events/annual-meeting/annual-meeting-navigation/general-information/future-meetings"
     FEES = "https://www.saem.org/annual-meeting/general-information/pricing-and-registration"
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>SAEM)\d\d\n(?P<when>[A-Z]\w+ \d+-\d+, 20\d\d)[^\n]*\n(?P<city>[^\n,]+), [A-Z]{2}\n(?P<hall>[^\n]+)$", re.M)
     PAGES = {"SAEM Annual Meeting 2027": Page(FEES)}
-    KNOWN = re.compile(r"(?i)fee will be charged|dinner|breakfast|dodgeball|medwar|pickleball|rams hunt|sonogames|trivia|yoga")
+    KNOWN = re.compile(r"(?i)fee will be charged|dinner|breakfast|dodgeball|medwar|pickleball|rams hunt|sonogames|trivia|yoga|^(?:US)?\$(?:75|95|80|25|200|105|250|85)(?:\.00)?\b")
 
     def title(self, m: "re.Match[str]", start: str) -> str:
         return "SAEM Annual Meeting"

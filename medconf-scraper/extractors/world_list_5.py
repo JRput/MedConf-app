@@ -73,6 +73,7 @@ class ASTSExtractor(Listed):
 class STSExtractor(Listed):
     """Webinars show one "Date"; the list's "Event dates" are meetings. Left out: the leadership course and the members' advocacy days."""
     SOCIETY, SPECIALTY, ORGANISER = "STS", "Cardiothoracic Surgery", "Society of Thoracic Surgeons"
+    KNOWN_EVENTS = re.compile(r"further page|Advocacy|\| 8 a\.m\.|(?i:webinar)")
     LISTING_URL = "https://www.sts.org/calendar-of-events"
     COUNTRY = "United States"
     ROW = re.compile(r"^(?P<title>[^\n]+)\n[^\n]+\nEvent dates\n(?P<when>[A-Z]\w+ \d+(?:\u2013(?:[A-Z]\w+ )?\d+)?, 20\d\d)\nLocation\n(?P<city>[^\n,]+)(?:, (?P<country>[^\n]+))?$", re.M)
@@ -114,7 +115,7 @@ class APAOExtractor(Meeting):
     CITY, COUNTRY, HALL, ADDRESS = "Singapore", "Singapore", "Suntec Singapore Convention & Exhibition Centre", "1 Raffles Boulevard, Singapore 039593"
     ABOUT, SKIP = "Under the theme", re.compile(r"^(?:Exhibitors|Accompanying|Visitors)")
     NEXT = re.compile(r"^(?:APAO|The \d+\w\w Asia-Pacific Academy of Ophthalmology Congress \(APAO) (20\d\d)\)?\n([^\n]+?)(?:, ([^\n]+))?\n(\w+ \d+ ?[-\u2013] ?(?:\w+ )?\d+, 20\d\d)$", re.M)
-    KNOWN = re.compile(r"(?i)administrat(?:ion|ive) fee|^Exhibitors|^Accompanying|^Visitors")
+    KNOWN = re.compile(r"(?i)administrat(?:ion|ive) fee|^Exhibitors|^Accompanying|^Visitors|^USD (?:150|200|220|20)\b")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         return [{**t, "tier_label": re.sub(r" \u0394| \(From (economies[^)]*)\)", lambda m: f" ({m[1]})" if m[1] else "", t["tier_label"])} for t in
@@ -132,6 +133,7 @@ class APAOExtractor(Meeting):
 class AAPHDExtractor(Meeting):
     """The conference's own site asks for a human check, so its prices can't be read."""
     SOCIETY, SPECIALTY, ORGANISER = "AAPHD", "Dentistry", "American Association of Public Health Dentistry"
+    KNOWN_EVENTS = re.compile(r"Weekend workshops")
     LISTING_URL = "https://www.aaphd.org/events/nohc.html"
     VENUE = LISTING_URL
     TITLE = "National Oral Health Conference {year}"
@@ -154,7 +156,7 @@ class ASPIREExtractor(Meeting):
     TITLE = "ASPIRE Congress {year}"
     DAYS = re.compile(r"will take place from (?P<when>\d+ to \d+ \w+ 20\d\d) at PACIFICO")
     CITY, COUNTRY, HALL, ABOUT = "Yokohama", "Japan", "PACIFICO Yokohama North", "Under the theme"
-    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying")
+    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying|USD 110")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         main = next((t for t in tables(html) if "Registration Categories" in plain(t)), "")
@@ -166,6 +168,7 @@ class ASPIREExtractor(Meeting):
 
 class ASPHOExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ASPHO", "Haematology", "American Society of Pediatric Hematology/Oncology"
+    KNOWN_EVENTS = re.compile(r"2028 Conference")
     LISTING_URL = FEES = "https://aspho.org/meetings/conference/2027-conference/registration"
     REVIEW = "https://aspho.org/meetings/review-course/2027-review-course/2027-review-course"
     HOTEL = "https://aspho.org/meetings/conference/2027-conference/2027-hotel-and-travel"
@@ -174,7 +177,7 @@ class ASPHOExtractor(Meeting):
     DAYS = re.compile(r"\n(?P<when>May \d+-\d+, 20\d\d) \| Montr\u00e9al")
     CITY, COUNTRY, HALL = "Montr\u00e9al", "Canada", "Palais des Congr\u00e8s de Montr\u00e9al"
     PRICE = re.compile(r"^(?P<who>[^\n$]+?),? (?P<a>\$[\d,]+),? \( ?Increases (?P<b>\$[\d,]+) on (\w+ \d+) ?\)$", re.M)
-    KNOWN = re.compile(r"(?i)processing fee|MOC post-test|luncheon|academy, |dinner, |clinical conundrums|save (?:up to )?\$")
+    KNOWN = re.compile(r"(?i)processing fee|MOC post-test|luncheon|academy, |dinner, |clinical conundrums|save (?:up to )?\$|^Rate: |printed syllabus")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         text, out = "\n".join(page_lines(html)), []
@@ -207,7 +210,7 @@ class ASRAExtractor(Meeting):
     DAYS = re.compile(r"Acute Pain Medicine Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)\nMarriott Marquis Houston")
     CITY, HALL, ABOUT = "Houston", "Marriott Marquis Houston", "Our meeting theme"
     SKIP, UPTO = re.compile(r"Exhibitor|Faculty"), "Special Events"
-    KNOWN = re.compile(r"(?i)exhibitor|faculty|guest ticket|workshop|PBLD|specimen dissection|cancell")
+    KNOWN = re.compile(r"(?i)exhibitor|faculty|guest ticket|workshop|PBLD|specimen dissection|cancell|^(?:US)?\$(?:220|480|30|25|15|275|35|1,000)(?:\.00)?\b")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         out = super().tickets(html, start)
@@ -262,6 +265,7 @@ class AANEMExtractor(Meeting):
 class AAPDExtractor(Listed):
     """State and district courses are other bodies'. The prices of the yearly session are on its booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "AAPD", "Dentistry", "American Academy of Pediatric Dentistry"
+    KNOWN_EVENTS = re.compile(r"SSPD|FAPD|CSPD|POHAC|Advocacy")
     LISTING_URL = "https://www.aapd.org/education/meetings-calendar-aapd/"
     ROW = re.compile(r"^(?P<title>AAPD 20\d\d|Qualifying Exam Prep Course|Joint Faculty of Dentistry RCSI / AAPD Conference)\n(?P<when>\w+ \d+-\d+, 20\d\d)$", re.M)
     FEES, HALL = "https://www.aapd.org/education/aapd-2027/registration-housing/", "Gaylord National Resort & Convention Center"
@@ -319,6 +323,7 @@ class PSANZExtractor(Meeting):
 class GESTExtractor(Listed):
     """Three congresses a year, each with its own site. The one in S\u00e3o Paulo sells its tickets on a Brazilian booking site."""
     SOCIETY, SPECIALTY, ORGANISER = "GEST", "Radiology", "Global Embolization Symposium and Technologies"
+    KNOWN_EVENTS = re.compile(r"Virtual")
     LISTING_URL = "https://thegestgroup.com/"
     YEARLY = "https://gest27.myexpoonline.com/"
     MSK, LATAM = "https://gestmsk.com/", "https://www.gestlatam.com.br"
@@ -370,6 +375,7 @@ class GESTExtractor(Listed):
 class COAExtractor(Meeting):
     """Its event calendar holds other bodies' meetings; the only course of its own there is the basic science one."""
     SOCIETY, SPECIALTY, ORGANISER = "COA", "Trauma & Orthopaedics", "Canadian Orthopaedic Association"
+    KNOWN_EVENTS = re.compile(r"Ortho.{0,10}Care Day|COFAS")
     LISTING_URL = "https://coa-aco.org/annual-meeting/"
     VENUE = LISTING_URL
     CALENDAR = "https://coa-aco.org/education-and-practice/event-calendar/"
@@ -395,6 +401,7 @@ class COAExtractor(Meeting):
 
 class CASExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "CAS", "Anaesthetics", "Canadian Anesthesiologists' Society"
+    KNOWN_EVENTS = re.compile(r"WCA 2028")
     LISTING_URL = "https://www.cas.ca/annual-meeting"
     VENUE = "https://www.cas.ca/en/annual-meeting/cas-annual-meeting/venues"
     TITLE = "CAS Annual Meeting {year}"
@@ -420,12 +427,13 @@ class TSANZExtractor(Meeting):
     TITLE, ABOUT = "TSANZ Annual Scientific Meeting {year}", "We are honoured to welcome"
     DAYS = re.compile(r"held on the Gold Coast from (?P<when>\d+-\d+ \w+ 20\d\d) at")
     CITY, COUNTRY, HALL = "Gold Coast", "Australia", "Gold Coast Convention and Exhibition Centre"
-    KNOWN_EVENTS = re.compile(r"(?i)HLA Day|FACT\) Day|Liver Transplant Meeting|NRP Meeting|Symposia|KOALA|^Abstract Submission")
+    KNOWN_EVENTS = re.compile(r"(?i)HLA Day|FACT\) Day|Liver Transplant Meeting|NRP Meeting|Symposia|KOALA|^Abstract Submission|IPNA|IPTA|ISHLT|Nephrology|RACS|Thoracic|ERA Congress|American Transplant|EASL|Cardiology|ANZSN|ESOT|Asian Society|CHEST")
 
 
 class ISCFSExtractor(Meeting):
     """The fee page is still that of the congress of 2025; the new one is taken once it names the year."""
     SOCIETY, SPECIALTY, ORGANISER = "ISCFS", "Plastic Surgery", "International Society of Craniofacial Surgery"
+    KNOWN = re.compile(r"2025")
     LISTING_URL = "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/"
     VENUE = LISTING_URL
     TITLE, ABOUT = "ISCFS Congress {year}", "The congress theme"

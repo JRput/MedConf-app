@@ -11,6 +11,7 @@ from .world_list_1 import Listed, Meeting, Page, rates
 
 class ADHDExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "WFADHD", "Psychiatry", "World Federation of ADHD"
+    KNOWN = re.compile(r"reactivation fee|last congress")
     LISTING_URL = "https://www.adhd-congress.org/"
     TITLE, FEES = "World Congress on ADHD {year}", LISTING_URL + "registration/individual-registration"
     VENUE = LISTING_URL + "abstract-submission/abstract-submission-guidelines"
@@ -47,6 +48,7 @@ class ISPRMExtractor(Listed):
 class ISPDExtractor(Meeting):
     """The conference page itself asks for a browser check, so its prices can't be read."""
     SOCIETY, SPECIALTY, ORGANISER = "ISPD Prenatal", "Obstetrics & Gynaecology", "International Society for Prenatal Diagnosis"
+    KNOWN_EVENTS = re.compile(r"Conference Website")
     LISTING_URL = "https://www.ispdhome.org/"
     TITLE = "ISPD International Conference on Prenatal Diagnosis and Therapy {year}"
     DAYS = re.compile(r"Conference in Calgary and Online, (?P<when>\d+-\d+ \w+ 20\d\d)")
@@ -80,7 +82,7 @@ class WPAExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "WPA", "Psychiatry", "World Psychiatric Association"
     LISTING_URL = "https://www.wpanet.org/upcoming-congresses-events"
     HOME = "https://www.wpanet.org/"
-    KNOWN_EVENTS = re.compile(r"(?i)nominations|webinar|geneva prize")
+    KNOWN_EVENTS = re.compile(r"(?i)nominations|webinar|geneva prize|Taipei")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         text, home, out = "\n".join(page_lines(html)), "\n".join(page_lines(self.get(self.HOME))), []
@@ -155,6 +157,7 @@ class ADLMExtractor(Meeting):
 class AIDHExtractor(Meeting):
     """Each ticket stands on one line with its price, under a heading for the time or the kind of ticket."""
     SOCIETY, SPECIALTY, ORGANISER = "AIDH", "Digital Health", "Australasian Institute of Digital Health"
+    KNOWN = re.compile(r"SANE|\$14\b")
     LISTING_URL = "https://digitalhealth.org.au/hic/"
     TITLE, FEES, VENUE = "HIC{year}: Health, Innovation and Community Conference", LISTING_URL + "register/", LISTING_URL
     DAYS = re.compile(r"\n(?P<when>\d+ \u2013 \d+ \w+ 20\d\d) \| BCEC Brisbane", re.I)
@@ -183,6 +186,7 @@ class AIDHExtractor(Meeting):
 class CSANZExtractor(Listed):
     """Its list spreads each day over three lines and gives the first day only; an event's page has both days and the hall."""
     SOCIETY, SPECIALTY, ORGANISER = "CSANZ", "Cardiology", "Cardiac Society of Australia and New Zealand"
+    KNOWN = re.compile(r"\$600-\$900")
     LISTING_URL = "https://www.csanz.edu.au/Shared_Content/Events/Event-Listing.aspx"
     COUNTRY = "Australia"
     AT = "https://www.csanz.edu.au/EventDetail?EventKey="
@@ -221,7 +225,7 @@ class ADSExtractor(Meeting):
     TITLE, VENUE = "Australasian Diabetes Congress {year}", LISTING_URL
     DAYS = re.compile(r"at the Adelaide Convention Centre, (?P<when>\w+ \d+ - \d+, 20\d\d)")
     CITY, COUNTRY, HALL, ABOUT, FEES = "Adelaide", "Australia", "Adelaide Convention Centre", "We are delighted to host the", LISTING_URL + "registration"
-    KNOWN = re.compile(r"^\$(?:75|150|85)$")                                        # dinner and reception tickets
+    KNOWN = re.compile(r"^\$(?:75|150|85)$|^(?:US)?\$(?:225|255|440)(?:\.00)?\b|Registration fee|\$88\b")                                        # dinner and reception tickets
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         text, out = "\n".join(page_lines(html)), []
@@ -274,6 +278,7 @@ class IFSOExtractor(Listed):
 class WAMLExtractor(Meeting):
     """The booking page shows the early prices only."""
     SOCIETY, SPECIALTY, ORGANISER = "WAML", "Forensic & Legal Medicine", "World Association for Medical Law"
+    KNOWN_EVENTS = re.compile(r"RFP|Pre-Congress")
     LISTING_URL = "https://wafml.memberlodge.org/Program-and-Abstract-Information-2027"
     TITLE, FEES, VENUE = "World Congress on Medical Law {year}", "https://wafml.wildapricot.org/event-6450326", LISTING_URL
     HOME = "https://wafml.memberlodge.org/"
@@ -290,6 +295,7 @@ class WAMLExtractor(Meeting):
 
 class APLARExtractor(Listed):
     SOCIETY, SPECIALTY, ORGANISER = "APLAR", "Rheumatology", "Asia Pacific League of Associations for Rheumatology"
+    KNOWN = re.compile(r"Venue: Kuala")
     LISTING_URL = "https://aplar.org/events/29th-asia-pacific-league-of-associations-for-rheumatology-congress/"
     COURSE = "https://aplar.org/events/aplar-short-course-vasculitis-foundation-course-2027/"
 
@@ -359,6 +365,7 @@ class SRSExtractor(Listed):
 class AASTExtractor(Meeting):
     """Its page gives the first day; the last one is not published yet."""
     SOCIETY, SPECIALTY, ORGANISER = "AAST", "General Surgery", "American Association for the Surgery of Trauma"
+    KNOWN_EVENTS = re.compile(r"Forms Due|Applications Close|ROBO-TRACS|Grand Rounds")
     LISTING_URL = "https://www.aast.org/annual-meeting/program"
     TITLE, VENUE = "Annual Meeting of AAST & Clinical Congress of Acute Care Surgery {year}", LISTING_URL
     DAYS = re.compile(r"\(times tbc\)\n(?P<when>\w+ \d+, 20\d\d)\n")
@@ -375,6 +382,7 @@ class AASTExtractor(Meeting):
 class AAPPerioExtractor(Meeting):
     """The meeting of the year has a site of its own; the later ones are listed by the academy."""
     SOCIETY, SPECIALTY, ORGANISER = "AAP Periodontology", "Dentistry", "American Academy of Periodontology"
+    KNOWN = re.compile(r"^(?:US)?\$(?:182|195|200)(?:\.00)?\b")
     LISTING_URL = "https://www.perio.org/ce-meetings/future-aap-annual-meetings/"
     TITLE, FEES, VENUE = "American Academy of Periodontology Annual Meeting {year}", "https://am2027.perio.org/registration/", "https://am2027.perio.org/"
     DAYS = re.compile(r"Annual Meeting\n(?P<when>\w+ \d+ \u2013 \d+, 20\d\d)\nBoston")
@@ -386,6 +394,7 @@ class AAPPerioExtractor(Meeting):
 
 class ANAExtractor(Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANA", "Neurology", "American Neurological Association"
+    KNOWN_EVENTS = re.compile(r"UPMC|Neurologist|Dec \d+, 2026 -")
     LISTING_URL = "https://myana.org/meetings/future-annual-meeting-dates/"
     TITLE, VENUE = "ANA Annual Meeting {year}", LISTING_URL
     DAYS = re.compile(r"\n(?P<when>\w+ \d+ \u2013 \d+, 20\d\d)\nOpening Symposium: [^\n]+\nChicago Marriott")
@@ -444,7 +453,7 @@ class ICOIExtractor(Listed):
     ROW = re.compile(r"^(?P<title>[^\n]+)\nDate: (?P<when>\w+ \d+(?:-\d+)?,? 20\d\d)\nLocation: (?P<city>[^\n,]+), (?P<country>[^\n]+)$", re.M)
     LANDS = {"California": "United States", "CA": "United States", "FL": "United States", "NY": "United States", "NJ": "United States"}
     KNOWN_EVENTS = re.compile(r"(?i)poster presentations|20(?:22|23|24|25)")
-    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest")
+    KNOWN = re.compile(r"(?i)hotel|per night|room|accompan|guest|Location: Palm Springs")
     PAGES = {"Central America": Page("https://www.icoi.org/central-america-symposium-san-jose-costa-rica/", tables=("",))}
 
     def title(self, m: "re.Match[str]", start: str) -> str:
