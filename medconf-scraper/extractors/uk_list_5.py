@@ -83,7 +83,7 @@ class BNCSExtractor(Several):
 
 
 class BPGExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "British Photodermatology Group", "Dermatology", "British Photodermatology Group"
+    SOCIETY, SPECIALTY, ORGANISER = "British Photodermatology", "Dermatology", "British Photodermatology Group"
     LISTING_URL = "https://bpg.org.uk/annual-meetings/"
     KNOWN_EVENTS = re.compile(r"(?i)annual report|BSID|handbook|guest lecture")
     EVENTS = (Ev("Photodermatology Course {year}", r"in Dundee from Monday (?P<when>.+? 20\d\d)\.", city="Dundee", hall="Photobiology Unit, Ninewells Hospital", kind="course"),)
@@ -202,7 +202,7 @@ class GWSSAExtractor(Several):
 
 
 class LSAExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Liverpool Society of Anaesthetists", "Anaesthetics", "Liverpool Society of Anaesthetists"
+    SOCIETY, SPECIALTY, ORGANISER = "Liverpool Anaesthetists", "Anaesthetics", "Liverpool Society of Anaesthetists"
     LISTING_URL = "https://www.lsoa.org.uk/"
     EVENTS = (
         Ev("LSA and Liverpool Medical Institution Joint Evening Meeting {year}: High Impact Neck Injuries: TT and Grand National", r"^\w+day (?P<when>\d+\w\w \w+ 20\d\d) at", at=LISTING_URL + "lmi-meeting-january-2027", city="Liverpool",

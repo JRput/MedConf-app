@@ -101,7 +101,7 @@ class ESCAIDEExtractor(Several):
 
 class EuropeanCancerExtractor(Several):
     """Its home page also carries congresses of its member societies."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Cancer Organisation", "Medical Oncology", "European Cancer Organisation", "Belgium", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Cancer Org", "Medical Oncology", "European Cancer Organisation", "Belgium", "EUR"
     LISTING_URL = "https://www.europeancancer.org/summit.html"
     EVENTS = (Ev("European Cancer Summit {year}", r"The European Cancer Summit (?P<year>20\d\d): (?P<when>\d+ & \d+ \w+), in Brussels", city="Brussels", form="hybrid"),
               Ev("Community 365 Roundtable: Multidisciplinary delivery of precision cancer care {year}", r"^(?P<when>\d+ \w+ 20\d\d)\b[^\n]* CET$", form="online", kind="webinar", about="Join ECO",
@@ -115,7 +115,7 @@ class EHTGExtractor(Several):
 
 
 class ECAExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Cytogeneticists Association", "Clinical Genetics", "European Cytogeneticists Association", "Sweden", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Cytogeneticists", "Clinical Genetics", "European Cytogeneticists Association", "Sweden", "EUR"
     LISTING_URL = "https://www.eca2027.org/"
     KNOWN = re.compile(r"handling fee")
     EVENTS = (Ev("European Cytogenomics Conference {year}", r"^(?P<when>\w+ \d+-\d+, 20\d\d)$", at=LISTING_URL, city="Stockholm", about="Since its launch in 1997", fees=LISTING_URL + "en/REGISTRATION.html",
@@ -157,7 +157,7 @@ class EMHGExtractor(Several):
 
 class EFASAudiologyExtractor(Several):
     """Prices in Danish crowns (the euros beside them are rounded); guests and the dinner are extras."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Federation of Audiology Societies", "Otolaryngology", "European Federation of Audiology Societies", "Denmark", "DKK"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EFAS Audiology", "Otolaryngology", "European Federation of Audiology Societies", "Denmark", "DKK"
     LISTING_URL = "https://www.efas.ws/"
     KNOWN = re.compile(r"(?i)accompanying|dinner|~")
     EVENTS = (Ev("EFAS Congress {year}", r"^\d+ th EFAS Congress in Odense, Denmark: (?P<when>\w+ \d+\u2013\d+, 20\d\d)", city="Odense", hall="University of Southern Denmark", fees="https://www.sdu.dk/en/efas2027/registration-abstracts",
@@ -240,7 +240,7 @@ class ENCALSExtractor(Several):
 
 
 class EFASAutonomicExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Federation of Autonomic Societies", "Neurology", "European Federation of Autonomic Societies", "Germany", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EFAS Autonomic", "Neurology", "European Federation of Autonomic Societies", "Germany", "EUR"
     LISTING_URL = "https://efas2027.welcome-manager.de/front/index.php"
     EVENTS = (Ev("EFAS Meeting {year} (autonomic nervous system)", r"28th EFAS Meeting on (?P<when>.+20\d\d) at the German", at=LISTING_URL, city="Cologne", hall="German Aerospace Center (DLR)", about="The autonomic nervous system is"),)
 
@@ -345,7 +345,7 @@ class ORCAExtractor(Several):
 
 
 class ECGExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European College of Gerodontology", "Dentistry", "European College of Gerodontology", "Spain", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ECG Gerodontology", "Dentistry", "European College of Gerodontology", "Spain", "EUR"
     LISTING_URL = "https://gerodontology.eu/annual-meeting/"
     KNOWN = re.compile(r"\u20ac3,000")
     EVENTS = (Ev("European College of Gerodontology Congress {year}", r"^Madrid, Spain\n(?P<when>.+20\d\d)$", city="Madrid"),)

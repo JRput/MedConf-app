@@ -62,7 +62,7 @@ class WEOExtractor(Several):
 
 class ThyroidExtractor(_America):
     """Its page also names the meetings of its sister societies."""
-    SOCIETY, SPECIALTY, ORGANISER = "American Thyroid Association", "Diabetes & Endocrinology", "American Thyroid Association"
+    SOCIETY, SPECIALTY, ORGANISER = "American Thyroid Assoc", "Diabetes & Endocrinology", "American Thyroid Association"
     LISTING_URL = "https://www.thyroid.org/professionals/meetings/"
     KNOWN_EVENTS = re.compile(r"(?i)NJAE|WCTC|asia and oceania|european thyroid|world congress")
     _D = r" ATA \u00ae Annual Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)$"
@@ -71,7 +71,7 @@ class ThyroidExtractor(_America):
 
 class CSTExtractor(Several):
     """The same page names the meetings of others."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Canadian Society of Transplantation", "Transplantation", "Canadian Society of Transplantation", "Canada", "CAD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "CST Transplantation", "Transplantation", "Canadian Society of Transplantation", "Canada", "CAD"
     LISTING_URL = "https://www.cst-transplant.ca/Future_Events.html"
     KNOWN_EVENTS = re.compile(r"(?i)ILTS|fellowship curriculum")       # others' congresses and its teaching for fellows
     EVENTS = tuple(Ev("CST Annual Scientific Meeting {year}", rf"^(?P<year>{y}), (?P<when>\w+ \d+-\d+), CST Annual Scientific Meeting", city=city) for y, city in ((2027, "Calgary"), (2028, "Halifax")))
@@ -79,7 +79,7 @@ class CSTExtractor(Several):
 
 class NZRAExtractor(Several):
     """Prices with the New Zealand tax. Its workshops on the Thursday cost nothing."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "New Zealand Rheumatology Association", "Rheumatology", "New Zealand Rheumatology Association", "New Zealand", "NZD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "NZ Rheumatology", "Rheumatology", "New Zealand Rheumatology Association", "New Zealand", "NZD"
     LISTING_URL = "https://nzraasm.eenz.com/"
     KNOWN = re.compile(r"(?i)187|222|257|extra tickets|breakfast|return|cancellati")
     EVENTS = (Ev("New Zealand Rheumatology Association Annual Scientific Meeting {year}", r"^NZRA Annual Scientific Meeting (?P<year>20\d\d)\n(?P<when>\d+ - \d+ September)$", city="Waitangi", hall="Copthorne Bay of Islands", at=LISTING_URL, fees=LISTING_URL + "registration/",
@@ -140,7 +140,7 @@ class ACTMExtractor(Several):
 
 
 class WASExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "World Association for Sexual Health", "Sexual & Reproductive Health", "World Association for Sexual Health", "South Africa", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "WAS Sexual Health", "Sexual & Reproductive Health", "World Association for Sexual Health", "South Africa", "USD"
     LISTING_URL = "https://www.worldsexualhealth.net/"
     KNOWN_EVENTS = re.compile(r"(?i)self-learning")
     EVENTS = (Ev("WAS Webinar \u2013 The Future of Condoms: New Ideas for Pleasure, Access, and Impact", r"^WAS Webinar - The Future of Condoms: .+? (?P<when>\d+ \w+ 20\d\d),", form="online", kind="webinar"),
@@ -184,13 +184,13 @@ class HTRSExtractor(_America):
 
 class DPAExtractor(_America):
     """Its session at the USCAP meeting is part of that meeting."""
-    SOCIETY, SPECIALTY, ORGANISER = "Digital Pathology Association", "Pathology", "Digital Pathology Association"
+    SOCIETY, SPECIALTY, ORGANISER = "Digital Pathology Assoc", "Pathology", "Digital Pathology Association"
     LISTING_URL = "https://digitalpathologyassociation.org/pathvisions27-save-the-date"
     EVENTS = (Ev("Pathology Visions {year}", r"Mark your calendar for (?P<when>\w+ \d+\u2013\d+, 20\d\d)", at=LISTING_URL, city="Phoenix", hall="JW Marriott Phoenix Desert Ridge", about="Bringing together the global"),)
 
 
 class CytologyExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Australian Society of Cytology", "Pathology", "Australian Society of Cytology", "Australia", "AUD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Australian Cytology", "Pathology", "Australian Society of Cytology", "Australia", "AUD"
     LISTING_URL = "https://www.cytology.com.au/"
     EVENTS = (Ev("Australian Society of Cytology Annual Scientific Meeting {year}", r"^(?P<when>\d+-\d+ October 20\d\d)$", at=LISTING_URL, city="Manly", hall="QStation", address="1 North Head Scenic Drive, Manly", about="The Australian Society of Cytology is proud"),)
 
@@ -243,7 +243,7 @@ class APSCVIRExtractor(Several):
 
 class SPAExtractor(Several):
     """Its meetings share the week and the hotel with those of two sister societies. Prices show only after an e-mail address."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Society for Pediatric Anesthesia", "Anaesthetics", "Society for Pediatric Anesthesia", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "SPA Pediatric Anesthesia", "Anaesthetics", "Society for Pediatric Anesthesia", "United States", "USD"
     LISTING_URL = "https://pedsanesthesia.org/education-and-meetings/upcoming-meetings/"
     _D = r"[^\n]*\n(?P<when>\w+ \d+(?:-\d+)?, %s)$"
     _B = dict(city="Nassau", hall="Atlantis Paradise Island", country="Bahamas", form="hybrid")
@@ -259,7 +259,7 @@ class SPAExtractor(Several):
 
 class NZSAExtractor(Several):
     """Its calendar names the meetings of others; listed are those it holds itself."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "New Zealand Society of Anaesthetists", "Anaesthetics", "New Zealand Society of Anaesthetists", "New Zealand", "NZD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "NZ Anaesthetists", "Anaesthetics", "New Zealand Society of Anaesthetists", "New Zealand", "NZD"
     LISTING_URL = "https://anaesthesia.nz/events/"
     KNOWN_EVENTS = re.compile(r"(?i)auckland city|pain society|SPAM|pacific|SPANZA|world congress")
     EVENTS = (Ev("PANNZ Educational Update Meeting {year}", r"^(?P<when>\d+-\d+ \w+ 20\d\d)$", at=LISTING_URL + "pannz-educational-update-meeting/", city="Blenheim", hall="Marlborough Events Centre", about="This annual meeting, organised"),
@@ -316,7 +316,7 @@ class CASEMExtractor(Several):
 
 class AAPhysiatryExtractor(_America):
     """Its prices show only in the booking form."""
-    SOCIETY, SPECIALTY, ORGANISER = "Association of Academic Physiatrists", "Rehabilitation Medicine", "Association of Academic Physiatrists"
+    SOCIETY, SPECIALTY, ORGANISER = "AAP Physiatrists", "Rehabilitation Medicine", "Association of Academic Physiatrists"
     LISTING_URL = "https://www.physiatry.org/event/physiatry-27/"
     KNOWN_EVENTS = re.compile(r"(?i)AAP Summit")
     EVENTS = (Ev("Physiatry {year}", r"^Start: (?P<when>\w+ \d+, 20\d\d) - [^\n]+\nEnd: (?P<end>\w+ \d+, 20\d\d)", at=LISTING_URL, city="Long Beach", about="Join us in Long Beach"),)
@@ -331,7 +331,7 @@ class RMSANZExtractor(Several):
 
 class CAPSExtractor(Several):
     """The winter meeting is for members."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Canadian Association of Paediatric Surgeons", "Paediatric Surgery", "Canadian Association of Paediatric Surgeons", "Canada", "CAD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "CAPS Paediatric Surgeons", "Paediatric Surgery", "Canadian Association of Paediatric Surgeons", "Canada", "CAD"
     LISTING_URL = "https://www.caps.ca/meetings/annual-meeting"
     EVENTS = (Ev("CAPS Annual Meeting {year}", r"in Calgary at the 58th CAPS Annual Meeting, (?P<when>\w+ [^.\n]*?20\d\d)", at=LISTING_URL, city="Calgary"),)
 

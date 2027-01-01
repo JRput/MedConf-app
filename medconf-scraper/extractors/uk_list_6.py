@@ -34,7 +34,7 @@ class SAGExtractor(Several):
 
 
 class SDSExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Scottish Dermatological Society", "Dermatology", "Scottish Dermatological Society"
+    SOCIETY, SPECIALTY, ORGANISER = "Scottish Dermatological", "Dermatology", "Scottish Dermatological Society"
     LISTING_URL = "https://www.sdsevents.org/"
     KNOWN = re.compile(r"\u00a310\.00|from \u00a30")
     EVENTS = (Ev("Scottish Skin Cancer Annual Meeting {year}", r"^SCOTTISH SKIN CANCER ANNUAL MEETING 20\d\d\nThursday (?P<when>.+20\d\d)$", at=LISTING_URL, city="Edinburgh", hall="Dynamic Earth", address="112-116 Holyrood Road, Edinburgh, EH8 8AS",
@@ -52,7 +52,7 @@ class SICSExtractor(Several):
 
 class SOCExtractor(Several):
     """MAVERICK, on its home page, is Moorfields' own."""
-    SOCIETY, SPECIALTY, ORGANISER = "Scottish Ophthalmological Club", "Ophthalmology", "Scottish Ophthalmological Club"
+    SOCIETY, SPECIALTY, ORGANISER = "Scottish Ophthalmological", "Ophthalmology", "Scottish Ophthalmological Club"
     LISTING_URL = "https://www.s-o-c.org.uk/Meetings-Info/meetings.php"
     KNOWN_EVENTS = re.compile(r"(?i)MAVERICK|Moorfields")
     KNOWN = re.compile(r"(?i)prize")
@@ -64,7 +64,7 @@ class SOCExtractor(Several):
 
 
 class SSGExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Scottish Society of Gastroenterology", "Gastroenterology", "Scottish Society of Gastroenterology"
+    SOCIETY, SPECIALTY, ORGANISER = "Scottish Gastroenterology", "Gastroenterology", "Scottish Society of Gastroenterology"
     LISTING_URL = "https://www.thessg.org/content/meetings-calendar"
     _AT = "https://www.thessg.org/scottish-society-gastroenterology-"
     _CME = "https://www.cmevents.co/events/ercp"                          # names only its lowest price ("from \u00a350"), the rest show after a choice
@@ -78,7 +78,7 @@ class SSGExtractor(Several):
 
 
 class SSPExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Scottish Society of Physicians", "General Medicine", "Scottish Society of Physicians"
+    SOCIETY, SPECIALTY, ORGANISER = "Scottish Physicians", "General Medicine", "Scottish Society of Physicians"
     LISTING_URL = "https://www.scottishphysicians.org.uk/node/137"
     EVENTS = (Ev("Scottish Society of Physicians Annual Meeting {year}", r"will take place on Thursday (?P<when>\d+ & Friday \d+ \w+ 20\d\d)", city="Edinburgh", hall="Royal College of Physicians of Edinburgh"),)
 
@@ -92,7 +92,7 @@ class SASWRExtractor(Several):
 
 
 class SPWExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Society of Physicians in Wales", "General Medicine", "Society of Physicians in Wales"
+    SOCIETY, SPECIALTY, ORGANISER = "Physicians in Wales", "General Medicine", "Society of Physicians in Wales"
     LISTING_URL = "https://www.societyofphysiciansinwales.co.uk/"
     NO_PRICES_AT = re.compile(r"square\.site")                                # its shop still sells the 2026 meetings
     EVENTS = (Ev("Society of Physicians in Wales Spring Meeting {year}", r"^Spring Meeting, Portmeirion Village\n(?P<when>.+20\d\d)$", city="Portmeirion"),)
@@ -108,7 +108,7 @@ class SENAExtractor(Several):
 
 
 class WelshICSExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Welsh Intensive Care Society", "Intensive Care Medicine", "Welsh Intensive Care Society"
+    SOCIETY, SPECIALTY, ORGANISER = "Welsh Intensive Care", "Intensive Care Medicine", "Welsh Intensive Care Society"
     LISTING_URL = "https://www.welshics.org/wics-summer-scientific-meeting-2027"
     EVENTS = (Ev("Welsh Intensive Care Society Summer Scientific Meeting {year}", r"^Cardigan, West Wales - Monday & Tuesday (?P<when>\d+\w\w and \d+\w\w) of (?P<month>\w+ 20\d\d)$", city="Cardigan", hall="The Cliff Hotel and Spa"),)
 
@@ -123,7 +123,7 @@ class WSSExtractor(Several):
 
 
 class WessexICSExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Wessex Intensive Care Society", "Intensive Care Medicine", "Wessex Intensive Care Society"
+    SOCIETY, SPECIALTY, ORGANISER = "Wessex Intensive Care", "Intensive Care Medicine", "Wessex Intensive Care Society"
     LISTING_URL = "https://wessexintensivecare.org/events"
     KNOWN = re.compile(r"\u00a3250|\u00a335/head")
     EVENTS = (Ev("Wessex Intensive Care Society Summer Meeting {year}", r"^WICS Summer Meeting\nFriday (?P<when>.+20\d\d)$", city="Poole", hall="RNLI College", book="https://buytickets.at/wics/2418709"),)
@@ -137,7 +137,7 @@ class WoSSAExtractor(Several):
 
 class HBGExtractor(Several):
     """Sold on Eventbrite. Its own courses have no day yet."""
-    SOCIETY, SPECIALTY, ORGANISER = "Herts and Beds Gastroenterology", "Gastroenterology", "Herts and Beds Gastroenterology"
+    SOCIETY, SPECIALTY, ORGANISER = "Herts and Beds Gastro", "Gastroenterology", "Herts and Beds Gastroenterology"
     LISTING_URL = "https://hertsandbedsgastro.co.uk/"
     EVENTS = (Ev("Herts and Beds Gastroenterology Symposium {year}", r"^Monday (?P<when>\d+\w\w \w+ 20\d\d)$", city="Harpenden", hall="Rothamsted Enterprises",
                  where="https://www.eventbrite.co.uk/e/herts-and-beds-gastroenterology-symposium-2027-tickets-2005071881974"),)
@@ -285,7 +285,7 @@ class GIANTExtractor(Several):
 
 
 class MMCExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "Midlands Medical Conferences", "Anaesthetics", "Midlands Medical Conferences CIC"
+    SOCIETY, SPECIALTY, ORGANISER = "Midlands Medical", "Anaesthetics", "Midlands Medical Conferences CIC"
     LISTING_URL = "https://www.midlandsmedicalconferences.org/events-1"
     KNOWN = re.compile(r"\u00a336 administration")
     _WHO = ("Consultants, Specialists and SAS Doctors", "Resident Doctors and MTI Doctors", "Nurses, Retired Doctors, ACPs, AAs, AHPs and ACCPs", "Foundation Year Doctors")
@@ -297,7 +297,7 @@ class MMCExtractor(Several):
 
 class HRIExtractor(Several):
     """Each rate has two columns: low and high income countries; prices with VAT."""
-    SOCIETY, SPECIALTY, ORGANISER = "Harm Reduction International", "Public Health", "Harm Reduction International"
+    SOCIETY, SPECIALTY, ORGANISER = "Harm Reduction Intl", "Public Health", "Harm Reduction International"
     LISTING_URL = "https://hr27.hri.global/"
     _R = (("Early bird", r"^Early bird rate\n[^\n]+\n", r"^Early bird rate\nuntil ([\d/]+)$"), ("Standard", r"^Standard rate\n[^\n]+\n", ""))
     EVENTS = (Ev("Harm Reduction International Conference {year} (HR27)", r"^(?P<when>\d+ - \d+ \w+ 20\d\d)$", at=LISTING_URL, city="Belfast", hall="ICC Belfast", about="The Harm Reduction International Conference", fees=LISTING_URL + "registration/", lines=(
