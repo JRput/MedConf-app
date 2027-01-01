@@ -12210,6 +12210,17 @@ false
 ],
 "status": 200
 },
+"https://events.humanitix.com/2-day-acupuncture-course": {
+"at": "2027-01-01T15:40:43Z",
+"file": "7834b31c4c69",
+"final": "https://events.humanitix.com/2-day-acupuncture-course",
+"plain": [
+200,
+159210,
+false
+],
+"status": 200
+},
 "https://events.humanitix.com/isshp2027": {
 "at": "2026-12-29T21:08:17Z",
 "file": "8460bd6f813c",
@@ -12217,6 +12228,39 @@ false
 "plain": [
 200,
 283783,
+false
+],
+"status": 200
+},
+"https://events.humanitix.com/mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-and-audit-queenstown": {
+"at": "2027-01-01T15:40:54Z",
+"file": "154a9326c516",
+"final": "https://events.humanitix.com/mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-and-audit-queenstown",
+"plain": [
+200,
+207248,
+false
+],
+"status": 200
+},
+"https://events.humanitix.com/mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-and-audit-wellington": {
+"at": "2027-01-01T15:40:59Z",
+"file": "0b9a3379b2fc",
+"final": "https://events.humanitix.com/mary-miller-advanced-course-in-pain-and-symptom-management-synopsis-day-and-audit-wellington",
+"plain": [
+200,
+202878,
+false
+],
+"status": 200
+},
+"https://events.humanitix.com/queenstown-advanced-trainee-day": {
+"at": "2027-01-01T15:40:48Z",
+"file": "6bf2505f4815",
+"final": "https://events.humanitix.com/queenstown-advanced-trainee-day",
+"plain": [
+200,
+194933,
 false
 ],
 "status": 200
