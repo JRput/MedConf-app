@@ -1,0 +1,291 @@
+{
+ "669": {
+  "society": "Digital Health Canada",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 8,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 49.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "e-Health Conference & Tradeshow 2027",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-18",
+    "city": "Vancouver",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://www.e-healthconference.com/#e-health-conference-tradeshow-2027",
+    "booking_url": "https://www.e-healthconference.com/#e-health-conference-tradeshow-2027",
+    "organiser_url": "https://www.e-healthconference.com/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "HIP Live Learning: Clinical and Health Services 2027",
+    "start_date": "2027-01-28",
+    "end_date": "2027-01-28",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-clinical-and-health-services-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-clinical-and-health-services-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-clinical-and-health-services/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: Information Management 2027",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-22",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-information-management-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-information-management-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-information-management/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: Healthcare Transformation 2027",
+    "start_date": "2027-05-06",
+    "end_date": "2027-05-06",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-healthcare-transformation-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-healthcare-transformation-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-healthcare-transformation/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: Project Management 2027",
+    "start_date": "2027-06-10",
+    "end_date": "2027-06-10",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-project-management-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-project-management-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-project-management/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: Technology Ecosystem 2027",
+    "start_date": "2027-09-16",
+    "end_date": "2027-09-16",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-technology-ecosystem-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-technology-ecosystem-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-technology-ecosystem/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: Analysis and Evaluation 2027",
+    "start_date": "2027-10-07",
+    "end_date": "2027-10-07",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-analysis-and-evaluation-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-analysis-and-evaluation-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-analysis-and-evaluation/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "HIP Live Learning: The Canadian Health System 2027",
+    "start_date": "2027-11-18",
+    "end_date": "2027-11-18",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Digital Health",
+    "organiser_name": "Digital Health Canada",
+    "source_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-the-canadian-health-system-2027",
+    "booking_url": "https://digitalhealthcanada.com/learning-pathways/hip-live-learning-series/#hip-live-learning-the-canadian-health-system-2027",
+    "organiser_url": "https://digitalhealthcanada.com/event-calendar/hip-live-learning-2027-the-canadian-health-system/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      175.0,
+      "Member",
+      null
+     ],
+     [
+      "CAD",
+      300.0,
+      "Non-member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "670": {
+  "society": "CSPL",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Canadian Conference on Physician Leadership 2027",
+    "start_date": "2027-05-21",
+    "end_date": "2027-05-22",
+    "city": "Calgary",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Medical Leadership",
+    "organiser_name": "Canadian Society of Physician Leaders",
+    "source_url": "https://physicianleadershipconference.com/ccpl-2027/submit-an-abstract-2027/#canadian-conference-on-physician-leadership-2027",
+    "booking_url": "https://physicianleadershipconference.com/ccpl-2027/submit-an-abstract-2027/#canadian-conference-on-physician-leadership-2027",
+    "organiser_url": "https://physicianleadershipconference.com/ccpl-2027/submit-an-abstract-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "671": {
+  "society": "ACRP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ACRP Annual Conference 2027",
+    "start_date": "2027-04-30",
+    "end_date": "2027-05-03",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Research",
+    "organiser_name": "Association of Clinical Research Professionals",
+    "source_url": "https://2027.acrpnet.org/program-overview#acrp-annual-conference-2027",
+    "booking_url": "https://2027.acrpnet.org/program-overview#acrp-annual-conference-2027",
+    "organiser_url": "https://2027.acrpnet.org/program-overview",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
