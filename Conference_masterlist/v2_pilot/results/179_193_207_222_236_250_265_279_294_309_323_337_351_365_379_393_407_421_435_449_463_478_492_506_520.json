@@ -1,0 +1,590 @@
+{
+ "179": {
+  "society": "EFIC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 189.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "193": {
+  "society": "APSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "207": {
+  "society": "UGSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "222": {
+  "society": "ASCPT",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 25.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "236": {
+  "society": "UKSMO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "250": {
+  "society": "AEPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 7,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 38.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "1 event(s) on the site were not read: ♦ AEPC Exam in paediatric and congenital cardiology 2027 | SAVE THE DATE : 23 June 2027 | Online (https://www.aepc.org/basic-courses-and-meetings)"
+   }
+  ]
+ },
+ "265": {
+  "society": "EHS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 40.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "279": {
+  "society": "ESTS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "294": {
+  "society": "PCRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "309": {
+  "society": "British Sleep Society",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "323": {
+  "society": "SEA UK",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.6,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "337": {
+  "society": "SSM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "351": {
+  "society": "EHMSG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "365": {
+  "society": "ICRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.2,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "379": {
+  "society": "RIMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "393": {
+  "society": "SCA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 26.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "407": {
+  "society": "AAEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 21.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAEM 33rd Annual Scientific Assembly 2027",
+    "start_date": "2027-04-25",
+    "end_date": "2027-04-29",
+    "venue_name": "San Antonio Marriott Rivercenter",
+    "city": "San Antonio",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "American Academy of Emergency Medicine",
+    "source_url": "https://www.aaem.org/education/events/#aaem-33rd-annual-scientific-assembly-2027",
+    "booking_url": "https://www.aaem.org/education/events/#aaem-33rd-annual-scientific-assembly-2027",
+    "organiser_url": "https://www.aaem.org/aaem27/registration-information/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      400.0,
+      "Physician Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      500.0,
+      "Physician Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Physician Member · Late",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Resident Member · Late",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      125.0,
+      "Student Member · Late",
+      null
+     ],
+     [
+      "USD",
+      950.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      1075.0,
+      "Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1200.0,
+      "Physician Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Resident Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      350.0,
+      "Resident Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Resident Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      300.0,
+      "Student Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      350.0,
+      "Student Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "Student Non-Member · Late",
+      null
+     ],
+     [
+      "USD",
+      250.0,
+      "One-Day Pass · Physician Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      300.0,
+      "One-Day Pass · Physician Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      400.0,
+      "One-Day Pass · Physician Member · Late",
+      null
+     ],
+     [
+      "USD",
+      475.0,
+      "One-Day Pass · Physician Non-Member · Early-Bird",
+      "2027-01-11"
+     ],
+     [
+      "USD",
+      550.0,
+      "One-Day Pass · Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "One-Day Pass · Physician Non-Member · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.aaem.org/education/events/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "421": {
+  "society": "CICM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "435": {
+  "society": "CSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 143.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "449": {
+  "society": "A-PHPBA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "463": {
+  "society": "CSSANZ",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.3,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "478": {
+  "society": "ASA Australia",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 2.8,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "492": {
+  "society": "APAO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 27.7,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "4 amount(s) on the page are not among the 25 saved (150, 200, 220, 20): $150"
+   }
+  ]
+ },
+ "506": {
+  "society": "ISCFS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.6,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "1 event(s) on the site were not read: Moderator: Mark Urata (United States) | Join us on Tuesday, January 19, 2027, at 11 pm UTC for an in-depth discussion on “ Combined TMJ Reconstruction with Orthognathic Surgery ”. | Registration Webinar (https://www.iscfs.org/webinars/)"
+   }
+  ]
+ },
+ "520": {
+  "society": "FISPGHAN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 6.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
