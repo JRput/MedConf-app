@@ -145,6 +145,17 @@ false
 ],
 "status": 404
 },
+"http://ipita2027.org/registration-hotel/registration-information": {
+"at": "2027-01-01T14:28:28Z",
+"file": "bf0e759ec52f",
+"final": "https://ipita2027.org/registration-hotel/registration-information",
+"plain": [
+404,
+2584,
+false
+],
+"status": 404
+},
 "http://ipta2027.org/": {
 "at": "2027-01-01T13:24:53Z",
 "file": "d7e5288f84ea",
@@ -152,6 +163,28 @@ false
 "plain": [
 200,
 34018,
+false
+],
+"status": 200
+},
+"http://ipta2027.org/registration-hotel/accommodation": {
+"at": "2027-01-01T14:28:38Z",
+"file": "dd38511cf5f4",
+"final": "http://ipta2027.org/registration-hotel/accommodation",
+"plain": [
+200,
+50590,
+false
+],
+"status": 200
+},
+"http://ipta2027.org/registration-hotel/registration-information": {
+"at": "2027-01-01T14:28:29Z",
+"file": "34c470ad6c68",
+"final": "http://ipta2027.org/registration-hotel/registration-information",
+"plain": [
+200,
+54758,
 false
 ],
 "status": 200
@@ -835,6 +868,17 @@ false
 false
 ],
 "status": 200
+},
+"https://aaoms.org/events/2029-annual-meeting/": {
+"at": "2027-01-01T14:28:32Z",
+"file": "e7b23b3de809",
+"final": "https://aaoms.org/events/2029-annual-meeting/",
+"plain": [
+404,
+416626,
+false
+],
+"status": 404
 },
 "https://aaoms.org/events/day-on-the-hill-2027/": {
 "at": "2027-01-01T13:25:58Z",
@@ -3352,6 +3396,17 @@ false
 false
 ],
 "status": 200
+},
+"https://ashm.org.au/initiatives/optimising-care/": {
+"at": "2027-01-01T14:28:24Z",
+"file": "7152f37cb486",
+"final": "https://ashm.org.au/initiatives/optimising-care/",
+"plain": [
+404,
+221498,
+false
+],
+"status": 404
 },
 "https://asit.org/": {
 "at": "2026-12-29T22:06:32Z",
@@ -6199,6 +6254,28 @@ false
 ],
 "status": 200
 },
+"https://car-asm.ca/about/": {
+"at": "2027-01-01T14:28:23Z",
+"file": "ad5694792d98",
+"final": "https://car-asm.ca/about/",
+"plain": [
+200,
+316430,
+false
+],
+"status": 200
+},
+"https://car-asm.ca/register/": {
+"at": "2027-01-01T14:28:28Z",
+"file": "d013e9023393",
+"final": "https://car-asm.ca/register/",
+"plain": [
+200,
+330407,
+false
+],
+"status": 200
+},
 "https://car-asm.ca/registration/": {
 "at": "2027-01-01T14:21:24Z",
 "file": "0f5c8e110fa5",
@@ -6899,6 +6976,17 @@ false
 "https://ciirta2027.org": {
 "at": "2027-01-01T13:24:15Z",
 "file": "67f1419f5fde",
+"final": "https://ciirta2027.org/",
+"plain": [
+200,
+18601,
+false
+],
+"status": 200
+},
+"https://ciirta2027.org/": {
+"at": "2027-01-01T14:28:25Z",
+"file": "a37c44b1ee16",
 "final": "https://ciirta2027.org/",
 "plain": [
 200,
@@ -13116,6 +13204,17 @@ false
 "plain": [
 200,
 240727,
+false
+],
+"status": 200
+},
+"https://gestmsk.com/registration/": {
+"at": "2027-01-01T14:28:24Z",
+"file": "69a79bb67052",
+"final": "https://gestmsk.com/registration/",
+"plain": [
+200,
+232964,
 false
 ],
 "status": 200
@@ -22943,6 +23042,17 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaoms.org/events\", waiting until \"domcontentloaded\"\n"
 },
+"https://www.aaoms.org/events/2027-annual-meeting/": {
+"at": "2027-01-01T14:28:25Z",
+"file": "d62118db741d",
+"final": "https://aaoms.org/events/2027-annual-meeting/",
+"plain": [
+200,
+425132,
+false
+],
+"status": 200
+},
 "https://www.aapd.org/": {
 "file": "29eb23bab3aa",
 "plain": [
@@ -23008,6 +23118,39 @@ false
 ],
 "status": 200
 },
+"https://www.aapd.org/education/meetings-calendar-aapd/aapd-2029/": {
+"at": "2027-01-01T14:28:28Z",
+"file": "38345c771360",
+"final": "https://www.aapd.org/education/meetings-calendar-aapd/aapd-2029/",
+"plain": [
+200,
+35784,
+false
+],
+"status": 200
+},
+"https://www.aapd.org/education/meetings-calendar-aapd/aapd-2030/": {
+"at": "2027-01-01T14:28:33Z",
+"file": "6525beb02e99",
+"final": "https://www.aapd.org/education/meetings-calendar-aapd/aapd-2030/",
+"plain": [
+200,
+35795,
+false
+],
+"status": 200
+},
+"https://www.aapd.org/education/meetings-calendar-aapd/joint-faculty-of-dentistry-rcsi--aapd-conference/": {
+"at": "2027-01-01T14:28:39Z",
+"file": "bbc1e935f745",
+"final": "https://www.aapd.org/education/meetings-calendar-aapd/joint-faculty-of-dentistry-rcsi--aapd-conference/",
+"plain": [
+200,
+36126,
+false
+],
+"status": 200
+},
 "https://www.aapd.org/education/meetings-calendar-aapd/pohac-2027/": {
 "at": "2027-01-01T13:26:16Z",
 "file": "886a6cd76f93",
@@ -23015,6 +23158,17 @@ false
 "plain": [
 200,
 36450,
+false
+],
+"status": 200
+},
+"https://www.aapd.org/education/meetings-calendar-aapd/qualifying-exam-prep/": {
+"at": "2027-01-01T14:28:23Z",
+"file": "1809e8297c8d",
+"final": "https://www.aapd.org/education/meetings-calendar-aapd/qualifying-exam-prep/",
+"plain": [
+200,
+43078,
 false
 ],
 "status": 200
@@ -26842,6 +26996,17 @@ false
 ],
 "status": 200
 },
+"https://www.asts.org/events-meetings/events-landing/2028/01/20/default-calendar/2028-winter-symposium": {
+"at": "2027-01-01T14:28:23Z",
+"file": "516c9d1111c6",
+"final": "https://www.asts.org/events-meetings/events-landing/2028/01/20/default-calendar/2028-winter-symposium",
+"plain": [
+200,
+34116,
+false
+],
+"status": 200
+},
 "https://www.asts.org/events-meetings/events-landing/2028/06/03/default-calendar/american-transplant-congress-(atc)-2028": {
 "at": "2027-01-01T14:16:06Z",
 "file": "9a79e56a489c",
@@ -26849,6 +27014,83 @@ false
 "plain": [
 200,
 34378,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2028/10/18/default-calendar/2028-fellows-symposium": {
+"at": "2027-01-01T14:28:29Z",
+"file": "cf7a9b1fe90b",
+"final": "https://www.asts.org/events-meetings/events-landing/2028/10/18/default-calendar/2028-fellows-symposium",
+"plain": [
+200,
+33879,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2029/01/18/default-calendar/2029-winter-symposium": {
+"at": "2027-01-01T14:28:34Z",
+"file": "a2c051bd0fc0",
+"final": "https://www.asts.org/events-meetings/events-landing/2029/01/18/default-calendar/2029-winter-symposium",
+"plain": [
+200,
+34079,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2029/06/17/default-calendar/american-transplant-congress-(atc)-2029": {
+"at": "2027-01-01T14:28:39Z",
+"file": "5bf16cbd0ad6",
+"final": "https://www.asts.org/events-meetings/events-landing/2029/06/17/default-calendar/american-transplant-congress-(atc)-2029",
+"plain": [
+200,
+34269,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2029/10/10/default-calendar/2029-fellows-symposium": {
+"at": "2027-01-01T14:28:44Z",
+"file": "630ab5944e32",
+"final": "https://www.asts.org/events-meetings/events-landing/2029/10/10/default-calendar/2029-fellows-symposium",
+"plain": [
+200,
+33879,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2030/01/24/default-calendar/2030-winter-symposium": {
+"at": "2027-01-01T14:28:49Z",
+"file": "9fa4ecec1083",
+"final": "https://www.asts.org/events-meetings/events-landing/2030/01/24/default-calendar/2030-winter-symposium",
+"plain": [
+200,
+34150,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2030/06/22/default-calendar/american-transplant-congress-(atc)-2030": {
+"at": "2027-01-01T14:28:54Z",
+"file": "16dae9147832",
+"final": "https://www.asts.org/events-meetings/events-landing/2030/06/22/default-calendar/american-transplant-congress-(atc)-2030",
+"plain": [
+200,
+34308,
+false
+],
+"status": 200
+},
+"https://www.asts.org/events-meetings/events-landing/2030/09/18/default-calendar/2030-fellows-symposium": {
+"at": "2027-01-01T14:28:58Z",
+"file": "cb833220a172",
+"final": "https://www.asts.org/events-meetings/events-landing/2030/09/18/default-calendar/2030-fellows-symposium",
+"plain": [
+200,
+33883,
 false
 ],
 "status": 200
@@ -41055,6 +41297,28 @@ false
 "plain": [
 200,
 18969,
+false
+],
+"status": 200
+},
+"https://www.psanz.org/event/2027/fees": {
+"at": "2027-01-01T14:28:33Z",
+"file": "ee7242e6c9a1",
+"final": "https://www.psanz.org/event/2027/summary",
+"plain": [
+200,
+515469,
+false
+],
+"status": 200
+},
+"https://www.psanz.org/event/2027/summary": {
+"at": "2027-01-01T14:28:25Z",
+"file": "3473ff767277",
+"final": "https://www.psanz.org/event/2027/summary",
+"plain": [
+200,
+515454,
 false
 ],
 "status": 200
