@@ -513,6 +513,68 @@ false
 ],
 "status": 200
 },
+"https://abdominalradiology.org/": {
+"file": "14de1bae1c74",
+"plain": [
+200,
+192542,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://abdominalradiology.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://abdominalradiology.org/annual-meeting/": {
+"at": "2027-01-01T13:16:50Z",
+"file": "982e232d86c4",
+"final": "https://abdominalradiology.org/annual-meeting/",
+"plain": [
+200,
+167007,
+false
+],
+"status": 200
+},
+"https://accp1.org/": {
+"file": "429d3ebec117",
+"plain": [
+200,
+91411,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://accp1.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://accp1.org/Members/ACCP1/3Annual_Meeting/2026-ACCP-Annual-Meeting.aspx": {
+"file": "08e18ab004a7",
+"plain": [
+200,
+100204,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://accp1.org/Members/ACCP1/3Annual_Meeting/2026-ACCP-Annual-Meeting.aspx\", waiting until "
+},
+"https://acem.org.au/": {
+"file": "28ad3c961010",
+"plain": [
+200,
+330960,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://acem.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://acem.org.au/Events": {
+"at": "2027-01-01T13:17:28Z",
+"file": "dfb4d1af6eb0",
+"final": "https://acem.org.au/events-library/",
+"plain": [
+200,
+413153,
+false
+],
+"status": 200
+},
 "https://aclp.societyconference.com/robots.txt": {
 "at": "2026-12-29T23:30:11Z",
 "file": "0e9802869822",
@@ -919,6 +981,27 @@ false
 ],
 "status": 403
 },
+"https://aesnet.org/": {
+"file": "159f64de4586",
+"plain": [
+200,
+53860,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aesnet.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://aesnet.org/AES-annual-meeting/general-information": {
+"at": "2027-01-01T13:17:28Z",
+"file": "aea43d8163dc",
+"final": "https://aesnet.org/AES-annual-meeting/general-information",
+"plain": [
+200,
+63546,
+false
+],
+"status": 200
+},
 "https://alicante2027.europeansurgicalassociation.org/": {
 "at": "2026-12-31T20:00:30Z",
 "file": "194fd58a7fae",
@@ -984,6 +1067,17 @@ false
 false
 ],
 "status": 404
+},
+"https://ammi-cacmidconference.ca/": {
+"at": "2027-01-01T13:16:59Z",
+"file": "c5594d94f076",
+"final": "https://ammi-cacmidconference.ca/",
+"plain": [
+200,
+239396,
+false
+],
+"status": 200
 },
 "https://amse-med.eu/": {
 "at": "2026-12-31T19:52:27Z",
@@ -1271,6 +1365,80 @@ false
 ],
 "status": 200
 },
+"https://anzahpe.org/": {
+"file": "821d097e9f4f",
+"plain": [
+200,
+99908,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://anzahpe.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://anzahpe.org/page-1075631": {
+"at": "2027-01-01T13:17:28Z",
+"file": "b86d5cefa980",
+"final": "https://anzahpe.org/page-1075631",
+"plain": [
+200,
+77923,
+false
+],
+"status": 200
+},
+"https://anzchog.org/": {
+"file": "343c85d2e24f",
+"plain": [
+200,
+795477,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://anzchog.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://anzchog.org/latest-news-events/": {
+"file": "5dc15f300c7e",
+"plain": [
+200,
+486863,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://anzchog.org/latest-news-events/\", waiting until \"domcontentloaded\"\n"
+},
+"https://anzscts.org/": {
+"at": "2027-01-01T13:17:38Z",
+"file": "a6eeb43816a7",
+"final": "https://anzscts.org/",
+"plain": [
+200,
+115938,
+false
+],
+"status": 200
+},
+"https://anzscts.org/events/anzscts-asm-2027/": {
+"at": "2027-01-01T13:16:53Z",
+"file": "6ad47e1c7d7c",
+"final": "https://anzscts.org/events/anzscts-asm-2027/",
+"plain": [
+200,
+98754,
+false
+],
+"status": 200
+},
+"https://anzsnevents.com/": {
+"at": "2027-01-01T13:17:03Z",
+"file": "5655f15bbdb1",
+"final": "https://anzsnevents.com/",
+"plain": [
+200,
+159201,
+false
+],
+"status": 200
+},
 "https://anzsped.org/": {
 "at": "2026-12-29T20:35:08Z",
 "file": "8fa630277567",
@@ -1410,6 +1578,48 @@ false
 "final": "https://anzsped.org/robots.txt",
 "status": 200
 },
+"https://anzspm.imiscloud.com/": {
+"file": "cf1713272a4f",
+"plain": [
+200,
+73184,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://anzspm.imiscloud.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx": {
+"at": "2027-01-01T13:17:03Z",
+"file": "4e9f3326da93",
+"final": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+"plain": [
+200,
+79250,
+false
+],
+"status": 200
+},
+"https://anzsvs.org.au/": {
+"file": "5e49ec612735",
+"plain": [
+200,
+151412,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://anzsvs.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://anzsvs.org.au/blog/events/": {
+"at": "2027-01-01T13:17:06Z",
+"file": "643b66e134c2",
+"final": "https://anzsvs.org.au/blog/events/",
+"plain": [
+200,
+126226,
+false
+],
+"status": 200
+},
 "https://aohc2027.eventscribe.net/": {
 "at": "2026-12-29T21:08:15Z",
 "file": "5a43a5375f7d",
@@ -1432,6 +1642,48 @@ false
 ],
 "status": 200
 },
+"https://apaophth.org/": {
+"file": "2125201907e7",
+"plain": [
+200,
+50473,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://apaophth.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://apaophth.org/congress/calendar/": {
+"at": "2027-01-01T13:17:01Z",
+"file": "9256136db684",
+"final": "https://apaophth.org/congress/calendar/",
+"plain": [
+200,
+45308,
+false
+],
+"status": 200
+},
+"https://aphn.org/": {
+"file": "166263bf5c16",
+"plain": [
+200,
+173163,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aphn.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://aphn.org/upcoming-events/": {
+"at": "2027-01-01T13:16:55Z",
+"file": "bd54e7988f42",
+"final": "https://aphn.org/upcoming-events/",
+"plain": [
+200,
+132389,
+false
+],
+"status": 200
+},
 "https://api.esnr.org/robots.txt": {
 "at": "2026-12-29T21:12:06Z",
 "file": "3c8fe0cc5d76",
@@ -1439,6 +1691,27 @@ false
 "plain": [
 200,
 3046,
+false
+],
+"status": 200
+},
+"https://aplar.org/": {
+"file": "9211e535f415",
+"plain": [
+200,
+141918,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aplar.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://aplar.org/events-page/congress/upcoming-congress/": {
+"at": "2027-01-01T13:16:50Z",
+"file": "cf619873b602",
+"final": "https://aplar.org/events-page/congress/upcoming-congress/",
+"plain": [
+200,
+107907,
 false
 ],
 "status": 200
@@ -1582,6 +1855,67 @@ false
 "final": "https://archive.fetalmedicine.org/",
 "status": 200
 },
+"https://asa.org.au/": {
+"file": "2c5deb14b646",
+"plain": [
+200,
+196543,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asa.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://asa.org.au/asaeducation/events": {
+"file": "ec1de5bd65b8",
+"plain": [
+200,
+317317,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asa.org.au/asaeducation/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://ascvts.org/": {
+"file": "3a20d977f83f",
+"plain": [
+200,
+69931,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ascvts.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ascvts.org/annual-meeting.html": {
+"at": "2027-01-01T13:17:01Z",
+"file": "89862005291b",
+"final": "https://ascvts.org/annual-meeting.html",
+"plain": [
+200,
+76272,
+false
+],
+"status": 200
+},
+"https://ashm.org.au/": {
+"file": "0c1eb5edcc6b",
+"plain": [
+200,
+273788,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ashm.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ashm.org.au/conferences/calendar/": {
+"file": "3f6fd078ba56",
+"plain": [
+200,
+293049,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ashm.org.au/conferences/calendar/\", waiting until \"domcontentloaded\"\n"
+},
 "https://asit.org/": {
 "at": "2026-12-29T22:06:32Z",
 "file": "251d8a35bb3b",
@@ -1702,6 +2036,129 @@ false
 false
 ],
 "status": 200
+},
+"https://asm.org/": {
+"file": "49185871b8ac",
+"plain": [
+200,
+57909,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asm.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://asm.org/events": {
+"file": "db3e804f233a",
+"plain": [
+200,
+37700,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asm.org/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://asma.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "43200cf1a0fb",
+"final": "https://asma.org/?__cf_chl_rt_tk=Cq3HIX7tvjwslTNvs8ThjQBkWT0U4yyoKEcrdPAbYpnA44eGLgDgj9VaqNVVMbWmdARcKWPuoJCBSlfUnq0KhSG4GdFpFqVKaEcv_j-uI37KPPoZ6opbwgUpIsybCcoVA6fopLrKLFjd2y43xhl5039HcQlbO5dMHJfmNw",
+"plain": [
+200,
+213769,
+false
+],
+"status": 403
+},
+"https://asma.org/education-events/annual-scientific-meeting/": {
+"at": "2027-01-01T13:16:48Z",
+"file": "41cd983d4ac3",
+"final": "https://asma.org/education-events/annual-scientific-meeting/?__cf_chl_rt_tk=CjTK6AtGn7zcA5eKFyHQMzRb4ZFy859anv2tId_0W0mAXuhKMBmIdoFifKrIehjIkuSLqs7yY2pcs1Z3kN85_SZQTbp5Pk-vgQZrRJmJhU0JPt9ofeiPbG7MSJAue58zQe5LRFOuK-sda4pWHjIb8C_Nyd9T9TQtAt1e-w",
+"plain": [
+200,
+111443,
+false
+],
+"status": 403
+},
+"https://asmbs.org/": {
+"file": "00d469173e68",
+"plain": [
+200,
+869827,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asmbs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://asmbs.org/professional-development/meetings-of-interest/": {
+"file": "72504d2e5df0",
+"plain": [
+200,
+843822,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asmbs.org/professional-development/meetings-of-interest/\", waiting until \"domcontentlo"
+},
+"https://aspho.org/": {
+"file": "30e68da7b4a5",
+"plain": [
+200,
+120718,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aspho.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://aspho.org/meetings/overview": {
+"file": "0203223a3e11",
+"plain": [
+200,
+135244,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aspho.org/meetings/overview\", waiting until \"domcontentloaded\"\n"
+},
+"https://aspneph.org/": {
+"file": "491b029a557a",
+"plain": [
+200,
+140702,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://aspneph.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://aspneph.org/calendar/": {
+"at": "2027-01-01T13:17:03Z",
+"file": "de121c4332e6",
+"final": "https://aspneph.org/calendar/",
+"plain": [
+200,
+151415,
+false
+],
+"status": 200
+},
+"https://asra.com/": {
+"file": "847f9adb2a60",
+"plain": [
+200,
+71420,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asra.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://asra.com/events-education/future-meetings": {
+"file": "420b26cce2ef",
+"plain": [
+200,
+68680,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asra.com/events-education/future-meetings\", waiting until \"domcontentloaded\"\n"
 },
 "https://asrmcongress.org/": {
 "at": "2026-12-30T18:59:45Z",
@@ -2276,6 +2733,28 @@ false
 false
 ],
 "status": 200
+},
+"https://breastsurganz.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "c0f1abfe387c",
+"final": "https://breastsurganz.org/?__cf_chl_rt_tk=CsHkav-tKG6yhb2jxud98KOSCU7N6QTjt69S9f6pvvAkUBUlW9GzDG86oflLQTrmCfKNy3uhEGsh0P3nyRrxFY-fItF5Zgtx9DjaTj3Ei7F4AwTWRUu2dsd8riYnFHggvjdCxCElgnb-Sw1BgXY9S_ZS-0uJyFq-NuNJ5g",
+"plain": [
+200,
+125766,
+false
+],
+"status": 403
+},
+"https://breastsurganz.org/calendar-events": {
+"at": "2027-01-01T13:16:50Z",
+"file": "92347c600a7a",
+"final": "https://breastsurganz.org/calendar-events?__cf_chl_rt_tk=ChHpQKQMKEOCy50BICPi9Q6cNo6gTCKojjmuCmUuTliwsYeYVIIHfApJz6BwI-7Wf7AQlIQ19WkrAPJuRmr_rsRCFWhjFbuLsBn7qw-F_tOMVnDEjoR9R6C_V2TEQiMBxmn9wec3RqbT6V7eO7MCBwRr5dk_1QUdg2xszA",
+"plain": [
+200,
+123084,
+false
+],
+"status": 403
 },
 "https://brightondome.org/corn-exchange/": {
 "at": "2027-01-01T13:09:47Z",
@@ -3731,6 +4210,16 @@ false
 ],
 "status": 200
 },
+"https://caepconference.ca/": {
+"file": "499f293d0593",
+"plain": [
+200,
+756733,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://caepconference.ca/\", waiting until \"domcontentloaded\"\n"
+},
 "https://cai.eventsair.com/emerging-established-leaders-27/eelc-frp/Site/Register": {
 "at": "2026-12-30T18:39:21Z",
 "file": "d1744ca19b1a",
@@ -3738,6 +4227,27 @@ false
 "plain": [
 200,
 96388,
+false
+],
+"status": 200
+},
+"https://car.ca/": {
+"file": "035b15ea5250",
+"plain": [
+200,
+350211,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://car.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://car.ca/learning/calendar-of-events/": {
+"at": "2027-01-01T13:16:50Z",
+"file": "7d6eed4d3f78",
+"final": "https://car.ca/learning/calendar-of-events/",
+"plain": [
+200,
+304335,
 false
 ],
 "status": 200
@@ -4538,6 +5048,49 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://clpsychiatry.org/wp-content/uploads/ACLP-Terms-of-Use-2026.docx\", waiting until \"domcontent"
 },
+"https://cmscscholar.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "8856a0823b54",
+"final": "https://cmscscholar.org/?__cf_chl_rt_tk=CvHVsLYs3PCgLmNRZArJ50JVv51H1QOvYpW__Q5nI2S1ArEkUZuBZfrEyMTvxmZJmEvYBV7RLvbi9MDkkaQ0VapbVsDG1bjiQoW367GMh0R2DNhaXuB1ua8DAxPHJT8hDdCIXEJmNHomIyjZtWI_cFVMAYo-taqK1kiX3Q",
+"plain": [
+200,
+212782,
+false
+],
+"status": 403
+},
+"https://cmscscholar.org/cmsc-2027-annual-meeting/": {
+"at": "2027-01-01T13:16:48Z",
+"file": "dd538bf51e0b",
+"final": "https://cmscscholar.org/cmsc-2027-annual-meeting/?__cf_chl_rt_tk=Cvu8kTfKELkrsDUiPeRvKk8mpVA5Xx9kqLKS_htsiMausgBEXDgxcsqO1zSv6KzSJut27S4rF4tkWQTb3ggFTt4YjTAubuAixslxTF2HMmH08R-CuIx4CNSpjkwoxhD9vEZ9F3Nl2jD1qkwlBrxPVh-luuZLEjLvRAZ7ag",
+"plain": [
+200,
+443081,
+false
+],
+"status": 403
+},
+"https://coa-aco.org/": {
+"file": "f4a920555c9d",
+"plain": [
+200,
+138519,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://coa-aco.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://coa-aco.org/education-and-practice/event-calendar/": {
+"at": "2027-01-01T13:17:06Z",
+"file": "a10e502e6fa5",
+"final": "https://coa-aco.org/education-and-practice/event-calendar/",
+"plain": [
+200,
+117430,
+false
+],
+"status": 200
+},
 "https://congress2027.espu.org": {
 "at": "2026-12-31T20:01:19Z",
 "file": "7bdd7d3eac3d",
@@ -4738,6 +5291,47 @@ false
 "plain": [
 200,
 44814,
+false
+],
+"status": 200
+},
+"https://cps.ca/": {
+"file": "1bb407f5b562",
+"plain": [
+200,
+44451,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://cps.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://cps.ca/en/annual-conference": {
+"file": "5edfb8c14d64",
+"plain": [
+200,
+38942,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://cps.ca/en/annual-conference\", waiting until \"domcontentloaded\"\n"
+},
+"https://csohns.org/": {
+"file": "735b4f8bdbfc",
+"plain": [
+200,
+178306,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://csohns.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://csohns.org/news-events/annual-meetings/": {
+"at": "2027-01-01T13:17:03Z",
+"file": "92d225eb1b5d",
+"final": "https://csohns.org/news-events/annual-meetings/",
+"plain": [
+200,
+169103,
 false
 ],
 "status": 200
@@ -5004,6 +5598,27 @@ false
 "plain": [
 200,
 91197,
+false
+],
+"status": 200
+},
+"https://digitalhealth.org.au/": {
+"file": "eba1eb6f6633",
+"plain": [
+520,
+7377,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://digitalhealth.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://digitalhealth.org.au/hic/": {
+"at": "2027-01-01T13:17:08Z",
+"file": "31e4ecf45e83",
+"final": "https://digitalhealth.org.au/hic/",
+"plain": [
+520,
+7377,
 false
 ],
 "status": 200
@@ -8910,6 +9525,26 @@ false
 ],
 "status": 200
 },
+"https://fascrs.org/": {
+"file": "54e08ecba9dd",
+"plain": [
+200,
+74192,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://fascrs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://fascrs.org/Web/Web/My-ASCRS/Meetings-Events/Upcoming-Meetings-and-Events.aspx": {
+"file": "6d3160550e64",
+"plain": [
+200,
+63352,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://fascrs.org/Web/Web/My-ASCRS/Meetings-Events/Upcoming-Meetings-and-Events.aspx\", waitin"
+},
 "https://fetalmedicine.org/robots.txt": {
 "at": "2026-12-29T20:03:55Z",
 "file": "601a3e067fc4",
@@ -9397,6 +10032,17 @@ false
 "status": "Error",
 "why": "Page.goto: net::ERR_HTTP2_PROTOCOL_ERROR at https://fitwise-eaf2027.eventsairsite.com/robots.txt\nCall log:\n  - navigating to \"https://fitwise-eaf2027.eventsairs"
 },
+"https://fmf.cfpc.ca/": {
+"at": "2027-01-01T13:17:28Z",
+"file": "7c5434385d09",
+"final": "https://fmf.cfpc.ca/",
+"plain": [
+200,
+188174,
+false
+],
+"status": 200
+},
 "https://fondazioneior.com/": {
 "at": "2026-12-29T22:59:18Z",
 "file": "5622a2002258",
@@ -9650,6 +10296,26 @@ false
 ],
 "status": 200
 },
+"https://gi.org/": {
+"file": "6718bcdcad2a",
+"plain": [
+200,
+139073,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://gi.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://gi.org/education/educational-resources/?topic=Meeting": {
+"file": "45292bf4bf4f",
+"plain": [
+200,
+118494,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://gi.org/education/educational-resources/?topic=Meeting\", waiting until \"domcontentloade"
+},
 "https://global-allergy.network/": {
 "at": "2026-12-29T23:38:01Z",
 "file": "c2d8d86b5b6e",
@@ -9715,6 +10381,39 @@ false
 "at": "2026-12-29T20:03:56Z",
 "file": "2f73b4927c10",
 "final": "https://global-allergy.network/robots.txt",
+"status": 200
+},
+"https://hfsa.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "03288c83834d",
+"final": "https://hfsa.org/?__cf_chl_rt_tk=Cr6cm3XgrwmT-yiZQsNj4zVEzFGTNKzrXh4u-5ksYuQyhRKnEtJYT9HkYGNjh5OJMQUbN_rGpp45Bks3BWSaTplVTSZ52pEHNy0_Z1Z2r1fKONk5LG6jRxQiHLCrC5e-40TzQusd20QgRDiW1R-Bg-JPytle-WjTYGF6dg",
+"plain": [
+200,
+71932,
+false
+],
+"status": 403
+},
+"https://hfsa.org/professional-development/events": {
+"at": "2027-01-01T13:16:50Z",
+"file": "9a4ca994d101",
+"final": "https://hfsa.org/professional-development/events?__cf_chl_rt_tk=Cqslxih21sBTWv4-98jbDr3vfj1Lm_wNUQ8wI19aS1VOSQS7Gz5ZijNjwNPCZNyf-d_DdrTwEg2K9HJVzYTXY9r51E066SguAQxrrQEyei6tO5K2CmeklOtMZaGxVyKpjkP1UX-dSmSqAQ8PO2PoNREqfMIKV4hqpWN-Mg",
+"plain": [
+200,
+59133,
+false
+],
+"status": 403
+},
+"https://hottopicsinneonatology.nemours.org/": {
+"at": "2027-01-01T13:17:28Z",
+"file": "b5ce9c06f97a",
+"final": "https://hottopicsinneonatology.nemours.org/",
+"plain": [
+200,
+41582,
+false
+],
 "status": 200
 },
 "https://iadr.org/": {
@@ -9933,6 +10632,27 @@ false
 "plain": [
 200,
 114,
+false
+],
+"status": 200
+},
+"https://iassidd.org/": {
+"file": "dd545fcb371a",
+"plain": [
+200,
+219486,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://iassidd.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://iassidd.org/congresses/": {
+"at": "2027-01-01T13:17:03Z",
+"file": "1b6edba0e512",
+"final": "https://iassidd.org/congresses/",
+"plain": [
+200,
+212077,
 false
 ],
 "status": 200
@@ -10219,6 +10939,26 @@ false
 "final": "https://icre.royalcollege.ca/robots.txt",
 "status": 404
 },
+"https://idf.org/": {
+"file": "0e929840cf13",
+"plain": [
+200,
+313740,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://idf.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://idf.org/congress-and-events/upcoming-diabetes-events/": {
+"file": "9886c791994b",
+"plain": [
+200,
+283352,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://idf.org/congress-and-events/upcoming-diabetes-events/\", waiting until \"domcontentloade"
+},
 "https://idsociety.ie/": {
 "at": "2027-01-01T13:03:04Z",
 "file": "b819a9b41d68",
@@ -10329,6 +11069,27 @@ false
 ],
 "status": 200
 },
+"https://ihs-headache.org/": {
+"file": "fac8b694ffe6",
+"plain": [
+200,
+68819,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ihs-headache.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ihs-headache.org/en/resources/": {
+"at": "2027-01-01T13:17:07Z",
+"file": "9a54bb71745f",
+"final": "https://ihs-headache.org/en/resources/",
+"plain": [
+200,
+74349,
+false
+],
+"status": 200
+},
 "https://ilaebritish.org.uk/": {
 "at": "2026-12-29T22:35:13Z",
 "file": "ef096f12441b",
@@ -10413,6 +11174,27 @@ false
 "plain": [
 200,
 70375,
+false
+],
+"status": 200
+},
+"https://ilts.memberclicks.net/": {
+"file": "230502dfdf21",
+"plain": [
+200,
+57837,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ilts.memberclicks.net/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ilts.memberclicks.net/events": {
+"at": "2027-01-01T13:16:54Z",
+"file": "a3cfa599fbf3",
+"final": "https://ilts.memberclicks.net/events",
+"plain": [
+200,
+28124,
 false
 ],
 "status": 200
@@ -10593,6 +11375,27 @@ false
 ],
 "status": 200
 },
+"https://internationalskeletalsociety.com/": {
+"file": "e5ee0b4e0c53",
+"plain": [
+200,
+220036,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://internationalskeletalsociety.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://internationalskeletalsociety.com/upcoming-meetings/": {
+"at": "2027-01-01T13:16:58Z",
+"file": "eba0c87d1a78",
+"final": "https://internationalskeletalsociety.com/upcoming-meetings/",
+"plain": [
+200,
+144985,
+false
+],
+"status": 200
+},
 "https://interplan.eventsair.com/15th-euroelso-congress/front-page/Site/Register": {
 "at": "2026-12-31T20:00:55Z",
 "file": "604358b1b840",
@@ -10603,6 +11406,26 @@ false
 false
 ],
 "status": 200
+},
+"https://iois.info/": {
+"file": "2529309f4eaf",
+"plain": [
+200,
+32991,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://iois.info/\", waiting until \"domcontentloaded\"\n"
+},
+"https://iois.info/x.php?top=1260": {
+"file": "2e51ad456653",
+"plain": [
+200,
+57787,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://iois.info/x.php?top=1260\", waiting until \"domcontentloaded\"\n"
 },
 "https://ipna2027.org/": {
 "at": "2026-12-29T23:38:08Z",
@@ -11242,6 +12065,17 @@ false
 ],
 "status": 200
 },
+"https://isde-congress.net/": {
+"at": "2027-01-01T13:16:56Z",
+"file": "0c2a876f0f61",
+"final": "https://isde-congress.net/",
+"plain": [
+200,
+355805,
+false
+],
+"status": 200
+},
 "https://iseh.co.uk/": {
 "at": "2026-12-31T14:23:12Z",
 "file": "c71586f8d2a4",
@@ -11330,6 +12164,81 @@ false
 ],
 "status": 200
 },
+"https://ish-world.com/": {
+"file": "06b9b4ae4c73",
+"plain": [
+200,
+54820,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ish-world.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ish-world.com/meeting-and-events": {
+"at": "2027-01-01T13:17:28Z",
+"file": "3d1517c297cf",
+"final": "https://ish-world.com/meeting-and-events",
+"plain": [
+200,
+84082,
+false
+],
+"status": 200
+},
+"https://isidcongress.org/": {
+"at": "2027-01-01T13:17:23Z",
+"file": "0fcb8d4f0ca3",
+"final": "https://isidcongress.org/",
+"plain": [
+200,
+355203,
+false
+],
+"status": 200
+},
+"https://ismics.org/": {
+"file": "cf1660b8c7a8",
+"plain": [
+200,
+342744,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://ismics.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://ismics.org/annual-meeting/": {
+"at": "2027-01-01T13:16:55Z",
+"file": "83fe06246217",
+"final": "https://ismics.org/annual-meeting/",
+"plain": [
+200,
+248573,
+false
+],
+"status": 200
+},
+"https://isprm.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "add14c72c5c5",
+"final": "https://isprm.org/",
+"plain": [
+200,
+302244,
+false
+],
+"status": 200
+},
+"https://isprm.org/prm-events-calendar/": {
+"at": "2027-01-01T13:16:48Z",
+"file": "d0eeb7c04d21",
+"final": "https://isprm.org/prm-events-calendar/",
+"plain": [
+200,
+335021,
+false
+],
+"status": 200
+},
 "https://isqua.org/": {
 "at": "2026-12-31T19:52:38Z",
 "file": "a3c5705e59ef",
@@ -11361,6 +12270,26 @@ false
 false
 ],
 "status": 200
+},
+"https://isrsy.org/": {
+"file": "9981de35eb1d",
+"plain": [
+200,
+145933,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://isrsy.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://isrsy.org/2028-biennial-congress/": {
+"file": "27230eb0570b",
+"plain": [
+200,
+101574,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://isrsy.org/2028-biennial-congress/\", waiting until \"domcontentloaded\"\n"
 },
 "https://isshp.org/": {
 "at": "2026-12-29T20:58:09Z",
@@ -12150,6 +13079,69 @@ false
 ],
 "status": 200
 },
+"https://myadlm.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "db64431e57ab",
+"final": "https://myadlm.org/",
+"plain": [
+200,
+766869,
+false
+],
+"status": 200
+},
+"https://myadlm.org/meetings-and-events": {
+"at": "2027-01-01T13:16:40Z",
+"file": "dfcc83752c2d",
+"final": "https://myadlm.org/meetings-and-events",
+"plain": [
+200,
+730729,
+false
+],
+"status": 200
+},
+"https://myana.org/": {
+"file": "f4a032b8b807",
+"plain": [
+200,
+125514,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://myana.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://myana.org/meetings/annual-meeting/": {
+"file": "a4bd23b4a95a",
+"plain": [
+200,
+98583,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://myana.org/meetings/annual-meeting/\", waiting until \"domcontentloaded\"\n"
+},
+"https://naemsp.org/": {
+"file": "c08fd9472168",
+"plain": [
+200,
+343505,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://naemsp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://naemsp.org/2027-annual-meeting/": {
+"at": "2027-01-01T13:16:38Z",
+"file": "37324fedddde",
+"final": "https://naemsp.org/2027-annual-meeting/",
+"plain": [
+200,
+324988,
+false
+],
+"status": 200
+},
 "https://nationalmedicolegalconference.com/delegate-pass": {
 "at": "2026-12-30T18:39:16Z",
 "file": "3248381916a8",
@@ -12513,6 +13505,38 @@ false
 ],
 "status": 200
 },
+"https://pids.org/": {
+"file": "32126fc0d86b",
+"plain": [
+200,
+88684,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://pids.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://pids.org/meeting-events": {
+"at": "2027-01-01T13:17:28Z",
+"file": "36121daaa921",
+"final": "https://pids.org/meeting-events/",
+"plain": [
+200,
+55437,
+false
+],
+"status": 200
+},
+"https://pm2027.acpm.org/": {
+"at": "2027-01-01T13:16:53Z",
+"file": "340e26c5eb74",
+"final": "https://pm2027.acpm.org/",
+"plain": [
+200,
+16502,
+false
+],
+"status": 200
+},
 "https://portsmouthcolorectal.com/": {
 "at": "2026-12-31T14:22:59Z",
 "file": "89fa366e420d",
@@ -12553,6 +13577,27 @@ false
 "plain": [
 200,
 52187,
+false
+],
+"status": 200
+},
+"https://pro.aace.com/": {
+"file": "ec5b919b4bed",
+"plain": [
+200,
+68145,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://pro.aace.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://pro.aace.com/education-and-events/products": {
+"at": "2027-01-01T13:17:23Z",
+"file": "74da6188567c",
+"final": "https://pro.aace.com/education-and-events/products",
+"plain": [
+200,
+202496,
 false
 ],
 "status": 200
@@ -12868,6 +13913,58 @@ false
 "https://registrations.hg3conferences.co.uk/hg3/390/home": {
 "status": "robots_disallowed"
 },
+"https://rheum.ca/": {
+"file": "0cd032579fb0",
+"plain": [
+200,
+232019,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://rheum.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://rheum.ca/events/": {
+"at": "2027-01-01T13:16:52Z",
+"file": "6e0914cb2ed1",
+"final": "https://rheum.ca/events/",
+"plain": [
+200,
+255009,
+false
+],
+"status": 200
+},
+"https://rma.acrrm.org.au/": {
+"file": "ea73c9cc1658",
+"plain": [
+200,
+221606,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://rma.acrrm.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://scahq.org/": {
+"file": "1c2825edec2e",
+"plain": [
+200,
+255569,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://scahq.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://scahq.org/meetings-and-events/": {
+"at": "2027-01-01T13:16:51Z",
+"file": "eeadfd3c6d09",
+"final": "https://scahq.org/meetings-and-events/",
+"plain": [
+200,
+313128,
+false
+],
+"status": 200
+},
 "https://scct.org/page/SCCTGlobal2027": {
 "at": "2026-12-30T18:39:16Z",
 "file": "12d286033cb3",
@@ -12889,6 +13986,27 @@ true
 true
 ],
 "status": 403
+},
+"https://scmr.org/": {
+"file": "dc3a54fdf9b5",
+"plain": [
+200,
+421490,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://scmr.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://scmr.org/event-calendar/": {
+"at": "2027-01-01T13:16:38Z",
+"file": "907cd9339772",
+"final": "https://scmr.org/event-calendar/",
+"plain": [
+200,
+408033,
+false
+],
+"status": 200
 },
 "https://scopeanaesthesia.uk/events/regional-teaching": {
 "at": "2026-12-30T00:26:29Z",
@@ -13141,6 +14259,27 @@ false
 ],
 "status": 200
 },
+"https://sdbp.org/": {
+"file": "b9e3583313d2",
+"plain": [
+200,
+139533,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://sdbp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://sdbp.org/annual-meeting/": {
+"at": "2027-01-01T13:16:58Z",
+"file": "e9b19a44436c",
+"final": "https://sdbp.org/annual-meeting/",
+"plain": [
+200,
+124036,
+false
+],
+"status": 200
+},
 "https://seauk.org/": {
 "at": "2026-12-31T14:34:34Z",
 "file": "3b564a921a60",
@@ -13148,6 +14287,17 @@ false
 "plain": [
 200,
 823555,
+false
+],
+"status": 200
+},
+"https://sheaspring.org/": {
+"at": "2027-01-01T13:17:08Z",
+"file": "196615d7cc9d",
+"final": "https://sheaspring.org/",
+"plain": [
+200,
+41658,
 false
 ],
 "status": 200
@@ -13362,6 +14512,47 @@ false
 "final": "https://sma.org.au/events/",
 "status": 200
 },
+"https://snisonline.org/": {
+"file": "a695e7f97941",
+"plain": [
+200,
+73798,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://snisonline.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://snisonline.org/meetings/": {
+"at": "2027-01-01T13:16:59Z",
+"file": "7f65f0a68a47",
+"final": "https://snisonline.org/meetings/",
+"plain": [
+200,
+72093,
+false
+],
+"status": 200
+},
+"https://societyfp.org/": {
+"file": "9bc37498e14e",
+"plain": [
+200,
+178741,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://societyfp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://societyfp.org/learning/annual-meeting/": {
+"file": "a144ebf58248",
+"plain": [
+200,
+268228,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://societyfp.org/learning/annual-meeting/\", waiting until \"domcontentloaded\"\n"
+},
 "https://soe2027.soevision.org/abstract-submission/": {
 "at": "2026-12-29T22:59:03Z",
 "final": "https://soe2027.soevision.org/abstract-submission/",
@@ -13508,6 +14699,27 @@ false
 "plain": [
 200,
 192456,
+false
+],
+"status": 200
+},
+"https://stfm.org/": {
+"file": "d6e9691808d7",
+"plain": [
+200,
+221361,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://stfm.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://stfm.org/conferences/stfm-conferences/": {
+"at": "2027-01-01T13:16:53Z",
+"file": "1181a81d0db3",
+"final": "https://stfm.org/conferences/stfm-conferences/",
+"plain": [
+200,
+210923,
 false
 ],
 "status": 200
@@ -13692,6 +14904,27 @@ false
 ],
 "status": 200
 },
+"https://thegestgroup.com/": {
+"file": "a7ece556f9bf",
+"plain": [
+200,
+216231,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://thegestgroup.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://thegestgroup.com/events-calendar/": {
+"at": "2027-01-01T13:16:46Z",
+"file": "8d7672a567cf",
+"final": "https://thegestgroup.com/events-calendar/",
+"plain": [
+200,
+246602,
+false
+],
+"status": 200
+},
 "https://theipna.org/": {
 "at": "2026-12-29T21:35:05Z",
 "file": "63c10c45dbe6",
@@ -13798,6 +15031,48 @@ false
 "plain": [
 200,
 6498,
+false
+],
+"status": 200
+},
+"https://trog.com.au/": {
+"file": "b00426fbb458",
+"plain": [
+200,
+359205,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://trog.com.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://trog.com.au/health-research-professionals/events/": {
+"at": "2027-01-01T13:17:01Z",
+"file": "4d1109e7cc90",
+"final": "https://trog.com.au/health-research-professionals/events/",
+"plain": [
+200,
+268282,
+false
+],
+"status": 200
+},
+"https://tsanz.com.au/": {
+"file": "7079337cd192",
+"plain": [
+200,
+90136,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://tsanz.com.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://tsanz.com.au/information/diary.htm": {
+"at": "2027-01-01T13:17:07Z",
+"file": "358657a2b109",
+"final": "https://tsanz.com.au/information/diary.htm",
+"plain": [
+200,
+57718,
 false
 ],
 "status": 200
@@ -14167,6 +15442,38 @@ false
 ],
 "status": 200
 },
+"https://veithsymposium.org/": {
+"at": "2027-01-01T13:16:37Z",
+"file": "7cab6095b125",
+"final": "https://veithsymposium.org/",
+"plain": [
+200,
+41366,
+false
+],
+"status": 403
+},
+"https://wafml.memberlodge.org/": {
+"file": "ed3bc7e6c82e",
+"plain": [
+200,
+63634,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wafml.memberlodge.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wafml.memberlodge.org/Congress-Events": {
+"at": "2027-01-01T13:17:28Z",
+"file": "1b55833a5cbd",
+"final": "https://wafml.memberlodge.org/Congress-Events",
+"plain": [
+200,
+42449,
+false
+],
+"status": 200
+},
 "https://wco-iof-esceo.org/": {
 "at": "2026-12-31T20:12:08Z",
 "file": "3caa7c5ef00d",
@@ -14210,6 +15517,16 @@ false
 false
 ],
 "status": 404
+},
+"https://wcpghan2028.com/": {
+"file": "bce51263af75",
+"plain": [
+200,
+718695,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wcpghan2028.com/\", waiting until \"domcontentloaded\"\n"
 },
 "https://web-eur.cvent.com/event/01f67ee1-85d1-4115-8231-2a1e490ed7b3/summary": {
 "at": "2026-12-29T22:14:40Z",
@@ -14508,6 +15825,27 @@ false
 ],
 "status": 200
 },
+"https://wfsahq.org/": {
+"file": "bad35085b1d3",
+"plain": [
+200,
+138005,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wfsahq.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wfsahq.org/our-work/world-congress/": {
+"at": "2027-01-01T13:16:44Z",
+"file": "ff7d97e3d7a1",
+"final": "https://wfsahq.org/our-work/world-congress/",
+"plain": [
+200,
+107971,
+false
+],
+"status": 200
+},
 "https://wfsbp-congress.org/programme/submission-topics": {
 "at": "2026-12-31T19:52:25Z",
 "file": "5da816cb348a",
@@ -14596,6 +15934,68 @@ false
 ],
 "status": 200
 },
+"https://wms.org/": {
+"file": "2312857a8cb6",
+"plain": [
+200,
+100819,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wms.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wms.org/Shared_Content/Events/Events_List.aspx": {
+"at": "2027-01-01T13:17:04Z",
+"file": "7a1220d33e41",
+"final": "https://wms.org/Shared_Content/Events/Events_List.aspx",
+"plain": [
+200,
+96541,
+false
+],
+"status": 200
+},
+"https://world-heart-federation.org/": {
+"file": "46dfd9600405",
+"plain": [
+200,
+351891,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://world-heart-federation.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://world-heart-federation.org/world-congress-of-cardiology/": {
+"at": "2027-01-01T13:16:54Z",
+"file": "ec083dfb2505",
+"final": "https://world-heart-federation.org/world-congress-of-cardiology/",
+"plain": [
+200,
+300367,
+false
+],
+"status": 200
+},
+"https://worldallergy.org/": {
+"file": "3c8c1e820eca",
+"plain": [
+200,
+291281,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://worldallergy.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://worldallergy.org/wao-meetings": {
+"file": "e8e7d0745b18",
+"plain": [
+200,
+154838,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://worldallergy.org/wao-meetings\", waiting until \"domcontentloaded\"\n"
+},
 "https://worldprehabcongress2027.com/home/": {
 "at": "2026-12-31T20:00:40Z",
 "file": "a199dc0191d0",
@@ -14603,6 +16003,27 @@ false
 "plain": [
 200,
 12593,
+false
+],
+"status": 200
+},
+"https://worldsleepsociety.org/": {
+"file": "23d57288f86d",
+"plain": [
+200,
+67379,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://worldsleepsociety.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://worldsleepsociety.org/congress": {
+"at": "2027-01-01T13:17:08Z",
+"file": "9b6125c2f9cd",
+"final": "https://worldsleepsociety.org/congress/",
+"plain": [
+200,
+61719,
 false
 ],
 "status": 200
@@ -14615,6 +16036,26 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://worldsymposium.iti.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wspchs.org/": {
+"file": "2c9ee0c67f91",
+"plain": [
+200,
+243302,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wspchs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://wspchs.org/events/category/scientific-meetings/": {
+"file": "dd41611ea25e",
+"plain": [
+200,
+190761,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wspchs.org/events/category/scientific-meetings/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www-britspine-com.filesusr.com/html/dd7c8a_472d2240d7bb6eea85623021a950e6a0.html": {
 "at": "2026-12-29T21:52:04Z",
@@ -14670,6 +16111,46 @@ false
 false
 ],
 "status": 200
+},
+"https://www.aaap.org/": {
+"file": "73960c8f6dba",
+"plain": [
+200,
+464599,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaap.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaap.org/training-events/": {
+"file": "6d0c6d34076e",
+"plain": [
+200,
+383642,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaap.org/training-events/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aabb.org/": {
+"file": "facad7893cc1",
+"plain": [
+200,
+126874,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aabb.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aabb.org/annual-meeting": {
+"file": "9beb6bf70ab0",
+"plain": [
+200,
+126103,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aabb.org/annual-meeting\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.aacap.org/": {
 "at": "2026-12-29T23:27:47Z",
@@ -14941,6 +16422,58 @@ false
 ],
 "status": 404
 },
+"https://www.aaem.org/": {
+"file": "20af337110a5",
+"plain": [
+200,
+96426,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaem.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaem.org/education/events/": {
+"at": "2027-01-01T13:16:56Z",
+"file": "344d0e7eef74",
+"final": "https://www.aaem.org/education/events/",
+"plain": [
+200,
+79922,
+false
+],
+"status": 200
+},
+"https://www.aafs.org/": {
+"file": "f6dfbaf1d0fd",
+"plain": [
+200,
+108753,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aafs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aafs.org/meetings-and-conferences": {
+"at": "2027-01-01T13:16:37Z",
+"file": "89e7ac1359fe",
+"final": "https://www.aafs.org/meetings-and-conferences",
+"plain": [
+200,
+91185,
+false
+],
+"status": 200
+},
+"https://www.aahks.org/": {
+"file": "4d19d49ca715",
+"plain": [
+200,
+294259,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aahks.org/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.aahpm.org/robots.txt": {
 "at": "2026-12-29T21:56:38Z",
 "file": "8676f3ca859a",
@@ -14948,6 +16481,192 @@ false
 "plain": [
 200,
 252,
+false
+],
+"status": 200
+},
+"https://www.aamc.org/": {
+"file": "5e7c0691d2ef",
+"plain": [
+200,
+166827,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aamc.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aamc.org/learn-network/event-offering/conference-meeting": {
+"at": "2027-01-01T13:17:08Z",
+"file": "28670b23d1a1",
+"final": "https://www.aamc.org/learn-network/event-offering/conference-meeting",
+"plain": [
+200,
+196515,
+false
+],
+"status": 200
+},
+"https://www.aanem.org/": {
+"file": "da638abb617e",
+"plain": [
+200,
+51023,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aanem.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aanem.org/meetings/annual-meeting": {
+"at": "2027-01-01T13:17:08Z",
+"file": "c727548cedef",
+"final": "https://www.aanem.org/meetings/annual-meeting",
+"plain": [
+200,
+57578,
+false
+],
+"status": 200
+},
+"https://www.aaom.com/": {
+"file": "d20253682e93",
+"plain": [
+200,
+51855,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaom.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaom.com/other-events": {
+"file": "6382ac7c5383",
+"plain": [
+200,
+38242,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaom.com/other-events\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaomp.org/": {
+"file": "1810a9fed04e",
+"plain": [
+200,
+77624,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaomp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaomp.org/AAOMP/AAOMP/Events/Annual_Meeting/2027/2027_AnnualMeeting.aspx": {
+"at": "2027-01-01T13:16:59Z",
+"file": "47463cc9be97",
+"final": "https://www.aaomp.org/AAOMP/AAOMP/Events/Annual_Meeting/2027/2027_AnnualMeeting.aspx",
+"plain": [
+200,
+79302,
+false
+],
+"status": 200
+},
+"https://www.aaomr.org/": {
+"file": "db2a931a8f81",
+"plain": [
+200,
+86615,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaomr.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaomr.org/AAOMR/Events/2026/2026-Annual-Meeting.aspx": {
+"at": "2027-01-01T13:17:03Z",
+"file": "80741e56e5a2",
+"final": "https://www.aaomr.org/AAOMR/Events/2026/2026-Annual-Meeting.aspx",
+"plain": [
+200,
+85529,
+false
+],
+"status": 200
+},
+"https://www.aaoms.org/": {
+"file": "0b98e126aaed",
+"plain": [
+200,
+580387,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaoms.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaoms.org/events": {
+"file": "8b5f9e3a185f",
+"plain": [
+200,
+522494,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaoms.org/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aapd.org/": {
+"file": "29eb23bab3aa",
+"plain": [
+200,
+44645,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aapd.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aapd.org/education/meetings-calendar-aapd/": {
+"at": "2027-01-01T13:17:09Z",
+"file": "e4efdf9f7be1",
+"final": "https://www.aapd.org/education/meetings-calendar-aapd/",
+"plain": [
+200,
+49246,
+false
+],
+"status": 200
+},
+"https://www.aaphd.org/": {
+"file": "d744d8df3f4b",
+"plain": [
+200,
+19732,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaphd.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaphd.org/events.html": {
+"file": "d85d4b4a0265",
+"plain": [
+200,
+13595,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaphd.org/events.html\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aast.org/": {
+"file": "1ead3e5a61c1",
+"plain": [
+200,
+82580,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aast.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aast.org/annual-meeting/program": {
+"at": "2027-01-01T13:17:28Z",
+"file": "8d55b293aa21",
+"final": "https://www.aast.org/education/annual-meeting/schedule-program.html",
+"plain": [
+200,
+49157,
 false
 ],
 "status": 200
@@ -15584,6 +17303,26 @@ false
 ],
 "status": 200
 },
+"https://www.acsep.org.au/": {
+"file": "57ced28fd3b7",
+"plain": [
+200,
+75073,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.acsep.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.acsep.org.au/page/events/": {
+"file": "b2386cf9a878",
+"plain": [
+200,
+54048,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.acsep.org.au/page/events/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.addiction-ssa.org/": {
 "at": "2026-12-31T14:23:22Z",
 "file": "f7f5626d974d",
@@ -15616,6 +17355,16 @@ false
 false
 ],
 "status": 200
+},
+"https://www.adhd-congress.org/": {
+"file": "692c146c7e56",
+"plain": [
+200,
+45783,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.adhd-congress.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.aepc.org/": {
 "at": "2026-12-29T22:59:00Z",
@@ -15845,6 +17594,38 @@ false
 ],
 "status": 200
 },
+"https://www.ahns.info/": {
+"file": "6003528daf74",
+"plain": [
+200,
+219527,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ahns.info/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ahns.info/meetings/": {
+"at": "2027-01-01T13:17:00Z",
+"file": "cffc2dfca9a2",
+"final": "https://www.ahns.info/meetings/",
+"plain": [
+200,
+210345,
+false
+],
+"status": 200
+},
+"https://www.ahss.org.au/": {
+"at": "2027-01-01T13:16:53Z",
+"file": "f71df31743c4",
+"final": "https://www.ahss.org.au/?__cf_chl_rt_tk=CgD4SQQQS8H_njStvDyOxwCQmSUe-Ab59brBPROGciLouS0PiJPupvP6N4b0OAW4QxhxAjfZYgfbcJ8KUkXLVVYuaZIDzATwRmo5cQVk6nfeKM4EUu_71eUu0sZDvqxaTngZu7fpqMSpaBA5gaGIsroOMCxd-bl2iY2YUw",
+"plain": [
+200,
+138403,
+false
+],
+"status": 403
+},
 "https://www.amardipkalsi.co.uk/cadavercourse": {
 "at": "2026-12-30T18:53:09Z",
 "final": "https://www.amardipkalsi.co.uk/cadavercourse",
@@ -15854,6 +17635,68 @@ false
 true
 ],
 "status": "browser_check"
+},
+"https://www.american-rhinologic.org/": {
+"file": "e14224ee01a4",
+"plain": [
+200,
+36483,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.american-rhinologic.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.american-rhinologic.org/upcoming-ars-meetings": {
+"at": "2027-01-01T13:17:23Z",
+"file": "4902110824e6",
+"final": "https://www.american-rhinologic.org/upcoming-ars-meetings",
+"plain": [
+200,
+35478,
+false
+],
+"status": 200
+},
+"https://www.americanbrachytherapy.org/": {
+"file": "a2ef7306461f",
+"plain": [
+200,
+49965,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.americanbrachytherapy.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.americanbrachytherapy.org/meetings-events/": {
+"file": "f2b65f456416",
+"plain": [
+200,
+30357,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.americanbrachytherapy.org/meetings-events/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.americanneurotologysociety.com/": {
+"file": "6e168f8c3eb2",
+"plain": [
+200,
+44426,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.americanneurotologysociety.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.americanneurotologysociety.com/conferences": {
+"at": "2027-01-01T13:16:53Z",
+"file": "6069250d2325",
+"final": "https://www.americanneurotologysociety.com/conferences",
+"plain": [
+200,
+41697,
+false
+],
+"status": 200
 },
 "https://www.amssm.org/": {
 "at": "2026-12-29T21:35:03Z",
@@ -16119,6 +17962,77 @@ false
 ],
 "status": 200
 },
+"https://www.anzan.org.au/": {
+"file": "b5d3a9e28f38",
+"plain": [
+200,
+14095,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.anzan.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.anzan.org.au/standalonepages/conferences.asp": {
+"at": "2027-01-01T13:17:28Z",
+"file": "2054e9f3ef8a",
+"final": "https://www.anzan.org.au/standalonepages/conferences.asp",
+"plain": [
+200,
+25146,
+false
+],
+"status": 200
+},
+"https://www.anzaoms.org/": {
+"file": "49594c7ab9a7",
+"plain": [
+200,
+118112,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.anzaoms.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.anzaoms.org/events/": {
+"file": "e1ffc14b4f1d",
+"plain": [
+200,
+124948,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.anzaoms.org/events/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.anzgog.org.au/": {
+"file": "f0c2203e976c",
+"plain": [
+200,
+181818,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.anzgog.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.anzgog.org.au/inform/annual-scientific-meeting/": {
+"file": "69a026f39937",
+"plain": [
+200,
+200142,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.anzgog.org.au/inform/annual-scientific-meeting/\", waiting until \"domcontentloaded\""
+},
+"https://www.aoa.org.au/": {
+"file": "5200066a3410",
+"plain": [
+200,
+123665,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aoa.org.au/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.aofoundation.org/": {
 "at": "2026-12-31T19:52:40Z",
 "file": "4070726d0237",
@@ -16140,6 +18054,27 @@ false
 false
 ],
 "status": 200
+},
+"https://www.apaaaci.org": {
+"at": "2027-01-01T13:16:43Z",
+"file": "d74339c24460",
+"final": "https://www.apaaaci.org/",
+"plain": [
+200,
+173758,
+false
+],
+"status": 200
+},
+"https://www.apaaaci.org/": {
+"file": "5980d1722dfa",
+"plain": [
+200,
+173758,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apaaaci.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.apapari.org/": {
 "at": "2026-12-29T19:56:47Z",
@@ -16184,6 +18119,27 @@ false
 false
 ],
 "status": 403
+},
+"https://www.apasl.info/": {
+"file": "79f6a3f528d1",
+"plain": [
+200,
+28768,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apasl.info/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.apasl.info/conferences.php": {
+"at": "2027-01-01T13:17:07Z",
+"file": "b33a94761e57",
+"final": "https://www.apasl.info/conferences.php",
+"plain": [
+200,
+44052,
+false
+],
+"status": 200
 },
 "https://www.apem.org.uk/": {
 "at": "2026-12-31T14:23:09Z",
@@ -16240,6 +18196,48 @@ false
 ],
 "status": 200
 },
+"https://www.aphpba2027.com/": {
+"at": "2027-01-01T13:17:07Z",
+"file": "89186e89b254",
+"final": "https://www.aphpba2027.com/",
+"plain": [
+200,
+54751,
+false
+],
+"status": 200
+},
+"https://www.aphrs.org/": {
+"file": "927bbd0d8a4a",
+"plain": [
+200,
+45186,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aphrs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aphrs.org/meetings/aphrs-annual-scientific-session": {
+"at": "2027-01-01T13:16:46Z",
+"file": "45c7fcc789ed",
+"final": "https://www.aphrs.org/meetings/aphrs-annual-scientific-session",
+"plain": [
+200,
+41143,
+false
+],
+"status": 200
+},
+"https://www.apoaonline.com/": {
+"file": "989573d578f8",
+"plain": [
+200,
+139048,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apoaonline.com/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.appm.org.uk/": {
 "at": "2026-12-31T14:23:14Z",
 "file": "736d86c3c072",
@@ -16258,6 +18256,77 @@ false
 "plain": [
 200,
 24867,
+false
+],
+"status": 200
+},
+"https://www.apscardio.org/": {
+"file": "c47c6c38cbb4",
+"plain": [
+200,
+46972,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apscardio.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.apscardio.org/congresses.html": {
+"file": "000c47b05456",
+"plain": [
+200,
+27650,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apscardio.org/congresses.html\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.apsneph.org/": {
+"file": "38813e6ea307",
+"plain": [
+200,
+338,
+false
+],
+"status": "Error",
+"why": "Page.content: Unable to retrieve content because the page is navigating and changing the content."
+},
+"https://www.apssonline.org/": {
+"file": "9757b70dd51f",
+"plain": [
+200,
+28477,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apssonline.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.apssonline.org/upcoming-events.php": {
+"file": "0c93a6bd2731",
+"plain": [
+200,
+27503,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.apssonline.org/upcoming-events.php\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asccp.org/": {
+"file": "915a00623dfa",
+"plain": [
+200,
+237590,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asccp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asccp.org/events-calendar/": {
+"at": "2027-01-01T13:17:09Z",
+"file": "857e6fd3d969",
+"final": "https://www.asccp.org/events-calendar/",
+"plain": [
+200,
+218755,
 false
 ],
 "status": 200
@@ -16360,6 +18429,48 @@ false
 false
 ],
 "status": 200
+},
+"https://www.asds.net/": {
+"file": "a859744a7c1a",
+"plain": [
+200,
+28261,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asds.net/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asds.net/AnnualMeeting": {
+"file": "ab8d50b6a118",
+"plain": [
+200,
+121404,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asds.net/AnnualMeeting\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asecho.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "fc79ac4ade94",
+"final": "https://www.asecho.org/?__cf_chl_rt_tk=CttxqbX2Hr2wr7DZfkuKGTOLnjymV6yQVAKUPO_JUPK-kC-VHu93eKiM8TIjoThV84KlNQpx5wzBk1Jo3LyxY8PTHqnSaIZArZp5S5eV4sg9GLCykX9ot8UsMNaTmC6L8TPvfQWuMOty-MogIDmsneoq474GKwNr1_VQ_Q",
+"plain": [
+200,
+256547,
+false
+],
+"status": 403
+},
+"https://www.asecho.org/education-events/events-courses-calendar/": {
+"at": "2027-01-01T13:16:50Z",
+"file": "47eeadc67e8b",
+"final": "https://www.asecho.org/education-events/events-courses-calendar/?__cf_chl_rt_tk=Cshy-KJnDrHv_7MdXb06iqMyXOtmZxBpxTIVsEYXUk5Er4-0PxmsQ7kzNQDu88-8-UDnaGOBGwU-1HQsWjk7CgWNvGGoySxKD9GuPHBPZVAcRjURx6Zned4AwnozYbJRV0jBH8OAoP4tMkhotwBrE_PJ8ciANhioVhAYcA",
+"plain": [
+200,
+189945,
+false
+],
+"status": 403
 },
 "https://www.asge.org/": {
 "at": "2026-12-29T19:56:55Z",
@@ -16606,6 +18717,48 @@ false
 false
 ],
 "status": 404
+},
+"https://www.asnr.org/": {
+"file": "1f6969b79953",
+"plain": [
+200,
+366996,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asnr.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asnr.org/future-events/": {
+"at": "2027-01-01T13:16:44Z",
+"file": "b27ca487b3b3",
+"final": "https://www.asnr.org/future-events/",
+"plain": [
+200,
+280332,
+false
+],
+"status": 200
+},
+"https://www.aspire-reproduction.org/": {
+"file": "339d4d789c9f",
+"plain": [
+200,
+56201,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aspire-reproduction.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aspire-reproduction.org/annual-congress/aspire-2027": {
+"at": "2027-01-01T13:16:54Z",
+"file": "11e6ebad901f",
+"final": "https://www.aspire-reproduction.org/annual-congress/aspire-2027",
+"plain": [
+200,
+55498,
+false
+],
+"status": 200
 },
 "https://www.asrm.org/": {
 "at": "2026-12-29T23:27:43Z",
@@ -16893,6 +19046,27 @@ false
 ],
 "status": 200
 },
+"https://www.astct.org/": {
+"file": "a3141efa720b",
+"plain": [
+200,
+64937,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.astct.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.astct.org/Meetings/Meetings-Calendar": {
+"at": "2027-01-01T13:17:06Z",
+"file": "4a66affaee34",
+"final": "https://www.astct.org/Meetings/Meetings-Calendar",
+"plain": [
+200,
+35212,
+false
+],
+"status": 200
+},
 "https://www.astmh.org/": {
 "at": "2026-12-29T23:27:47Z",
 "file": "6ec86f1cd1a8",
@@ -16999,6 +19173,48 @@ false
 "plain": [
 200,
 118,
+false
+],
+"status": 200
+},
+"https://www.asts.org/": {
+"file": "1cfb0cd47a15",
+"plain": [
+200,
+65335,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.asts.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.asts.org/events-meetings": {
+"at": "2027-01-01T13:16:50Z",
+"file": "c44e0815f5dc",
+"final": "https://www.asts.org/events-meetings",
+"plain": [
+200,
+56101,
+false
+],
+"status": 200
+},
+"https://www.augs.org/": {
+"file": "28a1ea4b55e0",
+"plain": [
+200,
+173355,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.augs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.augs.org/education-meetings/": {
+"at": "2027-01-01T13:16:56Z",
+"file": "32d4c9ff47e3",
+"final": "https://www.augs.org/education-meetings/",
+"plain": [
+200,
+148368,
 false
 ],
 "status": 200
@@ -21735,6 +23951,66 @@ false
 ],
 "status": 200
 },
+"https://www.canadiangeriatrics.ca/": {
+"file": "ee485ca68cbe",
+"plain": [
+200,
+338282,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.canadiangeriatrics.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.canadiangeriatrics.ca/future-conferences": {
+"file": "bf89c1b54b97",
+"plain": [
+200,
+212170,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.canadiangeriatrics.ca/future-conferences\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.caro-acro.ca/": {
+"file": "d50521eadfcf",
+"plain": [
+200,
+389748,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.caro-acro.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.caro-acro.ca/events": {
+"file": "c3bb357c3639",
+"plain": [
+200,
+291280,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.caro-acro.ca/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cas.ca/": {
+"file": "32cf984d1c24",
+"plain": [
+200,
+44661,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cas.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cas.ca/annual-meeting": {
+"file": "68dbd2fc22cd",
+"plain": [
+200,
+37215,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cas.ca/annual-meeting\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.cast2027.com": {
 "at": "2026-12-29T19:56:44Z",
 "file": "1e03cc08872f",
@@ -21751,6 +24027,27 @@ false
 "at": "2026-12-29T20:11:44Z",
 "file": "098abd285549",
 "final": "https://www.cast2027.com/robots.txt",
+"status": 200
+},
+"https://www.cds.org/": {
+"file": "6cadc41727a2",
+"plain": [
+200,
+947017,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cds.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cds.org/event/midwinter-meeting-2027/": {
+"at": "2027-01-01T13:16:55Z",
+"file": "913654082796",
+"final": "https://www.cds.org/event/midwinter-meeting-2027/",
+"plain": [
+200,
+772229,
+false
+],
 "status": 200
 },
 "https://www.cepas.org/": {
@@ -21774,6 +24071,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.cicm.org.au/": {
+"file": "f8a43a384e4b",
+"plain": [
+200,
+103251,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cicm.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cicm.org.au/Web/Events/CICM-Courses-and-Events.aspx": {
+"file": "449f8ab5b099",
+"plain": [
+200,
+133611,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cicm.org.au/Web/Events/CICM-Courses-and-Events.aspx\", waiting until \"domcontentloa"
 },
 "https://www.cirse.org/": {
 "at": "2026-12-29T22:59:20Z",
@@ -22149,6 +24466,120 @@ false
 ],
 "status": 200
 },
+"https://www.crohnscolitiscongress.org/": {
+"file": "571bd0d8f087",
+"plain": [
+200,
+259782,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.crohnscolitiscongress.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.csaci.ca/": {
+"file": "674b3c9d3eb5",
+"plain": [
+200,
+374473,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.csaci.ca/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.csaci.ca/events/": {
+"at": "2027-01-01T13:16:59Z",
+"file": "24d825fc41e5",
+"final": "https://www.csaci.ca/events/",
+"plain": [
+200,
+288214,
+false
+],
+"status": 200
+},
+"https://www.csanz.edu.au/": {
+"file": "b323bef69f0b",
+"plain": [
+200,
+181186,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.csanz.edu.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.csanz.edu.au/Shared_Content/Events/Event-Listing.aspx": {
+"file": "edc29a3a1bff",
+"plain": [
+200,
+189575,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.csanz.edu.au/Shared_Content/Events/Event-Listing.aspx\", waiting until \"domcontentl"
+},
+"https://www.cssanz.org/": {
+"file": "abe85b8540e3",
+"plain": [
+200,
+89434,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cssanz.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cssanz.org/Web/Web/Events-CPD/Event-list.aspx": {
+"at": "2027-01-01T13:17:04Z",
+"file": "e0164a5078af",
+"final": "https://www.cssanz.org/Web/Web/Events-CPD/Event-list.aspx",
+"plain": [
+200,
+103243,
+false
+],
+"status": 200
+},
+"https://www.ctos.org/": {
+"file": "5bc8398225f6",
+"plain": [
+200,
+80128,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ctos.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ctos.org/Meeting/FutureMeetings.aspx": {
+"at": "2027-01-01T13:17:28Z",
+"file": "5fa134a59b79",
+"final": "https://www.ctos.org/Meeting/FutureMeetings.aspx",
+"plain": [
+200,
+51679,
+false
+],
+"status": 200
+},
+"https://www.cugh.org/": {
+"file": "3ae686cd5a65",
+"plain": [
+200,
+50095,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cugh.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cugh.org/events": {
+"at": "2027-01-01T13:16:54Z",
+"file": "c3394271a038",
+"final": "https://cugh.org/events",
+"plain": [
+200,
+31925,
+false
+],
+"status": 200
+},
 "https://www.cxsymposium.com/": {
 "at": "2026-12-31T14:22:43Z",
 "file": "770531f6c2da",
@@ -22159,6 +24590,47 @@ false
 false
 ],
 "status": 403
+},
+"https://www.cytology-iac.org/": {
+"file": "4922e55e757c",
+"plain": [
+200,
+128009,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cytology-iac.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.cytology-iac.org/events/": {
+"at": "2027-01-01T13:16:48Z",
+"file": "e58df4e515d6",
+"final": "https://www.cytology-iac.org/events/",
+"plain": [
+200,
+163357,
+false
+],
+"status": 200
+},
+"https://www.diabetessociety.com.au/": {
+"file": "80dfc7db8710",
+"plain": [
+200,
+221153,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.diabetessociety.com.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.diabetessociety.com.au/events/": {
+"file": "25618b1c0a23",
+"plain": [
+200,
+213499,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.diabetessociety.com.au/events/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.eacd.org/": {
 "at": "2026-12-31T19:52:14Z",
@@ -23227,6 +25699,27 @@ false
 "plain": [
 200,
 6549,
+false
+],
+"status": 200
+},
+"https://www.endocrinesurgery.org/": {
+"file": "48ced9e6eb3e",
+"plain": [
+200,
+29281,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.endocrinesurgery.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.endocrinesurgery.org/future-meetings": {
+"at": "2027-01-01T13:17:28Z",
+"file": "0ec325f75f93",
+"final": "https://www.endocrinesurgery.org/future-meetings",
+"plain": [
+200,
+25572,
 false
 ],
 "status": 200
@@ -26458,6 +28951,79 @@ false
 ],
 "status": 200
 },
+"https://www.hgsa.org.au/": {
+"file": "1d928fd4c26a",
+"plain": [
+200,
+124511,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.hgsa.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.hgsa.org.au/Web/Events/Events_List.aspx": {
+"at": "2027-01-01T13:17:03Z",
+"file": "d783fa39cc74",
+"final": "https://www.hgsa.org.au/Web/Events/Events_List.aspx",
+"plain": [
+200,
+82638,
+false
+],
+"status": 200
+},
+"https://www.hsanz.org.au/": {
+"file": "f5985a202a92",
+"plain": [
+200,
+95346,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.hsanz.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.hsanz.org.au/blood-annual-conference": {
+"file": "40ce9b1a2579",
+"plain": [
+200,
+55314,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.hsanz.org.au/blood-annual-conference\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.iaasm.org/": {
+"at": "2027-01-01T13:17:01Z",
+"file": "f07076f20d41",
+"final": "https://www.iaasm.org/",
+"plain": [
+200,
+48719,
+false
+],
+"status": 200
+},
+"https://www.iadh.org/": {
+"file": "6529f01aa948",
+"plain": [
+200,
+75204,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.iadh.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.iadh.org/event/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "723f7618affd",
+"final": "https://www.iadh.org/event/",
+"plain": [
+200,
+56431,
+false
+],
+"status": 200
+},
 "https://www.iaoms.org/": {
 "at": "2026-12-29T23:27:50Z",
 "file": "efc0d56f6ee5",
@@ -26575,6 +29141,48 @@ false
 "final": "https://reg.icml.ch/flow/ior/icml27/icml/page/overview",
 "status": 200
 },
+"https://www.icohweb.org/": {
+"file": "f1f9de82edcc",
+"plain": [
+200,
+50886,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.icohweb.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.icohweb.org/site/events.asp": {
+"at": "2027-01-01T13:17:28Z",
+"file": "1fcc0fd21f82",
+"final": "https://www.icohweb.org/site/events.asp",
+"plain": [
+200,
+31387,
+false
+],
+"status": 200
+},
+"https://www.icoi.org/": {
+"file": "ccb204ce144a",
+"plain": [
+200,
+166938,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.icoi.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.icoi.org/upcoming-events/": {
+"at": "2027-01-01T13:17:09Z",
+"file": "937feb9fa373",
+"final": "https://www.icoi.org/upcoming-events/",
+"plain": [
+200,
+168387,
+false
+],
+"status": 200
+},
 "https://www.icoms2027.org/": {
 "plain": [
 null,
@@ -26683,6 +29291,26 @@ false
 ],
 "status": 200
 },
+"https://www.ifem.cc/": {
+"at": "2027-01-01T13:17:31Z",
+"final": "https://www.ifem.cc/?__cf_chl_rt_tk=CoJehYdZJ8rF2SI67_MrMU_GBZTPud-mCGRK7TG3UoFxP02o8-hbIx86qY6jIFMt5OJj1z9jKy9UR2amOmT4d2JyCVUKL8aZOg4BNJHM5nfCPeVsyX6FqXfE4IeJRKMv2TfnjsARLampJDDE53_vsli5ASjp9CKl55SW",
+"plain": [
+403,
+5298,
+true
+],
+"status": "browser_check"
+},
+"https://www.ifem.cc/events": {
+"at": "2027-01-01T13:16:47Z",
+"final": "https://www.ifem.cc/events?__cf_chl_rt_tk=CmpZu676K-1uM9lWuhd0MIfHXxdYXWk_72mc5w-rlpM-0nOueIdpGv6nJ0I9HXGYjo1qB6S1ZC5uwLqJScwuporUo2rtTdqrGYLPNhFiRjqZjBTLeJz2lRWClQJTiCT7kRWdZfkXKB049800xEtljVfacDd6_plxvO0L",
+"plain": [
+403,
+5323,
+true
+],
+"status": "browser_check"
+},
 "https://www.ifso-ec.com/": {
 "at": "2026-12-29T22:58:55Z",
 "file": "9626240f2973",
@@ -26726,6 +29354,16 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ifso.com/": {
+"file": "1089e252d720",
+"plain": [
+200,
+85088,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ifso.com/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.ifssh-ifsht2028.org/": {
 "at": "2026-12-29T23:30:19Z",
@@ -26789,6 +29427,28 @@ false
 "plain": [
 200,
 18400,
+false
+],
+"status": 200
+},
+"https://www.igca.info/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "473d6f1719e8",
+"final": "https://www.igca.info/",
+"plain": [
+200,
+51518,
+false
+],
+"status": 200
+},
+"https://www.igca.info/news/index.html": {
+"at": "2027-01-01T13:16:45Z",
+"file": "106665963a4f",
+"final": "https://www.igca.info/news/index.html",
+"plain": [
+200,
+79001,
 false
 ],
 "status": 200
@@ -26936,27 +29596,46 @@ false
 ],
 "status": 200
 },
+"https://www.imsanz.org.au/": {
+"file": "3a4c41735aa7",
+"plain": [
+200,
+84033,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.imsanz.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.imsanz.org.au/Web/Web/Events/Events-Home.aspx": {
+"at": "2027-01-01T13:17:03Z",
+"file": "39678320491f",
+"final": "https://www.imsanz.org.au/Web/Web/Events/Events-Home.aspx",
+"plain": [
+200,
+65953,
+false
+],
+"status": 200
+},
 "https://www.intsocneuropathol.com/": {
-"at": "2026-12-29T23:41:46Z",
 "file": "dce70b02913a",
-"final": "https://www.intsocneuropathol.com/",
 "plain": [
 200,
 1681268,
 false
 ],
-"status": 200
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.intsocneuropathol.com/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.intsocneuropathol.com/history-and-congresses": {
-"at": "2026-12-29T23:41:34Z",
 "file": "04bc70a0354f",
-"final": "https://www.intsocneuropathol.com/history-and-congresses",
 "plain": [
 200,
-1163475,
+1160069,
 false
 ],
-"status": 200
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.intsocneuropathol.com/history-and-congresses\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.intsocneuropathol.com/robots.txt": {
 "at": "2026-12-29T23:41:41Z",
@@ -26977,6 +29656,46 @@ false
 ],
 "status": "Error",
 "why": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.ioncologi.eu/\nCall log:\n  - navigating to \"https://www.ioncologi.eu/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ipa-online.org/": {
+"plain": [
+null,
+0,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ipa-online.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ipa-online.org/events": {
+"file": "a5d099c54615",
+"plain": [
+200,
+305663,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ipa-online.org/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ipeg.org/": {
+"file": "fe39a42ea582",
+"plain": [
+200,
+16737,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ipeg.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ipeg.org/meetings/upcoming-annual-meetings": {
+"at": "2027-01-01T13:16:51Z",
+"file": "598e6cd07bd1",
+"final": "https://www.ipeg.org/meetings/upcoming-annual-meetings",
+"plain": [
+200,
+8726,
+false
+],
+"status": 200
 },
 "https://www.irishcollegeofgps.ie/": {
 "at": "2026-12-29T22:06:34Z",
@@ -27007,6 +29726,68 @@ false
 "plain": [
 200,
 741,
+false
+],
+"status": 200
+},
+"https://www.isaps.org/": {
+"file": "939a654bc1cb",
+"plain": [
+200,
+361947,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.isaps.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.isaps.org/education/events/events-calendar/": {
+"file": "86a70d7cc38e",
+"plain": [
+200,
+384927,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.isaps.org/education/events/events-calendar/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.iscfs.org/": {
+"file": "a37e579b5915",
+"plain": [
+200,
+254723,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.iscfs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/": {
+"at": "2027-01-01T13:16:51Z",
+"file": "69b265a15659",
+"final": "https://www.iscfs.org/events/iscfs-2027-rotterdam-the-netherlands/",
+"plain": [
+200,
+222714,
+false
+],
+"status": 200
+},
+"https://www.ishlt.org/": {
+"file": "7a56a2be8bef",
+"plain": [
+200,
+62612,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ishlt.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ishlt.org/event-calendar": {
+"at": "2027-01-01T13:16:51Z",
+"file": "4672da207a0e",
+"final": "https://www.ishlt.org/event-calendar",
+"plain": [
+200,
+52902,
 false
 ],
 "status": 200
@@ -27154,6 +29935,27 @@ false
 "status": "TimeoutError",
 "why": "Locator.click: Timeout 9000ms exceeded.\nCall log:\n  - waiting for get_by_text(\"Practical info\").first\n    - locator resolved to <span>See all our practical info"
 },
+"https://www.ismrm.org/": {
+"file": "0311bace1028",
+"plain": [
+200,
+338835,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ismrm.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/": {
+"at": "2027-01-01T13:17:28Z",
+"file": "de752647d472",
+"final": "https://www.ismrm.org/meetings-workshops/future-ismrm-meetings/",
+"plain": [
+200,
+190578,
+false
+],
+"status": 200
+},
 "https://www.ispad.org/events/annual-conference/future-conferences/dublin-ireland-2027.html": {
 "at": "2026-12-30T18:59:41Z",
 "file": "10f153c26887",
@@ -27161,6 +29963,58 @@ false
 "plain": [
 200,
 30001,
+false
+],
+"status": 200
+},
+"https://www.ispdhome.org/": {
+"at": "2027-01-01T13:16:56Z",
+"file": "354391350927",
+"final": "https://www.ispdhome.org/",
+"plain": [
+200,
+87620,
+false
+],
+"status": 200
+},
+"https://www.issls.org/": {
+"file": "810acd4ad028",
+"plain": [
+200,
+300933,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.issls.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.issls.org/meetings": {
+"file": "336a6a1b5e53",
+"plain": [
+200,
+198985,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.issls.org/meetings\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.istm.org/": {
+"file": "d63d9ed48555",
+"plain": [
+200,
+455589,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.istm.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.istm.org/events/": {
+"at": "2027-01-01T13:16:52Z",
+"file": "8d3fa187b9b1",
+"final": "https://www.istm.org/events/",
+"plain": [
+200,
+390128,
 false
 ],
 "status": 200
@@ -27175,6 +30029,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.kidney.org/": {
+"file": "2abf4ce2079b",
+"plain": [
+403,
+424,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.kidney.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.kidney.org/spring-clinical": {
+"file": "9793e390afe6",
+"plain": [
+403,
+423,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.kidney.org/spring-clinical\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.linkedin.com/shareArticle?mini=true&url=https%3a%2f%2fwww.asrm.org%2fnews-and-events%2fasrm-scientific-congress-and-expo%2fasrm-2027-landing-page%2f": {
 "status": "robots_disallowed"
@@ -27377,6 +30251,26 @@ false
 ],
 "status": 200
 },
+"https://www.moga.org.au/": {
+"file": "a89b14aea33f",
+"plain": [
+200,
+329313,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.moga.org.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.moga.org.au/all-events": {
+"file": "cb1198ba5308",
+"plain": [
+200,
+221242,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.moga.org.au/all-events\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.mosuk.co.uk/meeting/london-2027/": {
 "at": "2026-12-31T14:51:56Z",
 "file": "88b167801552",
@@ -27509,6 +30403,26 @@ false
 ],
 "status": 200
 },
+"https://www.myelomasociety.org/": {
+"file": "4555b8843551",
+"plain": [
+200,
+154292,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.myelomasociety.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.myelomasociety.org/events/": {
+"file": "75d0d24bf573",
+"plain": [
+200,
+150513,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.myelomasociety.org/events/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.myesti.org/": {
 "at": "2026-12-31T19:52:46Z",
 "file": "0cdd08142e6a",
@@ -27603,6 +30517,27 @@ false
 "plain": [
 200,
 1110,
+false
+],
+"status": 200
+},
+"https://www.nans.org/": {
+"file": "28fc2ea556eb",
+"plain": [
+200,
+174570,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.nans.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.nans.org/overview/": {
+"at": "2027-01-01T13:16:49Z",
+"file": "c5b4615f4cc5",
+"final": "https://www.nans.org/overview/",
+"plain": [
+200,
+221092,
 false
 ],
 "status": 200
@@ -27756,6 +30691,26 @@ false
 ],
 "status": 200
 },
+"https://www.neuromodulation.com/": {
+"file": "efc15cdc5120",
+"plain": [
+200,
+39447,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.neuromodulation.com/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.neuromodulation.com/events-calendar": {
+"file": "a1ff21b11d3e",
+"plain": [
+200,
+29548,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.neuromodulation.com/events-calendar\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.neuropath.org/": {
 "at": "2026-12-29T23:27:49Z",
 "file": "72a161edcfe5",
@@ -27821,6 +30776,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.obesity.org/": {
+"file": "e11d0a1b2921",
+"plain": [
+200,
+394807,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.obesity.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.obesity.org/calendar/": {
+"file": "ba8526e4a30f",
+"plain": [
+200,
+277095,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.obesity.org/calendar/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.ooc.uk.com/": {
 "at": "2026-12-29T22:35:10Z",
@@ -28216,6 +31191,26 @@ false
 ],
 "status": 200
 },
+"https://www.perio.org/": {
+"file": "b13bcb81adf2",
+"plain": [
+200,
+216269,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.perio.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.perio.org/ce-meetings/": {
+"file": "9e6688f09865",
+"plain": [
+200,
+169707,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.perio.org/ce-meetings/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.phlf.cc/": {
 "at": "2026-12-29T23:44:02Z",
 "file": "65bab6613296",
@@ -28281,6 +31276,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.physicianleaders.org/": {
+"file": "dd18f2f35ac2",
+"plain": [
+200,
+492805,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.physicianleaders.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.physicianleaders.org/pages/events": {
+"file": "dfa054f6dd90",
+"plain": [
+200,
+476460,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.physicianleaders.org/pages/events\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.pres.eu/": {
 "at": "2026-12-29T23:37:58Z",
@@ -28359,6 +31374,49 @@ false
 ],
 "status": 403
 },
+"https://www.prosthodontics.org/": {
+"at": "2027-01-01T13:17:28Z",
+"file": "bc929a3c24b9",
+"final": "https://www.prosthodontics.org/",
+"plain": [
+200,
+43037,
+false
+],
+"status": 403
+},
+"https://www.prosthodontics.org/events/": {
+"at": "2027-01-01T13:16:45Z",
+"file": "94712cb527a3",
+"final": "https://www.prosthodontics.org/events/",
+"plain": [
+200,
+116137,
+false
+],
+"status": 403
+},
+"https://www.psanz.com.au/": {
+"file": "b202f3b9cac7",
+"plain": [
+200,
+17245,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.psanz.com.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.psanz.com.au/congress/": {
+"at": "2027-01-01T13:17:01Z",
+"file": "b345575b1d72",
+"final": "https://www.psanz.com.au/congress/",
+"plain": [
+200,
+13795,
+false
+],
+"status": 200
+},
 "https://www.psgbi.org/": {
 "at": "2026-12-29T23:54:44Z",
 "file": "ae9023f82e32",
@@ -28414,6 +31472,27 @@ false
 ],
 "status": 404
 },
+"https://www.racp.edu.au/": {
+"file": "0acf5b5479df",
+"plain": [
+200,
+113975,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.racp.edu.au/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.racp.edu.au/news-and-events/all-events": {
+"at": "2027-01-01T13:17:04Z",
+"file": "4aae6caffaf5",
+"final": "https://www.racp.edu.au/news-and-events/all-events",
+"plain": [
+200,
+123758,
+false
+],
+"status": 200
+},
 "https://www.radiology.ie/": {
 "plain": [
 null,
@@ -28433,6 +31512,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.ranzcp.org/": {
+"file": "abe8a388727b",
+"plain": [
+200,
+227321,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ranzcp.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.ranzcp.org/events": {
+"file": "075b24b92310",
+"plain": [
+200,
+255980,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.ranzcp.org/events\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.rcophth.ac.uk/courses-and-events/glaucoma-simulated-surgery-skills-course-2/": {
 "at": "2026-12-31T14:23:31Z",
@@ -28957,6 +32056,27 @@ false
 ],
 "status": 200
 },
+"https://www.rnzcgp.org.nz/": {
+"at": "2027-01-01T13:18:23Z",
+"file": "5a429ef28cc1",
+"final": "https://www.rnzcgp.org.nz/",
+"plain": [
+200,
+411981,
+false
+],
+"status": 200
+},
+"https://www.rnzcgp.org.nz/events": {
+"file": "8ce0f31bae1e",
+"plain": [
+200,
+403083,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.rnzcgp.org.nz/events\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.royalmarsden.nhs.uk/HNTOncology": {
 "at": "2026-12-30T18:44:48Z",
 "file": "8223a33af7f3",
@@ -29001,6 +32121,70 @@ false
 ],
 "status": 403
 },
+"https://www.saem.org/": {
+"file": "ceeb843513b4",
+"plain": [
+200,
+85322,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.saem.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.saem.org/meetings-and-events/annual-meeting": {
+"at": "2027-01-01T13:17:07Z",
+"file": "b173cc1d39c3",
+"final": "https://www.saem.org/meetings-and-events/annual-meeting",
+"plain": [
+200,
+33520,
+false
+],
+"status": 200
+},
+"https://www.scai.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "ee2bb2732259",
+"final": "https://www.scai.org/?__cf_chl_rt_tk=CufvDCcMQWt9IYAUkHtWaialA-2_ud65boq0kQXUchkDo0-MIn_K9G0fGbGVpQoyH0DhlwEZGDPdQTDWRsBWBrOpARUuuAglWOtpKlIuFSJ6yoe2SOR_A7yZMUnwcdgeftlo53jAtqsHEt-_hYU74Wm6ai3BGKEASV_u6w",
+"plain": [
+200,
+57053,
+false
+],
+"status": 403
+},
+"https://www.scai.org/events/events-schedule": {
+"at": "2027-01-01T13:16:47Z",
+"file": "9626001b8448",
+"final": "https://www.scai.org/events/events-schedule?__cf_chl_rt_tk=Cpu2tteyoxzZZhzZ4jHpD067SXHKmIyDeF45YSe7b4F-8nm_yYiEoRTZMNBtqPswjWbRH96mCw5eyEM9T3BuCYwoCPSwI-isbMjQH5kLzT8SPj4GA0uCEQedpBhsqT3Wts2Ve5AVas1N8OVggIRsFQRJpgD3LfpszBUuBw",
+"plain": [
+200,
+57170,
+false
+],
+"status": 403
+},
+"https://www.scdacon.org": {
+"at": "2027-01-01T13:16:39Z",
+"file": "5b7b808e5e5b",
+"final": "https://www.scdacon.org/",
+"plain": [
+200,
+595093,
+false
+],
+"status": 200
+},
+"https://www.scdacon.org/": {
+"file": "8fc8700e3a5e",
+"plain": [
+200,
+595093,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.scdacon.org/\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.scts.org/robots.txt": {
 "at": "2026-12-29T21:54:54Z",
 "file": "48b8d2484352",
@@ -29008,6 +32192,27 @@ false
 "plain": [
 200,
 303727,
+false
+],
+"status": 200
+},
+"https://www.sctweb.org/": {
+"file": "ca626bbcee5b",
+"plain": [
+200,
+103622,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.sctweb.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.sctweb.org/meeting/": {
+"at": "2027-01-01T13:16:56Z",
+"file": "f1bc5e9e1c39",
+"final": "https://www.sctweb.org/meeting/",
+"plain": [
+200,
+76282,
 false
 ],
 "status": 200
@@ -29074,6 +32279,27 @@ false
 "plain": [
 200,
 829479,
+false
+],
+"status": 200
+},
+"https://www.sicot.org/": {
+"file": "5b4fbe642e5c",
+"plain": [
+200,
+143238,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.sicot.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.sicot.org/benefits/events/": {
+"at": "2027-01-01T13:16:59Z",
+"file": "a528e7c99980",
+"final": "https://www.sicot.org/benefits/events/",
+"plain": [
+200,
+118196,
 false
 ],
 "status": 200
@@ -29309,6 +32535,47 @@ false
 ],
 "status": 200
 },
+"https://www.soap.org/": {
+"file": "f5ec6e99f841",
+"plain": [
+200,
+36215,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.soap.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.soap.org/2027-annual-meeting": {
+"file": "391d76aeaa93",
+"plain": [
+200,
+368448,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.soap.org/2027-annual-meeting\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.soc-neuro-onc.org/": {
+"file": "4a57bb61361f",
+"plain": [
+200,
+39948,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.soc-neuro-onc.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.soc-neuro-onc.org/meetings-education": {
+"at": "2027-01-01T13:16:58Z",
+"file": "62e8a449bb48",
+"final": "https://www.soc-neuro-onc.org/meetings-education",
+"plain": [
+200,
+30966,
+false
+],
+"status": 200
+},
 "https://www.socsocmed.org.uk/": {
 "at": "2026-12-31T14:23:26Z",
 "file": "1be6278a6634",
@@ -29407,6 +32674,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.sogc.org/": {
+"file": "d437fb5a24e0",
+"plain": [
+200,
+147312,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.sogc.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.sogc.org/en/content/events/Events-Calendar.aspx": {
+"file": "f2cda0d57f50",
+"plain": [
+200,
+76991,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.sogc.org/en/content/events/Events-Calendar.aspx\", waiting until \"domcontentloaded\""
 },
 "https://www.sonk.ch/": {
 "at": "2026-12-31T19:52:09Z",
@@ -29518,6 +32805,47 @@ false
 ],
 "status": 200
 },
+"https://www.spponline.org/": {
+"file": "a7762ed676cc",
+"plain": [
+200,
+35009,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.spponline.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.spponline.org/meetings-events": {
+"at": "2027-01-01T13:17:03Z",
+"file": "81b82e45f517",
+"final": "https://www.spponline.org/meetings-events",
+"plain": [
+200,
+34976,
+false
+],
+"status": 200
+},
+"https://www.srs.org/": {
+"file": "7894780b8e20",
+"plain": [
+200,
+46635,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.srs.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.srs.org/Meetings-Conferences": {
+"file": "e918e1dc1fcc",
+"plain": [
+200,
+35261,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.srs.org/Meetings-Conferences\", waiting until \"domcontentloaded\"\n"
+},
 "https://www.ssiem.org/": {
 "at": "2026-12-31T19:52:25Z",
 "file": "981cd5ac7184",
@@ -29595,11 +32923,55 @@ false
 ],
 "status": 200
 },
+"https://www.sts.org/": {
+"at": "2027-01-01T13:17:03Z",
+"file": "cf048846a548",
+"final": "https://www.sts.org/",
+"plain": [
+200,
+82497,
+false
+],
+"status": 400
+},
+"https://www.sts.org/calendar-of-events": {
+"at": "2027-01-01T13:16:35Z",
+"file": "91d0769b600e",
+"final": "https://www.sts.org/calendar-of-events",
+"plain": [
+200,
+121378,
+false
+],
+"status": 400
+},
 "https://www.suonet.org/meetings/default.aspx": {
 "at": "2026-12-29T20:11:43Z",
 "file": "c39a9e69c5dd",
 "final": "https://suonet.org/meetings/default.aspx",
 "status": 404
+},
+"https://www.surgeons.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "621f409190a4",
+"final": "https://www.surgeons.org/?__cf_chl_rt_tk=CuCK495wyTnIA9zAI6oTaD3kccktSzrVT1KJwFiNWoqI8giR0wJobn9b44MzEQV_uW56GVNeHBsicTXxLbv18M3xH_ZwwKt7ImiQkBLU9sTtXgdU8NcnEpuAYW_Uv5v1TN6xZm6Dq3yIqigFLg6NCKcLddiC72GHXTKRRg",
+"plain": [
+200,
+170554,
+false
+],
+"status": 403
+},
+"https://www.surgeons.org/conferences-events/college-calendar-of-events": {
+"at": "2027-01-01T13:16:45Z",
+"file": "f8863e7c45b5",
+"final": "https://www.surgeons.org/conferences-events/college-calendar-of-events?__cf_chl_rt_tk=CsidpvyFMQjhXnK1ogz4hqZt3C5BR464TvPoAmOW7dYBwu3i7IMHXJiiNbWazHK1GHZWRipo2NdVsI0o3dFYwsS4_NBDyBJppfbbG7bjbvUJmbrT_ev_ohzSIKDTqSbUVpDtTXhBH0mcQOUdWp7Nc0Qf9u-c222IwmbDZA",
+"plain": [
+200,
+154817,
+false
+],
+"status": 403
 },
 "https://www.theacp.org.uk/": {
 "at": "2026-12-29T22:21:14Z",
@@ -30151,6 +33523,28 @@ false
 ],
 "status": 200
 },
+"https://www.tts.org/": {
+"at": "2027-01-01T13:17:31Z",
+"file": "30df14edf5cb",
+"final": "https://www.tts.org/",
+"plain": [
+200,
+110527,
+false
+],
+"status": 200
+},
+"https://www.tts.org/events/tts-meetings-and-events-calendar": {
+"at": "2027-01-01T13:16:44Z",
+"file": "3830cdd8ffa2",
+"final": "https://www.tts.org/events/tts-meetings-and-events-calendar",
+"plain": [
+200,
+35431,
+false
+],
+"status": 200
+},
 "https://www.ucl.ac.uk/brain-sciences/ion/research/research-centres/queen-square-centre-neuromuscular-diseases/conferences-and-events/20th-uk-neuromuscular-translational-research-conference-2027?googsrc=ai-uk": {
 "at": "2026-12-31T14:34:33Z",
 "file": "fad176ff0d69",
@@ -30696,6 +34090,47 @@ false
 ],
 "status": 404
 },
+"https://www.wfo.org/": {
+"file": "6be50dc81075",
+"plain": [
+200,
+276804,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wfo.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wfo.org/events": {
+"file": "d7cd8dc8be41",
+"plain": [
+200,
+238707,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wfo.org/events\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wfpha.org/": {
+"file": "1b20bdfd2ac3",
+"plain": [
+200,
+288198,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wfpha.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wfpha.org/world-congress-on-public-health/": {
+"at": "2027-01-01T13:17:26Z",
+"file": "22826e31ee8d",
+"final": "https://www.wfpha.org/world-congress-on-public-health/",
+"plain": [
+200,
+177283,
+false
+],
+"status": 200
+},
 "https://www.wfsbp-congress.org/": {
 "at": "2026-12-31T20:00:52Z",
 "file": "97c5bb500f91",
@@ -30803,6 +34238,26 @@ false
 false
 ],
 "status": 200
+},
+"https://www.wofaps.org/": {
+"file": "b151ee534c5d",
+"plain": [
+200,
+110966,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wofaps.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wofaps.org/events/": {
+"file": "bd235af90821",
+"plain": [
+200,
+86118,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wofaps.org/events/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.workshop.ehmsg.org/": {
 "at": "2026-12-31T20:12:07Z",
@@ -30914,6 +34369,26 @@ false
 ],
 "status": 200
 },
+"https://www.worldgastroenterology.org/": {
+"file": "81a31f38812f",
+"plain": [
+200,
+62299,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.worldgastroenterology.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.worldgastroenterology.org/meetings/meetings-and-events-calendar": {
+"file": "e822ce56eddf",
+"plain": [
+200,
+47726,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.worldgastroenterology.org/meetings/meetings-and-events-calendar\", waiting until \"d"
+},
 "https://www.worldhealthsummit.org/": {
 "at": "2026-12-31T20:12:06Z",
 "file": "4309ca1f4521",
@@ -30969,6 +34444,26 @@ false
 ],
 "status": 200
 },
+"https://www.worldinstituteofpain.org/": {
+"file": "3fd4790e892e",
+"plain": [
+200,
+297253,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.worldinstituteofpain.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.worldinstituteofpain.org/wip-world-congresses-past-future/": {
+"file": "5aa4168d4f58",
+"plain": [
+200,
+165062,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.worldinstituteofpain.org/wip-world-congresses-past-future/\", waiting until \"domcon"
+},
 "https://www.worldmusclesociety.org/": {
 "at": "2026-12-31T19:52:32Z",
 "file": "2ce770659da7",
@@ -30990,6 +34485,47 @@ false
 false
 ],
 "status": 200
+},
+"https://www.worldstrokecongress.org/": {
+"file": "9a41d1ecaa58",
+"plain": [
+200,
+388010,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.worldstrokecongress.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wpanet.org/": {
+"file": "c7d9297a95e5",
+"plain": [
+200,
+155161,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wpanet.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.wpanet.org/upcoming-congresses-events": {
+"at": "2027-01-01T13:17:03Z",
+"file": "40d2f54740bc",
+"final": "https://www.wpanet.org/upcoming-congresses-events/",
+"plain": [
+200,
+147498,
+false
+],
+"status": 200
+},
+"https://www.wspid.org/": {
+"file": "a8b33a8eb3db",
+"plain": [
+200,
+138877,
+false
+],
+"status": "TimeoutError",
+"why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.wspid.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.yorkshireradiologycourses.co.uk/registration-bradford-cardiac-ct/": {
 "at": "2026-12-29T22:46:32Z",
