@@ -12,7 +12,8 @@ How a table is rebuilt (fail-closed — any doubt returns [] so the caller keeps
   * tier label = 'row label · column label' (single-row tables whose row label is generic, e.g. 'Course price',
     use the column label alone);
   * refused: a price read with low confidence, a price outside every column/row, a column with no label, a
-    multi-row table with an unlabelled row, or anything that is not '£'.
+    multi-row table with an unlabelled row, a label with a digit inside a word ('Tr1ining'), something printed in a
+    price row that was not read as a price (`_unread_ink`), or anything that is not '£'.
 
 Use: `read_fee_picture(image_bytes)` → list of tier dicts (tier_label, price_gbp, currency 'GBP', is_early_bird,
 early_bird_deadline).
@@ -21,6 +22,9 @@ Text recognisers, first available wins (`available_backend()`):
   * 'tesseract' — `pytesseract` + the `tesseract` program (Linux / GitHub: `apt install tesseract-ocr`);
   * 'apple'     — macOS's built-in text recognition (Vision framework) through `pyobjc-framework-Vision`, a small
                   pip install with nothing system-wide (Rai's Mac: Homebrew can't install tesseract on macOS 14).
+Apple's reader changes with macOS (macOS 27 reads 'Tr1ining' and silently drops prices that macOS 14 read), so each
+picture is read several times (`_APPLE_PASSES`) and a table counts only when two reads give the same table and no other
+read disagrees (`_agreed_table`).
 With neither, the reader logs once and returns [] (the caller falls back to its other readers).
 """
 from __future__ import annotations
@@ -37,6 +41,10 @@ _WORD_RE = re.compile(r"[A-Za-z]{2,}")
 _GENERIC_ROW_RE = re.compile(r"^(?:course |event |registration |ticket )?(?:price|fee|fees|cost)s?$", re.I)
 _MIN_PRICE_CONF = {"tesseract": 60, "apple": 30}   # Apple's confidence is coarse (0.3 / 0.5 / 1.0 → 30 / 50 / 100)
 _TARGET_WIDTH = 2000          # pictures are scaled up to about this width before OCR (small text reads better)
+# Apple reads of one picture: (picture width, text-recognition revision). Revision 2 reads these tables best on macOS 27;
+# the newest one (3) is kept as a second opinion that can only veto.
+_APPLE_PASSES = ((2000, 2), (2600, 2), (1500, 2), (3200, 2), (2000, 3))
+_GARBLED_RE = re.compile(r"[A-Za-z]\d+[a-z]")          # 'Tr1ining'; 'ST1', 'CT3' and '1st' are fine
 _warned_missing = False
 
 
@@ -56,7 +64,7 @@ def available_backend() -> Optional[str]:
         return None
 
 
-def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
+def _apple_words(img, retry_unsure: bool = True, revision: Optional[int] = None) -> List[Dict[str, Any]]:
     """Words from macOS's own text recognition (Vision framework), in the same shape as _ocr_words: one dict per
     word with its box in image pixels (top-left origin) and a 0-100 confidence.
 
@@ -78,6 +86,8 @@ def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
     request = Vision.VNRecognizeTextRequest.alloc().init()
     request.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate)
     request.setUsesLanguageCorrection_(False)
+    if revision and Vision.VNRecognizeTextRequest.supportedRevisions().containsIndex_(revision):
+        request.setRevision_(revision)
     handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg, None)
     ok, err = handler.performRequests_error_([request], None)
     if not ok:
@@ -103,14 +113,14 @@ def _apple_words(img, retry_unsure: bool = True) -> List[Dict[str, Any]]:
             words.append({"text": m.group(0), "conf": conf, "left": left, "width": width,
                           "x": left + width / 2, "y": top + height / 2, "h": height})
     if retry_unsure:
-        words = _apple_retry_unsure(img, words)
+        words = _apple_retry_unsure(img, words, revision)
     return words
 
 
 _EURO_AMOUNT_RE = re.compile(r"^€\d")
 
 
-def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _apple_retry_unsure(img, words: List[Dict[str, Any]], revision: Optional[int] = None) -> List[Dict[str, Any]]:
     # A '€' amount in a picture that is otherwise in '£' is re-read too, whatever its score: Apple read one '£240' of
     # Anaesthesia 2027's online table as '€240' at full confidence (17 Dec); the 2x crop reads it '£240'. If the crop
     # still says '€', the word stays and the table is refused (mixed currencies) as before.
@@ -127,7 +137,7 @@ def _apple_retry_unsure(img, words: List[Dict[str, Any]]) -> List[Dict[str, Any]
         try:
             crop = img.crop(box)
             crop = crop.resize((crop.width * 2, crop.height * 2))
-            again = _apple_words(crop, retry_unsure=False)
+            again = _apple_words(crop, retry_unsure=False, **({"revision": revision} if revision else {}))
         except Exception:
             again = []
         mapped = []
@@ -218,8 +228,48 @@ def _unsure_label_word(w: Dict[str, Any], heading_h: float, backend: str) -> boo
     return w["h"] > 1.8 * heading_h
 
 
-def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") -> List[Dict[str, Any]]:
-    """Rebuild the fee grid from OCR words (see module docstring). [] when the grid is not certain."""
+def _unread_ink(img, words: List[Dict[str, Any]], row_y: float, h: float, left_edge: float) -> Optional[int]:
+    """The x position of something printed in a price row (right of the row labels) that was not read as a price, a
+    '£' amount with a footnote, or a plain word ('N/A', 'Free'); None when everything there was read. Lines of the table
+    and dashes ('-', no such price) are not text."""
+    x0, y0 = max(0, int(left_edge)), max(0, int(row_y - 0.6 * h))
+    band = img.crop((x0, y0, img.width, min(img.height, int(row_y + 0.6 * h))))
+    bw, bh = band.size
+    if bw < 2 or bh < 2:
+        return None
+    hist = band.histogram()
+    paper = hist.index(max(hist))
+    px = band.point([255 if abs(v - paper) > 70 else 0 for v in range(256)]).load()
+    runs: List[List[int]] = []                                   # [first x, last x, top, bottom] of neighbouring ink
+    for x in range(bw):
+        ys = [y for y in range(bh) if px[x, y]]
+        if not ys:
+            continue
+        if runs and x - runs[-1][1] == 1:
+            runs[-1] = [runs[-1][0], x, min(runs[-1][2], ys[0]), max(runs[-1][3], ys[-1])]
+        else:
+            runs.append([x, x, ys[0], ys[-1]])
+    runs = [r for r in runs if not (r[1] - r[0] < 0.25 * h and r[3] - r[2] >= bh - 2)]      # table lines
+    blobs: List[List[int]] = []
+    for r in runs:
+        if blobs and r[0] - blobs[-1][1] < 0.5 * h:
+            blobs[-1] = [blobs[-1][0], r[1], min(blobs[-1][2], r[2]), max(blobs[-1][3], r[3])]
+        else:
+            blobs.append(list(r))
+    known = [w for w in words if abs(w["y"] - row_y) <= 0.6 * h
+             and (w["text"].startswith("£") or (_WORD_RE.search(w["text"]) or "/" in w["text"]) and not re.search(r"\d", w["text"]))]
+    for first, last, top, bottom in blobs:
+        if bottom - top < 0.35 * h:
+            continue                                             # a dash or a speck
+        mid = x0 + (first + last) / 2
+        if not any(w["left"] - 0.3 * h <= mid <= w["left"] + w["width"] + 0.3 * h for w in known):
+            return int(mid)
+    return None
+
+
+def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract", img=None) -> List[Dict[str, Any]]:
+    """Rebuild the fee grid from OCR words (see module docstring). [] when the grid is not certain. With the picture
+    (`img`), the price rows are also checked for anything printed there that was not read."""
     prices = [w for w in words if _PRICE_RE.match(w["text"])]
     if not prices:
         return []
@@ -291,6 +341,17 @@ def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") ->
         logger.info(f"  fee picture OCR: a price row has no label ({row_labels}) — table not used")
         return []
 
+    garbled = next((t for t in col_labels + row_labels if _GARBLED_RE.search(t)), None)
+    if garbled:
+        logger.info(f"  fee picture OCR: garbled label {garbled!r} — table not used")
+        return []
+    if img is not None:
+        for y in row_ys:
+            at = _unread_ink(img, words, y, h, left_edge)
+            if at is not None:
+                logger.info(f"  fee picture OCR: something in a price row was not read (x {at}, y {y:.0f}) — table not used")
+                return []
+
     tiers: List[Dict[str, Any]] = []
     seen = set()
     for w in sorted(prices, key=lambda w: (row_of(w["y"], h) or 0, w["x"])):
@@ -313,15 +374,27 @@ def table_from_words(words: List[Dict[str, Any]], backend: str = "tesseract") ->
     return tiers
 
 
-def _image_from(data: Any):
+def _agreed_table(tables: List[List[Dict[str, Any]]]) -> List[Dict[str, Any]]:
+    """The table that at least two reads of one picture gave, when every other read that gave a table gave the same
+    one; [] otherwise (reads that gave nothing don't count against it)."""
+    read = [t for t in tables if t]
+    keys = {frozenset((x["tier_label"], x["price_gbp"]) for x in t) for t in read}
+    if len(read) >= 2 and len(keys) == 1:
+        return read[0]
+    if read:
+        logger.info(f"  fee picture OCR: {len(read)} read(s) gave {len(keys)} different table(s) — not used")
+    return []
+
+
+def _image_from(data: Any, target_width: int = _TARGET_WIDTH):
     from io import BytesIO
     from PIL import Image
 
     if isinstance(data, str) and data.startswith("data:image/"):
         data = base64.b64decode(data.split(",", 1)[1])
     img = Image.open(BytesIO(data)).convert("L")
-    if img.width < _TARGET_WIDTH:
-        scale = _TARGET_WIDTH / img.width
+    if img.width < target_width:
+        scale = target_width / img.width
         img = img.resize((round(img.width * scale), round(img.height * scale)))
     return img
 
@@ -336,11 +409,17 @@ def read_fee_picture(data: Any) -> List[Dict[str, Any]]:
             _warned_missing = True
         return []
     try:
-        img = _image_from(data)
-        words = _ocr_words(img) if backend == "tesseract" else _apple_words(img)
+        if backend == "tesseract":
+            img = _image_from(data)
+            tiers = table_from_words(_ocr_words(img), backend)
+        else:
+            tables = []
+            for width, revision in _APPLE_PASSES:
+                img = _image_from(data, width)
+                tables.append(table_from_words(_apple_words(img, revision=revision), backend, img))
+            tiers = _agreed_table(tables)
     except Exception as e:  # unreadable picture / recogniser failure
         logger.warning(f"  fee picture OCR ({backend}) failed: {type(e).__name__}: {e}")
         return []
-    tiers = table_from_words(words, backend)
     logger.info(f"  fee picture OCR ({backend}): {len(tiers)} price(s)")
     return tiers

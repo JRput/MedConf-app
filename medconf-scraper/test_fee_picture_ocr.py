@@ -136,9 +136,10 @@ def test_taller_word_boxes_keep_the_group_heading_out():
     # 'Members and Fellows of RCoA' heading leaked into the trainee column (Mac test 16 Dec). Same words, taller boxes.
     import extractors.fee_picture_ocr as m
     for name, n in (("rcoa_fee_picture_team_2027.png", 3), ("rcoa_fee_picture_updates_jan_2027.png", 15)):
-        img = m._image_from((FIX / name).read_bytes())
-        words = m._ocr_words(img) if available_backend() == "tesseract" else m._apple_words(img)
-        for scale in (1.0, 1.5, 1.9):
+        img = m._image_from((FIX / name).read_bytes(), 2600)     # macOS 27 reads 'Tr1ining' at 2000
+        words = m._ocr_words(img) if available_backend() == "tesseract" else m._apple_words(img, revision=2)
+        # Apple's own boxes are already tall, so only tesseract's are stretched all the way
+        for scale in ((1.0, 1.5, 1.9) if available_backend() == "tesseract" else (1.0, 1.2)):
             tall = [dict(w, h=w["h"] * scale, conf=max(w["conf"], 50)) for w in words]
             tiers = table_from_words(tall, "apple")
             assert len(tiers) == n
@@ -251,3 +252,71 @@ def test_apple_sure_euro_in_a_pound_table_is_reread(monkeypatch):
         monkeypatch.setattr(m, "_apple_words", fake)
         out = m._apple_retry_unsure(Image.new("L", (2000, 1126), 255), words)
         assert [x["text"] for x in out] == ["£95", "£180", expected]
+
+
+# ---- macOS 27 (Jan 2027): its recogniser garbles a label and silently drops prices the older one read
+
+def test_label_with_a_digit_inside_a_word_refuses_the_table():
+    words = [_w("Tr1ining/MTI", 500, 300), _w("Non-Members", 900, 300), _w("£100", 500, 480), _w("£150", 900, 480)]
+    assert table_from_words(words, "apple") == []
+    ok = [dict(w, text="ST1") if w["text"].startswith("Tr1") else w for w in words]
+    assert _as_dict(table_from_words(ok, "apple")) == {"ST1": 100.0, "Non-Members": 150.0}
+
+
+def _drawn(cells):
+    """A white picture with dark blocks ('text') at the given (x, y, width, height)."""
+    from PIL import Image, ImageDraw
+    img = Image.new("L", (1200, 800), 255)
+    d = ImageDraw.Draw(img)
+    for x, y, w, h in cells:
+        d.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], fill=0)
+    return img
+
+
+def _two_by_two():
+    return [_w("Member", 500, 300), _w("Non-Members", 900, 300), _w("Day", 150, 480), _w("Week", 150, 680),
+            _w("£100", 500, 480), _w("£150", 900, 480), _w("£180", 500, 680)]
+
+
+def test_a_printed_price_that_was_not_read_refuses_the_table():
+    pytest.importorskip("PIL")
+    words, printed = _two_by_two(), [(500, 480, 56, 20), (900, 480, 56, 20), (500, 680, 56, 20)]
+    assert len(table_from_words(words, "apple", _drawn(printed))) == 3                      # empty cell: no such price
+    assert len(table_from_words(words, "apple", _drawn(printed + [(900, 680, 14, 3)]))) == 3        # '-'
+    missed = _drawn(printed + [(900, 680, 56, 20)])
+    assert table_from_words(words, "apple", missed) == []                                   # '£270' nobody read
+    assert table_from_words(words + [_w("0993", 900, 680)], "apple", missed) == []          # read as rubbish
+    assert len(table_from_words(words + [_w("N/A", 900, 680)], "apple", missed)) == 3
+
+
+def test_a_whole_missed_column_refuses_a_single_row_table():
+    pytest.importorskip("PIL")
+    words = [_w("Member", 400, 300), _w("Trainee", 650, 300), _w("Non-Members", 900, 300),
+             _w("£100", 400, 480), _w("£150", 900, 480)]
+    printed = [(400, 480, 56, 20), (900, 480, 56, 20)]
+    assert len(table_from_words(words, "apple", _drawn(printed))) == 2
+    assert table_from_words(words, "apple", _drawn(printed + [(650, 480, 56, 20)])) == []
+
+
+def test_apple_reads_must_agree(monkeypatch):
+    import extractors.fee_picture_ocr as m
+    a = [{"tier_label": "Member", "price_gbp": 100.0}]
+    b = [{"tier_label": "Member", "price_gbp": 190.0}]
+    assert m._agreed_table([a, [], a, [], []]) == a
+    assert m._agreed_table([a, [], [], [], []]) == []              # one read alone is not enough
+    assert m._agreed_table([a, a, a, a, b]) == []                  # any different read: not used
+    assert m._agreed_table([[], []]) == []
+
+
+@ocr
+def test_no_single_read_gives_a_wrong_table():
+    # each read on its own is either the true table or refused, never a table with a price missing
+    import extractors.fee_picture_ocr as m
+    if available_backend() != "apple":
+        pytest.skip("macOS text recognition not available here")
+    for name, n, total in (("anaesthesia2027_inperson", 15, 5170), ("anaesthesia2027_online", 15, 3665), ("team_2027", 3, 1470)):
+        raw = (FIX / f"rcoa_fee_picture_{name}.png").read_bytes()
+        for width, revision in m._APPLE_PASSES:
+            img = m._image_from(raw, width)
+            tiers = table_from_words(m._apple_words(img, revision=revision), "apple", img)
+            assert not tiers or (len(tiers), sum(t["price_gbp"] for t in tiers)) == (n, total)
