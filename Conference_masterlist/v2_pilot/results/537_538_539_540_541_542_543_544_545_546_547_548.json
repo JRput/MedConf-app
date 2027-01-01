@@ -1,0 +1,599 @@
+{
+ "537": {
+  "society": "Guarantors of Brain",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "The Brain Conference 2027",
+    "start_date": "2027-03-12",
+    "end_date": "2027-03-12",
+    "venue_name": "1 Basinghall Avenue",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "Guarantors of Brain",
+    "source_url": "https://guarantorsofbrain.org/conference/#the-brain-conference-2027",
+    "booking_url": "https://guarantorsofbrain.org/conference/#the-brain-conference-2027",
+    "organiser_url": "https://guarantorsofbrain.org/conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "538": {
+  "society": "ILD-IN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 52.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ILD-IN Annual Conference 2027",
+    "start_date": "2027-10-03",
+    "end_date": "2027-10-04",
+    "venue_name": "Birmingham Conference and Events Centre",
+    "city": "Birmingham",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "Interstitial Lung Disease Interdisciplinary Network",
+    "source_url": "https://ild-in.org.uk/conference/#ild-in-annual-conference-2027",
+    "booking_url": "https://ild-in.org.uk/conference/#ild-in-annual-conference-2027",
+    "organiser_url": "https://ild-in.org.uk/conference/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Manchester Interstitial Lung Disease Course 2027",
+    "start_date": "2027-03-18",
+    "end_date": "2027-03-19",
+    "venue_name": "Manchester Marriott Hotel Piccadilly",
+    "city": "Manchester",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Respiratory Medicine",
+    "organiser_name": "Interstitial Lung Disease Interdisciplinary Network",
+    "source_url": "https://ild-in.org.uk/manchester-interstitial-lung-disease-course-2027/",
+    "booking_url": "https://ild-in.org.uk/manchester-interstitial-lung-disease-course-2027/",
+    "organiser_url": "https://ild-in.org.uk/manchester-interstitial-lung-disease-course-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "539": {
+  "society": "IAS Simulation",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 7.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IAS Winter Webinar 2027: Beyond Borders: Advancing Global Health Through Simulation",
+    "start_date": "2027-01-18",
+    "end_date": "2027-01-18",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Medical Education",
+    "organiser_name": "Irish Association for Simulation",
+    "source_url": "https://www.iassim.com/symposium#ias-winter-webinar-beyond-borders-advancing-global-health-through-simulation-2027",
+    "booking_url": "https://www.iassim.com/symposium#ias-winter-webinar-beyond-borders-advancing-global-health-through-simulation-2027",
+    "organiser_url": "https://www.iassim.com/symposium",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "540": {
+  "society": "London Pain Forum",
+  "status": "failed",
+  "error": "No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 22.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "541": {
+  "society": "OSEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "OSEM Conference 2027",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-15",
+    "venue_name": "Mathematics Institute, University of Oxford",
+    "city": "Oxford",
+    "region": "South East",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Oxford School of Emergency Medicine",
+    "source_url": "https://www.osemconference.com/#osem-conference-2027",
+    "booking_url": "https://www.osemconference.com/#osem-conference-2027",
+    "organiser_url": "https://www.osemconference.com/tickets",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      20.0,
+      "Students / FY1-3 · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      25.0,
+      "CT1-2 / nurses / paramedics · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      55.0,
+      "ST3+ · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      65.0,
+      "Consultant / SAS · Early bird",
+      null
+     ],
+     [
+      "GBP",
+      35.0,
+      "Students / FY1-3 · Standard",
+      null
+     ],
+     [
+      "GBP",
+      40.0,
+      "CT1-2 / nurses / paramedics · Standard",
+      null
+     ],
+     [
+      "GBP",
+      75.0,
+      "ST3+ · Standard",
+      null
+     ],
+     [
+      "GBP",
+      85.0,
+      "Consultant / SAS · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "542": {
+  "society": "BSID",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "BSID Annual Meeting 2027",
+    "start_date": "2027-04-05",
+    "end_date": "2027-04-06",
+    "venue_name": "The Milner York Hotel",
+    "city": "York",
+    "region": "Yorkshire and the Humber",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "British Society for Investigative Dermatology",
+    "source_url": "https://www.bsid.org.uk/bsid-annual-meeting/#bsid-annual-meeting-2027",
+    "booking_url": "https://www.bsid.org.uk/bsid-annual-meeting/#bsid-annual-meeting-2027",
+    "organiser_url": "https://www.bsid.org.uk/bsid-annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "543": {
+  "society": "UKMCS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "UKMCS Webinar: Global Trotting Series 2027: 1st stop Europe",
+    "start_date": "2027-02-09",
+    "end_date": "2027-02-09",
+    "event_format": "online",
+    "event_type": "workshop",
+    "specialty": "Cardiology",
+    "organiser_name": "UK Maternal Cardiology Society",
+    "source_url": "https://www.ukmcs.co.uk/events#ukmcs-webinar-global-trotting-series-1st-stop-europe-2027",
+    "booking_url": "https://www.ukmcs.co.uk/events#ukmcs-webinar-global-trotting-series-1st-stop-europe-2027",
+    "organiser_url": "https://members.ukmcs.co.uk/events/6afadf637bb1aa000843ed94",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      10.0,
+      "Non-member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "544": {
+  "society": "GWSSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "GWSSA Spring Meeting 2027",
+    "start_date": "2027-02-26",
+    "end_date": "2027-02-26",
+    "venue_name": "the Studio",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Glasgow and West of Scotland Society of Anaesthetists",
+    "source_url": "https://gwssa.co.uk/spring-meeting-2027/",
+    "booking_url": "https://gwssa.co.uk/spring-meeting-2027/",
+    "organiser_url": "https://gwssa.co.uk/spring-meeting-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      140.0,
+      "Consultants",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Resident Doctors and Other Grades",
+      null
+     ],
+     [
+      "GBP",
+      50.0,
+      "Allied Health Professionals",
+      null
+     ],
+     [
+      "GBP",
+      20.0,
+      "Students",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "GWSSA Procedures and Clinical Skills Day 2027",
+    "start_date": "2027-03-08",
+    "end_date": "2027-03-08",
+    "venue_name": "Kirklands Hospital",
+    "city": "Glasgow",
+    "region": "Scotland",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Glasgow and West of Scotland Society of Anaesthetists",
+    "source_url": "https://gwssa.co.uk/procedures-day-2027/",
+    "booking_url": "https://gwssa.co.uk/procedures-day-2027/",
+    "organiser_url": "https://gwssa.co.uk/procedures-day-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      100.0,
+      "Resident Doctors",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "545": {
+  "society": "Liverpool Society of Anaesthetists",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 3,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "LSA and Liverpool Medical Institution Joint Evening Meeting 2027: High Impact Neck Injuries: TT and Grand National",
+    "start_date": "2027-01-21",
+    "end_date": "2027-01-21",
+    "venue_name": "Liverpool Medical Institute",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Liverpool Society of Anaesthetists",
+    "source_url": "https://www.lsoa.org.uk/lmi-meeting-january-2027",
+    "booking_url": "https://www.lsoa.org.uk/lmi-meeting-january-2027",
+    "organiser_url": "https://www.lsoa.org.uk/lmi-meeting-january-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      0.0,
+      "Registered delegate",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "LSA 'By Popular Demand' Meeting 2027",
+    "start_date": "2027-03-23",
+    "end_date": "2027-03-23",
+    "venue_name": "Institute in the Park",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Liverpool Society of Anaesthetists",
+    "source_url": "https://www.lsoa.org.uk/march-2027",
+    "booking_url": "https://www.lsoa.org.uk/march-2027",
+    "organiser_url": "https://www.lsoa.org.uk/march-2027",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "LSA Meeting at the Liverpool Medical Institution 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-20",
+    "city": "Liverpool",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Liverpool Society of Anaesthetists",
+    "source_url": "https://www.lsoa.org.uk/#lsa-meeting-at-the-liverpool-medical-institution-2027",
+    "booking_url": "https://www.lsoa.org.uk/#lsa-meeting-at-the-liverpool-medical-institution-2027",
+    "organiser_url": "https://www.lsoa.org.uk/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "546": {
+  "society": "MIO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "MIO Spring Meeting 2027",
+    "start_date": "2027-05-11",
+    "end_date": "2027-05-12",
+    "venue_name": "Billesley Manor Hotel",
+    "city": "Stratford-upon-Avon",
+    "region": "West Midlands",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Otolaryngology",
+    "organiser_name": "Midland Institute of Otorhinolaryngology",
+    "source_url": "https://www.mio.org.uk/events/mio-spring-meeting-2027/",
+    "booking_url": "https://www.mio.org.uk/events/mio-spring-meeting-2027/",
+    "organiser_url": "https://www.mio.org.uk/events/mio-spring-meeting-2027/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      150.0,
+      "Member",
+      null
+     ],
+     [
+      "GBP",
+      100.0,
+      "Member · Single day",
+      null
+     ],
+     [
+      "GBP",
+      175.0,
+      "Non-member",
+      null
+     ],
+     [
+      "GBP",
+      150.0,
+      "Non-member · Single day",
+      null
+     ],
+     [
+      "GBP",
+      0.0,
+      "Trainee (MIO East/West regions)",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "547": {
+  "society": "NEOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "NEOS Spring Meeting 2027",
+    "start_date": "2027-04-28",
+    "end_date": "2027-04-28",
+    "venue_name": "Barton Grange Hotel",
+    "city": "Preston",
+    "region": "North West",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Ophthalmology",
+    "organiser_name": "North of England Ophthalmological Society",
+    "source_url": "https://neos.org.uk/#neos-spring-meeting-2027",
+    "booking_url": "https://neos.org.uk/#neos-spring-meeting-2027",
+    "organiser_url": "https://neos.org.uk/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "GBP",
+      55.0,
+      "Non-member · Per day",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "548": {
+  "society": "NTAM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "North Thames Anaesthetic Meeting 2027",
+    "start_date": "2027-01-24",
+    "end_date": "2027-01-29",
+    "venue_name": "Hotel Village Montana",
+    "city": "Tignes",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "cpd_points": 15,
+    "organiser_name": "North Thames Anaesthetic Meeting",
+    "source_url": "https://www.ntam.org.uk/#north-thames-anaesthetic-meeting-2027",
+    "booking_url": "https://www.ntam.org.uk/#north-thames-anaesthetic-meeting-2027",
+    "organiser_url": "https://www.ntam.org.uk/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}

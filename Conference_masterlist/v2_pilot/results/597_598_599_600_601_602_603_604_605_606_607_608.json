@@ -1,0 +1,748 @@
+{
+ "597": {
+  "society": "SERGS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 14.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SERGS Annual Conference 2027",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-29",
+    "city": "Paris",
+    "country": "France",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "Society of European Robotic Gynaecological Surgery",
+    "source_url": "https://conference.sergs.org/#sergs-annual-conference-2027",
+    "booking_url": "https://conference.sergs.org/#sergs-annual-conference-2027",
+    "organiser_url": "https://conference.sergs.org/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      450.0,
+      "SERGS member · Early bird",
+      "2027-04-04"
+     ],
+     [
+      "EUR",
+      600.0,
+      "SERGS member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      800.0,
+      "SERGS member · On site",
+      null
+     ],
+     [
+      "EUR",
+      650.0,
+      "Specialist · Early bird",
+      "2027-04-04"
+     ],
+     [
+      "EUR",
+      800.0,
+      "Specialist · Regular",
+      null
+     ],
+     [
+      "EUR",
+      990.0,
+      "Specialist · On site",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Resident & fellow & trainees · Early bird",
+      "2027-04-04"
+     ],
+     [
+      "EUR",
+      250.0,
+      "Resident & fellow & trainees · Regular",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Resident & fellow & trainees · On site",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Nurses · Early bird",
+      "2027-04-04"
+     ],
+     [
+      "EUR",
+      150.0,
+      "Nurses · Regular",
+      null
+     ],
+     [
+      "EUR",
+      150.0,
+      "Nurses · On site",
+      null
+     ],
+     [
+      "EUR",
+      200.0,
+      "Low income countries · Early bird",
+      "2027-04-04"
+     ],
+     [
+      "EUR",
+      250.0,
+      "Low income countries · Regular",
+      null
+     ],
+     [
+      "EUR",
+      300.0,
+      "Low income countries · On site",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "598": {
+  "society": "EUROGIN",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EUROGIN International Multidisciplinary HPV Congress 2027",
+    "start_date": "2027-02-10",
+    "end_date": "2027-02-13",
+    "venue_name": "Bologna Congress Center",
+    "city": "Bologna",
+    "country": "Italy",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "EUROGIN",
+    "source_url": "https://www.eurogin.com/#eurogin-international-multidisciplinary-hpv-congress-2027",
+    "booking_url": "https://www.eurogin.com/#eurogin-international-multidisciplinary-hpv-congress-2027",
+    "organiser_url": "https://www.eurogin.com/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      980.0,
+      "4 days · Standard · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      1050.0,
+      "4 days · Standard · Standard",
+      null
+     ],
+     [
+      "EUR",
+      620.0,
+      "4 days · Middle-income countries · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      680.0,
+      "4 days · Middle-income countries · Standard",
+      null
+     ],
+     [
+      "EUR",
+      500.0,
+      "4 days · Low-income countries · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      600.0,
+      "4 days · Low-income countries · Standard",
+      null
+     ],
+     [
+      "EUR",
+      620.0,
+      "4 days · Student · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      680.0,
+      "4 days · Student · Standard",
+      null
+     ],
+     [
+      "EUR",
+      780.0,
+      "4 days · Delegates from Italy · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      850.0,
+      "4 days · Delegates from Italy · Standard",
+      null
+     ],
+     [
+      "EUR",
+      490.0,
+      "4 days · Students from Italy · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      560.0,
+      "4 days · Students from Italy · Standard",
+      null
+     ],
+     [
+      "EUR",
+      350.0,
+      "Italian workshop, one day · Early bird",
+      "2027-01-15"
+     ],
+     [
+      "EUR",
+      400.0,
+      "Italian workshop, one day · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "599": {
+  "society": "ESDPPP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESDPPP Congress 2027",
+    "start_date": "2027-06-15",
+    "end_date": "2027-06-18",
+    "venue_name": "Kulturhof Stanggass",
+    "city": "Berchtesgaden",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Clinical Pharmacology",
+    "organiser_name": "European Society for Developmental Perinatal and Paediatric Pharmacology",
+    "source_url": "https://www.esdppp.org/congresses/berchtesgaden-2027/#esdppp-congress-2027",
+    "booking_url": "https://www.esdppp.org/congresses/berchtesgaden-2027/#esdppp-congress-2027",
+    "organiser_url": "https://esdppp2027.eu/registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      570.0,
+      "Member · Early bird",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      730.0,
+      "Non-member · Early bird",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      390.0,
+      "PhD student · Early bird",
+      "2027-03-31"
+     ],
+     [
+      "EUR",
+      85.0,
+      "Pre-symposium (Tuesday)",
+      null
+     ],
+     [
+      "EUR",
+      650.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      790.0,
+      "Non-member · Regular",
+      null
+     ],
+     [
+      "EUR",
+      430.0,
+      "PhD student · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "600": {
+  "society": "ENCALS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ENCALS Meeting 2027",
+    "start_date": "2027-05-12",
+    "end_date": "2027-05-14",
+    "city": "Lübeck",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "European Network to Cure ALS",
+    "source_url": "https://encals2027.com",
+    "booking_url": "https://encals2027.com",
+    "organiser_url": "https://encals2027.com/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      190.0,
+      "(Postgraduate) students · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      290.0,
+      "(Postgraduate) students · Regular",
+      null
+     ],
+     [
+      "EUR",
+      320.0,
+      "Established researcher (including post docs) · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      420.0,
+      "Established researcher (including post docs) · Regular",
+      null
+     ],
+     [
+      "EUR",
+      180.0,
+      "Non-medical professionals · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      280.0,
+      "Non-medical professionals · Regular",
+      null
+     ],
+     [
+      "EUR",
+      180.0,
+      "INARC members · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      280.0,
+      "INARC members · Regular",
+      null
+     ],
+     [
+      "EUR",
+      260.0,
+      "For any other association or commitment · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      360.0,
+      "For any other association or commitment · Regular",
+      null
+     ],
+     [
+      "EUR",
+      50.0,
+      "PRE-CONGRESS DAY 11 May 2027 · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      75.0,
+      "PRE-CONGRESS DAY 11 May 2027 · Regular",
+      null
+     ],
+     [
+      "EUR",
+      1350.0,
+      "Industry · Early bird",
+      "2027-03-15"
+     ],
+     [
+      "EUR",
+      1550.0,
+      "Industry · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "601": {
+  "society": "European Federation of Autonomic Societies",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EFAS Meeting 2027 (autonomic nervous system)",
+    "start_date": "2027-09-23",
+    "end_date": "2027-09-25",
+    "venue_name": "German Aerospace Center (DLR)",
+    "city": "Cologne",
+    "country": "Germany",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "European Federation of Autonomic Societies",
+    "source_url": "https://efas2027.welcome-manager.de/front/index.php#efas-meeting-autonomic-nervous-system-2027",
+    "booking_url": "https://efas2027.welcome-manager.de/front/index.php#efas-meeting-autonomic-nervous-system-2027",
+    "organiser_url": "https://efas2027.welcome-manager.de/front/index.php",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "602": {
+  "society": "EHFG",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Health Forum Gastein 2027",
+    "start_date": "2027-09-28",
+    "end_date": "2027-10-01",
+    "city": "Bad Hofgastein",
+    "country": "Austria",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "European Health Forum Gastein",
+    "source_url": "https://www.ehfg.org/#european-health-forum-gastein-2027",
+    "booking_url": "https://www.ehfg.org/#european-health-forum-gastein-2027",
+    "organiser_url": "https://www.ehfg.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "603": {
+  "society": "EDCTP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EDCTP Forum 2027",
+    "start_date": "2027-04-05",
+    "end_date": "2027-04-09",
+    "venue_name": "IFEMA Palacio Municipal",
+    "city": "Madrid",
+    "country": "Spain",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "Global Health EDCTP3",
+    "source_url": "https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open#edctp-forum-2027",
+    "booking_url": "https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open#edctp-forum-2027",
+    "organiser_url": "https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      0.0,
+      "All participants",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "604": {
+  "society": "ESCD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESCD Congress 2028",
+    "start_date": "2028-05-03",
+    "end_date": "2028-05-06",
+    "city": "Zagreb",
+    "country": "Croatia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "European Society of Contact Dermatitis",
+    "source_url": "https://www.escd.org/#escd-congress-2028",
+    "booking_url": "https://www.escd.org/#escd-congress-2028",
+    "organiser_url": "https://www.escd.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "605": {
+  "society": "EWMA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 15.3,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "European Wound Management Association Conference 2027",
+    "start_date": "2027-05-26",
+    "end_date": "2027-05-28",
+    "venue_name": "Helsinki Expo and Convention Centre (Messukeskus)",
+    "city": "Helsinki",
+    "country": "Finland",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "European Wound Management Association",
+    "source_url": "https://ewma.org/ewma2027/#european-wound-management-association-conference-2027",
+    "booking_url": "https://ewma.org/ewma2027/#european-wound-management-association-conference-2027",
+    "organiser_url": "https://ewma.org/ewma2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "European Wound Management Association Conference 2028",
+    "start_date": "2028-05-10",
+    "end_date": "2028-05-12",
+    "venue_name": "RAI Amsterdam Convention Centre",
+    "city": "Amsterdam",
+    "country": "Netherlands",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dermatology",
+    "organiser_name": "European Wound Management Association",
+    "source_url": "https://ewma.org/ewma-2028-conference/",
+    "booking_url": "https://ewma.org/ewma-2028-conference/",
+    "organiser_url": "https://ewma.org/ewma-2028-conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "606": {
+  "society": "ESLD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ESLD Hands-On Laser & EBD Teaching Course 2027",
+    "start_date": "2027-02-06",
+    "end_date": "2027-02-07",
+    "venue_name": "Acıbadem City Clinic - University Hospital Tokuda",
+    "city": "Sofia",
+    "country": "Bulgaria",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dermatology",
+    "organiser_name": "European Society for Lasers and Energy-Based Devices",
+    "source_url": "https://www.esld.eu/news-detail/96-registration-now-open-esld-hands-on-laser-ebd-teaching-course-sofia-2027",
+    "booking_url": "https://www.esld.eu/news-detail/96-registration-now-open-esld-hands-on-laser-ebd-teaching-course-sofia-2027",
+    "organiser_url": "https://www.esld.eu/esld-teaching-course",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "EUR",
+      690.0,
+      "Member",
+      null
+     ],
+     [
+      "EUR",
+      840.0,
+      "Non-member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "607": {
+  "society": "EHTEL",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Thought Leader EHTEL Symposium 2027",
+    "start_date": "2027-01-27",
+    "end_date": "2027-01-27",
+    "venue_name": "Ateliers des Tanneurs",
+    "city": "Brussels",
+    "country": "Belgium",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Digital Health",
+    "organiser_name": "European Health Telematics Association",
+    "source_url": "https://www.ehtel.eu/ehtel-symposium.html#thought-leader-ehtel-symposium-2027",
+    "booking_url": "https://www.ehtel.eu/ehtel-symposium.html#thought-leader-ehtel-symposium-2027",
+    "organiser_url": "https://www.ehtel.eu/ehtel-symposium.html",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "608": {
+  "society": "EuroNet MRPH",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "EuroNet MRPH Spring Meeting 2027",
+    "start_date": "2027-05-20",
+    "end_date": "2027-05-21",
+    "venue_name": "Imperial College London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "European Network of Medical Residents in Public Health",
+    "source_url": "https://euronetmrph.org/meetings/#euronet-mrph-spring-meeting-2027",
+    "booking_url": "https://euronetmrph.org/meetings/#euronet-mrph-spring-meeting-2027",
+    "organiser_url": "https://euronetmrph.org/meetings/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
