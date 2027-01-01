@@ -329,7 +329,7 @@ def test_a_retired_double_is_archived_and_the_survivor_is_not_touched():
     assert plan["problems"] == [] and tool.apply_pair(db, sb, plan) == "ok"
     assert [c[0] for c in db.calls] == ["hold", "patch", "moves"]
     _, did, dpatch, dexp = db.calls[1]
-    assert did == 1884 and dpatch == {"archived": True, "source_url": OLD + "#merged-into-3622"} and dexp == {"source_url": OLD, "archived": False}
+    assert did == 1884 and dpatch == {"archived": True} and dexp == {"source_url": OLD, "archived": False}
     assert tool.check_pair(db, pair, _row(3622, NEW), _row(1884, OLD, start_date="2026-12-16"))     # another day: refused
     assert tool.check_pair(db, pair, _row(3622, NEW), _row(1884, OLD, archived=True))
 

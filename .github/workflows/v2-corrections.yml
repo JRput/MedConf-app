@@ -1,5 +1,5 @@
 name: Masterlist v2 corrections
-# Branch-only. One reviewed correction of stored entries per change of the CORRECT file. Now: the BSCN teaching course listed twice (6513 and 6797).
+# Branch-only. One reviewed correction of stored entries per change of the CORRECT file. Now: five retired doubles that came back on 1 Jan 2027.
 on:
   push:
     branches: [claude/project-thread-k6we3x]
@@ -23,5 +23,7 @@ jobs:
           DATA_CONTRACT_SOURCES: ${{ vars.DATA_CONTRACT_SOURCES }}
         run: |
           cd medconf-scraper
-          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/retire_bscn.py
+          python tools/merge_duplicate_events.py --group retire-20270101 --apply; A=$?
+          PYTHONPATH=. python ../Conference_masterlist/v2_pilot/own_address.py; B=$?
+          exit $((A + B))
         shell: bash {0}
