@@ -370,7 +370,7 @@ class NAEMSPExtractor(Meeting):
 
 
 class CrohnsColitisExtractor(Meeting):
-    SOCIETY, SPECIALTY, ORGANISER = "Crohn's & Colitis Congress", "Gastroenterology", "Crohn\u2019s & Colitis Foundation and American Gastroenterological Association"
+    SOCIETY, SPECIALTY, ORGANISER = "Crohn's & Colitis", "Gastroenterology", "Crohn\u2019s & Colitis Foundation and American Gastroenterological Association"
     KNOWN = re.compile(r"^(?:US)?\$(?:680|720|110)(?:\.00)?\b")
     KNOWN_EVENTS = re.compile(r"Digital Conference|^Onsite")
     LISTING_URL = "https://crohnscolitiscongress.org/registration-rates-2/"

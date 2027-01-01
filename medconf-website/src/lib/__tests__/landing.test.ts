@@ -173,7 +173,7 @@ describe('which pages exist', () => {
     const pages = allLandingPages()
     expect(pages.filter((p) => p.kind === 'specialty')).toHaveLength(SPECIALTY_PARENTS.length - 1)
     expect(pages.filter((p) => p.kind === 'society')).toHaveLength(Object.keys(SOCIETIES).length - 1)
-    expect(pages.length).toBeLessThan(400)
+    expect(pages.length).toBeLessThan(1000) // LANDING_CAP in sitemap.ts
   })
 
   it('maps a raw stored specialty to its parent page, and a society code to its page (encoded)', () => {

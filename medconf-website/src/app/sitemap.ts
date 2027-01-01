@@ -15,8 +15,8 @@ const CAP = 5000
 const CHUNK = 1000
 /** Landing-page checks run this many at a time; each reads at most 3 rows. */
 const LANDING_CONCURRENCY = 8
-/** Upper bound on landing pages listed (the taxonomy has ~190 candidates). */
-const LANDING_CAP = 400
+/** Upper bound on landing pages listed (533 candidates on 1 January 2027). */
+const LANDING_CAP = 1000
 
 /**
  * Specialty and society pages with >= 3 upcoming events, through the anonymous

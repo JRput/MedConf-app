@@ -395,7 +395,7 @@ export const SOCIETIES: Record<string, SocietyInfo> = {
   ESES: { short: 'ESES', name: 'European Society of Endocrine Surgeons', kind: 'specialist', country: 'EU' },
   // Masterlist v2, fourth round (international priority 2), ids 382 on
   NAEMSP: { short: 'NAEMSP', name: 'National Association of EMS Physicians', kind: 'international', country: 'US' },
-  'Crohn\'s & Colitis Congress': { short: 'Crohn\'s & Colitis Congress', name: 'Crohn\'s & Colitis Foundation and American Gastroenterological Association', kind: 'international', country: 'US' },
+  'Crohn\'s & Colitis': { short: 'Crohn\'s & Colitis', name: 'Crohn\'s & Colitis Foundation and American Gastroenterological Association', kind: 'international', country: 'US' },
   NANS: { short: 'NANS', name: 'North American Neuromodulation Society', kind: 'international', country: 'US' },
   AAFS: { short: 'AAFS', name: 'American Academy of Forensic Sciences', kind: 'international', country: 'US' },
   ICOH: { short: 'ICOH', name: 'International Commission on Occupational Health', kind: 'international', country: 'International' },
