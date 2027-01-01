@@ -1,0 +1,156 @@
+{
+ "450": {
+  "society": "ICOI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 31.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ICOI Winter Implant Symposium 2027",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-06",
+    "venue_name": "Omni Rancho Las Palmas Resort & Spa",
+    "city": "Palm Springs",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "organiser_url": "https://www.icoi.org/winter-implant-symposium-palm-springs/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1295.0,
+      "Practitioner, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1495.0,
+      "Practitioner, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1645.0,
+      "Practitioner, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Laboratory Technician, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1000.0,
+      "Laboratory Technician, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "Laboratory Technician, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Full-Time Faculty, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      800.0,
+      "Full-Time Faculty, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Full-Time Faculty, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Full-Time Student, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      575.0,
+      "Full-Time Student, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Full-Time Student, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      1995.0,
+      "Non-Member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.icoi.org/upcoming-events/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "419": {
+  "society": "SOAP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 45.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SOAP Annual Meeting 2028",
+    "start_date": "2028-04-27",
+    "end_date": "2028-04-30",
+    "venue_name": "El Conquistador Resort",
+    "city": "Fajardo",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Obstetric Anesthesia and Perinatology",
+    "source_url": "https://www.soap.org/future-annual-meetings#2028",
+    "booking_url": "https://www.soap.org/future-annual-meetings#2028",
+    "organiser_url": "https://www.soap.org/future-annual-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
