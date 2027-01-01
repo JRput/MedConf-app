@@ -58,6 +58,15 @@ class EuroELSOExtractor(SiteReader):
     KNOWN = re.compile(r"EUR 85/person|^(?:Non )?Member: EUR \d+$")
     OTHER_FEES = re.compile(r"Pre-Congress \d+ ?- ?\d+ \w+ 20\d\d")
 
+    @staticmethod
+    def abstract_page(event: Dict[str, Any], url: str, html: str) -> str:
+        """The page for abstracts has a second tab, a journal's call for manuscripts with a closing day of its own. "Important Dates"
+        prints all its days first and their meanings after, so none of them can be told apart there."""
+        if "/important-dates" in url:
+            return ""
+        tab = re.search(r"(?i)<h\d\b[^>]*>\s*Call for Manuscripts\b", html)
+        return html[:tab.start()] if tab and "abstract" in url else html
+
     def words(self, lines: List[str]) -> str:
         return said(lines, "The programme will combine")
 
