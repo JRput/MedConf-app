@@ -1,0 +1,920 @@
+{
+ "385": {
+  "society": "AAFS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 24.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAFS Annual Scientific Conference 2027",
+    "start_date": "2027-02-15",
+    "end_date": "2027-02-20",
+    "venue_name": "Rosen Shingle Creek Hotel & Convention Center",
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "American Academy of Forensic Sciences",
+    "source_url": "https://www.aafs.org/meetings-and-conferences#2027",
+    "booking_url": "https://www.aafs.org/meetings-and-conferences#2027",
+    "organiser_url": "https://www.aafs.org/attendees/pricing",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      595.0,
+      "Member Categories · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      670.0,
+      "Member Categories · Regular",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Member Categories · Late",
+      null
+     ],
+     [
+      "USD",
+      260.0,
+      "Student Affiliates · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      335.0,
+      "Student Affiliates · Regular",
+      null
+     ],
+     [
+      "USD",
+      415.0,
+      "Student Affiliates · Late",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Retired Fellows · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      850.0,
+      "Non-Members · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      930.0,
+      "Non-Members · Regular",
+      null
+     ],
+     [
+      "USD",
+      1000.0,
+      "Non-Members · Late",
+      null
+     ],
+     [
+      "USD",
+      465.0,
+      "Non-Member Students · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      540.0,
+      "Non-Member Students · Regular",
+      null
+     ],
+     [
+      "USD",
+      600.0,
+      "Non-Member Students · Late",
+      null
+     ],
+     [
+      "USD",
+      595.0,
+      "Affiliate Groups · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      670.0,
+      "Affiliate Groups · Regular",
+      null
+     ],
+     [
+      "USD",
+      750.0,
+      "Affiliate Groups · Late",
+      null
+     ],
+     [
+      "USD",
+      260.0,
+      "Single-Day Pass · Early",
+      "2026-11-14"
+     ],
+     [
+      "USD",
+      285.0,
+      "Single-Day Pass · Regular",
+      null
+     ],
+     [
+      "USD",
+      385.0,
+      "Single-Day Pass · Late",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AAFS Annual Scientific Conference 2028",
+    "start_date": "2028-02-21",
+    "end_date": "2028-02-25",
+    "venue_name": "Caesars Palace",
+    "city": "Las Vegas",
+    "region": "Nevada",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "American Academy of Forensic Sciences",
+    "source_url": "https://www.aafs.org/meetings-and-conferences#2028",
+    "booking_url": "https://www.aafs.org/meetings-and-conferences#2028",
+    "organiser_url": "https://www.aafs.org/meetings-and-conferences",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAFS Annual Scientific Conference 2029",
+    "start_date": "2029-02-19",
+    "end_date": "2029-02-23",
+    "venue_name": "Columbus Convention Center",
+    "city": "Columbus",
+    "region": "Ohio",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "American Academy of Forensic Sciences",
+    "source_url": "https://www.aafs.org/meetings-and-conferences#2029",
+    "booking_url": "https://www.aafs.org/meetings-and-conferences#2029",
+    "organiser_url": "https://www.aafs.org/meetings-and-conferences",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAFS Annual Scientific Conference 2030",
+    "start_date": "2030-02-11",
+    "end_date": "2030-02-15",
+    "venue_name": "Long Beach Convention Center",
+    "city": "Long Beach",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "American Academy of Forensic Sciences",
+    "source_url": "https://www.aafs.org/meetings-and-conferences#2030",
+    "booking_url": "https://www.aafs.org/meetings-and-conferences#2030",
+    "organiser_url": "https://www.aafs.org/meetings-and-conferences",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "399": {
+  "society": "ACPM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.9,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Preventive Medicine 2027",
+    "start_date": "2027-05-03",
+    "end_date": "2027-05-06",
+    "venue_name": "Loews Coronado Bay Resort",
+    "city": "San Diego",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Public Health",
+    "organiser_name": "American College of Preventive Medicine",
+    "source_url": "https://pm2027.acpm.org/Call-for-Abstracts#2027",
+    "booking_url": "https://pm2027.acpm.org/Call-for-Abstracts#2027",
+    "organiser_url": "https://pm2027.acpm.org/Register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1195.0,
+      "ACPM Member · Member · Early",
+      "2027-03-16"
+     ],
+     [
+      "USD",
+      1310.0,
+      "ACPM Member · Member · Advance",
+      "2027-04-06"
+     ],
+     [
+      "USD",
+      1535.0,
+      "ACPM Member · Member · On-Site",
+      null
+     ],
+     [
+      "USD",
+      520.0,
+      "ACPM Member · One-Day Pass · Early",
+      "2027-03-16"
+     ],
+     [
+      "USD",
+      620.0,
+      "ACPM Member · One-Day Pass · Advance",
+      "2027-04-06"
+     ],
+     [
+      "USD",
+      725.0,
+      "ACPM Member · One-Day Pass · On-Site",
+      null
+     ],
+     [
+      "USD",
+      1425.0,
+      "Non-Member · Early",
+      "2027-03-16"
+     ],
+     [
+      "USD",
+      1535.0,
+      "Non-Member · Advance",
+      "2027-04-06"
+     ],
+     [
+      "USD",
+      1765.0,
+      "Non-Member · On-Site",
+      null
+     ],
+     [
+      "USD",
+      620.0,
+      "Non-Member · One-Day Pass · Early",
+      "2027-03-16"
+     ],
+     [
+      "USD",
+      725.0,
+      "Non-Member · One-Day Pass · Advance",
+      "2027-04-06"
+     ],
+     [
+      "USD",
+      830.0,
+      "Non-Member · One-Day Pass · On-Site",
+      null
+     ],
+     [
+      "USD",
+      540.0,
+      "Medical Student/Resident Member · Early",
+      "2027-03-16"
+     ],
+     [
+      "USD",
+      625.0,
+      "Medical Student/Resident Member · Advance",
+      "2027-04-06"
+     ],
+     [
+      "USD",
+      740.0,
+      "Medical Student/Resident Member · On-Site",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "413": {
+  "society": "CAEP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "CAEP Annual Conference 2027",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-18",
+    "venue_name": "Halifax Convention Centre",
+    "city": "Halifax",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Emergency Medicine",
+    "organiser_name": "Canadian Association of Emergency Physicians",
+    "source_url": "https://www.caepconference.ca/registration-2027#2027",
+    "booking_url": "https://www.caepconference.ca/registration-2027#2027",
+    "organiser_url": "https://www.caepconference.ca/registration-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "CAD",
+      1775.0,
+      "Physician · Full registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      2495.0,
+      "Physician · Full registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      850.0,
+      "Physician · Daily registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      1150.0,
+      "Physician · Daily registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      675.0,
+      "Resident · Full registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      975.0,
+      "Resident · Full registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      350.0,
+      "Resident · Daily registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      450.0,
+      "Resident · Daily registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      500.0,
+      "Student · Full registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      740.0,
+      "Student · Full registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      275.0,
+      "Student · Daily registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      350.0,
+      "Student · Daily registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      850.0,
+      "Associate · Full registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      1050.0,
+      "Associate · Full registration · Non-Member",
+      null
+     ],
+     [
+      "CAD",
+      435.0,
+      "Associate · Daily registration · Member",
+      null
+     ],
+     [
+      "CAD",
+      525.0,
+      "Associate · Daily registration · Non-Member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "427": {
+  "society": "ISPD Prenatal",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISPD International Conference on Prenatal Diagnosis and Therapy 2027",
+    "start_date": "2027-06-20",
+    "end_date": "2027-06-23",
+    "city": "Calgary",
+    "country": "Canada",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Obstetrics & Gynaecology",
+    "organiser_name": "International Society for Prenatal Diagnosis",
+    "source_url": "https://www.ispdhome.org/#2027",
+    "booking_url": "https://www.ispdhome.org/#2027",
+    "organiser_url": "https://www.ispdhome.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "441": {
+  "society": "IHS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 10.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "International Headache Congress (IHC 2027)",
+    "start_date": "2027-09-08",
+    "end_date": "2027-09-11",
+    "city": "Athens",
+    "country": "Greece",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Neurology",
+    "organiser_name": "International Headache Society",
+    "source_url": "https://ihc2027.org/#2027",
+    "booking_url": "https://ihc2027.org/#2027",
+    "organiser_url": "https://ihc2027.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "455": {
+  "society": "APHRS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 20.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "APHRS Scientific Session 2027",
+    "start_date": "2027-10-20",
+    "end_date": "2027-10-24",
+    "city": "Taipei",
+    "country": "Taiwan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "Asia Pacific Heart Rhythm Society",
+    "source_url": "https://aphrs2027.com",
+    "booking_url": "https://aphrs2027.com",
+    "organiser_url": "https://aphrs2027.com",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "APHRS Summit 2027",
+    "start_date": "2027-02-19",
+    "end_date": "2027-02-20",
+    "city": "Shenzhen",
+    "country": "China",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Cardiology",
+    "organiser_name": "Asia Pacific Heart Rhythm Society",
+    "source_url": "https://www.aphrs.org/meetings/aphrs-summit-meeting-arrhythmia-symposium/701-aphrs-summit-2027-shenzhen-china",
+    "booking_url": "https://www.aphrs.org/meetings/aphrs-summit-meeting-arrhythmia-symposium/701-aphrs-summit-2027-shenzhen-china",
+    "organiser_url": "https://www.aphrs.org/meetings/aphrs-summit-meeting-arrhythmia-symposium/701-aphrs-summit-2027-shenzhen-china",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "469": {
+  "society": "AAOMP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 8.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAOMP Annual Meeting 2027",
+    "start_date": "2027-04-02",
+    "end_date": "2027-04-05",
+    "venue_name": "The Westin New Orleans",
+    "city": "New Orleans",
+    "region": "Louisiana",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Pathology",
+    "organiser_name": "American Academy of Oral and Maxillofacial Pathology",
+    "source_url": "https://www.aaomp.org/AAOMP/AAOMP/Events/Annual_Meeting/2027/2027_AnnualMeeting.aspx#2027",
+    "booking_url": "https://www.aaomp.org/AAOMP/AAOMP/Events/Annual_Meeting/2027/2027_AnnualMeeting.aspx#2027",
+    "organiser_url": "https://www.aaomp.org/AAOMP/AAOMP/Events/Annual_Meeting/2027/2027_AnnualMeeting.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "483": {
+  "society": "CFPC",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.5,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Family Medicine Forum 2027",
+    "start_date": "2027-11-17",
+    "end_date": "2027-11-20",
+    "venue_name": "Vancouver Convention Centre",
+    "city": "Vancouver",
+    "country": "Canada",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Practice",
+    "organiser_name": "College of Family Physicians of Canada",
+    "source_url": "https://fmf.cfpc.ca/hours-location/#2027",
+    "booking_url": "https://fmf.cfpc.ca/hours-location/#2027",
+    "organiser_url": "https://fmf.cfpc.ca/hours-location/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "497": {
+  "society": "ASRA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 28.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Annual Regional Anesthesiology and Acute Pain Medicine Meeting 2027",
+    "start_date": "2027-05-13",
+    "end_date": "2027-05-15",
+    "venue_name": "Marriott Marquis Houston",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "American Society of Regional Anesthesia and Pain Medicine",
+    "source_url": "https://asra.com/events-education/ra-acute-meeting#2027",
+    "booking_url": "https://asra.com/events-education/ra-acute-meeting#2027",
+    "organiser_url": "https://asra.com/events-education/ra-acute-meeting/register",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      965.0,
+      "Physician Member of ASRA Pain Medicine · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1090.0,
+      "Physician Member of ASRA Pain Medicine · Regular",
+      null
+     ],
+     [
+      "USD",
+      1210.0,
+      "Physician Member of ASRA Pain Medicine · Onsite",
+      null
+     ],
+     [
+      "USD",
+      965.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1090.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Regular",
+      null
+     ],
+     [
+      "USD",
+      1210.0,
+      "Physician Member of ESRA, AFSRA, LASRA, AOSRA-PM · Onsite",
+      null
+     ],
+     [
+      "USD",
+      1485.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      1680.0,
+      "Physician Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1795.0,
+      "Physician Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      310.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      370.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      430.0,
+      "Trainee (Resident/Fellow/Medical Student) Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      485.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      545.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      605.0,
+      "Trainee (Resident/Fellow/Medical Student) Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      565.0,
+      "Affiliate Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      695.0,
+      "Affiliate Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      815.0,
+      "Affiliate Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      840.0,
+      "Non-Physician, Non-Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      970.0,
+      "Non-Physician, Non-Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      1085.0,
+      "Non-Physician, Non-Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      550.0,
+      "Active-Duty Military ASRA Pain Medicine Member · Onsite",
+      null
+     ],
+     [
+      "USD",
+      655.0,
+      "Day Rate · Early-Bird",
+      "2027-03-18"
+     ],
+     [
+      "USD",
+      775.0,
+      "Day Rate · Regular",
+      null
+     ],
+     [
+      "USD",
+      895.0,
+      "Day Rate · Onsite",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "ASRA Ultrasound-Guided Regional Anesthesia Course 2027",
+    "start_date": "2027-03-20",
+    "end_date": "2027-03-21",
+    "venue_name": "University of North Carolina at Chapel Hill",
+    "city": "Chapel Hill",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Anaesthetics",
+    "organiser_name": "American Society of Regional Anesthesia and Pain Medicine",
+    "source_url": "https://asra.com/events-education/courses/ugra",
+    "booking_url": "https://asra.com/events-education/courses/ugra",
+    "organiser_url": "https://asra.com/events-education/courses/ugra",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1425.0,
+      "Physician Member of ASRA, AFSRA, ESRA, LASRA, AOSRA · Early-Bird",
+      "2027-01-23"
+     ],
+     [
+      "USD",
+      1540.0,
+      "Physician Member of ASRA, AFSRA, ESRA, LASRA, AOSRA · Regular",
+      null
+     ],
+     [
+      "USD",
+      1880.0,
+      "Physician Non-Member · Early-Bird",
+      "2027-01-23"
+     ],
+     [
+      "USD",
+      1995.0,
+      "Physician Non-Member · Regular",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "511": {
+  "society": "WAO",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "World Allergy Congress 2027",
+    "start_date": "2027-10-21",
+    "end_date": "2027-10-23",
+    "city": "Florianópolis",
+    "country": "Brazil",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Allergy & Immunology",
+    "organiser_name": "World Allergy Organization",
+    "source_url": "https://worldallergy.org/#2027",
+    "booking_url": "https://worldallergy.org/#2027",
+    "organiser_url": "https://worldallergy.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
