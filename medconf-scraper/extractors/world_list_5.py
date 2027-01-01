@@ -156,13 +156,13 @@ class ASPIREExtractor(Meeting):
     TITLE = "ASPIRE Congress {year}"
     DAYS = re.compile(r"will take place from (?P<when>\d+ to \d+ \w+ 20\d\d) at PACIFICO")
     CITY, COUNTRY, HALL, ABOUT = "Yokohama", "Japan", "PACIFICO Yokohama North", "Under the theme"
-    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying|USD 110")
+    KNOWN = re.compile(r"(?i)luncheon|^USD 20$|cancellation fee|trade visitor|accompanying|USD 110|Membership Bundle|Add-on")
 
     def tickets(self, html: str, start: date) -> List[Dict[str, Any]]:
         main = next((t for t in tables(html) if "Registration Categories" in plain(t)), "")
         extra = next((t for t in tables(html) if "Fees for Pre-Congress Courses" in plain(t)), "")
-        out = rates(re.sub(r"(?i)sign up to be an aspire member.*?(?=</t[dh]>)", "", main, flags=re.S), start, skip=re.compile(r"^(?:Trade Visitor|Accompanying)"))
-        more = rates(re.sub(r"Add-on: [^<]*\((Hands-on workshop)\)", r"The Laboratory of 2030: \1 (add-on)", extra), start, group="Pre-Congress Course", who=lambda c: re.sub(r"^\d$", "", plain(c)))
+        out = rates(re.sub(r"(?i)sign up to be an aspire member.*?(?=</t[dh]>)", "", main, flags=re.S), start, skip=re.compile(r"^(?:Trade Visitor|Accompanying|Main Congress & 1-Year)"))
+        more = rates(re.sub(r"(The Laboratory) of 2030", r"\1", extra), start, skip=re.compile("Add-on"), group="Pre-Congress Course", who=lambda c: re.sub(r"^\d$", "", plain(c)))
         return out + more if out and more else []
 
 

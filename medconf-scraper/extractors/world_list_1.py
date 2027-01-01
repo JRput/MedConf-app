@@ -12,7 +12,7 @@ from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_1 import links
 from .main_list_3 import days
 from .society_reader import SocietyReader, in_reach, tables, whole
-from .world_societies import mark, place
+from .world_societies import DrawnReader, mark, place
 
 _MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
 _US_DAY = re.compile(rf"\b(\d\d?)/(\d\d?)/(20\d\d|\d\d)\b|\b({_MONTH}) (\d\d?)(?:st|nd|rd|th)?\b(?:,? (20\d\d))?|\b(\d\d?)(?:st|nd|rd|th)? ({_MONTH})(?:,? (20\d\d))?")
@@ -463,6 +463,11 @@ class SCDAExtractor(Meeting):
 COSM = "https://cosm.md/registration-information/"
 
 
+class AtCosm(DrawnReader):
+    """The joint meeting's site answers a browser under its own name only."""
+    DRAWN, SELECTOR, OWN_NAME = re.compile(r"https://cosm\.md/"), "table", True
+
+
 def cosm(page: str, code: str, start: date) -> List[Dict[str, Any]]:
     """One society's rows of the shared price table, under the heading "AHNS | AHNS Early | AHNS Late", and the tickets to the whole week."""
     out, head, mine = [], [], False
@@ -483,7 +488,7 @@ def cosm(page: str, code: str, start: date) -> List[Dict[str, Any]]:
     return out if any(x["tier_label"].startswith(code) for x in out) else []
 
 
-class AHNSExtractor(SocietyReader):
+class AHNSExtractor(AtCosm):
     SOCIETY, SPECIALTY, ORGANISER = "AHNS", "Otolaryngology", "American Head & Neck Society"
     KNOWN = re.compile(r"Group Rate|^\$\d+$")
     LISTING_URL = "https://www.ahns.info/meetings/"
@@ -509,7 +514,7 @@ class AHNSExtractor(SocietyReader):
         return None
 
 
-class ANSExtractor(Meeting):
+class ANSExtractor(AtCosm, Meeting):
     SOCIETY, SPECIALTY, ORGANISER = "ANS", "Otolaryngology", "American Neurotology Society"
     KNOWN = re.compile(r"^\$\d+$")
     LISTING_URL = "https://www.americanneurotologysociety.com/ans-spring-meeting-2027-seattle"
@@ -521,7 +526,7 @@ class ANSExtractor(Meeting):
         return cosm(html, self.SOCIETY, start)
 
 
-class ARSExtractor(SocietyReader):
+class ARSExtractor(AtCosm):
     SOCIETY, SPECIALTY, ORGANISER = "ARS", "Otolaryngology", "American Rhinologic Society"
     LISTING_URL = "https://www.american-rhinologic.org/upcoming-ars-meetings"
     WINTER = "https://cvent.me/WEbD1n"

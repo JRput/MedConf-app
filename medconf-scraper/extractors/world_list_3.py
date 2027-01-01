@@ -7,6 +7,7 @@ from .event_site import FeeRead, page_lines, plain, tier
 from .main_list_3 import days
 from .society_reader import tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates
+from .world_societies import DrawnReader
 
 
 class ADHDExtractor(Meeting):
@@ -154,8 +155,9 @@ class ADLMExtractor(Meeting):
     CITY, ABOUT = "Chicago", "ADLM 2027 unites"
 
 
-class AIDHExtractor(Meeting):
+class AIDHExtractor(DrawnReader, Meeting):
     """Each ticket stands on one line with its price, under a heading for the time or the kind of ticket."""
+    DRAWN, SELECTOR, OWN_NAME = re.compile(r"https://digitalhealth\.org\.au/"), "h1, h2", True             # an ordinary request gets "520"
     SOCIETY, SPECIALTY, ORGANISER = "AIDH", "Digital Health", "Australasian Institute of Digital Health"
     KNOWN = re.compile(r"SANE|\$14\b|Lila|Rachel")
     LISTING_URL = "https://digitalhealth.org.au/hic/"

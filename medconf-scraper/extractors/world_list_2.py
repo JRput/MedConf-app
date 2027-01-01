@@ -73,7 +73,7 @@ class CRAExtractor(Listed):
     KNOWN_EVENTS = re.compile(r"EULAR|GCOM|(?i:rounds)")
     KNOWN = re.compile(r"(?i)\$10,000|savings|SAVE|\$460|Early bird deadline")
     ROW = re.compile(r"^20\d\d (?P<title>CRA RheumReview|Annual Scientific Meeting)\n(?P<when>\w+ \d+[^\n]*)\n(?!Registration)?(?P<hall>(?:Hotel|Hyatt|Fairmont|Sheraton|Westin)[^\n]*)?", re.M)
-    WHO = {"CRA Member \u2013 Regular": "CRA Member", "CRA Member \u2013 Trainee": "CRA Trainee Member", "Residents/Students/Post Docs": "", "AHPA Member": "", "Non-member (non-industry)": "", "Sponsor Rep (scientific/medical division)": "Sponsor representative"}
+    WHO = {"CRA Member \u2013 Regular": "CRA Member", "CRA Member \u2013 Trainee": "CRA Trainee Member", "Residents/Students/Post Docs": "", "AHPA Member": "", "Non-member (non-industry)": ""}
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
         lines, out = page_lines(html), []
