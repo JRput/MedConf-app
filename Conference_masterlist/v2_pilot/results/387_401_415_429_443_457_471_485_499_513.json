@@ -1,0 +1,1065 @@
+{
+ "387": {
+  "society": "SAR",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SAR Annual Meeting 2027",
+    "start_date": "2027-02-28",
+    "end_date": "2027-03-05",
+    "venue_name": "Omni La Costa",
+    "city": "Carlsbad",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Society of Abdominal Radiology",
+    "source_url": "https://abdominalradiology.org/annual-meeting/#2027",
+    "booking_url": "https://abdominalradiology.org/annual-meeting/#2027",
+    "organiser_url": "https://abdominalradiology.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "SAR Annual Meeting 2028",
+    "start_date": "2028-03-19",
+    "end_date": "2028-03-24",
+    "venue_name": "Hyatt Regency Hill Country",
+    "city": "San Antonio",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Radiology",
+    "organiser_name": "Society of Abdominal Radiology",
+    "source_url": "https://abdominalradiology.org/annual-meeting/#2028",
+    "booking_url": "https://abdominalradiology.org/annual-meeting/#2028",
+    "organiser_url": "https://abdominalradiology.org/annual-meeting/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "401": {
+  "society": "CDS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Chicago Dental Society Midwinter Meeting 2027",
+    "start_date": "2027-02-25",
+    "end_date": "2027-02-27",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "Chicago Dental Society",
+    "source_url": "https://www.cds.org/event/midwinter-meeting-2027/#2027",
+    "booking_url": "https://www.cds.org/event/midwinter-meeting-2027/#2027",
+    "organiser_url": "https://www.cds.org/event/midwinter-meeting-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "415": {
+  "society": "RANZCP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 4,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 37.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "RANZCP 2027 Congress",
+    "start_date": "2027-05-16",
+    "end_date": "2027-05-20",
+    "venue_name": "Te Pae Christchurch Convention Centre",
+    "city": "Christchurch",
+    "country": "New Zealand",
+    "event_format": "hybrid",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "Royal Australian and New Zealand College of Psychiatrists",
+    "source_url": "https://www.ranzcp.org/events#ranzcp-2027-congress-2027",
+    "booking_url": "https://www.ranzcp.org/events#ranzcp-2027-congress-2027",
+    "organiser_url": "https://www.congress.ranzcp.org/inpersonfeesandinclusions",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "NZD",
+      1925.0,
+      "In person · RANZCP Fellow/Affiliate · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      2385.0,
+      "In person · RANZCP Fellow/Affiliate · Standard",
+      null
+     ],
+     [
+      "NZD",
+      2260.0,
+      "In person · Non-RANZCP Psychiatrist/Medical Practitioner (International – Category A) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      2700.0,
+      "In person · Non-RANZCP Psychiatrist/Medical Practitioner (International – Category A) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      1045.0,
+      "In person · RANZCP Trainee or SIMG Associate Member · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      1260.0,
+      "In person · RANZCP Trainee or SIMG Associate Member · Standard",
+      null
+     ],
+     [
+      "NZD",
+      1045.0,
+      "In person · Registrar/Allied Health/Non-Medical (Aus, NZ & International – Category A) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      1260.0,
+      "In person · Registrar/Allied Health/Non-Medical (Aus, NZ & International – Category A) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      745.0,
+      "In person · Registrar/Allied Health/Non-Medical (International – Other) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      925.0,
+      "In person · Registrar/Allied Health/Non-Medical (International – Other) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      1700.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category B) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      2070.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category B) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      1275.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category C) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      1540.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category C) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      850.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category D) · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      1025.0,
+      "In person · Psychiatrist/Medical Practitioner (International – Category D) · Standard",
+      null
+     ],
+     [
+      "NZD",
+      835.0,
+      "In person · NGO Representative · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      985.0,
+      "In person · NGO Representative · Standard",
+      null
+     ],
+     [
+      "NZD",
+      1380.0,
+      "In person · Retired RANZCP Fellow · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      1695.0,
+      "In person · Retired RANZCP Fellow · Standard",
+      null
+     ],
+     [
+      "NZD",
+      2145.0,
+      "In person · RANZCP CPD Participant / Certificant Member · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      2565.0,
+      "In person · RANZCP CPD Participant / Certificant Member · Standard",
+      null
+     ],
+     [
+      "NZD",
+      835.0,
+      "In person · Medical Graduate – Pre-Vocational/Student/PIF Membe · Early Bird",
+      "2027-02-26"
+     ],
+     [
+      "NZD",
+      985.0,
+      "In person · Medical Graduate – Pre-Vocational/Student/PIF Membe · Standard",
+      null
+     ],
+     [
+      "NZD",
+      895.0,
+      "In person · One day · RANZCP Fellow/Affiliate (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      615.0,
+      "In person · One day · RANZCP Fellow/Affiliate (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      1080.0,
+      "In person · One day · Non-RANZCP Psychiatrist/Medical Practitioner (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      770.0,
+      "In person · One day · Non-RANZCP Psychiatrist/Medical Practitioner (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      500.0,
+      "In person · One day · RANZCP Trainee (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      345.0,
+      "In person · One day · RANZCP Trainee (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      500.0,
+      "In person · One day · Registrar/Allied Health/Non-Medical (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      345.0,
+      "In person · One day · Registrar/Allied Health/Non-Medical (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      345.0,
+      "In person · One day · NGO Representative (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      235.0,
+      "In person · One day · NGO Representative (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      660.0,
+      "In person · One day · Retired RANZCP Fellow (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      465.0,
+      "In person · One day · Retired RANZCP Fellow (Thurs)",
+      null
+     ],
+     [
+      "NZD",
+      355.0,
+      "In person · One day · Medical Graduate – Pre Vocational/Student/PIF Member (Mon-Wed)",
+      null
+     ],
+     [
+      "NZD",
+      1150.0,
+      "Virtual · RANZCP Fellow/Affiliate",
+      null
+     ],
+     [
+      "NZD",
+      875.0,
+      "Virtual · Retired RANZCP Fellow",
+      null
+     ],
+     [
+      "NZD",
+      1350.0,
+      "Virtual · Non-RANZCP Psychiatrist/Medical Practitioner",
+      null
+     ],
+     [
+      "NZD",
+      625.0,
+      "Virtual · RANZCP Trainee or SIMG Associate Member",
+      null
+     ],
+     [
+      "NZD",
+      625.0,
+      "Virtual · Registrar/Allied Health/Non-Medical",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "RANZCP SA Branch Conference 2027",
+    "start_date": "2027-03-13",
+    "end_date": "2027-03-13",
+    "venue_name": "Crowne Plaza Mawson Lakes",
+    "city": "Adelaide",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "Royal Australian and New Zealand College of Psychiatrists",
+    "source_url": "https://www.ranzcp.org/events#ranzcp-sa-branch-conference-2027",
+    "booking_url": "https://www.ranzcp.org/events#ranzcp-sa-branch-conference-2027",
+    "organiser_url": "https://www.ranzcp.org/events-learning/ranzcp-sa-branch-conference-2027",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      120.0,
+      "Fellow/Affiliate · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "AUD",
+      180.0,
+      "Fellow/Affiliate · Standard",
+      null
+     ],
+     [
+      "AUD",
+      100.0,
+      "Trainee · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "AUD",
+      130.0,
+      "Trainee · Standard",
+      null
+     ],
+     [
+      "AUD",
+      90.0,
+      "PIF · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "AUD",
+      100.0,
+      "PIF · Standard",
+      null
+     ],
+     [
+      "AUD",
+      190.0,
+      "Non-RANZCP Member · Early Bird",
+      "2027-01-29"
+     ],
+     [
+      "AUD",
+      235.0,
+      "Non-RANZCP Member · Standard",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Faculty of Child and Adolescent Psychiatry 2027 Conference",
+    "start_date": "2027-09-01",
+    "end_date": "2027-09-03",
+    "city": "Canberra",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "Royal Australian and New Zealand College of Psychiatrists",
+    "source_url": "https://www.ranzcp.org/events#faculty-of-child-and-adolescent-psychiatry-2027-conference-2027",
+    "booking_url": "https://www.ranzcp.org/events#faculty-of-child-and-adolescent-psychiatry-2027-conference-2027",
+    "organiser_url": "https://www.ranzcp.org/events-learning/faculty-of-child-and-adolescent-psychiatry-2027-conference",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "Faculty of Psychiatry of Old Age 2027 Conference",
+    "start_date": "2027-10-20",
+    "end_date": "2027-10-22",
+    "venue_name": "InterContinental Adelaide",
+    "city": "Adelaide",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "Royal Australian and New Zealand College of Psychiatrists",
+    "source_url": "https://www.ranzcp.org/events#faculty-of-psychiatry-of-old-age-2027-conference-2027",
+    "booking_url": "https://www.ranzcp.org/events#faculty-of-psychiatry-of-old-age-2027-conference-2027",
+    "organiser_url": "https://www.ranzcp.org/events",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "429": {
+  "society": "WPA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 32.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "27th World Congress of Psychiatry 2027",
+    "start_date": "2027-11-04",
+    "end_date": "2027-11-07",
+    "city": "Cartagena",
+    "country": "Colombia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "World Psychiatric Association",
+    "source_url": "https://www.wpanet.org/upcoming-congresses-events#2027",
+    "booking_url": "https://www.wpanet.org/upcoming-congresses-events#2027",
+    "organiser_url": "https://www.wpanet.org/upcoming-congresses-events",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "WPA Regional Congress Uzbekistan 2027",
+    "start_date": "2027-06-24",
+    "end_date": "2027-06-27",
+    "city": "Tashkent",
+    "country": "Uzbekistan",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Psychiatry",
+    "organiser_name": "World Psychiatric Association",
+    "source_url": "https://www.wpanet.org/#regional-2027-06-24",
+    "booking_url": "https://www.wpanet.org/#regional-2027-06-24",
+    "organiser_url": "https://www.wpanet.org/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "443": {
+  "society": "AAST",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Annual Meeting of AAST & Clinical Congress of Acute Care Surgery 2027",
+    "start_date": "2027-09-15",
+    "end_date": "2027-09-15",
+    "venue_name": "Hyatt Regency Chicago",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Association for the Surgery of Trauma",
+    "source_url": "https://www.aast.org/annual-meeting/program#2027",
+    "booking_url": "https://www.aast.org/annual-meeting/program#2027",
+    "organiser_url": "https://www.aast.org/annual-meeting/program",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAST Practical Surgery Summit 2027",
+    "start_date": "2027-05-18",
+    "end_date": "2027-05-21",
+    "venue_name": "Hyatt Regency Phoenix",
+    "city": "Phoenix",
+    "region": "Arizona",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Surgery",
+    "organiser_name": "American Association for the Surgery of Trauma",
+    "source_url": "https://www.aast.org/education/pss.html",
+    "booking_url": "https://www.aast.org/education/pss.html",
+    "organiser_url": "https://www.aast.org/education/pss.html",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "457": {
+  "society": "ACRRM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.7,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "Rural Medicine Australia 2027",
+    "start_date": "2027-10-27",
+    "end_date": "2027-10-30",
+    "venue_name": "Cairns Convention Centre",
+    "city": "Cairns",
+    "country": "Australia",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "General Practice",
+    "organiser_name": "Australian College of Rural and Remote Medicine",
+    "source_url": "https://rma.acrrm.org.au/#2027",
+    "booking_url": "https://rma.acrrm.org.au/#2027",
+    "organiser_url": "https://rma.acrrm.org.au/rma27/rma27-registration/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "AUD",
+      1280.0,
+      "Member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      960.0,
+      "Registrar · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      715.0,
+      "Prevocational · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      425.0,
+      "Student · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      1515.0,
+      "Member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1205.0,
+      "Registrar · Standard",
+      null
+     ],
+     [
+      "AUD",
+      870.0,
+      "Prevocational · Standard",
+      null
+     ],
+     [
+      "AUD",
+      540.0,
+      "Student · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1655.0,
+      "Non-member · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      1125.0,
+      "Non-member registrar · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      925.0,
+      "Non-member prevocational · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      435.0,
+      "Non-member student · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      1960.0,
+      "Non-member · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1305.0,
+      "Non-member registrar · Standard",
+      null
+     ],
+     [
+      "AUD",
+      1305.0,
+      "Non-member prevocational · Standard",
+      null
+     ],
+     [
+      "AUD",
+      830.0,
+      "One day · Delegate · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      630.0,
+      "One day · Registrar · Early Bird",
+      "2027-06-30"
+     ],
+     [
+      "AUD",
+      980.0,
+      "One day · Delegate · Standard",
+      null
+     ],
+     [
+      "AUD",
+      750.0,
+      "One day · Registrar · Standard",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "471": {
+  "society": "ACG",
+  "status": "blocked",
+  "error": "blocked by anti-bot challenge (https://gi.org/education/educational-resources/?topic=Meeting); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 21.5,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "485": {
+  "society": "ISAPS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 2,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 19.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ISAPS Face Masters 2027",
+    "start_date": "2027-03-05",
+    "end_date": "2027-03-07",
+    "city": "St Louis",
+    "region": "Missouri",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society of Aesthetic Plastic Surgery",
+    "source_url": "https://www.isaps.org/education/events/events-calendar/#isaps-face-masters-2027",
+    "booking_url": "https://www.isaps.org/education/events/events-calendar/#isaps-face-masters-2027",
+    "organiser_url": "https://www.isaps.org/education/events/isaps-courses/face-masters-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "ISAPS Olympiad World Congress 2027",
+    "start_date": "2027-09-01",
+    "end_date": "2027-09-04",
+    "venue_name": "Intercontinental O2 London",
+    "city": "London",
+    "region": "London",
+    "country": "United Kingdom",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Plastic Surgery",
+    "organiser_name": "International Society of Aesthetic Plastic Surgery",
+    "source_url": "https://www.isaps.org/education/events/events-calendar/#isaps-olympiad-world-congress-2027",
+    "booking_url": "https://www.isaps.org/education/events/events-calendar/#isaps-olympiad-world-congress-2027",
+    "organiser_url": "https://www.isaps.org/education/events/olympiad-london-2027/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "499": {
+  "society": "AAPD",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 6,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 29.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAPD Annual Session 2027",
+    "start_date": "2027-05-27",
+    "end_date": "2027-05-30",
+    "venue_name": "Gaylord National Resort & Convention Center",
+    "city": "National Harbor",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2027",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2027",
+    "organiser_url": "https://www.aapd.org/education/aapd-2027/registration-housing/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      950.0,
+      "Member · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      1150.0,
+      "Member · Regular",
+      null
+     ],
+     [
+      "USD",
+      480.0,
+      "Member (Year 1&2) · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      680.0,
+      "Member (Year 1&2) · Regular",
+      null
+     ],
+     [
+      "USD",
+      360.0,
+      "Life/Retired · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      560.0,
+      "Life/Retired · Regular",
+      null
+     ],
+     [
+      "USD",
+      1795.0,
+      "Non-Member Dentist · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      1995.0,
+      "Non-Member Dentist · Regular",
+      null
+     ],
+     [
+      "USD",
+      1395.0,
+      "International Dentist · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      1595.0,
+      "International Dentist · Regular",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Student · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      185.0,
+      "Student · Regular",
+      null
+     ],
+     [
+      "USD",
+      290.0,
+      "Office Team · Early",
+      "2027-04-01"
+     ],
+     [
+      "USD",
+      550.0,
+      "Office Team · Regular",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AAPD Annual Session 2028",
+    "start_date": "2028-05-25",
+    "end_date": "2028-05-28",
+    "city": "Nashville",
+    "region": "Tennessee",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2028",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2028",
+    "organiser_url": "https://www.aapd.org/education/meetings-calendar-aapd/aapd-2028/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAPD Annual Session 2029",
+    "start_date": "2029-05-24",
+    "end_date": "2029-05-27",
+    "city": "Honolulu",
+    "region": "Hawaii",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2029",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2029",
+    "organiser_url": "https://www.aapd.org/education/meetings-calendar-aapd/aapd-2029/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAPD Annual Session 2030",
+    "start_date": "2030-05-23",
+    "end_date": "2030-05-26",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2030",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-annual-session-2030",
+    "organiser_url": "https://www.aapd.org/education/meetings-calendar-aapd/aapd-2030/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "AAPD Qualifying Exam Prep Course 2027",
+    "start_date": "2027-02-05",
+    "end_date": "2027-02-07",
+    "venue_name": "Hyatt Regency Houston Downtown",
+    "city": "Houston",
+    "region": "Texas",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-qualifying-exam-prep-course-2027",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#aapd-qualifying-exam-prep-course-2027",
+    "organiser_url": "https://www.aapd.org/education/meetings-calendar-aapd/qualifying-exam-prep/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1430.0,
+      "AAPD Member · By January 5, 2027",
+      "2027-01-05"
+     ],
+     [
+      "USD",
+      1630.0,
+      "AAPD Member · After January 5, 2027",
+      null
+     ],
+     [
+      "USD",
+      715.0,
+      "AAPD Student Member · By January 5, 2027",
+      "2027-01-05"
+     ],
+     [
+      "USD",
+      915.0,
+      "AAPD Student Member · After January 5, 2027",
+      null
+     ],
+     [
+      "USD",
+      1630.0,
+      "Non-Member · By January 5, 2027",
+      "2027-01-05"
+     ],
+     [
+      "USD",
+      1830.0,
+      "Non-Member · After January 5, 2027",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "Joint Faculty of Dentistry RCSI / AAPD Conference 2027",
+    "start_date": "2027-10-15",
+    "end_date": "2027-10-16",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "American Academy of Pediatric Dentistry",
+    "source_url": "https://www.aapd.org/education/meetings-calendar-aapd/#joint-faculty-of-dentistry-rcsi-aapd-conference-2027",
+    "booking_url": "https://www.aapd.org/education/meetings-calendar-aapd/#joint-faculty-of-dentistry-rcsi-aapd-conference-2027",
+    "organiser_url": "https://www.aapd.org/education/meetings-calendar-aapd/joint-faculty-of-dentistry-rcsi--aapd-conference/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "513": {
+  "society": "WSPID",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 13.0,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "World Congress of the World Society for Pediatric Infectious Diseases 2027",
+    "start_date": "2027-11-09",
+    "end_date": "2027-11-12",
+    "city": "Mexico City",
+    "country": "Mexico",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Infectious Disease",
+    "organiser_name": "World Society for Pediatric Infectious Diseases",
+    "source_url": "https://wspid2027.com/#2027",
+    "booking_url": "https://wspid2027.com/#2027",
+    "organiser_url": "https://wspid2027.com/",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
