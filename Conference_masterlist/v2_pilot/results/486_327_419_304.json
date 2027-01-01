@@ -1,0 +1,89 @@
+{
+ "486": {
+  "society": "SAEM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 16.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "327": {
+  "society": "UKNOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 116.6,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "on its own page, never opened (https://www.cambridge-symposium.org.uk/): CPD points - 18"
+   }
+  ]
+ },
+ "419": {
+  "society": "SOAP",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 1,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 44.8,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "SOAP Annual Meeting 2028",
+    "start_date": "2028-04-27",
+    "end_date": "2028-04-30",
+    "venue_name": "El Conquistador Resort",
+    "city": "Fajardo",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Anaesthetics",
+    "organiser_name": "Society for Obstetric Anesthesia and Perinatology",
+    "source_url": "https://www.soap.org/future-annual-meetings#2028",
+    "booking_url": "https://www.soap.org/future-annual-meetings#2028",
+    "organiser_url": "https://www.soap.org/future-annual-meetings",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "304": {
+  "society": "BAPO",
+  "status": "blocked",
+  "error": "blocked by anti-bot challenge (https://www.bapo.co.uk/upcoming-events/); No event cards extracted from listing",
+  "summary": {
+   "conferences_found": 0,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 23.0,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ }
+}
