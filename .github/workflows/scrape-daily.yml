@@ -264,6 +264,45 @@ jobs:
           - group: VV
             source_ids: "514,515,516,517,518,519,520,521,522,523,524"
             source_names: "World-Stroke-Organization AAHKS AAOMS AABB Nemours RNZCGP FISPGHAN AOA-Australia TTS CAR ISN-Neuropathology"
+          - group: WW
+            source_ids: "525,526,527,528,529,530,531,532,533,534,535,536"
+            source_names: "MSE-NHS BIGSPD Bone-Research-Society BAOP NAPICU BEECS BNCS British-Photodermatology-Group BriSCEV BSRS BSER BSLM"
+          - group: XX
+            source_ids: "537,538,539,540,541,542,543,544,545,546,547,548"
+            source_names: "Guarantors-of-Brain ILD-IN IAS-Simulation London-Pain-Forum OSEM BSID UKMCS GWSSA Liverpool-Society-of-Anaesthetists MIO NEOS NTAM"
+          - group: YY
+            source_ids: "549,550,551,552,553,554,555,556,557,558,559,560"
+            source_names: "Partners-in-Paediatrics Scottish-Airway-Group Scottish-Dermatological-Society SICS Scottish-Ophthalmological-Club Scottish-Society-of-Gastroenterology Scottish-Society-of-Physicians SASWR Society-of-Physicians-in-Wales SENA Welsh-Intensive-Care-Society Welsh-Surgical-Society"
+          - group: ZZ
+            source_ids: "561,562,563,564,565,566,567,568,569,570,571,572"
+            source_names: "Wessex-Intensive-Care-Society WoSSA Herts-and-Beds-Gastroenterology CSOS STAR NWNODN Best-Practice-Show PeriOpX Convenzis IGPP GIANT-Health Midlands-Medical-Conferences"
+          - group: AB
+            source_ids: "573,574,575,576,577,578,579,580,581,582,583,584"
+            source_names: "Harm-Reduction-International SHIFT-Health-Care EURAPAG EFRR Lisbon-Stroke-Summit BIOSTROKE ECOSEP EORS EuroCTO ESDO ESAO ESWI"
+          - group: AC
+            source_ids: "585,586,587,588,589,590,591,592,593,594,595,596"
+            source_names: "ESCAIDE European-Cancer-Organisation EHTG European-Cytogeneticists-Association ESMRMB ESER ISS-SIC EMHG European-Federation-of-Audiology-Societies WADEM EUBS ESSPD"
+          - group: AD
+            source_ids: "597,598,599,600,601,602,603,604,605,606,607,608"
+            source_names: "SERGS EUROGIN ESDPPP ENCALS European-Federation-of-Autonomic-Societies EHFG EDCTP ESCD EWMA ESLD EHTEL EuroNet-MRPH"
+          - group: AE
+            source_ids: "609,610,611,612,613,614,615,616,617,618,619,620"
+            source_names: "Osteology-Foundation ORCA European-College-of-Gerodontology ASNC WABIP AABIP WEO American-Thyroid-Association Canadian-Society-of-Transplantation New-Zealand-Rheumatology-Association PANLAR PALTmed"
+          - group: AF
+            source_ids: "621,622,623,624,625,626,627,628,629,630,631,632"
+            source_names: "AACT ISHAM ACTM World-Association-for-Sexual-Health UICC JSMO AORTIC HTRS Digital-Pathology-Association Australian-Society-of-Cytology National-Lipid-Association ANZFSS"
+          - group: AG
+            source_ids: "633,634,635,636,637,638,639,640,641,642,643,644"
+            source_names: "AOSR APSCVIR Society-for-Pediatric-Anesthesia New-Zealand-Society-of-Anaesthetists Canadian-Pain-Society CCSSA CASEM Association-of-Academic-Physiatrists RMSANZ Canadian-Association-of-Paediatric-Surgeons ISBI APVRS"
+          - group: AH
+            source_ids: "645,646,647,648,649,650,651,652,653,654,655,656"
+            source_names: "American-Uveitis-Society AAFPRS ANZAPPL ALAPE APPES Oceania-Academy SIBEN CARRA NAPCRG CILAD Dubai-Derma AAAM"
+          - group: AI
+            source_ids: "657,658,659,660,661,662,663,664,665,666,667,668"
+            source_names: "ASCPD HTAi ACTA AAP-ASCI-APSA ASBH ACLM AEEDC AACD IFCN ASO GNYDM Diabetes-Canada"
+          - group: AJ
+            source_ids: "669,670,671"
+            source_names: "Digital-Health-Canada CSPL ACRP"
 
     steps:
       - name: Check out repository

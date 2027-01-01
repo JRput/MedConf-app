@@ -61,7 +61,7 @@ class WEOExtractor(Several):
 
 class ThyroidExtractor(_America):
     """Its page also names the meetings of its sister societies."""
-    SOCIETY, SPECIALTY, ORGANISER = "American Thyroid Association", "Endocrinology and Diabetes", "American Thyroid Association"
+    SOCIETY, SPECIALTY, ORGANISER = "American Thyroid Association", "Diabetes & Endocrinology", "American Thyroid Association"
     LISTING_URL = "https://www.thyroid.org/professionals/meetings/"
     KNOWN_EVENTS = re.compile(r"(?i)NJAE|WCTC|asia and oceania|european thyroid|world congress")
     _D = r" ATA \u00ae Annual Meeting\n(?P<when>\w+ \d+-\d+, 20\d\d)$"
@@ -70,7 +70,7 @@ class ThyroidExtractor(_America):
 
 class CSTExtractor(Several):
     """The same page names the meetings of others."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Canadian Society of Transplantation", "Transplant Surgery", "Canadian Society of Transplantation", "Canada", "CAD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Canadian Society of Transplantation", "Transplantation", "Canadian Society of Transplantation", "Canada", "CAD"
     LISTING_URL = "https://www.cst-transplant.ca/Future_Events.html"
     EVENTS = tuple(Ev("CST Annual Scientific Meeting {year}", rf"^(?P<year>{y}), (?P<when>\w+ \d+-\d+), CST Annual Scientific Meeting", city=city) for y, city in ((2027, "Calgary"), (2028, "Halifax")))
 
@@ -113,7 +113,7 @@ class AACTExtractor(_America):
 
 class ISHAMExtractor(Several):
     """Its calendar names the congresses of many others."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ISHAM", "Medical Microbiology", "International Society for Human and Animal Mycology", "South Africa", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ISHAM", "Microbiology", "International Society for Human and Animal Mycology", "South Africa", "USD"
     LISTING_URL = "https://www.isham.org/event/"
     KNOWN = re.compile(r"(?!)")
     KNOWN_EVENTS = re.compile(r"(?i)aspergillosis|pasteur|ESCMID|ESPID|paediatric infectious|TIMM|trends|international mycological|API 2027|awareness week|APSMM")
@@ -122,13 +122,13 @@ class ISHAMExtractor(Several):
 
 
 class ACTMExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACTM", "Infectious Diseases", "Australasian College of Tropical Medicine", "Australia", "AUD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACTM", "Infectious Disease", "Australasian College of Tropical Medicine", "Australia", "AUD"
     LISTING_URL = "https://www.tropmed.org/"
     EVENTS = (Ev("Southern Cross Australasian Travel Medicine and Tropical Medicine Conference {year}", r"^(?P<when>\d+-\d+ \w+ 20\d\d)\nAerial", at=LISTING_URL, city="Sydney", hall="Aerial Function Centre, University of Technology"),)
 
 
 class WASExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "World Association for Sexual Health", "Sexual and Reproductive Health", "World Association for Sexual Health", "South Africa", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "World Association for Sexual Health", "Sexual & Reproductive Health", "World Association for Sexual Health", "South Africa", "USD"
     LISTING_URL = "https://www.worldsexualhealth.net/"
     KNOWN_EVENTS = re.compile(r"(?i)self-learning")
     EVENTS = (Ev("WAS Webinar \u2013 The Future of Condoms: New Ideas for Pleasure, Access, and Impact", r"^WAS Webinar - The Future of Condoms: .+? (?P<when>\d+ \w+ 20\d\d),", form="online", kind="webinar"),)
@@ -207,7 +207,7 @@ class NLAExtractor(_America):
 
 class ANZFSSExtractor(Several):
     """The branches' evening meetings are left out."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ANZFSS", "Forensic Medicine", "Australian and New Zealand Forensic Science Society", "Australia", "AUD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ANZFSS", "Forensic & Legal Medicine", "Australian and New Zealand Forensic Science Society", "Australia", "AUD"
     LISTING_URL = "https://anzfss2027.com/registration/"
     EVENTS = (Ev("ANZFSS International Symposium on the Forensic Sciences {year}", r"all sessions from (?P<when>\d+ \w+ \u2013 \d+ \w+ 20\d\d)", at=LISTING_URL, city="Hobart", hall="Hotel Grand Chancellor", where="https://anzfss2027.com/venue/", about="On behalf of the ANZFSS",
                  about_at="https://anzfss2027.com", rows=r"^(?P<who>(?:Non-)?Member \u2013 (?:Full Delegate|Student)|Day Registration \u2013 (?:Delegate|Student))\n(?P<a>\$[\d,]+)(?:\n(?P<b>\$[\d,]+))?$", periods=(("Early bird", r"^Early Bird \(until (.+)\)$"), ("Standard", ""))),)
@@ -284,7 +284,7 @@ class CCSSAExtractor(Several):
 
 class CASEMExtractor(Several):
     """The prices of the annual symposium stand in the list of its booking form, those of the two one-day symposia in the shop's data."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "CASEM", "Sport and Exercise Medicine", "Canadian Academy of Sport and Exercise Medicine", "Canada", "CAD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "CASEM", "Sports & Exercise Medicine", "Canadian Academy of Sport and Exercise Medicine", "Canada", "CAD"
     LISTING_URL = "https://casem-acmse.org/news-events/casem-annual-symposium/"
     KNOWN = re.compile(r"(?i)administrative fee|cancellation fee|hotel room|price range|no registration")
     KNOWN_EVENTS = re.compile(r"(?i)AMSSM|huddle")
@@ -369,7 +369,7 @@ class AUSExtractor(_America):
 
 class AAFPRSExtractor(_America):
     """Abstract days and a meeting of others stand in the same list."""
-    SOCIETY, SPECIALTY, ORGANISER = "AAFPRS", "ENT", "American Academy of Facial Plastic and Reconstructive Surgery"
+    SOCIETY, SPECIALTY, ORGANISER = "AAFPRS", "Otolaryngology", "American Academy of Facial Plastic and Reconstructive Surgery"
     LISTING_URL = "https://www.aafprs.org/ERF/Meetings.aspx"
     KNOWN_EVENTS = re.compile(r"(?i)multi-specialty|abstract")
     _F = r"^(?P<year>%s) AAFPRS %s\n(?P<when>\w+ \d+\u2013\d+) \|"

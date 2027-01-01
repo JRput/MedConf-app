@@ -222,7 +222,7 @@ class LSAExtractor(Several):
 
 class MIOExtractor(Several):
     """The dinner is an extra; no charge for trainees from the region."""
-    SOCIETY, SPECIALTY, ORGANISER = "MIO", "ENT Surgery", "Midland Institute of Otorhinolaryngology"
+    SOCIETY, SPECIALTY, ORGANISER = "MIO", "Otolaryngology", "Midland Institute of Otorhinolaryngology"
     LISTING_URL = "https://www.mio.org.uk/events"
     KNOWN = re.compile(r"(?i)^black tie dinner")
     EVENTS = (Ev("MIO Spring Meeting {year}", r"^Tuesday (?P<when>\d+\w\w May to Wednesday \d+\w\w May, 20\d\d)", at=LISTING_URL + "/mio-spring-meeting-2027/", city="Stratford-upon-Avon", hall="Billesley Manor Hotel", address="Billesley Manor Hotel, B49 6NF", lines=(

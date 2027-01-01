@@ -9,7 +9,7 @@ from .several import Ev, Several
 
 class EURAPAGExtractor(Several):
     """The price table stands twice, as a grid and as a list: the grid is read. The dinner is an extra."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EURAPAG", "Obstetrics and Gynaecology", "European Association of Paediatric and Adolescent Gynaecology", "Slovakia", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EURAPAG", "Obstetrics & Gynaecology", "European Association of Paediatric and Adolescent Gynaecology", "Slovakia", "EUR"
     LISTING_URL = "https://eurapag.org/upcoming-pag-events/"
     KNOWN = re.compile(r"(?i)gala dinner")
     _X = dict(city="Bratislava", hall="DoubleTree by Hilton Hotel", fees="https://eurapag2027.com/congress-registration/", book="https://eurapag2027.com/")
@@ -29,7 +29,7 @@ class EFRRExtractor(Several):
 
 class LisbonStrokeExtractor(Several):
     """Its days, hall and prices stand in the programme, a leaflet of the congress office."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Lisbon Stroke Summit", "Stroke Medicine", "Lisbon Stroke Summit", "Portugal", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Lisbon Stroke Summit", "Neurology", "Lisbon Stroke Summit", "Portugal", "EUR"
     LISTING_URL = "https://www.admedic.pt/uploads/programa_lisbon-stroke-summit-2027.pdf"
     EVENTS = (Ev("Lisbon Stroke Summit {year}", r"^(?P<when>\w+ \d+\w\w - \d+\w\w 20\d\d)$", city="Lisbon", hall="Conference Centre Pestana Palace", book="https://www.admedic.pt/eventos/lisbon-stroke-summit-2027.html", lines=(
         ("Specialists", r"^Specialists \.+ (\d+\u20ac)"), ("Residents and other healthcare professionals", r"^Residents and Other Healthcare Professional \.+ (\d+\u20ac)"))),)
@@ -37,7 +37,7 @@ class LisbonStrokeExtractor(Several):
 
 class BIOSTROKEExtractor(Several):
     """The price, on the booking site, includes two nights and the meals."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "BIOSTROKE", "Stroke Medicine", "BIOSTROKE", "Germany", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "BIOSTROKE", "Neurology", "BIOSTROKE", "Germany", "EUR"
     LISTING_URL = "https://www.biostroke.de/biostroke"
     DRAWN, SELECTOR = re.compile(r"https://doo\.net/"), 'text="Total in EUR"'
     EVENTS = (Ev("BIOSTROKE Meeting {year}", r"^Dates: (?P<when>\w+ \d+ to \d+, 20\d\d)$", city="Hohenkammer", hall="Hohenkammer Castle", about="BIOSTROKE offers a unique platform",
@@ -46,7 +46,7 @@ class BIOSTROKEExtractor(Several):
 
 
 class ECOSEPExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ECOSEP", "Sport and Exercise Medicine", "European College of Sports & Exercise Physicians", "Portugal", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ECOSEP", "Sports & Exercise Medicine", "European College of Sports & Exercise Physicians", "Portugal", "EUR"
     LISTING_URL = "https://www.ecosep2027.com/"
     EVENTS = (Ev("ECOSEP & EA4SD International Congress of Sports Medicine and Sports Dentistry {year}", r"^Egas Moniz School of Health & Science, Lisbon, Portugal (?P<when>.+20\d\d)$", at=LISTING_URL, city="Caparica",
                  hall="Egas Moniz School of Health & Science", where=LISTING_URL + "abstracts.php", lines=(
@@ -58,7 +58,7 @@ class ECOSEPExtractor(Several):
 
 
 class EORSExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EORS", "Trauma and Orthopaedics", "European Orthopaedic Research Society", "Greece", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EORS", "Trauma & Orthopaedics", "European Orthopaedic Research Society", "Greece", "EUR"
     LISTING_URL = "https://eors2027.org/"
     EVENTS = (Ev("European Orthopaedic Research Society Annual Meeting {year}", r"^(?P<when>\d+ ?- ?\d+ SEPTEMBER 20\d\d)$", at=LISTING_URL, city="Chania", fees=LISTING_URL + "register",
                  rows=r"^(?P<who>(?:Standard Registration|New Investigator|Resident|Student) \u2013 (?:Non )?Member)\*?\n(?P<a>\d+\u20ac)\n(?P<b>\d+\u20ac)\n(?P<c>\d+\u20ac)$",
@@ -79,14 +79,14 @@ class ESDOExtractor(Several):
 
 
 class ESAOExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER = "ESAO", "Biomedical Engineering", "European Society for Artificial Organs"
+    SOCIETY, SPECIALTY, ORGANISER = "ESAO", "Research", "European Society for Artificial Organs"
     LISTING_URL = "https://www.esao.org/"
     EVENTS = (Ev("Congress of the European Society for Artificial Organs {year}", r"^\d+\w\w Congress of ESAO\n(?P<when>.+20\d\d)$", city="Bath"),)
 
 
 class ESWIExtractor(Several):
     """Its calendar also names congresses of others."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ESWI", "Infectious Diseases", "European Scientific Working Group on Influenza", "Spain", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ESWI", "Infectious Disease", "European Scientific Working Group on Influenza", "Spain", "EUR"
     LISTING_URL = "https://eswi.org/activities/conferences"
     KNOWN_EVENTS = re.compile(r"(?i)community meeting|world diabetes|RSV\) Symposium|lung science")
     EVENTS = (Ev("ESWI Conference {year}", r"in Valencia from (?P<when>\d+ ?[-\u2013] ?\d+ \w+ 20\d\d)", at=LISTING_URL + "/11th-eswi-conference-2027", city="Valencia", about="In keeping with ESWI"),)
@@ -155,7 +155,7 @@ class EMHGExtractor(Several):
 
 class EFASAudiologyExtractor(Several):
     """Prices in Danish crowns (the euros beside them are rounded); guests and the dinner are extras."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Federation of Audiology Societies", "Audiology", "European Federation of Audiology Societies", "Denmark", "DKK"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European Federation of Audiology Societies", "Otolaryngology", "European Federation of Audiology Societies", "Denmark", "DKK"
     LISTING_URL = "https://www.efas.ws/"
     KNOWN = re.compile(r"(?i)accompanying|dinner|~")
     EVENTS = (Ev("EFAS Congress {year}", r"^\d+ th EFAS Congress in Odense, Denmark: (?P<when>\w+ \d+\u2013\d+, 20\d\d)", city="Odense", hall="University of Southern Denmark", fees="https://www.sdu.dk/en/efas2027/registration-abstracts",
@@ -180,7 +180,7 @@ class WADEMExtractor(Several):
 
 
 class EUBSExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EUBS", "Diving and Hyperbaric Medicine", "European Underwater and Baromedical Society", "Denmark", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EUBS", "General Medicine", "European Underwater and Baromedical Society", "Denmark", "EUR"
     LISTING_URL = "http://www.eubs2027.dk"
     EVENTS = (Ev("EUBS Annual Scientific Meeting {year}", r"^(?P<when>\d+-\d+\w\w \w+ 20\d\d)$", at=LISTING_URL, city="Copenhagen", about="This meeting will bring together"),)
 
@@ -195,7 +195,7 @@ class ESSPDExtractor(Several):
 
 class SERGSExtractor(Several):
     """Its robotic courses have no fixed days."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "SERGS", "Obstetrics and Gynaecology", "Society of European Robotic Gynaecological Surgery", "France", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "SERGS", "Obstetrics & Gynaecology", "Society of European Robotic Gynaecological Surgery", "France", "EUR"
     LISTING_URL = "https://conference.sergs.org/"
     KNOWN = re.compile(r"(?i)accompanying|exhibitor|20 euros")
     EVENTS = (Ev("SERGS Annual Conference {year}", r"^(?P<when>\w+ \d+ - \d+, 20\d\d)!$", at=LISTING_URL, city="Paris", fees=LISTING_URL + "registration/",
@@ -205,7 +205,7 @@ class SERGSExtractor(Several):
 
 class EUROGINExtractor(Several):
     """Each pass shows the full price, then the one until mid-January; three passes for delegates from Italy."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EUROGIN", "Infectious Diseases", "EUROGIN", "Italy", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EUROGIN", "Infectious Disease", "EUROGIN", "Italy", "EUR"
     LISTING_URL = "https://www.eurogin.com/"
     KNOWN = re.compile(r"(?i)save up to|share capital")
     _BY = r"^Offer ends (\d+\w\w \w+)$"
@@ -252,7 +252,7 @@ class EHFGExtractor(Several):
 
 
 class EDCTPExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EDCTP", "Infectious Diseases", "Global Health EDCTP3", "Spain", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "EDCTP", "Infectious Disease", "Global Health EDCTP3", "Spain", "EUR"
     LISTING_URL = "https://edctpforum.eu/article/registrations-for-the-edctp-forum-2027-are-open"
     EVENTS = (Ev("EDCTP Forum {year}", r"will take place in Madrid, Spain, on (?P<when>.+20\d\d) at", at=LISTING_URL, city="Madrid", hall="IFEMA Palacio Municipal", about="The biennial EDCTP Forum", lines=(("All participants", r"EDCTP Forum 20\d\d is (free of charge)"),)),)
 
@@ -301,7 +301,7 @@ class EuroNetMRPHExtractor(Several):
 
 class OsteologyExtractor(Several):
     """Symposia of its national groups and its research academies, each with its own currency; the academies' prices are shown without tax."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Osteology Foundation", "Dental", "Osteology Foundation", "Switzerland", "CHF"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "Osteology Foundation", "Dentistry", "Osteology Foundation", "Switzerland", "CHF"
     LISTING_URL = "https://www.osteology.org/en/events"
     _AT = "https://www.osteology.org/"
     _FEES = (("Early career", r"^Early Career Fee\n(CHF [\d,]+)$"), ("Experienced professional", r"^Experience[ds] Professional Fee\n(CHF [\d,]+)$"))
@@ -316,7 +316,7 @@ class OsteologyExtractor(Several):
 
 class ORCAExtractor(Several):
     """Joint meeting with the American Academy of Cariology, on that academy's site; guests pay for the evenings only."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ORCA", "Dental", "European Organisation for Caries Research", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ORCA", "Dentistry", "European Organisation for Caries Research", "United States", "USD"
     LISTING_URL = "https://aacariology.org/2027-aac-orca-conference/"
     KNOWN = re.compile(r"(?i)accompanying")
     EVENTS = (Ev("AAC/ORCA Conference {year}", r"^Join us in Ann Arbor, Michigan, (?P<when>\w+ \d+\u2013\d+, 20\d\d)", at=LISTING_URL, city="Ann Arbor", hall="University of Michigan School of Dentistry", about="Bringing together academics",
@@ -324,7 +324,7 @@ class ORCAExtractor(Several):
 
 
 class ECGExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European College of Gerodontology", "Dental", "European College of Gerodontology", "Spain", "EUR"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "European College of Gerodontology", "Dentistry", "European College of Gerodontology", "Spain", "EUR"
     LISTING_URL = "https://gerodontology.eu/annual-meeting/"
     KNOWN = re.compile(r"\u20ac3,000")
     EVENTS = (Ev("European College of Gerodontology Congress {year}", r"^Madrid, Spain\n(?P<when>.+20\d\d)$", city="Madrid"),)

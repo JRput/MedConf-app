@@ -97,14 +97,14 @@ class AAPASCIExtractor(Several):
 
 
 class ASBHExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASBH", "Medical Ethics", "American Society for Bioethics and Humanities", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASBH", "Professionalism & Ethics", "American Society for Bioethics and Humanities", "United States", "USD"
     LISTING_URL = "https://asbh.org/"
     EVENTS = (Ev("ASBH Annual Conference {year}", r"^Join us in Columbus, OH, (?P<when>\w+ \d+-\d+, 20\d\d)$", city="Columbus"),)
 
 
 class ACLMExtractor(Several):
     """Three prices for each group: early, regular, on site. Retired fellows, past presidents and guests are left out."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACLM", "Forensic Medicine", "American College of Legal Medicine", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ACLM", "Forensic & Legal Medicine", "American College of Legal Medicine", "United States", "USD"
     LISTING_URL = "https://members.aclm.org/events"
     DRAWN = re.compile(r"members\.aclm\.org")                             # the plain page stops in the middle of the price table
     KNOWN = re.compile(r"(?i)fellow emeritus|past president|guest|\$500|\$300")
@@ -116,7 +116,7 @@ class ACLMExtractor(Several):
 
 class AEEDCExtractor(Several):
     """The prices stand on a booking form that is filled in step by step. The trade fair's own gatherings are left out."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "AEEDC", "Dental", "INDEX Conferences & Exhibitions", "United Arab Emirates", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "AEEDC", "Dentistry", "INDEX Conferences & Exhibitions", "United Arab Emirates", "USD"
     LISTING_URL = "https://aeedc.com/registration"
     KNOWN_EVENTS = re.compile(r"(?i)exclusive courses|advanced specialty|post-aeedc|business hub|exhibition")
     _D = r"\n(?P<when>\d+ - \d+ \w+ 20\d\d)$"
@@ -128,7 +128,7 @@ class AEEDCExtractor(Several):
 
 
 class AACDExtractor(Several):
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "AACD", "Dental", "American Academy of Cosmetic Dentistry", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "AACD", "Dentistry", "American Academy of Cosmetic Dentistry", "United States", "USD"
     LISTING_URL = "https://aacd.com/conference-dates"
     EVENTS = (Ev("AACD Annual Scientific Session {year}", r"^(?P<when>\w+ \d+-\w+ \d+, 20\d\d)\nHollywood, FL$", city="Hollywood", hall="The Diplomat Beach Resort", book="https://www.aacdconference.com/event/2027/home"),
               Ev("AACD Annual Scientific Session {year}", r"^(?P<when>\w+ \d+-\d+, 20\d\d)\nLas Vegas, NV$", city="Las Vegas", hall="Fontainebleau Resort"))
@@ -142,7 +142,7 @@ class ICCNExtractor(Several):
 
 class ASOExtractor(Several):
     """Its branches' dinners and the days for members only are left out; the European congress is another body's."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASO", "Dental", "Australian Society of Orthodontists", "Australia", "AUD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "ASO", "Dentistry", "Australian Society of Orthodontists", "Australia", "AUD"
     LISTING_URL = "https://www.aso.org.au/Shared_Content/Events/Event-Listing.aspx"
     KNOWN_EVENTS = re.compile(r"(?i)EOS|european orthodontic|ANZAP|members|dinner|recent grad")
     _AT = "https://www.aso.org.au/EventDetail?EventKey="
@@ -154,7 +154,7 @@ class ASOExtractor(Several):
 
 class GNYDMExtractor(Several):
     """Days without a year, under a heading that has it. Registration opens in April."""
-    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "GNYDM", "Dental", "Greater New York Dental Meeting", "United States", "USD"
+    SOCIETY, SPECIALTY, ORGANISER, COUNTRY, CURRENCY = "GNYDM", "Dentistry", "Greater New York Dental Meeting", "United States", "USD"
     LISTING_URL = "https://www.gnydm.com/about/future-meetings/"
     EVENTS = tuple(Ev("Greater New York Dental Meeting {year}", rf"^(?P<year>{y})\nMeeting Dates: \w+, (?P<when>\w+ \d+\w\w) - \w+, (?P<end>\w+ \d+\w\w)$", city="New York") for y in (2027, 2028, 2029))
 

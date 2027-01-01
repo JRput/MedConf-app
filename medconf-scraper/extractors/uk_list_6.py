@@ -136,7 +136,7 @@ class HBGExtractor(Several):
 
 class CSOSExtractor(Several):
     """The price stands in the "warning order", a leaflet; the dinner is an extra."""
-    SOCIETY, SPECIALTY, ORGANISER = "CSOS", "Trauma and Orthopaedics", "Combined Services Orthopaedic Society"
+    SOCIETY, SPECIALTY, ORGANISER = "CSOS", "Trauma & Orthopaedics", "Combined Services Orthopaedic Society"
     LISTING_URL = "https://www.csos.org.uk/csos-2027"
     KNOWN = re.compile(r"(?i)dinner|\u00a3100 per person")
     KNOWN_EVENTS = re.compile(r"(?i)conference ticket")
