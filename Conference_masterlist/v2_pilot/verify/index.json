@@ -880,6 +880,17 @@ false
 ],
 "status": 404
 },
+"https://aaoms.org/events/anesthesia-assistants-review-course-aarc/": {
+"at": "2027-01-01T15:43:50Z",
+"file": "4127c39bd07d",
+"final": "https://aaoms.org/practice/anesthesia/anesthesia-assistants/education/aarc/",
+"plain": [
+200,
+421054,
+false
+],
+"status": 200
+},
 "https://aaoms.org/events/day-on-the-hill-2027/": {
 "at": "2027-01-01T13:25:58Z",
 "file": "6de7c8a7432e",
@@ -1039,30 +1050,96 @@ false
 ],
 "status": 200
 },
+"https://acem.org.au/events-library/42nd-annual-scientific-meeting-2027/": {
+"at": "2027-01-01T15:43:47Z",
+"file": "7c1484dd9986",
+"final": "https://acem.org.au/events-library/42nd-annual-scientific-meeting-2027/",
+"plain": [
+200,
+291735,
+false
+],
+"status": 200
+},
 "https://acem.org.au/events-library/acem-queensland-autumn-symposium-2027/": {
-"at": "2027-01-01T13:46:43Z",
+"at": "2027-01-01T15:43:53Z",
 "file": "be762c0e0cc4",
 "final": "https://acem.org.au/events-library/acem-queensland-autumn-symposium-2027/",
 "plain": [
 200,
-292221,
+292639,
+false
+],
+"status": 200
+},
+"https://acem.org.au/events-library/acme-course-monash-simulation-december-2027/": {
+"at": "2027-01-01T15:43:59Z",
+"file": "dd5f1ee7e6cf",
+"final": "https://acem.org.au/events-library/acme-course-monash-simulation-december-2027/",
+"plain": [
+200,
+292219,
+false
+],
+"status": 200
+},
+"https://acem.org.au/events-library/acme-course-monash-simulation-march-2027/": {
+"at": "2027-01-01T15:44:04Z",
+"file": "02b4b6e01ad8",
+"final": "https://acem.org.au/events-library/acme-course-monash-simulation-march-2027/",
+"plain": [
+200,
+290887,
+false
+],
+"status": 200
+},
+"https://acem.org.au/events-library/acme-course-st-vincents-may-2027/": {
+"at": "2027-01-01T15:44:09Z",
+"file": "cddd9cedffd6",
+"final": "https://acem.org.au/events-library/acme-course-st-vincents-may-2027/",
+"plain": [
+200,
+291758,
+false
+],
+"status": 200
+},
+"https://acem.org.au/events-library/acme-course-st-vincents-november-2027/": {
+"at": "2027-01-01T15:44:15Z",
+"file": "aa36ddca6069",
+"final": "https://acem.org.au/events-library/acme-course-st-vincents-november-2027/",
+"plain": [
+200,
+292475,
 false
 ],
 "status": 200
 },
 "https://acem.org.au/events-library/aotearoa-new-zealand-emergency-medicine-conference-2027/": {
-"at": "2027-01-01T13:25:16Z",
+"at": "2027-01-01T15:44:21Z",
 "file": "6c1a55555494",
 "final": "https://acem.org.au/events-library/aotearoa-new-zealand-emergency-medicine-conference-2027/",
 "plain": [
 200,
-292686,
+293104,
+false
+],
+"status": 200
+},
+"https://acem.org.au/events-library/ematp-supervisor-workshop-february-2027/": {
+"at": "2027-01-01T15:44:26Z",
+"file": "49bda3e3b8fa",
+"final": "https://acem.org.au/events-library/ematp-supervisor-workshop-february-2027/",
+"plain": [
+200,
+288445,
 false
 ],
 "status": 200
 },
 "https://acem.org.au/events-library/rcem-annual-conference-2027/": {
-"at": "2027-01-01T13:26:00Z",
+"at": "2027-01-01T15:44:32Z",
 "file": "0576598ef948",
 "final": "https://acem.org.au/events-library/rcem-annual-conference-2027/",
 "plain": [
@@ -1073,18 +1150,18 @@ false
 "status": 200
 },
 "https://acem.org.au/events-library/regional-rural-and-remote-emergency-medicine-conference-2027/": {
-"at": "2027-01-01T13:24:00Z",
+"at": "2027-01-01T15:44:38Z",
 "file": "644d8f956c97",
 "final": "https://acem.org.au/events-library/regional-rural-and-remote-emergency-medicine-conference-2027/",
 "plain": [
 200,
-295862,
+296280,
 false
 ],
 "status": 200
 },
 "https://acem.org.au/events-library/research-symposium-2027/": {
-"at": "2027-01-01T13:26:28Z",
+"at": "2027-01-01T15:44:44Z",
 "file": "28f8d2452079",
 "final": "https://acem.org.au/events-library/research-symposium-2027/",
 "plain": [
@@ -3637,6 +3714,28 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://asm.org/events\", waiting until \"domcontentloaded\"\n"
 },
+"https://asm.org/events/asm-conference-for-undergraduate-educators": {
+"at": "2027-01-01T15:43:49Z",
+"file": "dc5ef7313887",
+"final": "https://asm.org/events/asm-conference-for-undergraduate-educators/home",
+"plain": [
+200,
+34726,
+false
+],
+"status": 200
+},
+"https://asm.org/events/asm-microbe": {
+"at": "2027-01-01T15:43:54Z",
+"file": "d50f79540d86",
+"final": "https://asm.org/events/asm-microbe/home",
+"plain": [
+200,
+86628,
+false
+],
+"status": 200
+},
 "https://asm.org/events/asm-microbe/present": {
 "at": "2027-01-01T13:23:02Z",
 "file": "341edb0190e8",
@@ -3658,6 +3757,16 @@ false
 false
 ],
 "status": 200
+},
+"https://asm.org/events/imari": {
+"at": "2027-01-01T15:44:00Z",
+"final": "https://imari.org/",
+"plain": [
+403,
+1863,
+true
+],
+"status": "browser_check"
 },
 "https://asm.rheum.ca/": {
 "at": "2027-01-01T13:46:09Z",
@@ -18074,6 +18183,17 @@ false
 ],
 "status": 200
 },
+"https://orthobasicscienceacademy.org/course/": {
+"at": "2027-01-01T15:43:48Z",
+"file": "a8943159c9dc",
+"final": "https://orthobasicscienceacademy.org/course/",
+"plain": [
+200,
+88808,
+false
+],
+"status": 200
+},
 "https://pccsuk.org/": {
 "at": "2026-12-29T22:06:34Z",
 "file": "9216773729be",
@@ -19192,6 +19312,17 @@ false
 "plain": [
 200,
 405493,
+false
+],
+"status": 200
+},
+"https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/": {
+"at": "2027-01-01T15:43:47Z",
+"file": "aa976220d607",
+"final": "https://scmr.org/scmr-trs-joint-cmr-level-1-hybrid-course/",
+"plain": [
+200,
+391142,
 false
 ],
 "status": 200
@@ -22268,6 +22399,17 @@ false
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://wspchs.org/\", waiting until \"domcontentloaded\"\n"
 },
+"https://wspchs.org/event/international-summit-on-adult-and-pediatric-cardiac-surgery-and-pediatric-cardiology/": {
+"at": "2027-01-01T15:43:47Z",
+"file": "0334b8c5833f",
+"final": "https://wspchs.org/event/international-summit-on-adult-and-pediatric-cardiac-surgery-and-pediatric-cardiology/",
+"plain": [
+200,
+177773,
+false
+],
+"status": 200
+},
 "https://wspchs.org/events/category/scientific-meetings/": {
 "file": "dd41611ea25e",
 "plain": [
@@ -22764,6 +22906,17 @@ false
 ],
 "status": 200
 },
+"https://www.aaem.org/event/33rd-annual-scientific-assembly/": {
+"at": "2027-01-01T15:43:48Z",
+"file": "72abf13da999",
+"final": "https://www.aaem.org/event/33rd-annual-scientific-assembly/",
+"plain": [
+200,
+62806,
+false
+],
+"status": 200
+},
 "https://www.aaem.org/event/4cpaaem-2027-educational-day/": {
 "at": "2027-01-01T13:22:32Z",
 "file": "58815f7d39b7",
@@ -23112,6 +23265,17 @@ false
 ],
 "status": 200
 },
+"https://www.aaom.com/index.php?option=com_jevents&task=icalrepeat.detail&evid=44&Itemid=288&year=2027&month=09&day=21&title=eaom--aaom-2027-joint-meeting-global-oral-medicine&uid=833fd775d1e89927c163a7346e7a5b87": {
+"at": "2027-01-01T15:43:49Z",
+"file": "9b3e8867c36b",
+"final": "https://www.aaom.com/index.php?option=com_jevents&task=icalrepeat.detail&evid=44&Itemid=288&year=2027&month=09&day=21&title=eaom--aaom-2027-joint-meeting-global-oral-medicine&uid=833fd775d1e89927c163a7346e7a5b87",
+"plain": [
+200,
+48402,
+false
+],
+"status": 200
+},
 "https://www.aaom.com/index.php?option=com_jevents&task=icalrepeat.detail&evid=46&Itemid=288&year=2027&month=01&day=21&title=beyond-histology-biomarkers-malignant-transformation-risk-and-clinical-decisions-in-opmd-care&uid=bf96327e9f84dae7bb0d5ae78f5ca1b4": {
 "at": "2027-01-01T13:23:27Z",
 "file": "d0617629af1d",
@@ -23250,6 +23414,28 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaoms.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaoms.org/annualmeeting": {
+"at": "2027-01-01T15:43:57Z",
+"file": "1bac6efc3c72",
+"final": "https://aaoms.org/education-meetings/meetings/2026-annual-meeting/?utm_source=vanity_url&utm_medium=web&utm_term=annualmeeting",
+"plain": [
+200,
+502339,
+false
+],
+"status": 200
+},
+"https://www.aaoms.org/education-meetings/meetings/dental-implant-conference/": {
+"at": "2027-01-01T15:44:06Z",
+"file": "db333ccdb722",
+"final": "https://aaoms.org/education-meetings/meetings/dental-implant-conference/",
+"plain": [
+200,
+514535,
+false
+],
+"status": 200
 },
 "https://www.aaoms.org/events": {
 "file": "8b5f9e3a185f",
@@ -24825,6 +25011,17 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://www.american-rhinologic.org/assets/docs/Meetings/2027_WSS/2027_WSS_Schedule_-_With_Objectiv"
 },
+"https://www.american-rhinologic.org/index.php?option=com_jevents&task=icalrepeat.detail&evid=80&Itemid=115&year=2027&month=02&day=12&title=2027-winter-sinus-symposium&uid=f3cdcdcd974104dc0d6125aa6bc13e35": {
+"at": "2027-01-01T15:43:49Z",
+"file": "1c16bc591a55",
+"final": "https://www.american-rhinologic.org/index.php?option=com_jevents&task=icalrepeat.detail&evid=80&Itemid=115&year=2027&month=02&day=12&title=2027-winter-sinus-symposium&uid=f3cdcdcd974104dc0d6125aa6bc13e35",
+"plain": [
+200,
+47512,
+false
+],
+"status": 200
+},
 "https://www.american-rhinologic.org/register-for-access-to-ifar": {
 "at": "2027-01-01T13:25:35Z",
 "file": "bdb8bd2880e2",
@@ -25556,6 +25753,17 @@ false
 ],
 "status": 200
 },
+"https://www.aoa.org.au/events/cem-events/detail/b923abd0-99ba-46d7-88ef-7e06e85cc8c7": {
+"at": "2027-01-01T15:43:50Z",
+"file": "985254372da3",
+"final": "https://aoa.org.au/events/cem-events/detail/b923abd0-99ba-46d7-88ef-7e06e85cc8c7",
+"plain": [
+200,
+9210,
+false
+],
+"status": 200
+},
 "https://www.aoa.org.au/events/key-aoa-events": {
 "at": "2027-01-01T14:16:17Z",
 "file": "7b35bf482728",
@@ -25563,6 +25771,105 @@ false
 "plain": [
 200,
 76582,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/10efb19b-3e96-4cef-9fe2-20f92a7af0ca": {
+"at": "2027-01-01T15:43:57Z",
+"file": "4f64ee009806",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/10efb19b-3e96-4cef-9fe2-20f92a7af0ca",
+"plain": [
+200,
+20032,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/14d14f91-15f9-4826-953e-c03b087066dd": {
+"at": "2027-01-01T15:44:05Z",
+"file": "83b90107b698",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/14d14f91-15f9-4826-953e-c03b087066dd",
+"plain": [
+200,
+9771,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/1d2d3b00-f104-407a-a105-5668a7f9bbe3": {
+"at": "2027-01-01T15:44:13Z",
+"file": "df2de307c078",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/1d2d3b00-f104-407a-a105-5668a7f9bbe3",
+"plain": [
+200,
+11995,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/8cf83b06-658f-4f81-be67-c6666df38263": {
+"at": "2027-01-01T15:44:21Z",
+"file": "e51dbe49a856",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/8cf83b06-658f-4f81-be67-c6666df38263",
+"plain": [
+200,
+9621,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/9039c0f1-7100-4bbe-b681-cca2af88f8b9": {
+"at": "2027-01-01T15:44:29Z",
+"file": "e42fa8307e52",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/9039c0f1-7100-4bbe-b681-cca2af88f8b9",
+"plain": [
+200,
+16037,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/b1e3a5ad-a595-434a-8fb9-c575ee7a9d02": {
+"at": "2027-01-01T15:44:36Z",
+"file": "723bc4921011",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/b1e3a5ad-a595-434a-8fb9-c575ee7a9d02",
+"plain": [
+200,
+9621,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/c9653a15-52c1-44de-9c36-9a29ffc9450c": {
+"at": "2027-01-01T15:44:44Z",
+"file": "4d9f49123a94",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/c9653a15-52c1-44de-9c36-9a29ffc9450c",
+"plain": [
+200,
+9934,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/eaeb1eaa-6f8e-42a9-92fc-a9c5c5380496": {
+"at": "2027-01-01T15:44:53Z",
+"file": "7a9eda19ffd4",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/eaeb1eaa-6f8e-42a9-92fc-a9c5c5380496",
+"plain": [
+200,
+13749,
+false
+],
+"status": 200
+},
+"https://www.aoa.org.au/events/key-aoa-events/detail/f2ac3699-f2f0-45f8-b4c4-2a2b0afc62a2": {
+"at": "2027-01-01T15:45:01Z",
+"file": "9c1419875aa2",
+"final": "https://aoa.org.au/events/key-aoa-events/detail/f2ac3699-f2f0-45f8-b4c4-2a2b0afc62a2",
+"plain": [
+200,
+18944,
 false
 ],
 "status": 200
@@ -38558,6 +38865,17 @@ false
 ],
 "status": 200
 },
+"https://www.icoi.org/winter-implant-symposium-palm-springs/": {
+"at": "2027-01-01T15:43:48Z",
+"file": "329480ae8024",
+"final": "https://www.icoi.org/winter-implant-symposium-palm-springs/",
+"plain": [
+200,
+186920,
+false
+],
+"status": 200
+},
 "https://www.icoms2027.org/": {
 "plain": [
 null,
@@ -40464,6 +40782,39 @@ false
 ],
 "status": 200
 },
+"https://www.myelomasociety.org/events/5th-annual-workshop-on-genomics-and-translational-medicine/": {
+"at": "2027-01-01T15:43:48Z",
+"file": "ddfd3c7c416c",
+"final": "https://www.myelomasociety.org/events/5th-annual-workshop-on-genomics-and-translational-medicine/",
+"plain": [
+200,
+142595,
+false
+],
+"status": 200
+},
+"https://www.myelomasociety.org/events/8th-immune-effector-cell-therapies-in-multiple-myeloma-workshop/": {
+"at": "2027-01-01T15:43:56Z",
+"file": "9a0b8abb0511",
+"final": "https://www.myelomasociety.org/events/8th-immune-effector-cell-therapies-in-multiple-myeloma-workshop/",
+"plain": [
+200,
+147488,
+false
+],
+"status": 200
+},
+"https://www.myelomasociety.org/events/educational-workshop-in-beijing-china/": {
+"at": "2027-01-01T15:44:07Z",
+"file": "9d13b0e2a509",
+"final": "https://www.myelomasociety.org/events/educational-workshop-in-beijing-china/",
+"plain": [
+200,
+145764,
+false
+],
+"status": 200
+},
 "https://www.myesti.org/": {
 "at": "2026-12-31T19:52:46Z",
 "file": "0cdd08142e6a",
@@ -41555,6 +41906,17 @@ false
 ],
 "status": 200
 },
+"https://www.physicianleaders.org/pages/credentials-cpe-capstone": {
+"at": "2027-01-01T15:43:49Z",
+"file": "9b7e9935db92",
+"final": "https://www.physicianleaders.org/pages/credentials-cpe-capstone",
+"plain": [
+200,
+578823,
+false
+],
+"status": 200
+},
 "https://www.physicianleaders.org/pages/events": {
 "file": "dfa054f6dd90",
 "plain": [
@@ -42013,6 +42375,17 @@ false
 "plain": [
 200,
 209690,
+false
+],
+"status": 200
+},
+"https://www.ranzcp.org/events-learning/faculty-of-psychiatry-of-old-age-2027-conference": {
+"at": "2027-01-01T15:43:50Z",
+"file": "52aaa01ad695",
+"final": "https://www.ranzcp.org/events-learning/faculty-of-psychiatry-of-old-age-2027-conference",
+"plain": [
+200,
+211963,
 false
 ],
 "status": 200
