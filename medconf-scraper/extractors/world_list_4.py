@@ -4,11 +4,12 @@ from datetime import date
 from typing import Any, Dict, List, Optional, Tuple
 
 from .europe_congresses import amount
+from . import event_site
 from .event_site import FeeRead, _grid, page_lines, plain, tier
-from .main_list_1 import links
 from .main_list_3 import days
-from .society_reader import in_reach, tables, whole
+from .society_reader import SocietyReader, in_reach, tables, whole
 from .world_list_1 import Listed, Meeting, Page, rates, rows_of
+from .world_societies import mark, place
 
 STATES = {s: "United States" for s in ("AZ", "CA", "D.C.", "DC", "FL", "KY", "LA", "MD", "NV", "OR", "TX", "California", "Florida")}
 
@@ -393,42 +394,51 @@ class ANZSNExtractor(Meeting):
                  "country": "Australia"}] if start and start >= today.isoformat() else []
 
 
-class ANZSPMExtractor(Listed):
+class ANZSPMExtractor(SocietyReader):
+    """The list gives the first day and the town only. The last day, the venue and the country (there is a Newtown in Wellington, in
+    Sydney and in Wales) stand on the event's own page."""
     SOCIETY, SPECIALTY, ORGANISER = "ANZSPM", "Palliative Medicine", "Australian and New Zealand Society of Palliative Medicine"
     LISTING_URL = "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx"
-    ROW = re.compile(r"^(?P<title>[^\n]+?) (?P<when>\d\d/\d\d/\d\d) \d\d/\d\d/\d\d (?P<city>Newtown|Queenstown|Wellington|Auckland|Christchurch|Sydney|Melbourne|Brisbane|Adelaide|Perth|Hobart|Canberra|Darwin|Dunedin|Hamilton) (?P<about>[^\n]+)$", re.M)
-    NZ = ("Queenstown", "Wellington", "Auckland", "Christchurch", "Dunedin", "Hamilton")
-
-    def title(self, m: "re.Match[str]", start: str) -> str:
-        return m["title"] if "ANZSPM" in m["title"] else "ANZSPM " + re.sub(r" - " + m["city"] + "$", f", {m['city']}", m["title"])
-
-    def day(self, m: "re.Match[str]") -> str:
-        d, mo, y = m["when"].split("/")
-        return f"{int(d)} {date(2000, int(mo), 1):%B} 20{y}"
+    OWN_PAGE = "https://anzspm.imiscloud.com/Web/Event.aspx?EventKey="
+    CARD = re.compile(r'(?s)EventKey=(\w+)" class="title">(.*?)</a>\s*<span class="date showDMY">(\d\d)/(\d\d)/(\d\d)</span>.*?<span class="city">(.*?)</span>')
+    WHEN = re.compile(r"^(\d+)/(\d+)/(20\d\d) [\d:]+ [AP]M(?: - (?:(\d+)/(\d+)/(20\d\d) )?[\d:]+ [AP]M)?$")
 
     def list_events(self, html: str, today: date) -> Optional[List[Dict[str, Any]]]:
-        out = super().list_events(html, today)
-        for s in out or []:
-            if "2-day" in s["title"]:                                       # the list gives only the first day
-                s["end_date"] = date.fromordinal(date.fromisoformat(s["start_date"]).toordinal() + 1).isoformat()
-            s["country"] = "New Zealand" if s["city"] in self.NZ else "Australia"
-            if s["city"] == "Newtown":                                      # one in Sydney, one in Wellington (and one in Wales): its own page says which
-                s["country"] = self.land(html, s["title"])
-                if not s["country"]:
-                    self.unread.append(f"{s['title'][:60]}: no country on its page, so no town stored")
-                    s["city"] = ""
-        return out
-
-    def land(self, html: str, title: str) -> str:
-        link = next((u for text, u in links(html, self.LISTING_URL) if len(text) > 12 and text in title), "")
-        lines = page_lines(self.get(link.replace("/Events/Event_Display.aspx", "/Event.aspx"))) if link else []
-        where = lines[lines.index("Where") + 1] if "Where" in lines[:-1] else ""
-        return next((c for c in ("New Zealand", "Australia") if where.lower().endswith(c.lower())), "")
+        cards, out = self.CARD.findall(html), []
+        for key, name, d, mo, y, town in cards:
+            start, name, town = f"20{y}-{mo}-{d}", plain(name), plain(town)
+            if not in_reach(start, today):
+                continue
+            page = self.get(self.OWN_PAGE + key)
+            when = next((m for m in map(self.WHEN.match, page_lines(page)) if m), None)
+            first, last = (["-".join((c, b.zfill(2), a.zfill(2))) if a else "" for a, b, c in (when.groups()[:3], when.groups()[3:])] if when else ("", ""))
+            where = re.search(r'_AddressData"[^>]*>([^<]+)<', page)                 # one line each: venue, street, town, country
+            place_ = [ln.strip() for ln in event_site._html.unescape(where[1]).splitlines() if ln.strip()] if where else []
+            land = place_[-1].title() if place_ else ""
+            if first != start or land not in ("New Zealand", "Australia"):
+                self.unread.append(f"{name[:60]}: its own page does not give the list's day and a country")
+                continue
+            title = name if "ANZSPM" in name else "ANZSPM " + re.sub(rf" - {re.escape(town)}$", f", {town}", name)
+            title = title if re.search(r"20\d\d", title) else f"{title} {start[:4]}"
+            book = re.search(r'href="(https://events\.humanitix\.com/[^"]+)"', page)
+            out.append({"title": title, "booking_url": self.OWN_PAGE + key, "book": book[1] if book else "", "source_url": f"{self.LISTING_URL}#{mark(title, start)}", "start_date": start, "end_date": last or start,
+                        "name": name, "hall": place_[0] if len(place_) > 2 else "", "street": next((ln for ln in place_[1:-2] if re.match(r"\d", ln)), ""), "city": town, "country": land})
+        return out if cards else None
 
     def read(self, shell: Dict[str, Any], html: str, url: str, out: Dict[str, Any]) -> Optional[FeeRead]:
-        super().read(shell, html, url, out)
-        out["event_type"] = "course"
-        return None
+        out["organiser_name"], out["organiser_url"], out["event_type"] = self.ORGANISER, url, "course"
+        hall = shell["hall"]
+        place(out, hall + ")" * (hall.count("(") - hall.count(")")), shell["city"], shell["country"])
+        if shell["street"]:
+            out["venue_address"] = shell["street"]
+        lines = page_lines(html)
+        at = lines.index("REGISTER") if "REGISTER" in lines else 0
+        from_ = next((i for i in range(at - 1, 0, -1) if lines[i] == shell["name"]), at)
+        out["description"] = next((ln for ln in lines[from_ + 1:at] if len(ln) > 60), "")
+        fees = self.elsewhere(shell, html, url, out)
+        if fees and any(t["tier_label"].lower().startswith("online") for t in fees.tiers):
+            out["event_format"] = "hybrid"
+        return fees
 
 
 class CAROExtractor(Listed):
