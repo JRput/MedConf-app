@@ -934,6 +934,16 @@ false
 "status": "Error",
 "why": "Page.goto: Download is starting\nCall log:\n  - navigating to \"https://aaoms.org/wp-content/uploads/2026/09/AARC_Feb2027_Registration_Form.pdf\", waiting until \"do"
 },
+"https://aarc-feb-2027.eventscribe.net/": {
+"at": "2027-01-01T15:48:15Z",
+"final": "https://aarc-feb-2027.eventscribe.net/",
+"plain": [
+403,
+5370,
+true
+],
+"status": "browser_check"
+},
 "https://aasm.org/": {
 "at": "2026-12-29T23:27:48Z",
 "file": "66a6de6ee21e",
@@ -3758,7 +3768,7 @@ false
 "status": 200
 },
 "https://asm.org/events/asm-microbe/registration": {
-"at": "2027-01-01T13:37:29Z",
+"at": "2027-01-01T15:48:16Z",
 "file": "0108a50c0559",
 "final": "https://asm.org/events/asm-microbe/registration",
 "plain": [
@@ -18204,6 +18214,17 @@ false
 ],
 "status": 200
 },
+"https://orthobasicscienceacademy.org/course/registration/": {
+"at": "2027-01-01T15:48:17Z",
+"file": "a3bb37655eb7",
+"final": "https://orthobasicscienceacademy.org/course/registration/",
+"plain": [
+200,
+91676,
+false
+],
+"status": 200
+},
 "https://pccsuk.org/": {
 "at": "2026-12-29T22:06:34Z",
 "file": "9216773729be",
@@ -22935,6 +22956,28 @@ false
 ],
 "status": "TimeoutError",
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.aaem.org/\", waiting until \"domcontentloaded\"\n"
+},
+"https://www.aaem.org/aaem27/": {
+"at": "2027-01-01T15:48:16Z",
+"file": "a5441ee7190d",
+"final": "https://www.aaem.org/aaem27/",
+"plain": [
+200,
+107803,
+false
+],
+"status": 200
+},
+"https://www.aaem.org/aaem27/registration/": {
+"at": "2027-01-01T15:48:26Z",
+"file": "92490d9b3a14",
+"final": "https://www.aaem.org/aaem27/registration/",
+"plain": [
+404,
+56412,
+false
+],
+"status": 404
 },
 "https://www.aaem.org/education/events/": {
 "at": "2027-01-01T13:16:56Z",
@@ -33855,7 +33898,7 @@ false
 "why": "Page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://www.cugh.org/\", waiting until \"domcontentloaded\"\n"
 },
 "https://www.cugh.org/conferences/cugh-2027-annual-conference": {
-"at": "2027-01-01T13:46:46Z",
+"at": "2027-01-01T15:48:17Z",
 "file": "ba0e67e36b22",
 "final": "https://cugh.org/conferences/cugh-2027-annual-conference",
 "plain": [
@@ -40909,6 +40952,10 @@ false
 145764,
 false
 ],
+"status": 200
+},
+"https://www.myelomasociety.org/wp-content/uploads/2023/08/IEC-Pricing.png": {
+"file": "b1fb81da7560.png",
 "status": 200
 },
 "https://www.myesti.org/": {
