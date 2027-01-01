@@ -128,8 +128,14 @@ class SocietyReader(BaseExtractor):
         raise NotImplementedError
 
     # ---- shared ----------------------------------------------------------------------------------------------------
+    def off_limits(self, url: str) -> bool:
+        """A site that asks for a human check, or whose rules keep automated readers out: linked at most, never opened."""
+        return any(h in url for h in (*HUMAN_CHECK_HOSTS, *self.FORBIDDEN_HOSTS))
+
     def get(self, url: str) -> str:
         """A page's HTML, robots.txt first; "" when it cannot be read."""
+        if self.off_limits(url):
+            return ""
         html = event_site.get(url, getattr(self, "browser", None)) or ""
         self._opened = {**getattr(self, "_opened", {}), url: html}
         return html
@@ -275,7 +281,7 @@ class SocietyReader(BaseExtractor):
         """For an event read from a list it shares with others: opens the link to the event's own page, if the reader never did, and flags
         what stands there and was not returned."""
         at = self_check.own_page(listing, self.LISTING_URL, self.title_read, self._opened)
-        if not at or any(h in at for h in HUMAN_CHECK_HOSTS) or robots_gate.slow(at):
+        if not at or self.off_limits(at) or robots_gate.slow(at):
             return []
         try:
             page = event_site.get(at, getattr(self, "browser", None)) or ""
@@ -299,7 +305,7 @@ class SocietyReader(BaseExtractor):
         tab = self.page or getattr(getattr(self, "browser", None), "page", None)
         for said in unopened:
             at = said[said.rfind("(") + 1:-1]
-            if any(h in at for h in HUMAN_CHECK_HOSTS) or at in self._shut:
+            if self.off_limits(at) or at in self._shut:
                 continue
             try:
                 if robots_gate.slow(at):                                       # asks for a longer wait between pages than we keep
