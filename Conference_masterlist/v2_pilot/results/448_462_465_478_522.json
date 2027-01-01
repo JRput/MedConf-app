@@ -1,0 +1,100 @@
+{
+ "448": {
+  "society": "ISDE",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 2,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 17.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "462": {
+  "society": "TOS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 9.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "2 amount(s) on the page are not among the 0 saved (150, 725): ObesityWeek OnDemand Sessions – This $150 rate is exclusive to conference registrants who purchase by November 17 ."
+   }
+  ]
+ },
+ "465": {
+  "society": "WFSA",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 11.4,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "3 event(s) on the site were not read: Canada – Canadian Anesthesiologists’ Society (CAS)* | The CAS Annual Meeting for 2026 was held in Ottawa, Ontario. The next meeting is scheduled for 11-13 June 2027 in Winnipeg. Information available here. | USA – American Society of Anesthesiologists (ASA)* (https://wfsahq.org/member-focus/about-our-members/regional-sections/regional-congresses/); USA – American Society of Anesthesiologists (ASA)* | The ANESTHESIOLOGY 2026 annual meeting was held in San Die"
+   }
+  ]
+ },
+ "478": {
+  "society": "ASA Australia",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 1,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 12.1,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": []
+ },
+ "522": {
+  "society": "TTS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 8,
+   "conferences_inserted": 0,
+   "conferences_updated": 0,
+   "errors_encountered": 0
+  },
+  "seconds": 72.9,
+  "refused": null,
+  "events": [],
+  "removed_or_refused": [],
+  "self_check": [
+   {
+    "event": null,
+    "field": null,
+    "detail": "3 amount(s) on the page are not among the 0 saved (305, 215, 190): $305.00 (~ $215 US / 190 €) + tax"
+   }
+  ]
+ }
+}

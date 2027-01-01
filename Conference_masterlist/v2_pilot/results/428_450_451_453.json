@@ -1,0 +1,548 @@
+{
+ "428": {
+  "society": "ASM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 3,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 38.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ASM Microbe 2027",
+    "start_date": "2027-06-22",
+    "end_date": "2027-06-25",
+    "venue_name": "McCormick Place Convention Center",
+    "city": "Chicago",
+    "region": "Illinois",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Microbiology",
+    "organiser_name": "American Society for Microbiology",
+    "source_url": "https://asm.org/events#asm-microbe-2027",
+    "booking_url": "https://asm.org/events#asm-microbe-2027",
+    "organiser_url": "https://asm.org/events/asm-microbe/registration",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      695.0,
+      "Premium Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      895.0,
+      "Premium Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1095.0,
+      "Premium Member · Late",
+      null
+     ],
+     [
+      "USD",
+      765.0,
+      "Contributing Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      965.0,
+      "Contributing Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1165.0,
+      "Contributing Member · Late",
+      null
+     ],
+     [
+      "USD",
+      765.0,
+      "Honorary Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      965.0,
+      "Honorary Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      1165.0,
+      "Honorary Member · Late",
+      null
+     ],
+     [
+      "USD",
+      535.0,
+      "Postdoc Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      635.0,
+      "Postdoc Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Postdoc Member · Late",
+      null
+     ],
+     [
+      "USD",
+      395.0,
+      "Student Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      495.0,
+      "Student Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      595.0,
+      "Student Member · Late",
+      null
+     ],
+     [
+      "USD",
+      175.0,
+      "Student Poster Presenter · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      535.0,
+      "Medical Lab Specialist Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      635.0,
+      "Medical Lab Specialist Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      735.0,
+      "Medical Lab Specialist Member · Late",
+      null
+     ],
+     [
+      "USD",
+      395.0,
+      "Emeritus Member · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      495.0,
+      "Emeritus Member · Standard",
+      null
+     ],
+     [
+      "USD",
+      595.0,
+      "Emeritus Member · Late",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "Nonmember · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      1300.0,
+      "Nonmember · Standard",
+      null
+     ],
+     [
+      "USD",
+      1500.0,
+      "Nonmember · Late",
+      null
+     ],
+     [
+      "USD",
+      1250.0,
+      "Non-Exhibiting Supplier · Advance",
+      "2027-03-17"
+     ],
+     [
+      "USD",
+      1500.0,
+      "Non-Exhibiting Supplier · Standard",
+      null
+     ],
+     [
+      "USD",
+      1750.0,
+      "Non-Exhibiting Supplier · Late",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://asm.org/events",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "450": {
+  "society": "ICOI",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 6,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 28.2,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ICOI Winter Implant Symposium 2027",
+    "start_date": "2027-02-04",
+    "end_date": "2027-02-06",
+    "venue_name": "Omni Rancho Las Palmas Resort & Spa",
+    "city": "Palm Springs",
+    "region": "California",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "conference",
+    "specialty": "Dentistry",
+    "organiser_name": "International Congress of Oral Implantologists",
+    "source_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "booking_url": "https://www.icoi.org/upcoming-events/#icoi-winter-implant-symposium-2027",
+    "organiser_url": "https://www.icoi.org/winter-implant-symposium-palm-springs/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      1295.0,
+      "Practitioner, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1495.0,
+      "Practitioner, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1645.0,
+      "Practitioner, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Laboratory Technician, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1000.0,
+      "Laboratory Technician, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      1100.0,
+      "Laboratory Technician, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Full-Time Faculty, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      800.0,
+      "Full-Time Faculty, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      900.0,
+      "Full-Time Faculty, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      495.0,
+      "Full-Time Student, ICOI Member · On or before Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      575.0,
+      "Full-Time Student, ICOI Member · After Dec 11, 2026",
+      null
+     ],
+     [
+      "USD",
+      700.0,
+      "Full-Time Student, ICOI Member · On Site",
+      null
+     ],
+     [
+      "USD",
+      1995.0,
+      "Non-Member",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.icoi.org/upcoming-events/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": [
+   {
+    "event": null,
+    "field": "check:venue",
+    "detail": "Location: New York, NY"
+   },
+   {
+    "event": null,
+    "field": "check:venue",
+    "detail": "Location: New York, NY"
+   },
+   {
+    "event": null,
+    "field": "check:venue",
+    "detail": "Location: New York, NY"
+   },
+   {
+    "event": null,
+    "field": "check:venue",
+    "detail": "Location: New York, NY"
+   },
+   {
+    "event": null,
+    "field": "check:venue",
+    "detail": "Location: New York, NY"
+   }
+  ]
+ },
+ "451": {
+  "society": "IMS",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 2,
+   "errors_encountered": 0
+  },
+  "seconds": 25.1,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "IMS Immune Effector Cell Therapies in Multiple Myeloma Workshop 2027",
+    "start_date": "2027-03-19",
+    "end_date": "2027-03-20",
+    "venue_name": "Boston Marriott Long Wharf",
+    "city": "Boston",
+    "region": "Massachusetts",
+    "country": "United States",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Haematology",
+    "organiser_name": "International Myeloma Society",
+    "source_url": "https://www.myelomasociety.org/events/#ims-immune-effector-cell-therapies-in-multiple-myeloma-workshop-2027",
+    "booking_url": "https://www.myelomasociety.org/events/#ims-immune-effector-cell-therapies-in-multiple-myeloma-workshop-2027",
+    "organiser_url": "https://www.myelomasociety.org/events/8th-immune-effector-cell-therapies-in-multiple-myeloma-workshop/",
+    "is_sold_out": false,
+    "tiers": []
+   },
+   {
+    "conference_name": "IMS Educational Workshop in Beijing, China 2027",
+    "start_date": "2027-04-09",
+    "end_date": "2027-04-10",
+    "venue_name": "Renaissance Beijing Wangfujing Hotel",
+    "city": "Beijing",
+    "country": "China",
+    "event_format": "in_person",
+    "event_type": "workshop",
+    "specialty": "Haematology",
+    "organiser_name": "International Myeloma Society",
+    "source_url": "https://www.myelomasociety.org/events/#ims-educational-workshop-in-beijing-china-2027",
+    "booking_url": "https://www.myelomasociety.org/events/#ims-educational-workshop-in-beijing-china-2027",
+    "organiser_url": "https://www.myelomasociety.org/events/educational-workshop-in-beijing-china/",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      125.0,
+      "Member",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Nonmember",
+      null
+     ],
+     [
+      "USD",
+      0.0,
+      "Trainee",
+      null
+     ],
+     [
+      "USD",
+      200.0,
+      "Industry",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.myelomasociety.org/events/",
+    "table_name": "conferences"
+   },
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.myelomasociety.org/events/",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ },
+ "453": {
+  "society": "AAPL",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 5,
+   "conferences_inserted": 2,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 32.4,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "AAPL Certified Physician Executive (CPE) Capstone (August 2027)",
+    "start_date": "2027-08-05",
+    "end_date": "2027-08-08",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Medical Leadership",
+    "organiser_name": "American Association for Physician Leadership",
+    "source_url": "https://www.physicianleaders.org/pages/events#capstone-2027-08-05",
+    "booking_url": "https://www.physicianleaders.org/pages/events#capstone-2027-08-05",
+    "organiser_url": "https://www.physicianleaders.org/pages/credentials-cpe-capstone",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      3900.0,
+      "Tuition",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AAPL Certified Physician Executive (CPE) Capstone (November 2027)",
+    "start_date": "2027-11-04",
+    "end_date": "2027-11-07",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Medical Leadership",
+    "organiser_name": "American Association for Physician Leadership",
+    "source_url": "https://www.physicianleaders.org/pages/events#capstone-2027-11-04",
+    "booking_url": "https://www.physicianleaders.org/pages/events#capstone-2027-11-04",
+    "organiser_url": "https://www.physicianleaders.org/pages/credentials-cpe-capstone",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      3900.0,
+      "Tuition",
+      null
+     ]
+    ]
+   },
+   {
+    "conference_name": "AAPL Certified Physician Executive (CPE) Capstone 2027",
+    "start_date": "2027-04-22",
+    "end_date": "2027-04-25",
+    "event_format": "online",
+    "event_type": "course",
+    "specialty": "Medical Leadership",
+    "organiser_name": "American Association for Physician Leadership",
+    "source_url": "https://www.physicianleaders.org/pages/events#aapl-certified-physician-executive-cpe-capstone-2027",
+    "booking_url": "https://www.physicianleaders.org/pages/events#aapl-certified-physician-executive-cpe-capstone-2027",
+    "organiser_url": "https://www.physicianleaders.org/pages/credentials-cpe-capstone",
+    "is_sold_out": false,
+    "tiers": [
+     [
+      "USD",
+      3900.0,
+      "Tuition",
+      null
+     ]
+    ]
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "cpd_points",
+    "table_name": "conferences"
+   },
+   {
+    "field": "cpd_points",
+    "table_name": "conferences"
+   },
+   {
+    "field": "cpd_points",
+    "table_name": "conferences"
+   },
+   {
+    "field": "cpd_accredited",
+    "table_name": "conferences"
+   },
+   {
+    "field": "organiser_url",
+    "old_value": "https://www.physicianleaders.org/pages/events",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ }
+}
