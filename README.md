@@ -6,9 +6,9 @@ MediCon is a directory of medical conferences, courses and CPD events for health
 
 ## Ownership and copyright
 
-> **© 2026–2027 the owner of MediCon ([@JRput](https://github.com/JRput)). All rights reserved.**
+> **© 2026–2027 Jaikishan Rajput ([@JRput](https://github.com/JRput)). All rights reserved.**
 >
-> This project is my property. It is **not open source**. You may not copy, reproduce, modify, distribute, sell or reuse any part of it without my written permission. This covers the code, design, text, branding and the way the listings are organised.
+> MediCon is the property of Jaikishan Rajput. It is **not open source**. You may not copy, reproduce, modify, distribute, sell or reuse any part of it without the owner's written permission. This covers the code, design, text, branding and the way the listings are organised.
 
 Being able to view this repository does not give you permission to use it. GitHub's own terms let other users view and fork public repositories on GitHub, but they give no right to use the contents anywhere else.
 
