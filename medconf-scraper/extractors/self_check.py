@@ -153,6 +153,35 @@ def unopened_fees(own: str, base: str, opened: Iterable[str], known: Optional[re
     return list(out.values())
 
 
+_COMMON = set("the and for annual meeting scientific conference congress symposium course workshop society association international world".split())
+
+
+def own_page(listing: str, base: str, title: str, opened: Iterable[str]) -> str:
+    """The link on a shared list that looks like this event's own page and was never opened, else "" (ANZSPM, 1 January 2027: the list
+    gave the first day and the town; the last day, the venue, the country and 18 prices stood one click further)."""
+    def words(text: str) -> List[str]:
+        return [w for w in re.sub(r"[^a-z0-9]+", " ", text.lower()).split() if len(w) > 2]
+
+    def key(u: str) -> str:
+        return re.sub(r"^https?://(?:www\.)?", "", u.split("#")[0]).rstrip("/").lower()
+    want, done, best = set(words(title)), {key(u) for u in (base, *opened)}, (0.0, "")
+    for m in re.finditer(r"""(?is)<a\b[^>]*\bhref\s*=\s*["']([^"'#][^"']*)["'][^>]*>(.*?)</a\s*>""", _DROP_RE.sub(" ", listing or "")):
+        text, url = plain(m[2]), urljoin(base, plain(m[1]).strip()).split("#")[0]
+        have = set(words(text)) | set(words(url.split("://")[-1].split("/", 1)[-1]))
+        hit = want & have
+        if len(hit - _COMMON) < 2 and hit != want or _NOT_BOOK_RE.search(url) or (set(re.findall(r"\b20\d\d\b", url)) - want and not re.search(r"\b20\d\d\b", text)):
+            continue
+        if len(hit) / max(len(want), 1) > best[0]:
+            best = (len(hit) / len(want), url)
+    return best[1] if best[0] >= 0.6 and key(best[1]) not in done else ""
+
+
+def last_day(page: str, start: str) -> str:
+    """The last day of a range on this page that begins on `start`, at most ten days later, else ""."""
+    runs = [d.get("end") or "" for ln in body(page) for d in find_dates(ln, date(2000, 1, 1)) if d["start"] == start]
+    return max((e for e in runs if start < e and (date.fromisoformat(e) - date.fromisoformat(start)).days <= 10), default="")
+
+
 _MONTH = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 

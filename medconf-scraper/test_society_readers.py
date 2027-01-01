@@ -1691,3 +1691,48 @@ def test_a_line_that_names_only_the_town_is_no_missed_hall():
     got = lambda line: self_check.missed({"pricing_tiers": []}, [f"<p>{line}</p>"])  # noqa: E731
     assert got("Location: Liverpool") == [] and got("Where: Dublin, Ireland") == []
     assert [f for f, _ in got("Venue: Canary Wharf Hilton, London, United Kingdom")] == ["check:venue"]
+
+
+# ---- 1 January 2027, after the fourth round: an event's own page that no reader opened (ANZSPM) ----------------------------------
+_ANZSPM_LIST = ('<a href="Event_Display.aspx?EventKey=ABC27" class="image"></a> <span class="content"><a href="Event_Display.aspx?EventKey=ABC27" class="title">Advanced Pain Course &amp; Audit - Newtown</a> '
+                '<span class="date showDMY">06/03/27</span> <span class="date showMDY">03/06/27</span><span class="city">Newtown</span>')
+_ANZSPM_PAGE = ('<h1>Advanced Pain Course &amp; Audit - Newtown</h1><p>This course is aimed at all health care professionals with an interest in palliative care.</p>'
+                '<a href="https://events.humanitix.com/pain-course">REGISTER</a><div>When</div><div>6/03/2027 9:00 AM - 7/03/2027 5:00 PM</div><div>Where</div>'
+                '<span id="x_AddressData" style="white-space: pre-line;">Mary Potter Hospice\n48 Mein Street\nNEWTOWN 6242\nNEW ZEALAND</span>')
+_TICKETS = ('<script type="application/ld+json">{"@type":"Event","name":"Pain","startDate":"2027-03-06T09:00:00+1300","offers":[{"@type":"AggregateOffer","offerCount":5,"priceCurrency":"NZD"},'
+            '{"@type":"Offer","name":"Member","price":1100,"priceCurrency":"NZD","availabilityEnds":null},{"@type":"Offer","name":"Member - Early Bird","price":950,"priceCurrency":"NZD","availabilityEnds":"2026-09-25T10:00:00.000Z"},'
+            '{"@type":"Offer","name":"Non-Member - Early Bird","price":1300,"priceCurrency":"NZD","availabilityEnds":"2099-02-01T10:00:00.000Z"},'
+            '{"@type":"Offer","name":"Online ticket","price":600,"priceCurrency":"NZD"},{"@type":"Offer","name":"Conference dinner","price":75,"priceCurrency":"NZD"}]}</script>')
+
+
+def test_anzspm_takes_days_country_and_prices_from_the_events_own_page(monkeypatch):
+    from extractors import event_site
+    from extractors.world_list_4 import ANZSPMExtractor as A
+    pages = {A.LISTING_URL: _ANZSPM_LIST, A.OWN_PAGE + "ABC27": _ANZSPM_PAGE, "https://events.humanitix.com/pain-course": _TICKETS}
+    monkeypatch.setattr(event_site, "get", lambda url, browser=None: pages.get(url, ""))
+    reader = A({"id": 481, "name": "ANZSPM", "society": "ANZSPM", "url": A.LISTING_URL})
+    reader.unread = []
+    shell, = reader.list_events(_ANZSPM_LIST, date(2027, 1, 1))
+    assert (shell["title"], shell["start_date"], shell["end_date"], shell["country"]) == ("ANZSPM Advanced Pain Course & Audit, Newtown 2027", "2027-03-06", "2027-03-07", "New Zealand")
+    reader._opened, reader.page, out = {}, None, {}
+    fees = reader.read(shell, _ANZSPM_PAGE, shell["booking_url"], out)
+    assert (out["venue_name"], out["venue_address"], out["event_format"]) == ("Mary Potter Hospice", "48 Mein Street", "hybrid")
+    assert [(t["tier_label"], t["price_gbp"], t["early_bird_deadline"]) for t in fees.tiers] == [("Member", 1100.0, None), ("Non-Member · Early Bird", 1300.0, "2099-02-01"), ("Online ticket", 600.0, None)]
+    pages[A.OWN_PAGE + "ABC27"] = _ANZSPM_PAGE.replace("NEW ZEALAND", "")                       # which Newtown? not guessed
+    assert reader.list_events(_ANZSPM_LIST, date(2027, 1, 1)) == [] and reader.unread
+
+
+def test_newtown_is_not_always_in_wales():
+    import location
+    assert location.normalise(city="Newtown", region="New Zealand", event_format="in_person").country == "New Zealand"
+    assert location.normalise(city="Newtown", region="Powys", event_format="in_person").country == "United Kingdom"
+
+
+def test_an_own_page_behind_a_shared_list_is_named():
+    from extractors import self_check
+    base = "https://x.org/events"
+    page = '<a href="/events/asm-microbe-2027">ASM Microbe 2027</a><a href="/events/asm-microbe-2025">ASM Microbe</a><a href="/membership">Membership</a><a href="/annual-meeting">Annual Meeting</a>'
+    assert self_check.own_page(page, base, "ASM Microbe 2027", []) == "https://x.org/events/asm-microbe-2027"
+    assert self_check.own_page(page, base, "ASM Microbe 2027", ["https://www.x.org/events/asm-microbe-2027/"]) == ""
+    assert self_check.own_page(page, base, "Another Society Annual Meeting 2027", []) == ""
+    assert self_check.last_day("<p>6 - 7 March 2027</p><p>6 March - 30 April 2027</p>", "2027-03-06") == "2027-03-07"
