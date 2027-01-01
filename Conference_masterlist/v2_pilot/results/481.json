@@ -1,0 +1,40 @@
+{
+ "481": {
+  "society": "ANZSPM",
+  "status": "success",
+  "error": null,
+  "summary": {
+   "conferences_found": 4,
+   "conferences_inserted": 0,
+   "conferences_updated": 1,
+   "errors_encountered": 0
+  },
+  "seconds": 35.6,
+  "refused": null,
+  "events": [
+   {
+    "conference_name": "ANZSPM 2-day Acupuncture Course - Novice and Refresher 2027",
+    "start_date": "2027-02-12",
+    "end_date": "2027-02-13",
+    "city": "Newtown",
+    "event_format": "in_person",
+    "event_type": "course",
+    "specialty": "Palliative Medicine",
+    "organiser_name": "Australian and New Zealand Society of Palliative Medicine",
+    "source_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-2-day-acupuncture-course-novice-and-refresher-2027",
+    "booking_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx#anzspm-2-day-acupuncture-course-novice-and-refresher-2027",
+    "organiser_url": "https://anzspm.imiscloud.com/Web/Events/Upcoming-events.aspx",
+    "is_sold_out": false,
+    "tiers": []
+   }
+  ],
+  "removed_or_refused": [
+   {
+    "field": "country",
+    "old_value": "New Zealand",
+    "table_name": "conferences"
+   }
+  ],
+  "self_check": []
+ }
+}
