@@ -1,0 +1,29 @@
+name: Masterlist v2 release of held changes
+# Branch-only. Applies changes the mass-change brake held, after they were compared with the checked values
+# (medconf-scraper/tools/held_changes.py). Each line of HELD: source field run-id. No AI key is passed.
+on:
+  push:
+    branches: [claude/project-thread-k6we3x]
+    paths: ['Conference_masterlist/v2_pilot/HELD']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11', cache: pip, cache-dependency-path: medconf-scraper/requirements.txt}
+      - run: pip install -q -r medconf-scraper/requirements.txt
+      - name: Release
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          KIMI_API_KEY: none
+        run: |
+          cd medconf-scraper
+          while read -r SRC FIELD RUN; do
+            [[ "$SRC" =~ ^[0-9]+$ && "$FIELD" =~ ^[a-z_]+$ && "$RUN" =~ ^[a-z0-9-]+$ ]] || { echo "bad line"; exit 1; }
+            python tools/held_changes.py approve --source "$SRC" --field "$FIELD" --run-id "$RUN" --apply
+          done < ../Conference_masterlist/v2_pilot/HELD
